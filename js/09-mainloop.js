@@ -3532,7 +3532,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
   if(!force&&sig===MF.ui.sig)return;MF.ui.sig=sig;
   document.body.classList.toggle('mfNight',v.ph==='night');
   const host=!!MF.g,ph=v.ph,mafia=me&&me.r==='m',iAmGhost=me&&!me.al;
-  const title={lobby:'🎩 Waiting at the table',roles:'🃏 Your secret role',night:'🌙 Night '+v.d+(me&&me.al?'':' · 👻'),dawn:'🌅 Morning',day:'☀️ Day '+v.d+': talk!',vote:'🗳️ Vote!',verdict:'⚖️ The town decides',end:'🏁 Game over'}[ph]||'';
+  const title={lobby:'🎩 Waiting at the table',roles:'🃏 Your secret role',night:'🌙 Night, round '+v.d+(me&&me.al?'':' · 👻'),dawn:'🌅 Morning',day:'☀️ Talk time, round '+v.d,vote:'🗳️ Vote!',verdict:'⚖️ The town decides',end:'🏁 Game over'}[ph]||'';
   let hint='';
   if(ph==='lobby')hint=host?`${v.seats.length} at the table. Empty seats get regulars from town. Ready?`:`Waiting for ${esc(dnNm(v.hostNm))} to start…`;
   else if(ph==='roles')hint=R?`You are <b style="color:${R.c}">${R.i} ${R.n}</b>. ${R.t}${mafia?' Your partner: '+v.seats.filter(s=>s.r==='m'&&s.k!==mfMe()).map(s=>esc(dnNm(s.nm))).join(', '):''}`:'';
