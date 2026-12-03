@@ -685,3 +685,7 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 body.mfNight::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 35% 50%,rgba(10,10,40,.05),rgba(5,5,25,.5));pointer-events:none;z-index:50}
 @media (max-width:700px),(max-height:500px) and (orientation:landscape){#mfUi{top:auto;left:8px;right:8px;width:auto;height:min(62vh,520px);padding:9px}#mfUi .mfTop b{font-size:17px}#mfUi .mfSeat{min-height:34px;font-size:12px}}
 @media (max-height:500px) and (orientation:landscape){#mfUi{left:auto;right:8px;top:8px;bottom:8px;height:auto;width:min(330px,40vw);padding:7px;gap:5px}#mfUi .mfTop b{font-size:15px}#mfUi .mfHint{font-size:12px}#mfUi .mfSeat{min-height:30px;font-size:11px;padding:2px 5px}#mfUi .mfLog{font-size:11px;min-height:2.7em}#mfUi .mfChip,#mfUi .mfTab{font-size:11px;padding:3px 6px}#mfUi .mfChat{min-height:60px}#mfUi .mfBtns .btn{min-height:36px;padding:4px 12px;font-size:14px}}
+/* 🐾 dance practice with a pet or alone (4 Dec 2026): no contest, only your own score */
+body.dnPractice #dnBar,body.dnPractice #dnTop .dnFace:not(.me){visibility:hidden}
+.dnPetRow{align-items:center;gap:6px;margin:4px 0 8px}.dnPetRow>span{font-weight:800}
+.dnRB .who.dnPr{--c:#ffe08a}

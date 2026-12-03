@@ -764,16 +764,25 @@ function fmtClock(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+String(
 function dnSongScreen(mode,peer){
   DN_PICK.mode=mode;DN_PICK.peer=peer;const pick=dnPickOf(),a=peer?MP.peers.get(peer):null,old=mode==='host'&&a&&!(a.v>=DN_SONG_BUILD);
   if(old)DN_PICK.k='c';
-  const sub=mode==='solo'?'Practice with the Dance Buddy. No coins.':mode==='host'?(old?`${esc(dnNm(a.nm))} has an older game, so you dance to Alley Cat.`:`You and ${esc(dnNm(a?a.nm:'your friend'))} both pick. The spinner decides!`):
+  const pets=mode==='solo'&&!DN_TEST?dnPets():[];if(DN_PICK.pet&&!pets.some(p=>p.d.id===DN_PICK.pet))DN_PICK.pet=null;
+  const petRow=mode==='solo'&&!DN_TEST?`<div class="row wrap dnPetRow"><span>Practise with</span>${pets.map(p=>`<button class="btn ${DN_PICK.pet===p.d.id?'butter':'white'}" data-a="dnpet:${esc(p.d.id)}" aria-pressed="${DN_PICK.pet===p.d.id}">${PET_TYPES[petKind(p.d)].icon} ${esc(dnNm(p.d.name))}</button>`).join('')}<button class="btn ${!DN_PICK.pet?'butter':'white'}" data-a="dnpet:" aria-pressed="${!DN_PICK.pet}">🙋 Just me</button></div>`:'';
+  const sub=mode==='solo'?(DN_TEST?'Practice with the Dance Buddy. No coins.':pets.length?'Practice round, no coins. Your pet always dances perfectly!':'Practice round, just you. No coins.'):mode==='host'?(old?`${esc(dnNm(a.nm))} has an older game, so you dance to Alley Cat.`:`You and ${esc(dnNm(a?a.nm:'your friend'))} both pick. The spinner decides!`):
     `${esc(dnNm(a?a.nm:'Your friend'))} picked too. The spinner decides!`;
   const rows=DN_SONG_KEYS.map(k=>{const g=DN_SONGS[k],on=DN_PICK.k===k,off=old&&k!=='c';
     return `<div class="dnSong${on?' on':''}${off?' off':''}"><button class="dnHear" data-a="dnhear:${k}" aria-label="Hear a bit of ${esc(g.nm)}"${off?' disabled':''}>${DN_PICK.hear&&DN_PICK.hear.k===k?'■':'▶'}</button>
       <button class="dnSongPick" data-a="dnsong:${k}" aria-pressed="${on}"${off?' disabled':''}><b>${esc(g.nm)}</b><span>${esc(g.kind)} · ${dnSongLen(g)} · ${esc(g.by)}</span></button>${on?'<i class="dnPicked">PICKED</i>':''}</div>`;}).join('');
-  openPanel(`<div class="hd"><h2>🎵 Pick a song</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="dnSongNote">${sub}</p><div class="dnSongs">${rows}</div>
+  openPanel(`<div class="hd"><h2>🎵 Pick a song</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="dnSongNote">${sub}</p>${petRow}<div class="dnSongs">${rows}</div>
     <div class="row dnLvl"><span>Level</span><button class="btn ${!pick.hard?'butter':'white'}" data-a="dnlvl:easy" aria-pressed="${!pick.hard}">Easy</button><button class="btn ${pick.hard?'butter':'white'}" data-a="dnlvl:hard" aria-pressed="${pick.hard}">Hard</button>
     <span class="dnGrow"></span><button class="btn mint dnReady" data-a="dnready">💃 Ready!</button></div>`,{bottom:true,cls:'dnSongCard',onClose:dnSongClosed});}
 function dnSongClosed(){dnHearStop();if(DN_PICK.mode==='guest'&&DANCE.mine&&DANCE.mine.st==='pk'){DANCE.mine.st='no';const r=DANCE.mine.r;setTimeout(()=>{if(DANCE.mine&&DANCE.mine.r===r&&DANCE.mine.st==='no')DANCE.mine=null;},6000);}}
 function dnSongRedraw(){if(UI.open&&$('card').classList.contains('dnSongCard')){const st=$('card').scrollTop;UI.onClose=null;dnSongScreen(DN_PICK.mode,DN_PICK.peer);$('card').scrollTop=st;}}
+/* 🐾 4 Dec (owner): practice with a pet you choose (it always dances perfectly) or alone; no Dance Buddy in the game any more. No contest: you see only your own score. */
+function dnPets(){return PET_ACTORS.filter(p=>p.d&&p.d.type!=='horse'&&!p.ps&&p.loc===(CUR&&CUR.id)&&p.g&&p.g.visible!==false);}
+ACT.dnpet=id=>{DN_PICK.pet=id||null;SFX.tap();dnSongRedraw();};
+const dnPractice=()=>!DN_TEST&&!!DANCE.bot;
+function dnPetPose(){const D=DANCE,b=D.bot,p=b&&b.pet;if(!p||!(D.on||D.res)||!b.av)return;const R=b.av.root,now=performance.now(),k=Math.max(0,1-(now-(D.petHop||0))/260);
+  {const M=D.me&&D.me.root?D.me.root.position:R.position,rx=camera.matrixWorld.elements[0],rz=camera.matrixWorld.elements[2],l=Math.hypot(rx,rz)||1,a=[M.x+rx/l,M.z+rz/l],b=[M.x-rx/l,M.z-rz/l],far=Math.hypot(a[0]-R.position.x,a[1]-R.position.z)>Math.hypot(b[0]-R.position.x,b[1]-R.position.z)?b:a;p.x=far[0];p.z=far[1];}   /* a metre beside your dancer, towards the empty partner spot (your score card sits on the other side) */p.tx=p.x;p.tz=p.z;p.moving=false;p.g.position.set(p.x,(p.g.userData.baseY||0)+.35*Math.sin(k*Math.PI)*(k>0?1:0),p.z);
+  p.g.visible=true;p.g.rotation.y=Math.atan2(camera.position.x-p.x,camera.position.z-p.z)+(D.petSpin||0);D.petSpin=(D.petSpin||0)*.9;}
 ACT.dnsong=k=>{if(!DN_SONGS[k])return;DN_PICK.k=k;SFX.tap();dnSongRedraw();};
 ACT.dnlvl=v=>{dnPickOf();DN_PICK.hard=v==='hard';SET.danceEasy=!DN_PICK.hard;saveSet();SFX.tap();dnSongRedraw();};
 ACT.dnhear=k=>{const was=DN_PICK.hear&&DN_PICK.hear.k;dnHearStop();if(was===k||!DN_SONGS[k]){dnSongRedraw();return;}
@@ -1470,7 +1479,7 @@ function dnResultTable(a,why){
   const header=cols.map(([label])=>`<th scope="col">${label}</th>`).join('');
   const row=(name,side)=>`<tr><th scope="row">${name}</th>${cols.map(col=>`<td class="${col[3]}">${col[side]}</td>`).join('')}</tr>`;
   return `<table class="dnResults" aria-label="Dance results"><thead><tr><th scope="col">Dancer</th>${header}</tr></thead>
-    <tbody>${row('You',1)}${row(nm,2)}</tbody></table>`;
+    <tbody>${row('You',1)}${dnPractice()?'':row(nm,2)}</tbody></table>`;
 }
 /* 🏆 (27 Nov 2026, owner: the score screen) a banner over the dancers' heads and one card each at the sides of the room, never over a face or a body */
 function dnResultCards(a,why){
@@ -1485,6 +1494,7 @@ function dnResultCards(a,why){
       <div class="st" aria-label="${st} of 5 stars">${'★'.repeat(st)}<i>${'★'.repeat(5-st)}</i></div><div class="cb">🔥 Best combo <b>${best}</b></div><div class="chips">${chips}</div></div>`;};
   const mine=ours.counts.slice(0,5),yours=[0,1,2,3,4].map(theirs);
   const ob=dnSolo()?other.best:other.best?'≥'+other.best:'—';
+  if(dnPractice())return card('You',D.sc,mine,ours.best,false,'me');   /* 🐾 practice: only your own score */
   return card('You',D.sc,mine,ours.best,D.result>0,'me')+card(nm,D.osc,yours,ob,D.result<0,'you');
 }
 function dnKeepResults(){
@@ -1521,12 +1531,13 @@ function dnEnd(why){
       addXP('sport',3);hardEvent('dance',1);qEvent('dance');change();
     }
     D.resultAt=performance.now();
-    const title=D.result>0?'<span class="dnWinCrown" aria-hidden="true">👑</span> You win!':D.result<0?'🏆 '+esc(dnNm(nm))+' wins!':'🤝 A tie!';
-    const note=dnSolo()?'Practice round.':coins?`You got ${coins} 🪙!`:'Great dancing!';
+    const pr=dnPractice(),pet=pr&&D.bot&&D.bot.pet;if(pr)D.result=0;
+    const title=pr?'🪩 Practice done!':D.result>0?'<span class="dnWinCrown" aria-hidden="true">👑</span> You win!':D.result<0?'🏆 '+esc(dnNm(nm))+' wins!':'🤝 A tie!';
+    const note=pet?esc(dnNm(pet.d.name))+' danced along perfectly! 🐾':dnSolo()?'Practice round.':coins?`You got ${coins} 🪙!`:'Great dancing!';
     const details=D.style?dnResultCards(a,why):`<p class="line">You <b>${D.sc}</b> · ${esc(nm)} <b>${D.osc}</b></p>`;
     const limits=!dnSolo()&&D.style?'<p class="dnResultNote">≥ counts the hits your game saw. A dash means the detail wasn’t shared.</p>':'';
     SFX.yay();
-    D.resultHtml=`<div class="dnResultHeader dnRB ${D.result>0?'win':D.result<0?'lose':'tie'}"><div><div class="who${D.result>0&&!dnCalm()?' dnResultsWin':''}" style="--c:${D.result>0?'#ffe08a':'#ffb7d6'}">${title}<small class="dnSub">${why==='gone'?esc(nm)+' had to go. ':D.result<0?'💛 Nice try! ':''}${note}</small></div></div>
+    D.resultHtml=`<div class="dnResultHeader dnRB ${D.result>0?'win':D.result<0?'lose':'tie'}"><div><div class="who${D.result>0&&!dnCalm()?' dnResultsWin':''}${pr?' dnPr':''}" style="--c:${D.result>0?'#ffe08a':'#ffb7d6'}">${title}<small class="dnSub">${why==='gone'?esc(nm)+' had to go. ':D.result<0?'💛 Nice try! ':''}${note}</small></div></div>
       ${dnCalm()?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(18)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dnagain">↻ Again</button><button class="btn butter" data-a="dnother">🎵 Other song</button><button class="btn white" data-a="dnbye">👋 Done</button></div></div>${details}${limits}`;
     openPanel(D.resultHtml,{bottom:true,lock:true,cls:'dnres'});
     setTimeout(()=>{if(D.mine?.r===id&&D.mine.st==='done')D.mine=null;},5000);
@@ -1558,7 +1569,7 @@ ACT.dnother=()=>{   /* 🎵 3 Dec: back to the song screen */
 ACT.dnbye=()=>{dnLeave();if(!DN_TEST)toast('🪩 Another round? Tap Dance! on the floor.',2.6);};
 function dnLeave(){const D=DANCE;D.spin=null;dnSpinHide();D.res=false;D.resultCamera=null;D.resultHtml='';dnStageOff();dnSpotsOff();
   if($('card').classList.contains('dnres'))closePanel();
-  if(D.bot){dnDropPerson(D.bot.av);D.bot=null;D.mine=null;}
+  if(D.bot){dnDropPerson(D.bot.av);D.bot=null;D.mine=null;}document.body.classList.remove('dnPractice');
   if(P.ride&&P.ride.kind==='dance')P.ride=null;if(D.me){if(DN_TEST)dnDropPerson(D.me);else scene.remove(D.me.root);D.me=null;}camera.zoom=1;resize();}   /* (27 Nov: the dance's wide lens and zoom went back to normal only on the next screen resize: the view stayed stretched) */   /* back from the dance view */
 function dnDropPerson(person){scene.remove(person.root);person.root.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}
 function dnNm(n){n=String(n||'');return n.length>13?n.slice(0,12)+'…':n;}   /* a long name ends in … in the score bar */
@@ -2555,11 +2566,13 @@ function dnTestRound(f,pick){   /* 🎵 3 Dec: also practice in the game (pick =
     dn:{r,st:'go',sc:0,mv:-1,ld:0,k:0}};
   bot.av=makePerson(lookToPerson({hair:'#704d2d',top:'#7fdcb5',style:'short',eyes:'happy',bottom:'#37a4fc'}));
   bakePerson(bot.av);scene.add(bot.av.root);
+  if(!DN_TEST){scene.remove(bot.av.root);const pet=DN_PICK.pet&&dnPets().find(p=>p.d.id===DN_PICK.pet);bot.pet=pet||null;bot.nm=pet?pet.d.name:'';bot.perfect=!!pet;bot.alone=!pet;}   /* 🐾 the partner is your pet (seen) or nobody */
   DANCE.bot=bot;
   const s=realMs()+4000;
   DANCE.mine={r,w:bot.peer,st:'go',s,sc:0,mv:-1,ld:1,k:0};
   dnBegin(s,bot,1);
-  bot.next=0;bot.dn.s=s;bot.events=dnBotPlan(r,DANCE.pat);
+  bot.next=0;bot.dn.s=s;bot.events=bot.alone?[]:bot.perfect?DANCE.pat.map((n,i)=>({i,d:n.d,t:n.t,grade:0})):dnBotPlan(r,DANCE.pat);
+  document.body.classList.toggle('dnPractice',dnPractice());
 }
 function dnTestTick(dt){
   hpLights(dt);dnTick(dt);
@@ -2595,7 +2608,7 @@ function dnBotTick(bot,t){
     const e=bot.events[bot.next++],note=D.pat[e.i];
     if(note)D.otherNotes[e.i]=e.grade<=DN_OK?1:2;
     if(e.grade>DN_OK){dnRate(1,e.grade,e.d,t);continue;}
-    dnRate(1,e.grade,e.d,t,0,e.t-note.t);
+    dnRate(1,e.grade,e.d,t,0,e.t-note.t);if(bot.pet){D.petHop=performance.now();D.petSpin=(e.i%2?.7:-.7);}   /* 🐾 your pet hops on every beat it hits */
     dn.sc+=DN_RATINGS[e.grade].points;
     dn.k++;
     if(note.len>0){const hp=Math.round(note.len*DN_HOLD_POINTS);dn.sc+=hp;dn.hb=(dn.hb||0)+hp;}   /* the test buddy always holds to the end */
@@ -3276,7 +3289,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   updSky();lampTick();dnRoomLight();mfRoomLight();if(AQ_STEPS[AQ.lv].far&&CUR&&CUR.type==='out'){const f=AQ_STEPS[AQ.lv].far;FOG.far=Math.min(FOG.far,f);FOG.near=Math.min(FOG.near,f*.45);}
   aqTick();AQ.farT+=dt;if(AQ.farT>.5||AQ.farL!==(AQ_STEPS[AQ.lv].far&&CUR&&CUR.type==='out'?CUR:null)){AQ.farT=0;aqFar();}
   if(DANCE.on&&DANCE.style)dnLaneDraw();
-  mfPeers();renderer.render(scene,camera);
+  mfPeers();dnPetPose();renderer.render(scene,camera);
 }
 /* ================= 🎩 MAFIA: the Velvet Room (4 Dec 2026, owner) =================
    A secret club in flat 31 (floor 3, the apartments by the park). A round table for 7: real friends in the room plus townspeople bots in hats.
