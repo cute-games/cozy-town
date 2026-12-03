@@ -208,7 +208,7 @@ function initMaterials(gl2){
 
 /* ---- primitive builders: y is the bottom unless o.center; every solid gets an ink outline hull ---- */
 const OT=.03;
-const SNOW_GROUND=1,SNOW_CROWN=2,SNOW_DUST=4,SNOW_SAND=6,SNOW_HILL=7,SNOW_DECK=8,SNOW_GARDEN=9;
+const SNOW_GROUND=1,SNOW_CROWN=2,SNOW_DUST=4,SNOW_SAND=6,SNOW_HILL=7,SNOW_DECK=8,SNOW_GARDEN=9,SNOW_PALM=10;
 const WINTER_SNOW={level:{value:0},patches:null,surfaces:null,caps:null};
 function snowPatches(){
   // Periodic value noise makes the same rounded drifts at the same world coordinates.
@@ -262,6 +262,7 @@ function snowMaterial(material,kind){
       uniform sampler2D winterPatches;
       ${kind==='garden'?'varying vec2 winterBedUV;':''}
     `).replace('#include <color_fragment>',`#include <color_fragment>
+      float deepSnow=smoothstep(0.69,0.90,winterLevel),snowWeight=0.0;
       if(winterSurface.w>0.5&&winterLevel>0.0){
         float up=clamp(winterSurface.z,0.0,1.0);
         vec3 blueSnow=vec3(0.839,0.886,0.941);
@@ -269,11 +270,15 @@ function snowMaterial(material,kind){
         ${kind==='cap'?`
           float drift=texture2D(winterPatches,winterSurface.xy/56.0).r;
           if(drift>mix(0.36,1.08,winterLevel))discard;
-          float lip=winterSurface.w;
-          vec3 snowColor=mix(whiteSnow,blueSnow,smoothstep(0.75,1.82,lip)*0.82);
-          diffuseColor.rgb=mix(snowColor,vec3(0.29,0.32,0.43),smoothstep(1.87,1.99,lip));
+          float lip=winterSurface.w,ink=smoothstep(1.87,1.99,lip);
+          float edge=smoothstep(0.75,1.82,lip)*0.82;
+          vec3 top=mix(whiteSnow,whiteSnow*vec3(0.94,0.96,1.0),deepSnow);
+          vec3 snowColor=mix(top,blueSnow*mix(1.0,0.92,deepSnow),max(edge,deepSnow*(1.0-up)*0.84));
+          diffuseColor.rgb=mix(snowColor,vec3(0.29,0.32,0.43),ink);
+          snowWeight=deepSnow*(1.0-ink);
         `:`
           float coat=winterSurface.w,surface=floor(coat+0.001);
+          float shape=(coat-surface)/0.9;
           float scale=surface==7.0?128.0:surface==6.0||surface==8.0?68.0:31.0;
           float drift=texture2D(winterPatches,winterSurface.xy/scale).r;
           vec3 snowColor=mix(blueSnow,whiteSnow,smoothstep(0.0,0.93,up));
@@ -283,21 +288,34 @@ function snowMaterial(material,kind){
             float spread=0.28+0.78*buildUp*buildUp*buildUp;
             cover=smoothstep(drift-.13,drift+.13,spread);
             snowColor=mix(blueSnow*0.90,whiteSnow,0.18+0.58*smoothstep(0.17,0.86,drift));
+            vec3 settled=mix(blueSnow*0.88,whiteSnow*vec3(0.94,0.98,1.0),0.12+0.76*drift);
+            snowColor=mix(snowColor,settled,deepSnow);
           }else if(surface==7.0){
             // A continuous pale coat on the hills, with bluer slopes and no hard patch boundaries.
             float crown=smoothstep(0.43,0.99,up);
             float dust=0.12+0.20*crown+0.075*drift;
             cover=mix(dust,1.0,smoothstep(0.52,0.91,winterLevel));
             snowColor=mix(blueSnow*0.88,whiteSnow,crown*0.88);
+            float ridge=smoothstep(0.70,0.99,0.82*shape+0.18*up);
+            vec3 slope=mix(blueSnow*vec3(0.70,0.79,0.91),whiteSnow*vec3(0.94,0.97,1.0),ridge);
+            snowColor=mix(snowColor,slope,deepSnow);
           }else if(surface==8.0){
-            float spread=mix(0.12,0.86,smoothstep(0.49,0.98,winterLevel));
-            cover=smoothstep(drift-.095,drift+.095,spread)*0.84*smoothstep(0.24,0.83,up);
+            // Snow stays near the edges of the deck. The walking line has even, light dust.
+            float depth=smoothstep(0.48,0.91,winterLevel),edge=abs(shape*2.0-1.0);
+            float bank=mix(1.02,0.65,depth)+0.06*(drift-0.5);
+            float rim=smoothstep(bank,bank+0.16,edge);
+            cover=mix(0.14*depth,0.96,rim)*smoothstep(0.08,0.86,up);
+            snowColor=mix(blueSnow*0.91,whiteSnow*vec3(0.94,0.97,1.0),rim*0.68);
+          }else if(surface==10.0){
+            // A narrow dusting on the upper ribs, with the green fronds showing underneath.
+            float rib=smoothstep(0.52,0.88,shape)*smoothstep(0.10,0.68,up);
+            cover=rib*mix(0.26,0.93,smoothstep(0.46,0.93,winterLevel));
+            snowColor=mix(blueSnow,whiteSnow,smoothstep(0.38,0.94,up));
           }else{
             cover=smoothstep(drift-.055,drift+.055,mix(-.03,1.08,winterLevel));
             if(coat<1.5||surface==9.0)cover=mix(cover,1.0,smoothstep(0.76,0.89,winterLevel));
             else{
-              float height=(coat>=4.0?coat-4.0:coat-2.0)/.9;
-              float top=up*.64+height*.36;
+              float top=up*.64+shape*.36;
               cover*=smoothstep(.64-.32*winterLevel,.77-.32*winterLevel,top);
               if(coat>=4.0)cover*=.30;
             }
@@ -306,18 +324,28 @@ function snowMaterial(material,kind){
               ${kind==='garden'?`vec2 margin=min(winterBedUV,1.0-winterBedUV);
                 edge=smoothstep(0.0,0.17,min(margin.x,margin.y));`:''}
               snowColor=mix(blueSnow*0.90,whiteSnow,0.50*smoothstep(0.25,0.83,drift)+0.50*edge);
+              float crown=${kind==='garden'?'edge*(0.78+0.22*drift)':'0.34+0.42*drift'};
+              vec3 settled=mix(blueSnow*vec3(0.85,0.90,0.98),whiteSnow*vec3(0.94,0.97,1.0),crown);
+              snowColor=mix(snowColor,settled,deepSnow);
               cover*=smoothstep(0.20,0.75,up);
             }
           }
           ${kind==='ground'?'cover*=smoothstep(0.20,0.75,up);':''}
           diffuseColor.rgb=mix(diffuseColor.rgb,snowColor,cover);
+          snowWeight=deepSnow*cover;
         `}
       }
       ${kind==='cap'?'else discard;':''}
     `);
-    if(kind==='cap')shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`
-      // Preserve the winter tint under clouds and moonlight using reflected light only.
-      gl_FragColor.rgb*=mix(1.18,1.0,smoothstep(1.85,2.0,winterSurface.w));
+    shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`
+      ${kind==='cap'?'gl_FragColor.rgb*=mix(1.18,1.0,smoothstep(1.85,2.0,winterSurface.w));':''}
+      // Roll off strong direct light before it clips the snow to white. Leave moonlight intact.
+      float bright=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));
+      float excess=max(0.0,bright-0.82);
+      if(snowWeight>0.0&&excess>0.0){
+        float soft=0.82+0.162*excess/(excess+0.095);
+        gl_FragColor.rgb*=mix(1.0,min(1.0,soft/bright),snowWeight);
+      }
       #include <tonemapping_fragment>
     `);
   };
@@ -428,11 +456,12 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
       if(src.attributes.snowCoat)g.setAttribute('snowCoat',src.attributes.snowCoat.clone());
       else if(coat){
         const weights=new Float32Array(n);
-        if(coat===SNOW_GROUND||coat>=SNOW_SAND)weights.fill(coat);
+        if(coat===SNOW_GROUND||coat===SNOW_SAND||coat===SNOW_GARDEN)weights.fill(coat);
         else{
           if(!src.boundingBox)src.computeBoundingBox();
-          const low=src.boundingBox.min.y,range=Math.max(.001,src.boundingBox.max.y-low);
-          for(let i=0;i<n;i++)weights[i]=coat+.9*(p.getY(i)-low)/range;
+          const across=coat===SNOW_DECK,axis=across?'z':'y';
+          const low=src.boundingBox.min[axis],range=Math.max(.001,src.boundingBox.max[axis]-low);
+          for(let i=0;i<n;i++)weights[i]=coat+.9*((across?p.getZ(i):p.getY(i))-low)/range;
         }
         g.setAttribute('snowCoat',new THREE.BufferAttribute(weights,1));
       }
