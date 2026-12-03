@@ -823,15 +823,15 @@ function foodModel(g,k,x,y,z){
 
 /* ---- street props ---- */
 function tree(g,x,z,s=1){TREES.push([x,z,s,g]);const c=pick(TREE_COLS);   /* 🍂 the season's colours (job 11) */
-  cyl(g,.15*s,.2*s,2.3*s,'#9b6b4a',x,0,z,{seg:8});sph(g,1.15*s,c,x,3.05*s,z,{ws:12,hs:9});sph(g,.75*s,c,x+.7*s,2.75*s,z+.15*s,{ws:10,hs:8});sph(g,.72*s,c,x-.62*s,2.8*s,z-.3*s,{ws:10,hs:8});sph(g,.62*s,c,x+.1*s,3.6*s,z+.4*s,{ws:10,hs:8});}
-function pine(g,x,z,s=1){cyl(g,.14*s,.18*s,.8*s,'#9b6b4a',x,0,z,{seg:8});const c=pick(PINE_COLS);cone(g,1.2*s,1.6*s,c,x,.7*s,z,{seg:9});cone(g,.92*s,1.4*s,c,x,1.55*s,z,{seg:9});cone(g,.62*s,1.2*s,c,x,2.35*s,z,{seg:9});}
-function lampPost(g,x,z){LAMPXZ.push([x,z]);cyl(g,.07,.1,3,'#5a5f8c',x,0,z,{seg:8});cyl(g,.16,.16,.08,'#5a5f8c',x,2.95,z,{seg:10});sph(g,.19,null,x,3.21,z,{mat:LAMP,ol:.02,ws:12,hs:8});cone(g,.27,.24,'#5a5f8c',x,3.33,z,{seg:10});}
-function bench(g,x,z,ry=0){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);box(p,1.6,.08,.5,'#e0905e',0,.42,0);box(p,1.6,.36,.07,'#e0905e',0,.58,-.22);for(const sx of[-.7,.7]){box(p,.08,.42,.08,'#5a5f8c',sx,0,.15);box(p,.08,.95,.08,'#5a5f8c',sx,0,-.2);}
+  cyl(g,.15*s,.2*s,2.3*s,'#9b6b4a',x,0,z,{seg:8});sph(g,1.15*s,c,x,3.05*s,z,{ws:12,hs:9,snow:SNOW_CROWN});sph(g,.75*s,c,x+.7*s,2.75*s,z+.15*s,{ws:10,hs:8,snow:SNOW_CROWN});sph(g,.72*s,c,x-.62*s,2.8*s,z-.3*s,{ws:10,hs:8,snow:SNOW_CROWN});sph(g,.62*s,c,x+.1*s,3.6*s,z+.4*s,{ws:10,hs:8,snow:SNOW_CROWN});}
+function pine(g,x,z,s=1){cyl(g,.14*s,.18*s,.8*s,'#9b6b4a',x,0,z,{seg:8});const c=pick(PINE_COLS);cone(g,1.2*s,1.6*s,c,x,.7*s,z,{seg:9,snow:SNOW_CROWN});cone(g,.92*s,1.4*s,c,x,1.55*s,z,{seg:9,snow:SNOW_CROWN});cone(g,.62*s,1.2*s,c,x,2.35*s,z,{seg:9,snow:SNOW_CROWN});}
+function lampPost(g,x,z){LAMPXZ.push([x,z]);cyl(g,.07,.1,3,'#5a5f8c',x,0,z,{seg:8});cyl(g,.16,.16,.08,'#5a5f8c',x,2.95,z,{seg:10});sph(g,.19,null,x,3.21,z,{mat:LAMP,ol:.02,ws:12,hs:8});cone(g,.27,.24,'#5a5f8c',x,3.33,z,{seg:10,snow:SNOW_DUST});}
+function bench(g,x,z,ry=0){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);box(p,1.6,.08,.5,'#e0905e',0,.42,0,{snow:SNOW_DUST});box(p,1.6,.36,.07,'#e0905e',0,.58,-.22,{snow:SNOW_DUST});for(const sx of[-.7,.7]){box(p,.08,.42,.08,'#5a5f8c',sx,0,.15);box(p,.08,.95,.08,'#5a5f8c',sx,0,-.2);}
   if(BENCH_L&&!BENCH_SKIP)benchReg(BENCH_L,p,BENCH_SKIP<0);return p;}   /* 🪑 2 seats on every bench (night 3, job 5) */
 function bin(g,x,z){cyl(g,.25,.22,.75,'#5fd4b0',x,0,z,{seg:12});cyl(g,.28,.28,.07,'#3fb08f',x,.75,z,{seg:12});}
 function hydrant(g,x,z){cyl(g,.13,.15,.5,'#ff6b6b',x,0,z,{seg:10});sph(g,.13,'#ff6b6b',x,.52,z,{ws:10,hs:6});box(g,.36,.08,.08,'#ff6b6b',x,.3,z);}
 function car(g,x,z,ry,c){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);
-  box(p,1.7,.62,3.4,c,0,.3,0);box(p,1.5,.6,1.9,shade(c,.08),0,.92,-.15);box(p,1.53,.4,1.6,'#a9dcff',0,1.0,-.15,{ol:false});
+  box(p,1.7,.62,3.4,c,0,.3,0);box(p,1.5,.6,1.9,shade(c,.08),0,.92,-.15,{snow:SNOW_DUST});box(p,1.53,.4,1.6,'#a9dcff',0,1.0,-.15,{ol:false});
   for(const sx of[-.78,.78])for(const sz of[-1.1,1.1])cyl(p,.32,.32,.24,'#3d3550',sx,.32,sz,{rz:Math.PI/2,center:true,seg:14});
   for(const sx of[-.55,.55]){box(p,.3,.14,.04,'#fff6d6',sx,.62,1.7,{ol:.012});box(p,.3,.12,.04,'#ff6b6b',sx,.64,-1.7,{ol:.012});}}
 function ironFence(g,x1,z1,x2,z2,L){const len=Math.hypot(x2-x1,z2-z1),ang=Math.atan2(x2-x1,z2-z1),C='#3c6b58';
@@ -846,17 +846,17 @@ function fireTruck(g,x,z,ry){const p=new THREE.Group();p.position.set(x,0,z);p.r
   box(p,1.6,.12,3.2,'#d8dcea',0,1.6,-.9);for(let i=0;i<6;i++)box(p,1.4,.06,.08,'#ffffff',0,1.72,-2.3+i*.5,{ol:false});
   for(const sx of[-.95,.95])for(const sz of[-1.7,1.6])cyl(p,.42,.42,.3,'#3d3550',sx,.42,sz,{rz:Math.PI/2,center:true,seg:14});
   sph(p,.14,'#7cc8ff',-.5,2.45,1.6,{ws:8,hs:6,ol:.012});sph(p,.14,'#ff4d4d',.5,2.45,1.6,{ws:8,hs:6,ol:.012});box(p,1.7,.25,.05,'#ffffff',0,.75,2.62,{ol:false});}
-function hedge(g,x1,z1,x2,z2,L){box(g,Math.abs(x2-x1),1.05,Math.abs(z2-z1),'#5fbf74',(x1+x2)/2,0,(z1+z2)/2,{ol:.04});if(L)col(L,x1,z1,x2,z2);}
+function hedge(g,x1,z1,x2,z2,L){box(g,Math.abs(x2-x1),1.05,Math.abs(z2-z1),'#5fbf74',(x1+x2)/2,0,(z1+z2)/2,{ol:.04,snow:SNOW_CROWN});if(L)col(L,x1,z1,x2,z2);}
 /* a block standing on the grass whose ink shell (t thick) starts 1.5 cm above the ground: the shell's underside can't flicker through the grass */
-function hbox(g,w,h,d,c,x,z,t){const m=box(g,w,h,d,c,x,0,z,{ol:false}),k=h+t-.015,o=new THREE.Mesh(new THREE.BoxGeometry(w+2*t,k,d+2*t),OL);o.position.set(x,.015+k/2,z);g.add(o);return m;}
+function hbox(g,w,h,d,c,x,z,t){const m=box(g,w,h,d,c,x,0,z,{ol:false,snow:SNOW_CROWN}),k=h+t-.015,o=new THREE.Mesh(new THREE.BoxGeometry(w+2*t,k,d+2*t),OL);o.position.set(x,.015+k/2,z);g.add(o);return m;}
 function fence(g,x1,z1,x2,z2,L,c='#ffffff'){const len=Math.hypot(x2-x1,z2-z1),n=Math.max(1,Math.round(len/.9)),ang=Math.atan2(x2-x1,z2-z1);
-  for(let i=0;i<=n;i++){const t=i/n;box(g,.1,.85,.1,c,x1+(x2-x1)*t,0,z1+(z2-z1)*t,{ol:.02});}
-  for(const y of[.32,.62]){const p=new THREE.Group();p.position.set((x1+x2)/2,y,(z1+z2)/2);p.rotation.y=ang;g.add(p);box(p,.05,.1,len,c,0,0,0,{ol:.02});}
+  for(let i=0;i<=n;i++){const t=i/n;box(g,.1,.85,.1,c,x1+(x2-x1)*t,0,z1+(z2-z1)*t,{ol:.02,snow:SNOW_DUST});}
+  for(const y of[.32,.62]){const p=new THREE.Group();p.position.set((x1+x2)/2,y,(z1+z2)/2);p.rotation.y=ang;g.add(p);box(p,.05,.1,len,c,0,0,0,{ol:.02,snow:SNOW_DUST});}
   if(L)col(L,Math.min(x1,x2)-.08,Math.min(z1,z2)-.08,Math.max(x1,x2)+.08,Math.max(z1,z2)+.08);}
-function flowerBed(g,x,z,w,d){box(g,w,.22,d,'#9b6b4a',x,0,z,{ol:.02});const r=seeded(Math.round(x*7+z*13));const n=Math.round(w*d*5),Q=[];for(let i=0;i<n;i++){const fx=x-w/2+.15+r()*(w-.3),fz=z-d/2+.15+r()*(d-.3);if(Q.some(q=>Math.hypot(q[0]-fx,q[1]-fz)<.2))continue;Q.push([fx,fz]);   /* no two flowers inside each other (run 4, job 6) */cyl(g,.015,.015,.2,'#4fae5c',fx,.22,fz,{seg:4,ol:false});sph(g,.08,['#ff7aa8','#ffd45c','#ffffff','#b79cff','#ff8a6b'][(r()*5)|0],fx,.46,fz,{ws:8,hs:6,ol:.015});}}
+function flowerBed(g,x,z,w,d){box(g,w,.22,d,'#9b6b4a',x,0,z,{ol:.02,snow:SNOW_CROWN});const r=seeded(Math.round(x*7+z*13));const n=Math.round(w*d*5),Q=[];for(let i=0;i<n;i++){const fx=x-w/2+.15+r()*(w-.3),fz=z-d/2+.15+r()*(d-.3);if(Q.some(q=>Math.hypot(q[0]-fx,q[1]-fz)<.2))continue;Q.push([fx,fz]);   /* no two flowers inside each other (run 4, job 6) */cyl(g,.015,.015,.2,'#4fae5c',fx,.22,fz,{seg:4,ol:false});sph(g,.08,['#ff7aa8','#ffd45c','#ffffff','#b79cff','#ff8a6b'][(r()*5)|0],fx,.46,fz,{ws:8,hs:6,ol:.015});}}
 function trafficLight(g,x,z,ry){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);cyl(p,.07,.08,3,'#5a5f8c',0,0,0,{seg:8});box(p,.36,.95,.3,'#3d3550',0,2.55,0);
   sph(p,.11,null,0,3.28,.14,{mat:new THREE.MeshBasicMaterial({color:'#7a3b48'}),ol:false});sph(p,.11,null,0,2.98,.14,{mat:new THREE.MeshBasicMaterial({color:'#7a6a3b'}),ol:false});sph(p,.11,null,0,2.68,.14,{mat:new THREE.MeshBasicMaterial({color:'#5dff9c'}),ol:false});}
-function mailbox(g,x,z,ry){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);box(p,.1,1,.1,'#9b6b4a',0,0,0);box(p,.34,.3,.5,'#7cc8ff',0,1,0);cyl(p,.17,.17,.5,'#7cc8ff',0,1.3,0,{rx:Math.PI/2,center:true,seg:14});box(p,.04,.3,.1,'#ff6b6b',.2,1.15,.1,{ol:.015});}
+function mailbox(g,x,z,ry){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);box(p,.1,1,.1,'#9b6b4a',0,0,0);box(p,.34,.3,.5,'#7cc8ff',0,1,0);cyl(p,.17,.17,.5,'#7cc8ff',0,1.3,0,{rx:Math.PI/2,center:true,seg:14,snow:SNOW_DUST});box(p,.04,.3,.1,'#ff6b6b',.2,1.15,.1,{ol:.015});}
 
 /* ---- building parts ---- */
 function windowAt(g,x,y,z,ry,fc='#ffffff',w=1,h=1.25,dc){const p=new THREE.Group();p.position.set(x,y,z);p.rotation.y=ry;g.add(p);
@@ -878,19 +878,19 @@ function buildingIn(g,o){
   const {x,z,w,d,h}=o,f=o.face||1,fz=z+f*d/2,ry=f>0?0:Math.PI,trim=o.trim||shade(o.wall,-.12);
   box(g,w,h,d,o.wall,x,0,z);box(g,w+.14,.4,d+.14,trim,x,0,z,{ol:.02});
   if(o.gable&&o.fgable){const a=w/2+.5,H=o.rh||2.2,th=Math.atan2(H,a),Ls=Math.hypot(a,H)+.12;   /* 🏡 a tall house turns its roof's pointed end to the street: from the pavement below, a side roof looked flat (run 4, stage 3) */
-    for(const s of[1,-1])box(g,Ls,.2,d+.8,o.roof,x+s*a/2,h+H/2-.06,z,{rz:-s*th,center:true,ol:.04});
+    for(const s of[1,-1])box(g,Ls,.2,d+.8,o.roof,x+s*a/2,h+H/2-.06,z,{rz:-s*th,center:true,ol:.04,cap:.14});
     prism(g,d-.04,w-.04,H*.96,o.wall,x,h,z,{ol:false,ry:Math.PI/2});
     if(o.chimney!==false){box(g,.7,1.8,.7,trim,x+w*.27,h+.5,z-d*.18);box(g,.9,.18,.9,shade(trim,-.1),x+w*.27,h+2.3,z-d*.18,{ol:.02});}
-    box(g,.32,.16,d+.9,shade(o.roof,-.1),x,h+H-.1,z,{ol:.03});box(g,w+.1,.22,d+.1,trim,x,h-.22,z,{ol:.015});
+    box(g,.32,.16,d+.9,shade(o.roof,-.1),x,h+H-.1,z,{ol:.03,cap:.13});box(g,w+.1,.22,d+.1,trim,x,h-.22,z,{ol:.015});
     windowAt(g,x,h+.35,fz+f*.02,ry,'#ffffff',.7,.7);}
   else if(o.gable){const a=d/2+.5,H=o.rh||2.2,th=Math.atan2(H,a),Ls=Math.hypot(a,H)+.12;
-    for(const s of[1,-1])box(g,w+.8,.2,Ls,o.roof,x,h+H/2-.06,z+s*a/2,{rx:s*th,center:true,ol:.04});
+    for(const s of[1,-1])box(g,w+.8,.2,Ls,o.roof,x,h+H/2-.06,z+s*a/2,{rx:s*th,center:true,ol:.04,cap:.14});
     prism(g,w-.04,d-.04,H*.96,o.wall,x,h,z,{ol:false});
     if(o.chimney!==false){box(g,.7,1.8,.7,trim,x+w*.27,h+.5,z-d*.18);box(g,.9,.18,.9,shade(trim,-.1),x+w*.27,h+2.3,z-d*.18,{ol:.02});}
     /* 🏡 roof ridge, a trim band under the eaves, a little round-top attic window in each side gable */
-    box(g,w+.9,.16,.32,shade(o.roof,-.1),x,h+H-.1,z,{ol:.03});box(g,w+.1,.22,d+.1,trim,x,h-.22,z,{ol:.015});
+    box(g,w+.9,.16,.32,shade(o.roof,-.1),x,h+H-.1,z,{ol:.03,cap:.13});box(g,w+.1,.22,d+.1,trim,x,h-.22,z,{ol:.015});
     for(const s of[-1,1])windowAt(g,x+s*(w/2+.02),h+.3,z,s*Math.PI/2,'#ffffff',.62,.62);}
-  else{box(g,w+.3,.5,d+.3,trim,x,h,z,{ol:.04});box(g,w-.2,.06,d-.2,o.roof||'#a7a9cf',x,h+.3,z,{ol:false});
+  else{box(g,w+.3,.5,d+.3,trim,x,h,z,{ol:.04,cap:.16});box(g,w-.2,.06,d-.2,o.roof||'#a7a9cf',x,h+.3,z,{ol:false});
     /* 🏢 a white line under the roof edge and corner posts at the front */
     box(g,w+.18,.14,d+.18,'#ffffff',x,h-.14,z,{ol:.015});for(const s of[-1,1])box(g,.34,h-.14,.34,trim,x+s*(w/2-.06),0,fz-f*.06,{ol:.02});}   /* (run 4 finish: 11 cm out from the wall, not 7: the wall's ink shell, 4 cm behind the post's face, showed through it as a dashed line from across the street) */
   const fl=o.floors||Math.max(1,Math.round((h-.4)/3.1)),nW=Math.max(1,Math.floor((w-.8)/2.3));
@@ -902,7 +902,7 @@ function buildingIn(g,o){
   if(o.door)doorAt(g,o.door.x,fz+f*.02,ry,o.door.c||'#ff7aa8',o.door.glass);
   /* 🚪 a little roof over the front door (shops have their awning) */
   if(o.door&&!o.shop){const p=new THREE.Group();p.position.set(o.door.x,0,fz+f*.02);p.rotation.y=ry;g.add(p);
-    if(o.gable)prism(p,.95,2.1,.5,o.roof,0,2.62,.47,{ry:Math.PI/2,ol:.03});else box(p,2.3,.16,1.0,o.door.glass?trim:o.door.c,0,2.62,.5,{ol:.03});
+    if(o.gable)prism(p,.95,2.1,.5,o.roof,0,2.62,.47,{ry:Math.PI/2,ol:.03,cap:.09});else box(p,2.3,.16,1.0,o.door.glass?trim:o.door.c,0,2.62,.5,{ol:.03,cap:.09});
     for(const s of[-1,1])box(p,.1,.36,.42,'#ffffff',s*.9,2.26,.21,{ol:.012});bake(p,false);p.userData.keep=1;}   /* (24 Nov 2026: the flat door roofs too, school, library, flats: in the morning sun its shadow was a dark band down the wall beside the school door) */   /* (run 4, stage 3: a house's little door roof and its brackets cast no shadow: on the wall they were dark smudges round the door) */
   if(o.shop){const p=new THREE.Group();p.position.set(x,0,fz);p.rotation.y=ry;g.add(p);
     const ww=Math.min((w-2.2)/2-.45,w/2-1.8);   /* the frame and sill end 3 cm short of the corner post (run 4, stage 3: they ran 7 to 22 cm into it, and its side, seen almost edge-on, flickered through the glass as a dashed line) */
@@ -910,6 +910,13 @@ function buildingIn(g,o){
       /* 🌼 a flower box on each shop window sill */
       box(p,ww-.1,.2,.22,'#e3a96f',cx,.57,.2,{ol:.015});box(p,ww-.2,.07,.16,'#6fd884',cx,.77,.2,{ol:false});const n=Math.max(3,Math.round(ww/.5));for(let i=0;i<n;i++)sph(p,.14,SHOP_FLOWERS[(i+(s>0?2:0))%5],cx-ww/2+(i+.5)*ww/n,.95,.22,{ws:6,hs:4,ol:.012});}
     const n=Math.round((w+.4)/.6),sw=(w+.4)/n;
+    // Trace the continuous cloth once. Individual stripes keep their original edging.
+    if(SEASON==='winter'){
+      const support=new THREE.Mesh(new THREE.BoxGeometry(w+.4,.08,1.5),mat(o.awning));
+      support.position.set(0,2.86,.7);support.rotation.x=.32;
+      // Build the cap in the awning's frame, without adding the guide to the scene.
+      snowRoof(support,.085,p);support.geometry.dispose();
+    }
     for(let i=0;i<n;i++)box(p,sw,.08,1.5,i%2?'#ffffff':o.awning,-(w+.4)/2+sw*(i+.5),2.86,.7,{rx:.32,ol:.012,center:true});
     for(let i=0;i<n;i++)box(p,sw,.26,.04,i%2?'#ffffff':o.awning,-(w+.4)/2+sw*(i+.5),2.36,1.42,{ol:.012});
     for(const s of[-1,1])box(p,.04,.26,1.5,o.awning,s*((w+.4)/2-.02),2.699,.646,{rx:.32,ol:.012,center:true});   /* its two ends closed by a side valance (run 4 finish: seen from one end, the open far end looked like a strip hanging in the air past the shop's corner) */
@@ -952,12 +959,12 @@ function benchYard(j){for(const b of BENCHES){if(!b.yard)continue;for(const s of
    and tacos from 7:00 to 23:00 like the long-hours shops (SHUT.truck, LONG_SHOP). Mr. Patty stands inside (made with the other keepers). Cheap: toon boxes, one sign */
 function foodTruck(st0,L,x0,z0,ry){const B='#ff8a6b',W='#ffffff',x=0,z=0,c=Math.cos(ry||0),sn=Math.sin(ry||0),at=(a,b)=>[x0+a*c+b*sn,z0-a*sn+b*c];   /* (stage 5: built turned by ry round its spot; col box, sign and order spot turn with it) */
   const st=new THREE.Group();st.position.set(x0,0,z0);st.rotation.y=ry||0;st0.add(st);const sgG=new THREE.Group();sgG.position.copy(st.position);sgG.rotation.y=st.rotation.y;L.g.add(sgG);
-  box(st,2.2,1.9,3.7,B,x,.5,z-.35);box(st,2.3,.12,3.8,W,x,2.4,z-.35,{ol:.015});   /* the body and its roof */
+  box(st,2.2,1.9,3.7,B,x,.5,z-.35);box(st,2.3,.12,3.8,W,x,2.4,z-.35,{ol:.015,cap:.08});   /* the body and its roof */
   box(st,2.1,1.25,1.1,B,x,.5,z+2.05);box(st,1.9,.6,.08,'#bfe6ff',x,1.1,z+2.58,{ol:.012});box(st,2.2,.35,.25,'#5a5f8c',x,.4,z+2.72);   /* the cab, the windscreen (2 cm proud of the cab's front: it was flush with it and flickered, run 4, job 6), the bumper */
   for(const s of[-1,1])box(st,.28,.28,.28,'#fff1b8',x+s*.76,.76,z+2.5,{ol:.012});   /* headlights over the bumper, inside the cab's width (they used to share the cab's side face and sit in the windscreen) */
   for(const [wx,wz] of [[-1.1,-1.4],[1.1,-1.4],[-1.1,1.8],[1.1,1.8]]){cyl(st,.38,.38,.3,'#3d2c5e',x+wx,.38,z+wz,{rz:Math.PI/2,center:true,seg:12,ol:.015});cyl(st,.16,.16,.34,'#c8cde0',x+wx,.38,z+wz,{rz:Math.PI/2,center:true,seg:8,ol:false});}   /* the hub 2 cm proud of the tyre (it was 1 cm) */
   box(st,.06,.95,2.3,'#7cc8ff',x+1.1,1.15,z-.35,{ol:.012});box(st,.55,.08,2.5,W,x+1.33,1.08,z-.35,{ol:.015});   /* the serving window and the counter */
-  for(let i=0;i<6;i++)box(st,1.1,.05,.42,i%2?W:'#ff6b6b',x+1.62,2.22,z-1.4+i*.42,{rz:.32,ol:false});{const ref=new THREE.Object3D();ref.position.set(x+1.62,2.245,z-.35);ref.rotation.z=.32;hull(st,new THREE.BoxGeometry(1.124,.074,2.544),ref,{});}   /* the striped awning: six slats, one outline around the whole (each slat's own outline drew dark seams and specks, run 4, job 6) */
+  for(let i=0;i<6;i++)box(st,1.1,.05,.42,i%2?W:'#ff6b6b',x+1.62,2.22,z-1.4+i*.42,{rz:.32,ol:false,snow:SNOW_CROWN});{const ref=new THREE.Object3D();ref.position.set(x+1.62,2.245,z-.35);ref.rotation.z=.32;hull(st,new THREE.BoxGeometry(1.124,.074,2.544),ref,{});}   /* the striped awning: six slats, one outline around the whole (each slat's own outline drew dark seams and specks, run 4, job 6) */
   /* a burger, a box of fries and a hot dog on the counter */
   cyl(st,.13,.13,.05,'#c98f5e',x+1.35,1.16,z+.5,{seg:10,ol:.01});box(st,.26,.03,.26,'#ffd45c',x+1.35,1.21,z+.5,{ol:false});sph(st,.13,'#e0a874',x+1.35,1.26,z+.5,{s:[1,.6,1],ws:10,hs:6,ol:.01});
   box(st,.2,.2,.14,'#ff6b6b',x+1.35,1.16,z-.3,{ol:.01});for(let i=0;i<4;i++)box(st,.03,.3,.03,'#ffd45c',x+1.28+i*.045,1.2,z-.3,{ol:false});

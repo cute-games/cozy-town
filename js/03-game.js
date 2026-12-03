@@ -223,7 +223,7 @@ const CD={};function cool(k,s){const t=performance.now();if(CD[k]&&t-CD[k]<s*100
 const PLOTS=[];let PLANT=null;
 function plotStage(st){if(!st||!st.seed)return -1;if(st.g>=1)return 3;if(st.g>=.5)return 2;if(st.g>=.12)return 1;return 0;}
 function gardenInit(){S.garden=S.garden||[];   /* (run 4, stage 2 end: the list keeps the length it was saved with; a new pot gets its entry when you first use it, so an old save re-saves unchanged) */
-  if(!PLOTS.length){const L=LOC.city,G=YARD.gin;for(const pl of L.plots){const soilM=toon({color:'#7a5236'});
+  if(!PLOTS.length){const L=LOC.city,G=YARD.gin;for(const pl of L.plots){const soilM=snowGroundMaterial(toon({color:'#7a5236'}));
     const grp=new THREE.Group();grp.position.set(pl.x,pl.pot?.34:.175,pl.z);if(pl.pot)grp.scale.setScalar(.55);G.add(grp);const rec={pl,soil:null,soilM,grp,key:'',icon:null,iconK:''};   /* (the soil is made when the spot opens: stage 3) */   /* 🪴 a pot grows the same crop, smaller */
     rec.target=pl.pot?{x:pl.x,z:pl.z,r:1.5,obj:grp,icon:'🌱',label:()=>plotLabel(rec),act:()=>usePlot(rec)}:{x:pl.x,z:pl.z,r:1.6,rect:{x1:pl.x-.92,z1:pl.z-.62,x2:pl.x+.92,z2:pl.z+.62},obj:grp,icon:'🌱',label:()=>plotLabel(rec),act:()=>usePlot(rec)};L.inter.push(rec.target);yardInt(rec.target);rec.target.when=()=>YARD.on&&plotOpen(pl.i);PLOTS.push(rec);}}   /* (a spot shows and can be used only once it is open: stage 3) */
   yardLv();}
@@ -927,7 +927,7 @@ function wkSpawnApart(w){for(let t=0;t<6;t++){const o=WALKERS.find(q=>q!==w&&q.s
    (wxAt(day,hour): sunny, cloudy, rain or snow, by the season's shares; snow only in winter and the Christmas window), so two players with
    the same clock see the same weather, and nothing new is sent online. The last game hour of a block fades into the next (wxNow().k).
    Rain: a greyer sky, a softer sun, rain lines around you, a quiet rain sound outdoors (only with sound on). Snow: flakes around you, and
-   the grass turns white while it snows and for the next block. Nothing falls indoors. No thunder. wxForce(kind) is for the tests */
+   a fresh layer builds up while it snows and lasts for the next block. Nothing falls indoors. No thunder. wxForce(kind) is for the tests */
 const WX={force:null,forceHv:null,cur:'sunny',ov:0,rain:0,snow:0,cloud:0,hv:0,rbw:0,cover:0,t:0,snd:null,sndG:null,sky:0,kind:'cloudy'};
 /* 🌫️ the sky in bad weather (top, bottom), by day; at night it goes towards a dark grey. Rain and snow only fall once the sky is grey (item 2: the owner saw rain under a blue sky: the old
    sky only went 60% grey, and the rain lines started in the first minutes of the change while the sky was still blue) */
@@ -998,10 +998,13 @@ function wxTick(dt){if(!scene)return;wxBuild();const w=wxNow(),mix=(k)=>(w.a===k
   {const bad=clamp((cloud+rain+snow)/.4,0,1);WX.sky=bad*bad*(3-2*bad);WX.kind=snow>=rain&&snow>=cloud?'snow':rain>=cloud?'rain':'cloudy';
    WX.ov=WX.sky*(cloud*.8+rain*(.9+.1*w.hv)+snow*.85)/(cloud+rain+snow||1);}   /* ☁️ how overcast: 0 clear, .8 cloudy, .9 light rain, 1 heavy rain (sky update: it softens the sun and its shadows) */   /* the sky is fully grey in the first part of a change (run 4, item 2) */
   {const ic=S?skyIc():'';if(ic!==WX.shown){WX.shown=ic;hudT=1;}}   /* the chip shows a new sky at once (run 4 finish: the sky as you see it) */
-  /* snow stays on the grass for the block after a snow block */
+  /* Fresh snow lasts one block. The outdoor base follows the real calendar. */
   let cover=snow;if(S&&!WX.force&&cover<1){const h=S.time,b=Math.floor(h/3);let d0=S.day|0,b0=b-1;if(b0<0){b0=7;d0--;}if(wxAt(d0,b0*3+1.5)==='snow')cover=1;}
   WX.cover=cover;const out=!!CUR&&CUR.type==='out'&&PLAYING;
-  if(GRASS_M){_c1.set('#86d36a').lerp(_c2.set('#eef4f8'),cover);GRASS_M.color.lerp(_c1,Math.min(1,dt*1.5));}
+  if(SEASON==='winter'){
+    if(WX.t>=snowDateAt){snowBase=winterSnowBase(realDate());snowDateAt=WX.t+1;}
+    WINTER_SNOW.level.value=Math.min(1,snowBase+.25*cover);
+  }
   const cam=camera.position;for(const o of[RAINM,SNOWM]){if(!o)continue;o.position.set(cam.x,cam.y-5,cam.z);o.material.uniforms.t.value=WX.t;}
   const leaf=out&&SEASON==='autumn'&&rain<.3&&snow<.3?1-Math.max(rain,snow):0;
   const rv=clamp((rain-.3)/.7,0,1),snv=clamp((snow-.3)/.7,0,1);   /* rain and snow only once the sky is grey (run 4, item 2) */
@@ -1011,7 +1014,19 @@ function wxTick(dt){if(!scene)return;wxBuild();const w=wxNow(),mix=(k)=>(w.a===k
 const SEASON_COLS={spring:{tree:['#9fe08a','#b4ea8e','#8fd97e','#a6e68c','#ffc9dc'],pine:['#5fc484','#6bcf8c']},summer:{tree:['#7ed37a','#6cc97c','#93dc76'],pine:['#4fb37a','#5bbf7e']},
   autumn:{tree:['#ff9f43','#ff6b4a','#ffd45c','#e8734a','#ffb347'],pine:['#4fa36f','#56ad76']},winter:{tree:['#cfe8dc','#dff2ea','#b8dcc8','#e8f4ee'],pine:['#9ccfb6','#b7dfcc']}};
 let SEASON='summer',TREE_COLS=SEASON_COLS.summer.tree,PINE_COLS=SEASON_COLS.summer.pine;
-function seasonSet(){try{SEASON=seasonOf(realDate());}catch(e){SEASON='summer';}const C=SEASON_COLS[SEASON]||SEASON_COLS.summer;TREE_COLS=C.tree;PINE_COLS=C.pine;}
+let snowBase=0,snowDateAt=0;
+function winterSnowBase(date){
+  const month=date.getMonth(),day=date.getDate()+date.getHours()/24+date.getMinutes()/1440;
+  if(month===11)return day<27?lerp(.45,1,sstep(1,24,day)):lerp(1,.92,sstep(27,32,day));
+  if(month===0)return lerp(.92,.88,sstep(1,32,day));
+  if(month===1)return lerp(.88,.50,sstep(1,new Date(date.getFullYear(),2,0).getDate(),day));
+  return 0;
+}
+function seasonSet(){
+  const date=realDate();SEASON=seasonOf(date);
+  const C=SEASON_COLS[SEASON]||SEASON_COLS.summer;TREE_COLS=C.tree;PINE_COLS=C.pine;
+  snowBase=SEASON==='winter'?winterSnowBase(date):0;WINTER_SNOW.level.value=snowBase;
+}
 /* 👵 three grandmas (run 4, items 8 and 20). The twelve who sat on the benches by the town houses are gone (the benches stay, two seats each).
    The three walk round town with the one clock: the real day is cut into 80-second turns, and in each turn every grandma has a place to be (a shop
    door, the school, the park, the Flower Corner gate, the bus stop, the beach gate…); every few turns two of them sit on the duck-pond bench, feed
@@ -1632,7 +1647,7 @@ function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children])lp.g
   const fl=clamp(o.fl||(o.big?2:1),1,6),big=fl>1,hg=new THREE.Group(),opt={x:lp.hx,z:lp.hz,w:9,d:7,h:big?3.8+3.2*(fl-1):3.8,wall:o.col||pal[0],trim:'#ffffff',roof:pal[1],face:lp.s<0?1:-1,gable:true,fgable:big,rh:big?2.8:2.6,chimney:true,door:{x:lp.hx,c:'#5fd4b0'}};   /* 🏡 as many floors as the owner has, in the owner's colour (run 4, items 22, 23) */
   if(big)opt.floors=fl;building(hg,opt);for(const bx of[-19.8,-14.2]){const [x,z]=lotPt(lp.j,bx,-10.6);flowerBed(hg,x,z,3,.9);}
   lp.gdKey=o.k===laneMe()?'':(o.gd||'');if(lp.gdKey)for(const row of lp.gdKey.split(';').slice(0,40)){const [i,seed,sg]=row.split(','),pl=YARD_ALL[+i];if(!pl||!SEEDS[seed])continue;const [x,z]=lotPt(lp.j,pl[1],pl[2]),pot=+i>=6;   /* 🌱 a friend's garden: their soil and crops at the same spots as in a yard (their presence says what grows; old versions send nothing); pots too (run 4, item 22) */
-    if(pot){cyl(hg,.26,.2,.3,'#c9805a',x,0,z,{seg:10,ol:.015});}else box(hg,1.8,.16,1.2,'#b07a52',x,0,z,{ol:.02});const cg=new THREE.Group();cg.position.set(x,pot?.34:.16,z);cg.rotation.y=lp.s<0?0:Math.PI;if(pot)cg.scale.setScalar(.55);hg.add(cg);buildCrop(cg,seed,clamp(+sg|0,0,3));}
+    if(pot){cyl(hg,.26,.2,.3,'#c9805a',x,0,z,{seg:10,ol:.015});}else box(hg,1.8,.16,1.2,'#b07a52',x,0,z,{ol:.02,snow:SNOW_CROWN});const cg=new THREE.Group();cg.position.set(x,pot?.34:.16,z);cg.rotation.y=lp.s<0?0:Math.PI;if(pot)cg.scale.setScalar(.55);hg.add(cg);buildCrop(cg,seed,clamp(+sg|0,0,3));}
   /* 🏡 a friend's yard at their levels, with their training gear, from their presence yd (stage 3; old versions send none: their lot looks as before) */
   if(o.k!==laneMe()&&/^[1-3][1-3][a-o]{0,15}[TPD]{0,3}$/.test(o.yd||'')){const T=(x,z)=>lotPt(lp.j,x,z),pl=+o.yd[1],ry=lp.s<0?0:Math.PI;yardShell(hg,{cols:lp.yc,ox:0,oz:0},+o.yd[0],pl,T);
     if(pl>=3)for(const c of o.yd.replace(/[^TPD]/g,'')){const id=BHOME_IDS[BHOME_L.indexOf(c)],m=bhomeModel(id),[x,z]=T(m.position.x,m.position.z);m.position.set(x,0,z);m.rotation.y+=ry;hg.add(m);}   /* 🏡 their big pet homes (stage 4b) */

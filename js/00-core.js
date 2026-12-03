@@ -208,21 +208,142 @@ function initMaterials(gl2){
 
 /* ---- primitive builders: y is the bottom unless o.center; every solid gets an ink outline hull ---- */
 const OT=.03;
-function place(g,m,o,x,y,z){m.position.set(x,y,z);if(o.rx)m.rotation.x=o.rx;if(o.ry)m.rotation.y=o.ry;if(o.rz)m.rotation.z=o.rz;if(o.s)m.scale.set(o.s[0],o.s[1],o.s[2]);g.add(m);return m;}
+const SNOW_GROUND=1,SNOW_CROWN=2,SNOW_DUST=4;
+const WINTER_SNOW={level:{value:0},patches:null,surfaces:null,caps:null};
+function snowPatches(){
+  // Periodic value noise makes the same rounded drifts at the same world coordinates.
+  const size=128,r=seeded(120326),data=new Uint8Array(size*size*4);
+  const octave=(cells)=>{
+    const grid=Float32Array.from({length:cells*cells},()=>r());
+    const at=(x,z)=>grid[((z+cells)%cells)*cells+(x+cells)%cells];
+    return (x,z)=>{
+      const u=x*cells/size,v=z*cells/size,i=Math.floor(u),j=Math.floor(v);
+      const a=u-i,b=v-j,tx=a*a*(3-2*a),tz=b*b*(3-2*b);
+      return lerp(lerp(at(i,j),at(i+1,j),tx),lerp(at(i,j+1),at(i+1,j+1),tx),tz);
+    };
+  };
+  const broad=octave(17),fine=octave(43);
+  for(let z=0;z<size;z++)for(let x=0;x<size;x++)data[(z*size+x)*4]=255*(.78*broad(x,z)+.22*fine(x,z));
+  const map=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
+  map.wrapS=map.wrapT=THREE.RepeatWrapping;
+  map.generateMipmaps=true;map.minFilter=THREE.LinearMipmapLinearFilter;map.magFilter=THREE.LinearFilter;
+  map.needsUpdate=true;
+  return map;
+}
+function snowMaterial(material,kind){
+  const snow=WINTER_SNOW;
+  snow.patches||=snowPatches();
+  material.customProgramCacheKey=()=>SHADE_FIX.toString()+':winter-'+kind;
+  material.onBeforeCompile=shader=>{
+    SHADE_FIX(shader);
+    shader.uniforms.winterLevel=snow.level;
+    shader.uniforms.winterPatches={value:snow.patches};
+    shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+      varying vec4 winterSurface;
+      uniform float winterLevel;
+      ${kind==='cap'?'attribute float snowLift;':kind==='mixed'?'attribute float snowCoat;':''}
+    `).replace('#include <begin_vertex>',`#include <begin_vertex>
+      vec4 winterPosition=vec4(transformed,1.0);
+      vec3 winterNormal=normal;
+      #ifdef USE_INSTANCING
+        winterPosition=instanceMatrix*winterPosition;
+        winterNormal=mat3(instanceMatrix)*winterNormal;
+      #endif
+      vec3 winterWorld=(modelMatrix*winterPosition).xyz;
+      winterSurface=vec4(winterWorld.xz,normalize(mat3(modelMatrix)*winterNormal).y,${kind==='mixed'?'snowCoat':'1.0'});
+      ${kind==='cap'?'transformed.y+=snowLift*(0.30+0.70*winterLevel);':''}
+    `);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec4 winterSurface;
+      uniform float winterLevel;
+      uniform sampler2D winterPatches;
+    `).replace('#include <color_fragment>',`#include <color_fragment>
+      if(winterSurface.w>0.5&&winterLevel>0.0){
+        float drift=texture2D(winterPatches,winterSurface.xy/${kind==='cap'?'56.0':'31.0'}).r;
+        float up=clamp(winterSurface.z,0.0,1.0);
+        vec3 snowColor=mix(vec3(0.839,0.886,0.941),vec3(0.949,0.965,0.984),smoothstep(0.0,0.93,up));
+        ${kind==='cap'?`
+          float cover=mix(0.36,1.06,winterLevel);
+          if(drift>cover)discard;
+          diffuseColor.rgb=snowColor*mix(0.80,1.0,smoothstep(0.0,0.22,up));
+        `:`
+          float coat=winterSurface.w;
+          float cover=smoothstep(drift-.055,drift+.055,mix(-.03,1.08,winterLevel));
+          if(coat>=2.0){
+            float height=(coat>=4.0?coat-4.0:coat-2.0)/.9;
+            float top=up*.64+height*.36;
+            cover*=smoothstep(.64-.32*winterLevel,.77-.32*winterLevel,top);
+            if(coat>=4.0)cover*=.30;
+          }
+          ${kind==='ground'?'cover*=smoothstep(0.20,0.75,up);':''}
+          diffuseColor.rgb=mix(diffuseColor.rgb,snowColor,cover);
+        `}
+      }
+      ${kind==='cap'?'else discard;':''}
+    `);
+  };
+  return material;
+}
+function snowGroundMaterial(material){return SEASON==='winter'?snowMaterial(material,'ground'):material;}
+function snowMark(mesh,kind){if(kind&&SEASON==='winter')mesh.userData.snowCoat=kind;return mesh;}
+/* Trace the real roof's upward triangles, then close their outside edges with
+   a thin lip. Connected roof faces share their edges, including round roofs. */
+function snowRoof(mesh,depth,parent=mesh.parent){
+  if(SEASON!=='winter')return;
+  const snow=WINTER_SNOW;
+  if(!snow.caps){snow.caps=snowMaterial(toon({}),'cap');snow.caps.userData.snowCap=true;}
+  mesh.updateMatrix();
+  const g=mesh.geometry,positions=g.attributes.position,index=g.index;
+  const points=[],normals=[],heights=[],edges=new Map();
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),d=new THREE.Vector3();
+  const key=v=>[v.x,v.y,v.z].map(x=>Math.round(x*10000)).join(',');
+  const vertex=(v,lift)=>{
+    points.push(v.x,v.y+.003,v.z);normals.push(n.x,n.y,n.z);heights.push(lift);
+  };
+  const edge=(u,v)=>{
+    const x=key(u),y=key(v),id=x<y?x+'|'+y:y+'|'+x;
+    if(edges.has(id))edges.delete(id);
+    else edges.set(id,[u.clone(),v.clone()]);
+  };
+  const count=index?index.count:positions.count;
+  for(let i=0;i<count;i+=3){
+    a.fromBufferAttribute(positions,index?index.getX(i):i).applyMatrix4(mesh.matrix);
+    b.fromBufferAttribute(positions,index?index.getX(i+1):i+1).applyMatrix4(mesh.matrix);
+    c.fromBufferAttribute(positions,index?index.getX(i+2):i+2).applyMatrix4(mesh.matrix);
+    n.subVectors(b,a).cross(d.subVectors(c,a)).normalize();
+    if(n.y<=.20)continue;
+    vertex(a,depth);vertex(b,depth);vertex(c,depth);
+    edge(a,b);edge(b,c);edge(c,a);
+  }
+  for(const [u,v] of edges.values()){
+    n.set(u.z-v.z,0,v.x-u.x).normalize();
+    if(n.lengthSq()<.5)continue;
+    vertex(u,0);vertex(v,0);vertex(u,depth);
+    vertex(v,0);vertex(v,depth);vertex(u,depth);
+  }
+  if(!points.length)return;
+  const cap=new THREE.BufferGeometry();
+  cap.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  cap.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+  cap.setAttribute('snowLift',new THREE.Float32BufferAttribute(heights,1));
+  cap.computeBoundingSphere();cap.boundingSphere.radius+=depth;
+  const top=new THREE.Mesh(cap,snow.caps);top.receiveShadow=true;parent.add(top);
+}
+function place(g,m,o,x,y,z){m.position.set(x,y,z);if(o.rx)m.rotation.x=o.rx;if(o.ry)m.rotation.y=o.ry;if(o.rz)m.rotation.z=o.rz;if(o.s)m.scale.set(o.s[0],o.s[1],o.s[2]);g.add(m);return snowMark(m,o.snow);}
 function hull(g,geo,m,o){const h=new THREE.Mesh(geo,o.olMat||OL);h.position.copy(m.position);h.rotation.copy(m.rotation);h.scale.copy(m.scale);g.add(h);return h;}
-function box(g,w,h,d,c,x=0,y=0,z=0,o={}){const m=place(g,new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.BoxGeometry(w+2*t,h+2*t,d+2*t),m,o);}return m;}
-function cyl(g,rt,rb,h,c,x=0,y=0,z=0,o={}){const n=o.seg||14;const m=place(g,new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.CylinderGeometry(rt+t,rb+t,h+2*t,n),m,o);}return m;}
+function box(g,w,h,d,c,x=0,y=0,z=0,o={}){const m=place(g,new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.BoxGeometry(w+2*t,h+2*t,d+2*t),m,o);}if(o.cap)snowRoof(m,o.cap);return m;}
+function cyl(g,rt,rb,h,c,x=0,y=0,z=0,o={}){const n=o.seg||14;const m=place(g,new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.CylinderGeometry(rt+t,rb+t,h+2*t,n),m,o);}if(o.cap)snowRoof(m,o.cap);return m;}
 function sph(g,r,c,x=0,y=0,z=0,o={}){const a=o.ws||14,b=o.hs||10;const m=place(g,new THREE.Mesh(new THREE.SphereGeometry(r,a,b),o.mat||mat(c)),o,x,y,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.SphereGeometry(r+t,a,b),m,o);}return m;}
-function cone(g,r,h,c,x=0,y=0,z=0,o={}){const n=o.seg||12;const m=place(g,new THREE.Mesh(new THREE.ConeGeometry(r,h,n),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.ConeGeometry(r+t*1.6,h+t*3,n),m,o);}return m;}
-function flat(g,w,d,c,x,y,z,o={}){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),o.mat||mat(c));m.rotation.x=-Math.PI/2;if(o.ry)m.rotation.z=o.ry;m.position.set(x,y,z);g.add(m);return m;}
-function disc(g,r,c,x,y,z,o={}){const m=new THREE.Mesh(new THREE.CircleGeometry(r,o.seg||28),o.mat||mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);g.add(m);return m;}
+function cone(g,r,h,c,x=0,y=0,z=0,o={}){const n=o.seg||12;const m=place(g,new THREE.Mesh(new THREE.ConeGeometry(r,h,n),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.ConeGeometry(r+t*1.6,h+t*3,n),m,o);}if(o.cap)snowRoof(m,o.cap);return m;}
+function flat(g,w,d,c,x,y,z,o={}){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),o.mat||mat(c));m.rotation.x=-Math.PI/2;if(o.ry)m.rotation.z=o.ry;m.position.set(x,y,z);g.add(m);return snowMark(m,o.snow);}
+function disc(g,r,c,x,y,z,o={}){const m=new THREE.Mesh(new THREE.CircleGeometry(r,o.seg||28),o.mat||mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);g.add(m);return snowMark(m,o.snow);}
 function prismGeo(len,base,height,t=0){const s=new THREE.Shape(),b=base/2+t*1.8;s.moveTo(-b,-t);s.lineTo(b,-t);s.lineTo(0,height+t*1.8);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:len+2*t,bevelEnabled:false});g.rotateY(Math.PI/2);g.translate(-(len/2+t),0,0);return g;}
 function starGeo(r,t,d){const s=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,q=(i%2?r*.45:r)+t,x=Math.cos(a)*q,y=Math.sin(a)*q;if(i)s.lineTo(x,y);else s.moveTo(x,y);}s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:d+2*t,bevelEnabled:false});g.translate(0,0,-(d/2+t));return g;}
 /* the holiday tree's outline: its three cones' radius at a height (the furniture's own size; the town's big tree is it scaled up) */
 function xmasProf(y){let r=0;for(const [cy,cr,ch] of [[.25,.5,.7],[.65,.4,.6],[1.0,.28,.5]])if(y>=cy&&y<=cy+ch)r=Math.max(r,cr*(1-(y-cy)/ch));return r;}
 const STARM=new THREE.MeshBasicMaterial({color:'#ffd45c',fog:false});   /* ⭐ a star shines by itself (run 4, stage 3: the tree's star was dark at night) */
 function starOn(g,x,y,z,r,c){for(const ry of[0,Math.PI/2]){const m=new THREE.Mesh(starGeo(r,0,r*.22),c?mat(c):STARM);m.position.set(x,y,z);m.rotation.y=ry;g.add(m);hull(g,starGeo(r,r*.1,r*.22),m,{});}}   /* ⭐ two crossed flat stars: a star from every side (run 4, stage 3) */
-function prism(g,len,base,height,c,x,y,z,o={}){const m=place(g,new THREE.Mesh(prismGeo(len,base,height),o.mat||mat(c)),o,x,y,z);if(o.ol!==false)hull(g,prismGeo(len,base,height,o.ol||OT),m,o);return m;}
+function prism(g,len,base,height,c,x,y,z,o={}){const m=place(g,new THREE.Mesh(prismGeo(len,base,height),o.mat||mat(c)),o,x,y,z);if(o.ol!==false)hull(g,prismGeo(len,base,height,o.ol||OT),m,o);if(o.cap)snowRoof(m,o.cap);return m;}
 
 /* ---- merge all static meshes of a group into one mesh per material (few draw calls on iPad) ---- */
 function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();   /* frame: bake the shapes in that object's frame (the merged piece sits in root, moved back by the frame's offset: 24 Nov, the horse's joints look exactly as before) */
@@ -237,21 +358,45 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
     g.setAttribute('position',src.attributes.position.clone());
     g.setAttribute('normal',src.attributes.normal.clone());
     g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));if(o.material.userData.uv){g.setAttribute('uv',src.attributes.uv.clone());g.setAttribute('pane',src.attributes.pane.clone());}   /* (the painted window views keep their picture when baked) */
-    const vc=!!o.material.userData.plain;
-    if(vc){const n=g.attributes.position.count,C=new Float32Array(n*3),c=o.material.color;for(let i=0;i<n;i++){C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(C,3));}
+    const coat=o.userData.snowCoat,vc=!!o.material.userData.plain||o.material===WINTER_SNOW.surfaces;
+    if(vc){
+      const p=src.attributes.position,n=p.count,c=o.material.color;
+      if(o.material===WINTER_SNOW.surfaces)g.setAttribute('color',src.attributes.color.clone());
+      else{const C=new Float32Array(n*3);for(let i=0;i<n;i++){C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(C,3));}
+      if(src.attributes.snowCoat)g.setAttribute('snowCoat',src.attributes.snowCoat.clone());
+      else if(coat){
+        const weights=new Float32Array(n);
+        if(coat===SNOW_GROUND)weights.fill(coat);
+        else{
+          if(!src.boundingBox)src.computeBoundingBox();
+          const low=src.boundingBox.min.y,range=Math.max(.001,src.boundingBox.max.y-low);
+          for(let i=0;i<n;i++)weights[i]=coat+.9*(p.getY(i)-low)/range;
+        }
+        g.setAttribute('snowCoat',new THREE.BufferAttribute(weights,1));
+      }
+    }
+    if(src.attributes.snowLift)g.setAttribute('snowLift',src.attributes.snowLift.clone());
     let k=vc?'vc':o.material.uuid;if(chunk){o.getWorldPosition(_v);k+=':'+Math.floor(_v.x/chunk)+','+Math.floor(_v.z/chunk);}
     if(!buckets.has(k))buckets.set(k,{m:vc?TOONVC:o.material,l:[],vc});
     buckets.get(k).l.push(g);kill.push(o);
   });
   for(const o of kill){o.parent.remove(o);o.geometry.dispose();}
   const out=[];
-  for(const {m,l,vc} of buckets.values()){
+  for(let {m,l,vc} of buckets.values()){
     let n=0;for(const g of l)n+=g.attributes.position.count;
+    const seasonal=vc&&l.some(g=>g.attributes.snowCoat);
+    const coat=seasonal?new Float32Array(n):null,lift=m.userData.snowCap?new Float32Array(n):null;
+    if(seasonal){
+      WINTER_SNOW.surfaces||=snowMaterial(TOONVC.clone(),'mixed');
+      m=WINTER_SNOW.surfaces;
+    }
     const P=new Float32Array(n*3),N=new Float32Array(n*3),Cc=vc?new Float32Array(n*3):null,U=m.userData.uv?new Float32Array(n*2):null,U2=U?new Float32Array(n*2):null;let off=0;
-    for(const g of l){P.set(g.attributes.position.array,off*3);N.set(g.attributes.normal.array,off*3);if(Cc)Cc.set(g.attributes.color.array,off*3);if(U){U.set(g.attributes.uv.array,off*2);U2.set(g.attributes.pane.array,off*2);}off+=g.attributes.position.count;g.dispose();}
+    for(const g of l){P.set(g.attributes.position.array,off*3);N.set(g.attributes.normal.array,off*3);if(Cc)Cc.set(g.attributes.color.array,off*3);if(U){U.set(g.attributes.uv.array,off*2);U2.set(g.attributes.pane.array,off*2);}if(coat&&g.attributes.snowCoat)coat.set(g.attributes.snowCoat.array,off);if(lift)lift.set(g.attributes.snowLift.array,off);off+=g.attributes.position.count;g.dispose();}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));if(Cc)geo.setAttribute('color',new THREE.BufferAttribute(Cc,3));if(U){geo.setAttribute('uv',new THREE.BufferAttribute(U,2));geo.setAttribute('pane',new THREE.BufferAttribute(U2,2));}geo.computeBoundingSphere();
+    if(coat)geo.setAttribute('snowCoat',new THREE.BufferAttribute(coat,1));
+    if(lift){geo.setAttribute('snowLift',new THREE.BufferAttribute(lift,1));geo.boundingSphere.radius+=.22;}
     const mesh=new THREE.Mesh(geo,m);const isOL=m.side===THREE.BackSide;if(rel)rel.decompose(mesh.position,mesh.quaternion,mesh.scale);
-    mesh.castShadow=shadow&&!isOL&&!m.transparent;mesh.receiveShadow=!isOL;root.add(mesh);out.push(mesh);
+    mesh.castShadow=shadow&&!isOL&&!m.transparent&&!m.userData.snowCap;mesh.receiveShadow=!isOL;root.add(mesh);out.push(mesh);
   }
   return out;
 }
