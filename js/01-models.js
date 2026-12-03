@@ -45,10 +45,10 @@ function makePerson(L){
   const legs=[],arms=[];
   for(const sx of[-.105,.105]){const hip=new THREE.Group();hip.position.set(sx,.62,0);b.add(hip);box(hip,L.round?.19:.17,.5,L.round?.2:.19,L.bottom,0,-.5,0);
     if(L.round)sph(hip,.14,L.shoes,0,-.56,.06,{s:[1.05,.6,1.4],ws:12,hs:8});else box(hip,.19,.12,.27,L.shoes,0,-.62,.03);legs.push(hip);}
-  box(b,.44,.5,.26,L.top,0,.6,0);
+  if(!L.customBody)box(b,.44,.5,.26,L.top,0,.6,0);
   if(L.dress)cyl(b,.24,.36,.42,L.top,0,.38,0,{seg:12});
   if(L.apron)box(b,.36,.6,.03,L.apron,0,.44,.145,{ol:.015});
-  for(const sx of[-.29,.29]){const sh=new THREE.Group();sh.position.set(sx,1.05,0);b.add(sh);box(sh,.13,.4,.15,L.sleeve||L.top,0,-.4,0);box(sh,.12,.11,.13,L.skin,0,-.51,0);arms.push(sh);}
+  for(const sx of[-.29,.29]){const sh=new THREE.Group();sh.position.set(sx,1.05,0);b.add(sh);if(!L.customBody){box(sh,.13,.4,.15,L.sleeve||L.top,0,-.4,0);box(sh,.12,.11,.13,L.skin,0,-.51,0);}arms.push(sh);}
   const head=new THREE.Group();head.position.set(0,1.1,0);b.add(head);
   box(head,.5,.46,.44,L.skin);
   const fz=.222;
@@ -406,6 +406,8 @@ const FURN={
     for(let i=0;i<5;i++){const a=i/5*TAU,x=Math.cos(a)*.09,z=Math.sin(a)*.09;cyl(g,.012,.012,.3,'#4fae5c',x*.6,.28,z*.6,{seg:5,ol:false});sph(g,.07,c,x,.6,z,{ws:8,hs:6,ol:.015});}
     sph(g,.06,'#ffffff',0,.64,0,{ws:8,hs:6,ol:.015});}},
   cactus:{n:'Cactus',i:'🌵',p:35,w:.5,d:.5,b(g){cyl(g,.18,.14,.3,'#ff9ec4',0,0,0,{seg:12});cyl(g,.1,.1,.5,'#5fbf74',0,.3,0,{seg:10});sph(g,.1,'#5fbf74',0,.8,0,{ws:10,hs:8});cyl(g,.05,.05,.2,'#5fbf74',.14,.5,0,{seg:8});sph(g,.06,'#ff7aa8',0,.92,0,{ol:.012,ws:8,hs:6});}},
+  christmasrose:{n:'Christmas rose pot',i:'🌸',p:50,w:.65,d:.58,b(g){winterFlowerPot(g,'christmasrose','#f4acb5');}},
+  snowdrops:{n:'Snowdrop pot',i:'🤍',p:45,w:.62,d:.55,b(g){winterFlowerPot(g,'snowdrops','#8aa6cf');}},
   tulips:{n:'Tulip pot',i:'🌷',p:45,w:.7,d:.5,cols:['#ff7aa8','#ffd45c','#ff8a6b','#b79cff'],b(g,c){box(g,.6,.26,.32,'#fbf7ff',0,0,0);for(let i=0;i<4;i++){const x=-.21+i*.14;cyl(g,.012,.012,.32,'#4fae5c',x,.26,0,{seg:5,ol:false});cone(g,.06,.12,c,x,.56,0,{seg:6,rx:Math.PI,ol:.012});}}},
   sunflower:{n:'Sunflower',i:'🌻',p:50,w:.6,d:.6,b(g){cyl(g,.2,.15,.36,'#e88f6a',0,0,0,{seg:12});cyl(g,.025,.025,1.1,'#4fae5c',0,.36,0,{seg:6,ol:.012});sph(g,.12,'#5fbf74',.1,.75,0,{s:[1,.4,.6],ol:.012});
     const hd=new THREE.Group();hd.position.set(0,1.46,.04);hd.rotation.x=-.3;g.add(hd);
@@ -754,6 +756,7 @@ const FOODS={
   cake:{n:'Cake',i:'🍰',p:15,f:30},icecream:{n:'Ice cream',i:'🍦',p:12,f:20},
   cocoa:{n:'Hot cocoa',i:'☕',p:6,f:12},cookie:{n:'Cookie',i:'🍪',p:3,f:8},muffin:{n:'Muffin',i:'🧁',p:8,f:15},donut:{n:'Donut',i:'🍩',p:8,f:15},
   carrot:{n:'Carrot',i:'🥕',p:0,f:12},tomato:{n:'Tomato',i:'🍅',p:0,f:12},strawberry:{n:'Strawberry',i:'🍓',p:0,f:10},pumpkin:{n:'Pumpkin',i:'🎃',p:0,f:30},
+  kale:{n:'Kale',i:'🥬',p:0,f:12},brussels:{n:'Brussels sprouts',i:'🌱',p:0,f:14},
   grapes:{n:'Grapes',i:'🍇',p:5,f:6},watermelon:{n:'Watermelon',i:'🍉',p:9,f:18},cherries:{n:'Cherries',i:'🍒',p:6,f:8},orange:{n:'Orange',i:'🍊',p:5,f:6},corn:{n:'Corn',i:'🌽',p:5,f:10},
   honey:{n:'Honey',i:'🍯',p:8,f:8},popcorn:{n:'Popcorn',i:'🍿',p:6,f:10},candy:{n:'Candy',i:'🍬',p:3,f:5},tea:{n:'Tea',i:'🍵',p:5,f:8},waffle:{n:'Waffle',i:'🧇',p:9,f:20},
   bagel:{n:'Bagel',i:'🥯',p:6,f:14},pretzel:{n:'Pretzel',i:'🥨',p:6,f:14},icecake:{n:'Ice cream cake',i:'🍰',p:18,f:35},
@@ -774,7 +777,46 @@ const RECIPES=[
   {id:'hotchoc',n:'Hot chocolate',i:'☕',need:{chocolate:1,milk:1},makes:['cocoa',2]}];
 const SEEDS={carrot:{n:'Carrot',i:'🥕',p:5,h:3,yield:['carrot',2],pl:'carrots',rd:'carrots are'},tomato:{n:'Tomato',i:'🍅',p:6,h:4,yield:['tomato',3],pl:'tomatoes',rd:'tomatoes are'},
   strawberry:{n:'Strawberry',i:'🍓',p:8,h:4,yield:['strawberry',3],pl:'strawberries',rd:'strawberries are'},pumpkin:{n:'Pumpkin',i:'🎃',p:12,h:6,yield:['pumpkin',1],pl:'pumpkin',rd:'pumpkin is'},
-  sunflower:{n:'Sunflower',i:'🌻',p:8,h:5,furn:'sunflower',pl:'sunflowers',rd:'sunflowers are'},tulip:{n:'Tulip',i:'🌷',p:6,h:3,furn:'tulips',pl:'tulips',rd:'tulips are'}};
+  sunflower:{n:'Sunflower',i:'🌻',p:8,h:5,furn:'sunflower',pl:'sunflowers',rd:'sunflowers are'},tulip:{n:'Tulip',i:'🌷',p:6,h:3,furn:'tulips',pl:'tulips',rd:'tulips are'},
+  kale:{n:'Kale',i:'🥬',p:5,h:3,yield:['kale',2],pl:'kale leaves',rd:'kale leaves are',winter:true},
+  brussels:{n:'Brussels sprouts',i:'🌱',p:7,h:4,yield:['brussels',2],pl:'Brussels sprouts',rd:'Brussels sprouts are',winter:true},
+  christmasrose:{n:'Christmas rose',i:'🌸',p:8,h:5,furn:'christmasrose',pl:'Christmas roses',rd:'Christmas roses are',winter:true},
+  snowdrops:{n:'Snowdrops',i:'🤍',p:6,h:3,furn:'snowdrops',pl:'snowdrops',rd:'snowdrops are',winter:true}};
+const SEED_KEYS=Object.keys(SEEDS),WINTER_SEEDS=SEED_KEYS.filter(k=>SEEDS[k].winter),REGULAR_SEEDS=SEED_KEYS.filter(k=>!SEEDS[k].winter);
+const seasonSeeds=winter=>winter?WINTER_SEEDS:REGULAR_SEEDS;
+/* These cuttings use the same shapes in the garden and in a harvested pot. */
+function winterFlower(g,seed,stage){
+  const rose=seed==='christmasrose',h=rose?[0,.12,.27,.39][stage]:[0,.13,.31,.50][stage];
+  const stem='#357755',leaf='#468f64';
+  for(const side of[-1,1]){
+    sph(g,rose?.10:.112,leaf,side*.065,h*.24,0,{s:[rose?.66:.30,1,.42],rz:-side*(rose?.95:.53),ws:8,hs:5,ol:.008});
+  }
+  if(rose){
+    cyl(g,.013,.022,h,stem,0,0,0,{seg:6,ol:false});
+    if(stage===2)sph(g,.053,'#ca7288',0,h,.005,{s:[.72,1,.74],ws:8,hs:6,ol:.008});
+    if(stage===3)flowerShape(g,.14,'#fff0f3',0,h,.025,{nrm:[.15,.88,.45],mid:'#d5b357',spin:.32,ol:.009});
+  }else{
+    cyl(g,.012,.018,h,stem,0,0,0,{seg:6,ol:false});
+    if(stage>=2){
+      cyl(g,.012,.012,.095,stem,.037,h-.001,.01,{rz:-1.18,center:true,seg:6,ol:false});
+      sph(g,.029,'#8dc69b',.081,h+.01,.015,{ws:8,hs:6,ol:.007});
+      if(stage===2)sph(g,.032,'#e2efe5',.081,h-.023,.019,{s:[.66,1.3,.72],ws:8,hs:6,ol:.007});
+      else for(let j=0;j<3;j++){
+        const a=j*TAU/3+.55;
+        sph(g,.053,'#f8f6ff',.081+Math.cos(a)*.024,h-.052,.015+Math.sin(a)*.024,
+          {s:[.54,1.22,.50],ry:-a,rz:.24*Math.cos(a),rx:-.24*Math.sin(a),ws:9,hs:7,ol:.007});
+      }
+    }
+  }
+}
+function winterFlowerPot(g,seed,color){
+  cyl(g,.255,.18,.27,color,0,0,0,{seg:16,ol:.018});
+  cyl(g,.274,.25,.06,color,0,.235,0,{seg:16,ol:.012});
+  cyl(g,.224,.224,.017,'#715044',0,.286,0,{seg:14,ol:false});
+  for(const [x,z,r,scale] of [[-.105,.035,-.55,.88],[.091,-.05,.75,1],[.06,.105,.1,.76]]){
+    const flower=new THREE.Group();flower.position.set(x,.301,z);flower.rotation.y=r;flower.scale.setScalar(scale);g.add(flower);winterFlower(flower,seed,3);
+  }
+}
 const SHOPS={
   market:{title:'Market',items:['apple','banana','orange','grapes','cherries','watermelon','corn','bread','milk','cheese','eggs','flour','chocolate','lemon','honey','popcorn','candy','pizza','cake','icecream','sushi','riceball','noodles','dumplings','lollipop','pudding']},
   pizza:{title:'Pizzeria',items:['pizza','slice','garlic']},
@@ -784,7 +826,7 @@ const SHOPS={
   cafe:{title:'Café',items:['cocoa','cookie','muffin','donut','cake']},
   pets:{title:'Pet Shop',items:['petfood','catfood','bunnyfood','treat','ball','frisbee','yarn','mouse','squeaky','bow','hat','collar','scarf','pcrown','shades','tophat','flowerc','pflower','bowtie','hglasses','monocle','cape','wings','bpack'],furn:['petbed','petbowl','cattree','doghouse','snaketank']},
   flowers:{title:'Flower Shop',furn:FLOWER_SHOP},
-  seeds:{title:'Seed box',items:Object.keys(SEEDS).map(k=>'seed_'+k)},
+  seeds:{title:'Seed box',items:SEED_KEYS.map(k=>'seed_'+k)},
   beach:{title:'Beach kiosk',items:['popsicle','icecream','coconut','watermelon']},
   truck:{title:'Food truck',items:['burger','fries','hotdog','taco']},
 };

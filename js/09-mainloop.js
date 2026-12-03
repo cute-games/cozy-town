@@ -22,7 +22,7 @@ const RAISED=[];
 function supportAt(x,z){let h=0;for(const r of RAISED){if(r.R!==undefined){const d=Math.hypot(x-r.x,z-r.z);if(d<r.R)h=Math.max(h,r.h*Math.sqrt(1-(d/r.R)*(d/r.R)));}else if(Math.abs(x-r.x)<=r.w/2&&Math.abs(z-r.z)<=r.d/2)h=Math.max(h,r.h);}return h;}
 function holPiece(k,x,z,bottom,hang){HOL.pieces.push(hang?{k,x,z,hang}:{k,x,z,b:bottom,s:supportAt(x,z)});}
 function holCheck(){if(!LOC.city)return;const d=realDate(),h=holidayOf(d),key=h?h+':'+d.getFullYear():null;if(key===HOL.key)return;holClear();HOL.key=key;HOL.cur=h;if(h){try{holBuild(h);}catch(e){console.error(e);}}fcGate(!!h);}   /* the year is part of the key: a new year's Easter deals new egg spots (run 4, job 11) */   /* 🚪 the Flower Corner's gate opens in a holiday month (run 4, job 4) */
-function holTick(dt){HOL.t+=dt;if(HOL.t<2)return;HOL.t=0;holCheck();extraCheck();}   /* 🎉 extraCheck: New Year and the school party (run 4, job 11) */
+function holTick(dt){HOL.t+=dt;if(HOL.t<2)return;HOL.t=0;holCheck();extraCheck();freezeGarden(realDate());}   /* 🎉 extraCheck: New Year and the school party (run 4, job 11) */
 function holClear(){const L=LOC.city;if(HOL.g){L.g.remove(HOL.g);HOL.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.userData.hol)o.material.dispose();});HOL.g=null;}
   for(const c of HOL.cols){const i=L.cols.indexOf(c);if(i>=0)L.cols.splice(i,1);}HOL.cols=[];L.inter=L.inter.filter(t=>!t.hol);HOL.n=0;HOL.anim=[];HOL.pieces=[];HOL.ghosts=[];HOL.bulbs=null;HOL.eggs=null;HOL.eggG=null;HOL.eggN=0;HOL.petals=null;HOL.santa=null;HOL.santaXZ=null;HOL.bunny=null;HOL.bunnyXZ=null;spookClear();}
 /* ===== 🎉 run 4, job 17 (item 32): house parties and the dance game. At your mailbox: 📬 Check mail or 🎉 Host a party (pick a time on the one clock). Everyone playing hears about
@@ -2923,12 +2923,61 @@ function ptImg(id){const p=(S&&S.ptPics||[]).find(q=>q.id===id);return p&&p.u?`<
 /* ===== 🎅💗🐰 run 4, job 11: the other holidays at the Flower Corner (the holiday spot of job 4), New Year and the school party ===== */
 const HOL_SPOT=[-19.6,-12.6];   /* the holiday spot inside the Flower Corner: the big tree in December, the heart fountain in February; clear of the stepping stones, the mounds and the bushes */
 /* 🎅 Santa stands by the tree and gives coins once per real day: 10 on 1 Dec, a little more each day, 300 on 31 Dec */
-function santaBuild(L,G,XT){const p=makePerson({skin:'#ffe0c2',hair:'#ffffff',style:'short',eyes:'happy',mouth:'smile',top:'#d3262f',sleeve:'#d3262f',bottom:'#d3262f',shoes:'#2e2347',hat:'beanie',hatc:'#d3262f',scale:1.12,nohat:1,round:true});
-  {const h=p.head;box(h,.34,.17,.1,'#ffffff',0,-.07,.2,{ol:false});box(h,.22,.06,.05,'#ffffff',0,.1,.225,{ol:false});box(h,.62,.08,.54,'#ffffff',0,.41,0,{ol:false});}   /* a beard, a moustache, the hat's white brim */
-  {const h=p.head;box(h,.4,.22,.14,'#ffffff',0,-.13,.22,{ol:false});sph(h,.05,'#ff8a8a',-.14,-.02,.25,{ws:6,hs:5,ol:false});sph(h,.05,'#ff8a8a',.14,-.02,.25,{ws:6,hs:5,ol:false});}   /* a fuller beard and rosy cheeks (run 4, stage 3) */
-  const x=XT[0]+2.95,z=XT[1]-.5;p.root.position.set(x,0,z);p.root.rotation.y=.06;G.add(p.root);HOL.santa=p;HOL.santaXZ=[L.ox+x,L.oz+z];holPiece('santa',x,z,0);HOL.n++;   /* 🎅 he faces the gate, where you come in, and waves (not baked: his arm moves; run 4, stage 3: he stood with his back to the path) */
-  if(p.arms&&p.arms[1]){p.arms[1].rotation.z=-2.3;const a=p.arms[1];cyl(a,.13,.13,.035,'#ffd45c',0,-.64,.09,{rx:Math.PI/2,center:true,seg:18,ol:.012});cyl(a,.085,.085,.045,'#f2b632',0,-.64,.09,{rx:Math.PI/2,center:true,seg:18,ol:false});}   /* 🪙 a big gold coin in his waving hand: he gives coins (run 4, stage 3) */
-  inter(L,{x,z,r:2.2,icon:'🎅',label:'Talk to Santa',act:santaTalk,obj:p.root,hol:1});}
+function santaSleeve(arm,elbow,wrist,color){
+  const A=new THREE.Vector3(),E=new THREE.Vector3(...elbow),W=new THREE.Vector3(...wrist),up=new THREE.Vector3(0,1,0);
+  const sleeve=(from,to,r0,r1,ink,outline)=>{
+    const dir=to.clone().sub(from),mid=from.clone().lerp(to,.5);
+    const m=cyl(arm,r1,r0,dir.length(),ink,mid.x,mid.y,mid.z,{seg:12,center:true,ol:outline});
+    m.quaternion.setFromUnitVectors(up,dir.normalize());
+    if(outline)arm.children[arm.children.length-1].quaternion.copy(m.quaternion);
+  };
+  sleeve(A,E,.105,.093,color,.018);sph(arm,.099,color,E.x,E.y,E.z,{ws:10,hs:8,ol:false});
+  sleeve(E,W,.092,.068,color,.015);
+  sleeve(E.clone().lerp(W,.78),W.clone().lerp(E,-.10),.078,.075,'#fff5ed',.011);
+  sph(arm,.073,'#fff5ed',W.x,W.y+.035,W.z+.006,{s:[1,1,.85],ws:12,hs:8,ol:.012});
+}
+function santaBuild(L,G,XT){
+  const red='#d3262f',trim='#fff7ee',belt='#241e2a';
+  const p=makePerson({skin:'#ffe0c2',hair:'#ffffff',style:'short',eyes:'happy',mouth:'smile',top:red,bottom:red,shoes:'#2e2347',
+    hat:'beanie',hatc:red,scale:1.12,nohat:1,round:true,customBody:true});
+  const h=p.head;
+  box(h,.34,.17,.1,'#ffffff',0,-.07,.2,{ol:false});box(h,.22,.06,.05,'#ffffff',0,.1,.225,{ol:false});
+  box(h,.62,.08,.54,'#ffffff',0,.41,0,{ol:false});box(h,.4,.22,.14,'#ffffff',0,-.13,.22,{ol:false});
+  for(const side of[-1,1])sph(h,.05,'#ff8a8a',side*.14,-.02,.25,{ws:6,hs:5,ol:false});
+
+  // Keep the head and feet at their original heights while rounding out the coat.
+  sph(p.b,.42,red,0,.81,.045,{s:[1.13,.72,.85],ws:24,hs:16,ol:.023});
+  cyl(p.b,1,.87,.059,trim,0,.54,.045,{seg:24,s:[.31,1,.235],ol:.012});
+  cyl(p.b,1,.94,.085,belt,0,.698,.045,{seg:28,s:[.50,1,.382],ol:.012});
+  box(p.b,.181,.126,.040,'#ffd45c',0,.677,.437,{ol:.013});
+  box(p.b,.101,.063,.013,belt,0,.707,.462,{ol:false});
+  box(p.b,.065,.016,.018,'#ffdfa0',-.021,.73,.474,{ol:false});
+  p.legs[0].position.x=-.158;p.legs[1].position.x=.158;
+  p.arms[0].position.set(-.365,1.015,.036);p.arms[1].position.set(.365,1.025,.022);
+  santaSleeve(p.arms[0],[-.066,-.139,.156],[.123,-.239,.336],red);
+  santaSleeve(p.arms[1],[.223,.116,.032],[.328,.338,.058],red);
+
+  const coin=p.coin=new THREE.Group();coin.position.set(.335,.385,.134);coin.userData.keep=1;p.arms[1].add(coin);
+  cyl(coin,.144,.144,.052,'#e3a728',0,0,0,{center:true,rx:Math.PI/2,seg:22,ol:.010});
+  for(const side of[-1,1]){
+    cyl(coin,.119,.119,.012,'#ffd868',0,0,side*.028,{center:true,rx:Math.PI/2,seg:22,ol:false});
+    const stamp=new THREE.Mesh(starGeo(.064,0,.006),mat('#e6a526'));
+    stamp.position.z=side*.034;stamp.rotation.y=side<0?Math.PI:0;coin.add(stamp);
+  }
+  p.root.traverse(m=>{if(m.isMesh&&m.material===OL)m.material=OLP;});
+  const joints=[...p.legs,...p.arms,h];
+  for(const joint of joints)joint.userData.keep=1;
+  bake(p.b,false);for(const joint of joints)bake(joint,false);bake(coin,false);
+
+  const x=XT[0]+2.95,z=XT[1]-.5;
+  p.root.position.set(x,0,z);p.root.rotation.y=.06;G.add(p.root);HOL.santa=p;HOL.santaXZ=[L.ox+x,L.oz+z];holPiece('santa',x,z,0);HOL.n++;
+  inter(L,{x,z,r:2.2,icon:'🎅',label:'Talk to Santa',act:santaTalk,obj:p.root,hol:1});
+}
+function santaWave(p,t){
+  const shoulder=p.arms[1];
+  shoulder.rotation.z=Math.sin(t*5)*.24;
+  shoulder.rotation.y=Math.sin(t*5+.62)*.14;
+}
 function santaCoins(d){return Math.round(10+(d.getDate()-1)*290/30);}
 function santaTalk(){const d=realDate(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();SFX.talk();
   if(S.santa===key){toast('🎅 “Ho ho ho! You had your coins today. Come back tomorrow for a few more!”',3.6);return;}
@@ -3110,7 +3159,7 @@ const HOL_BULB_COLS=['#ff4d6d','#ffd45c','#7cc8ff','#5fd4b0'],BULB_PALE=new THRE
 function holAnim(now){if(!HOL.g)return;const t=(now/1000)%1e4;
   if(HOL.bulbs){const k=Math.floor(t*2.5)%4;HOL.bulbs.forEach((m,i)=>{m.color.set(HOL_BULB_COLS[i]);if((i+k)%4===0)m.color.lerp(BULB_PALE,.62);});}   /* 💡 the tree's bulbs blink in turn, by day too (run 4, stage 3) */HOL.g.traverse(o=>{if(o.material&&o.material.uniforms&&o.material.uniforms.tm)o.material.uniforms.tm.value=t;});
   for(const [o,xz,r0] of [[HOL.santa&&HOL.santa.root,HOL.santaXZ,.06],[HOL.bunny,HOL.bunnyXZ,.3]]){if(!o||!xz||CUR!==LOC.city)continue;const d=Math.hypot(P.x-xz[0],P.z-xz[1]),want=d<7?Math.atan2(P.x-xz[0],P.z-xz[1]):r0;o.rotation.y=angLerp(o.rotation.y,want,.08);}   /* 🎅🐰 they turn to you when you come close (run 4, stage 3) */
-  if(HOL.santa&&HOL.santa.arms&&HOL.santa.arms[1]){const a=HOL.santa.arms[1];a.rotation.z=-2.3+Math.sin(t*5)*.32;a.rotation.x=Math.sin(t*5+1)*.12;}}   /* 👋 Santa's wave */
+  if(HOL.santa)santaWave(HOL.santa,t);}
 /* 👻 the Spooky path (run 4, job 3): a winding purple-lit trail through the Flower Corner (the holiday spot, job 4), 21 m long (the park's old path was 13.6 m),
    open after 18:00 in October. 6 scare spots with 5 kinds of soft scares: a ghost, a skeleton, a zombie, a bat swarm and a pumpkin head. When one pops up you stop
    and turn smoothly to face it, the view shakes a little and a soft spooky sound plays (only with sound on). Each spot once per night per player; never in jobs,

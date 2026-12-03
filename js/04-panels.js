@@ -187,9 +187,11 @@ ACT.gvyes=()=>{const d=GV;GV=null;const i=d?S.pets.indexOf(d):-1;if(i<0){closePa
 /* shops */
 let SHOP=null;
 function openShop(k){SHOP=k;const sh=SHOPS[k];SFX.talk();
-  const list=(sh.items||[]).map(id=>({id,...itemInfo(id)})).concat((sh.furn||[]).map(t=>({id:t,n:FURN[t].n,i:FURN[t].i,p:FURN[t].p,f:1})));
+  const winter=k==='seeds'&&gardenWinter();
+  const stock=k==='seeds'?seasonSeeds(winter).map(seed=>'seed_'+seed):sh.items||[];
+  const list=stock.map(id=>({id,...itemInfo(id)})).concat((sh.furn||[]).map(t=>({id:t,n:FURN[t].n,i:FURN[t].i,p:FURN[t].p,f:1})));
   openPanel(`<div class="hd"><h2>${sh.title}</h2><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
-    ${shutNote(k)}${k==='market'?farmSellHTML():''}${sh.furn?'<p class="note">Furniture and decorations go to 📦 My stuff. Place them at home with&nbsp;🛋️&nbsp;Decorate.</p>':''}${newInHTML(k)}
+    ${shutNote(k)}${k==='seeds'&&winter?'<p class="note">❄️ These seeds grow in the cold.</p>':''}${k==='market'?farmSellHTML():''}${sh.furn?'<p class="note">Furniture and decorations go to 📦 My stuff. Place them at home with&nbsp;🛋️&nbsp;Decorate.</p>':''}${newInHTML(k)}
     <div class="grid" style="margin-top:10px">${list.map(it=>`<button class="it" data-a="buy:${it.id}"><span class="em">${it.i}</span><span>${it.n}</span>${k==='pets'&&PET_LOVE[it.id]?`<span class="lv" title="${PET_LOVE[it.id][1]}" aria-label="${PET_LOVE[it.id][1]}">${PET_LOVE[it.id][0]}</span>`:''}<span class="pr">${it.p} 🪙</span><span class="have" id="hv-${it.id}">${it.f?'':(S.bag[it.id]?'You have '+S.bag[it.id]:'')}</span></button>`).join('')}</div>
     ${k==='pets'?gearShopHTML()+homeShopHTML():''}
     ${k==='pets'&&S.pets.length?'<div class="row"><button class="btn white" data-a="giveaway">💔 Give a pet to Ms. Paws</button></div>':''}`);}
@@ -220,7 +222,9 @@ function openYardSign(){SFX.talk();openPanel(`<div class="hd"><h2>🏡 My yard</
 ACT.yardup=k=>{const U=YARD_UP[k];if(!U)return;const lv=yLv(k),nx=lv+1;if(nx>3||sk(U.sk).lv<yardNeed(nx))return;const pr=U.p[nx-1];
   if(S.coins<pr){SFX.no();toast('Not enough coins yet! 🪙 '+earnTip(),3.6);return;}
   S.coins-=pr;S.yard[k]=nx;yardLv();SFX.yay();toast(k==='garden'?`🌱 Garden level ${nx}! Your garden is bigger, with 3 new beds at the back.`:nx>=3?'🐾 Pet yard level 3! The big-pets area behind the new gate is yours.':'🐾 Pet yard level 2! A play corner behind the shed, and room for the agility course.',4.6);change();openYardSign();};
-ACT.buy=(id,b)=>{if(shutBuy(SHOP))return;const sh=SHOPS[SHOP],F=(sh.furn&&sh.furn.includes(id))?FURN[id]:null,info=F||itemInfo(id);
+ACT.buy=(id,b)=>{if(shutBuy(SHOP))return;const sh=SHOPS[SHOP];if(!sh)return;
+  if(SHOP==='seeds'&&(!id.startsWith('seed_')||!seasonSeeds(gardenWinter()).includes(id.slice(5)))){openShop('seeds');return;}
+  const F=(sh.furn&&sh.furn.includes(id))?FURN[id]:null,info=F||itemInfo(id);if(!info)return;
   if(S.coins<info.p){SFX.no();toast('Not enough coins yet! 🪙 '+earnTip(),3.6);return;}
   S.coins-=info.p;SFX.coin();
   if(F){S.home.store.push({u:uid(),t:id,c:F.cols?(id==='snaketank'?F.cols[0]:pick(F.cols)):null,x:0,z:0,r:0});toast(F.i+' '+F.n+' is waiting in 📦 My stuff at home!');}
