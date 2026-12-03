@@ -17,13 +17,15 @@ LAB = REPO / 'tools/dance-lab'
 SONG = sys.argv[1]
 SOURCE = REPO / sys.argv[2]
 RATE = 44100
-SECONDS = 85
+SECONDS = int(__import__('os').environ.get('DANCE_SECONDS', 85))   # 3 Dec: Alley Cat v2 is 4 loops, each faster (61 s)
 PREROLL = 1.5
 HOP = .0025
 # Short windows around the bent vocal-sample attacks in the original loop.
 MEOWS = tuple(float(x) for x in sys.argv[3].split(',')) if len(sys.argv) > 3 and sys.argv[3] else ()
 SCALE = float(__import__('os').environ.get('DANCE_SCALE', 9))   # accent strength scale: 9 for Alley Cat; a louder-mixed song gets less so the same share of hits counts as big
 SPEEDS = {'steady': (1, 1, 1, 1, 1, 1), 'fast': (1, 1, 1.06, 1.12, 1.12, 1.12)}
+_sp = __import__('os').environ.get('DANCE_SPEEDS')   # e.g. '1,1.08,1.16,1.25' = both profiles speed up loop by loop
+if _sp: SPEEDS = {'steady': tuple(float(x) for x in _sp.split(',')), 'fast': tuple(float(x) for x in _sp.split(','))}
 
 
 def ffmpeg(*args, data=None):

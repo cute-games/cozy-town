@@ -83,15 +83,15 @@ async def main():
         await B.tap('#dnYes'); await both(P3, 4, .3)
         gs = await B.ev("()=>({mode:DN_PICK.mode,open:$('card').classList.contains('dnSongCard'),st:DANCE.mine&&DANCE.mine.st})")
         note(gs['open'] and gs['mode'] == 'guest' and gs['st'] == 'pk', 'B: song screen after yes', gs)
-        await B.tap('#card [data-a="dnsong:a"]'); await B.step(2); await B.tap('#card [data-a="dnlvl:easy"]'); await B.step(2)
+        await B.tap('#card [data-a="dnsong:c"]'); await B.step(2); await B.tap('#card [data-a="dnlvl:easy"]'); await B.step(2)
         await B.shot('song-screen-guest', both=True)
         await B.tap('#card [data-a="dnready"]'); await both(P3, 4, .3)
         on = await until(P3, A, "()=>DANCE.on&&!!DANCE.spin", 30) and await until(P3, B, "()=>DANCE.on&&!!DANCE.spin", 30)
         sa = await A.ev("()=>({r:DANCE.r,spin:DANCE.spin&&{pk:DANCE.spin.pk,ws:DANCE.spin.ws,wl:DANCE.spin.wl},s:DANCE.s,t:+DANCE.t.toFixed(2),n:DANCE.pat.length})")
         sb = await B.ev("()=>({r:DANCE.r,spin:DANCE.spin&&{pk:DANCE.spin.pk,ws:DANCE.spin.ws,wl:DANCE.spin.wl},s:DANCE.s,t:+DANCE.t.toFixed(2),n:DANCE.pat.length})")
-        win_song = 'p' if sa['spin'] and sa['spin']['ws'] == 0 else 'a'; win_lvl = 'h' if sa['spin'] and sa['spin']['wl'] == 0 else 'e'
+        win_song = 'p' if sa['spin'] and sa['spin']['ws'] == 0 else 'c'; win_lvl = 'h' if sa['spin'] and sa['spin']['wl'] == 0 else 'e'
         exp = f"beat7{win_song}"
-        note(on and sa['r'] == sb['r'] and sa['s'] == sb['s'] and sa['spin'] == sb['spin'] and sa['spin']['pk'] == ['ph', 'ae'] and sa['r'].startswith(exp) and sa['r'][7] == win_lvl and sa['n'] == sb['n'],
+        note(on and sa['r'] == sb['r'] and sa['s'] == sb['s'] and sa['spin'] == sb['spin'] and sa['spin']['pk'] == ['ph', 'ce'] and sa['r'].startswith(exp) and sa['r'][7] == win_lvl and sa['n'] == sb['n'],
              'both see the same spinner and the same round', [sa, sb])
         # spinner pictures: mid-spin and landed
         for g in (A, B): await g.ev("()=>{while(DANCE.on&&(realMs()-(DANCE.spin.s-4000-DN_SPIN_MS))<1200)__run(1);}")
@@ -104,7 +104,8 @@ async def main():
         note(gone, 'spinner gone before 3-2-1')
         # chart = the song's chart
         chk = await A.ev("()=>{const lv=dnLevelOf(DANCE.r);const rows=DN_SONGS[lv.k].charts[lv.song][lv.hard?'hard':'easy'];const want=rows.reduce((n,x)=>n+(x[2]?2:1),0);return {k:lv.k,src:DANCE.profile.src,bpm:dnLoopNow().bpm,n:DANCE.pat.length,want};}")
-        note(chk['n'] == chk['want'] and (chk['k'] == 'p') == ('piecemeal' in chk['src']) and (chk['bpm'] == 100) == (chk['k'] == 'p'), 'the round uses the picked song (music, beat, arrows)', chk)
+        chk['len']=await A.ev("()=>DANCE.length")
+        note(chk['n'] == chk['want'] and (chk['k'] == 'p') == ('piecemeal' in chk['src']) and (chk['bpm'] == 100) == (chk['k'] == 'p') and (chk['k']!='c' or ('alley-cat2' in chk['src'] and 60.5<chk['len']<62.5)), 'the round uses the picked song (music, beat, arrows, length)', chk)
         await A.ev("()=>{while(DANCE.on&&DANCE.t<6)__run(1);}"); await A.shot('round-playing', both=False)
         st = await run_round_to_end(P3, A, True)
         await until(P3, B, "()=>!DANCE.on", 200, 30, .05)
