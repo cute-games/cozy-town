@@ -308,6 +308,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
   x.save();x.translate(mx,my);x.rotate(-me.yaw);const a=1.25*dpr;x.beginPath();x.moveTo(0,-15*a);x.lineTo(11*a,11*a);x.lineTo(0,5*a);x.lineTo(-11*a,11*a);x.closePath();
   x.lineWidth=7*dpr;x.strokeStyle='#3d2c5e';x.stroke();x.lineWidth=3.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ff4d8d';x.fill();x.restore();
   const taken=[...rects(),meB,...fl.map(q=>q[4])];
+  for(const r of MAPV.lay.roofs||[]){const [a,b]=S2(r.box[0],r.box[1]),[c,d]=S2(r.box[2],r.box[3]);taken.push([a,b,c,d]);}   /* (4 Dec, owner: names never over buildings) friends' names and "You!" keep off the roofs too */
   for(const [f,fx,fy,r] of fl){x.beginPath();x.arc(fx,fy,r,0,TAU);x.fillStyle=f.c;x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();   /* online friends: a bigger dot (over your arrow, so it never hides them) */
     x.lineWidth=1.2*dpr;x.strokeStyle=P2.ink;x.beginPath();x.arc(fx,fy,r+1.6*dpr,0,TAU);x.stroke();}
   for(const o of vis)if(o.l&&hit(o.l,fl.map(q=>q[4])))name(o);   /* a place's name a friend's dot lies on is drawn again over the dot (run 4 finish: Rosie's dot hid the S of "Spooky path") */
