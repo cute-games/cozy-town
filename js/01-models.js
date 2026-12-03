@@ -780,7 +780,7 @@ const SEEDS={carrot:{n:'Carrot',i:'🥕',p:5,h:3,yield:['carrot',2],pl:'carrots'
   sunflower:{n:'Sunflower',i:'🌻',p:8,h:5,furn:'sunflower',pl:'sunflowers',rd:'sunflowers are'},tulip:{n:'Tulip',i:'🌷',p:6,h:3,furn:'tulips',pl:'tulips',rd:'tulips are'},
   kale:{n:'Kale',i:'🥬',p:5,h:3,yield:['kale',2],pl:'kale leaves',rd:'kale leaves are',winter:true},
   brussels:{n:'Brussels sprouts',i:'🥦',p:7,h:4,yield:['brussels',2],pl:'Brussels sprouts',rd:'Brussels sprouts are',winter:true},
-  christmasrose:{n:'Christmas rose',i:'💮',p:8,h:5,furn:'christmasrose',pl:'Christmas roses',rd:'Christmas roses are',winter:true},
+  christmasrose:{n:'Christmas rose',i:'🌼',p:8,h:5,furn:'christmasrose',pl:'Christmas roses',rd:'Christmas roses are',winter:true},
   snowdrops:{n:'Snowdrops',i:'💮',p:6,h:3,furn:'snowdrops',pl:'snowdrops',rd:'snowdrops are',winter:true}};
 const SEED_KEYS=Object.keys(SEEDS),WINTER_SEEDS=SEED_KEYS.filter(k=>SEEDS[k].winter),REGULAR_SEEDS=SEED_KEYS.filter(k=>!SEEDS[k].winter);
 const seasonSeeds=winter=>winter?WINTER_SEEDS:REGULAR_SEEDS;

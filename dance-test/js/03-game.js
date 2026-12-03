@@ -15,7 +15,11 @@ function clockAt(ms){const k=Math.floor((ms-CLK.EP)/CLK.DAY),r=(ms-CLK.EP-k*CLK.
 function msAt(day,time){const r=time<7?time*30:time<21?210+(time-7)*600/14:810+(time-21)*30;return CLK.EP+(day-1)*CLK.DAY+r*1000;}
 const clockNow=()=>LAMP_TEST?Object.assign(clockAt(gameMs()),{time:20}):clockAt(gameMs());   /* lamp test: always 20:00 */
 function clockSync(){if(!S)return false;const c=clockNow();HOUR=hourLen(c.time);if(c.day===S.day){if(Math.abs(c.time-S.time)>.1)hudT=1;S.time=c.time;return false;}   /* (run 4 finish: after a jump of the clock, a phone waking up, the chip is right at once, not half a second later) */const d0=S.day;S.day=c.day;S.time=c.time;dayJump(d0);return true;}   /* true = a new day began */
-function dayJump(d0){if(!S.garden)return;for(const st of S.garden)if(st&&st.seed&&st.g<1&&st.w>0&&st.w<S.day)st.g=1;}   /* 🌱 a plant watered on a day that has passed finished growing */
+function dayJump(d0){
+  if(!Array.isArray(S.garden))return;
+  freezeGarden(realDate());
+  for(const st of S.garden)if(plotSeed(st)&&!plotFrozen(st)&&st.g<1&&st.w>0&&st.w<S.day)st.g=1;
+}   /* 🌱 a plant watered on a day that has passed finished growing */
 function clockLoad(){for(const k in BUS_DAY)delete BUS_DAY[k];if(!S.intro){const c=clockNow();S.day=c.day;S.time=c.time;busWelcome();}else clockSync();}   /* a new player starts at the real time; an old save jumps once to the shared day */
 function clockServer(h){if(CLK.fb)return;try{const d=Date.parse(h.get('date')||''),age=+h.get('age')||0;if(!isFinite(d)||age>10)return;const o=d+500-Date.now();if(Math.abs(o)<400*864e5&&Math.abs(o-CLK.off)>1500)CLK.off=o;}catch(e){}}   /* the server's clock: the Date header of a fresh response (1 s steps, so +500 ms) */
 const P={x:-17,z:-4.8,yaw:0,pitch:0,bobT:0,bobA:0,moving:false,sit:null,jy:0,vy:0,dip:0,run:false,hd:Math.PI};
@@ -220,52 +224,174 @@ function bumpLevel(k,n=1,noPay){if(!S||!SKILLS[k])return;const s=sk(k);for(let i
   floatText('⭐',P.x-Math.sin(P.yaw)*1.4,1.9,P.z-Math.cos(P.yaw)*1.4,{h:.6});if(k==='garden')yardLv();change();}
 const CD={};function cool(k,s){const t=performance.now();if(CD[k]&&t-CD[k]<s*1000)return false;CD[k]=t;return true;}
 /* ---- your backyard garden (behind your house on Friends Lane; it is part of your yard, see buildYard) ---- */
-const PLOTS=[];let PLANT=null;
-function plotStage(st){if(!st||!st.seed)return -1;if(st.g>=1)return 3;if(st.g>=.5)return 2;if(st.g>=.12)return 1;return 0;}
-function gardenInit(){S.garden=S.garden||[];   /* (run 4, stage 2 end: the list keeps the length it was saved with; a new pot gets its entry when you first use it, so an old save re-saves unchanged) */
-  if(!PLOTS.length){const L=LOC.city,G=YARD.gin;for(const pl of L.plots){const soilM=toon({color:'#7a5236'});
+const PLOTS=[],TURNED_SOIL='#503423';let PLANT=null;
+function plotSeed(st){return st&&typeof st.seed==='string'&&SEEDS[st.seed]?.h>0?SEEDS[st.seed]:null;}
+function plotFrozen(st){const K=plotSeed(st);return !!K&&!K.winter&&(st.frozen===1||st.frozen===true);}
+function plotStage(st){if(!plotSeed(st))return -1;if(st.g>=1)return 3;if(st.g>=.5)return 2;if(st.g>=.12)return 1;return 0;}
+function plotSoilGeometry(pot){return pot?new THREE.CylinderGeometry(.22,.22,.04,10):new THREE.BoxGeometry(1.6,.05,1.0);}
+function gardenWinter(){return seasonOf(realDate())==='winter';}
+function freezeGarden(date,savedAt=0){
+  if(!S||!Array.isArray(S.garden))return;
+  // A save left closed over winter can still have an unfinished crop in it.
+  if(seasonOf(date)!=='winter'&&!(savedAt>0&&savedAt<new Date(date.getFullYear(),2,1).getTime()&&date.getTime()>=savedAt))return;
+  let changed=false;
+  for(let i=0;i<YARD_ALL.length;i++){
+    const st=S.garden[i],K=plotSeed(st);
+    if(!K||K.winter||plotFrozen(st)||st.g>=1)continue;
+    st.frozen=1;changed=true;
+    const rec=PLOTS.find(p=>p.pl.i===i);if(rec)plotRefresh(rec);
+  }
+  if(changed&&PLAYING)change();
+}
+function gardenInit(){if(!Array.isArray(S.garden))S.garden=[];   /* (run 4, stage 2 end: the list keeps the length it was saved with; a new pot gets its entry when you first use it, so an old save re-saves unchanged) */
+  if(!PLOTS.length){const L=LOC.city,G=YARD.gin;for(const pl of L.plots){const soilM=snowGroundMaterial(toon({color:'#7a5236'}),'garden');
     const grp=new THREE.Group();grp.position.set(pl.x,pl.pot?.34:.175,pl.z);if(pl.pot)grp.scale.setScalar(.55);G.add(grp);const rec={pl,soil:null,soilM,grp,key:'',icon:null,iconK:''};   /* (the soil is made when the spot opens: stage 3) */   /* 🪴 a pot grows the same crop, smaller */
     rec.target=pl.pot?{x:pl.x,z:pl.z,r:1.5,obj:grp,icon:'🌱',label:()=>plotLabel(rec),act:()=>usePlot(rec)}:{x:pl.x,z:pl.z,r:1.6,rect:{x1:pl.x-.92,z1:pl.z-.62,x2:pl.x+.92,z2:pl.z+.62},obj:grp,icon:'🌱',label:()=>plotLabel(rec),act:()=>usePlot(rec)};L.inter.push(rec.target);yardInt(rec.target);rec.target.when=()=>YARD.on&&plotOpen(pl.i);PLOTS.push(rec);}}   /* (a spot shows and can be used only once it is open: stage 3) */
   yardLv();}
-function plotLabel(rec){const st=S.garden[rec.pl.i]||{};if(!plotOpen(rec.pl.i))return'🔒 Gardening level '+plotGate(rec.pl.i);if(!st.seed)return'Plant seeds';const K=SEEDS[st.seed];if(st.g>=1)return'Pick your '+K.pl;if(st.w!==S.day)return'Water your '+K.pl;return K.n+' growing… '+Math.floor(st.g*100)+'%';}
-function buildCrop(g,seed,sg){const o={ol:.012},spots=[[-.5,-.24],[0,-.24],[.5,-.24],[-.5,.24],[0,.24],[.5,.24]],G='#5fbf74',G2='#4fae64';
+function plotLabel(rec){
+  const st=S.garden[rec.pl.i],K=plotSeed(st);
+  if(!plotOpen(rec.pl.i))return'🔒 Gardening level '+plotGate(rec.pl.i);
+  if(plotFrozen(st))return'Pull weeds';
+  if(!K)return'Plant seeds';
+  if(st.g>=1)return'Pick your '+K.pl;
+  if(st.w!==S.day)return'Water your '+K.pl;
+  return K.n+' growing… '+Math.floor((Number(st.g)||0)*100)+'%';
+}
+function buildWinterCrop(g,seed,stage){
+  const flower=seed==='christmasrose'||seed==='snowdrops',sprouts=seed==='brussels',kale=seed==='kale';
+  const spots=[[-.48,-.23],[.42,-.22],[-.35,.24],[.39,.24]];
+  for(let i=0;i<spots.length;i++){
+    const [x,z]=spots[i];
+    if(stage===0){
+      const color=flower?(seed==='snowdrops'?'#d9b795':'#916f4c'):kale?'#574539':'#987341';
+      sph(g,flower?.065:.045,color,x,.028,z,{s:[1.18,.59,.79],ry:i*.7,ws:8,hs:5,ol:.008});continue;
+    }
+    const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=(i-1.6)*.60;p.scale.setScalar(i%2?.94:1);g.add(p);
+    if(flower){winterFlower(p,seed,stage);continue;}
+    const stem='#357755';
+    if(sprouts){
+      const h=[0,.28,.48,.71][stage];
+      cyl(p,.022,.035,h,stage===3?'#8fb768':stem,0,0,0,{seg:7,ol:.008});
+      for(let j=0;j<(stage===3?6:stage===2?3:2);j++){
+        const a=j*2.39,y=stage===3?.15+.08*j:stage===2?.14+.08*j:h*(.40+.23*j);
+        if(stage>=2)sph(p,stage===3?.068:.039,j%2?'#a1ca74':'#82b75d',Math.cos(a)*.045,y,Math.sin(a)*.045,{ws:9,hs:7,ol:.008});
+        if(stage<3||j%2===0)sph(p,stage===3?.108:.085,'#498b63',Math.cos(a)*.11,y+.015,Math.sin(a)*.11,{s:[1.18,.38,.55],ry:-a,rz:.24,ws:8,hs:6,ol:.008});
+      }
+      for(let j=0;j<3;j++){const a=j*TAU/3;sph(p,stage===3?.115:.064,'#5d9d64',Math.cos(a)*.058,h,Math.sin(a)*.058,{s:[1.1,.42,.66],ry:-a,ws:8,hs:6,ol:.008});}
+    }else{
+      const n=[0,3,5,6][stage],s=[0,.56,.82,1][stage];
+      for(let j=0;j<n;j++){
+        const a=j*TAU/n+.24,L=new THREE.Group();
+        L.rotation.y=-a;L.scale.setScalar(s);p.add(L);
+        const c=j%2?'#24685e':'#215952',curl=j%2?'#328176':'#2e7167';
+        sph(L,.16,c,.12,.10,0,{s:[1.18,.29,.62],rz:.24,ws:9,hs:7,ol:.009});
+        for(const d of[-1,1]){
+          sph(L,.065,curl,.145,.12,d*.069,{s:[1.2,.46,.66],rz:-d*.24,ws:7,hs:5,ol:.007});
+          if(stage>=2)sph(L,.071,c,.233,.15,d*.039,{s:[1,.50,.70],rz:.40,ws:7,hs:5,ol:.007});
+        }
+        if(stage>=2)box(L,.18,.012,.012,'#559685',.12,.147,0,{rz:.23,center:true,ol:false});
+      }
+      sph(p,.075*s,'#429083',0,.14*s,0,{s:[.72,1.0,.72],ws:8,hs:6,ol:.007});
+    }
+  }
+}
+function buildCrop(g,seed,sg,plot=0,frozen=false){if(SEEDS[seed].winter){buildWinterCrop(g,seed,sg);return;}
+  const tulipColors=['#ff7aa8','#ffd45c','#ff8a6b','#b79cff'];
+  const o={ol:.012},spots=[[-.5,-.24],[0,-.24],[.5,-.24],[-.5,.24],[0,.24],[.5,.24]],G='#5fbf74',G2='#4fae64';
   if(sg===0){for(const [x,z] of spots)sph(g,.06,'#5a3a24',x,.0,z,{s:[1,.5,1],ws:6,hs:5,ol:false});return;}
-  if(sg===1){for(const [x,z] of spots){cone(g,.05,.14,G,x,0,z,{seg:5,...o});}return;}
+  if(sg===1&&!(frozen&&(seed==='carrot'||seed==='tomato'))){for(const [x,z] of spots){cone(g,.05,.14,G,x,0,z,{seg:5,...o});}return;}
   if(seed==='pumpkin'){for(const [x,z] of [[-.55,-.2],[.5,.25],[-.2,.3],[.35,-.3]])sph(g,.16,G,x,.05,z,{s:[1,.45,1],ws:10,hs:6,...o});
     if(sg===3){sph(g,.32,'#ff9a3c',0,.24,0,{s:[1.1,.78,1],ws:14,hs:10,ol:.02});for(let k=0;k<6;k++){const a=k/6*Math.PI;box(g,.02,.4,.68,'#e8822a',0,.07,0,{ry:a,ol:false});}cyl(g,.03,.035,.14,G2,0,.45,0,{seg:6,...o});}return;}
   if(seed==='sunflower'){for(const x of[-.5,0,.5]){const h=sg===3?1.0:.55;cyl(g,.025,.025,h,G2,x,0,0,{seg:5,...o});sph(g,.09,G,x+.08,h*.5,0,{s:[1,.4,.6],ws:8,hs:6,...o});
       if(sg===3){const hd=new THREE.Group();hd.position.set(x,h+.05,.03);hd.rotation.x=-.25;g.add(hd);for(let k=0;k<9;k++){const a=k/9*TAU;box(hd,.07,.14,.025,'#ffd45c',Math.cos(a)*.12,Math.sin(a)*.12,0,{rz:a-Math.PI/2,center:true,ol:.01});}cyl(hd,.09,.09,.04,'#8c6137',0,0,.015,{rx:Math.PI/2,center:true,seg:12,ol:.01});}}return;}
   for(const [x,z] of spots){
-    if(seed==='carrot'){for(let k=0;k<3;k++)cone(g,.035,sg===3?.3:.2,G,x+(k-1)*.05,0,z,{seg:5,rz:(k-1)*.3,...o});if(sg===3)cone(g,.055,.1,'#ff8a2b',x,-.04,z,{rx:Math.PI,seg:8,...o});}
-    else if(seed==='tomato'){sph(g,sg===3?.19:.14,G,x,.15,z,{ws:10,hs:8,...o});if(sg===3)for(const [dx,dy,dz] of [[.12,.2,.08],[-.1,.12,.12],[.05,.3,-.1],[-.12,.25,-.06]])sph(g,.05,'#ff4d4d',x+dx,dy,z+dz,{ws:8,hs:6,ol:.01});}
+    if(seed==='carrot'){for(let k=0;k<3;k++)cone(g,.035,sg===3?.3:sg===1?.14:.2,G,x+(k-1)*.05,0,z,{seg:5,rz:(k-1)*.3,...o});if(sg===3)cone(g,.055,.1,'#ff8a2b',x,-.04,z,{rx:Math.PI,seg:8,...o});
+      else if(frozen)sph(g,sg===1?.052:.071,'#ff8a2b',x,.029,z,{s:[.88,.62,.88],ws:9,hs:7,ol:.008});}
+    else if(seed==='tomato'){sph(g,sg===3?.19:sg===1?.104:.14,G,x,.15,z,{ws:10,hs:8,s:frozen?[1.1,.92,1.02]:undefined,...o});
+      if(sg===3)for(const [dx,dy,dz] of [[.12,.2,.08],[-.1,.12,.12],[.05,.3,-.1],[-.12,.25,-.06]])sph(g,.05,'#ff4d4d',x+dx,dy,z+dz,{ws:8,hs:6,ol:.01});
+      else if(frozen)for(const [a,dy] of [[.48,.185],[2.65,.135],[-1.42,.20]]){
+        const dx=Math.cos(a),dz=Math.sin(a),r=sg===1?.092:.129;
+        sph(g,sg===1?.040:.053,'#e84e40',x+r*dx,dy,z+r*dz,{ws:8,hs:6,ol:.009});
+        sph(g,.029,G2,x+(r+.014)*dx,dy+.043,z+(r+.014)*dz,{s:[1.15,.27,1],ws:6,hs:5,ol:false});
+      }}
     else if(seed==='strawberry'){for(let k=0;k<3;k++){const a=k/3*TAU;sph(g,.08,G,x+Math.cos(a)*.07,.03,z+Math.sin(a)*.07,{s:[1,.45,1],ws:8,hs:6,...o});}if(sg===3){sph(g,.045,'#ff4d6d',x+.08,.04,z+.06,{s:[1,1.2,1],ws:8,hs:6,ol:.01});sph(g,.045,'#ff4d6d',x-.07,.04,z-.05,{s:[1,1.2,1],ws:8,hs:6,ol:.01});sph(g,.025,'#ffffff',x,.08,z,{ws:6,hs:5,ol:false});}}
-    else if(seed==='tulip'){box(g,.03,.2,.07,G,x-.04,0,z,{rz:.2,...o});box(g,.03,.2,.07,G,x+.04,0,z,{rz:-.2,...o});if(sg===3){cyl(g,.012,.012,.3,G2,x,0,z,{seg:4,ol:false});cone(g,.06,.12,pick(['#ff7aa8','#ffd45c','#ff8a6b','#b79cff']),x,.3,z,{rx:Math.PI,seg:6,ol:.01});}}
+    else if(seed==='tulip'){box(g,.03,.2,.07,G,x-.04,0,z,{rz:.2,...o});box(g,.03,.2,.07,G,x+.04,0,z,{rz:-.2,...o});if(sg===3){cyl(g,.012,.012,.3,G2,x,0,z,{seg:4,ol:false});cone(g,.06,.12,tulipColors[(plot+Math.round((x+.5)*2)+(z>0?2:0))%4],x,.3,z,{rx:Math.PI,seg:6,ol:.01});}}
   }}
-function plotRefresh(rec){const st=S.garden[rec.pl.i]||{},open=plotOpen(rec.pl.i);rec.soilM.color.set(st.seed&&st.w===S.day?'#4a3020':'#7a5236');rec.grp.visible=open;
-  if(open&&!rec.soil){const pl=rec.pl,soil=rec.soil=new THREE.Mesh(pl.pot?new THREE.CylinderGeometry(.22,.22,.04,10):new THREE.BoxGeometry(1.6,.05,1.0),rec.soilM);soil.position.set(pl.x,pl.pot?.32:.15,pl.z);soil.receiveShadow=true;YARD.gin.add(soil);}
-  if(rec.soil)rec.soil.visible=open;
+function buildPlotCrop(g,seed,stage,frozen,plot){
+  if(!frozen){buildCrop(g,seed,stage,plot);return;}
+  const wilt=new THREE.Group(),frost=new THREE.Color('#e6f4ff'),tint=new THREE.Color();
+  const lean=plot%2?.17:-.17;wilt.scale.y=.82;g.add(wilt);
+  buildCrop(wilt,seed,stage,plot,true);
+  wilt.traverse(m=>{
+    if(!m.isMesh)return;
+    m.position.x-=m.position.y*lean;m.rotation.z+=lean;
+    if(!m.material.userData.plain)return;
+    const c=m.material.color;
+    if(c.g<=Math.max(c.r,c.b))return;   /* frost settles on green tips, leaving fruit and roots colourful */
+    const geo=m.geometry,p=geo.attributes.position,C=new Float32Array(p.count*3);
+    geo.computeBoundingBox();
+    const low=geo.boundingBox.min.y,span=Math.max(.001,geo.boundingBox.max.y-low);
+    for(let i=0;i<p.count;i++){
+      const tip=THREE.MathUtils.smoothstep((p.getY(i)-low)/span,.68,1);
+      tint.copy(c).lerp(frost,.08+.84*tip).toArray(C,i*3);
+    }
+    geo.setAttribute('color',new THREE.BufferAttribute(C,3));m.material=TOONVC;m.userData.frostTips=true;
+  });
+  const r=seeded(610+plot);
+  for(let i=0;i<6;i++){
+    const x=(i%3-1)*.56+(r()-.5)*.19,z=(i<3?-1:1)*(.36+r()*.075);
+    for(const side of[-1,0,1]){
+      const h=.075+r()*.11;
+      cone(g,.037,h,i%2?'#658346':'#81954e',x+side*.038,0,z,{rz:-side*.52,seg:5,ol:.008});
+    }
+  }
+  if(stage>0){
+    const top=stage===1?.21:seed==='sunflower'?.45:.31;
+    for(let i=0;i<4;i++){
+      const x=(i%2?1:-1)*(.14+r()*.40),z=(i<2?1:-1)*(.10+r()*.15),y=top+.045*r();
+      const size=.023+r()*.015;
+      for(const ry of[.35,Math.PI/2+.35])for(const axis of[0,1]){
+        box(g,axis?size*1.35:.007,axis?.007:size*2.2,.007,'#e6f8ff',x,y,z,{ry,rz:Math.PI/4,center:true,ol:false});
+      }
+    }
+  }
+}
+function plotRefresh(rec){const st=S.garden[rec.pl.i],K=plotSeed(st),frozen=plotFrozen(st),open=plotOpen(rec.pl.i);
+  rec.soilM.color.set(K&&!frozen&&st.w===S.day?'#4a3020':'#7a5236');rec.grp.visible=open;
+  if(open&&!rec.soil){const pl=rec.pl,soil=rec.soil=new THREE.Mesh(plotSoilGeometry(pl.pot),rec.soilM);soil.position.set(pl.x,pl.pot?.32:.15,pl.z);soil.receiveShadow=true;YARD.gin.add(soil);}
+  if(rec.soil){rec.soil.visible=open;rec.soil.material=!K&&st?.weeded===1?mat(TURNED_SOIL):rec.soilM;}
   if(!rec.pl.pot){const h=BED_TOP[yLv('garden')-1];if(rec.soil)rec.soil.position.y=h-.01;rec.grp.position.y=h+.015;}   /* 🏡 the beds are taller at garden levels 2 and 3 (stage 3) */
-  const sg=plotStage(st),key=sg+':'+(st.seed||'');
-  if(key!==rec.key){rec.key=key;while(rec.grp.children.length){const c=rec.grp.children[0];rec.grp.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose();});}if(sg>=0){buildCrop(rec.grp,st.seed,sg);bake(rec.grp,true);}}   /* one piece per bed (few draw calls: the garden is in view all down Friends Lane) */
-  const lk=!open,need=lk?'':!st.seed?'':st.g>=1?'✨':st.w!==S.day?'💧':'';   /* (stage 3: a spot that is not open yet is not shown at all, so it has no lock plate) */
+  const sg=plotStage(st),key=sg+':'+(K?st.seed:'')+':'+frozen;
+  if(key!==rec.key){rec.key=key;while(rec.grp.children.length){const c=rec.grp.children[0];rec.grp.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose();});}if(sg>=0){buildPlotCrop(rec.grp,st.seed,sg,frozen,rec.pl.i);bake(rec.grp,!frozen&&!K.winter);}}   /* one piece per bed (few draw calls: the garden is in view all down Friends Lane) */
+  const lk=!open,need=lk||!K?'':frozen?'🌿':st.g>=1?'✨':st.w!==S.day?'💧':'';   /* (stage 3: a spot that is not open yet is not shown at all, so it has no lock plate) */
   if(need!==rec.iconK){rec.iconK=need;if(rec.icon){YARD.gin.remove(rec.icon);rec.icon=null;}if(need){const s=label(need,.34);s.position.set(rec.pl.x,rec.pl.pot?.82:rec.grp.position.y+.83,rec.pl.z);YARD.gin.add(s);rec.icon=s;}   /* (the 💧 in a small bubble right over the spot) */}
-  rec.target.icon=!plotOpen(rec.pl.i)?'🔒':!st.seed?'🌱':st.g>=1?'🧺':st.w!==S.day?'💧':'🌿';}
-function usePlot(rec){const st=S.garden[rec.pl.i]||(S.garden[rec.pl.i]={});
+  rec.target.icon=lk?'🔒':!K?'🌱':frozen?'🌿':st.g>=1?'🧺':st.w!==S.day?'💧':'🌿';}
+function usePlot(rec){freezeGarden(realDate());const st=S.garden[rec.pl.i],K=plotSeed(st);
   if(!plotOpen(rec.pl.i)){SFX.no();toast('🔒 This pot opens at gardening level '+plotGate(rec.pl.i)+'. Plant, water and pick to level up! 🌱',3.2);return;}
-  if(!st.seed){const have=Object.keys(SEEDS).filter(k=>S.bag['seed_'+k]>0);if(!have.length){SFX.no();toast('You need seeds! Buy some at the seed box by the shed. 🌱',3.2);return;}
-    PLANT=rec;openPanel(`<div class="hd"><h2>🌱 Plant seeds</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">What do you want to grow?</p><div class="grid" style="margin-top:8px">${have.map(k=>`<button class="it" data-a="plant:${k}"><span class="em">${SEEDS[k].i}</span><span>${SEEDS[k].n}</span><span class="have">×${S.bag['seed_'+k]}</span></button>`).join('')}</div>`);return;}
+  if(plotFrozen(st)){
+    S.garden[rec.pl.i]={weeded:1};
+    const [x,z]=yardPt(rec.pl.x,rec.pl.z);
+    SFX.tap();SFX.pop();floatText('🌿',x,rec.grp.position.y+.35,z,{h:.48});
+    toast('Out come the weeds! This spot is ready for new seeds. 🌱',3);
+    plotRefresh(rec);change();return;
+  }
+  if(!K){const have=SEED_KEYS.filter(k=>S.bag['seed_'+k]>0),winter=gardenWinter();if(!have.length){SFX.no();toast('You need seeds! Buy some at the seed box by the shed. 🌱',3.2);return;}
+    PLANT=rec;openPanel(`<div class="hd"><h2>🌱 Plant seeds</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">What do you want to grow?</p><div class="grid" style="margin-top:8px">${have.map(k=>`<button class="it" data-a="plant:${k}"><span class="em">${SEEDS[k].i}</span><span>${SEEDS[k].n}</span><span class="have">×${S.bag['seed_'+k]}${winter&&!SEEDS[k].winter?' · Too cold':''}</span></button>`).join('')}</div>`,{onClose:()=>{PLANT=null;}});return;}
   if(st.g>=1)return harvest(rec);
   if(st.w!==S.day){st.w=S.day;SFX.splash();const [wx,wz]=yardPt(rec.pl.x,rec.pl.z);for(let i=0;i<4;i++)setTimeout(()=>floatText('💧',wx+rand(-.6,.6),.7,wz+rand(-.3,.3),{h:.4}),i*120);toast('Glug glug! Now your plants can grow. 💧',2.6);addXP('garden',3);qEvent('water');qEvent('waterplot');plotRefresh(rec);change();return;}
-  toast(SEEDS[st.seed].i+' Growing… '+Math.floor(st.g*100)+'%. Come back a bit later!',2.6);}
-function plantSeed(k){const rec=PLANT;if(!rec||!S.bag['seed_'+k])return;S.bag['seed_'+k]--;S.garden[rec.pl.i]={seed:k,g:0,w:0};PLANT=null;closePanel();SFX.pop();qEvent('plant:'+k);
+  toast(K.i+' Growing… '+Math.floor((Number(st.g)||0)*100)+'%. Come back a bit later!',2.6);}
+function plantSeed(k){
+  const rec=PLANT,K=SEEDS[k];if(!rec||!K?.h||!(S.bag['seed_'+k]>0)||!plotOpen(rec.pl.i)||plotSeed(S.garden[rec.pl.i]))return;
+  if(gardenWinter()&&!K.winter){SFX.no();toast('Too cold for '+K.pl+'! Try winter seeds.',3.2);return;}
+  S.bag['seed_'+k]--;S.garden[rec.pl.i]={seed:k,g:0,w:0};PLANT=null;closePanel();SFX.pop();qEvent('plant:'+k);
   toast('You planted '+SEEDS[k].n.toLowerCase()+' seeds! Now give them water. 💧',3);addXP('garden',2);qEvent('plant');plotRefresh(rec);change();}
-function harvest(rec){const st=S.garden[rec.pl.i],K=SEEDS[st.seed];qEvent('harvest:'+st.seed);
+function harvest(rec){const st=S.garden[rec.pl.i],K=plotSeed(st);if(!K||plotFrozen(st)||st.g<1)return;qEvent('harvest:'+st.seed);
   if(K.furn){S.home.store.push({u:uid(),t:K.furn,c:FURN[K.furn].cols?pick(FURN[K.furn].cols):null,x:0,z:0,r:0});toast(K.i+' You picked '+K.pl+'! A pot of them is waiting in 📦 My stuff at home.',3.6);}
   else{const [id,n]=K.yield;S.bag[id]=(S.bag[id]||0)+n;toast('🧺 You picked '+(n>1?n+' '+K.pl:'a '+K.pl)+'! '+K.i+' They\'re in your bag.',3.4);}
   S.garden[rec.pl.i]={};SFX.yay();const [wx,wz]=yardPt(rec.pl.x,rec.pl.z);floatText(K.i,wx,1.1,wz,{h:.6});addXP('garden',5);qEvent('harvest');plotRefresh(rec);change();}
-function updGarden(dt){if(!S||!S.garden||!PLOTS.length)return;for(const rec of PLOTS){const st=S.garden[rec.pl.i];if(!st||!st.seed||st.g>=1||st.w!==S.day)continue;
-  const before=plotStage(st);st.g=Math.min(1,st.g+dt/HOUR/SEEDS[st.seed].h);
-  if(st.g>=1){toast('🧺 Your '+SEEDS[st.seed].rd+' ready to pick!',3.4);SFX.yay();change();}
+function updGarden(dt){if(!S||!S.garden||!PLOTS.length)return;for(const rec of PLOTS){const st=S.garden[rec.pl.i],K=plotSeed(st);if(!K||plotFrozen(st)||st.g>=1||st.w!==S.day)continue;
+  const before=plotStage(st);st.g=Math.min(1,(Number(st.g)||0)+dt/HOUR/K.h);
+  if(st.g>=1){toast('🧺 Your '+K.rd+' ready to pick!',3.4);SFX.yay();change();}
   if(plotStage(st)!==before)plotRefresh(rec);}}
 function waterBed(b){S.water=S.water||{};if(S.water[b.id]===S.day){toast('These flowers already had water today. 🌼');return;}S.water[b.id]=S.day;SFX.splash();
   for(let i=0;i<4;i++)setTimeout(()=>floatText('💧',b.x+rand(-.6,.6),.8,b.z+rand(-.3,.3),{h:.42}),i*130);toast('The flowers look so happy! 🌸',2.4);addXP('garden',5);qEvent('water');change();}
@@ -313,7 +439,7 @@ const QUESTS={
   lucky:{i:'💌',t:'Lucky day',d:'A day full of surprises.',r:35,steps:[{d:'Check your mailbox',ev:'mail',n:1},{d:'Make a wish at the fountain',ev:'wish',n:1},{d:'Buy a cookie at the Café',ev:'buy:cookie',n:1}]},
   parkfun:{i:'🌳',t:'Park fun',d:'Play like a champion.',r:35,steps:[{d:'Run 200 meters',ev:'run',n:200},{d:'Jump 10 times',ev:'jump',n:10},{d:'Chat with a friend',ev:'chat',n:1}]},
 };
-const FLOWER_TYPES=['flowers','tulips','rosebush','sunflower','plant','cactus'];
+const FLOWER_TYPES=['flowers','tulips','rosebush','sunflower','plant','cactus','christmasrose','snowdrops'];
 const HARD={
   bff:{i:'💗',t:'Best friends',d:'Make a friend and get 3 hearts',n:3,r:100,prog:()=>Math.max(0,...FRIENDS.map(f=>heartsOf(f.id))),
     tiers:[{d:'Get 5 hearts with a friend',n:5,r:150},{d:'Get 3 hearts with 2 friends',n:2,r:150,prog:()=>FRIENDS.filter(f=>heartsOf(f.id)>=3).length},
@@ -387,13 +513,14 @@ const RAWF=['flour','eggs'];   /* 🥚 for cooking, not for snacking (run 4 fini
 const qCheap=k=>{const p=k.split(':'),a=p[1];if(p[0]==='eat'&&RAWF.includes(a)||p[0]==='trk'&&a==='spree'&&(p[2]||'').split('|').some(x=>RAWF.includes(x)))return false;if(p[0]==='buy'){const it=itemInfo(a)||FURN[a];return!!it&&(it.p||0)<=20;}
   if(p[0]==='place')return!!S&&!!S.home&&(S.home.store||[]).some(it=>furnOf(it)===a);return true;};
 function questCandidates(r,old){const ok=k=>{const Q=getQ(k);return !!Q&&(!Q.need||Q.need())&&(old||qCheap(k));};
+  const seeds=seasonSeeds(gardenWinter());
   const foods=[...new Set([...SHOPS.market.items,...SHOPS.cafe.items,...SHOPS.bakery.items,...SHOPS.icecream.items,...SHOPS.truck.items])];
   const simple=[...Object.keys(QUESTS).filter(k=>!QUESTS[k].steps),...foods.map(f=>'buy:'+f),...foods.map(f=>'eat:'+f),...RECIPES.map(x=>'cook:'+x.id),
     ...FRIENDS.map(f=>'chat:'+f.id),...FRIENDS.map(f=>'gift:'+f.id),...PLACES.filter(pl=>!pl.nq).map(pl=>'find:'+pl.id),...['market','cafe','pets','flowers','clothes','toys','bakery','icecream','library','school','fire'].map(x=>'enter:'+x),
-    ...BUY_FURN.filter(t=>t!=='shellshelf').map(t=>'place:'+t),...Object.keys(SEEDS).map(s=>'plant:'+s),...Object.keys(SEEDS).map(s=>'harvest:'+s),...SHOPS.toys.furn.map(t=>'buy:'+t),
+    ...BUY_FURN.filter(t=>t!=='shellshelf').map(t=>'place:'+t),...seeds.map(s=>'plant:'+s),...seeds.map(s=>'harvest:'+s),...SHOPS.toys.furn.map(t=>'buy:'+t),
     ...SHOPS.pets.items.map(t=>'buy:'+t),...Object.keys(CLOTHES).map(c=>'wear:'+c),'hi:3','hi:5'].filter(ok);
   const tricky=[...Object.keys(QUESTS).filter(k=>QUESTS[k].steps),...['sandwich','friedegg','pancakes','cookies','hotchoc','lemonade'].map(x=>'trk:recipe:'+x),
-    ...FRIENDS.map(f=>'trk:friend:'+f.id),...Object.keys(SEEDS).map(s=>'trk:grow:'+s)];
+    ...FRIENDS.map(f=>'trk:friend:'+f.id),...seeds.map(s=>'trk:grow:'+s)];
   const pl=PLACES.filter(q=>!q.nq).map(q=>q.id),pk=a=>a[Math.floor(r()*a.length)];
   for(let i=0;i<8;i++){const a=[];while(a.length<3){const id=pk(pl);if(!a.includes(id))a.push(id);}tricky.push('trk:tour:'+a.join('|'));}
   for(let i=0;i<6;i++){const sh=['market','cafe','bakery','icecream'].sort(()=>r()-.5).slice(0,3);tricky.push('trk:spree:'+sh.map(s=>pk(SHOPS[s].items)).join('|'));}
@@ -927,7 +1054,7 @@ function wkSpawnApart(w){for(let t=0;t<6;t++){const o=WALKERS.find(q=>q!==w&&q.s
    (wxAt(day,hour): sunny, cloudy, rain or snow, by the season's shares; snow only in winter and the Christmas window), so two players with
    the same clock see the same weather, and nothing new is sent online. The last game hour of a block fades into the next (wxNow().k).
    Rain: a greyer sky, a softer sun, rain lines around you, a quiet rain sound outdoors (only with sound on). Snow: flakes around you, and
-   the grass turns white while it snows and for the next block. Nothing falls indoors. No thunder. wxForce(kind) is for the tests */
+   a fresh layer builds up while it snows and lasts for the next block. Nothing falls indoors. No thunder. wxForce(kind) is for the tests */
 const WX={force:null,forceHv:null,cur:'sunny',ov:0,rain:0,snow:0,cloud:0,hv:0,rbw:0,cover:0,t:0,snd:null,sndG:null,sky:0,kind:'cloudy'};
 /* 🌫️ the sky in bad weather (top, bottom), by day; at night it goes towards a dark grey. Rain and snow only fall once the sky is grey (item 2: the owner saw rain under a blue sky: the old
    sky only went 60% grey, and the rain lines started in the first minutes of the change while the sky was still blue) */
@@ -998,10 +1125,13 @@ function wxTick(dt){if(!scene)return;wxBuild();const w=wxNow(),mix=(k)=>(w.a===k
   {const bad=clamp((cloud+rain+snow)/.4,0,1);WX.sky=bad*bad*(3-2*bad);WX.kind=snow>=rain&&snow>=cloud?'snow':rain>=cloud?'rain':'cloudy';
    WX.ov=WX.sky*(cloud*.8+rain*(.9+.1*w.hv)+snow*.85)/(cloud+rain+snow||1);}   /* ☁️ how overcast: 0 clear, .8 cloudy, .9 light rain, 1 heavy rain (sky update: it softens the sun and its shadows) */   /* the sky is fully grey in the first part of a change (run 4, item 2) */
   {const ic=S?skyIc():'';if(ic!==WX.shown){WX.shown=ic;hudT=1;}}   /* the chip shows a new sky at once (run 4 finish: the sky as you see it) */
-  /* snow stays on the grass for the block after a snow block */
+  /* Fresh snow lasts one block. The outdoor base follows the real calendar. */
   let cover=snow;if(S&&!WX.force&&cover<1){const h=S.time,b=Math.floor(h/3);let d0=S.day|0,b0=b-1;if(b0<0){b0=7;d0--;}if(wxAt(d0,b0*3+1.5)==='snow')cover=1;}
   WX.cover=cover;const out=!!CUR&&CUR.type==='out'&&PLAYING;
-  if(GRASS_M){_c1.set('#86d36a').lerp(_c2.set('#eef4f8'),cover);GRASS_M.color.lerp(_c1,Math.min(1,dt*1.5));}
+  if(SEASON==='winter'){
+    if(WX.t>=snowDateAt){snowBase=winterSnowBase(realDate());snowDateAt=WX.t+1;}
+    WINTER_SNOW.level.value=Math.min(1,snowBase+.25*cover);
+  }
   const cam=camera.position;for(const o of[RAINM,SNOWM]){if(!o)continue;o.position.set(cam.x,cam.y-5,cam.z);o.material.uniforms.t.value=WX.t;}
   const leaf=out&&SEASON==='autumn'&&rain<.3&&snow<.3?1-Math.max(rain,snow):0;
   const rv=clamp((rain-.3)/.7,0,1),snv=clamp((snow-.3)/.7,0,1);   /* rain and snow only once the sky is grey (run 4, item 2) */
@@ -1011,7 +1141,19 @@ function wxTick(dt){if(!scene)return;wxBuild();const w=wxNow(),mix=(k)=>(w.a===k
 const SEASON_COLS={spring:{tree:['#9fe08a','#b4ea8e','#8fd97e','#a6e68c','#ffc9dc'],pine:['#5fc484','#6bcf8c']},summer:{tree:['#7ed37a','#6cc97c','#93dc76'],pine:['#4fb37a','#5bbf7e']},
   autumn:{tree:['#ff9f43','#ff6b4a','#ffd45c','#e8734a','#ffb347'],pine:['#4fa36f','#56ad76']},winter:{tree:['#cfe8dc','#dff2ea','#b8dcc8','#e8f4ee'],pine:['#9ccfb6','#b7dfcc']}};
 let SEASON='summer',TREE_COLS=SEASON_COLS.summer.tree,PINE_COLS=SEASON_COLS.summer.pine;
-function seasonSet(){try{SEASON=seasonOf(realDate());}catch(e){SEASON='summer';}const C=SEASON_COLS[SEASON]||SEASON_COLS.summer;TREE_COLS=C.tree;PINE_COLS=C.pine;}
+let snowBase=0,snowDateAt=0;
+function winterSnowBase(date){
+  const month=date.getMonth(),day=date.getDate()+date.getHours()/24+date.getMinutes()/1440;
+  if(month===11)return day<27?lerp(.45,1,sstep(1,24,day)):lerp(1,.92,sstep(27,32,day));
+  if(month===0)return lerp(.92,.88,sstep(1,32,day));
+  if(month===1)return lerp(.88,.50,sstep(1,new Date(date.getFullYear(),2,0).getDate(),day));
+  return 0;
+}
+function seasonSet(){
+  const date=realDate();SEASON=seasonOf(date);
+  const C=SEASON_COLS[SEASON]||SEASON_COLS.summer;TREE_COLS=C.tree;PINE_COLS=C.pine;
+  snowBase=SEASON==='winter'?winterSnowBase(date):0;WINTER_SNOW.level.value=snowBase;
+}
 /* 👵 three grandmas (run 4, items 8 and 20). The twelve who sat on the benches by the town houses are gone (the benches stay, two seats each).
    The three walk round town with the one clock: the real day is cut into 80-second turns, and in each turn every grandma has a place to be (a shop
    door, the school, the park, the Flower Corner gate, the bus stop, the beach gate…); every few turns two of them sit on the duck-pond bench, feed
@@ -1631,8 +1773,28 @@ function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children])lp.g
   if(!o)return;
   const fl=clamp(o.fl||(o.big?2:1),1,6),big=fl>1,hg=new THREE.Group(),opt={x:lp.hx,z:lp.hz,w:9,d:7,h:big?3.8+3.2*(fl-1):3.8,wall:o.col||pal[0],trim:'#ffffff',roof:pal[1],face:lp.s<0?1:-1,gable:true,fgable:big,rh:big?2.8:2.6,chimney:true,door:{x:lp.hx,c:'#5fd4b0'}};   /* 🏡 as many floors as the owner has, in the owner's colour (run 4, items 22, 23) */
   if(big)opt.floors=fl;building(hg,opt);for(const bx of[-19.8,-14.2]){const [x,z]=lotPt(lp.j,bx,-10.6);flowerBed(hg,x,z,3,.9);}
-  lp.gdKey=o.k===laneMe()?'':(o.gd||'');if(lp.gdKey)for(const row of lp.gdKey.split(';').slice(0,40)){const [i,seed,sg]=row.split(','),pl=YARD_ALL[+i];if(!pl||!SEEDS[seed])continue;const [x,z]=lotPt(lp.j,pl[1],pl[2]),pot=+i>=6;   /* 🌱 a friend's garden: their soil and crops at the same spots as in a yard (their presence says what grows; old versions send nothing); pots too (run 4, item 22) */
-    if(pot){cyl(hg,.26,.2,.3,'#c9805a',x,0,z,{seg:10,ol:.015});}else box(hg,1.8,.16,1.2,'#b07a52',x,0,z,{ol:.02});const cg=new THREE.Group();cg.position.set(x,pot?.34:.16,z);cg.rotation.y=lp.s<0?0:Math.PI;if(pot)cg.scale.setScalar(.55);hg.add(cg);buildCrop(cg,seed,clamp(+sg|0,0,3));}
+  // The optional fourth value carries the saved frost flag. Older games skip the turned-soil row.
+  const peer=o.k!==laneMe(),gl=/^[1-3]/.test(o.yd||'')?+o.yd[0]:1;
+  lp.gdKey=peer?(o.gd||''):'';
+  if(peer)for(const [i,x0,z0] of YARD_PLOTS.concat(YARD_BEDS2)){
+    if(i>=36&&gl<(i<39?2:3))continue;
+    const [x,z]=lotPt(lp.j,x0,z0);bedLook(hg,x,z,gl);
+  }
+  if(lp.gdKey)for(const row of lp.gdKey.split(';').slice(0,YARD_ALL.length)){
+    const crop=/^(\d{1,2}),([a-z]+),([0-3])(?:,(1))?$/.exec(row);
+    if(!crop)continue;
+    const [,id,seed,sg,frost]=crop,i=+id,pl=YARD_ALL[i],K=SEEDS[seed];
+    if(!pl||(!K?.h&&seed!=='turned'))continue;
+    const [x,z]=lotPt(lp.j,pl[1],pl[2]),pot=i>=6&&i<36;
+    if(pot)cyl(hg,.26,.2,.3,'#c9805a',x,0,z,{seg:10,ol:.015});
+    if(seed==='turned'){
+      const soil=new THREE.Mesh(plotSoilGeometry(pot),mat(TURNED_SOIL));
+      soil.position.set(x,pot?.32:BED_TOP[gl-1]-.01,z);hg.add(soil);continue;
+    }
+    const cg=new THREE.Group();cg.position.set(x,pot?.34:BED_TOP[gl-1]+.015,z);
+    cg.rotation.y=lp.s<0?0:Math.PI;if(pot)cg.scale.setScalar(.55);
+    buildPlotCrop(cg,seed,+sg,frost==='1'&&!K.winter,i);hg.add(cg);
+  }
   /* 🏡 a friend's yard at their levels, with their training gear, from their presence yd (stage 3; old versions send none: their lot looks as before) */
   if(o.k!==laneMe()&&/^[1-3][1-3][a-o]{0,15}[TPD]{0,3}$/.test(o.yd||'')){const T=(x,z)=>lotPt(lp.j,x,z),pl=+o.yd[1],ry=lp.s<0?0:Math.PI;yardShell(hg,{cols:lp.yc,ox:0,oz:0},+o.yd[0],pl,T);
     if(pl>=3)for(const c of o.yd.replace(/[^TPD]/g,'')){const id=BHOME_IDS[BHOME_L.indexOf(c)],m=bhomeModel(id),[x,z]=T(m.position.x,m.position.z);m.position.set(x,0,z);m.rotation.y+=ry;hg.add(m);}   /* 🏡 their big pet homes (stage 4b) */
@@ -1655,7 +1817,7 @@ function peerSpot(a){const me=CUR.id,VD=VOX-LOC.home.ox;
   if(a.loc==='studio'||a.loc==='client')return null;
   return a.loc===me?[a.rx,a.rz,a.rry]:null;}
 function placeOf(a){if(a.loc==='visit'){if(MP.me&&a.ho===MP.me)return'🏠 Visiting your house!';const h=MP.peers.get(a.ho);return'🏠 At '+(h?esc(h.nm)+"'s house":"a friend's house");}return PLACE_OF[a.loc]||'📍 In town';}
-function laneFields(a,pr,fresh){a.jt=Number.isFinite(pr.jt)?pr.jt:undefined;a.bh=pr.bh?1:0;a.ho=typeof pr.ho==='string'?pr.ho:null;a.gd=typeof pr.gd==='string'?pr.gd.slice(0,600):'';a.yd=typeof pr.yd==='string'?pr.yd.slice(0,12):'';
+function laneFields(a,pr,fresh){a.jt=Number.isFinite(pr.jt)?pr.jt:undefined;a.bh=pr.bh?1:0;a.ho=typeof pr.ho==='string'?pr.ho:null;a.gd=typeof pr.gd==='string'?pr.gd.slice(0,1000):'';a.yd=typeof pr.yd==='string'?pr.yd.slice(0,12):'';
   a.hc=typeof pr.hc==='string'&&HEX.test(pr.hc)?pr.hc:'';a.hf=Number.isFinite(pr.hf)?pr.hf:0;   /* 🎨 their house colour and floors (24 Nov: laneStamp sent them, but they were never read, so friends saw the lane's own colour and at most 2 floors) */
   const obj=v=>v&&typeof v==='object'?v:null;a.kn=obj(pr.kn);a.an=obj(pr.an);a.hm=obj(pr.hm);hpFields(a,pr);
   const guest=!!MP.me&&a.loc==='visit'&&a.ho===MP.me;if(guest&&!a.guest&&!fresh){SFX.yay();toast('🏠 '+a.nm+' is visiting your house!',3);}a.guest=guest;
