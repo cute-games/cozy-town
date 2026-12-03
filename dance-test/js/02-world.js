@@ -1,6 +1,6 @@
 'use strict';
 /* ================= world ================= */
-const LOC={};let GRASS_M=null;let CUR=null;
+const LOC={};let CUR=null;
 function makeLoc(id,type,ox,oz,b){const g=new THREE.Group();g.position.set(ox,0,oz);scene.add(g);
   const L={id,type,g,ox,oz,cols:[],dcols:[],inter:[],bounds:{x1:ox+b[0],z1:oz+b[1],x2:ox+b[2],z2:oz+b[3]}};LOC[id]=L;return L;}
 function col(L,x1,z1,x2,z2){L.cols.push({x1:L.ox+Math.min(x1,x2),z1:L.oz+Math.min(z1,z2),x2:L.ox+Math.max(x1,x2),z2:L.oz+Math.max(z1,z2)});}
@@ -74,7 +74,7 @@ function buildSky(){
   for(let i=0;i<28;i++){const a=i/28*TAU+rand(-.08,.08),r=rand(205,250),R=rand(40,62),c=pick(['#86d37c','#79c973','#93dc85']),y=-rand(8,18);let x=Math.cos(a)*r,z=Math.sin(a)*r;
     const foot=R*Math.sqrt(Math.max(0,1-(2*y/R)**2));if(x<-60&&Math.abs(z)<44+foot)z=(z<0?-1:1)*(44+foot);   /* 🏡 Friends Lane runs west through a valley: hills step aside */
     {const ux=x/Math.hypot(x,z),uz=z/Math.hypot(x,z);for(let k=0;k<60&&Math.hypot(x-clamp(x,FARM_X1,-38),z-clamp(z,FARM_Z1,-37))<foot+4;k++){x+=ux*5;z+=uz*5;}}   /* 🐴 and step back behind the farm, the trail and the jump field (stage 6) */
-    sph(hills,R,c,x,y,z,{ol:.9,ws:18,hs:10,s:[1,.5,1]});HILLS.push({x,y,z,R});}
+    sph(hills,R,c,x,y,z,{ol:.9,ws:18,hs:10,s:[1,.5,1],snow:SNOW_HILL});HILLS.push({x,y,z,R});}
   for(let i=0;i<110;i++){const a=rand(0,TAU),r=rand(94,160);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<7||Math.abs(z)<7||(x<-78&&Math.abs(z)<38)||(Math.abs(Math.abs(x)-50)<7&&Math.abs(z)<95)||(Math.abs(Math.abs(z)-50)<7&&Math.abs(x)<95))continue;{const f=Math.random()<.5?pine:tree,sc=rand(1.3,2.2);if(FARMD.del.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){FARM.deln++;continue;}if(FAR_OUT.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){const n=TREES.length;f(VDUMP,x,z,sc);TREES.length=n;continue;}f(hills,x,z,sc);FAR_TREES.push([x,z]);}}   /* (🐴 stage 6: the ones on the farm's trail, roads and fields are taken out, the random order kept) */
   bake(hills,false);}finally{Math.random=mr;}
 }
@@ -86,8 +86,8 @@ function buildSky(){
    chunks into one vertex-colour piece each. Season colours from job 11. The near row and the groups go on the map too */
 const HILLS=[],FAR_TREES=[];
 function groundY(x,z){let y=0;for(const h of HILLS){const d=((x-h.x)**2+(z-h.z)**2)/(h.R*h.R);if(d<1)y=Math.max(y,h.y+h.R*.5*Math.sqrt(1-d));}return y;}
-function treeLo(g,x,y,z,s,c){cyl(g,.15*s,.2*s,2.3*s,'#9b6b4a',x,y,z,{seg:5,ol:false});sph(g,1.15*s,c,x,y+3.05*s,z,{ws:7,hs:5,ol:false});sph(g,.75*s,c,x+.7*s,y+2.75*s,z+.15*s,{ws:6,hs:4,ol:false});sph(g,.72*s,c,x-.62*s,y+2.8*s,z-.3*s,{ws:6,hs:4,ol:false});}
-function pineLo(g,x,y,z,s,c){cyl(g,.14*s,.18*s,.8*s,'#9b6b4a',x,y,z,{seg:5,ol:false});cone(g,1.2*s,1.6*s,c,x,y+.7*s,z,{seg:6,ol:false});cone(g,.92*s,1.4*s,c,x,y+1.55*s,z,{seg:6,ol:false});cone(g,.62*s,1.2*s,c,x,y+2.35*s,z,{seg:6,ol:false});}
+function treeLo(g,x,y,z,s,c){cyl(g,.15*s,.2*s,2.3*s,'#9b6b4a',x,y,z,{seg:5,ol:false});sph(g,1.15*s,c,x,y+3.05*s,z,{ws:7,hs:5,ol:false,snow:SNOW_CROWN});sph(g,.75*s,c,x+.7*s,y+2.75*s,z+.15*s,{ws:6,hs:4,ol:false,snow:SNOW_CROWN});sph(g,.72*s,c,x-.62*s,y+2.8*s,z-.3*s,{ws:6,hs:4,ol:false,snow:SNOW_CROWN});}
+function pineLo(g,x,y,z,s,c){cyl(g,.14*s,.18*s,.8*s,'#9b6b4a',x,y,z,{seg:5,ol:false});cone(g,1.2*s,1.6*s,c,x,y+.7*s,z,{seg:6,ol:false,snow:SNOW_CROWN});cone(g,.92*s,1.4*s,c,x,y+1.55*s,z,{seg:6,ol:false,snow:SNOW_CROWN});cone(g,.62*s,1.2*s,c,x,y+2.35*s,z,{seg:6,ol:false,snow:SNOW_CROWN});}
 const laneFree=(x,z)=>x<-78&&Math.abs(z)<42,beachFree=(x,z)=>x>78&&Math.abs(z)<11;
 /* 🩺 the vet station's spot (stage 4, Map: x 14.2, z -77.2): the town's own bushes, rocks and tree groups are still made there in the same order (so every other one keeps its place), but drawn into VDUMP (never shown) and their walls taken out afterwards */
 const vetSpot=(x,z,m)=>x>8-m&&x<19.5+m&&z>-84-m&&z<-70.5+m,VDUMP=new THREE.Group();
@@ -292,7 +292,7 @@ DOORS.apt1={inside:[-8.2,0,-Math.PI/2]};DOORS.apt2={inside:[5,1.4,Math.PI/2]};DO
 function buildCity(){
   const L=makeLoc('city','out',0,0,[-139,-80,80,80]);BENCH_L=L;
   const st=new THREE.Group();L.g.add(st);L.dyn=new THREE.Group();L.g.add(L.dyn);L.ducks=[];
-  GRASS_M=toon({color:'#86d36a',polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:8});const gr=new THREE.Mesh(new THREE.PlaneGeometry(800,800),GRASS_M);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;gr.userData.keep=1;L.g.add(gr);   /* ❄️ GRASS_M turns white in snow (job 11) */
+  const GRASS_M=snowGroundMaterial(toon({color:'#86d36a',polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:8}));const gr=new THREE.Mesh(new THREE.PlaneGeometry(800,800),GRASS_M);gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;gr.userData.keep=1;L.g.add(gr);
   const ROAD='#8c90b4',SIDE='#f3e7df',CURB='#ddcdd0',E=84,RX=[-50,0,50],RZ=[-50,0,50];
   const segs=(lo,hi,cuts,h)=>{let out=[[lo,hi]];for(const c of cuts){const nx=[];for(const [p,q] of out){if(c+h<=p||c-h>=q){nx.push([p,q]);continue;}if(c-h>p)nx.push([p,c-h]);if(c+h<q)nx.push([c+h,q]);}out=nx;}return out;};
   for(const z of RZ)flat(st,2*E,8,ROAD,0,.02,z);
@@ -330,8 +330,8 @@ function buildCity(){
   ironFence(st,-38.0,8.4,-24.2,8.4,L);ironFence(st,-19.8,8.4,-8.3,8.4,L);ironFence(st,-8.3,8.4,-8.3,19.4,L);ironFence(st,-8.3,24.6,-8.3,37.8,L);
   ironFence(st,-40.4,10.0,-40.4,38.6,L);ironFence(st,-38.6,40.6,-9.4,40.6,L);
   for(const [x,z] of [[-24.2,8.4],[-19.8,8.4],[-8.3,19.4],[-8.3,24.6]]){box(st,.5,1.6,.5,'#e9e0f7',x,0,z,{ol:.03});sph(st,.22,'#ff9ec4',x,1.8,z,{ws:10,hs:8});colC(L,x,z,.35);}
-  disc(st,10,'#f6e2b8',-22,.024,22,{seg:56});flat(st,3,6,'#f6e2b8',-22,.023,11.2);flat(st,6,3,'#f6e2b8',-10.8,.023,22);
-  for(const [a,b] of [[22,25],[23,26],[24,26]]){const A=WP[a],B=WP[b],len=Math.hypot(B[0]-A[0],B[1]-A[1]);flat(st,1.8,len,'#f6e2b8',(A[0]+B[0])/2,.022,(A[1]+B[1])/2,{ry:Math.atan2(B[0]-A[0],B[1]-A[1])});}
+  disc(st,10,'#f6e2b8',-22,.024,22,{seg:56,snow:SNOW_SAND});flat(st,3,6,'#f6e2b8',-22,.023,11.2,{snow:SNOW_SAND});flat(st,6,3,'#f6e2b8',-10.8,.023,22,{snow:SNOW_SAND});
+  for(const [a,b] of [[22,25],[23,26],[24,26]]){const A=WP[a],B=WP[b],len=Math.hypot(B[0]-A[0],B[1]-A[1]);flat(st,1.8,len,'#f6e2b8',(A[0]+B[0])/2,.022,(A[1]+B[1])/2,{snow:SNOW_SAND,ry:Math.atan2(B[0]-A[0],B[1]-A[1])});}
   const fx=-22,fz=22;buildFountain(st,L,fx,fz);
   L.benches=[];for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2,bx=fx+Math.cos(a)*9.6,bz=fz+Math.sin(a)*9.6,ry=Math.atan2(fx-bx,fz-bz);bench(st,bx,bz,ry);colC(L,bx,bz,.75);L.benches.push({x:bx,z:bz,ry,b:BENCHES[BENCHES.length-1]});}
   for(const [x,z] of [[-37.6,9.2],[-11.5,16],[-39.2,13.4],[-37.6,27.7],[-11.5,28],[-16,37.5],[-26,37.5],[-20,35.5],[-36,37.5],[-12.5,37.5]]){tree(st,x,z,1);colC(L,x,z,.28);if(x===-39.2)L.cols[L.cols.length-1].ps5=1;}   /* (run 4, stage 3: the corner tree a metre further from the food truck: from the stage its crown sat right on the truck's cab; stage 5: the tree at -37.4,16.2 moved to -39.2,13.4 for the podium, map-petshow-park) */
@@ -352,7 +352,7 @@ function buildCity(){
   // on the park's west side, all facing the fountain; the podium BESIDE the stage (never in front of it), the judges at the other front corner, a low gold rope with a gap
   {const c0=L.cols.length;L.show={};const add=(k,x,z,ry,t)=>{const o=packBuild(k,t).root;o.position.set(x,0,z);o.rotation.y=ry;o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),r=v=>Math.round(v*100)/100;
       L.show[k]=[r(b.min.x),r(b.max.x),r(b.min.z),r(b.max.z),r(b.max.y)];st.add(o);return o;};   /* (L.show: where each piece stands, for the check) */
-    const sand=new THREE.Mesh(new THREE.CircleGeometry(7.8,48),mat('#f2dcae'));sand.rotation.x=-Math.PI/2;sand.scale.set(.7,1,1);sand.position.set(-35.0,.026,22);st.add(sand);
+    const sand=new THREE.Mesh(new THREE.CircleGeometry(7.8,48),mat('#f2dcae'));sand.rotation.x=-Math.PI/2;sand.scale.set(.7,1,1);sand.position.set(-35.0,.026,22);st.add(snowMark(sand,SNOW_SAND));
     add('show.stage',-34.9,22,Math.PI/2,{'Pet Show':'🏆 Pet Show'});add('show.podium',-36.0,16.9,Math.PI/2);add('show.judges',PS.jt[0],PS.jt[1],PS.jt[2],{Judge:['Lady Fluffington','Sir Barkley','Granny Daisy'],'9':'⭐','10':'⭐','8':'⭐'});   /* (picture pass 3: the book's table paddles said 9, 10, 8 before any judge had scored; the scores are the cards the judges hold up) */
     const sg=signPlane('Every Saturday!',1.05,.26,'#ffffff','#ff4d8d',.12);sg.position.set(-37.262,1.62,22);sg.rotation.y=Math.PI/2;L.g.add(sg);PS.sign=sg;   /* under the stage's 🏆 Pet Show banner, between the paw signs (hidden during a show: the big words pop up just there) */
     const rp=[];for(let i=0;i<=8;i++){const a=-Math.PI*.3+i/8*Math.PI*.6;rp.push([-36.2+Math.cos(a)*5.2,22+Math.sin(a)*5.2]);}
@@ -384,7 +384,7 @@ function buildCity(){
   const HC=[['#ffd6e0','#ff7aa8'],['#c9f2e3','#5fa8ff'],['#fff1b8','#ff8a6b'],['#e6dbff','#9b7cf0'],['#d9e8ff','#ff9ec4'],['#ffe0c4','#5fd4b0']];
   [13,25,37].forEach((x,i)=>{const [w,r]=HC[i];building(st,{x,z:-61.5,w:8,d:7,h:3.6,wall:w,roof:r,face:1,gable:true,rh:2.4,door:{x,c:HOUSES[i].dc}});col(L,x-4.1,-65.1,x+4.1,-57.9);});
   // south: sports field and houses
-  flat(st,30,19,'#79cf68',-25,.012,68.5);
+  flat(st,30,19,'#79cf68',-25,.012,68.5,{snow:SNOW_GROUND});
   {const LN='#ffffff',ln=(w,d,x,z)=>box(st,w,.012,d,LN,x,.02,z,{ol:false});ln(28,.14,-25,59.6);ln(28,.14,-25,77.4);ln(.14,17.8,-39,68.5);ln(.14,17.8,-11,68.5);ln(.14,17.8,-25,68.5);
    const ring=new THREE.Mesh(new THREE.RingGeometry(2.6,2.75,40),mat(LN));ring.rotation.x=-Math.PI/2;ring.position.set(-25,.022,68.5);st.add(ring);
    ln(4,.14,-37,63.5);ln(4,.14,-37,73.5);ln(.14,10,-35,68.5);ln(4,.14,-13,63.5);ln(4,.14,-13,73.5);ln(.14,10,-15,68.5);
@@ -473,7 +473,7 @@ function buildCity(){
     duckDress(d,k?'#f7f2ec':'#ffe27a');L.ducks.push({g:d,a:k*Math.PI,r:.9+k*.35,sp:.32+k*.1});}
   /* 🏖️ the gate to the beach, at the east end of the big road (just to look at now: the 🚌 Beach Bus takes you there) */
   {const GX=79.4;for(const s of[-1,1]){box(st,.3,3.9,.3,'#ffffff',GX,0,s*3.3,{ol:.03});sph(st,.28,'#ffd45c',GX,4.15,s*3.3,{ws:10,hs:8});colC(L,GX,s*3.3,.25);}
-   box(st,.24,.95,7.0,'#2b8fc4',GX,3.0,0,{ol:.03});flat(st,4,7.2,'#f6dfa9',81.6,.045,0);flat(st,14,4.6,'#f6dfa9',90.6,.045,0);
+   box(st,.24,.95,7.0,'#2b8fc4',GX,3.0,0,{ol:.03});flat(st,4,7.2,'#f6dfa9',81.6,.045,0,{snow:SNOW_SAND});flat(st,14,4.6,'#f6dfa9',90.6,.045,0,{snow:SNOW_SAND});
    for(const [x,z,ry] of [[77.6,-8.6,-.4],[77.4,8.8,2.8]]){palm(st,x,z,1.05,.3,ry);colC(L,x,z,.3);}
    const sg=signPlane('🏖 To the beach',6.4,.8,'#2b8fc4','#ffffff');sg.position.set(GX-.14,3.475,0);sg.rotation.y=-Math.PI/2;L.g.add(sg);
    inter(L,{x:GX-1.5,z:0,r:1.6,rect:{x1:GX-3.4,z1:-2.6,x2:GX-.2,z2:2.6},icon:'🚌',label:'Find the beach bus',act:busGate});}
@@ -490,7 +490,7 @@ function buildCity(){
     for(let tries=0;tries<2600&&placed<190;tries++){const edge=r();let x,z,forest=false;if(edge<.15){x=-40+r()*80;z=33+r()*7;}else if(edge<.3){x=-40+r()*80;z=-40+r()*7;}else if(edge<.38){x=33+r()*7;z=-40+r()*80;}else if(edge<.46){x=-40+r()*7;z=-40+r()*80;}
         else{x=(r()<.5?-1:1)*(57+r()*23);z=-80+r()*160;if(r()<.5){const t=x;x=z;z=t;}forest=Math.abs(x)>57&&Math.abs(z)>57;}
       let kind=r();const q=vetSpot(x,z,1.5)?VDUMP:st;if(forest&&kind<.75)kind=.9;
-      if(kind<.3){if(!free(x,z,.6))continue;const c=pick(['#5fbf74','#6cc97c','#4fae64']);sph(q,.5,c,x,.35,z,{ws:10,hs:8});sph(q,.38,c,x+.4,.28,z+.15,{ws:10,hs:8});sph(q,.34,c,x-.3,.25,z-.2,{ws:10,hs:8});if(r()<.5)for(let k=0;k<4;k++)sph(q,.05,pick(['#ff7aa8','#ffffff','#ffd45c']),x+r()*.6-.3,.72,z+r()*.5-.25,{ws:6,hs:5,ol:.01});colC(L,x,z,.6);if(q!==st)L.cols[L.cols.length-1].vd=1;}
+      if(kind<.3){if(!free(x,z,.6))continue;const c=pick(['#5fbf74','#6cc97c','#4fae64']);sph(q,.5,c,x,.35,z,{ws:10,hs:8,snow:SNOW_CROWN});sph(q,.38,c,x+.4,.28,z+.15,{ws:10,hs:8,snow:SNOW_CROWN});sph(q,.34,c,x-.3,.25,z-.2,{ws:10,hs:8,snow:SNOW_CROWN});if(r()<.5)for(let k=0;k<4;k++)sph(q,.05,pick(['#ff7aa8','#ffffff','#ffd45c']),x+r()*.6-.3,.72,z+r()*.5-.25,{ws:6,hs:5,ol:.01});colC(L,x,z,.6);if(q!==st)L.cols[L.cols.length-1].vd=1;}
       else if(kind<.45){if(!free(x,z,.4))continue;sph(q,.35+r()*.2,pick(['#b8b4c4','#a7a3b5','#c8c4d6']),x,.1,z,{s:[1.3,.7,1],ws:9,hs:7});colC(L,x,z,.45);if(q!==st)L.cols[L.cols.length-1].vd=1;}
       else if(kind<.65){if(!free(x,z,.3))continue;const n=3+(r()*4|0);for(let k=0;k<n;k++){const fx=x+r()*1.2-.6,fz=z+r()*1.2-.6;cyl(q,.014,.014,.26,'#4fae5c',fx,0,fz,{seg:4,ol:false});sph(q,.07,pick(['#ff7aa8','#ffd45c','#ffffff','#b79cff','#ff8a6b']),fx,.3,fz,{ws:7,hs:5,ol:.01});}}
       else if(kind<.78){if(!free(x,z,.3))continue;for(let k=0;k<3;k++){const mx=x+r()*.6-.3,mz=z+r()*.6-.3,h=.12+r()*.12;cyl(q,.035,.045,h,'#fff4e0',mx,0,mz,{seg:6,ol:.01});sph(q,.1,'#ff5d6c',mx,h,mz,{s:[1,.6,1],ws:8,hs:6,ol:.012});}}
@@ -525,13 +525,13 @@ function bch(){return S.beach||(S.beach={});}
 /* a palm tree: a bendy trunk and a crown of leaves (lean = how much it bends) */
 function palm(g,x,z,s=1,lean=.25,ry=0){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);let px=0,py=0;
   for(let i=0;i<5;i++){const h=.95*s,a=lean*(i+1)*.18;cyl(p,(.15-i*.016)*s,(.18-i*.016)*s,h,'#b98a5e',px+Math.sin(a)*h/2,py+Math.cos(a)*h/2,0,{rz:-a,center:true,seg:7,ol:.02});px+=Math.sin(a)*h;py+=Math.cos(a)*h;}
-  for(let i=0;i<7;i++){const a=i/7*TAU;sph(p,.95*s,i%2?'#4fb86a':'#62c878',px+Math.cos(a)*.78*s,py-.12*s,Math.sin(a)*.78*s,{s:[1,.16,.36],ry:-a,rz:-.35,ws:8,hs:5,ol:.03});}
+  for(let i=0;i<7;i++){const a=i/7*TAU;sph(p,.95*s,i%2?'#4fb86a':'#62c878',px+Math.cos(a)*.78*s,py-.12*s,Math.sin(a)*.78*s,{s:[1,.16,.36],ry:-a,rz:-.35,ws:8,hs:5,ol:.03,snow:SNOW_PALM});}
   for(let i=0;i<3;i++){const a=i/3*TAU+.5;sph(p,.13*s,'#8a5a36',px+Math.cos(a)*.2*s,py-.25*s,Math.sin(a)*.2*s,{ws:7,hs:5,ol:.012});}}
-function parasol(g,x,z,c){cyl(g,.04,.04,2.3,'#ffffff',x,0,z,{seg:6,ol:.01});cone(g,1.35,.55,c,x,1.95,z,{seg:10,ol:.03});cone(g,.5,.24,'#ffffff',x,2.4,z,{seg:10,ol:.015});}
+function parasol(g,x,z,c){cyl(g,.04,.04,2.3,'#ffffff',x,0,z,{seg:6,ol:.01});cone(g,1.35,.55,c,x,1.95,z,{seg:10,ol:.03,cap:.17});cone(g,.5,.24,'#ffffff',x,2.4,z,{seg:10,ol:.015,cap:.11});}
 function towel(g,x,z,c){flat(g,1.0,1.9,c,x,.02,z);for(const s of[-1,1])flat(g,1.0,.2,'#ffffff',x,.024,z+s*.6);}
 function buildBeach(){
   const L=makeLoc('beach','out',BEACH_X,0,[-34.3,-22,25,44]);const st=new THREE.Group();L.g.add(st);BENCH_L=L;
-  const gr=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),toon({color:'#f6dfa9',polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:8}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;gr.userData.keep=1;L.g.add(gr);
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),snowGroundMaterial(toon({color:'#f6dfa9',polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:8}),'sand'));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;gr.userData.keep=1;L.g.add(gr);
   /* the sea: one big flat mesh; a tiny shader adds slow ripples and sparkles */
   const seaM=toon({color:'#46c0ea',emissive:new THREE.Color('#1f86c9'),emissiveIntensity:.28});BEACH.seaM=seaM;
   seaM.onBeforeCompile=sh=>{sh.uniforms.uT=BEACH.u;
@@ -539,16 +539,16 @@ function buildBeach(){
     sh.fragmentShader='uniform float uT;varying vec3 vW;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat bw=sin(vW.x*.5+uT*1.1+sin(vW.z*.21+uT*.35)*2.2)*.5+.5;float sp=smoothstep(.9,1.,sin(vW.x*1.9-uT*1.7+vW.z*.7)*sin(vW.z*1.4+uT*1.2+vW.x*.3));diffuseColor.rgb=diffuseColor.rgb*(.94+bw*.12)+sp*.3;');};
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),seaM);sea.rotation.x=-Math.PI/2;sea.position.set(711.6,.07,0);sea.userData.keep=1;L.g.add(sea);
   const foam=new THREE.Mesh(new THREE.PlaneGeometry(1.1,400),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5,depthWrite:false}));foam.rotation.x=-Math.PI/2;foam.position.set(11.4,.1,0);foam.userData.keep=1;L.g.add(foam);BEACH.foam=foam;
-  flat(st,2.4,400,'#e9c88f',10.6,.006,0);
+  flat(st,2.4,400,'#e9c88f',10.6,.006,0,{snow:SNOW_SAND});
   /* land behind the dunes, far hills, clouds */
-  flat(st,163.6,1400,'#8fd47a',-119.2,.008,0);for(const s of[-1,1])flat(st,2.6,697.7,'#8fd47a',-32.3,.008,s*351.15);flat(st,3.2,90,'#efd6a0',-46,.012,0);   /* (never under the bus road or the sandy step: they lie right on the sand, so they can't swap places) */
-  for(const s of[-1,1])box(st,.9,1.0,19.4,'#5fbf74',-31.1,0,s*12.3,{ol:.03});
-  const hl=new THREE.Group();L.g.add(hl);for(let i=0;i<9;i++)sph(hl,rand(30,46),pick(['#86d37c','#79c973','#93dc85']),-130-rand(0,40),-rand(6,12),-200+i*50,{ol:.9,ws:16,hs:9,s:[1,.5,1]});
+  flat(st,163.6,1400,'#8fd47a',-119.2,.008,0,{snow:SNOW_SAND});for(const s of[-1,1])flat(st,2.6,697.7,'#8fd47a',-32.3,.008,s*351.15,{snow:SNOW_SAND});flat(st,3.2,90,'#efd6a0',-46,.012,0,{snow:SNOW_SAND});   /* (never under the bus road or the sandy step: they lie right on the sand, so they can't swap places) */
+  for(const s of[-1,1])box(st,.9,1.0,19.4,'#5fbf74',-31.1,0,s*12.3,{ol:.03,cap:.14,capDrop:.095});
+  const hl=new THREE.Group();L.g.add(hl);for(let i=0;i<9;i++)sph(hl,rand(30,46),pick(['#86d37c','#79c973','#93dc85']),-130-rand(0,40),-rand(6,12),-200+i*50,{ol:.9,ws:16,hs:9,s:[1,.5,1],snow:SNOW_HILL});
   for(const [x,z,s] of [[-40,-14,1.3],[-44,9,1.4],[-52,-30,1.5],[-49,26,1.3],[-60,-2,1.6]])palm(hl,x,z,s,.2,rand(0,TAU));bake(hl,false);
   for(let i=0;i<6;i++){const c=new THREE.Group();const n=3+(i%3);for(let k=0;k<n;k++)sph(c,rand(5,8),null,k*6.5-n*3.2,rand(-1.5,1.5),rand(-3,3),{mat:CLOUD,ol:false,ws:12,hs:8,s:[1,.68,1]});
     c.position.set(rand(50,300),rand(52,76),rand(-200,200));c.userData.sp=rand(.6,1.4);bake(c,false);L.g.add(c);BEACH.clouds.push(c);}
   /* the boardwalk from the gate, and the gate back to town */
-  for(let i=0;i<5;i++)box(st,2.2,.06,2,'#e2bd8f',-28.9+i*2.2,.015,0,{ol:.012});for(let x=-29.6;x<-19;x+=.55)box(st,.03,.01,2,'#b98a5e',x,.075,0,{ol:false});   /* (in 5 short pieces, lifted off the sand: no flicker at night) */
+  for(let i=0;i<5;i++)box(st,2.2,.06,2,'#e2bd8f',-28.9+i*2.2,.015,0,{ol:.012,snow:SNOW_DECK});for(let x=-29.6;x<-19;x+=.55)box(st,.03,.01,2,'#b98a5e',x,.075,0,{ol:false,snow:SNOW_DECK});   /* (in 5 short pieces, lifted off the sand: no flicker at night) */
   for(const s of[-1,1]){box(st,.3,3.4,.3,'#ffffff',-29.2,0,s*2.2,{ol:.03});sph(st,.26,'#ff7aa8',-29.2,3.62,s*2.2,{ws:10,hs:8});colC(L,-29.2,s*2.2,.25);}
   box(st,.22,.8,4.9,'#ff7aa8',-29.2,2.75,0,{ol:.03});
   {const sg=signPlane('🏘 To town',4.4,.66,'#ff7aa8','#ffffff');sg.position.set(-29.07,3.15,0);sg.rotation.y=Math.PI/2;L.g.add(sg);}
@@ -558,8 +558,9 @@ function buildBeach(){
   for(const [x,z,s,ry] of [[-26,-8,1.1,.4],[-24.5,9,1.2,2.6],[-27,17,1,1.5],[-25.5,-18,1.15,-.6],[-12,-20.5,1.05,1.2],[1,20.5,1.1,-1.9],[-17,20,.95,2],[-19,-13,1,3]]){palm(st,x,z,s,.28,ry);colC(L,x,z,.3);}
   for(const [x,z,c,tc] of [[-7,-11,'#ff7aa8','#7cc8ff'],[5.5,9,'#7cc8ff','#ffd45c'],[-17.5,-6,'#ffd45c','#ff7aa8']]){parasol(st,x,z,c);colC(L,x,z,.15);towel(st,x+1.3,z+.4,tc);}
   /* the kiosk: cold treats for coins */
-  {const KX=-13,KZ=14;box(st,3.6,2.3,2.4,'#fff1b8',KX,0,KZ+.3);box(st,3.9,.18,2.9,'#ffffff',KX,2.3,KZ+.3,{ol:.02});
+  {const KX=-13,KZ=14;box(st,3.6,2.3,2.4,'#fff1b8',KX,0,KZ+.3);box(st,3.9,.18,2.9,'#ffffff',KX,2.3,KZ+.3,{ol:.02,cap:.18});
    for(let i=0;i<6;i++)box(st,.65,.08,1.0,i%2?'#ffffff':'#ff7aa8',KX-1.625+i*.65,2.0,KZ-1.25,{rx:-.35,ol:.012});
+   snowCanopy(st,3.9,.08,1.0,KX,2.04,KZ-1.25,-.35,0,.13);
    box(st,3.7,1.05,.5,'#7cc8ff',KX,0,KZ-1.05);box(st,3.8,.08,.62,'#ffffff',KX,1.05,KZ-1.05,{ol:.015});
    sph(st,.17,'#8a5a36',KX-1.2,1.3,KZ-1.05,{ws:10,hs:8,ol:.015});cyl(st,.015,.015,.3,'#ff7aa8',KX-1.1,1.42,KZ-1.05,{rz:-.3,seg:5,ol:false});
    for(const [dx,c] of [[-.4,'#ff9ec4'],[-.15,'#ffd45c'],[.1,'#7fdcb5']]){box(st,.12,.26,.05,c,KX+dx,1.22,KZ-1.05,{ol:.01});box(st,.025,.12,.025,'#e6d2a8',KX+dx,1.1,KZ-1.05,{ol:false});}
@@ -569,7 +570,7 @@ function buildBeach(){
    col(L,KX-1.95,KZ-1.35,KX+1.95,KZ+1.6);colC(L,KX+2.15,KZ-1.2,.12);
    inter(L,{x:KX,z:KZ-2.4,r:2.4,icon:'🍧',label:'Buy a cold treat',act:()=>openShop('beach')});}
   /* the wooden pier out into the sea */
-  {const PZ=-14,WD='#c98f5e',WD2='#9a6a43';box(st,16.6,.1,2.4,WD,16.7,.04,PZ,{ol:.015});for(let x=9;x<25;x+=.42)box(st,.03,.012,2.4,WD2,x,.14,PZ,{ol:false});
+  {const PZ=-14,WD='#c98f5e',WD2='#9a6a43';box(st,16.6,.1,2.4,WD,16.7,.04,PZ,{ol:.015,snow:SNOW_DECK});for(let x=9;x<25;x+=.42)box(st,.03,.012,2.4,WD2,x,.14,PZ,{ol:false,snow:SNOW_DECK});
    for(let x=11.8;x<=24.6;x+=3.2)for(const s of[-1,1])cyl(st,.09,.1,1.2,WD2,x,-.5,PZ+s*1.1,{seg:8,ol:.012});
    for(const s of[-1,1]){for(const y of[.45,.78])box(st,13.3,.06,.06,WD,18.25,y,PZ+s*1.15,{ol:.01});for(let x=11.6;x<25;x+=1.65)box(st,.07,.85,.07,WD,x,0,PZ+s*1.15,{ol:.01});}
    for(const y of[.45,.78])box(st,.06,.06,2.36,WD,24.9,y,PZ,{ol:.01});
@@ -760,7 +761,7 @@ function buildBus(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);scene
   holePanel(fg,2*hz-.04,hS,t,CR,[{x1:-.74,y1:wy1,x2:-.05,y2:.72,k:.12,kb:.08},{x1:.05,y1:wy1,x2:.74,y2:.72,k:.12,kb:.08}],-t/2,0,0,Math.PI/2);   /* the big windscreen */
   holePanel(b,2*hz-.04,hU,t,CR,[{x1:-.72,y1:.2,x2:-.08,y2:.78,k:.1,kb:.1},{x1:.08,y1:.2,x2:.72,y2:.78,k:.1,kb:.1}],xB+t/2,yBl,0,Math.PI/2);
   {const O=[xB-.02,-W/2-.02,xN+.02,W/2+.02,R+.02],I=[xB+.06,-W/2+.06,xF-t-.01,W/2-.06,.3];for(const e of[0,.015]){const m=new THREE.Mesh(ringGeo(O,I,.08,e),e?OL:mat(WH));m.position.y=yBl-.04;b.add(m);}}
-  rbox(b,xF-dR-xB+.08,.24,W+.08,CR,(xF-dR+xB)/2,yT-.08,0,{r:R+.04,b:.1,q:2});   /* the soft white roof */
+  rbox(b,xF-dR-xB+.08,.24,W+.08,CR,(xF-dR+xB)/2,yT-.08,0,{r:R+.04,b:.1,q:2,snow:SNOW_DUST});   /* the soft white roof */
   /* glass: a light see-through tint (from inside you look out through clear windows) */
   for(const [x1,x2] of WX)for(const s of[-1,1])pane(b,x2-x1-.02,wy2-wy1-.02,(x1+x2)/2,yBl+(wy1+wy2)/2,s*(W/2-.03),s<0?Math.PI:0);
   pane(b,1.13,wy2-wy1-.02,2.375,yBl+(wy1+wy2)/2,-W/2+.03,Math.PI);
@@ -825,7 +826,7 @@ function busTag(txt){if(txt===BUS.tagT)return;BUS.tagT=txt;if(BUS.tag){BUS.g.rem
 function busShelter(L,st,x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;st.add(g);const M='#8fe3c4',c=Math.cos(ry),s=Math.sin(ry),W=(lx,lz)=>[x+lx*c+lz*s,z-lx*s+lz*c];
   box(g,3.7,2.2,.14,'#fff6e8',0,0,.55);box(g,3.72,.16,.16,M,0,0,.55,{ol:.015});box(g,3.72,.28,.16,'#ffc4a3',0,1.9,.55,{ol:.015});
   for(const sd of[-1,1]){box(g,.1,1.5,1.2,'#cfe9ff',sd*1.8,.45,-.02,{ol:.02});box(g,.12,.45,1.24,M,sd*1.8,0,-.02,{ol:.015});cyl(g,.07,.07,2.25,M,sd*1.8,0,-.62,{seg:8,ol:.015});}
-  cyl(g,.85,.85,4.1,'#ffc4a3',0,2.3,-.02,{rz:Math.PI/2,center:true,s:[.34,1,1],seg:18});bench(g,0,.24,Math.PI);
+  cyl(g,.85,.85,4.1,'#ffc4a3',0,2.3,-.02,{rz:Math.PI/2,center:true,s:[.34,1,1],seg:18,cap:.11});bench(g,0,.24,Math.PI);
   box(g,2.5,.5,.06,'#ffffff',0,2.57,0,{ol:.02});cyl(g,.05,.06,2.86,'#5a5f8c',2.2,0,-.6,{seg:8,ol:.012});   /* (the pole behind the round sign and ending in it: it ran across the sign's picture; run 4, stage 3) */cyl(g,.3,.3,.07,M,2.2,2.86,-.66,{rx:Math.PI/2,center:true,seg:20,ol:.02});
   box(g,1.7,1.06,.04,'#ff8a6b',0,.97,.49,{ol:.015});
   {const cv=document.createElement('canvas');cv.width=512;cv.height=512;const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;   /* one picture for the 3 signs: the timetable, the roof sign, the round stop sign */
@@ -839,7 +840,7 @@ function busDoorT(L,p){const [x,z]=busW(2.2,1.9,busXZ(p,0));BUS.tk.push(inter(L,
 function busStopCity(L,st){busShelter(L,st,-16.2,7.6,0);busDoorT(L,'park');}   /* by the park, east of its north gate */
 function busStopBeach(L,st){const bg=new THREE.Group();L.g.add(bg);
   for(let z=-110;z<=110;z+=20)flat(bg,3.8,20,'#d9d2e6',-35.5,.016,z);for(let z=-118;z<=118;z+=4)box(bg,.14,.012,1.7,'#ffffff',-35.5,.03,z,{ol:false});   /* a little road behind the dunes (in short pieces: no flicker) */
-  flat(bg,3.5,4.6,'#f6dfa9',-31.85,.02,0);col(L,-34.6,-23,-30.5,-1.95);col(L,-34.6,1.95,-30.5,47);   /* a sandy step out through the gate to the bus (up to the road's edge, not on it) */
+  flat(bg,3.5,4.6,'#f6dfa9',-31.85,.02,0,{snow:SNOW_SAND});col(L,-34.6,-23,-30.5,-1.95);col(L,-34.6,1.95,-30.5,47);   /* a sandy step out through the gate to the bus (up to the road's edge, not on it) */
   busShelter(L,bg,-26.2,-4.25,Math.PI);bake(bg,true);busDoorT(L,'beach');
   /* ⛺ the camp spot next to the bus stop: a ring of stones; a tent and a campfire appear when you camp */
   for(let k=0;k<9;k++){const a=k/9*TAU;sph(st,.16,['#b8b4c4','#a7a3b5','#c8c4d6'][k%3],CAMP.fx+Math.cos(a)*.62,.06,CAMP.fz+Math.sin(a)*.62,{s:[1.2,.7,1],ws:8,hs:6,ol:.015});}colC(L,CAMP.fx,CAMP.fz,.75);
@@ -1062,7 +1063,7 @@ function racket(g,c){cyl(g,.022,.026,.28,'#3d2c5e',0,0,0,{seg:6,ol:.008});cyl(g,
   const s=new THREE.Mesh(new THREE.CircleGeometry(.15,18),TSTR||(TSTR=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false})));s.position.y=.6;s.scale.set(1,1.25,1);g.add(s);return g;}
 function buildCourt(L,st){const X=TCX,Z=TCZ,FX=12.5,FZ=6.5,GX1=X-11.3,GX2=X-8.7;
   /* green surround, blue court, white lines */
-  flat(st,FX*2,FZ*2,'#8fd6a2',X,.02,Z);flat(st,THL*2,THW*2,'#5ab0e8',X,.03,Z);
+  flat(st,FX*2,FZ*2,'#8fd6a2',X,.02,Z,{snow:SNOW_GROUND});flat(st,THL*2,THW*2,'#5ab0e8',X,.03,Z);
   const ln=(w,d,x,z)=>flat(st,w,d,'#ffffff',x,.04,z);
   for(const s of[-1,1]){ln(.1,THW*2+.1,X+s*THL,Z);ln(THL*2+.1,.1,X,Z+s*THW);ln(THL*2,.08,X,Z+s*3.1);ln(.08,6.2,X+s*5,Z);ln(.3,.08,X+s*(THL-.15),Z);}
   ln(10,.08,X,Z);
@@ -1091,7 +1092,7 @@ function buildCourt(L,st){const X=TCX,Z=TCZ,FX=12.5,FZ=6.5,GX1=X-11.3,GX2=X-8.7;
    cyl(st,.3,.26,.45,'#7cc8ff',bx,.45,bz,{seg:12,ol:.015});for(let i=0;i<7;i++){const a=i/7*TAU,k=i%2?.17:.07;sph(st,.075,'#d8f03c',bx+Math.cos(a)*k,.93,bz+Math.sin(a)*k,{ws:8,hs:6,ol:.008});}colC(L,bx,bz,.38);}
   for(const s of[-1,1]){const lx=X+s*(FX+.6),lz=Z+FZ+.6;cyl(st,.06,.07,3.2,'#5a5f8c',lx,0,lz,{seg:6,ol:.012});sph(st,.2,null,lx,3.3,lz,{mat:LAMP,ol:.015,ws:10,hs:8});colC(L,lx,lz,.14);}
   /* the end of the sand up here: dunes and a few palms; the sea is still too deep to walk in */
-  box(st,.9,1.0,22.6,'#5fbf74',-31.1,0,33.3,{ol:.03});box(st,42.6,.9,.9,'#5fbf74',-9.8,0,44.95,{ol:.03});col(L,11.6,22,25,46);
+  box(st,.9,1.0,22.6,'#5fbf74',-31.1,0,33.3,{ol:.03,cap:.14,capDrop:.095});box(st,42.6,.9,.9,'#5fbf74',-9.8,0,44.95,{ol:.03,cap:.14,capDrop:.095});col(L,11.6,22,25,46);
   for(const [x,z,s,ry] of [[-27,27.5,1.1,.8],[6.5,29,1.2,2.2],[-26,41.5,1,1.4],[6,41,1.05,-1]]){palm(st,x,z,s,.28,ry);colC(L,x,z,.3);}
   /* Coach Sunny: a cap, tennis whites, a pink racket and a name tag */
   {const p=makePerson({skin:'#f1c9a5',hair:'#8a5a36',style:'ponytail',top:'#ffffff',sleeve:'#ffd45c',bottom:'#5ab0e8',shoes:'#ffffff',hat:'cap',hatc:'#ffd45c',eyes:'happy',mouth:'grin'});
@@ -1354,7 +1355,7 @@ function buildLane(L,st){
   box(st,.26,1.05,9.5,'#ff7aa8',-84.6,4.0,0,{ol:.03});
   const sg=signPlane('🏡 Friends Lane',6.8,.82,'#ff7aa8','#ffffff');sg.position.set(-84.45,4.52,0);sg.rotation.y=Math.PI/2;L.g.add(sg);
   /* the end of the lane (a barrier and a hedge) moves along when the lane grows */
-  const e=new THREE.Group();L.g.add(e);box(e,.4,.9,8.4,'#ffffff',.2,0,0,{ol:.03});for(let k=-3;k<=3;k+=2)box(e,.42,.3,.9,'#ff6b6b',.2,.45,k,{ol:false});box(e,.9,1.1,75.9,'#5fbf74',-1.35,0,0,{ol:.03});bake(e,true);
+  const e=new THREE.Group();L.g.add(e);box(e,.4,.9,8.4,'#ffffff',.2,0,0,{ol:.03});for(let k=-3;k<=3;k+=2)box(e,.42,.3,.9,'#ff6b6b',.2,.45,k,{ol:false});box(e,.9,1.1,75.9,'#5fbf74',-1.35,0,0,{ol:.03,cap:.14,capDrop:.095});bake(e,true);
   L.laneE=e;L.laneC=[{z1:-38.2,x2:-80.4,z2:-37.05},{z1:37.05,x2:-80.4,z2:82},{z1:-37.05,z2:37.05},{z1:-4.2,z2:4.2},{x1:-232,z1:-38.2,z2:82,fw:1}]   /* (🐴 stage 6: north of the lane only the hedge's own strip: the farm's trail and forest are behind it; [4] = the land west of the lane end) */   /* 🏡 the green border is 37.5 m off the road (map-lane-border, stage 3: level-3 backyards reach 35 m) */;L.cols.push(...L.laneC);laneEndSet(L);
   L.lane=[];for(const p of LANE_PLOTS)laneLot(L,st,p);
   buildYard(L);}
@@ -1362,7 +1363,7 @@ function laneEndSet(L){const x=laneEnd(),[a,b,c,d,w]=L.laneC;L.laneE.position.x=
 /* a piece of the lane from xa to xb (xb is further west): road, pavements, hedges and street lamps */
 function laneRoad(L,g,xa,xb,lamps){const ROAD='#8c90b4',SIDE='#f3e7df',CURB='#ddcdd0',cx=(xa+xb)/2,len=xa-xb,hx=xa>-85?-80.3:xa-.9;
   flat(g,len,8,ROAD,cx,.02,0);
-  for(const s of[-1,1]){flat(g,len,3,SIDE,cx,.03,s*5.5);box(g,len,.16,.14,CURB,cx,-.08,s*4,{ol:.015});box(g,hx-xb+.9,1.1,.9,'#5fbf74',(hx+xb-.9)/2,0,s*37.5,{ol:.03});}
+  for(const s of[-1,1]){flat(g,len,3,SIDE,cx,.03,s*5.5);box(g,len,.16,.14,CURB,cx,-.08,s*4,{ol:.015});box(g,hx-xb+.9,1.1,.9,'#5fbf74',(hx+xb-.9)/2,0,s*37.5,{ol:.03,cap:.14,capDrop:.095});}
   for(let t=xb+2;t<=xa-1;t+=3.2)box(g,1.4,.012,.16,'#ffffff',t,.03,0,{ol:false});
   for(const x of lamps)for(const s of[-1,1]){lampPost(g,x,s*4.55);colC(L,x,s*4.55,.16);}}
 /* what every lot has: a front fence, a little path, a mailbox and a sign. A house, flower beds and a name come with an owner */
@@ -1385,7 +1386,7 @@ function laneGrow(mine){const L=LOC.city;if(LANE_PLOTS.length>=LANE_MAX+(mine?2:
   laneEndSet(L);return true;}
 /* 🌸 the Flower Corner: where your house stood in town before it moved to Friends Lane. A garden to look at over a low fence */
 function flowerCorner(L,st){const x1=-23.4,x2=-10.6,z1=-24.5,z2=-7.0,HG='#5fbf74',r=seeded(31);
-  flat(st,x2-x1,z2-z1,'#a2e48a',(x1+x2)/2,.012,(z1+z2)/2);
+  flat(st,x2-x1,z2-z1,'#a2e48a',(x1+x2)/2,.012,(z1+z2)/2,{snow:SNOW_GROUND});
   /* the hedges: the back one runs the whole width and is a little taller, so the side hedges' ink can't cross on its top; their ink shells
      start just above the grass, so no dark line flickers along their feet */
   /* 🚪 run 4, job 4 (the holiday spot): the fence has a gate at x -17 (where the stepping stones start). In a holiday month the gate stands open and you can walk in;
@@ -1395,16 +1396,16 @@ function flowerCorner(L,st){const x1=-23.4,x2=-10.6,z1=-24.5,z2=-7.0,HG='#5fbf74
   tree(st,-20.2,-18.6,1.1);colC(L,-20.2,-18.6,.36);bench(st,-17.4,-15.6,0);col(L,-18.3,-15.95,-16.5,-15.3);   /* (the bench has two seats now that you can reach it) */
   for(const [x,z] of [[-17,-7.9],[-17.35,-9.25],[-16.95,-10.6],[-17.3,-11.95],[-17.05,-13.3],[-17.35,-14.6]])disc(st,.36,'#e9e0f7',x,.03,z,{seg:14});
   {const x=-13.4,z=-16.4;cyl(st,.1,.14,.75,'#e9e0f7',x,0,z,{seg:10,ol:.015});cyl(st,.46,.3,.15,'#e9e0f7',x,.75,z,{seg:16,ol:.015});disc(st,.38,'#9fd8f2',x,.905,z,{seg:16});colC(L,x,z,.55);}
-  for(const [x,z,R] of [[-21.2,-9.7,1.1],[-12.8,-9.7,1.1],[-12.9,-21.6,1.2],[-21.3,-22.3,1.0],[-15.5,-20.2,.9]]){sph(st,R,'#6cc97c',x,0,z,{s:[1,.32,1],ws:12,hs:6});RAISED.push({x,z,R,h:R*.32});colC(L,x,z,R*.9);
+  for(const [x,z,R] of [[-21.2,-9.7,1.1],[-12.8,-9.7,1.1],[-12.9,-21.6,1.2],[-21.3,-22.3,1.0],[-15.5,-20.2,.9]]){sph(st,R,'#6cc97c',x,0,z,{s:[1,.32,1],ws:12,hs:6,snow:SNOW_CROWN});RAISED.push({x,z,R,h:R*.32});colC(L,x,z,R*.9);
     for(let k=0;k<Math.round(R*13);k++){const a=r()*TAU,d=Math.sqrt(r())*R*.8;sph(st,.09,FLOWER_COLS[k%5],x+Math.cos(a)*d,.2+(1-d/R)*.12+R*.06,z+Math.sin(a)*d,{ws:6,hs:4,ol:false});}}
-  for(const [x,z] of [[-22.2,-13.8],[-11.8,-13.4]]){const c='#5fbf74';sph(st,.6,c,x,.4,z,{ws:10,hs:8});sph(st,.45,c,x+.45,.32,z+.2,{ws:10,hs:8});sph(st,.42,c,x-.35,.3,z-.25,{ws:10,hs:8});colC(L,x,z,.8);}
+  for(const [x,z] of [[-22.2,-13.8],[-11.8,-13.4]]){const c='#5fbf74';sph(st,.6,c,x,.4,z,{ws:10,hs:8,snow:SNOW_CROWN});sph(st,.45,c,x+.45,.32,z+.2,{ws:10,hs:8,snow:SNOW_CROWN});sph(st,.42,c,x-.35,.3,z-.25,{ws:10,hs:8,snow:SNOW_CROWN});colC(L,x,z,.8);}
   for(const x of[-22.05,-19.95]){box(st,.1,1.55,.1,'#ffffff',x,0,-7.42,{ol:.015});colC(L,x,-7.42,.1);}box(st,2.3,.62,.08,'#ffffff',-21,1.05,-7.3,{ol:.02});   /* (the posts stand just behind the board: their faces ran through it and through the sign, and flickered at its ends; run 4, stage 3) */
   const sg=signPlane('🌸 Flower Corner',2.15,.5,'#ff9ec4','#ffffff');sg.position.set(-21,1.36,-7.25);L.g.add(sg);
   for(const [x,z] of [[-14.2,-9.6],[-20.3,-14.6],[-15.0,-15.6],[-19.8,-19.6],[-16.9,-23.6]])colC(L,x,z,.12);}   /* the spooky path's lamps (October) stand at these spots */
 /* 🚪 the Flower Corner gate: a little picket gate in the fence gap; open (folded back inside, flat along the fence) in a holiday month, closed (and solid) otherwise. holCheck calls fcGate (run 4, stage 3: it swung out over the pavement) */
 const FC={gx:-17,gw:.9,z:-7,g:null,open:null,col:null,L:null,lamps:[]};
 function fcGateBuild(L,st){const g=new THREE.Group();g.position.set(FC.gx-FC.gw,0,FC.z);L.g.add(g);FC.g=g;FC.L=L;const w=2*FC.gw-.1;
-  for(let i=0;i<=4;i++)box(g,.07,.78,.07,'#ffffff',.08+i*(w-.16)/4,0,0,{ol:.015});for(const y of[.28,.58])box(g,w,.07,.05,'#ffffff',w/2,y,0,{ol:.015});bake(g,true);
+  for(let i=0;i<=4;i++)box(g,.07,.78,.07,'#ffffff',.08+i*(w-.16)/4,0,0,{ol:.015});for(const y of[.28,.58])box(g,w,.07,.05,'#ffffff',w/2,y,0,{ol:.015,cap:.04});bake(g,true);
   FC.col={x1:L.ox+FC.gx-FC.gw-.05,z1:L.oz+FC.z-.1,x2:L.ox+FC.gx+FC.gw+.05,z2:L.oz+FC.z+.1};fcGate(false);}
 function fcGate(open){open=!!open;if(FC.open===open||!FC.g)return;FC.open=open;FC.g.rotation.y=open?Math.PI-.05:0;FC.g.position.z=FC.z-(open?.14:0);const i=FC.L.cols.indexOf(FC.col);if(open){if(i>=0)FC.L.cols.splice(i,1);}else if(i<0)FC.L.cols.push(FC.col);}
 const fcOpen=()=>!!FC.open;
@@ -1430,12 +1431,12 @@ const yLv=k=>clamp(Math.floor(+(S&&S.yard&&S.yard[k]))||1,1,3);
 const plotOpen=i=>!!S&&(i>=36?yLv('garden')>=(i<39?2:3):sk('garden').lv>=plotGate(i));
 const yardBack=(gl,pl)=>pl>=3?-35:gl>=3?-29:gl>=2||pl>=2?-27.6:-24.6;
 const BED_TOP=[.16,.32,.42];
-function bedLook(g,x,z,lv){const h=BED_TOP[lv-1];if(lv<2){box(g,1.8,h,1.2,'#b07a52',x,0,z,{ol:.02});return;}const rim=lv===2?'#ffffff':'#f3e7df';box(g,1.8,h,1.2,lv===2?'#e0905e':'#d9645a',x,0,z,{ol:.02});
+function bedLook(g,x,z,lv){const h=BED_TOP[lv-1];if(lv<2){box(g,1.8,h,1.2,'#b07a52',x,0,z,{ol:.02,snow:SNOW_CROWN});return;}const rim=lv===2?'#ffffff':'#f3e7df';box(g,1.8,h,1.2,lv===2?'#e0905e':'#d9645a',x,0,z,{ol:.02,snow:SNOW_CROWN});
   for(const s of[-1,1]){box(g,1.86,.06,.08,rim,x,h,z+s*.6,{ol:.012});box(g,.08,.06,1.26,rim,x+s*.9,h,z,{ol:.012});}if(lv===3)for(const a of[-1,1])for(const b of[-1,1])sph(g,.06,'#ffd45c',x+a*.9,h+.08,z+b*.6,{ws:6,hs:5,ol:.008});}
 const yLamp=(g,x,z)=>{cyl(g,.05,.06,1.0,'#3d3550',x,0,z,{seg:8,ol:.008});sph(g,.13,null,x,1.1,z,{mat:LAMP,ol:.01});cone(g,.17,.12,'#3d3550',x,1.2,z,{seg:8,ol:.008});};
 /* the fences, gate, grass and lamps of a yard at its levels (yours, and a friend's lot from their presence); T turns a yard spot into the lot's */
 function yardShell(g,L,gl,pl,T){const back=yardBack(gl,pl),GC=['#ffffff','#ffd6e0','#fff1b8'][gl-1],PC=['#ffffff','#c9f2e3','#c9f2e3'][pl-1],
-    F=(a,b,c,d,k)=>{const A=T(a,b),B=T(c,d);fence(g,A[0],A[1],B[0],B[1],L,k);},Q=(w,d,c,x,z,y)=>{const p=T(x,z);flat(g,w,d,c,p[0],y,p[1]);},at=(x,z)=>T(x,z);
+    F=(a,b,c,d,k)=>{const A=T(a,b),B=T(c,d);fence(g,A[0],A[1],B[0],B[1],L,k);},Q=(w,d,c,x,z,y)=>{const p=T(x,z);flat(g,w,d,c,p[0],y,p[1],{snow:SNOW_GARDEN});},at=(x,z)=>T(x,z);
   if(back<-24.6)Q(12.3,-24.55-back,'#a2e48a',-16.75,(back-24.55)/2,.012);
   if(pl>=3){F(-23,-18.5,-23,-29,GC);F(-23,-29,-13.3,-29,GC);F(-11.5,-29,-10.5,-29,PC);F(-10.5,-29,-10.5,-18.5,PC);
     for(const [a,b,c,d] of[[-23,-29,-23,-35],[-23,-35,-10.5,-35],[-10.5,-35,-10.5,-29]]){const A=T(a,b),B=T(c,d);ironFence(g,A[0],A[1],B[0],B[1],L);}
@@ -1445,7 +1446,7 @@ function yardShell(g,L,gl,pl,T){const back=yardBack(gl,pl),GC=['#ffffff','#ffd6e
     {const [bx,bz]=at(-12.4,-29),ry=T(0,1)[1]>T(0,0)[1]?0:Math.PI;box(g,1.8,.45,.08,'#ffffff',bx,1.5,bz,{ol:.012});for(const sd of[1,-1]){const sg=signPlane('🐾 Big pets',1.7,.4,'#ffffff','#2f7a66');sg.position.set(bx,1.72,bz+sd*.05);sg.rotation.y=ry+(sd<0?Math.PI:0);g.add(sg);}}
     for(const [x,z] of[[-22.6,-34.5],[-10.9,-29.6],[-18.2,-29.6]]){const [a,b]=at(x,z);yLamp(g,a,b);}}
   else{F(-23,-18.5,-23,back,GC);F(-23,back,-17.2,back,GC);F(-17.2,back,-10.5,back,PC);F(-10.5,back,-10.5,-18.5,PC);}
-  {const [a,b]=at(-12.85,-21.2);flat(g,3.2,2.4,'#b4ea8e',a,.013,b);}   /* the pet corner's softer grass */
+  {const [a,b]=at(-12.85,-21.2);flat(g,3.2,2.4,'#b4ea8e',a,.013,b,{snow:SNOW_GARDEN});}   /* the pet corner's softer grass */
   if(gl>=2){const [a,b]=at(-16.95,back+.7);yLamp(g,a,b);}if(pl>=2){const [a,b]=at(-10.9,-24.9);yLamp(g,a,b);}}
 /* 🏋️ training gear (stage 3, rules-garden-levels 8): small gear fits at pet yard level 1, the dog agility course needs level 2. Gear stands in the pet
    corner (level 1), the play corner behind the shed (level 2) and the front of the big-pets area (level 3), each as big as fits its spot (never smaller
@@ -1487,10 +1488,19 @@ function yardLv(){if(!YARD.lvg||!S)return;const g=YARD.lvg,gl=yLv('garden'),pl=y
 function yardColsSet(j){const C=LOC.city;for(const c of YARD.wc){const i=C.cols.indexOf(c);if(i>=0)C.cols.splice(i,1);}
   YARD.wc=YARD.cols.concat(YARD.lcols).map(c=>{if(c.cr===undefined)return lotRect(j,c);const q=lotPt(j,c.cx,c.cz);return{cx:q[0],cz:q[1],cr:c.cr};});C.cols.push(...YARD.wc);}
 function yardSnap(){if(!S)return null;const gl=yLv('garden'),pl=yLv('pet'),gr=((S.yard&&S.yard.gear)||[]).filter(id=>GEAR[id]).map(id=>String.fromCharCode(97+GEAR_IDS.indexOf(id))).join('');const hm=((S.yard&&S.yard.home)||[]).filter(id=>BHOME[id]).map(id=>BHOME_L[BHOME_IDS.indexOf(id)]).join('');const y=''+gl+pl+gr+hm;return y==='11'?null:y;}   /* (stage 4b: then a capital letter per big pet home, T P D) */   /* 🏡 "garden level, pet yard level, a letter per piece of gear" for friends (stage 3) */
-function gardenSnap(){if(!S||!Array.isArray(S.garden))return null;const out=[];S.garden.forEach((st,i)=>{if(st&&st.seed&&SEEDS[st.seed])out.push(i+','+st.seed+','+plotStage(st));});return out.length?out.join(';'):null;}   /* "spot,seed,stage;…" (run 4, job 2) */
+function gardenSnap(){
+  if(!S||!Array.isArray(S.garden))return null;
+  const out=[];
+  for(let i=0;i<YARD_ALL.length;i++){
+    const st=S.garden[i],stage=plotStage(st);
+    if(stage>=0)out.push(i+','+st.seed+','+stage+(plotFrozen(st)?',1':''));
+    else if(st?.weeded===1)out.push(i+',turned,0');
+  }
+  return out.length?out.join(';'):null;
+}   /* "spot,seed,stage;…" (run 4, job 2) */
 function buildYard(L){const g=new THREE.Group(),gin=new THREE.Group(),st=new THREE.Group(),FL={cols:YARD.cols,ox:0,oz:0};
   gin.position.set(17,0,15);g.add(gin);gin.add(st);L.g.add(g);g.visible=false;YARD.g=g;YARD.gin=gin;
-  flat(st,12.3,6.0,'#a2e48a',-16.75,.012,-21.55);
+  flat(st,12.3,6.0,'#a2e48a',-16.75,.012,-21.55,{snow:SNOW_GARDEN});
   fence(st,-23,-18.5,-21.6,-18.5,FL);   /* (the side and back fences come with the yard level: yardLv) */
   /* the garden gate is beside the house, under a little arch; stepping stones lead there from the street */
   for(const x of[-12.32,-10.58]){box(st,.12,2.05,.12,'#ffffff',x,0,-18.5,{ol:.02});colC(FL,x,-18.5,.1);}box(st,1.9,.12,.16,'#ffffff',-11.45,1.98,-18.5,{ol:.02});box(st,1.62,.5,.06,'#ffffff',-11.45,2.05,-18.5,{ol:.02});
@@ -1501,7 +1511,7 @@ function buildYard(L){const g=new THREE.Group(),gin=new THREE.Group(),st=new THR
   L.plots=[];for(const [i,x,z] of YARD_PLOTS.concat(YARD_BEDS2))L.plots.push({i,x,z});   /* (beds and pots are drawn by yardLv: only the open ones) */
   for(const [i,x,z] of YARD_POTS)L.plots.push({i,x,z,pot:1});
   /* the shed stands beside the arch's way (not right behind it): its door, the seed box and the 🌱 Seeds sign face the arch */
-  box(st,1.6,2.0,1.4,'#ffd6e0',-13.4,0,-23.3);prism(st,1.9,1.8,.75,'#ff7aa8',-13.4,2.0,-23.3,{ry:Math.PI/2});box(st,.7,1.6,.06,'#5fd4b0',-13.75,0,-22.58,{ol:.015});col(FL,-14.3,-24.05,-12.5,-22.55);
+  box(st,1.6,2.0,1.4,'#ffd6e0',-13.4,0,-23.3);prism(st,1.9,1.8,.75,'#ff7aa8',-13.4,2.0,-23.3,{ry:Math.PI/2,cap:.13});box(st,.7,1.6,.06,'#5fd4b0',-13.75,0,-22.58,{ol:.015});col(FL,-14.3,-24.05,-12.5,-22.55);
   box(st,.8,.45,.5,'#c98f5e',-12.95,0,-22.35);for(let k=0;k<4;k++)box(st,.14,.2,.04,['#ff7aa8','#ffd45c','#5fd4b0','#ff8a6b'][k],-13.25+k*.2,.45,-22.35,{rx:-.2,ol:.01});col(FL,-13.4,-22.65,-12.5,-22.05);
   const ss=signPlane('🌱 Seeds',.8,.3,'#ffffff','#3d2c5e');ss.position.set(-13,1.75,-22.57);gin.add(ss);
   cyl(st,.14,.16,.28,'#7cc8ff',-22.4,0,-19.3,{seg:12,ol:.015});cone(st,.04,.3,'#7cc8ff',-22.25,.25,-19.3,{rz:-1.0,seg:6,ol:.012});
@@ -2066,14 +2076,16 @@ function farmLite(root,noOL){const kill=[];root.traverse(o=>{if(!o.isMesh)return
     if(m.isMeshToonMaterial&&!m.userData.plain&&!m.map&&!m.transparent&&m.side===THREE.FrontSide&&!(m.emissive&&m.emissive.getHex()&&m.emissiveIntensity))o.material=mat('#'+m.color.getHexString());});
   for(const o of kill){o.parent.remove(o);o.geometry.dispose();}}
 function farmProto(k){const g=new THREE.Group();
-  if(k==='pine'){const c=PINE_COLS[1%PINE_COLS.length];cyl(g,.15,.2,.88,'#9b6b4a',0,0,0,{seg:4,ol:false});for(const [r,h,y] of [[1.32,1.76,.77],[1.01,1.54,1.7],[.68,1.32,2.58]])cone(g,r,h,c,0,y,0,{seg:4,ol:false});}   /* (pineLo, a little lighter: far scenery) */
-  else if(k==='tree'){const c=TREE_COLS[0];cyl(g,.15,.2,2.3,'#9b6b4a',0,0,0,{seg:4,ol:false});sph(g,1.15,c,0,3.05,0,{ws:5,hs:3,ol:false});sph(g,.75,c,.7,2.75,.15,{ws:4,hs:3,ol:false});sph(g,.72,c,-.62,2.8,-.3,{ws:4,hs:3,ol:false});}
-  else if(k==='bush'){for(const [r,x,y,z] of [[.5,0,.35,0],[.4,.38,.28,.1]])sph(g,r,'#5fbf74',x,y,z,{ws:6,hs:3,ol:false});}
+  if(k==='pine'){const c=PINE_COLS[1%PINE_COLS.length];cyl(g,.15,.2,.88,'#9b6b4a',0,0,0,{seg:4,ol:false});for(const [r,h,y] of [[1.32,1.76,.77],[1.01,1.54,1.7],[.68,1.32,2.58]])cone(g,r,h,c,0,y,0,{seg:4,ol:false,snow:SNOW_CROWN});}   /* (pineLo, a little lighter: far scenery) */
+  else if(k==='tree'){const c=TREE_COLS[0];cyl(g,.15,.2,2.3,'#9b6b4a',0,0,0,{seg:4,ol:false});sph(g,1.15,c,0,3.05,0,{ws:5,hs:3,ol:false,snow:SNOW_CROWN});sph(g,.75,c,.7,2.75,.15,{ws:4,hs:3,ol:false,snow:SNOW_CROWN});sph(g,.72,c,-.62,2.8,-.3,{ws:4,hs:3,ol:false,snow:SNOW_CROWN});}
+  else if(k==='bush'){for(const [r,x,y,z] of [[.5,0,.35,0],[.4,.38,.28,.1]])sph(g,r,'#5fbf74',x,y,z,{ws:6,hs:3,ol:false,snow:SNOW_CROWN});}
   else if(k==='rock')sph(g,.45,'#b8b4c4',0,.1,0,{s:[1.3,.7,1],ws:5,hs:3,ol:false});
-  else if(k==='mtn'){cone(g,15,17,'#9fb59a',0,-.5,0,{seg:7,ol:false});cone(g,9,10,'#b3c4ad',3,-.5,4,{seg:6,ol:false});}   /* (the plan's mountains, plain: map-farm-area-plan) */
+  else if(k==='mtn'){cone(g,15,17,'#9fb59a',0,-.5,0,{seg:7,ol:false,snow:SNOW_HILL});cone(g,9,10,'#b3c4ad',3,-.5,4,{seg:6,ol:false,snow:SNOW_HILL});}   /* (the plan's mountains, plain: map-farm-area-plan) */
   else{const m=packBuild(k);m.root.traverse(o=>{if(o.isMesh&&(o.material===OL||o.material===OLP||o.material.side===THREE.BackSide))o.visible=false;});g.add(m.root);
     const kill=[];g.traverse(o=>{if(o.isMesh&&!o.visible)kill.push(o);});for(const o of kill){o.parent.remove(o);o.geometry.dispose();}}
   return bake(g,false);}
+/* These packed buildings use dedicated colours for their roof panels and ridges. */
+const FARM_SNOW_ROOFS={'farm.barn':[0x7a5a8c],'farm.stable':[0x9a6a9c,0x6d4a6f],'farm.coop':[0xff8a8a,0xe06a6a]};
 function buildFarm(L){const T0=performance.now();FARM.L=L;L.bounds.x1=Math.min(L.bounds.x1,FARM_X1);L.bounds.z1=FARM_Z1;
   /* walls: the town's north edge (open only where the farm road leaves the x -50 road), between the town and the land behind the lane's hedge, the farm's east side */
   for(const c of [{x1:-80.4,z1:-81,x2:-53.2,z2:-80},{x1:-46.8,z1:-81,x2:80,z2:-80},{x1:-81.4,z1:-80,x2:-80.4,z2:-37.05},{x1:-44,z1:FARM_Z1,x2:-43,z2:-80}])L.cols.push(Object.assign(c,{fw:1}));
@@ -2083,7 +2095,11 @@ function buildFarm(L){const T0=performance.now();FARM.L=L;L.bounds.x1=Math.min(L
   for(const [k,x,z,ry,s,id] of FARMD.p){
     if(k in NAT){(inst[k]||(inst[k]=[])).push([x,z,ry||hs(id)*TAU,s*(.9+.25*hs(id+'s'))]);if(NAT[k]&&farmZone(x,z))farmCol(L,{cx:x,cz:z,cr:NAT[k]});continue;}
     if(k.startsWith('fa.')||k.startsWith('coach.'))continue;   /* living things: farmTick's */
-    const m=packBuild(k);if(!m)continue;const g=m.root;farmLite(g,!/^farm\.(barn|stable|coop|arch)$/.test(k));g.position.set(x,0,z);g.rotation.y=ry;g.scale.multiplyScalar(s);sg.add(g);
+    const m=packBuild(k);if(!m)continue;const g=m.root;farmLite(g,!/^farm\.(barn|stable|coop|arch)$/.test(k));
+    if(SEASON==='winter'&&FARM_SNOW_ROOFS[k])for(const mesh of g.children.slice()){
+      if(mesh.isMesh&&FARM_SNOW_ROOFS[k].includes(mesh.material.color?.getHex()))snowRoof(mesh,.13);
+    }
+    g.position.set(x,0,z);g.rotation.y=ry;g.scale.multiplyScalar(s);sg.add(g);
     if(FARM_SOLID[k]){const b=new THREE.Box3().setFromObject(new THREE.Group().add(packBuild(k).root)),w=(b.max.x-b.min.x)*s*FARM_SOLID[k],d=(b.max.z-b.min.z)*s*FARM_SOLID[k],cx=(b.max.x+b.min.x)/2*s,cz=(b.max.z+b.min.z)/2*s;
       farmFoot(L,x+cx*Math.cos(ry)+cz*Math.sin(ry),z-cx*Math.sin(ry)+cz*Math.cos(ry),ry,w*.92,d*.92);}
     if(k==='farm.arch')for(const sd of[-1,1])farmCol(L,{cx:x+sd*3.05*Math.cos(ry),cz:z-sd*3.05*Math.sin(ry),cr:.35});
@@ -2098,7 +2114,8 @@ function buildFarm(L){const T0=performance.now();FARM.L=L;L.bounds.x1=Math.min(L
       for(const pm of protos){const geo=side?pm.geometry.clone():pm.geometry,im=new THREE.InstancedMesh(geo,pm.material,P.length);im.castShadow=false;im.receiveShadow=true;
         if(!geo.boundingSphere)geo.computeBoundingSphere();const r0=geo.boundingSphere.radius+Math.abs(geo.boundingSphere.center.y);let x1=1e9,x2=-1e9,z1=1e9,z2=-1e9,sm=1;
         P.forEach(([x,z,ry,s],i)=>{V.set(x,groundY(x,z),z);Q.setFromAxisAngle(up,ry);Sc.setScalar(s);M.compose(V,Q,Sc);im.setMatrixAt(i,M);x1=Math.min(x1,x);x2=Math.max(x2,x);z1=Math.min(z1,z);z2=Math.max(z2,z);sm=Math.max(sm,s);
-          if(k!=='mtn'&&k!=='rock'){const t=.88+.2*rnd();C.setRGB(t,t*(.97+.06*rnd()),t);im.setColorAt(i,C);}});
+          if(k!=='mtn'&&k!=='rock'){const t=.88+.2*rnd();C.setRGB(t,t*(.97+.06*rnd()),t);im.setColorAt(i,C);}
+          else if(k==='mtn'&&pm.material===WINTER_SNOW.surfaces)im.setColorAt(i,C);});   /* the snow material shares its instanced shader with tinted trees */
         geo.boundingSphere=new THREE.Sphere(new THREE.Vector3((x1+x2)/2,0,(z1+z2)/2),Math.hypot(x2-x1,z2-z1)/2+r0*sm);
         L.g.add(im);FARM.inst.push(im);}}}
   /* the ground: trodden farm ground, mud (with puddles), the dirt roads and the horse trail (inside the farm a road is trodden ground too) */

@@ -83,6 +83,7 @@ function startGame(){if(S){awResume();return;}   /* back from the away title: th
   const local=readLocal(),remote=CSAVE.remote;let st=local;if(remote&&(!local||(remote.t||0)>(local.t||0)))st=remote;
   S=Object.assign(freshState(),st||{});S.home=Object.assign(freshState().home,S.home||{});
   S.look=Object.assign({},DEFAULT_LOOK,S.look||{});saveMigrate();buildPlayerBody();   /* 💾 sv 2: the pets and farm update's new fields (stage 1) */
+  freezeGarden(realDate(),S.t);
   clockLoad();   /* 🕰️ the one clock: an old save jumps once to the shared day; a new player starts at the real time (run 4, job 1) */
   applyHouse();houseShrink();rebuildHome();   /* 🏡 a bigger house from before shrinks once (the pieces that don't fit wait in 📦 My stuff) */
   const moved=!S.laneT;if(moved)S.laneT=Date.now();MP.jt=S.laneT;laneRefresh(true);   /* 🏡 your lot on Friends Lane (before pets and you are put in your yard) */
