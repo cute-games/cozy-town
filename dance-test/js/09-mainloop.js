@@ -133,7 +133,7 @@ const HPT={seen:new Set(),queue:[],cur:null,rem:{},noted:{},ans:null,tiles:null,
 function hpOn(h){h=h===undefined?S&&S.hp:h;return !!(h&&gameMs()>=h.at&&gameMs()<h.at+HP_LEN);}   /* (a party's time is on the one clock: gameMs, so a night skip brings it closer) */
 function hpSoon(h){h=h===undefined?S&&S.hp:h;return !!(h&&gameMs()<h.at+HP_LEN);}
 function hpWhen(h){const d=clockAt(h.at),n=clockNow();return (d.day===n.day?'today':d.day===n.day+1?'tomorrow':'on '+wdName(d.day))+' at '+clockStr(h.h!=null?h.h:d.time);}
-function hpDisco(){return !!(S&&S.home&&S.home.items.some(it=>it.t==='discofloor')&&S.home.items.some(it=>it.t==='discoball'));}
+function hpDisco(){return !!(S&&S.home&&S.home.items.some(it=>it.t==='discofloor'));}   /* 🪩 3 Dec (owner): the floor alone makes a dance party; balls add lights */
 /* 📬 the mailbox: mail, or a party */
 function hpMailMenu(){SFX.tap();const h=S.hp,soon=hpSoon(h),on=hpOn(h),yes=h?Object.values(S.rsvpIn||{}).filter(Boolean).length:0;
   openPanel(`<div class="hd"><h2>📬 Mailbox</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
@@ -144,7 +144,7 @@ ACT.hpplan=()=>{SFX.tap();const n=clockNow(),opts=[];for(let h=Math.max(8,Math.f
   openPanel(`<div class="hd"><h2>🎉 Host a party</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">Pick a time. Your friends get an invitation, and when it starts they can come&nbsp;over!</p>
     <div class="grid">${opts.map(([d,h])=>`<button class="it" data-a="hpset:${d}:${h}"><span class="em">${h>=18?'🌙':'☀️'}</span><span>${d===n.day?'Today':'Tomorrow'}<br>${clockStr(h)}</span></button>`).join('')}</div>`,{bottom:true,cls:'hpcard'});};
 ACT.hpset=v=>{const [d,h]=v.split(':').map(Number);if(!Number.isFinite(d)||!Number.isFinite(h))return;S.hp={id:uid(),at:msAt(d,h),h,d};S.rsvpIn={};change();closePanel();SFX.yay();
-  toast(`🎉 Party ${d===clockNow().day?'today':'tomorrow'} at ${clockStr(h)}! Everyone playing hears about it. ${hpDisco()?'🪩 It will be a dance party!':'A 🪩 disco floor and a disco ball would make it a dance party!'}`,5);};
+  toast(`🎉 Party ${d===clockNow().day?'today':'tomorrow'} at ${clockStr(h)}! Everyone playing hears about it. ${hpDisco()?'🪩 It will be a dance party!':'A 🪩 disco floor would make it a dance party!'}`,5);};
 ACT.hpcancel=()=>{S.hp=null;S.rsvpIn=null;change();closePanel();toast('The party is called off. Maybe another day! 💛',3);};
 /* what I send: my party, my answer, my dance round (optional fields: old versions ignore them) */
 function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;st.dp=DN_PITCH?1:null;}
@@ -738,8 +738,8 @@ function dnCountSound(){
 function dnHere(){const out=[];if(!MP.grp||!CUR)return out;for(const a of MP.peers.values()){if(!a.av)continue;if(CUR.id==='home'&&a.loc==='visit'&&a.ho===MP.me)out.push(a);else if(CUR.id==='visit'&&VIS.st==='in'&&((a.loc==='home'&&a.peer===VIS.host)||(a.loc==='visit'&&a.ho===VIS.host&&a.peer!==MP.me)))out.push(a);}return out;}
 /* the disco floor of this house (world x,z and its floor), only with a disco ball in the house too */
 function dnFloor(){if(!CUR||!S)return null;
-  if(CUR.id==='home'){const f=S.home.items.find(it=>it.t==='discofloor');if(!f||!S.home.items.some(it=>it.t==='discoball'))return null;const L=LOC.home;return{x:L.ox+f.x,z:L.oz+UPZ*(f.f|0)+f.z,fl:f.f|0,L,item:HOME_ITEMS.get(f.u)?.g};}
-  if(CUR.id==='visit'&&LOC.visit&&LOC.visit.items){let f=null,b=false;for(const g of LOC.visit.items.children){const r=g.userData.row;if(!r)continue;if(r.t==='discofloor'&&!f)f=g;if(r.t==='discoball')b=true;}if(!f||!b)return null;return{x:f.position.x,z:f.position.z,fl:f.userData.fl|0,L:LOC.visit,item:f};}
+  if(CUR.id==='home'){const f=S.home.items.find(it=>it.t==='discofloor');if(!f)return null;const L=LOC.home;return{x:L.ox+f.x,z:L.oz+UPZ*(f.f|0)+f.z,fl:f.f|0,L,item:HOME_ITEMS.get(f.u)?.g};}
+  if(CUR.id==='visit'&&LOC.visit&&LOC.visit.items){let f=null;for(const g of LOC.visit.items.children){const r=g.userData.row;if(!r)continue;if(r.t==='discofloor'&&!f)f=g;}if(!f)return null;return{x:f.position.x,z:f.position.z,fl:f.userData.fl|0,L:LOC.visit,item:f};}
   return null;}
 function dnMyFloor(){const L=CUR;return L?Math.round((P.z-L.oz)/UPZ):0;}
 function dnCan(){if(DANCE.on||DANCE.ask||DANCE.mine||DANCE.res||P.ride||CUT)return false;const f=dnFloor();return !!f&&f.fl===dnMyFloor();}   /* 🎵 3 Dec (owner): practice with the Dance Buddy is always possible, friends or not */
@@ -828,57 +828,69 @@ function dnDiscoTexture(){
   }
   return new THREE.CanvasTexture(cv);
 }
+/* 🪩 3 Dec 2026 (owner): any number of disco balls. The 4 nearest the dancers each throw their own flecks and rays (DN_BALLS);
+   up to 9 fleck slots (first ball 3, the others 2 each), worked out per pixel from one world-position varying (literal indices only). */
+const DN_BALLS=4,DN_SLOTS=9;
 function dnDiscoMaterial(base,disco){
   const mat=base.clone(),key=base.customProgramCacheKey();
-  mat.customProgramCacheKey=()=>key+':dance-mirror';
+  mat.customProgramCacheKey=()=>key+':dance-mirror9';
   mat.onBeforeCompile=shader=>{
     base.onBeforeCompile(shader);
     Object.assign(shader.uniforms,disco.project);
     shader.vertexShader=`
-      varying vec3 mirrorCell0,mirrorCell1,mirrorCell2;
-      uniform vec3 mirrorOrigin,mirrorAim[3],mirrorRight[3],mirrorUp[3];
+      varying vec3 mirrorWorld;
     `+shader.vertexShader.replace('#include <project_vertex>',`
-      vec3 mirrorRay=(modelMatrix*vec4(transformed,1.)).xyz-mirrorOrigin;
-      mirrorCell0=vec3(dot(mirrorRay,mirrorRight[0]),dot(mirrorRay,mirrorUp[0]),dot(mirrorRay,mirrorAim[0]));
-      mirrorCell1=vec3(dot(mirrorRay,mirrorRight[1]),dot(mirrorRay,mirrorUp[1]),dot(mirrorRay,mirrorAim[1]));
-      mirrorCell2=vec3(dot(mirrorRay,mirrorRight[2]),dot(mirrorRay,mirrorUp[2]),dot(mirrorRay,mirrorAim[2]));
+      mirrorWorld=(modelMatrix*vec4(transformed,1.)).xyz;
       #include <project_vertex>
     `);
     shader.fragmentShader=`
-      varying vec3 mirrorCell0,mirrorCell1,mirrorCell2;
-      uniform vec3 mirrorInk[3];
+      varying vec3 mirrorWorld;
+      uniform vec3 mirrorOrigin[9],mirrorAim[9],mirrorRight[9],mirrorUp[9],mirrorInk[9];
       uniform float mirrorPower;
       uniform sampler2D mirrorFlecks;
-      vec3 mirrorSpot(vec3 lit,vec3 mc,vec3 ink){
-        float reach=mc.z;
+      vec3 mirrorSpot(vec3 lit,vec3 ray,vec3 aim,vec3 right,vec3 up,vec3 ink,float first){
+        float reach=dot(ray,aim);
         float width=max(.15,.32*reach);
-        if(reach<=.18||abs(mc.x)>width||abs(mc.y)>width)return lit;
-        vec2 cell=mc.xy/width;
+        if(reach<=.18)return lit;
+        vec2 cell=vec2(dot(ray,right),dot(ray,up));
+        if(abs(cell.x)>width||abs(cell.y)>width)return lit;
+        cell/=width;
         float fleck=texture2D(mirrorFlecks,cell*.5+.5).a;
         float spot=.32*(1.-smoothstep(.07,.66,length(cell)))+fleck*.86;
         float alpha=spot*smoothstep(.18,.82,reach)*mirrorPower;
-        return mix(lit,lit*.49+ink*.88,clamp(alpha,0.,.74));
+        if(first>.5)return mix(lit,lit*.49+ink*.88,clamp(alpha,0.,.74));
+        return lit+ink*clamp(alpha,0.,.74)*.42;   /* (3 Dec: the other balls only add light, so overlapping flecks never go dark) */
       }
     `+shader.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`
-      outgoingLight=mirrorSpot(outgoingLight,mirrorCell0,mirrorInk[0]);
-      outgoingLight=mirrorSpot(outgoingLight,mirrorCell1,mirrorInk[1]);
-      outgoingLight=mirrorSpot(outgoingLight,mirrorCell2,mirrorInk[2]);
+      outgoingLight=mirrorSpot(outgoingLight,mirrorWorld-mirrorOrigin[0],mirrorAim[0],mirrorRight[0],mirrorUp[0],mirrorInk[0],1.);
+      outgoingLight=mirrorSpot(outgoingLight,mirrorWorld-mirrorOrigin[1],mirrorAim[1],mirrorRight[1],mirrorUp[1],mirrorInk[1],1.);
+      outgoingLight=mirrorSpot(outgoingLight,mirrorWorld-mirrorOrigin[2],mirrorAim[2],mirrorRight[2],mirrorUp[2],mirrorInk[2],1.);
+      outgoingLight=mirrorSpot(outgoingLight,mirrorWorld-mirrorOrigin[3],mirrorAim[3],mirrorRight[3],mirrorUp[3],mirrorInk[3],0.);
+      outgoingLight=mirrorSpot(outgoingLight,mirrorWorld-mirrorOrigin[4],mirrorAim[4],mirrorRight[4],mirrorUp[4],mirrorInk[4],0.);
+      outgoingLight=mirrorSpot(outgoingLight,mirrorWorld-mirrorOrigin[5],mirrorAim[5],mirrorRight[5],mirrorUp[5],mirrorInk[5],0.);
+      outgoingLight=mirrorSpot(outgoingLight,mirrorWorld-mirrorOrigin[6],mirrorAim[6],mirrorRight[6],mirrorUp[6],mirrorInk[6],0.);
+      outgoingLight=mirrorSpot(outgoingLight,mirrorWorld-mirrorOrigin[7],mirrorAim[7],mirrorRight[7],mirrorUp[7],mirrorInk[7],0.);
+      outgoingLight=mirrorSpot(outgoingLight,mirrorWorld-mirrorOrigin[8],mirrorAim[8],mirrorRight[8],mirrorUp[8],mirrorInk[8],0.);
       gl_FragColor=vec4(outgoingLight,diffuseColor.a);
     `);
   };
   return mat;
 }
-function dnDiscoStart(f,ball,style){
-  if(!ball)return null;
+function dnDiscoStart(f,balls,style,soft){
+  if(!balls||!balls.length)return null;
   const group=new THREE.Group(),geo=new THREE.CylinderGeometry(.025,1,1,20,1,true);
   geo.translate(0,-.5,0);
   const ink=style.lights.map(c=>new THREE.Color(c));ink.push(new THREE.Color('#ffd78e'));
-  const vectorSet=()=>Array.from({length:3},()=>new THREE.Vector3());
+  const vectorSet=()=>Array.from({length:DN_SLOTS},()=>new THREE.Vector3());
   const flecks=dnDiscoTexture(),origin=new THREE.Vector3();
-  const disco={group,geo,flecks,room:[],materials:new Map(),rays:[],up:new THREE.Vector3(0,1,0),
+  /* the slots: ball 0 gets shapes 0,1,2; each other full ball gets shapes 0 and 2 (its own phase); soft balls get one faint ray, no flecks */
+  const slots=[];balls.forEach((b,k)=>{for(const i of k?[0,2]:[0,1,2])slots.push({b,k,i,ink:k?(i===0?(k%2):2):i,soft:false});});
+  (soft||[]).forEach((b,n)=>slots.push({b,k:DN_BALLS+n,i:2,ink:n%3,soft:true}));
+  const inks=vectorSet();slots.forEach((q,n)=>{if(n<DN_SLOTS&&!q.soft){const c=ink[q.ink];inks[n].set(c.r,c.g,c.b);}});   /* (a Color has r,g,b, not x,y,z) */
+  const disco={group,geo,flecks,room:[],materials:new Map(),rays:[],slots,balls,soft:soft||[],share:1/(1+.22*(balls.length-1)),up:new THREE.Vector3(0,1,0),
     down:new THREE.Vector3(0,-1,0),origin,strike:-100,
-    project:{mirrorOrigin:{value:origin},mirrorAim:{value:vectorSet()},mirrorRight:{value:vectorSet()},
-      mirrorUp:{value:vectorSet()},mirrorInk:{value:ink},mirrorPower:{value:0},mirrorFlecks:{value:flecks}}};
+    project:{mirrorOrigin:{value:vectorSet()},mirrorAim:{value:vectorSet()},mirrorRight:{value:vectorSet()},
+      mirrorUp:{value:vectorSet()},mirrorInk:{value:inks},mirrorPower:{value:0},mirrorFlecks:{value:flecks}}};
   const vertexShader=`
     varying vec3 rayPoint,raySide;
     varying float rayLength;
@@ -898,9 +910,9 @@ function dnDiscoStart(f,ball,style){
       float across=pow(abs(dot(normalize(raySide),normalize(cameraPosition-rayPoint))),2.4);
       gl_FragColor=vec4(ink,min(.9,axial*across*power*.75));
     }`;
-  for(const color of ink){
+  for(const q of slots){
     const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-      uniforms:{ink:{value:color},power:{value:0}}});
+      uniforms:{ink:{value:ink[q.ink]},power:{value:0}}});
     const mesh=new THREE.Mesh(geo,material);mesh.frustumCulled=false;group.add(mesh);disco.rays.push(mesh);
   }
   const room=f.L,wall=room.wallM||WALL_M,floor=room.floorM||FLOOR_M;
@@ -928,10 +940,7 @@ function dnDiscoOff(disco){
 function dnDiscoTick(fx,t,calm,wave,down){
   const D=DANCE,disco=fx.disco,c=D.on||D.res?D.cam:D.watchCam;
   if(!disco||!c)return;
-  const p=disco.project,room=fx.room,pos=disco.origin;
-  fx.ball.getWorldPosition(pos);
-  const fl=fx.ball.parent.userData.fl|0,oz=room.oz+UPZ*fl,W=room.W||HOMEW,H=room.D||HOMED;
-  const when=Math.max(0,t)*(calm?.23:.92);
+  const p=disco.project,room=fx.room,W=room.W||HOMEW,H=room.D||HOMED;
   const hit=clamp(1-(t-disco.strike)/.75,0,1);
   const combo=clamp(1-(t-(D.stageFx?.celebrate??-100))/1.5,0,1);
   const night=fx.night;
@@ -942,21 +951,27 @@ function dnDiscoTick(fx,t,calm,wave,down){
     disco.ceiling.material.color.copy(disco.ceilingDay).lerp(disco.ceilingNight,night);
     disco.lastNight=night;
   }
-  for(let i=0;i<3;i++){
+  const where=new Map(),dir=disco.down.clone(),right=new THREE.Vector3(),up=new THREE.Vector3();
+  for(let n=0;n<disco.slots.length;n++){
+    const q=disco.slots[n],i=q.i;
+    let pos=where.get(q.b);if(!pos){pos=q.b.getWorldPosition(new THREE.Vector3());where.set(q.b,pos);}
+    const oz=room.oz+UPZ*(q.b.parent.userData.fl|0);
+    const when=Math.max(0,t)*(calm?.23:.92)+q.k*1.37;   /* each ball its own phase */
     const a=when*(i===1?.86:1)+i*2.04;
     const x=i===0?-.86+.27*Math.sin(a):i===1?.87+.30*Math.sin(a):.66*Math.sin(a*.91);
     const z=i===2?.51+.26*Math.cos(a):-.71-.23*Math.sin(a*.83);
     const y=i===2?-.88:-.28-.16*Math.cos(a);
-    const dir=p.mirrorAim.value[i].set(c.dz*x+c.dx*z,y,c.dz*z-c.dx*x).normalize();
-    const right=p.mirrorRight.value[i].crossVectors(dir,disco.up).normalize();
-    p.mirrorUp.value[i].crossVectors(right,dir);
+    const flip=q.k%2?-1:1;   /* the next ball mirrors the pattern so the balls don't aim the same way */
+    dir.set(c.dz*x*flip+c.dx*z,y,c.dz*z-c.dx*x*flip).normalize();
+    right.crossVectors(dir,disco.up).normalize();up.crossVectors(right,dir);
+    if(n<DN_SLOTS&&!q.soft){p.mirrorOrigin.value[n].copy(pos);p.mirrorAim.value[n].copy(dir);p.mirrorRight.value[n].copy(right);p.mirrorUp.value[n].copy(up);}
     const dx=(room.ox+(dir.x<0?-W:W)-pos.x)/dir.x;
     const dz=(oz+(dir.z<0?-H:H)-pos.z)/dir.z;
-    const length=Math.min(dx,dz,(.06-pos.y)/dir.y);
-    const ray=disco.rays[i],width=length*(i===2?.28:.24);   /* (27 Nov: wider, brighter rays that read by day) */
+    const length=Math.max(.1,Math.min(dx,dz,(.06-pos.y)/dir.y));
+    const ray=disco.rays[n],width=length*(i===2?.28:.24);   /* (27 Nov: wider, brighter rays that read by day) */
     ray.position.copy(pos);ray.quaternion.setFromUnitVectors(disco.down,dir);
     ray.scale.set(width,length,width);
-    ray.material.uniforms.power.value=beam*(i===2?.72:1);
+    ray.material.uniforms.power.value=beam*(i===2?.72:1)*(q.soft?.22:q.k?.42:1)*disco.share;   /* (3 Dec: more balls share the glow, so the room never washes out) */
   }
 }
 /* The existing mirror-ball spots use two instanced palettes in a Funky round. */
@@ -984,24 +999,13 @@ function dnSpots(f,style,id){
       }
       spots.instanceMatrix.needsUpdate=true;g.add(spots);
     }
-    let ball=null,fallback=null;
-    f.L.items.traverse(o=>{
-      if(!o.userData.ball)return;
-      fallback=o;
-      if(o.parent.userData.fl===f.fl)ball=o;
-    });
-    if(DANCE.on&&!ball)ball=fallback;
-    let mount=null;
-    if(DANCE.on&&ball){
-      const room=f.L,c=DANCE.cam,fixture=ball.parent,oz=room.oz+UPZ*f.fl;
-      const back=clamp(.45+((room.ceiling||3.2)-3.2)*.8,.25,1.4);
-      mount={fixture,x:fixture.position.x,z:fixture.position.z,floor:fixture.userData.fl};
-      fixture.position.x=clamp(f.x-c.dx*back,room.ox-(room.W||HOMEW)+.42,room.ox+(room.W||HOMEW)-.42);
-      fixture.position.z=clamp(f.z-c.dz*back,oz-(room.D||HOMED)+.42,oz+(room.D||HOMED)-.42);
-      fixture.userData.fl=f.fl;room.vf=-1;
-    }
-    g.userData.funky={id,room:f.L,geo,tiles,tileSet:new Set(tiles),original,dimM,spotM,tileM,step:-1,ball,mount,
-      night:nightF(clockNow().time),clockSample:0,down:0,disco:dnDiscoStart(f,ball,style)};
+    /* 🪩 3 Dec (owner): every ball stays where it hangs; the 4 nearest the floor give full lights, the rest spin with one soft ray */
+    const balls=[],v=new THREE.Vector3();
+    f.L.items.traverse(o=>{if(o.userData.ball===1&&(o.parent.userData.fl|0)===f.fl){o.getWorldPosition(v);balls.push({o,d:Math.hypot(v.x-f.x,v.z-f.z)});}});
+    balls.sort((a,b)=>a.d-b.d);
+    const full=balls.slice(0,DN_BALLS).map(b=>b.o),soft=balls.slice(DN_BALLS,DN_BALLS+8).map(b=>b.o);
+    g.userData.funky={id,room:f.L,geo,tiles,tileSet:new Set(tiles),original,dimM,spotM,tileM,step:-1,ball:full[0]||null,balls:balls.map(b=>b.o),
+      night:nightF(clockNow().time),clockSample:0,down:0,disco:dnDiscoStart(f,full,style,soft)};
   }else{
     const colors=['#ff4d8d','#7cc8ff','#ffd45c','#5fd4b0','#b79cff'];
     for(let i=0;i<22;i++){
@@ -1018,10 +1022,6 @@ function dnSpotsOff(){
   const fx=g.userData.funky;
   if(fx){
     dnDiscoOff(fx.disco);
-    if(fx.mount){
-      const m=fx.mount;m.fixture.position.x=m.x;m.fixture.position.z=m.z;
-      m.fixture.userData.fl=m.floor;fx.room.vf=-1;
-    }
     for(let i=0;i<fx.tiles.length;i++)fx.tiles[i].material=fx.original[i];
     for(const m of fx.spotM)m.dispose();
     for(const m of fx.tileM)m.dispose();
@@ -1044,13 +1044,13 @@ function dnFunkyLights(t,profile){
   const now=performance.now();
   if(now>=fx.clockSample){fx.clockSample=now+750;fx.night=nightF(clockNow().time);}
   g.rotation.y=Math.max(0,t)*(calm?.12:.52);
-  if(fx.ball)fx.ball.rotation.y=Math.max(0,t)*(calm?.10:.33);
+  for(let k=0;k<fx.balls.length;k++)fx.balls[k].rotation.y=Math.max(0,t)*(calm?.10:.33)+k*.9;
   dnDiscoTick(fx,t,calm,wave,down);
   const streak=DANCE.on&&!calm?Math.max(DANCE.combo,DANCE.tallies[1].combo):0;
   const boost=streak>=50?.33:streak>=25?.24:streak>=10?.15:0;
   const flash=calm?.24*wave:(.78+boost)*wave+.56*down;
-  fx.spotM[0].opacity=Math.min(.96,.31+flash*.46);fx.spotM[1].opacity=Math.min(.96,.35+flash*.42);
-  for(let k=0;k<2;k++){const m=fx.tileM[k];m.color.copy(m.userData.base).multiplyScalar(Math.min(1.25,.72+.5*flash));}   /* (27 Nov, owner: the floor gives off more light) */
+  fx.spotM[0].opacity=Math.min(.96,.38+flash*.5);fx.spotM[1].opacity=Math.min(.96,.42+flash*.46);   /* (3 Dec, owner: a bit more floor light) */
+  for(let k=0;k<2;k++){const m=fx.tileM[k];m.color.copy(m.userData.base).multiplyScalar(Math.min(1.4,.84+.58*flash));}   /* (27 Nov, owner: the floor gives off more light) */
   const step=calm?0:Math.max(0,beat);
   if(step!==fx.step){
     fx.step=step;
