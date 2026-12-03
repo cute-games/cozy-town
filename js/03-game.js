@@ -224,10 +224,11 @@ function bumpLevel(k,n=1,noPay){if(!S||!SKILLS[k])return;const s=sk(k);for(let i
   floatText('⭐',P.x-Math.sin(P.yaw)*1.4,1.9,P.z-Math.cos(P.yaw)*1.4,{h:.6});if(k==='garden')yardLv();change();}
 const CD={};function cool(k,s){const t=performance.now();if(CD[k]&&t-CD[k]<s*1000)return false;CD[k]=t;return true;}
 /* ---- your backyard garden (behind your house on Friends Lane; it is part of your yard, see buildYard) ---- */
-const PLOTS=[];let PLANT=null;
+const PLOTS=[],TURNED_SOIL='#503423';let PLANT=null;
 function plotSeed(st){return st&&typeof st.seed==='string'&&SEEDS[st.seed]?.h>0?SEEDS[st.seed]:null;}
 function plotFrozen(st){const K=plotSeed(st);return !!K&&!K.winter&&(st.frozen===1||st.frozen===true);}
 function plotStage(st){if(!plotSeed(st))return -1;if(st.g>=1)return 3;if(st.g>=.5)return 2;if(st.g>=.12)return 1;return 0;}
+function plotSoilGeometry(pot){return pot?new THREE.CylinderGeometry(.22,.22,.04,10):new THREE.BoxGeometry(1.6,.05,1.0);}
 function gardenWinter(){return seasonOf(realDate())==='winter';}
 function freezeGarden(date,savedAt=0){
   if(!S||!Array.isArray(S.garden))return;
@@ -269,63 +270,96 @@ function buildWinterCrop(g,seed,stage){
     if(flower){winterFlower(p,seed,stage);continue;}
     const stem='#357755';
     if(sprouts){
-      const h=[0,.14,.36,.71][stage];
+      const h=[0,.28,.48,.71][stage];
       cyl(p,.022,.035,h,stage===3?'#8fb768':stem,0,0,0,{seg:7,ol:.008});
       for(let j=0;j<(stage===3?6:stage===2?3:2);j++){
-        const a=j*2.39,y=stage===3?.15+.08*j:stage===2?.12+.06*j:h*.52;
+        const a=j*2.39,y=stage===3?.15+.08*j:stage===2?.14+.08*j:h*(.40+.23*j);
         if(stage>=2)sph(p,stage===3?.068:.039,j%2?'#a1ca74':'#82b75d',Math.cos(a)*.045,y,Math.sin(a)*.045,{ws:9,hs:7,ol:.008});
         if(stage<3||j%2===0)sph(p,stage===3?.108:.085,'#498b63',Math.cos(a)*.11,y+.015,Math.sin(a)*.11,{s:[1.18,.38,.55],ry:-a,rz:.24,ws:8,hs:6,ol:.008});
       }
       for(let j=0;j<3;j++){const a=j*TAU/3;sph(p,stage===3?.115:.064,'#5d9d64',Math.cos(a)*.058,h,Math.sin(a)*.058,{s:[1.1,.42,.66],ry:-a,ws:8,hs:6,ol:.008});}
     }else{
-      const n=[0,2,4,6][stage],s=[0,.42,.74,1][stage];
+      const n=[0,3,5,6][stage],s=[0,.56,.82,1][stage];
       for(let j=0;j<n;j++){
         const a=j*TAU/n+.24,L=new THREE.Group();
         L.rotation.y=-a;L.scale.setScalar(s);p.add(L);
-        const c=j%2?'#3c8a68':'#397c60';
-        sph(L,.15,c,.105,.17,0,{s:[1.18,.39,.62],rz:.55,ws:9,hs:7,ol:.009});
-        if(stage>=2)for(const d of[-1,1])sph(L,.075,c,.165,.22,d*.059,{s:[1.25,.48,.68],rz:.52,ws:7,hs:5,ol:.007});
-        if(stage===3)box(L,.16,.012,.013,'#78ae79',.13,.221,.002,{rz:.51,center:true,ol:false});
+        const c=j%2?'#24685e':'#215952',curl=j%2?'#328176':'#2e7167';
+        sph(L,.16,c,.12,.10,0,{s:[1.18,.29,.62],rz:.24,ws:9,hs:7,ol:.009});
+        for(const d of[-1,1]){
+          sph(L,.065,curl,.145,.12,d*.069,{s:[1.2,.46,.66],rz:-d*.24,ws:7,hs:5,ol:.007});
+          if(stage>=2)sph(L,.071,c,.233,.15,d*.039,{s:[1,.50,.70],rz:.40,ws:7,hs:5,ol:.007});
+        }
+        if(stage>=2)box(L,.18,.012,.012,'#559685',.12,.147,0,{rz:.23,center:true,ol:false});
       }
-      sph(p,.075*s,'#7dbb77',0,.19*s,0,{s:[.72,1.2,.72],ws:8,hs:6,ol:.007});
+      sph(p,.075*s,'#429083',0,.14*s,0,{s:[.72,1.0,.72],ws:8,hs:6,ol:.007});
     }
   }
 }
-function buildCrop(g,seed,sg,plot=0){if(SEEDS[seed].winter){buildWinterCrop(g,seed,sg);return;}
+function buildCrop(g,seed,sg,plot=0,frozen=false){if(SEEDS[seed].winter){buildWinterCrop(g,seed,sg);return;}
   const tulipColors=['#ff7aa8','#ffd45c','#ff8a6b','#b79cff'];
   const o={ol:.012},spots=[[-.5,-.24],[0,-.24],[.5,-.24],[-.5,.24],[0,.24],[.5,.24]],G='#5fbf74',G2='#4fae64';
   if(sg===0){for(const [x,z] of spots)sph(g,.06,'#5a3a24',x,.0,z,{s:[1,.5,1],ws:6,hs:5,ol:false});return;}
-  if(sg===1){for(const [x,z] of spots){cone(g,.05,.14,G,x,0,z,{seg:5,...o});}return;}
+  if(sg===1&&!(frozen&&(seed==='carrot'||seed==='tomato'))){for(const [x,z] of spots){cone(g,.05,.14,G,x,0,z,{seg:5,...o});}return;}
   if(seed==='pumpkin'){for(const [x,z] of [[-.55,-.2],[.5,.25],[-.2,.3],[.35,-.3]])sph(g,.16,G,x,.05,z,{s:[1,.45,1],ws:10,hs:6,...o});
     if(sg===3){sph(g,.32,'#ff9a3c',0,.24,0,{s:[1.1,.78,1],ws:14,hs:10,ol:.02});for(let k=0;k<6;k++){const a=k/6*Math.PI;box(g,.02,.4,.68,'#e8822a',0,.07,0,{ry:a,ol:false});}cyl(g,.03,.035,.14,G2,0,.45,0,{seg:6,...o});}return;}
   if(seed==='sunflower'){for(const x of[-.5,0,.5]){const h=sg===3?1.0:.55;cyl(g,.025,.025,h,G2,x,0,0,{seg:5,...o});sph(g,.09,G,x+.08,h*.5,0,{s:[1,.4,.6],ws:8,hs:6,...o});
       if(sg===3){const hd=new THREE.Group();hd.position.set(x,h+.05,.03);hd.rotation.x=-.25;g.add(hd);for(let k=0;k<9;k++){const a=k/9*TAU;box(hd,.07,.14,.025,'#ffd45c',Math.cos(a)*.12,Math.sin(a)*.12,0,{rz:a-Math.PI/2,center:true,ol:.01});}cyl(hd,.09,.09,.04,'#8c6137',0,0,.015,{rx:Math.PI/2,center:true,seg:12,ol:.01});}}return;}
   for(const [x,z] of spots){
-    if(seed==='carrot'){for(let k=0;k<3;k++)cone(g,.035,sg===3?.3:.2,G,x+(k-1)*.05,0,z,{seg:5,rz:(k-1)*.3,...o});if(sg===3)cone(g,.055,.1,'#ff8a2b',x,-.04,z,{rx:Math.PI,seg:8,...o});}
-    else if(seed==='tomato'){sph(g,sg===3?.19:.14,G,x,.15,z,{ws:10,hs:8,...o});if(sg===3)for(const [dx,dy,dz] of [[.12,.2,.08],[-.1,.12,.12],[.05,.3,-.1],[-.12,.25,-.06]])sph(g,.05,'#ff4d4d',x+dx,dy,z+dz,{ws:8,hs:6,ol:.01});}
+    if(seed==='carrot'){for(let k=0;k<3;k++)cone(g,.035,sg===3?.3:sg===1?.14:.2,G,x+(k-1)*.05,0,z,{seg:5,rz:(k-1)*.3,...o});if(sg===3)cone(g,.055,.1,'#ff8a2b',x,-.04,z,{rx:Math.PI,seg:8,...o});
+      else if(frozen)sph(g,sg===1?.052:.071,'#ff8a2b',x,.029,z,{s:[.88,.62,.88],ws:9,hs:7,ol:.008});}
+    else if(seed==='tomato'){sph(g,sg===3?.19:sg===1?.104:.14,G,x,.15,z,{ws:10,hs:8,s:frozen?[1.1,.92,1.02]:undefined,...o});
+      if(sg===3)for(const [dx,dy,dz] of [[.12,.2,.08],[-.1,.12,.12],[.05,.3,-.1],[-.12,.25,-.06]])sph(g,.05,'#ff4d4d',x+dx,dy,z+dz,{ws:8,hs:6,ol:.01});
+      else if(frozen)for(const [a,dy] of [[.48,.185],[2.65,.135],[-1.42,.20]]){
+        const dx=Math.cos(a),dz=Math.sin(a),r=sg===1?.092:.129;
+        sph(g,sg===1?.040:.053,'#e84e40',x+r*dx,dy,z+r*dz,{ws:8,hs:6,ol:.009});
+        sph(g,.029,G2,x+(r+.014)*dx,dy+.043,z+(r+.014)*dz,{s:[1.15,.27,1],ws:6,hs:5,ol:false});
+      }}
     else if(seed==='strawberry'){for(let k=0;k<3;k++){const a=k/3*TAU;sph(g,.08,G,x+Math.cos(a)*.07,.03,z+Math.sin(a)*.07,{s:[1,.45,1],ws:8,hs:6,...o});}if(sg===3){sph(g,.045,'#ff4d6d',x+.08,.04,z+.06,{s:[1,1.2,1],ws:8,hs:6,ol:.01});sph(g,.045,'#ff4d6d',x-.07,.04,z-.05,{s:[1,1.2,1],ws:8,hs:6,ol:.01});sph(g,.025,'#ffffff',x,.08,z,{ws:6,hs:5,ol:false});}}
     else if(seed==='tulip'){box(g,.03,.2,.07,G,x-.04,0,z,{rz:.2,...o});box(g,.03,.2,.07,G,x+.04,0,z,{rz:-.2,...o});if(sg===3){cyl(g,.012,.012,.3,G2,x,0,z,{seg:4,ol:false});cone(g,.06,.12,tulipColors[(plot+Math.round((x+.5)*2)+(z>0?2:0))%4],x,.3,z,{rx:Math.PI,seg:6,ol:.01});}}
   }}
 function buildPlotCrop(g,seed,stage,frozen,plot){
   if(!frozen){buildCrop(g,seed,stage,plot);return;}
-  const wilt=new THREE.Group(),frost=new THREE.Color('#dce9ef');
-  wilt.scale.y=.61;wilt.rotation.z=plot%2?.17:-.17;g.add(wilt);
-  buildCrop(wilt,seed,Math.max(1,stage),plot);
-  wilt.traverse(m=>{if(m.isMesh&&m.material.userData.plain)m.material=mat('#'+m.material.color.clone().lerp(frost,.79).getHexString());});
+  const wilt=new THREE.Group(),frost=new THREE.Color('#e6f4ff'),tint=new THREE.Color();
+  const lean=plot%2?.17:-.17;wilt.scale.y=.82;g.add(wilt);
+  buildCrop(wilt,seed,stage,plot,true);
+  wilt.traverse(m=>{
+    if(!m.isMesh)return;
+    m.position.x-=m.position.y*lean;m.rotation.z+=lean;
+    if(!m.material.userData.plain)return;
+    const c=m.material.color;
+    if(c.g<=Math.max(c.r,c.b))return;   /* frost settles on green tips, leaving fruit and roots colourful */
+    const geo=m.geometry,p=geo.attributes.position,C=new Float32Array(p.count*3);
+    geo.computeBoundingBox();
+    const low=geo.boundingBox.min.y,span=Math.max(.001,geo.boundingBox.max.y-low);
+    for(let i=0;i<p.count;i++){
+      const tip=THREE.MathUtils.smoothstep((p.getY(i)-low)/span,.68,1);
+      tint.copy(c).lerp(frost,.08+.84*tip).toArray(C,i*3);
+    }
+    geo.setAttribute('color',new THREE.BufferAttribute(C,3));m.material=TOONVC;m.userData.frostTips=true;
+  });
   const r=seeded(610+plot);
-  for(let i=0;i<5;i++){
-    const x=(r()-.5)*1.32,z=(r()-.5)*.81;
+  for(let i=0;i<6;i++){
+    const x=(i%3-1)*.56+(r()-.5)*.19,z=(i<3?-1:1)*(.36+r()*.075);
     for(const side of[-1,0,1]){
-      const h=.14+r()*.16;
+      const h=.075+r()*.11;
       cone(g,.037,h,i%2?'#658346':'#81954e',x+side*.038,0,z,{rz:-side*.52,seg:5,ol:.008});
     }
-    sph(g,.034,'#b3a073',x,.13+r()*.09,z,{s:[.8,1.1,.8],ws:6,hs:5,ol:.007});
+  }
+  if(stage>0){
+    const top=stage===1?.21:seed==='sunflower'?.45:.31;
+    for(let i=0;i<4;i++){
+      const x=(i%2?1:-1)*(.14+r()*.40),z=(i<2?1:-1)*(.10+r()*.15),y=top+.045*r();
+      const size=.023+r()*.015;
+      for(const ry of[.35,Math.PI/2+.35])for(const axis of[0,1]){
+        box(g,axis?size*1.35:.007,axis?.007:size*2.2,.007,'#e6f8ff',x,y,z,{ry,rz:Math.PI/4,center:true,ol:false});
+      }
+    }
   }
 }
 function plotRefresh(rec){const st=S.garden[rec.pl.i],K=plotSeed(st),frozen=plotFrozen(st),open=plotOpen(rec.pl.i);
   rec.soilM.color.set(K&&!frozen&&st.w===S.day?'#4a3020':'#7a5236');rec.grp.visible=open;
-  if(open&&!rec.soil){const pl=rec.pl,soil=rec.soil=new THREE.Mesh(pl.pot?new THREE.CylinderGeometry(.22,.22,.04,10):new THREE.BoxGeometry(1.6,.05,1.0),rec.soilM);soil.position.set(pl.x,pl.pot?.32:.15,pl.z);soil.receiveShadow=true;YARD.gin.add(soil);}
-  if(rec.soil)rec.soil.visible=open;
+  if(open&&!rec.soil){const pl=rec.pl,soil=rec.soil=new THREE.Mesh(plotSoilGeometry(pl.pot),rec.soilM);soil.position.set(pl.x,pl.pot?.32:.15,pl.z);soil.receiveShadow=true;YARD.gin.add(soil);}
+  if(rec.soil){rec.soil.visible=open;rec.soil.material=!K&&st?.weeded===1?mat(TURNED_SOIL):rec.soilM;}
   if(!rec.pl.pot){const h=BED_TOP[yLv('garden')-1];if(rec.soil)rec.soil.position.y=h-.01;rec.grp.position.y=h+.015;}   /* 🏡 the beds are taller at garden levels 2 and 3 (stage 3) */
   const sg=plotStage(st),key=sg+':'+(K?st.seed:'')+':'+frozen;
   if(key!==rec.key){rec.key=key;while(rec.grp.children.length){const c=rec.grp.children[0];rec.grp.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose();});}if(sg>=0){buildPlotCrop(rec.grp,st.seed,sg,frozen,rec.pl.i);bake(rec.grp,!frozen&&!K.winter);}}   /* one piece per bed (few draw calls: the garden is in view all down Friends Lane) */
@@ -335,7 +369,7 @@ function plotRefresh(rec){const st=S.garden[rec.pl.i],K=plotSeed(st),frozen=plot
 function usePlot(rec){freezeGarden(realDate());const st=S.garden[rec.pl.i],K=plotSeed(st);
   if(!plotOpen(rec.pl.i)){SFX.no();toast('🔒 This pot opens at gardening level '+plotGate(rec.pl.i)+'. Plant, water and pick to level up! 🌱',3.2);return;}
   if(plotFrozen(st)){
-    S.garden[rec.pl.i]={};
+    S.garden[rec.pl.i]={weeded:1};
     const [x,z]=yardPt(rec.pl.x,rec.pl.z);
     SFX.tap();SFX.pop();floatText('🌿',x,rec.grp.position.y+.35,z,{h:.48});
     toast('Out come the weeds! This spot is ready for new seeds. 🌱',3);
@@ -1739,7 +1773,7 @@ function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children])lp.g
   if(!o)return;
   const fl=clamp(o.fl||(o.big?2:1),1,6),big=fl>1,hg=new THREE.Group(),opt={x:lp.hx,z:lp.hz,w:9,d:7,h:big?3.8+3.2*(fl-1):3.8,wall:o.col||pal[0],trim:'#ffffff',roof:pal[1],face:lp.s<0?1:-1,gable:true,fgable:big,rh:big?2.8:2.6,chimney:true,door:{x:lp.hx,c:'#5fd4b0'}};   /* 🏡 as many floors as the owner has, in the owner's colour (run 4, items 22, 23) */
   if(big)opt.floors=fl;building(hg,opt);for(const bx of[-19.8,-14.2]){const [x,z]=lotPt(lp.j,bx,-10.6);flowerBed(hg,x,z,3,.9);}
-  // The optional fourth value carries the saved frost flag. Three-value rows still work.
+  // The optional fourth value carries the saved frost flag. Older games skip the turned-soil row.
   const peer=o.k!==laneMe(),gl=/^[1-3]/.test(o.yd||'')?+o.yd[0]:1;
   lp.gdKey=peer?(o.gd||''):'';
   if(peer)for(const [i,x0,z0] of YARD_PLOTS.concat(YARD_BEDS2)){
@@ -1750,9 +1784,13 @@ function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children])lp.g
     const crop=/^(\d{1,2}),([a-z]+),([0-3])(?:,(1))?$/.exec(row);
     if(!crop)continue;
     const [,id,seed,sg,frost]=crop,i=+id,pl=YARD_ALL[i],K=SEEDS[seed];
-    if(!pl||!K?.h)continue;
+    if(!pl||(!K?.h&&seed!=='turned'))continue;
     const [x,z]=lotPt(lp.j,pl[1],pl[2]),pot=i>=6&&i<36;
     if(pot)cyl(hg,.26,.2,.3,'#c9805a',x,0,z,{seg:10,ol:.015});
+    if(seed==='turned'){
+      const soil=new THREE.Mesh(plotSoilGeometry(pot),mat(TURNED_SOIL));
+      soil.position.set(x,pot?.32:BED_TOP[gl-1]-.01,z);hg.add(soil);continue;
+    }
     const cg=new THREE.Group();cg.position.set(x,pot?.34:BED_TOP[gl-1]+.015,z);
     cg.rotation.y=lp.s<0?0:Math.PI;if(pot)cg.scale.setScalar(.55);
     buildPlotCrop(cg,seed,+sg,frost==='1'&&!K.winter,i);hg.add(cg);

@@ -1494,6 +1494,7 @@ function gardenSnap(){
   for(let i=0;i<YARD_ALL.length;i++){
     const st=S.garden[i],stage=plotStage(st);
     if(stage>=0)out.push(i+','+st.seed+','+stage+(plotFrozen(st)?',1':''));
+    else if(st?.weeded===1)out.push(i+',turned,0');
   }
   return out.length?out.join(';'):null;
 }   /* "spot,seed,stage;…" (run 4, job 2) */

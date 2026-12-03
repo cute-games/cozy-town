@@ -2954,7 +2954,7 @@ function santaBuild(L,G,XT){
   box(p.b,.065,.016,.018,'#ffdfa0',-.021,.73,.474,{ol:false});
   p.legs[0].position.x=-.158;p.legs[1].position.x=.158;
   p.arms[0].position.set(-.365,1.015,.036);p.arms[1].position.set(.365,1.025,.022);
-  santaSleeve(p.arms[0],[-.066,-.139,.156],[.123,-.239,.336],red);
+  santaSleeve(p.arms[0],[-.047,-.173,.192],[.26,-.170,.398],red);
   santaSleeve(p.arms[1],[.223,.116,.032],[.328,.338,.058],red);
 
   const coin=p.coin=new THREE.Group();coin.position.set(.335,.385,.134);coin.userData.keep=1;p.arms[1].add(coin);

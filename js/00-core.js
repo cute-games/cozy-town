@@ -103,7 +103,7 @@ function paneWorld(){const B=[],T=[],G=[],M=[],Q=[],FN=[[-38,8.4,-24.2,8.4],[-19
   /* 🏡 the yards on Friends Lane: fences, garden beds with what grows, the shed, the big pets' homes, training gear, from the save (yours) or the friend's presence (theirs) */
   for(const lp of(C&&C.lane)||[]){const o=LANE.own[lp.j];if(!o)continue;const me=o.k===laneMe(),yd=me?null:/^[1-3][1-3][a-o]{0,15}[TPD]{0,3}$/.test(o.yd||'')?o.yd:'11',gl=me?yLv('garden'):+yd[0],pl=me?yLv('pet'):+yd[1],
       homes=me?(S.yard&&S.yard.home)||[]:[...yd.replace(/[^TPD]/g,'')].map(c=>BHOME_IDS[BHOME_L.indexOf(c)]),ng=me?((S.yard&&S.yard.gear)||[]).length:yd.slice(2).replace(/[TPD]/g,'').length,grow={};
-    if(me)(S.garden||[]).forEach((p,i)=>{if(p&&p.seed)grow[i]=1;});else for(const row of(o.gd||'').split(';'))if(row)grow[+row.split(',')[0]]=1;
+    if(me)(S.garden||[]).forEach((p,i)=>{if(p&&p.seed)grow[i]=1;});else for(const row of(o.gd||'').split(';')){const [i,seed]=row.split(',');if(SEEDS[seed]?.h)grow[+i]=1;}
     const P=(x,z)=>lotPt(lp.j,x,z),back=yardBack(gl,pl),GC=['#ffffff','#ffd6e0','#fff1b8'][gl-1],PC=['#ffffff','#c9f2e3','#c9f2e3'][pl-1],fn=(a,b,c,d,col)=>FN.push([...P(a,b),...P(c,d),col]),gq=(x1,z1,x2,z2,c)=>G.push([[P(x1,z1),P(x2,z1),P(x2,z2),P(x1,z2)],c,0,1]);
     gq(-22.9,Math.min(back,-24.55),-10.6,-18.55,'#a2e48a');for(const [a,b,c,d] of[[-21.6,-8.2,-17.9,-8.2],[-16.1,-8.2,-12.4,-8.2],[-21.6,-8.2,-21.6,-11.3],[-12.4,-8.2,-12.4,-11.3],[-23,-18.5,-21.6,-18.5]])fn(a,b,c,d,'#ffffff');
     if(pl>=3){fn(-23,-18.5,-23,-29,GC);fn(-23,-29,-13.3,-29,GC);fn(-11.5,-29,-10.5,-29,PC);fn(-10.5,-29,-10.5,-18.5,PC);fn(-23,-29,-23,-35);fn(-23,-35,-10.5,-35);fn(-10.5,-35,-10.5,-29);gq(-22.95,-34.95,-10.55,-29.05,'#9fd98a');}
@@ -420,10 +420,10 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
     g.setAttribute('position',src.attributes.position.clone());
     g.setAttribute('normal',src.attributes.normal.clone());
     g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));if(o.material.userData.uv){g.setAttribute('uv',src.attributes.uv.clone());g.setAttribute('pane',src.attributes.pane.clone());}   /* (the painted window views keep their picture when baked) */
-    const coat=o.userData.snowCoat,vc=!!o.material.userData.plain||o.material===WINTER_SNOW.surfaces;
+    const coat=o.userData.snowCoat,hasColors=o.userData.frostTips||o.material===WINTER_SNOW.surfaces,vc=!!o.material.userData.plain||hasColors;
     if(vc){
       const p=src.attributes.position,n=p.count,c=o.material.color;
-      if(o.material===WINTER_SNOW.surfaces)g.setAttribute('color',src.attributes.color.clone());
+      if(hasColors)g.setAttribute('color',src.attributes.color.clone());
       else{const C=new Float32Array(n*3);for(let i=0;i<n;i++){C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(C,3));}
       if(src.attributes.snowCoat)g.setAttribute('snowCoat',src.attributes.snowCoat.clone());
       else if(coat){
