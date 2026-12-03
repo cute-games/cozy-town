@@ -1,12 +1,17 @@
 # HANDOFF — read this first (one page; updated 27 Nov 2026)
 
-## 3 Dec 2026: songs (branch `claude/dance-songs` = `claude/dance-pass` + Piecemeal mapped)
-- Owner's 🕺 picks so far (`dance4`): Week 34 Piecemeal (Collected loop). Alley Cat is the other song. Songs 3-4 not picked.
-- Piecemeal mapped like Alley Cat: `tools/dance-lab/tools/build-song.py piecemeal music-src/piecemeal.ogg` (DANCE_SCALE=6) -> `music/piecemeal-round-{steady,fast}.mp3` + `tools/dance-lab/piecemeal-loop.json`;
-  `chart3.py` (DANCE_HOLD_FLOOR=.3) -> `tools/dance-lab/charts/piecemeal-*.json` (steady 59/75, fast 69/98 arrows, holds 9-16). Alley Cat's charts come out identical with the edited chart3.py.
-- NOT done: the game still plays Alley Cat only (DN_LOOP/DN_CHARTS6 hold one song). Live main has none of the dance-pass work. Owner asked to put both songs live; waiting on his answer: how the song is chosen until the spinner exists, and full check or skip.
+## 3 Dec 2026: two songs + song screen + vote spinner (PR from `claude/dance-songs`, stamp 2026120301) - owner: build the spinner too (1b), skip the full check (2)
+- Songs: Alley Cat + Week 34 Piecemeal (owner's 🕺 pick; Collected loop). Piecemeal made like Alley Cat: `tools/dance-lab/tools/build-song.py piecemeal music-src/piecemeal.ogg` (DANCE_SCALE=6),
+  charts `chart3.py` (DANCE_HOLD_FLOOR=.3; Alley Cat's charts come out identical). In the game: `DN_SONGS`/`DN_PM_LOOP`/`DN_PM_CHARTS` (09-mainloop); round ids `beat7`+song+speed+level+`-`;
+  a partner below DN_SONG_BUILD (2026120301) gets Alley Cat on the old ids. Piecemeal ("Sweet") still uses the Funky moves (no Sweet style yet).
+- Flow: Dance! -> who card (Practice with Dance Buddy / each friend here) -> song screen (`dnSongScreen`, hear a bit, Easy/Hard; Settings › Dance level removed) -> Ready.
+  Friend on this version: ask (`vote-` id, st ask, `vt`,`pk`) -> card -> guest song screen (st pk) -> guest Ready (st vote, pk) -> asker spins (`dnVote`, seeded, never 3 in a row per partner) and sends `sp` -> `#dnSpin` 4.5 s -> 3-2-1.
+  Practice in the game = the test page's bot (`dnTestRound(f,pick)`, `dnSolo()`), no coins. Score screen: Again (same song+level) / Other song / Done.
+- Checked: `tools/dance-lab/tools/check-dance-songs.py` (kit harness, 3 test players incl. one on the old live game): 22/22 PASS; split check PASS; picture viewers on iPad/PC/iPhone, light+dark.
+  Owner skipped the full check. Kit line N39 (party4.py) still expects the old Dance! flow (Dance! -> straight to the friend's card): rewrite it before the next full check (old -> new listed).
+- Not done: high-score tables, songs 3-4 (not picked), a Sweet dance style. Not verified: real devices, real two players, how Piecemeal feels.
 
-## NEXT JOB: song selection + the whole way into the dance (owner's decisions, 27 Nov 2026)
+## (done 3 Dec, see above) song selection + the whole way into the dance (owner's decisions, 27 Nov 2026)
 - Owner's verdict on the dance test: 8/10, "very good"; mapping can get more precise later.
 - Live main: #64 (2026112702) and #77 (2026112703, phones: no corner map, 🗺️ chip opens the big map). Backups backup-2026-11-27c/d.
 - Flow: Dance! spot → practice alone (Dance Buddy bot) or invite a friend → both pick song + level (Easy/Hard) → screen shows both picks, a pointer ticks between them faster/slower → random pick ("boom"); one player's pick can win at most 2 times in a row (3rd time the other's pick wins) → 3-2-1 → dance → score screen: Again / Other song / Done.
