@@ -274,25 +274,39 @@ ACT.eat=k=>{const it=itemInfo(k);if(!FOODS[k]){toast(k==='petfood'||k==='catfood
   if(S.hunger>=99){toast("You're full! Save it for later.");return;}S.bag[k]--;S.hunger=Math.min(100,S.hunger+it.f);SFX.eat();toast('Yum! '+it.i);qEvent('eat');qEvent('eat:'+k);doneTask('eat');change();openBag();};
 
 /* decorate catalog */
-let CAT={tab:'buy',sel:null,col:null};
+let CAT={tab:'buy',sel:null,col:null,cat:null};
+/* 🛍️ 4 Dec 2026 (owner: "organised and categorised, and look good"): the Home shop's furniture on shelves by kind, each with a little picture of its own 3D model and a price tag */
+const SHOP_CATS=[['seat','🛋️','Seats','sofa armchair chair cornersofa loveseat stool barstool rocking eggchair woodbench pouf beanbag'],['table','🪑','Tables','table desk computer coffeetable sidetable diningtable roundtable nightstand vanity'],
+  ['bed','🛏️','Beds','bed bunkbed canopybed daybed crib carbed'],['store','🗄️','Storage','shelf shellshelf wardrobe dresser cubeshelf cornershelf chest coatrack shoerack laddershelf toybox'],
+  ['kitchen','🍳','Kitchen','fridge stove sink cupboard cupboardn drawers cornercup tallcup wallcup island oven dishwasher coffeecorner trolley spicerack'],['bath','🛁','Bath','bath shower toilet towelrack bathmat washer laundry'],
+  ['lamp','💡','Lamps','lamp floorlamp tablelamp starlamp ceillamp chandelier paperglobe mushpendant neon lantern'],['rug','🟣','Rugs','rug rugsq rughearts rugstripe rugstar doormat'],['plant','🪴','Plants','palm monstera orchid herbs bamboo hangplant'],
+  ['play','🧸','Toys & fun','teddy slide playtent blocks toytrain drumkit piano tv gaming discofloor discoball'],['decor','🖼️','Decor','mirror clock easel fireplace chalkboard bigvase candles photoframe wallclock bunting snowglobe cuckoo poster xmastree'],
+  ['pet','🐾','Pets','petbed tank'],['garden','🌳','Garden','sunlounger parasol birdbath bbq flamingo picnictable']];
+function shopCats(){const seen=new Set(),out=[];for(const [k,i,n,ids] of SHOP_CATS){const L=ids.split(' ').filter(t=>BUY_FURN.includes(t)&&FURN[t]&&!seen.has(t));L.forEach(t=>seen.add(t));out.push([k,i,n,L]);}
+  const rest=BUY_FURN.filter(t=>FURN[t]&&!seen.has(t));if(rest.length)out.find(c=>c[0]==='decor')[3].push(...rest);   /* nothing is left out: a new piece without a shelf goes to Decor */
+  return out.filter(c=>c[3].length);}
+const shopCol=k=>{const C=FURN[k].cols;return C&&C.length?C[hashStr(k)%C.length]:null;};   /* each piece shows in one of its own colours, so the shelf is colourful */
+ACT.ccat=k=>{CAT.cat=k;CAT.sel=null;SFX.tap();renderCatalog();const c=$('card');if(c)c.scrollTop=0;};
 function openCatalog(tab){CAT.tab=tab||CAT.tab;if($('toast').textContent===DECO_HINT)toastOff();renderCatalog();}
 function renderCatalog(){const t=CAT.tab;let body='';
-  if(t==='buy'){if(CAT.sel){const F=FURN[CAT.sel];body=`<div class="it" style="cursor:default;max-width:220px;margin:0 auto"><span class="em">${F.i}</span><span>${F.n}</span><span class="pr">${F.p} 🪙</span></div>
+  if(t==='buy'){if(CAT.sel){const F=FURN[CAT.sel];body=`<div class="shDet"><div class="shBig"><span class="shImg big"><img src="${thumb(CAT.sel,CAT.col)}" alt=""></span><span class="shPlank"></span><b>${F.n}</b><span class="shTag">${F.p} 🪙</span></div><div class="shSide">
       ${F.cols?`<p class="note">Pick a color</p><div class="swrow">${F.cols.map(c=>`<button class="sw ${c===CAT.col?'on':''}" style="background:${c}" data-a="ccol:${c}" aria-label="Color"></button>`).join('')}</div>`:''}
-      <div class="row"><button class="btn mint" data-a="cbuy" ${S.coins<F.p?'disabled':''}>Buy &amp; place it</button><button class="btn white" data-a="cback">Back</button></div>${S.coins<F.p?'<p class="note">Not enough coins yet.</p>':''}`;}
-    else body=newInHTML('home')+`<div class="sec">All furniture</div><div class="grid">${BUY_FURN.map(k=>{const F=FURN[k];return`<button class="it${F.nu?' ni':''}" data-a="csel:${k}">${F.nu?'<span class="nbadge">NEW</span>':''}<span class="em">${F.i}</span><span>${F.n}</span><span class="pr">${F.p} 🪙</span></button>`;}).join('')}</div>`;}
+      <div class="row"><button class="btn mint" data-a="cbuy" ${S.coins<F.p?'disabled':''}>Buy &amp; place it</button><button class="btn white" data-a="cback">Back</button></div>${S.coins<F.p?`<p class="note">Not enough coins yet: ${F.p-S.coins} 🪙 more.</p>`:''}</div></div>`;}
+    else{const cats=shopCats(),ni=newInHTML('home');if(!cats.some(c=>c[0]===CAT.cat)&&!(CAT.cat==='new'&&ni))CAT.cat=ni?'new':cats[0][0];
+      body=`<div class="shTabs" role="tablist">${ni?`<button class="shTab${CAT.cat==='new'?' on':''}" data-a="ccat:new" role="tab" aria-selected="${CAT.cat==='new'}">✨ New in!</button>`:''}${cats.map(([k,i,n,L])=>`<button class="shTab${CAT.cat===k?' on':''}" data-a="ccat:${k}" role="tab" aria-selected="${CAT.cat===k}">${i} ${n} <small>${L.length}</small></button>`).join('')}</div>`+
+        (CAT.cat==='new'?ni:`<div class="shShelf">${(cats.find(c=>c[0]===CAT.cat)||cats[0])[3].map(k=>{const F=FURN[k],poor=S.coins<F.p;return`<button class="shc${poor?' poor':''}" data-a="csel:${k}"${poor?` title="${F.p-S.coins} 🪙 more"`:''}>${F.nu?'<span class="nbadge">NEW</span>':''}<span class="shImg">${(u=>u?`<img src="${u}" alt="">`:`<span class="em">${F.i}</span>`)(thumb(k,shopCol(k)))}</span><span class="shPlank"></span><span class="shNm">${F.n}</span><span class="shTag">${F.p} 🪙</span></button>`;}).join('')}</div>`);}}
   else if(t==='mine'){body=S.home.store.length?`<p class="note">Tap something to place it.</p><div class="grid mgrid" style="margin-top:8px">${S.home.store.map((it,i)=>`<div class="mcard"><button class="mpl" data-a="cplace:${i}"><span class="mthw${sellLocked(it)?' gift':''}"><img class="mth" src="${thumb(furnOf(it),it.sh?null:it.c)}" alt=""></span><span class="mn">${FURN[furnOf(it)].n}</span></button><div class="mbtm">${canRecol(it)?`<button class="btn white recb" data-a="crecol:${i}" aria-label="New colour">🎨</button>`:''}${sellBtn(it,'csell:',"data-a",i)}</div></div>`).join('')}</div>`:'<p class="line">Nothing here yet. Things you put away show up here.</p>';}
   else body=`<div class="sec" style="margin-top:0">Wall color</div><div class="swrow">${WALLS.map(c=>`<button class="sw ${c===S.home.wall?'on':''}" style="background:${c}" data-a="wall:${c}" aria-label="Wall color"></button>`).join('')}</div>
     <div class="sec">Floor</div><div class="row" style="margin-top:4px">${Object.entries(FLOORS).map(([k,n])=>`<button class="btn ${k===S.home.floor?'butter':'white'}" data-a="floor:${k}">${n}</button>`).join('')}</div>`;
   openPanel(`<div class="hd"><h2>🛍️ Home shop</h2><div class="chip">🪙 <b>${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
-    <div class="tabs"><button class="btn ${t==='buy'?'on':'off'}" data-a="ctab:buy">Furniture</button><button class="btn ${t==='mine'?'on':'off'}" data-a="ctab:mine">📦 My stuff (${S.home.store.length})</button><button class="btn ${t==='room'?'on':'off'}" data-a="ctab:room">🎨 Walls &amp; floor</button></div>${body}`);}
+    <div class="tabs"><button class="btn ${t==='buy'?'on':'off'}" data-a="ctab:buy">Furniture</button><button class="btn ${t==='mine'?'on':'off'}" data-a="ctab:mine">📦 My stuff (${S.home.store.length})</button><button class="btn ${t==='room'?'on':'off'}" data-a="ctab:room">🎨 Walls &amp; floor</button></div>${body}`,{cls:'shopCard'});}
 ACT.recol=c=>{const it=RECOL.it;if(!it||c===it.c||S.coins<RECOL_P){SFX.no();return;}S.coins-=RECOL_P;SFX.coin();it.c=c;
   if(RECOL.from==='room'){const X=DX();if(X===HOMEX&&X.map().get(it.u)){X.rm(it.u);X.add(it);if(FURN[it.t].use==='lamp'){const r=X.map().get(it.u);if(r)setLamp(r);}selMark(it);}}
   change();if(RECOL.from==='mine'){openCatalog('mine');}else{closePanel();renderBar();}};
 ACT.crecol=i=>{const it=S.home.store[+i];if(it)recolOpen(it,'mine');};
 ACT.csell=i=>{const it=S.home.store[+i];if(it)sellTap(it,'mine');};
 ACT.ctab=t=>{CAT.tab=t;CAT.sel=null;renderCatalog();};
-ACT.csel=k=>{CAT.sel=k;CAT.col=FURN[k].cols?FURN[k].cols[0]:null;renderCatalog();};
+ACT.csel=k=>{CAT.sel=k;CAT.col=FURN[k].cols?(BUY_FURN.includes(k)?shopCol(k):FURN[k].cols[0]):null;renderCatalog();};
 ACT.ccol=c=>{CAT.col=c;renderCatalog();};
 ACT.cback=()=>{CAT.sel=null;renderCatalog();};
 ACT.cbuy=()=>{const F=FURN[CAT.sel];if(S.coins<F.p)return;S.coins-=F.p;SFX.coin();const it=shopItem(CAT.sel,CAT.col);CAT.sel=null;
