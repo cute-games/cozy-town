@@ -10,7 +10,9 @@ P = L['profiles'][prof]; acc = sorted([a for a in P['accents'] if a[0] > .45], k
 bpm = L['bpm']; beat = 60 / bpm; bar = beat * 4; PRE = L['preroll']; hard = level == 'hard'
 gap = (.26 if prof == 'steady' else .19) if hard else (.42 if prof == 'steady' else .34)
 per_bar = ((1.0, 2.4) if prof == 'steady' else (2.0, 4.0)) if hard else (.6, 1.3)
-ramp = [.8, .9, 1.0, 1.1, 1.2]   # each loop a little busier than the last
+NL = min(5, sum(1 for a, b, _ in segs if b - a > 1))   # loops in the round (3 Dec: Piecemeal has 3 long loops, Alley Cat 5)
+ramp = list(np.linspace(.8, 1.2, NL)) if NL > 1 else [1.0]   # each loop a little busier than the last (5 loops = .8 .9 1 1.1 1.2 as before)
+HOLD_FLOOR = float(__import__('os').environ.get('DANCE_HOLD_FLOOR', .45))   # 3 Dec: a held note counts while it stays this loud (Piecemeal's notes fade like a piano: .3)
 hold_min, hold_max = (.45, 1.5) if hard else (.55, 1.6)
 y, sr = librosa.load(mp3, sr=22050, mono=True); hop = 512; fps = sr / hop
 rms = librosa.feature.rms(y=y, hop_length=hop)[0]
@@ -25,12 +27,12 @@ def sustain(t):   # how long the note that starts at t keeps the same pitch and 
     i = fr(t) + 1; p0 = pitch(t)
     if p0 is None: return 0
     r0 = max(rms[max(0, i - 2):i + 3]); n = 0
-    while i + n < len(midi) and not np.isnan(midi[i + n]) and abs(midi[i + n] - p0) <= 1 and rms[i + n] >= .45 * r0: n += 1
+    while i + n < len(midi) and not np.isnan(midi[i + n]) and abs(midi[i + n] - p0) <= 1 and rms[i + n] >= HOLD_FLOOR * r0: n += 1
     return n / fps
 def loop_of(t):
     for k, (a, b, _) in enumerate(segs):
-        if a <= t + PRE * 0 < b: return min(k, 4)
-    return 4
+        if a <= t + PRE * 0 < b: return min(k, NL - 1)
+    return NL - 1
 def energy(t0, t1): return float(np.mean(rms[fr(t0):max(fr(t0) + 1, fr(t1))]))
 end = acc[-1][0]; bars = int(end / bar) + 1
 E = np.array([energy(b * bar, (b + 1) * bar) for b in range(bars)]); E = (E - E.min()) / (np.ptp(E) + 1e-9)
@@ -82,7 +84,7 @@ for t, st, kind in chosen:
     out.append([round(t, 3), lane, dbl, hl])
 json.dump(out, sys.stdout, separators=(',', ':'))
 big = [a for a in acc if a[1] >= 85]; hit = sum(1 for a in big if any(abs(a[0] - o[0]) < .01 for o in out))
-loops = [[(round(o[0] - segs[loop_of(o[0])][0], 2), o[1]) for o in out if loop_of(o[0]) == k] for k in range(5)]
-same = sum(1 for i in range(5) for j in range(i + 1, 5) if loops[i] == loops[j])
+loops = [[(round(o[0] - segs[loop_of(o[0])][0], 2), o[1]) for o in out if loop_of(o[0]) == k] for k in range(NL)]
+same = sum(1 for i in range(NL) for j in range(i + 1, NL) if loops[i] == loops[j])
 print(f"\n{prof}-{level}: {len(out)} arrows, {len(out)/end:.2f}/s, big accents with an arrow {hit}/{len(big)}, holds {len(holds)} ({sum(holds.values()):.1f} s), "
       f"doubles {sum(o[2] for o in out)}, lanes {[sum(1 for o in out if o[1]==l) for l in range(4)]}, per loop {[len(x) for x in loops]}, identical loop pairs {same}", file=sys.stderr)
