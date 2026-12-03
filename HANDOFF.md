@@ -1,5 +1,11 @@
 # HANDOFF — read this first (one page; updated 27 Nov 2026)
 
+## 3 Dec 2026: songs (branch `claude/dance-songs` = `claude/dance-pass` + Piecemeal mapped)
+- Owner's 🕺 picks so far (`dance4`): Week 34 Piecemeal (Collected loop). Alley Cat is the other song. Songs 3-4 not picked.
+- Piecemeal mapped like Alley Cat: `tools/dance-lab/tools/build-song.py piecemeal music-src/piecemeal.ogg` (DANCE_SCALE=6) -> `music/piecemeal-round-{steady,fast}.mp3` + `tools/dance-lab/piecemeal-loop.json`;
+  `chart3.py` (DANCE_HOLD_FLOOR=.3) -> `tools/dance-lab/charts/piecemeal-*.json` (steady 59/75, fast 69/98 arrows, holds 9-16). Alley Cat's charts come out identical with the edited chart3.py.
+- NOT done: the game still plays Alley Cat only (DN_LOOP/DN_CHARTS6 hold one song). Live main has none of the dance-pass work. Owner asked to put both songs live; waiting on his answer: how the song is chosen until the spinner exists, and full check or skip.
+
 ## NEXT JOB: song selection + the whole way into the dance (owner's decisions, 27 Nov 2026)
 - Owner's verdict on the dance test: 8/10, "very good"; mapping can get more precise later.
 - Live main: #64 (2026112702) and #77 (2026112703, phones: no corner map, 🗺️ chip opens the big map). Backups backup-2026-11-27c/d.
