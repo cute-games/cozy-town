@@ -454,6 +454,7 @@ let WIPE=false;
 ACT.dnopt=v=>{
   if(v==='up'||v==='down')SET.danceUp=v==='up';
   if(v==='standard'||v==='large')SET.danceSmall=v==='standard';
+  if(v==='easy'||v==='hard')SET.danceEasy=v==='easy';   /* 🎵 27 Nov: the one who starts a dance picks its level for both */
   if(v==='calm'||v==='regular')SET.danceCalm=v==='calm';
   if(DANCE.laneFx)DANCE.laneFx.dirty=true;
   $('dnHud')?.classList.toggle('dnCalm',dnCalm());

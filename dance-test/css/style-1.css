@@ -605,10 +605,9 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 .recol{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px}.recol .mth{width:120px;height:120px}.recolp{font-weight:900;font-size:18px}
 /* 26 Nov: sell chip stays on one line; card names keep two lines of room so cards line up */.mcard .sellb{white-space:nowrap}.mcard .mn{min-height:2.5em;display:flex;align-items:center;justify-content:center;text-align:center}
 /* 27 Nov (owner): the notepad is gone from the screen; its saved pages stay in the save */#pad{display:none!important}
-/* 📱 27 Nov 2026 (owner): phones on their side get a compact top row (same colours and shapes, less empty space); the 🗺️ chip folds the map column away */#bFold{display:none}
+/* 📱 27 Nov 2026 (owner): phones on their side get a compact top row (same colours and shapes, less empty space); the 🗺️ chip opens the big map */#bFold{display:none}
 @media (max-height:500px){#left{top:calc(env(safe-area-inset-top,0px) + 6px);gap:6px}#stats{gap:5px}.chip{height:30px;font-size:14px;gap:4px;padding:0 9px 0 6px;border-width:2px;box-shadow:0 3px 0 var(--soft)}.chip .e{font-size:15px}.chip .day{font-size:11px}.bar{width:38px}
-  #bFold{display:inline-flex;justify-content:center;pointer-events:auto;min-width:44px;height:44px;margin:-7px 0;padding:0;font-size:15px;cursor:pointer;font-family:inherit}#stats #bFold{background:none}#bFold[aria-pressed=true]{filter:grayscale(1);opacity:.6}
-  body.hudfold :is(#job,#tasks,#busTip){display:none!important}
+  #bFold{display:inline-flex;justify-content:center;pointer-events:auto;min-width:44px;height:44px;margin:-7px 0;padding:0;font-size:15px;cursor:pointer;font-family:inherit}#stats #bFold{background:none}
   #topbtns{top:calc(env(safe-area-inset-top,0px) + 6px);gap:5px}.ib{width:44px;height:44px;font-size:20px}
   #toast{font-size:14px;padding:6px 12px;max-width:min(440px,54vw);border-width:2px;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 54px)}
   #busTip{font-size:12px}
@@ -616,3 +615,35 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
   
   #joy{left:calc(env(safe-area-inset-left,0px) + 20px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;width:112px;height:112px}#jobTxt{font-size:12px;padding:4px 8px}}
 /* 27 Nov (owner: "texts like these are not needed"): the way-finding pill shows only its turning arrow and ✕, no place name or metres */#navTxt{display:none}#nav{padding:3px 4px 3px 10px}
+
+/* 🗺️ 27 Nov 2026 (owner): no corner map on phones; the 🗺️ chip in the top row opens the big map and is a big easy target (it reaches past the capsule's edge) */
+@media (max-height:500px){#mmWrap{display:none!important}#bFold{min-width:64px;height:52px;margin:-11px -2px -11px 0;font-size:22px}#bFold:active{transform:scale(.92)}}
+/* 🎵 3 Dec 2026 (owner): the song screen (Dance! → practice or a friend → pick a song and a level) */
+.dnWho .btn{flex:1 1 220px}
+.dnSongNote{margin:4px 0 10px;font-weight:700;font-size:16px}
+.dnSongs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.dnSong{position:relative;display:flex;gap:10px;align-items:center;border:3px solid var(--line);border-radius:20px;padding:10px 12px;background:#fff;color:#3d2c5e}
+.dnSong.on{background:var(--butter);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--pink)}
+.dnSong.off{opacity:.45}
+.dnHear{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid #3d2c5e;background:#f3e9ff;color:#3d2c5e;font:800 20px/1 var(--font);cursor:pointer;touch-action:manipulation}
+.dnSongPick{flex:1;min-width:0;min-height:52px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;display:flex;flex-direction:column;justify-content:center}
+.dnSongPick b{font-size:21px;line-height:1.1}.dnSongPick span{font-size:15px;font-weight:700}
+.dnPicked{position:absolute;top:-11px;right:12px;font-style:normal;font-weight:800;font-size:13px;background:#3d2c5e;color:#fff;border-radius:99px;padding:1px 10px}
+.dnLvl{margin-top:16px;padding-top:12px;border-top:2px dashed var(--soft);align-items:center;gap:8px;flex-wrap:wrap}
+.dnLvl>span:first-child{font-weight:800;font-size:20px;margin-right:4px}.dnLvl .btn{min-height:46px;font-size:18px;padding:4px 18px}
+.dnGrow{flex:1}.dnLvl .dnReady{font-size:22px;padding:6px 26px;min-height:52px}
+/* 🎰 the spinner over the dance floor before a two-player round */
+#dnSpin{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:60;width:min(640px,92vw);background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:26px;box-shadow:0 8px 0 var(--soft);padding:16px 18px 18px;text-align:center;pointer-events:none;font-family:var(--font)}
+#dnSpin .sp-t{font-weight:800;font-size:28px;line-height:1.1;margin-bottom:12px}
+#dnSpin .sp-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dnSpin .sp-c{border:3px solid #3d2c5e;border-radius:20px;padding:10px;background:#fff;color:#3d2c5e;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .08s}
+#dnSpin .sp-c small{font-weight:800;font-size:14px;background:#3d2c5e;color:#fff;border-radius:99px;padding:0 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dnSpin .sp-c b{font-size:22px;line-height:1.1}#dnSpin .sp-c span{font-weight:700;font-size:15px}
+#dnSpin .sp-c.on{background:var(--butter);transform:scale(1.04)}
+#dnSpin .sp-c.win{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--pink)}
+#dnSpin .sp-l{display:flex;gap:10px;justify-content:center;margin-top:12px}
+#dnSpin .sp-l span{border:3px solid #3d2c5e;border-radius:16px;padding:4px 14px;background:#fff;color:#3d2c5e;font-weight:800;font-size:17px}
+#dnSpin .sp-l span.on{background:var(--butter)}#dnSpin .sp-l span.win{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pink)}
+#dnSpin .sp-l small{font-weight:700;font-size:13px}
+#dnSpin .sp-r{margin-top:12px;font-weight:800;font-size:26px}
+@media (max-height:500px){#dnSpin{top:40%;padding:10px 12px 12px}.dnLvl .btn{min-height:44px}#dnSpin .sp-t{font-size:22px;margin-bottom:8px}#dnSpin .sp-c b{font-size:18px}#dnSpin .sp-r{font-size:20px;margin-top:8px}.dnSong{padding:6px 10px}.dnHear{width:44px;height:44px}.dnSongPick{min-height:44px}.dnSongPick b{font-size:18px}}

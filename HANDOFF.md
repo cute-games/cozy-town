@@ -1,5 +1,49 @@
 # HANDOFF — read this first (one page; updated 27 Nov 2026)
 
+## 3 Dec 2026: two songs + song screen + vote spinner (PR from `claude/dance-songs`, stamp 2026120301) - owner: build the spinner too (1b), skip the full check (2)
+- Songs: Alley Cat + Week 34 Piecemeal (owner's 🕺 pick; Collected loop). Piecemeal made like Alley Cat: `tools/dance-lab/tools/build-song.py piecemeal music-src/piecemeal.ogg` (DANCE_SCALE=6),
+  charts `chart3.py` (DANCE_HOLD_FLOOR=.3; Alley Cat's charts come out identical). In the game: `DN_SONGS`/`DN_PM_LOOP`/`DN_PM_CHARTS` (09-mainloop); round ids `beat7`+song+speed+level+`-`;
+  a partner below DN_SONG_BUILD (2026120301) gets Alley Cat on the old ids. Piecemeal ("Sweet") still uses the Funky moves (no Sweet style yet).
+- Flow: Dance! -> who card (Practice with Dance Buddy / each friend here) -> song screen (`dnSongScreen`, hear a bit, Easy/Hard; Settings › Dance level removed) -> Ready.
+  Friend on this version: ask (`vote-` id, st ask, `vt`,`pk`) -> card -> guest song screen (st pk) -> guest Ready (st vote, pk) -> asker spins (`dnVote`, seeded, never 3 in a row per partner) and sends `sp` -> `#dnSpin` 4.5 s -> 3-2-1.
+  Practice in the game = the test page's bot (`dnTestRound(f,pick)`, `dnSolo()`), no coins. Score screen: Again (same song+level) / Other song / Done.
+- Checked: `tools/dance-lab/tools/check-dance-songs.py` (kit harness, 3 test players incl. one on the old live game): 22/22 PASS; split check PASS; picture viewers on iPad/PC/iPhone, light+dark.
+  Owner skipped the full check. Kit line N39 (party4.py) still expects the old Dance! flow (Dance! -> straight to the friend's card): rewrite it before the next full check (old -> new listed).
+- Not done: high-score tables, songs 3-4 (not picked), a Sweet dance style. Not verified: real devices, real two players, how Piecemeal feels.
+
+## (done 3 Dec, see above) song selection + the whole way into the dance (owner's decisions, 27 Nov 2026)
+- Owner's verdict on the dance test: 8/10, "very good"; mapping can get more precise later.
+- Live main: #64 (2026112702) and #77 (2026112703, phones: no corner map, 🗺️ chip opens the big map). Backups backup-2026-11-27c/d.
+- Flow: Dance! spot → practice alone (Dance Buddy bot) or invite a friend → both pick song + level (Easy/Hard) → screen shows both picks, a pointer ticks between them faster/slower → random pick ("boom"); one player's pick can win at most 2 times in a row (3rd time the other's pick wins) → 3-2-1 → dance → score screen: Again / Other song / Done.
+- Practice is always possible (also with friends around); practice rounds give no coins.
+- Global high-score table per song (open questions: split by Easy/Hard? do practice rounds count? ask after the owner picks songs).
+- Songs: 4 to start, picked by the owner with the 🕺 button on "Pick the Music" (https://claude.ai/artifact/TrHuYLAzRNLuAykyYJTxq8, database collection `dance4`; Yes picks in `picks`). Page now plays only the artists' own files (no AI-made long drafts; 4 songs got their full file: Hella Bumps 0:59, Ludum Dare 0:59, Talking Cute 2:32, Dance Field 0:55). Tallbeard songs are short loops (14-35 s); Week 30 has Rough + Smoov (most likely all he made; zip not kept). Owner does NOT want AI-made music.
+- Round length: decide with the owner after the 4 songs are picked. Each song needs very good mapping (chart3.py pipeline, per-song checks).
+- Settings › Dance level moves into the song screen (one place to choose).
+- Older-version partners keep getting Alley Cat (round-id prefixes by a.v).
+- Plan is agreed in outline, not built. Start: read the owner's 4 picks from `dance4`, then a short plan with the song-screen mockup.
+
+## Dance branch `claude/dance-pass` (27 Nov 2026, stamp 2026112720) — test copy only, NOT live
+- Live main is PR #64 (2026112702). PR #77 `claude/phone-map` (no corner map on phones, 🗺️ chip opens the big map, kit N26 rewritten) waits for the owner's "merge #77".
+- This branch (worktree was /tmp/dfx) = Codex dance work + owner picks: arrows fall down, see-through, pass through; flashy floor/rays; score screen = banner + one card per dancer (`dnResultCards`, CSS at the end of css/style-1.css, "🏆" comments); camera = soft push on each bar (`fx.push`), no tilt.
+- Charts: `tools/dance-map/chart3.py <loop.json> <steady|fast> <easy|hard> <mp3>` → `DN_CHARTS6` (rows [t,lane,double,hold s]). Round ids `beat6{n|s}{e|h}-` when the partner's version ≥ DN_HOLD_BUILD (2026112720), else beat5 as before. Starter picks via SET.danceEasy (Settings › Dance level). Holds: `dnRelease`/`dnHoldDone`, 10 pts/s, early let-go = What?, wire field `hb` keeps hold points apart from hit points.
+- Checked: autoplay holds complete, early release = What? + combo 0, touch lift releases, Easy/Hard/old prefixes (photo tools in /home/claude/w/dance-photos: dp5 score screen, dp7 holds, dp8 prefixes). NOT run: the kit on this branch, two real players.
+- To go live later: rebase on main, stamp above live, full check, owner's merge.
+
+## Where things stand (25 Nov 2026)
+- **Live: `main` = the merge of pull request #34, stamp 2026112504, joined game 2,463,690 bytes.** Backups: `backup-2026-11-25` (c974534), `backup-2026-11-25c` (ad8827f, main before #34).
+- Merged in the night of 24-25 Nov: #29 Pet Shop taller top floor + painted windows in all interiors; #30 house paint works and costs 150 coins, friends see the colour, calm duck and owl;
+  #31 Tree Park parkour obby in town; #32 horses ride anywhere and walk home in groups; #34 friends (accept, remove, block), texts, voice calls, world chat.
+- **#34 rests until the owner pastes the new Firebase rules** (`tools/social/FIREBASE-STEPS.md`, rules `tools/social/firebase-rules.json`): until then the Friends app says "Coming soon".
+  Its tests: `tools/social/` (rules_test.js 138, logic_test.js 34, sdk_shapes.js 13, test_social.py 109). **Pull request #33 (another version of the same) must NOT be merged**: with its rules
+  a stranger can become a child's friend and read texts (the comment on #33 has the list).
+- First full check of main after #30-#32 (655069d, 25 Nov): nothing new broken. Open and older than that night: P8, P9, P29, P36 FAIL the same on ffeb0b3 (cause not found; P9/P29/P36 compare
+  with an "older version"); C4: the mini-map button overlaps its zoom buttons on iPad landscape (a player can see it); the pfu stage's lines P11-P24 fail as a "Page.goto timeout" cascade
+  inside the stage and PASS alone (`PFU_ONLY=`); P25 breaks at page `p25-A-new-0` on this kind of machine (kit problem); P19 needs a GPU.
+- Kit commit ad8827f (C2b and P17 rewritten for the park in town) went straight to main by mistake (kit files only). Push with `git push origin HEAD:refs/heads/<branch>`, never a plain `git push`
+  from a branch made from `origin/main`.
+- Not verified on real devices: everything from that night (iPad Safari microphone and sound for calls, real Firebase rules, speed with the obby in town, how the horses and the waddle feel).
+- Music: the pick page "Pick the Music" has play buttons for all 49 songs; only Yes picks go into the game later, as separate files (see FOREMAN.md).
 ## Where things stand (27 Nov 2026)
 - **Live: `main` = b6c97f8 (PR #63, stamp 2026112620, 26 Nov 22:2x)**: lamps (colour light, night dimming, 4 ceiling lamps), My stuff tab, sell 50%, recolour 10 coins, CozyCoin font,
   mini-map tidy, dance-off to slice 12b + Windows shader fix. Owner skipped the full check. Backup: `backup-2026-11-26` (= main before #63).
