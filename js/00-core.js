@@ -208,7 +208,7 @@ function initMaterials(gl2){
 
 /* ---- primitive builders: y is the bottom unless o.center; every solid gets an ink outline hull ---- */
 const OT=.03;
-const SNOW_GROUND=1,SNOW_CROWN=2,SNOW_DUST=4;
+const SNOW_GROUND=1,SNOW_CROWN=2,SNOW_DUST=4,SNOW_SAND=6,SNOW_HILL=7,SNOW_DECK=8,SNOW_GARDEN=9;
 const WINTER_SNOW={level:{value:0},patches:null,surfaces:null,caps:null};
 function snowPatches(){
   // Periodic value noise makes the same rounded drifts at the same world coordinates.
@@ -233,6 +233,7 @@ function snowPatches(){
 function snowMaterial(material,kind){
   const snow=WINTER_SNOW;
   snow.patches||=snowPatches();
+  const coat=kind==='cap'?'snowLip':kind==='mixed'?'snowCoat':kind==='sand'?'6.0':kind==='garden'?'9.0':'1.0';
   material.customProgramCacheKey=()=>SHADE_FIX.toString()+':winter-'+kind;
   material.onBeforeCompile=shader=>{
     SHADE_FIX(shader);
@@ -241,7 +242,8 @@ function snowMaterial(material,kind){
     shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
       varying vec4 winterSurface;
       uniform float winterLevel;
-      ${kind==='cap'?'attribute float snowLift;':kind==='mixed'?'attribute float snowCoat;':''}
+      ${kind==='cap'?'attribute float snowLift, snowLip;':kind==='mixed'?'attribute float snowCoat;':''}
+      ${kind==='garden'?'varying vec2 winterBedUV;':''}
     `).replace('#include <begin_vertex>',`#include <begin_vertex>
       vec4 winterPosition=vec4(transformed,1.0);
       vec3 winterNormal=normal;
@@ -250,30 +252,62 @@ function snowMaterial(material,kind){
         winterNormal=mat3(instanceMatrix)*winterNormal;
       #endif
       vec3 winterWorld=(modelMatrix*winterPosition).xyz;
-      winterSurface=vec4(winterWorld.xz,normalize(mat3(modelMatrix)*winterNormal).y,${kind==='mixed'?'snowCoat':'1.0'});
+      winterSurface=vec4(winterWorld.xz,normalize(mat3(modelMatrix)*winterNormal).y,${coat});
+      ${kind==='garden'?'winterBedUV=uv;':''}
       ${kind==='cap'?'transformed.y+=snowLift*(0.30+0.70*winterLevel);':''}
     `);
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
       varying vec4 winterSurface;
       uniform float winterLevel;
       uniform sampler2D winterPatches;
+      ${kind==='garden'?'varying vec2 winterBedUV;':''}
     `).replace('#include <color_fragment>',`#include <color_fragment>
       if(winterSurface.w>0.5&&winterLevel>0.0){
-        float drift=texture2D(winterPatches,winterSurface.xy/${kind==='cap'?'56.0':'31.0'}).r;
         float up=clamp(winterSurface.z,0.0,1.0);
-        vec3 snowColor=mix(vec3(0.839,0.886,0.941),vec3(0.949,0.965,0.984),smoothstep(0.0,0.93,up));
+        vec3 blueSnow=vec3(0.839,0.886,0.941);
+        vec3 whiteSnow=vec3(0.949,0.965,0.984);
         ${kind==='cap'?`
-          float cover=mix(0.36,1.06,winterLevel);
-          if(drift>cover)discard;
-          diffuseColor.rgb=snowColor*mix(0.80,1.0,smoothstep(0.0,0.22,up));
+          float drift=texture2D(winterPatches,winterSurface.xy/56.0).r;
+          if(drift>mix(0.36,1.08,winterLevel))discard;
+          float lip=winterSurface.w;
+          vec3 snowColor=mix(whiteSnow,blueSnow,smoothstep(0.75,1.82,lip)*0.82);
+          diffuseColor.rgb=mix(snowColor,vec3(0.29,0.32,0.43),smoothstep(1.87,1.99,lip));
         `:`
-          float coat=winterSurface.w;
-          float cover=smoothstep(drift-.055,drift+.055,mix(-.03,1.08,winterLevel));
-          if(coat>=2.0){
-            float height=(coat>=4.0?coat-4.0:coat-2.0)/.9;
-            float top=up*.64+height*.36;
-            cover*=smoothstep(.64-.32*winterLevel,.77-.32*winterLevel,top);
-            if(coat>=4.0)cover*=.30;
+          float coat=winterSurface.w,surface=floor(coat+0.001);
+          float scale=surface==7.0?128.0:surface==6.0||surface==8.0?68.0:31.0;
+          float drift=texture2D(winterPatches,winterSurface.xy/scale).r;
+          vec3 snowColor=mix(blueSnow,whiteSnow,smoothstep(0.0,0.93,up));
+          float cover;
+          if(surface==6.0){
+            float buildUp=clamp((winterLevel-0.34)/0.58,0.0,1.0);
+            float spread=0.28+0.78*buildUp*buildUp*buildUp;
+            cover=smoothstep(drift-.13,drift+.13,spread);
+            snowColor=mix(blueSnow*0.90,whiteSnow,0.18+0.58*smoothstep(0.17,0.86,drift));
+          }else if(surface==7.0){
+            // A continuous pale coat on the hills, with bluer slopes and no hard patch boundaries.
+            float crown=smoothstep(0.43,0.99,up);
+            float dust=0.12+0.20*crown+0.075*drift;
+            cover=mix(dust,1.0,smoothstep(0.52,0.91,winterLevel));
+            snowColor=mix(blueSnow*0.88,whiteSnow,crown*0.88);
+          }else if(surface==8.0){
+            float spread=mix(0.12,0.86,smoothstep(0.49,0.98,winterLevel));
+            cover=smoothstep(drift-.095,drift+.095,spread)*0.84*smoothstep(0.24,0.83,up);
+          }else{
+            cover=smoothstep(drift-.055,drift+.055,mix(-.03,1.08,winterLevel));
+            if(coat<1.5||surface==9.0)cover=mix(cover,1.0,smoothstep(0.76,0.89,winterLevel));
+            else{
+              float height=(coat>=4.0?coat-4.0:coat-2.0)/.9;
+              float top=up*.64+height*.36;
+              cover*=smoothstep(.64-.32*winterLevel,.77-.32*winterLevel,top);
+              if(coat>=4.0)cover*=.30;
+            }
+            if(surface==9.0){
+              float edge=1.0;
+              ${kind==='garden'?`vec2 margin=min(winterBedUV,1.0-winterBedUV);
+                edge=smoothstep(0.0,0.17,min(margin.x,margin.y));`:''}
+              snowColor=mix(blueSnow*0.90,whiteSnow,0.50*smoothstep(0.25,0.83,drift)+0.50*edge);
+              cover*=smoothstep(0.20,0.75,up);
+            }
           }
           ${kind==='ground'?'cover*=smoothstep(0.20,0.75,up);':''}
           diffuseColor.rgb=mix(diffuseColor.rgb,snowColor,cover);
@@ -281,29 +315,34 @@ function snowMaterial(material,kind){
       }
       ${kind==='cap'?'else discard;':''}
     `);
+    if(kind==='cap')shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`
+      // Preserve the winter tint under clouds and moonlight using reflected light only.
+      gl_FragColor.rgb*=mix(1.18,1.0,smoothstep(1.85,2.0,winterSurface.w));
+      #include <tonemapping_fragment>
+    `);
   };
   return material;
 }
-function snowGroundMaterial(material){return SEASON==='winter'?snowMaterial(material,'ground'):material;}
+function snowGroundMaterial(material,kind='ground'){return SEASON==='winter'?snowMaterial(material,kind):material;}
 function snowMark(mesh,kind){if(kind&&SEASON==='winter')mesh.userData.snowCoat=kind;return mesh;}
-/* Trace the real roof's upward triangles, then close their outside edges with
-   a thin lip. Connected roof faces share their edges, including round roofs. */
-function snowRoof(mesh,depth,parent=mesh.parent){
+/* Trace the roof's upper faces and add a single overhanging lip around the perimeter. */
+function snowRoof(mesh,depth,parent=mesh.parent,drop=0){
   if(SEASON!=='winter')return;
   const snow=WINTER_SNOW;
   if(!snow.caps){snow.caps=snowMaterial(toon({}),'cap');snow.caps.userData.snowCap=true;}
   mesh.updateMatrix();
   const g=mesh.geometry,positions=g.attributes.position,index=g.index;
-  const points=[],normals=[],heights=[],edges=new Map();
+  const faces=[],edges=new Map(),rim=new Map();
+  const points=[],normals=[],heights=[],lips=[];
   const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),d=new THREE.Vector3();
   const key=v=>[v.x,v.y,v.z].map(x=>Math.round(x*10000)).join(',');
-  const vertex=(v,lift)=>{
-    points.push(v.x,v.y+.003,v.z);normals.push(n.x,n.y,n.z);heights.push(lift);
+  const vertex=(v,normal,lift,lip)=>{
+    points.push(v.x,v.y+.003,v.z);normals.push(normal.x,normal.y,normal.z);heights.push(lift);lips.push(lip);
   };
   const edge=(u,v)=>{
     const x=key(u),y=key(v),id=x<y?x+'|'+y:y+'|'+x;
     if(edges.has(id))edges.delete(id);
-    else edges.set(id,[u.clone(),v.clone()]);
+    else edges.set(id,[u,v,x,y]);
   };
   const count=index?index.count:positions.count;
   for(let i=0;i<count;i+=3){
@@ -312,26 +351,49 @@ function snowRoof(mesh,depth,parent=mesh.parent){
     c.fromBufferAttribute(positions,index?index.getX(i+2):i+2).applyMatrix4(mesh.matrix);
     n.subVectors(b,a).cross(d.subVectors(c,a)).normalize();
     if(n.y<=.20)continue;
-    vertex(a,depth);vertex(b,depth);vertex(c,depth);
-    edge(a,b);edge(b,c);edge(c,a);
+    const A=a.clone(),B=b.clone(),C=c.clone();
+    faces.push([A,B,C,n.clone()]);edge(A,B);edge(B,C);edge(C,A);
   }
+  if(!faces.length)return;
+  for(const [u,v,x,y] of edges.values()){
+    n.set(u.z-v.z,0,v.x-u.x).normalize();
+    for(const id of [x,y]){
+      if(rim.has(id))rim.get(id).add(n);else rim.set(id,n.clone());
+    }
+  }
+  for(const out of rim.values())out.normalize().multiplyScalar(depth*.48);
+  const extended=v=>{const out=rim.get(key(v));return out?v.clone().add(out):v;};
+  for(const [A,B,C,normal] of faces){
+    vertex(extended(A),normal,depth,.65);vertex(extended(B),normal,depth,.65);vertex(extended(C),normal,depth,.65);
+  }
+  const down=new THREE.Vector3(0,-1,0);
   for(const [u,v] of edges.values()){
     n.set(u.z-v.z,0,v.x-u.x).normalize();
     if(n.lengthSq()<.5)continue;
-    vertex(u,0);vertex(v,0);vertex(u,depth);
-    vertex(v,0);vertex(v,depth);vertex(u,depth);
+    const U=extended(u),V=extended(v),A=U.clone(),B=V.clone();
+    A.y-=drop;B.y-=drop;
+    vertex(A,n,0,2);vertex(B,n,0,2);vertex(U,n,depth,.65);
+    vertex(B,n,0,2);vertex(V,n,depth,.65);vertex(U,n,depth,.65);
+    // The thin underside makes the white eave visible from the street.
+    vertex(A,down,0,1.77);vertex(u,down,0,1.12);vertex(B,down,0,1.77);
+    vertex(u,down,0,1.12);vertex(v,down,0,1.12);vertex(B,down,0,1.77);
   }
-  if(!points.length)return;
   const cap=new THREE.BufferGeometry();
   cap.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
   cap.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
   cap.setAttribute('snowLift',new THREE.Float32BufferAttribute(heights,1));
+  cap.setAttribute('snowLip',new THREE.Float32BufferAttribute(lips,1));
   cap.computeBoundingSphere();cap.boundingSphere.radius+=depth;
   const top=new THREE.Mesh(cap,snow.caps);top.receiveShadow=true;parent.add(top);
 }
+function snowCanopy(g,w,h,d,x,y,z,rx,rz,depth){
+  if(SEASON!=='winter')return;
+  const guide=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat('#ffffff'));
+  guide.position.set(x,y,z);guide.rotation.set(rx,0,rz);snowRoof(guide,depth,g);guide.geometry.dispose();
+}
 function place(g,m,o,x,y,z){m.position.set(x,y,z);if(o.rx)m.rotation.x=o.rx;if(o.ry)m.rotation.y=o.ry;if(o.rz)m.rotation.z=o.rz;if(o.s)m.scale.set(o.s[0],o.s[1],o.s[2]);g.add(m);return snowMark(m,o.snow);}
 function hull(g,geo,m,o){const h=new THREE.Mesh(geo,o.olMat||OL);h.position.copy(m.position);h.rotation.copy(m.rotation);h.scale.copy(m.scale);g.add(h);return h;}
-function box(g,w,h,d,c,x=0,y=0,z=0,o={}){const m=place(g,new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.BoxGeometry(w+2*t,h+2*t,d+2*t),m,o);}if(o.cap)snowRoof(m,o.cap);return m;}
+function box(g,w,h,d,c,x=0,y=0,z=0,o={}){const m=place(g,new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.BoxGeometry(w+2*t,h+2*t,d+2*t),m,o);}if(o.cap)snowRoof(m,o.cap,g,o.capDrop);return m;}
 function cyl(g,rt,rb,h,c,x=0,y=0,z=0,o={}){const n=o.seg||14;const m=place(g,new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.CylinderGeometry(rt+t,rb+t,h+2*t,n),m,o);}if(o.cap)snowRoof(m,o.cap);return m;}
 function sph(g,r,c,x=0,y=0,z=0,o={}){const a=o.ws||14,b=o.hs||10;const m=place(g,new THREE.Mesh(new THREE.SphereGeometry(r,a,b),o.mat||mat(c)),o,x,y,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.SphereGeometry(r+t,a,b),m,o);}return m;}
 function cone(g,r,h,c,x=0,y=0,z=0,o={}){const n=o.seg||12;const m=place(g,new THREE.Mesh(new THREE.ConeGeometry(r,h,n),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.ConeGeometry(r+t*1.6,h+t*3,n),m,o);}if(o.cap)snowRoof(m,o.cap);return m;}
@@ -366,7 +428,7 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
       if(src.attributes.snowCoat)g.setAttribute('snowCoat',src.attributes.snowCoat.clone());
       else if(coat){
         const weights=new Float32Array(n);
-        if(coat===SNOW_GROUND)weights.fill(coat);
+        if(coat===SNOW_GROUND||coat>=SNOW_SAND)weights.fill(coat);
         else{
           if(!src.boundingBox)src.computeBoundingBox();
           const low=src.boundingBox.min.y,range=Math.max(.001,src.boundingBox.max.y-low);
@@ -375,7 +437,7 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
         g.setAttribute('snowCoat',new THREE.BufferAttribute(weights,1));
       }
     }
-    if(src.attributes.snowLift)g.setAttribute('snowLift',src.attributes.snowLift.clone());
+    if(src.attributes.snowLift){g.setAttribute('snowLift',src.attributes.snowLift.clone());g.setAttribute('snowLip',src.attributes.snowLip.clone());}
     let k=vc?'vc':o.material.uuid;if(chunk){o.getWorldPosition(_v);k+=':'+Math.floor(_v.x/chunk)+','+Math.floor(_v.z/chunk);}
     if(!buckets.has(k))buckets.set(k,{m:vc?TOONVC:o.material,l:[],vc});
     buckets.get(k).l.push(g);kill.push(o);
@@ -385,16 +447,16 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
   for(let {m,l,vc} of buckets.values()){
     let n=0;for(const g of l)n+=g.attributes.position.count;
     const seasonal=vc&&l.some(g=>g.attributes.snowCoat);
-    const coat=seasonal?new Float32Array(n):null,lift=m.userData.snowCap?new Float32Array(n):null;
+    const coat=seasonal?new Float32Array(n):null,lift=m.userData.snowCap?new Float32Array(n):null,lip=lift?new Float32Array(n):null;
     if(seasonal){
       WINTER_SNOW.surfaces||=snowMaterial(TOONVC.clone(),'mixed');
       m=WINTER_SNOW.surfaces;
     }
     const P=new Float32Array(n*3),N=new Float32Array(n*3),Cc=vc?new Float32Array(n*3):null,U=m.userData.uv?new Float32Array(n*2):null,U2=U?new Float32Array(n*2):null;let off=0;
-    for(const g of l){P.set(g.attributes.position.array,off*3);N.set(g.attributes.normal.array,off*3);if(Cc)Cc.set(g.attributes.color.array,off*3);if(U){U.set(g.attributes.uv.array,off*2);U2.set(g.attributes.pane.array,off*2);}if(coat&&g.attributes.snowCoat)coat.set(g.attributes.snowCoat.array,off);if(lift)lift.set(g.attributes.snowLift.array,off);off+=g.attributes.position.count;g.dispose();}
+    for(const g of l){P.set(g.attributes.position.array,off*3);N.set(g.attributes.normal.array,off*3);if(Cc)Cc.set(g.attributes.color.array,off*3);if(U){U.set(g.attributes.uv.array,off*2);U2.set(g.attributes.pane.array,off*2);}if(coat&&g.attributes.snowCoat)coat.set(g.attributes.snowCoat.array,off);if(lift){lift.set(g.attributes.snowLift.array,off);lip.set(g.attributes.snowLip.array,off);}off+=g.attributes.position.count;g.dispose();}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));if(Cc)geo.setAttribute('color',new THREE.BufferAttribute(Cc,3));if(U){geo.setAttribute('uv',new THREE.BufferAttribute(U,2));geo.setAttribute('pane',new THREE.BufferAttribute(U2,2));}geo.computeBoundingSphere();
     if(coat)geo.setAttribute('snowCoat',new THREE.BufferAttribute(coat,1));
-    if(lift){geo.setAttribute('snowLift',new THREE.BufferAttribute(lift,1));geo.boundingSphere.radius+=.22;}
+    if(lift){geo.setAttribute('snowLift',new THREE.BufferAttribute(lift,1));geo.setAttribute('snowLip',new THREE.BufferAttribute(lip,1));geo.boundingSphere.radius+=.25;}
     const mesh=new THREE.Mesh(geo,m);const isOL=m.side===THREE.BackSide;if(rel)rel.decompose(mesh.position,mesh.quaternion,mesh.scale);
     mesh.castShadow=shadow&&!isOL&&!m.transparent&&!m.userData.snowCap;mesh.receiveShadow=!isOL;root.add(mesh);out.push(mesh);
   }

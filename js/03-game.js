@@ -243,7 +243,7 @@ function freezeGarden(date,savedAt=0){
   if(changed&&PLAYING)change();
 }
 function gardenInit(){if(!Array.isArray(S.garden))S.garden=[];   /* (run 4, stage 2 end: the list keeps the length it was saved with; a new pot gets its entry when you first use it, so an old save re-saves unchanged) */
-  if(!PLOTS.length){const L=LOC.city,G=YARD.gin;for(const pl of L.plots){const soilM=snowGroundMaterial(toon({color:'#7a5236'}));
+  if(!PLOTS.length){const L=LOC.city,G=YARD.gin;for(const pl of L.plots){const soilM=snowGroundMaterial(toon({color:'#7a5236'}),'garden');
     const grp=new THREE.Group();grp.position.set(pl.x,pl.pot?.34:.175,pl.z);if(pl.pot)grp.scale.setScalar(.55);G.add(grp);const rec={pl,soil:null,soilM,grp,key:'',icon:null,iconK:''};   /* (the soil is made when the spot opens: stage 3) */   /* 🪴 a pot grows the same crop, smaller */
     rec.target=pl.pot?{x:pl.x,z:pl.z,r:1.5,obj:grp,icon:'🌱',label:()=>plotLabel(rec),act:()=>usePlot(rec)}:{x:pl.x,z:pl.z,r:1.6,rect:{x1:pl.x-.92,z1:pl.z-.62,x2:pl.x+.92,z2:pl.z+.62},obj:grp,icon:'🌱',label:()=>plotLabel(rec),act:()=>usePlot(rec)};L.inter.push(rec.target);yardInt(rec.target);rec.target.when=()=>YARD.on&&plotOpen(pl.i);PLOTS.push(rec);}}   /* (a spot shows and can be used only once it is open: stage 3) */
   yardLv();}
