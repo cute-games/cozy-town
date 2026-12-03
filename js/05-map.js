@@ -30,6 +30,23 @@ const MAP_FARM=[{id:'farm',n:'Farm',i:'🚜',x:-108,z:-103,door:[-92,-102.6]},{i
   {id:'jumps',n:'Jump field',i:'🏇',x:-185,z:-100,door:[-169.5,-97.5]},{id:'trail',n:'Horse trail',i:'🐎',x:-101,z:-152.4,door:[-101,-152.4]}];
 const mapPlace=id=>PLACES.find(p=>p.id===id)||MAP_FARM.find(p=>p.id===id);
 const mapShown=p=>!((p.id==='home'||p.id==='garden')&&p.x>-84);   /* your house and garden are on Friends Lane (not in town) */
+const MAP_FARM_ROOFS={'farm.barn':[7.9,6.2,'#e0675d'],'farm.stable':[9,4.4,'#c98f5e'],'farm.coop':[2.1,2.5,'#f2c46d']};
+const mapBounds=(x,z,w,d)=>[x-w/2,z-d/2,x+w/2,z+d/2];
+const mapHouseBounds=lp=>mapBounds(lp.hx,lp.hz,9,7);
+function mapTownBuildings(big){return PLACES.filter(p=>mapShown(p)&&(p.id==='bus'||!p.flat&&p.id!=='home'))
+  .map(p=>[p.x,p.z,p.w||p.r*2,p.d||p.r*2,p.c,p.r,p.id]).concat(big?BLDS.filter(b=>b[2]*b[3]>=big):BLDS);}
+function mapFootprints(){
+  const out=mapTownBuildings().map(([x,z,w,d,,,k])=>({k,box:mapBounds(x,z,w,d)}));
+  for(const lp of LOC.city.lane)if(LANE.own[lp.j])out.push({k:lp.j===LANE.mine?'home':'lot'+lp.j,box:mapHouseBounds(lp)});
+  if(LANE.mine!=null){const [x,z]=lotPt(LANE.mine,-13.4,-23.3);out.push({k:'garden',box:mapBounds(x,z,1.6,1.4)});}
+  for(const [kind,x,z,ry,s] of FARMD.p){
+    const b=MAP_FARM_ROOFS[kind];if(!b&&kind!=='farm.windmill')continue;
+    const c=Math.abs(Math.cos(ry)),a=Math.abs(Math.sin(ry));
+    const w=b?(b[0]*c+b[1]*a)*s:2.6,d=b?(b[0]*a+b[1]*c)*s:2.6;
+    out.push({k:kind==='farm.stable'?'stables':kind==='farm.barn'?'farm':null,box:mapBounds(x,z,w,d)});
+  }
+  return out;
+}
 let MAP_TR=null;
 function mapTrees(){if(MAP_TR)return MAP_TR;const r=seeded(66),T=[];   /* soft round trees on the hills around town (not on Friends Lane or the beach path) */
   for(let i=0;i<4000&&T.length<560;i++){const x=-330+r()*450,z=-125+r()*250,R=1.8+r()*2.6;if(x>-92&&x<93&&z>-92&&z<92)continue;if(x<-78&&Math.abs(z)<42)continue;if(x>78&&Math.abs(z)<11)continue;T.push([x,z,R]);}
@@ -82,11 +99,10 @@ function mapPaint(x,ox,oz,k,w,h,o){const P=o.pal||(o.dark?MAP_PAL.dark:MAP_PAL.l
   /* 🏖️ the big road ends at the old beach gate; the sandy path goes on (the Beach Bus goes this way) */
   x.fillStyle=P.sand;R(79.4,-3.6,100,3.6,1.6);x.fill();x.beginPath();pl([[79.4,-3.3],[79.4,3.3]]);stroke(P.ink,Math.max(2*u,.5*k)+2*u);stroke('#2b8fc4',Math.max(2*u,.5*k));
   /* 🏠 buildings: rounded blocks in their colours, the game's ink outline and a soft shadow */
-  const blds=[...PLACES.filter(p=>!p.flat&&p.id!=='home'&&mapShown(p)).map(p=>[p.x,p.z,p.w||p.r*2,p.d||p.r*2,p.c,p.r]),...(o.big?BLDS.filter(b=>b[2]*b[3]>=o.big):BLDS)];   /* (o.big: the corner map's widest picture leaves out the small houses) */
-  const bus=PLACES.find(p=>p.id==='bus');if(bus)blds.push([bus.x,bus.z,bus.w,bus.d,bus.c]);
+  const blds=mapTownBuildings(o.big),roof=c=>mini?bc(c):mixC(bc(c),'#ffffff',o.dark?.10:.13);   /* (o.big: the corner map's widest picture leaves out the small houses) */
   for(const [bx,bz,bw,bd,c,round] of blds){if(!vis(bx-bw/2,bz-bd/2,bx+bw/2,bz+bd/2))continue;if(o.big)x.globalAlpha=bw*bd<o.big?.4:1;   /* (o.big: small shops faint, so roads and the park read first) */const r=Math.min(1.4,bw/4,bd/4),sh=Math.max(1.5*u,.5*k);
     x.fillStyle=P.shade;if(round){x.beginPath();x.arc(X(bx)+sh,Z(bz)+sh,bw/2*k,0,TAU);}else rr(x,X(bx-bw/2)+sh,Z(bz-bd/2)+sh,bw*k,bd*k,r*k);x.fill();
-    if(round)C(bx,bz,bw/2);else R(bx-bw/2,bz-bd/2,bx+bw/2,bz+bd/2,r);x.fillStyle=bc(c||'#d8cfe6');x.fill();stroke(P.ink,(mini?1.3:1.6)*u);
+    if(round)C(bx,bz,bw/2);else R(bx-bw/2,bz-bd/2,bx+bw/2,bz+bd/2,r);x.fillStyle=roof(c||'#d8cfe6');x.fill();stroke(P.ink,(mini?1.3:1.6)*u);
     if(!mini&&!round&&k>2.5*u&&bw>2.5&&bd>2.5){R(bx-bw/2+.7,bz-bd/2+.7,bx+bw/2-.7,bz+bd/2-.7,Math.max(.4,r-.5));x.fillStyle=o.dark?'rgba(255,255,255,.08)':'rgba(255,255,255,.4)';x.fill();}}x.globalAlpha=1;   /* a soft roof */
   /* 🏡 Friends Lane: the gate, hedges, every lot (a house when a friend lives there), your garden, the end of the lane */
   x.beginPath();pl([[-84.6,-4.5],[-84.6,4.5]]);stroke(P.ink,Math.max(2*u,.55*k)+2*u);stroke('#ff7aa8',Math.max(2*u,.55*k));
@@ -101,8 +117,8 @@ function mapPaint(x,ox,oz,k,w,h,o){const P=o.pal||(o.dark?MAP_PAL.dark:MAP_PAL.l
           x.fillStyle=P.bed;for(const [a,b] of [[-21,-20.9],[-18.3,-20.9],[-15.6,-20.9],[-21,-23],[-18.3,-23],[-15.6,-23]]){const [cx,cz]=q(a,b);R(cx-.9,cz-.6,cx+.9,cz+.6,.25);x.fill();}
           const [sx2,sz2]=q(-13.4,-23.3);R(sx2-.8,sz2-.7,sx2+.8,sz2+.7,.3);x.fillStyle=bc('#ffd6e0');x.fill();stroke(P.ink,u);
           if(k>3*u){x.fillStyle=P.pave;for(let i=0;i<8;i++){const [a,b]=q(-11.45,-7.6-i*1.4);C(a,b,.36);x.fill();}}}}
-      if(o2){const pal=LANE_PAL[hashStr(o2.nm.toLowerCase())%LANE_PAL.length],z1=Math.min(s*11.5,s*18.5),sh=Math.max(1.5*u,.5*k);
-        x.fillStyle=P.shade;rr(x,X(X0-4.5)+sh,Z(z1)+sh,9*k,7*k,1.4*k);x.fill();R(X0-4.5,z1,X0+4.5,z1+7,1.4);x.fillStyle=bc(pal[0]);x.fill();stroke(P.ink,1.6*u);
+      if(o2){const pal=LANE_PAL[hashStr(o2.nm.toLowerCase())%LANE_PAL.length],[x1,z1,x2,z2]=mapHouseBounds(lp),sh=Math.max(1.5*u,.5*k);
+        x.fillStyle=P.shade;rr(x,X(x1)+sh,Z(z1)+sh,9*k,7*k,1.4*k);x.fill();R(x1,z1,x2,z2,1.4);x.fillStyle=roof(pal[0]);x.fill();stroke(P.ink,1.6*u);
         if(k>2.5*u){R(X0-3.8,z1+.7,X0+3.8,z1+6.3,1);x.fillStyle=o.dark?'rgba(255,255,255,.08)':'rgba(255,255,255,.4)';x.fill();}}
       else if(k>5*u){x.font=`${Math.round(1.6*k)}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText('💛',X(X0-3.4),Z(s*7.6));}}}   /* an empty lot: "For a friend 💛" */
   if(mini){x.textAlign='center';x.textBaseline='middle';x.font=`${Math.round(w/26)}px ${FONT}`;for(const p of PLACES)if(p.id!=='garden'&&p.x>-86&&mapShown(p))x.fillText(p.i,X(p.x),Z(p.z));   /* the job map: icons only */
@@ -111,18 +127,77 @@ function mapPaint(x,ox,oz,k,w,h,o){const P=o.pal||(o.dark?MAP_PAL.dark:MAP_PAL.l
 /* the badges and names: what can be tapped, by importance (0 = always shown) */
 function mapItems(){const it=[],C=LOC.city,nav=NAV&&!NAV.actor?NAV.id:'';
   for(const p of PLACES){if(!mapShown(p))continue;const a=MAP_AT[p.id]||[p.x,p.z],sel=p.id===nav;
-    it.push({k:p.id,pl:p,i:p.i,n:p.id==='beach'?'Beach →':p.n,x:a[0],z:a[1],pri:sel||p.id==='home'||p.id==='beach'?0:p.flat&&p.id!=='bus'?2:1,me:p.id==='home',sel,ls:p.id==='beach'?[0,1,3]:null});}   /* (the 🏖️ beach sign at the east edge always shows: you go there by bus; its name never goes left, into the town) */
-  for(const p of MAP_FARM)it.push({k:p.id,pl:p,i:p.i,n:p.n,x:p.x,z:p.z,pri:p.id===nav?0:1,sel:p.id===nav});
-  if(C&&C.lane)for(const lp of C.lane){const o=LANE.own[lp.j];if(!o||o.k===laneMe())continue;const k='lot'+lp.j;it.push({k,lot:lp.j,i:'🏠',n:o.nm,x:lp.hx,z:lp.hz,pri:k===nav?0:2,sel:k===nav});}
+    it.push({k:p.id,pl:p,door:!p.flat||p.id==='bus'?p.door:null,i:p.i,n:p.id==='beach'?'Beach →':p.n,x:a[0],z:a[1],pri:p.id==='home'||p.id==='beach'?0:p.flat&&p.id!=='bus'?2:1,me:p.id==='home',sel});}
+  for(const p of MAP_FARM)it.push({k:p.id,pl:p,door:p.id==='stables'?p.door:null,i:p.i,n:p.n,x:p.x,z:p.z,pri:1,sel:p.id===nav});
+  if(C&&C.lane)for(const lp of C.lane){const o=LANE.own[lp.j];if(!o||lp.j===LANE.mine||o.k===laneMe())continue;const k='lot'+lp.j;it.push({k,lot:lp.j,door:lp.door,i:'🏠',n:o.nm,x:lp.hx,z:lp.hz,pri:2,sel:k===nav});}
   it.push({k:'lane',deco:'lane',i:'🏡',n:'Friends Lane',x:-92,z:0,pri:1},{k:'fc',deco:'fc',i:HOL.cur==='halloween'?'🎃':HOL.cur==='xmas'?'🎄':HOL.cur==='easter'?'🐰':HOL.cur==='valentine'?'💗':'🌸',n:HOL.cur==='halloween'?'Spooky path':'Flower Corner',x:-17,z:-15.6,pri:HOL.cur?1:3});   /* 🚪 in a holiday month the gate is open and the badge says what is there (run 4) */
   return it;}
-function mapLayout(x){const s=MAPV.s,B=mapB(),placed=[],out=[],hit=r=>placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]),edge=r=>r[0]<B.x1*s||r[2]>B.x2*s||r[1]<B.z1*s||r[3]>B.z2*s;
-  for(const it of mapItems().sort((a,b)=>a.pri-b.pri)){const px=it.x*s,py=it.z*s,R=it.sel?18:it.pri<2?16:it.pri<3?14:12,br=[px-R-2,py-R-2,px+R+2,py+R+2];
-    if(it.pri>0&&hit(br))continue;   /* crowded: the less important ones hide (they come back when you zoom in) */
-    it.R=R;it.lab=null;const fs=it.pri<3?15:13;x.font=`800 ${fs}px ${FONT}`;const tw=x.measureText(it.n).width,th=fs*1.15;   /* the name: below, right, left or above its badge */
-    for(const [k,[lx,ly]] of [[px-tw/2,py+R+2],[px+R+5,py-th/2],[px-R-5-tw,py-th/2],[px-tw/2,py-R-3-th]].entries()){const r=[lx-4,ly-1,lx+tw+4,ly+th+1];if((!it.ls||it.ls.includes(k))&&!hit(r)&&!edge(r)){placed.push(r);it.lab=[lx-px,ly-py,tw,th,fs];break;}}   /* (never poking out of the map's edge: it would be cut there) */
-    placed.push(br);out.push(it);}
-  return out;}
+const mapOverlap=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+const mapCircleHits=(x,y,r,b)=>Math.hypot(x-clamp(x,b[0],b[2]),y-clamp(y,b[1],b[3]))<r;
+const MAP_SIDES=[[0,1],[1,0],[-1,0],[0,-1]];
+function mapBadgeSpot(px,py,R,front,free,spill=0){
+  const fits=(x,y)=>free(x,y,R),step=R*.62;
+  if(!front){
+    if(fits(px,py))return[px,py];
+    for(let d=step;d<=R*10;d+=step)for(let k=0;k<8;k++){const a=k*TAU/8,x=px+d*Math.cos(a),y=py+d*Math.sin(a);if(fits(x,y))return[x,y];}
+    return null;
+  }
+  const {box,axis,along,sign,edge,door}=front,low=box[along],high=box[along+2];
+  // Try the closest part of the frontage first, then stagger into the street.
+  for(let row=0;row<=16;row++)for(let n=0;n<=row;n++){
+    const slide=(row-n)*step;
+    for(const off of slide?[slide,-slide]:[0]){
+      const cross=door+off;if(cross<low-R-spill||cross>high+R+spill)continue;
+      const normal=edge+sign*(R+.2+n*step),x=axis===0?normal:cross,y=axis===0?cross:normal;
+      if(fits(x,y))return[x,y,edge,clamp(cross,low,high)];
+    }
+  }
+  return null;
+}
+function mapLayout(x,footprints){
+  const s=MAPV.s,B=mapB(),out=[],rects=footprints.map(b=>b.box.map(v=>v*s)),badges=[],bounds=[B.x1*s,B.z1*s,B.x2*s,B.z2*s];
+  const inMap=(l,t,r,b)=>l>=bounds[0]&&t>=bounds[1]&&r<=bounds[2]&&b<=bounds[3];
+  const badgeFree=(x,y,r)=>inMap(x-r,y-r,x+r,y+r)&&!rects.some(b=>mapCircleHits(x,y,r,b))&&!badges.some(([a,b,q])=>Math.hypot(x-a,y-b)<r+q);
+  const items=mapItems().sort((a,b)=>Number(!a.door)-Number(!b.door)||a.pri-b.pri);
+  for(const it of items){
+    const px=it.x*s,py=it.z*s;let R=clamp(10.5+(s-1)*.7,10,13)-(it.pri>2?1:0);
+    let front=null;
+    if(it.door){
+      // Stables has two roofs. Use the one closest to the marked entrance.
+      const d=it.door.map(v=>v*s),walls=footprints.filter(b=>b.k===it.k).map(b=>b.box.map(v=>v*s));
+      const distance=b=>Math.hypot(d[0]-clamp(d[0],b[0],b[2]),d[1]-clamp(d[1],b[1],b[3]));
+      const box=walls.sort((a,b)=>distance(a)-distance(b))[0];
+      if(box){
+        const sides=[d[1]-box[3],d[0]-box[2],box[0]-d[0],box[1]-d[1]];
+        const side=sides.indexOf(Math.max(...sides)),[dx,dy]=MAP_SIDES[side],axis=dx?0:1,along=1-axis,sign=dx||dy;
+        front={box,side,axis,along,sign,edge:box[axis+(sign>0?2:0)],door:clamp(d[along],box[along],box[along+2])};
+      }
+    }
+    let spot=mapBadgeSpot(px,py,R+2,front,badgeFree);
+    if(!spot&&front){
+      R=Math.max(9,R-1.5);
+      spot=mapBadgeSpot(px,py,R+2,front,badgeFree)||mapBadgeSpot(px,py,R+2,front,badgeFree,4*R);
+    }
+    if(!spot)continue;
+    const [bx,by,edge,cross]=spot;it.x=bx/s;it.z=by/s;it.R=R;it.lab=null;it.front=front;
+    if(front){const a=front.axis===0?[edge,cross]:[cross,edge];if(Math.hypot(bx-a[0],by-a[1])>R+3)it.lead=a.map(v=>v/s);}
+    badges.push([bx,by,R+2]);out.push(it);
+  }
+  // Reserve every badge before trying any name, so a long name cannot push a badge off the map.
+  for(const it of out){
+    const px=it.x*s,py=it.z*s,R=it.R,fs=it.pri<3?14:13,front=it.front;
+    x.font=`800 ${fs}px ${FONT}`;const tw=x.measureText(it.n).width,th=fs*1.15,gap=R+6;
+    const spots=[[px-tw/2,py+gap],[px+gap,py-th/2],[px-gap-tw,py-th/2],[px-tw/2,py-gap-th]];
+    const order=front?[front.side,...(front.axis===0?[0,3]:[1,2])]:it.k==='beach'?[0,1,3]:[0,1,2,3];
+    for(const side of order){
+      const [lx,ly]=spots[side],r=[lx-4,ly-3,lx+tw+4,ly+th+3];
+      if(front&&(front.sign>0?r[front.axis]<front.edge:r[front.axis+2]>front.edge))continue;
+      if(!inMap(...r)||rects.some(q=>mapOverlap(r,q))||badges.some(([a,b,q])=>mapCircleHits(a,b,q,r)))continue;
+      rects.push(r);it.lab=[lx-px,ly-py,tw,th,fs];break;
+    }
+  }
+  return out;
+}
 function mapKey(){const C=LOC.city;return(C&&C.lane?C.lane.map(l=>l.key||'').join(','):'')+'|'+LANE.mine+'|'+LANE_PLOTS.length+'|'+PLACES.length;}   /* the cache picture changes with these */
 /* where you are on the map: in town, or at the door of the building you are in */
 function mapMe(){const id=CUR?CUR.id:'city';if(id==='city')return{x:P.x,z:P.z,yaw:P.yaw};
@@ -193,7 +268,10 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
   const pz=MAPV.g&&MAPV.g.n===2&&b&&s/b.s>.7&&s/b.s<1.45;   /* while pinching, the cache picture is stretched a little and painted again when the fingers let go */
   if(force||!b||b.key!==key||(b.s!==s&&!pz)||v[0]<b.x1||v[1]<b.z1||v[2]>b.x2||v[3]>b.z2){const m=MAP_M/s,B=MAPV.base||(MAPV.base=document.createElement('canvas')),bw=Math.round((cw+2*MAP_M)*dpr),bh=Math.round((ch+2*MAP_M)*dpr);
     b={x1:v[0]-m,z1:v[1]-m,x2:v[2]+m,z2:v[3]+m,s,key};if(B.width!==bw||B.height!==bh){B.width=bw;B.height=bh;}try{mapPaint(B.getContext('2d'),b.x1,b.z1,k,bw,bh,{dark,u:dpr});}catch(e){console.warn('map',e);}MAPV.bv=b;}   /* a slip in one layer never leaves the map one flat colour (run 4, item 10) */
-  const lk=key+'|'+(NAV&&!NAV.actor?NAV.id:'');if(!MAPV.lay||MAPV.lay.s!==s||MAPV.lay.key!==lk)MAPV.lay={s,key:lk,items:mapLayout(x)};   /* the names: again after a zoom, or another place picked */
+  const lk=key+'|'+(NAV&&!NAV.actor?NAV.id:'');
+  if(!MAPV.lay||MAPV.lay.s!==s||MAPV.lay.key!==lk){
+    const roofs=mapFootprints();MAPV.lay={s,key:lk,roofs,items:mapLayout(x,roofs)};
+  }
   const P2=dark?MAP_PAL.dark:MAP_PAL.light,t=performance.now()/1000,S2=(wx,wz)=>[((wx-MAPV.cx)*s+cw/2)*dpr,((wz-MAPV.cz)*s+ch/2)*dpr];
   {const bk=b.s*dpr,sw=Math.min(MAPV.base.width,(v[2]-v[0])*bk),sh=Math.min(MAPV.base.height,(v[3]-v[1])*bk);x.setTransform(1,0,0,1,0,0);
     const r0=b.s===s?Math.round:(q=>q);x.drawImage(MAPV.base,r0(clamp((v[0]-b.x1)*bk,0,MAPV.base.width-sw)),r0(clamp((v[1]-b.z1)*bk,0,MAPV.base.height-sh)),sw,sh,0,0,W,H);}x.lineJoin='round';x.lineCap='round';
@@ -207,27 +285,28 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
     if(S.job==='delivery'&&S.dl&&S.dl.o&&S.dl.o.r){x.beginPath();x.arc(tx,ty,14*dpr,0,TAU);x.lineWidth=4*dpr;x.strokeStyle='#ffc400';x.stroke();}}}
   x.textAlign='center';x.textBaseline='middle';
   const items=MAPV.lay.items.slice();if(NAV&&NAV.actor)items.push({i:NAV.i,n:NAV.n,x:NAV.door[0],z:NAV.door[1],R:18,sel:1,lab:null});
-  /* 🧹 nothing hides under you (glitch fixes, pass 2): a place's name under your arrow moves to another side of its badge (with no room there,
-     a small place's name hides and a big one is drawn over the arrow); your "You!" and friends' names go to a side where they cover nothing */
+  /* Keep the same safe name positions while panning. A name under your arrow waits until it clears. */
   const me=mapMe(),[mx,my]=S2(me.x,me.z),ph=(t%1.6)/1.6,big=t-MAPV.you<2.2,A=21*dpr,meB=[mx-A,my-A,mx+A,my+A],vis=[],
-    hit=(r,L)=>L.some(o=>o!==r&&r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]),inC=r=>r[0]>=0&&r[1]>=0&&r[2]<=W&&r[3]<=H,rects=()=>vis.flatMap(o=>o.l?[o.b,o.l]:[o.b]);
-  for(const it of items){const [bx,by]=S2(it.x,it.z),R=it.R*dpr;if(bx<-120*dpr||bx>W+120*dpr||by<-60*dpr||by>H+60*dpr)continue;const o={it,bx,by,R,b:[bx-R,by-R,bx+R,by+R],l:null,top:0};
-    if(it.lab){const [lx,ly,tw,th]=it.lab;o.l=[bx+lx*dpr,by+ly*dpr,bx+(lx+tw)*dpr,by+(ly+th)*dpr];}vis.push(o);}
+    hit=(r,L)=>L.some(o=>o!==r&&mapOverlap(r,o)),inC=r=>r[0]>=0&&r[1]>=0&&r[2]<=W&&r[3]<=H,rects=()=>vis.flatMap(o=>o.l?[o.b,o.l]:[o.b]);
+  for(const it of items){const [bx,by]=S2(it.x,it.z),R=it.R*dpr;it.showLab=false;
+    if(bx<-120*dpr||bx>W+120*dpr||by<-60*dpr||by>H+60*dpr)continue;const o={it,bx,by,R,b:[bx-R,by-R,bx+R,by+R],l:null};
+    if(it.lab){const [lx,ly,tw,th]=it.lab,r=[bx+lx*dpr,by+ly*dpr,bx+(lx+tw)*dpr,by+(ly+th)*dpr];
+      const pad=3*dpr,a=[r[0]-pad,r[1]-pad,r[2]+pad,r[3]+pad];
+      if(inC(a)&&!mapOverlap(a,meB)){o.l=r;it.showLab=true;}}
+    vis.push(o);}
   const fl=[];for(const f of mapFriends()){const [fx,fy]=S2(f.x,f.z),r=(f.on?8:6.5)*dpr;if(fx>=-50&&fx<=W+50&&fy>=-50&&fy<=H+50)fl.push([f,fx,fy,r,[fx-r,fy-r,fx+r,fy+r]]);}
-  for(const o of vis){if(!o.l||!hit(o.l,[meB]))continue;const [,,tw,th]=o.it.lab,R=o.it.R,L=[...rects().filter(q=>q!==o.l),...fl.map(q=>q[4])];o.top=1;   /* (the same 4 sides as mapLayout) */
-    for(const [lx,ly] of[[-tw/2,R+2],[R+5,-th/2],[-R-5-tw,-th/2],[-tw/2,-R-3-th]]){const r=[o.bx+lx*dpr,o.by+ly*dpr,o.bx+(lx+tw)*dpr,o.by+(ly+th)*dpr];if(inC(r)&&!hit(r,[meB])&&!hit(r,L)){o.l=r;o.top=0;break;}}if(o.top&&o.it.pri>1)o.l=null;}   /* (no room: a small place's name hides, like when it is crowded) */
-  for(const o of vis)if(o.it.lab)o.it.sl=o.l?[(o.l[0]-o.bx)/dpr,(o.l[1]-o.by)/dpr,(o.l[2]-o.bx)/dpr,(o.l[3]-o.by)/dpr]:0;   /* where the name is drawn now (mapTap: tap the name where you see it) */
   const name=o=>{const it=o.it,Y=(o.l[1]+o.l[3])/2;x.font=`800 ${it.lab[4]*dpr}px ${FONT}`;x.textAlign='left';x.lineWidth=4.5*dpr;x.strokeStyle=P2.halo;x.strokeText(it.n,o.l[0],Y);x.fillStyle=it.sel?(dark?'#ffb3cf':'#d6286a'):P2.txt;x.fillText(it.n,o.l[0],Y);x.textAlign='center';};
+  x.strokeStyle=dark?'rgba(234,225,249,.58)':'rgba(61,44,94,.48)';x.lineWidth=1.5*dpr;x.beginPath();
+  for(const {it,bx,by} of vis)if(it.lead){const [a,b]=S2(...it.lead);x.moveTo(a,b);x.lineTo(bx,by);}x.stroke();
   for(const o of vis){const {it,bx,by,R}=o;
-    if(it.sel||it.me){x.beginPath();x.arc(bx,by,R+5*dpr,0,TAU);x.fillStyle=it.sel?'rgba(255,77,141,.35)':'rgba(255,122,168,.25)';x.fill();}
-    x.beginPath();x.arc(bx,by+1.5*dpr,R,0,TAU);x.fillStyle=P2.shade;x.fill();x.beginPath();x.arc(bx,by,R,0,TAU);x.fillStyle=P2.badge;x.fill();x.lineWidth=(it.sel||it.me?3.5:2.2)*dpr;x.strokeStyle=it.sel||it.me?'#ff4d8d':P2.badgeE;x.stroke();
-    x.font=`${Math.round(R*1.1)}px ${FONT}`;x.fillStyle='#3d2c5e';x.fillText(it.i,bx,by+R*.07);
-    if(o.l&&!o.top)name(o);}
+    x.beginPath();x.arc(bx,by+1.5*dpr,R,0,TAU);x.fillStyle=P2.shade;x.fill();
+    x.beginPath();x.arc(bx,by,R,0,TAU);x.fillStyle=it.sel?'#ffe5f2':P2.badge;x.fill();x.lineWidth=(it.sel||it.me?3:2)*dpr;x.strokeStyle=it.sel||it.me?'#ff4d8d':P2.badgeE;x.stroke();
+    x.font=`${Math.round(R*1.17)}px ${FONT}`;x.fillStyle='#3d2c5e';x.fillText(it.i,bx,by+R*.07);
+    if(o.l)name(o);}
   /* you: a pink arrow with a white outline and a soft pulse */
   x.beginPath();x.arc(mx,my,(big?22+26*ph:15+15*ph)*dpr,0,TAU);x.fillStyle=`rgba(255,77,141,${(big?.45:.3)*(1-ph)})`;x.fill();
   x.save();x.translate(mx,my);x.rotate(-me.yaw);const a=1.25*dpr;x.beginPath();x.moveTo(0,-15*a);x.lineTo(11*a,11*a);x.lineTo(0,5*a);x.lineTo(-11*a,11*a);x.closePath();
   x.lineWidth=7*dpr;x.strokeStyle='#3d2c5e';x.stroke();x.lineWidth=3.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ff4d8d';x.fill();x.restore();
-  for(const o of vis)if(o.l&&o.top)name(o);
   const taken=[...rects(),meB,...fl.map(q=>q[4])];
   for(const [f,fx,fy,r] of fl){x.beginPath();x.arc(fx,fy,r,0,TAU);x.fillStyle=f.c;x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();   /* online friends: a bigger dot (over your arrow, so it never hides them) */
     x.lineWidth=1.2*dpr;x.strokeStyle=P2.ink;x.beginPath();x.arc(fx,fy,r+1.6*dpr,0,TAU);x.stroke();}
@@ -250,10 +329,23 @@ function mapCard(){const el=$('mpCard');if(!el)return;let h;
 function mapBounce(sel){const b=document.querySelector(sel);if(!b)return;MAPV.hop^=1;b.classList.remove('hop','hop2');b.classList.add(MAPV.hop?'hop':'hop2');}
 /* tap on the map: your arrow, a badge or a name, a building, a lot on Friends Lane */
 function mapTap(px,py){const me=mapMe(),[mx,my]=mapSP(me.x,me.z);
-  let best=null,bd=1e9;for(const it of (MAPV.lay&&MAPV.lay.items)||[]){const [bx,by]=mapSP(it.x,it.z),d=Math.hypot(bx-px,by-py);if(d<it.R+10&&d<bd){bd=d;best=it;}
-    else if(it.lab&&it.sl!==0&&!best){const [lx,ly,tw,th]=it.lab,[x1,y1,x2,y2]=it.sl||[lx,ly,lx+tw,ly+th];if(px>=bx+x1-6&&px<=bx+x2+6&&py>=by+y1-6&&py<=by+y2+6)best=it;}}
-  if(Math.hypot(mx-px,my-py)<24&&(!best||bd>12)){ACT.mapme();return true;}
-  if(!best){const [wx,wz]=mapWP(px,py);let ba=1e9;
+  const items=MAPV.lay?.items||[],[wx,wz]=mapWP(px,py);
+  let best=null,near=null,nearName=null,bd=1e9;
+  for(const it of items){const [bx,by]=mapSP(it.x,it.z),d=Math.hypot(bx-px,by-py);
+    if(d<=it.R+2){best=it;break;}
+    if(d<=Math.max(22,it.R+10)&&d<bd){bd=d;near=it;}
+    if(it.showLab){const [lx,ly,tw,th]=it.lab,dx=px-bx-lx,dy=py-by-ly;
+      if(dx>=-3&&dx<=tw+3&&dy>=-3&&dy<=th+3){best=it;break;}
+      if(dx>=-6&&dx<=tw+6&&dy>=-6&&dy<=th+6)nearName=it;
+    }
+  }
+  // The actual roof wins over a nearby badge's extra tap area.
+  if(!best)for(const {k,box:[x1,z1,x2,z2]} of MAPV.lay?.roofs||[]){
+    if(k&&wx>=x1&&wx<=x2&&wz>=z1&&wz<=z2){best=items.find(it=>it.k===k);if(best)break;}
+  }
+  if(!best&&Math.hypot(mx-px,my-py)<24){ACT.mapme();return true;}
+  best=best||nearName||near;
+  if(!best){let ba=1e9;
     for(const p of PLACES){if(!mapShown(p))continue;const r=p.r,inside=r?Math.hypot(wx-p.x,wz-p.z)<=r+1:Math.abs(wx-p.x)<=p.w/2+1&&Math.abs(wz-p.z)<=p.d/2+1,ar=r?r*r*3:p.w*p.d;if(inside&&ar<ba){ba=ar;best={pl:p};}}
     const C=LOC.city;if(!best&&C&&C.lane)for(const lp of C.lane)if(Math.abs(wx-lp.X)<=6.6&&wz*lp.s>=6.5&&wz*lp.s<=26.5){const o=LANE.own[lp.j];best=o&&o.k===laneMe()?{pl:PLACES.find(q=>q.id==='home')}:o?{lot:lp.j}:{deco:'free'};break;}
     if(!best&&wx>-23.6&&wx<-10.4&&wz>-24.8&&wz<-6.8)best={deco:'fc'};}
@@ -681,7 +773,7 @@ function farmMap(x,dark,X,Z,k,u,vis,pl,stroke){const dirt=dark?'#6f5d45':'#e6d3a
   for(const pass of[0,1]){x.beginPath();for(const [kk,gx,gz,,s] of FARMD.p){const r=TR[kk];if(!r||(pass!==(/pine|fir/.test(kk)?1:0)))continue;const R=r*s;if(vis(gx-R,gz-R,gx+R,gz+R))C(gx,gz,R);}
     stroke(pass?(dark?'#152a24':'#5e9f55'):P.treeE,1.6*u);x.fillStyle=pass?dk:P.tree;x.fill();}
   /* 🏠 the buildings: like the town's (a soft shadow, the ink outline, a lighter roof) */
-  const B={'farm.barn':[7.9,6.2,'#e0675d'],'farm.stable':[9,4.4,'#c98f5e'],'farm.coop':[2.1,2.5,'#f2c46d']},sh=Math.max(1.5*u,.5*k);
+  const B=MAP_FARM_ROOFS,sh=Math.max(1.5*u,.5*k);
   for(const [kk,gx,gz,ry,s] of FARMD.p){const b=B[kk];
     if(b){const w=b[0]*s*k,d=b[1]*s*k,r=Math.min(1.2*k,w/4,d/4);x.save();x.translate(X(gx),Z(gz));x.rotate(-ry);
       x.fillStyle=P.shade;rr(x,-w/2+sh,-d/2+sh,w,d,r);x.fill();rr(x,-w/2,-d/2,w,d,r);x.fillStyle=bc(b[2]);x.fill();x.strokeStyle=P.ink;x.lineWidth=1.6*u;x.stroke();
