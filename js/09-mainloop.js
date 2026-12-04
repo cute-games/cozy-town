@@ -3509,14 +3509,17 @@ const MF_LBL={};function mfMBottle(c,kind){kind=kind||0;const H=[.3,.27,.33,.29]
   cyl(g,.022,.022,.02,['#d9a441','#c0392b','#2f8f5a','#7cc8ff'][kind%4],0,H-.006,0,{seg:12,ol:false});const r=new THREE.Mesh(new THREE.TorusGeometry(.02,.003,4,14),mat('#b98a30'));r.rotation.x=Math.PI/2;r.position.y=H+.002;g.add(r);box(g,.008,H*.3,.004,'#ffffff',-.028,H*.35,.042,{ol:false});return g;}
 
 function mfMChesterfield(c='#8c1c2c'){
-  const g=new THREE.Group(),dark=shade(c,-.085),piping=shade(c,.045),button=shade(c,-.16),gold='#d8a44d';
-  rbox(g,1.90,.255,.85,dark,0,.115,0,{r:.14,b:.044,ol:.013});
-  rbox(g,1.79,.63,.24,c,0,.252,-.324,{r:.102,b:.052,ol:.014});
+  const g=new THREE.Group(),dark=shade(c,-.085),cushion=shade(c,.125),rollColor=shade(c,.075),piping=shade(c,.17),button=shade(c,-.21),gold='#d8a44d';
+  rbox(g,1.90,.104,.85,dark,0,.133,0,{r:.134,b:.033,q:5,ol:.010});
+  rbox(g,1.83,.148,.803,shade(c,-.049),0,.211,0,{r:.116,b:.041,q:5,ol:false});
+  rbox(g,1.79,.63,.24,c,0,.252,-.324,{r:.102,b:.052,q:4,ol:.012});
+  const welt=(points,r)=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),32,r,8),mat(piping)));
+  welt([[-.765,.843,-.221],[-.654,.863,-.220],[0,.869,-.222],[.654,.863,-.220],[.765,.843,-.221]],.010);
   for(const s of [-1,1]){
-    rbox(g,.643,.122,.615,shade(c,.035),s*.333,.328,.085,{r:.14,b:.050,ol:.006});
+    rbox(g,.643,.122,.615,cushion,s*.333,.328,.085,{r:.14,b:.050,q:5,ol:.006});
     for(const z of [-.318,.316]){
-      const foot=mfLathe([[0,0],[.055,0],[.064,.016],[.061,.035],[.047,.048],[.068,.080],[.060,.113],[.048,.13],[0,.13]],'#3c2118',{seg:16});
-      foot.position.set(s*.787,0,z);g.add(foot);
+      const foot=mfLathe([[0,0],[.055,0],[.064,.016],[.061,.035],[.047,.048],[.068,.080],[.060,.113],[.048,.13],[0,.13]],'#3c2118',{seg:24});
+      foot.scale.setScalar(1.3);foot.position.set(s*.787,0,z);g.add(foot);
     }
   }
   // The leather pillows up between diagonal folds. Buttons sit in the actual recesses.
@@ -3525,30 +3528,27 @@ function mfMChesterfield(c='#8c1c2c'){
       const a=x/dx+y/(2*dy),b=x/dx-y/(2*dy);
       const quilt=Math.abs(Math.sin(Math.PI*a)*Math.sin(Math.PI*b));
       const edge=clamp(Math.min((w/2-Math.abs(x))/.06,(h/2-Math.abs(y))/.052),0,1);
-      return .002+edge*(.012+.033*Math.pow(quilt,.7));
+      return .002+edge*(.010+.056*Math.pow(quilt,.61));
     };
-    const geo=new THREE.PlaneGeometry(w,h,Math.ceil(w*32),Math.ceil(h*66)),p=geo.attributes.position;
+    const geo=new THREE.PlaneGeometry(w,h,Math.ceil(w*44),Math.ceil(h*88)),p=geo.attributes.position;
     for(let i=0;i<p.count;i++)p.setZ(i,relief(p.getX(i),p.getY(i)));
     geo.computeVertexNormals();panel.add(new THREE.Mesh(geo,mat(c)));
     const rows=Math.floor((h/2-.022)/dy);
     for(let row=-rows;row<=rows;row++)for(let col=-Math.ceil(w/dx/2);col<=Math.ceil(w/dx/2);col++){
       const x=(col+(Math.abs(row)%2)*.5)*dx,y=row*dy;
-      if(Math.abs(x)<w/2-.024)sph(panel,.016,button,x,y,relief(x,y)+.003,{s:[1,1,.52],ws:8,hs:5,ol:false});
+      if(Math.abs(x)<w/2-.028)sph(panel,.026,button,x,y,relief(x,y)+.010,{s:[1,1,.49],ws:12,hs:7,ol:false});
     }
   };
   const back=new THREE.Group();back.position.set(0,.633,-.203);tuft(back,1.47,.38,.211,.092);g.add(back);
   for(const s of [-1,1]){
     const x=s*.819;
-    rbox(g,.294,.55,.777,c,x,.147,.034,{r:.116,b:.044,ol:false});
-    cyl(g,.157,.157,.74,c,x,.724,.025,{seg:22,rx:Math.PI/2,center:true,ol:.013});
-    cyl(g,.145,.145,.040,piping,x,.724,.392,{seg:22,rx:Math.PI/2,center:true,ol:.008});
-    sph(g,.139,c,x,.724,.408,{s:[1,1,.21],ws:20,hs:10,ol:false});
-    const curl=[];
-    for(let i=0;i<=30;i++){
-      const t=i/30,a=.45+t*Math.PI*2.35,r=.019+.094*t;
-      curl.push(new THREE.Vector3(x+s*Math.cos(a)*r,.724+Math.sin(a)*r,.408+.030*Math.sqrt(1-(r/.139)**2)));
-    }
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curl),30,.0045,5,false),mat(dark)));
+    rbox(g,.294,.51,.777,c,x,.178,.034,{r:.116,b:.044,q:5,ol:false});
+    const roll=mfLathe([[0,0],[.102,0],[.135,.010],[.151,.026],[.157,.049],[.157,.703],[.151,.733],[.137,.750],[.103,.762],[.057,.769],[0,.772]],rollColor,{seg:44});
+    roll.rotation.x=Math.PI/2;roll.position.set(x,.724,-.337);g.add(roll);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.137,.009,10,48),mat(piping));
+    rim.position.set(x,.724,.418);g.add(rim);
+    const shoulder=x+s*.109;
+    welt([[shoulder,.836,-.269],[shoulder,.837,-.12],[shoulder,.837,.20],[shoulder,.836,.360]],.007);
     const arm=new THREE.Group();arm.position.set(s*.667,.566,.035);arm.rotation.y=-s*Math.PI/2;tuft(arm,.587,.274,.14,.065);g.add(arm);
     for(let j=0;j<=11;j++)sph(g,.010,gold,s*.970,.573,-.270+j*.050,{ws:7,hs:5,ol:false});
     for(let j=0;j<=6;j++)sph(g,.010,gold,x+s*.075,.315+j*.039,.416,{ws:7,hs:5,ol:false});
@@ -3557,35 +3557,23 @@ function mfMChesterfield(c='#8c1c2c'){
 }
 
 function mfMBarStool(c='#8c1c2c'){
-  const g=new THREE.Group(),gold='#d8a44d',chrome='#b9b6b5',dark='#4d4247';
-  g.add(mfLathe([[0,0],[.264,0],[.282,.013],[.280,.039],[.254,.054],[.135,.070],[.092,.082],[0,.082]],dark,{seg:32}));
+  const g=new THREE.Group(),gold='#d8a44d',brass='#ba8638',dark='#4d4247';
+  g.add(mfLathe([[0,0],[.256,0],[.273,.004],[.281,.012],[.284,.023],[.281,.038],[.270,.049],[.245,.057],[.135,.071],[.092,.082],[0,.082]],dark,{seg:64}));
   const ring=(r,t,y,col,outline)=>{
-    const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,36),mat(col));m.rotation.x=-Math.PI/2;m.position.y=y;g.add(m);
-    if(outline)hull(g,new THREE.TorusGeometry(r,t+outline,8,36),m,{});
+    const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,64),mat(col));m.rotation.x=-Math.PI/2;m.position.y=y;g.add(m);
+    if(outline)hull(g,new THREE.TorusGeometry(r,t+outline,10,64),m,{});
   };
-  ring(.279,.008,.035,gold,.003);
-  cyl(g,.047,.061,.55,chrome,0,.076,0,{seg:16,ol:.009});
-  cyl(g,.076,.092,.057,gold,0,.065,0,{seg:18,ol:.006});
-  cyl(g,.078,.073,.042,gold,0,.237,0,{seg:18,ol:.006});
-  cyl(g,.088,.062,.047,gold,0,.612,0,{seg:18,ol:.006});
+  ring(.281,.008,.037,gold,.003);
+  g.add(mfLathe([[0,.062],[.103,.062],[.103,.081],[.093,.093],[.078,.102],[.071,.118],[.068,.190],[.073,.218],[.088,.228],[.094,.239],[.094,.277],[.086,.287],[.073,.298],[.067,.331],[.061,.449],[.066,.495],[.079,.514],[.092,.530],[.093,.551],[.084,.566],[.074,.578],[.077,.592],[.107,.608],[0,.608]],brass,{seg:44}));
+  for(const [r,y] of [[.101,.081],[.093,.241],[.093,.275],[.092,.541]])ring(r,.005,y,gold);
   for(const a of [0,Math.PI*2/3,Math.PI*4/3]){
     const spoke=new THREE.Group();spoke.rotation.y=a;g.add(spoke);
-    cyl(spoke,.013,.013,.155,gold,.136,.258,0,{rz:Math.PI/2,center:true,seg:8,ol:.004});
+    cyl(spoke,.013,.013,.121,gold,.1455,.258,0,{rz:Math.PI/2,center:true,seg:14,ol:false});
   }
   ring(.208,.018,.258,gold,.005);
-  cyl(g,.195,.10,.043,dark,0,.642,0,{seg:24,ol:.009});
-  cyl(g,.213,.194,.039,shade(c,-.045),0,.678,0,{seg:32,ol:.007});
-  ring(.212,.010,.711,gold,.004);
-  const knots=[[0,0]];
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;knots.push([.103*Math.cos(a),.103*Math.sin(a)]);}
-  const radius=.213,seatY=(x,z)=>{
-    const dent=Math.min(...knots.map(([a,b])=>(x-a)**2+(z-b)**2));
-    return .716+.043*Math.sqrt(Math.max(0,1-(x*x+z*z)/(radius*radius)))-.016*Math.exp(-dent/.00045);
-  };
-  const geo=new THREE.SphereGeometry(radius,36,15,0,Math.PI*2,0,Math.PI/2),p=geo.attributes.position;
-  for(let i=0;i<p.count;i++)p.setY(i,seatY(p.getX(i),p.getZ(i)));
-  geo.computeVertexNormals();g.add(new THREE.Mesh(geo,mat(c)));
-  for(const [x,z] of knots)sph(g,.014,shade(c,-.15),x,seatY(x,z)+.003,z,{s:[1,.50,1],ws:8,hs:5,ol:false});
+  cyl(g,.144,.103,.025,dark,0,.592,0,{seg:40,ol:.005});
+  g.add(mfLathe([[0,.609],[.142,.609],[.175,.618],[.200,.633],[.216,.651],[.225,.673],[.226,.692],[.221,.713],[.208,.730],[.189,.741],[.159,.748],[.114,.753],[.053,.756],[0,.757]],c,{seg:64}));
+  ring(.216,.009,.651,gold,.003);
   return g;
 }
 
