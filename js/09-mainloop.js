@@ -3715,86 +3715,6 @@ const MF_LBL={};function mfMBottle(c,kind=0){
 /* 🪑 a simple bar stool (4 Dec, owner: simpler): a round red cushion, a brass pole and a round foot, nothing more */
 function mfMStool(){const g=new THREE.Group();cyl(g,.2,.22,.05,'#5a2e14',0,0,0,{seg:16,ol:.008});cyl(g,.035,.035,.62,'#e0ad4a',0,.05,0,{seg:10,ol:.006});
   cyl(g,.21,.21,.1,'#c0392b',0,.67,0,{seg:18,ol:.01});return g;}
-function mfMCeilingRose(r=.6){
-  const g=new THREE.Group(),cream='#f3e2c4',gold='#e0ad4a';
-  const faceY=-.084*r,relief=Math.min(.028,.062*r);
-  const turned=(profile,segments)=>new THREE.LatheGeometry(
-    profile.map(([x,y])=>new THREE.Vector2(x*r,y)),segments
-  );
-  const base=cyl(g,.985*r,.935*r,-faceY,cream,0,faceY,0,{seg:24,ol:false});
-  const outline=new THREE.CylinderGeometry(r,.950*r,.094*r,24);
-  outline.translate(0,-.005*r,0);hull(g,outline,base,{});
-  for(const [inner,outer,step,segments] of [[.842,.919,.024,24],[.190,.258,.035,16]]){
-    const ring=turned([
-      [inner,faceY+.002],[inner+.012,faceY-step*r],
-      [outer-.012,faceY-step*r],[outer,faceY+.002]
-    ],segments);
-    g.add(new THREE.Mesh(ring,mat(gold)));
-  }
-
-  // The inset face and sloped shoulder keep each leaf readable from underneath.
-  const points=[],indices=[],tints=[];
-  const edge=[[0,-.254],[.096,-.131],[.143,.016],[.102,.157],[0,.260],[-.102,.157],[-.143,.016],[-.096,-.131]];
-  const n=edge.length;
-  for(const [scale,y,tint] of [[1,faceY+.001,.61],[.78,faceY-relief*.81,.91]]){
-    for(const [x,z] of edge){
-      points.push(x*r*scale,y,z*r*scale);
-      tints.push(tint,tint,tint);
-    }
-  }
-  points.push(0,faceY-relief,0);
-  tints.push(1,1,1);
-  for(let i=0;i<n;i++){
-    const j=(i+1)%n;
-    indices.push(i,j,n+i,j,n+j,n+i,2*n,n+i,n+j);
-  }
-  const petal=new THREE.BufferGeometry();
-  petal.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
-  petal.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
-  petal.setIndex(indices);petal.computeVertexNormals();
-  const plaster=toon({color:cream,vertexColors:true});
-  for(let i=0;i<8;i++){
-    const angle=i*Math.PI/4,mesh=new THREE.Mesh(petal,plaster);
-    mesh.rotation.y=angle;
-    mesh.position.set(.550*r*Math.sin(angle),0,.550*r*Math.cos(angle));
-    g.add(mesh);
-  }
-  const bossDepth=Math.min(.044,.077*r);
-  const boss=turned([[0,faceY-bossDepth],[.105,faceY-bossDepth],[.151,faceY-.68*bossDepth],[.175,faceY+.001]],12);
-  g.add(new THREE.Mesh(boss,mat(cream)));
-  return g;
-}
-
-function mfMCeilingBeam(len){
-  const g=new THREE.Group(),ink=Math.min(.006,len/16),bevel=Math.min(.024,len/8);
-  const shell=(halfLength,halfWidth,bottom)=>{
-    const points=[],indices=[0,2,1,0,3,2,12,13,14,12,14,15];
-    for(const [x,cut] of [[-halfLength,bevel],[-halfLength+bevel,0],[halfLength-bevel,0],[halfLength,bevel]]){
-      const z=halfWidth-cut,y=bottom+cut;
-      points.push(x,0,-z,x,0,z,x,y,z,x,y,-z);
-    }
-    for(let section=0;section<3;section++)for(let side=0;side<4;side++){
-      const a=4*section+side,b=4*section+(side+1)%4;
-      indices.push(a,b,a+4,b,b+4,a+4);
-    }
-    const indexed=new THREE.BufferGeometry();
-    indexed.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
-    indexed.setIndex(indices);
-    const geometry=indexed.toNonIndexed();
-    geometry.computeVertexNormals();
-    return geometry;
-  };
-  const beam=new THREE.Mesh(shell(len/2-ink,.104,-.154),mat('#4a2c1c'));
-  g.add(beam);
-  hull(g,shell(len/2,.110,-.160),beam,{});
-  const stripeLength=len-2*(ink+bevel);
-  box(g,stripeLength,.006,.056,'#5d3c28',0,-.157,0,{ol:false});
-  for(const z of [-.103,.103]){
-    box(g,stripeLength,.011,.010,'#e0ad4a',0,-.159,z,{ol:false});
-  }
-  return g;
-}
-
 function mfMBoothTable(){
   const g=new THREE.Group(),wood='#75482e',gold='#e0ad4a';
   const bare={ol:false};
@@ -4341,7 +4261,7 @@ function mfTick(dt){if(!LOC.mafia)return;
 /* 🎬 a big banner for every new phase, so a kid always knows what just happened (4 Dec, owner: "needs to be much better") */
 function mfBanner(icon,big,small,cls){let b=$('mfBanner');if(!b){b=document.createElement('div');b.id='mfBanner';document.body.appendChild(b);}
   b.className='show '+(cls||'');b.innerHTML=`<div class="mfBI">${icon}</div><div class="mfBB">${big}</div>${small?`<div class="mfBS">${small}</div>`:''}`;clearTimeout(MF.banT);MF.banT=setTimeout(()=>{b.className='';},2300);}
-function mfPhaseFx(v,was){const me=v.seats.find(s=>s.k===mfMe());if(!me)return;MF.bubbles=[];   /* a new phase: old speech bubbles go */
+function mfPhaseFx(v,was){const me=v.seats.find(s=>s.k===mfMe());if(!me)return;MF.bubbles=[];MF.ui.need=null;   /* a new phase: old speech bubbles and an open 'Who?' picker go */
   {const R=me.r&&MF_ROLES[me.r],nm=k=>{const s=v.seats.find(x=>x.k===k);return s?esc(dnNm(s.nm)):'';};
     if(v.ph==='roles'&&R)mfBanner(R.i,'You are the '+R.n+'!',R.t,'role');
     else if(v.ph==='night')mfBanner('🌙','Night falls…',!me.al?'You watch from the shadows 👻':me.r==='t'?'Close your eyes. Shh!':me.r==='m'?'Mafia, pick who to catch!':me.r==='d'?'Doctor, who will you protect?':'Detective, who will you check?','night');
@@ -4367,8 +4287,8 @@ const MF_GRP={fire:[2.6,-2.95],gram:[-4.1,-2.1],door:[-.6,2.6],trio:[8.55,-1.25]
 const MF_SPOTS=[
   [-4.22,.8,Math.PI/2,'s',0,null,'sofa'],[-4.22,1.62,Math.PI/2,'s',0,null,'sofa'],[2.05,-2.6,0,'t',0,null,'fire'],[3.15,-2.55,0,'t',0,null,'fire'],[-3.75,-1.55,0,'t',0,null,'gram'],[-3.55,-2.6,0,'t',0,null,'gram'],
   [-1.05,3.3,0,'t',0,null,'door'],[-.15,3.35,0,'t',0,null,'door'],[3.6,-.4,mfFace(3.6,-.4,0,0),'t',0,null,null],
-  [11.1,-1.8,Math.PI/2,'s',.3,null,'bar'],[11.1,-.6,Math.PI/2,'s',.3,null,'bar'],[11.1,.6,Math.PI/2,'s',.3,null,'bar'],[11.1,1.8,Math.PI/2,'s',.3,null,'bar'],
-  [7.6,3.25,Math.PI/2,'s',0,[[7.6,2.35]],'booth1'],[8.8,3.25,-Math.PI/2,'s',0,[[8.8,2.35]],'booth1'],[10.0,3.25,Math.PI/2,'s',0,[[10.0,2.35]],'booth2'],[11.15,3.25,-Math.PI/2,'s',0,[[11.15,2.35]],'booth2'],
+  [11.1,-1.8,Math.PI/2,'s',.3,[[10.35,-1.8]],'bar'],[11.1,-.6,Math.PI/2,'s',.3,[[10.35,-.6]],'bar'],[11.1,.6,Math.PI/2,'s',.3,[[10.35,.6]],'bar'],[11.1,1.8,Math.PI/2,'s',.3,[[10.35,1.8]],'bar'],
+  [7.6,3.25,Math.PI/2,'s',0,[[7.6,2.35]],'booth1'],[8.8,3.25,-Math.PI/2,'s',0,[[8.8,2.35]],'booth1'],[10.0,3.25,Math.PI/2,'s',0,[[10.0,2.35]],'booth2'],[11.15,3.25,-Math.PI/2,'s',0,[[10.45,2.4],[11.15,2.4]],'booth2'],
   [6.0,2.35,0,'t',0,null,'juke'],[6.85,2.3,0,'t',0,null,'juke'],[8.0,-1.2,0,'t',0,null,'trio'],[8.85,-1.75,0,'t',0,null,'trio'],[8.95,-.75,0,'t',0,null,'trio'],
   [7.4,-6.5,0,'t',0,[[8.7,-5.4]],'dart'],[10.2,-6.4,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
     if(pose==='t'&&grp){const c=MF_GRP[grp];ry=mfFace(x,z,c[0],c[1]);}return{x,z,ry,pose,h,room:mfRoomOf(x,z),ra:Math.atan2(x,z),via:via||[],grp};});
@@ -4415,6 +4335,7 @@ function mfNpcs(v,dt){const L=LOC.mafia,now=realMs();if(!L.npc){L.npc=[];MF_BOTS
     if(MF.wasIn&&MF.wasIn.has(i)&&!st.game){const q=MF.npcPos[i]||st;MF.rel[i]={from:{x:q.x,z:q.z,room:mfRoomOf(q.x,q.z),ra:Math.atan2(q.x,q.z)},t:now};}   /* got up from the table: walks back */
     const seat=st.game&&st.done&&v?v.seats.find(s=>s.b&&s.nm===MF_BOTS[i][0]):null,ghost=!!(seat&&!seat.al);
     if(p.ghost!==ghost){p.ghost=ghost;p.root.traverse(o=>{if(o.isMesh&&o.material){if(!o.material.userData.mfOwn){o.material=o.material.clone();o.material.userData.mfOwn=1;}o.material.transparent=ghost;o.material.opacity=ghost?.5:1;}});}
+    p.root.visible=Math.hypot(L.ox+st.x-P.x,L.oz+st.z-P.z)>.75;   /* a regular walking through you is not drawn in your face */
     const sit=st.pose==='s',walk=st.pose==='w';p.root.position.set(st.x,(sit?-.07+st.h:0)+(ghost?.15+.05*Math.sin(performance.now()/500+i):0),st.z);
     p.root.rotation.y=walk?st.ry:lerpAngle(p.root.rotation.y,st.ry,.2);animPerson(p,dt,walk,1);if(sit){sitPose(p);p.b.position.y=0;}
     p.head.rotation.x*=.8;MF.npcPos[i]={x:st.x,z:st.z,sit,grp:!walk&&!st.game&&st.spot?st.spot.grp:null,p};});
@@ -4469,7 +4390,7 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   {const s=buildFurn('shelf',null);s.position.set(6.6,0,-9.2);s.rotation.y=Math.PI/2;sh.add(s);col(L,6.3,-9.8,7.0,-8.6);}
   {const a=buildFurn('armchair','#7a1f2e');if(a){a.position.set(10.6,0,-5.2);a.rotation.y=-Math.PI*.75;sh.add(a);col(L,10.1,-5.7,11.1,-4.7);}}
   {const f=buildFurn('plant',null);f.position.set(10.8,0,-10.0);sh.add(f);}
-  box(sh,1.6,.012,.08,'#ffd45c',8.8,0,-7.4,{ol:false});   /* 🎯 the throw line, 2.9 m from the board */
+  box(sh,1.6,.012,.08,'#ffd45c',8.8,0,-7.42,{ol:false});   /* 🎯 the throw line, 2.9 m from the board */
 }
 /* 💡 4 Dec (owner: "lights and lamps like we do in the game, with real lighting"): the game's own lamps (the Decorate shop's), switched on.
    lampTick lights them like at home: a soft pool of light in the lamp's colour, a glow round the shade, and the 4 nearest give real light (you, people, furniture, shadows). */
@@ -4490,27 +4411,29 @@ function mfDartDraw(){const c=MFD.chalk;if(!c)return;const cv=c.userData.cv,x=cv
   const tot=MFD.round.reduce((a,b)=>a+b,0);x.fillStyle='#f6f1e4';x.font='900 64px "Baloo 2",sans-serif';x.fillText('= '+tot,W/2,225);
   x.font='800 34px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';x.fillText(MFD.rounds.slice(-4).join('  ·  ')||' ',W/2,295);
   x.fillStyle='#ffd45c';x.font='900 40px "Baloo 2",sans-serif';x.fillText('⭐ '+MFD.best,W/2,350);c.userData.tex.needsUpdate=true;}
-function mfDartStart(L){if(MFD.round.length>=3)MFD.round=[];for(const d of MFD.stuck)d.parent&&d.parent.remove(d);MFD.stuck=[];MFD.on=true;MFD.n=0;
-  P.sit={x:L.ox+8.8,z:L.oz-7.1,yaw:0,h:1.5,tg:MFD_T};P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=.02;SFX.pop();mfDartDraw();toast('🎯',1.2);
+function mfDartStart(L){MFD.round=[];for(const d of MFD.stuck)d.parent&&d.parent.remove(d);MFD.stuck=[];MFD.on=true;MFD.n=0;
+  P.sit={x:L.ox+8.8,z:L.oz-7.2,yaw:0,h:1.5,tg:MFD_T};document.body.classList.add('mfDarts');P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=.02;SFX.pop();mfDartDraw();toast('🎯',1.2);
   if(!MFD.ani){MFD.ani=1;MFM.anim.push(dt=>{for(let k=MFD.fly.length-1;k>=0;k--){const f=MFD.fly[k];f.t+=dt/.32;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.25*Math.sin(u*Math.PI);if(u>=1){MFD.fly.splice(k,1);f.done();}}
-    if(MFD.on&&!(P.sit&&P.sit.tg===MFD_T))MFD.on=false;});}}
+    if(MFD.on&&!(P.sit&&P.sit.tg===MFD_T)){MFD.on=false;document.body.classList.remove('mfDarts');}});}}
 function mfThrow(){if(!MFD.on||MFD.n>=3||MFD.fly.length)return;const L=LOC.mafia,c=camera.getWorldPosition(new THREE.Vector3()),dir=new THREE.Vector3();camera.getWorldDirection(dir);
-  const zf=L.oz-10.29+.027*MF_DBS;if(dir.z>-.05){SFX.no();return;}const k=(zf-c.z)/dir.z,hit=c.clone().addScaledVector(dir,k);
+  const zf=L.oz-10.29+.027*MF_DBS;if(dir.z>-.3){SFX.no();toast('🎯 ⬆️',1.2);return;}const k=(zf-c.z)/dir.z,hit=c.clone().addScaledVector(dir,k);
   const wob=()=>(Math.random()+Math.random()-1)*.06,ts=performance.now()/1000;hit.x+=wob()+.03*Math.sin(ts*1.7);hit.y+=wob()+.03*Math.sin(ts*2.3);   /* a little wobble: your own game, so plain random is fine */
   const dx=(hit.x-(L.ox+8.8))/MF_DBS,dy=(hit.y-MF_DBY)/MF_DBS,onBoard=Math.hypot(dx,dy)<=.27,sc=mfDartScore(dx,dy);
   const m=mfDartMesh(['#ff5d6c','#5fd4b0','#ffd45c'][MFD.n%3]);m.rotation.set(-.5,.25*(MFD.n-1),0);scene.add(m);   /* tilted, so you see the shaft and the flights */MFD.n++;SFX.tap();
-  const end=onBoard?hit.clone():new THREE.Vector3(hit.x,Math.max(.05,hit.y-.6),zf+.02);
+  const end=onBoard?hit.clone():new THREE.Vector3(hit.x,Math.max(.05,hit.y),L.oz-10.29+.01);
   MFD.fly.push({m,t:0,a:c.clone().add(new THREE.Vector3(.12,-.15,0)),b:end,done:()=>{MFD.stuck.push(m);MFD.round.push(sc);
     if(sc>=50)SFX.yay();else if(sc>0)SFX.coin();else SFX.no();popText(sc>0?'+'+sc:'miss',sc>=50?'coin':'');
     if(MFD.round.length>=3){const tot=MFD.round.reduce((a,b)=>a+b,0);MFD.rounds.push(tot);if(tot>MFD.best){MFD.best=tot;if(tot>0)toast('⭐ '+tot+'!',2);}}mfDartDraw();}});}
 const MFD_T={icon:'🎯',label:()=>MFD.n<3?'Throw 🎯 '+(3-MFD.n):'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
 function mfSeatTaken(sp){return(MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3);}
 function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry),bar=sp.grp==='bar';
-    inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?1.4:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>mfSeatTaken(sp)?'Taken by a regular':'Sit down',act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
+    inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?.95:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>mfSeatTaken(sp)?'Taken by a regular':'Sit down',act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
       P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
       if(sp.grp==='bar'){toast('🍹 "What\'ll it be, kid?"',2.4);setTimeout(()=>{if(P.sit&&mfIn())mfMenu();},700);}else toast('Comfy! Move to stand up.',2);}});}
   inter(L,{x:12.5,z:0,r:2.8,y:1.7,icon:'🍹',label:'Order at the bar',act:()=>mfMenu()});
-  inter(L,{x:8.8,z:-7.1,r:1.3,icon:'🎯',label:'Play darts',act:()=>mfDartStart(L)});}   /* look at the barman to order, at a stool to sit */
+  inter(L,{x:8.8,z:-7.1,r:1.3,icon:'🎯',label:'Play darts',act:()=>mfDartStart(L)});
+  for(const z of[-1.8,-.6,.6,1.8])col(L,10.88,z-.2,11.3,z+.2);   /* you can't walk through the bar stools */
+  inter(L,{x:10.6,z:-5.2,r:1.1,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+10.55,z:L.oz-5.15,yaw:-Math.PI*.75+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.1;SFX.pop();toast('Comfy! Move to stand up.',2);}});   /* the darts room armchair */}   /* look at the barman to order, at a stool to sit */
 const MF_MENU=[['soda','🥤','Fizzy Soda','Cherry, lime or grape',4,8],['lemonade','🍋','Lemonade','Fresh squeezed, lots of ice',5,12],['cocoa','☕','Hot Cocoa','With whipped cream',6,14],
   ['cannoli','🥐','Cannoli','Crispy shell, sweet filling',8,16],['gelato','🍨','Gelato','Pistachio & strawberry',9,18],['meatballs','🍝','Spaghetti & Meatballs','Nonna Rosa\'s recipe',14,32]];
 function mfMenu(){SFX.tap();openPanel(`<div class="mfMenu"><div class="mfMenuTop"><span class="mfMenuNeon">🎷 The Back Bar</span><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
@@ -4531,10 +4454,7 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
   {const d=own(mfMDart(),8.8,MF_DBY,-10.29,0);d.scale.setScalar(MF_DBS);MFD.board=d;}   /* a big dartboard (owner) */
   MFD.chalk=own(mfMChalk(),6.31,1.55,-6.3,Math.PI/2);mfDartDraw();
   own(mfMPainting('ronner-kittens',1.2,.74),11.29,1.65,-7.0,-Math.PI/2);own(mfMPainting('trophy',.6,.5),11.29,1.6,-8.9,-Math.PI/2);
-  for(const [x,z,ry] of[[11.29,-5.3,-Math.PI/2],[6.31,-7.65,Math.PI/2]])own(mfMSconce(),x,0,z,ry);
-  /* ceilings (critic: a dark empty dome): wooden beams and plaster roses; a rose is also the canopy of each hanging lamp */
-  const H=3.2;for(const z of[-2.3,2.3])own(mfMCeilingBeam(9.6),0,H,z,0);own(mfMCeilingRose(.5),0,H,0,0);
-  for(const z of[-2.3,2.3])own(mfMCeilingBeam(7.6),9.3,H,z,0);own(mfMCeilingRose(.6),9.3,H,0,0);own(mfMCeilingRose(.4),8.8,H,-7.3,0);}
+  for(const [x,z,ry] of[[11.29,-5.3,-Math.PI/2],[6.31,-7.65,Math.PI/2]])own(mfMSconce(),x,0,z,ry);}
 
 /* --- the bots in the room (everyone draws them from the shared seats) --- */
 /* --- chat: everyone's phrases into the log and as bubbles --- */
@@ -4609,7 +4529,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
 /* --- the room's light: one warm lamp over the table, darker at night in the game --- */
 function mfRoomLight(){if(!mfIn()){if(MF.lc){lamp.color.copy(MF.lc);MF.lc=null;}return;}if(!MF.lc&&lamp.color)MF.lc=lamp.color.clone();const v=mfView(),night=v&&v.ph==='night'?1:0;MF.nk=lerp(MF.nk||0,night,.05);
   hemi.intensity=Math.min(hemi.intensity,.42)*(1-.55*MF.nk);hemi.color.lerp(MF.warm||(MF.warm=new THREE.Color('#ffd9b0')),.6);hemi.groundColor.set('#3a1e2c');sun.intensity=Math.min(sun.intensity,.3);
-  lamp.intensity=1.75-.6*MF.nk;lamp.color&&lamp.color.set(MF.nk>.5?'#9fb4ff':'#ffcf8a');{const rm=mfRoomOf(P.x-CUR.ox,P.z-CUR.oz),c=rm==='V'?[0,0]:rm==='B'?[9.25,0]:[8.7,-7.4];lamp.position.set(CUR.ox+c[0],2.1,CUR.oz+c[1]);}   /* the room light hangs over the room you are in */if(CUR.cone)CUR.cone.material.opacity=.05-.03*MF.nk;}
+  lamp.intensity=1.75-.6*MF.nk;lamp.color&&lamp.color.set(MF.nk>.5?'#9fb4ff':'#ffcf8a');{const rm=mfRoomOf(P.x-CUR.ox,P.z-CUR.oz),c=rm==='V'?[0,0]:rm==='B'?[9.25,0]:[8.7,-7.4];const tx=CUR.ox+c[0],tz=CUR.oz+c[1];if(Math.abs(lamp.position.x-tx)>30)lamp.position.set(tx,2.1,tz);else{lamp.position.x+=(tx-lamp.position.x)*.06;lamp.position.z+=(tz-lamp.position.z)*.06;lamp.position.y=2.1;}}   /* glides between rooms (no sudden switch) */   /* the room light hangs over the room you are in */if(CUR.cone)CUR.cone.material.opacity=.05-.03*MF.nk;}
 function mfPeers(){if(!mfIn()||!MP.grp)return;const v=mfView();if(!v)return;const L=LOC.mafia;
   v.seats.forEach((s,i)=>{if(s.b||s.k===mfMe())return;const a=MP.peers.get(s.k);if(!a||!a.av||a.loc!=='mafia')return;const st=L.seats[i],R=a.av.root;
     R.position.set(st.x,-.07+(s.al?0:.15),st.z);R.rotation.y=st.yaw;sitPose(a.av);a.av.b.position.y=0;});}

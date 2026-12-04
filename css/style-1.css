@@ -762,3 +762,4 @@ body.mfOn #mfBanner{left:calc((100vw - min(400px,44vw) - 20px)/2)}
   #mfUi.ph-vote .mfChat,#mfUi.ph-verdict .mfChat,#mfUi.ph-gather .mfChat{display:none}#mfUi.ph-vote .mfLog,#mfUi.ph-gather .mfLog{display:none}#mfUi .mfBtns .btn.mfEnd{font-size:12px;min-height:30px}}
 @media (max-height:500px) and (orientation:landscape){#mfUi .mfMid{flex:0 0 auto;overflow:visible}#mfUi .mfChat{flex:1 1 auto;min-height:0;max-height:none;overflow:hidden}#mfUi .mfPh{overflow:auto;min-height:0}
   #mfUi.end .mfLog,#mfUi.ph-day .mfLog{display:none}#mfUi.end .mfHint{font-size:13px}#mfUi .mfStory{max-height:4.6em}}
+body.mfDarts #mlHint{display:none!important}
