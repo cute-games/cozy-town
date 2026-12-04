@@ -3355,7 +3355,8 @@ function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',
   /* a gramophone on a little table */
   cyl(sh,.25,.25,.6,'#2e1a14',3.9,0,1.3,{seg:12});box(sh,.34,.14,.34,'#4a2c1c',3.9,.6,1.3,{ol:.01});{const h=new THREE.Mesh(new THREE.ConeGeometry(.2,.4,14,1,true),mat('#c9a25a'));h.position.set(3.85,.98,1.3);h.rotation.z=.9;sh.add(h);}
   /* the door back to the hallway */
-  doorAt(sh,-2.6,hz,Math.PI,'#7a1f2e',false,true);inter(L,{x:-2.6,z:hz-1.0,r:1.4,icon:'🚪',label:'Back to the hallway',act:()=>mfExit()});
+  doorAt(sh,-2.6,hz,Math.PI,'#7a1f2e',false,true);
+  L.cone.userData.keep=1;bake(sh,true);   /* one piece per colour: lighter to draw than the beach (kit N37/N40) */inter(L,{x:-2.6,z:hz-1.0,r:1.4,icon:'🚪',label:'Back to the hallway',act:()=>mfExit()});
   inter(L,{x:0,z:1.7,r:2.9,icon:'🎩',label:()=>mfLabel(),pri:()=>!MF.g&&!mfHostView(),act:()=>mfOpen()});
   L.botG=new THREE.Group();L.g.add(L.botG);
 }
