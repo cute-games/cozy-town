@@ -3605,10 +3605,16 @@ function mfMDart(){const g=new THREE.Group();
     x.strokeStyle='#c9c9c9';x.lineWidth=1.5;for(let i=0;i<20;i++){const a=(i-.5)/20*Math.PI*2-Math.PI/2;x.beginPath();x.moveTo(C+Math.cos(a)*22,C+Math.sin(a)*22);x.lineTo(C+Math.cos(a)*200,C+Math.sin(a)*200);x.stroke();}
     x.fillStyle='#ffffff';x.font='700 30px sans-serif';x.textAlign='center';x.textBaseline='middle';for(let i=0;i<20;i++){const a=i/20*Math.PI*2-Math.PI/2;x.fillText(N[i],C+Math.cos(a)*228,C+Math.sin(a)*228);}});
   cyl(g,.27,.27,.05,'#4a2812',0,0,0,{seg:40,rx:Math.PI/2,center:true,ol:.008});const d=mfDisc(.25,t);d.position.z=.027;g.add(d);
-  for(const [x,y,ry,rx,c] of[[.06,.07,.12,-.1,'#ff5d6c'],[-.09,-.02,-.15,.08,'#5fd4b0'],[.015,-.1,.05,.12,'#ffd45c']]){const dg=new THREE.Group();dg.position.set(x,y,.03);dg.rotation.set(rx,ry,0);g.add(dg);
-    cyl(dg,.004,.004,.03,'#c9c9d0',0,0,.015,{seg:6,rx:Math.PI/2,center:true,ol:false});cyl(dg,.008,.006,.05,'#9a9aa8',0,0,.055,{seg:8,rx:Math.PI/2,center:true,ol:false});cyl(dg,.004,.004,.03,'#1c1c26',0,0,.095,{seg:6,rx:Math.PI/2,center:true,ol:false});
-    for(const r of[0,Math.PI/2]){const s=new THREE.Shape();s.moveTo(0,-.02);s.lineTo(.018,-.005);s.lineTo(.022,.02);s.lineTo(0,.012);s.lineTo(-.022,.02);s.lineTo(-.018,-.005);s.closePath();const f=new THREE.Mesh(new THREE.ShapeGeometry(s),mfBasic(c,{side:THREE.DoubleSide}));f.position.z=.115;f.rotation.set(Math.PI/2,0,0);const fg=new THREE.Group();fg.rotation.z=r;fg.add(f);dg.add(fg);}}
   return g;}
+/* 🎯 one dart, pointing along -z (its tip at 0,0,0) */
+function mfDartMesh(c){const dg=new THREE.Group();
+  cyl(dg,.004,.004,.03,'#c9c9d0',0,0,.015,{seg:6,rx:Math.PI/2,center:true,ol:false});cyl(dg,.008,.006,.05,'#9a9aa8',0,0,.055,{seg:8,rx:Math.PI/2,center:true,ol:false});cyl(dg,.004,.004,.03,'#1c1c26',0,0,.095,{seg:6,rx:Math.PI/2,center:true,ol:false});
+  for(const r of[0,Math.PI/2]){const s=new THREE.Shape();s.moveTo(0,-.02);s.lineTo(.018,-.005);s.lineTo(.022,.02);s.lineTo(0,.012);s.lineTo(-.022,.02);s.lineTo(-.018,-.005);s.closePath();const f=new THREE.Mesh(new THREE.ShapeGeometry(s),mfBasic(c,{side:THREE.DoubleSide}));f.position.z=.115;f.rotation.set(Math.PI/2,0,0);const fg=new THREE.Group();fg.rotation.z=r;fg.add(f);dg.add(fg);}
+  dg.scale.setScalar(3.2);return dg;}
+/* 🟩 the chalk scoreboard */
+function mfMChalk(){const g=new THREE.Group();box(g,1.3,1.0,.05,'#6b3f22',0,-.5,0,{ol:.01});
+  const cv=document.createElement('canvas');cv.width=512;cv.height=390;const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;const p=new THREE.Mesh(new THREE.PlaneGeometry(1.18,.9),new THREE.MeshBasicMaterial({map:t}));p.position.z=.03;g.add(p);
+  box(g,1.2,.04,.1,'#6b3f22',0,-.52,.05,{ol:.006});g.userData.cv=cv;g.userData.tex=t;return g;}
 /* 🖼️ real paintings drawn on a canvas (no words), in clean bevelled gold frames */
 const MF_PAINT={
   don(x,w,h){let gr=x.createRadialGradient(w*.5,h*.4,10,w*.5,h*.5,w*.7);gr.addColorStop(0,'#3a6b4e');gr.addColorStop(1,'#0f2a1e');x.fillStyle=gr;x.fillRect(0,0,w,h);
@@ -3843,31 +3849,9 @@ const MF_LBL={};function mfMBottle(c,kind=0){
   return g;
 }
 
-function mfMBarStool(c='#8c1c2c'){
-  const g=new THREE.Group(),gold='#d8a44d',brass='#ba8638',dark='#4d4247';
-  g.add(mfLathe([[0,0],[.273,0],[.284,.023],[.281,.038],[.246,.056],[.135,.071],[.092,.082],[0,.082]],dark,{seg:20}));
-  const ring=(r,t,y,segments,sides,outline)=>{
-    const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,sides,segments),mat(gold));m.rotation.x=-Math.PI/2;m.position.y=y;g.add(m);
-    if(outline)hull(g,new THREE.TorusGeometry(r,t+outline,sides,segments),m,{});
-  };
-  ring(.283,.009,.037,20,4);
-  g.add(mfLathe([[0,.062],[.103,.062],[.103,.081],[.072,.111],[.068,.206],[.094,.239],[.094,.277],[.070,.302],[.061,.449],[.069,.503],[.093,.534],[.092,.552],[.074,.578],[.107,.608],[0,.608]],brass,{seg:12}));
-  for(const [r,y] of [[.106,.081],[.098,.241],[.098,.275],[.097,.541]]){
-    const band=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.009,12,1,true),mat(gold));
-    band.position.y=y;g.add(band);
-  }
-  for(const a of [0,Math.PI*2/3,Math.PI*4/3]){
-    const spoke=new THREE.Group();spoke.rotation.y=a;g.add(spoke);
-    cyl(spoke,.013,.013,.121,gold,.1455,.258,0,{rz:Math.PI/2,center:true,seg:6,ol:false});
-  }
-  ring(.208,.018,.258,20,5,.005);
-  cyl(g,.144,.103,.025,dark,0,.592,0,{seg:12,ol:false});
-  g.add(mfLathe([[0,.609],[.153,.609],[.200,.633],[.216,.651],[.226,.686],[.216,.721],[.185,.743],[.116,.753],[0,.757]],c,{seg:20}));
-  ring(.216,.009,.651,20,4);
-  for(const mesh of bake(g,false))mesh.receiveShadow=false;
-  return g;
-}
-
+/* 🪑 a simple bar stool (4 Dec, owner: simpler): a round red cushion, a brass pole and a round foot, nothing more */
+function mfMStool(){const g=new THREE.Group();cyl(g,.2,.22,.05,'#5a2e14',0,0,0,{seg:16,ol:.008});cyl(g,.035,.035,.62,'#e0ad4a',0,.05,0,{seg:10,ol:.006});
+  cyl(g,.21,.21,.1,'#c0392b',0,.67,0,{seg:18,ol:.01});return g;}
 function mfMBoothBench(c='#9a2a3a'){
   const g=new THREE.Group(),wood='#4a2c1c',gold='#d8a44d',seat=shade(c,.11),piping=shade(c,.17),seamColor=shade(c,-.11);
   // Seat the cushion and brass strip well inside the plinth while leaving their faces proud.
@@ -4357,15 +4341,14 @@ const MF_VH=[4.35,1.5],MF_BH=[5.9,1.5],MF_BCH=[8.7,-3.4],MF_CH=[8.7,-5.0],MF_RIN
 const mfFace=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);function mfRoomOf(x,z){return x<5?'V':z<-4.3?'C':'B';}
 /* where the regulars hang out. [x,z,ry,pose,h,via,group] — pose s=sit t=stand; h = seat height; via = the way into a spot behind a table;
    group = people in the same group face each other and chat (4 Dec, owner: "they need to interact with each other") */
-const MF_GRP={fire:[2.6,-2.95],gram:[-4.1,-2.1],door:[-.6,2.6],trio:[8.55,-1.25],juke:[6.4,3.1],dart:[10.3,-9.9],bar:[12.2,0],booth1:[8.2,3.3],booth2:[10.55,3.3],cards:[8.8,-7.3],sofa:[-3.6,1.2]};
+const MF_GRP={fire:[2.6,-2.95],gram:[-4.1,-2.1],door:[-.6,2.6],trio:[8.55,-1.25],juke:[6.4,3.1],dart:[8.8,-10.3],bar:[12.2,0],booth1:[8.2,3.3],booth2:[10.55,3.3],sofa:[-3.6,1.2]};
 const MF_SPOTS=[
   [-4.22,.8,Math.PI/2,'s',0,null,'sofa'],[-4.22,1.62,Math.PI/2,'s',0,null,'sofa'],[2.05,-2.6,0,'t',0,null,'fire'],[3.15,-2.55,0,'t',0,null,'fire'],[-3.75,-1.55,0,'t',0,null,'gram'],[-3.55,-2.6,0,'t',0,null,'gram'],
   [-1.05,3.3,0,'t',0,null,'door'],[-.15,3.35,0,'t',0,null,'door'],[3.6,-.4,mfFace(3.6,-.4,0,0),'t',0,null,null],
   [11.1,-1.8,Math.PI/2,'s',.3,null,'bar'],[11.1,-.6,Math.PI/2,'s',.3,null,'bar'],[11.1,.6,Math.PI/2,'s',.3,null,'bar'],[11.1,1.8,Math.PI/2,'s',.3,null,'bar'],
   [7.6,3.25,Math.PI/2,'s',0,[[7.6,2.35]],'booth1'],[8.8,3.25,-Math.PI/2,'s',0,[[8.8,2.35]],'booth1'],[10.0,3.25,Math.PI/2,'s',0,[[10.0,2.35]],'booth2'],[11.15,3.25,-Math.PI/2,'s',0,[[11.15,2.35]],'booth2'],
   [6.0,2.35,0,'t',0,null,'juke'],[6.85,2.3,0,'t',0,null,'juke'],[8.0,-1.2,0,'t',0,null,'trio'],[8.85,-1.75,0,'t',0,null,'trio'],[8.95,-.75,0,'t',0,null,'trio'],
-  [8.8,-6.12,Math.PI,'s',0,[[8.8,-5.4]],'cards'],[8.8,-8.48,0,'s',0,[[7.0,-5.6],[7.0,-9.2],[8.8,-9.2]],'cards'],[7.62,-7.3,Math.PI/2,'s',0,[[6.95,-5.6],[6.95,-7.3]],'cards'],[9.98,-7.3,-Math.PI/2,'s',0,[[9.8,-5.9],[10.65,-6.9],[10.65,-7.3]],'cards'],
-  [9.85,-9.25,0,'t',0,[[9.8,-5.9],[10.65,-6.4],[10.65,-8.7]],'dart'],[10.75,-9.15,0,'t',0,[[9.8,-5.9],[10.65,-6.4],[10.65,-8.6]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
+  [7.4,-6.5,0,'t',0,[[8.7,-5.4]],'dart'],[10.2,-6.4,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
     if(pose==='t'&&grp){const c=MF_GRP[grp];ry=mfFace(x,z,c[0],c[1]);}return{x,z,ry,pose,h,room:mfRoomOf(x,z),ra:Math.atan2(x,z),via:via||[],grp};});
 const mfRing=a=>[Math.sin(a)*MF_RING,Math.cos(a)*MF_RING];
 function mfArc(pts,a1,a2){let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const n=Math.ceil(Math.abs(d)/.4);for(let i=1;i<n;i++)pts.push(mfRing(a1+d*i/n));}
@@ -4404,7 +4387,7 @@ function mfDeal(G){G.n=(G.n||0)+1;G.rid=G.id+'.'+G.n;G.d=0;G.hi=[];
 function mfEndGame(){const G=MF.g;if(!G)return;G.seats=G.seats.filter(s=>!s.b).map(s=>Object.assign(s,{al:true,r:'',how:null}));G.ph='lobby';G.t=0;G.d=0;G.gb=[];G.np={};G.vt={};G.rd={};G.out=null;G.sv=false;G.win=null;G.ck=[];G.bc=[];G.ev='';MF.botPlan=null;MF.act={};SFX.pop();}
 /* the people: 8 regulars and the barman, drawn the same for everyone (shared clock + the host's list) */
 function mfNpcs(v,dt){const L=LOC.mafia,now=realMs();if(!L.npc){L.npc=[];MF_BOTS.forEach((b,i)=>{const p=makePerson(Object.assign({},DEFAULT_LOOK,{skin:b[1],hair:b[2],style:b[3],hat:b[4],hatc:b[5]||'#1c1c26',top:b[6],bottom:'#4a3d5c',shoes:'#2e2347',outfit:'sweater',nohat:true}));bakePerson(p);p.ghost=false;L.botG.add(p.root);L.npc.push(p);});
-    const bm=makePerson(Object.assign({},DEFAULT_LOOK,{skin:'#e0a77a',hair:'#2a1a10',style:'short',hat:'none',top:'#f4ead2',bottom:'#1c1c26',shoes:'#111111',outfit:'sweater',nohat:true}));bakePerson(bm);bm.root.position.set(12.7,.42,0);box(L.botG,.55,.42,5,'#3a2216',12.7,0,0,{ol:false});bm.root.rotation.y=-Math.PI/2;L.botG.add(bm.root);L.barman=bm;}
+    const bm=makePerson(Object.assign({},DEFAULT_LOOK,{skin:'#e0a77a',hair:'#2a1a10',style:'short',hat:'none',top:'#f4ead2',bottom:'#1c1c26',shoes:'#111111',outfit:'sweater',nohat:true}));bakePerson(bm);bm.root.position.set(12.7,.42,0);box(L.botG,.55,.42,5,'#3a2216',12.7,0,0,{ol:false});bm.root.rotation.y=-Math.PI/2;L.botG.add(bm.root);L.barman=bm;box(bm.arms[0],.16,.03,.12,'#ffffff',0,-.62,.02,{ol:.004});}   /* his cleaning cloth */
   const inGame=new Set();MF.npcPos=MF.npcPos||[];
   L.npc.forEach((p,i)=>{const st=mfNpcState(i,now,v);if(st.game)inGame.add(i);
     if(MF.wasIn&&MF.wasIn.has(i)&&!st.game){const q=MF.npcPos[i]||st;MF.rel[i]={from:{x:q.x,z:q.z,room:mfRoomOf(q.x,q.z),ra:Math.atan2(q.x,q.z)},t:now};}   /* got up from the table: walks back */
@@ -4421,7 +4404,8 @@ function mfNpcs(v,dt){const L=LOC.mafia,now=realMs();if(!L.npc){L.npc=[];MF_BOTS
         if(laugh){p.head.rotation.x=-.18+.08*Math.sin(t*14);p.b.position.y+=.015*Math.abs(Math.sin(t*14));}
         else if(talk){p.arms[0].rotation.x=-.7+.35*Math.sin(t*6.5);p.arms[1].rotation.x=-.4+.25*Math.sin(t*5.1+1);p.head.rotation.x=.06*Math.sin(t*7);}
         else{p.head.rotation.x=.05+.04*Math.sin(t*1.3+i);p.head.rotation.z=.08*Math.sin(t*.7+i);}}}}
-  if(L.barman){const ph=performance.now()/1000,sv=performance.now()-(MF.served||-1e9)<2600;L.barman.arms[0].rotation.x=-.9+Math.sin(ph*3)*.25;L.barman.arms[1].rotation.x=sv?-2.4:L.barman.arms[1].rotation.x*.9;L.barman.head.rotation.y=sv?0:Math.sin(ph*.4)*.5;}   /* he wipes a glass; serving, he holds it up */
+  if(L.barman){const B=L.barman,ph=performance.now()/1000,sv=performance.now()-(MF.served||-1e9)<2600;   /* he wipes the counter with a cloth, looks up at the room; serving, he holds the glass out */
+    B.arms[0].rotation.x=sv?-1.5:-1.05+.06*Math.sin(ph*5);B.arms[0].rotation.z=sv?0:.32*Math.sin(ph*2.6);B.arms[1].rotation.x=sv?-1.2:-.25;B.arms[1].rotation.z=0;B.head.rotation.x=sv?0:.28+.05*Math.sin(ph*2.6);B.head.rotation.y=sv?0:.3*Math.sin(ph*.35);}   /* he wipes a glass; serving, he holds it up */
   /* 💬 now and then a regular who is not at the table says something (seeded, so everyone sees the same) */
   const k=Math.floor(now/4200);if(k!==MF.chatK){MF.chatK=k;const gs=MF.npcPos.map((q,j)=>q&&q.grp?j:-1).filter(j=>j>=0),i=gs.length&&mfHash('mfg'+k)%3?gs[Math.floor(now/2800+mfHash(MF.npcPos[gs[0]].grp)%7)%gs.length]:mfHash('mfchat'+k)%MF_BOTS.length,q=MF.npcPos[i];
     if(q&&!inGame.has(i)&&mfRoomOf(q.x,q.z)===mfRoomOf(P.x-L.ox,P.z-L.oz)){const LN=q.grp==='bar'?MF_BARL:q.grp?MF_GRPL:MF_IDLE,t=LN[mfHash('mfline'+k)%LN.length];MF.bubbles=MF.bubbles.filter(b=>b.n!==i);MF.bubbles.push({n:i,txt:t,t:performance.now()});if(MF.bubbles.length>3)MF.bubbles.shift();}}}
@@ -4446,7 +4430,6 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   box(sh,.7,1.05,5.4,'#4a2c1c',11.95,0,0,{ol:.012});box(sh,.86,.08,5.6,'#c9a25a',11.95,1.05,0,{ol:.01});box(sh,.06,.06,5.2,'#c9a25a',11.55,.25,0,{ol:false});col(L,11.6,-2.8,12.3,2.8);col(L,12.3,-4,13.3,4);   /* behind the bar is the barman's: guests stay out (4 Dec) */
   for(const y of[1.25,1.75])box(sh,.3,.05,4.6,'#6b4026',13.15,y,0,{ol:.008});
 
-  if(typeof mfMBarStool!=='function')for(const z of[-1.8,-.6,.6,1.8]){cyl(sh,.2,.2,.07,'#7a1f2e',11.1,.68,z,{seg:14,ol:.008});cyl(sh,.04,.04,.68,'#c9a25a',11.1,0,z,{seg:6,ol:false});cyl(sh,.16,.18,.03,'#c9a25a',11.1,0,z,{seg:12,ol:false});}
   /* two booths by the front wall */
   for(const bx of[8.2,10.55]){box(sh,.8,.06,.7,'#6b4026',bx,.72,3.3,{ol:.01});box(sh,.12,.72,.12,'#4a2c1c',bx,0,3.3,{ol:false});
     for(const s of[-1,1]){if(typeof mfMBoothBench==='function'){const b=mfMBoothBench();b.position.set(bx+s*.68,0,3.3);b.rotation.y=-s*Math.PI/2;sh.add(b);}else{box(sh,.45,.42,.9,'#9a2a3a',bx+s*.68,0,3.3,{ol:.01});box(sh,.12,.55,.9,'#9a2a3a',bx+s*.86,.42,3.3,{ol:.01});}}col(L,bx-.95,2.8,bx+.95,4);}
@@ -4460,13 +4443,11 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   wall(.3,6.6,6.15,-7.3);wall(.3,6.6,11.45,-7.3);wall(5.6,.3,8.8,-10.45);
   wains(.05,6,6.33,-7.3);wains(.05,6,11.27,-7.3);wains(5,.05,8.8,-10.27);mould(.12,6,6.36,-7.3);mould(.12,6,11.24,-7.3);mould(5,.12,8.8,-10.24);mould(5,.12,8.8,-4.36);
   col(L,5.6,-10.6,6.3,-4.3);col(L,11.3,-10.6,12,-4.3);col(L,6,-11,11.6,-10.3);
-  cyl(sh,1.02,1.02,.07,'#4a2c1c',8.8,.68,-7.3,{seg:40,ol:.012});cyl(sh,.93,.93,.02,'#1f7a4a',8.8,.745,-7.3,{seg:40,ol:false});{const r=new THREE.Mesh(new THREE.TorusGeometry(.97,.035,8,40),mat('#e0ad4a'));r.rotation.x=Math.PI/2;r.position.set(8.8,.75,-7.3);sh.add(r);}cyl(sh,.12,.16,.62,'#4a2c1c',8.8,.06,-7.3,{seg:16,ol:.008});cyl(sh,.5,.55,.07,'#4a2c1c',8.8,0,-7.3,{seg:24,ol:.008});   /* a round green-felt card table with a brass rail */col(L,7.75,-8.35,9.85,-6.25);
 
-  for(const [x,z,ry] of[[8.8,-6.12,Math.PI],[8.8,-8.48,0],[7.62,-7.3,Math.PI/2],[9.98,-7.3,-Math.PI/2]]){const c=buildFurn('chair','#9a2a3a');c.position.set(x+Math.sin(ry)*-.06,0,z+Math.cos(ry)*-.06);c.rotation.y=ry;sh.add(c);}
   {const s=buildFurn('shelf',null);s.position.set(6.6,0,-9.2);s.rotation.y=Math.PI/2;sh.add(s);col(L,6.3,-9.8,7.0,-8.6);}
   {const a=buildFurn('armchair','#7a1f2e');if(a){a.position.set(10.6,0,-5.2);a.rotation.y=-Math.PI*.75;sh.add(a);col(L,10.1,-5.7,11.1,-4.7);}}
   {const f=buildFurn('plant',null);f.position.set(10.8,0,-10.0);sh.add(f);}
-  {const r=buildFurn('rug','#7a4a2a');r.position.set(8.8,.005,-7.3);r.scale.set(1.45,1,1.45);sh.add(r);}
+  box(sh,1.6,.012,.08,'#ffd45c',8.8,0,-7.4,{ol:false});   /* 🎯 the throw line, 2.9 m from the board */
 }
 /* 💡 4 Dec (owner: "lights and lamps like we do in the game, with real lighting"): the game's own lamps (the Decorate shop's), switched on.
    lampTick lights them like at home: a soft pool of light in the lamp's colour, a glow round the shade, and the 4 nearest give real light (you, people, furniture, shadows). */
@@ -4476,12 +4457,38 @@ function mfSconceLamps(L){const list=[];L.g.traverse(o=>{if(o.userData.sconce)li
   for(const o of list){L.items.attach(o);o.userData.fl=0;lampPool(o,true,'#ffcf80');if(o.userData.pool)o.userData.pool.visible=false;}}
 /* 🪑 sit anywhere: the sofa, the bar stools, the booths, the card table (a seat a regular sits on says "Taken");
    🍹 order at the bar: the barman's menu card (4 Dec, owner: "why can't I buy anything or sit on chairs") */
+/* 🎯 darts (4 Dec, owner): stand on the line, aim with your view, throw 3 darts; the chalkboard keeps the score (only on your screen) */
+const MF_DBS=2.4,MF_DBY=1.78,MFD={on:false,n:0,round:[],rounds:[],best:0,board:null,chalk:null,fly:[],stuck:[]};
+const MF_DN=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+function mfDartScore(dx,dy){const px=Math.hypot(dx,dy)/.25*256;if(px>200)return 0;if(px<=10)return 50;if(px<=22)return 25;
+  const a=Math.atan2(-dy,dx),i=((Math.round((a+Math.PI/2)/(Math.PI*2/20))%20)+20)%20,n=MF_DN[i];return px>=170?n*2:px>=95&&px<=110?n*3:n;}
+function mfDartDraw(){const c=MFD.chalk;if(!c)return;const cv=c.userData.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#1f3b2c';x.fillRect(0,0,W,H);
+  x.fillStyle='#f6f1e4';x.textAlign='center';x.textBaseline='middle';x.font='900 46px "Baloo 2",sans-serif';x.fillText('🎯',W/2,40);
+  for(let k=0;k<3;k++){const v=MFD.round[k];x.strokeStyle='rgba(246,241,228,.7)';x.lineWidth=5;x.beginPath();x.arc(W*(.22+k*.28),125,48,0,7);x.stroke();if(v!=null){x.fillStyle=v===50?'#ffd45c':'#f6f1e4';x.font='900 44px "Baloo 2",sans-serif';x.fillText(String(v),W*(.22+k*.28),128);}}
+  const tot=MFD.round.reduce((a,b)=>a+b,0);x.fillStyle='#f6f1e4';x.font='900 64px "Baloo 2",sans-serif';x.fillText('= '+tot,W/2,225);
+  x.font='800 34px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';x.fillText(MFD.rounds.slice(-4).join('  ·  ')||' ',W/2,295);
+  x.fillStyle='#ffd45c';x.font='900 40px "Baloo 2",sans-serif';x.fillText('⭐ '+MFD.best,W/2,350);c.userData.tex.needsUpdate=true;}
+function mfDartStart(L){if(MFD.round.length>=3)MFD.round=[];for(const d of MFD.stuck)d.parent&&d.parent.remove(d);MFD.stuck=[];MFD.on=true;MFD.n=0;
+  P.sit={x:L.ox+8.8,z:L.oz-7.1,yaw:0,h:1.5,tg:MFD_T};P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=.02;SFX.pop();mfDartDraw();toast('🎯',1.2);
+  if(!MFD.ani){MFD.ani=1;MFM.anim.push(dt=>{for(let k=MFD.fly.length-1;k>=0;k--){const f=MFD.fly[k];f.t+=dt/.32;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.25*Math.sin(u*Math.PI);if(u>=1){MFD.fly.splice(k,1);f.done();}}
+    if(MFD.on&&!(P.sit&&P.sit.tg===MFD_T))MFD.on=false;});}}
+function mfThrow(){if(!MFD.on||MFD.n>=3||MFD.fly.length)return;const L=LOC.mafia,c=camera.getWorldPosition(new THREE.Vector3()),dir=new THREE.Vector3();camera.getWorldDirection(dir);
+  const zf=L.oz-10.29+.027*MF_DBS;if(dir.z>-.05){SFX.no();return;}const k=(zf-c.z)/dir.z,hit=c.clone().addScaledVector(dir,k);
+  const wob=()=>(Math.random()+Math.random()-1)*.06,ts=performance.now()/1000;hit.x+=wob()+.03*Math.sin(ts*1.7);hit.y+=wob()+.03*Math.sin(ts*2.3);   /* a little wobble: your own game, so plain random is fine */
+  const dx=(hit.x-(L.ox+8.8))/MF_DBS,dy=(hit.y-MF_DBY)/MF_DBS,onBoard=Math.hypot(dx,dy)<=.27,sc=mfDartScore(dx,dy);
+  const m=mfDartMesh(['#ff5d6c','#5fd4b0','#ffd45c'][MFD.n%3]);m.rotation.set(-.5,.25*(MFD.n-1),0);scene.add(m);   /* tilted, so you see the shaft and the flights */MFD.n++;SFX.tap();
+  const end=onBoard?hit.clone():new THREE.Vector3(hit.x,Math.max(.05,hit.y-.6),zf+.02);
+  MFD.fly.push({m,t:0,a:c.clone().add(new THREE.Vector3(.12,-.15,0)),b:end,done:()=>{MFD.stuck.push(m);MFD.round.push(sc);
+    if(sc>=50)SFX.yay();else if(sc>0)SFX.coin();else SFX.no();popText(sc>0?'+'+sc:'miss',sc>=50?'coin':'');
+    if(MFD.round.length>=3){const tot=MFD.round.reduce((a,b)=>a+b,0);MFD.rounds.push(tot);if(tot>MFD.best){MFD.best=tot;if(tot>0)toast('⭐ '+tot+'!',2);}}mfDartDraw();}});}
+const MFD_T={icon:'🎯',label:()=>MFD.n<3?'Throw 🎯 '+(3-MFD.n):'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
 function mfSeatTaken(sp){return(MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3);}
-function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry);
-    inter(L,{x:sp.x+fx*.45,z:sp.z+fz*.45,r:1.05,icon:'🪑',label:()=>mfSeatTaken(sp)?'Taken by a regular':'Sit down',act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
+function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry),bar=sp.grp==='bar';
+    inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?1.4:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>mfSeatTaken(sp)?'Taken by a regular':'Sit down',act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
       P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
       if(sp.grp==='bar'){toast('🍹 "What\'ll it be, kid?"',2.4);setTimeout(()=>{if(P.sit&&mfIn())mfMenu();},700);}else toast('Comfy! Move to stand up.',2);}});}
-  inter(L,{x:10.75,z:0,r:1.2,icon:'🍹',label:'Order at the bar',pri:()=>true,act:()=>mfMenu()});}
+  inter(L,{x:12.5,z:0,r:2.8,y:1.7,icon:'🍹',label:'Order at the bar',act:()=>mfMenu()});
+  inter(L,{x:8.8,z:-7.1,r:1.3,icon:'🎯',label:'Play darts',act:()=>mfDartStart(L)});}   /* look at the barman to order, at a stool to sit */
 const MF_MENU=[['soda','🥤','Fizzy Soda','Cherry, lime or grape',4,8],['lemonade','🍋','Lemonade','Fresh squeezed, lots of ice',5,12],['cocoa','☕','Hot Cocoa','With whipped cream',6,14],
   ['cannoli','🥐','Cannoli','Crispy shell, sweet filling',8,16],['gelato','🍨','Gelato','Pistachio & strawberry',9,18],['meatballs','🍝','Spaghetti & Meatballs','Nonna Rosa\'s recipe',14,32]];
 function mfMenu(){SFX.tap();openPanel(`<div class="mfMenu"><div class="mfMenuTop"><span class="mfMenuNeon">🎷 The Back Bar</span><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
@@ -4494,14 +4501,15 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
   /* 🎷 Back Bar: a big neon over the bottles, fancy soda bottles, bar stools, paintings */
   
   const BOT=['#5fd4b0','#ff5d6c','#ffd45c','#7cc8ff','#ff9a3c','#b98cff'];for(const y of[1.28,1.78])for(let i=0;i<9;i++)own(mfMBottle(BOT[(i+(y>1.5?3:0))%6],i+(y>1.5?1:0)),13.12,y,-1.95+i*.49,-Math.PI/2);
-  if(typeof mfMBarStool==='function')for(const z of[-1.8,-.6,.6,1.8])own(mfMBarStool('#8c1c2c'),11.1,0,z,Math.PI/2);
+  for(const z of[-1.8,-.6,.6,1.8])own(mfMStool(),11.1,0,z,Math.PI/2);
   own(mfMPainting('pasta',.8,.62),5.31,1.55,-1.9,Math.PI/2);own(mfMPainting('wain-top-hats',1.0,.77),9.3,1.6,3.99,Math.PI);
   
   for(const [x,z,ry] of[[13.29,-3.0,-Math.PI/2],[5.31,-3.0,Math.PI/2],[7.0,3.99,Math.PI],[11.6,3.99,Math.PI]])own(mfMSconce(),x,0,z,ry);
   /* 🃏 Card Room: a real dartboard, cards on the table, paintings */
-  own(mfMDart(),10.3,1.62,-10.29,0);own(mfMCardSet(4),8.8,.766,-7.3,.3);
-  own(mfMPainting('ronner-kittens',1.2,.74),8.0,1.55,-10.29,0);own(mfMPainting('aces',.7,.55),6.31,1.6,-5.6,Math.PI/2);own(mfMPainting('dice',.6,.5),6.31,1.6,-8.0,Math.PI/2);own(mfMPainting('trophy',.6,.5),11.29,1.6,-8.6,-Math.PI/2);
-  for(const [x,z,ry] of[[11.29,-6.4,-Math.PI/2],[6.31,-6.8,Math.PI/2]])own(mfMSconce(),x,0,z,ry);}
+  {const d=own(mfMDart(),8.8,MF_DBY,-10.29,0);d.scale.setScalar(MF_DBS);MFD.board=d;}   /* a big dartboard (owner) */
+  MFD.chalk=own(mfMChalk(),6.31,1.55,-6.3,Math.PI/2);mfDartDraw();
+  own(mfMPainting('ronner-kittens',1.2,.74),11.29,1.65,-7.0,-Math.PI/2);own(mfMPainting('trophy',.6,.5),11.29,1.6,-8.9,-Math.PI/2);
+  for(const [x,z,ry] of[[11.29,-5.3,-Math.PI/2],[6.31,-7.65,Math.PI/2]])own(mfMSconce(),x,0,z,ry);}
 
 /* --- the bots in the room (everyone draws them from the shared seats) --- */
 /* --- chat: everyone's phrases into the log and as bubbles --- */
