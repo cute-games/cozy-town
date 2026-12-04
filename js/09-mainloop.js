@@ -3332,20 +3332,75 @@ function mfCanvasTex(w,h,draw){const c=document.createElement('canvas');c.width=
 function mfDisc(r,tex,col){return new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({map:tex,color:col||'#ffffff'}));}
 /* 🎵 gramophone on a turned walnut side table */
 function mfMGramophone(){const g=new THREE.Group(),W='#7a3e1e',B='#e0ad4a';
-  g.add(mfLathe([[0,0],[.28,0],[.29,.04],[.16,.07],[.09,.12],[.08,.2],[.12,.24],[.08,.28],[.075,.36],[.13,.42],[.08,.48],[.07,.58],[.13,.63],[.14,.66],[0,.66]],'#5a2e14',{seg:20}));
+  const stem=new THREE.Path();
+  stem.moveTo(0,0);
+  stem.lineTo(.255,0);
+  stem.bezierCurveTo(.28,0,.29,.012,.29,.031);
+  stem.bezierCurveTo(.29,.061,.272,.072,.237,.076);
+  stem.bezierCurveTo(.135,.089,.092,.146,.092,.247);
+  stem.bezierCurveTo(.092,.34,.102,.456,.125,.539);
+  stem.bezierCurveTo(.139,.589,.16,.609,.16,.638);
+  stem.bezierCurveTo(.16,.652,.153,.66,.14,.66);
+  stem.lineTo(0,.66);
+  const stemGeo=new THREE.LatheGeometry(stem.getPoints(3),20);
+  const stemInk=new THREE.Mesh(stemGeo,OL);
+  stemInk.scale.set(1.05,1,1.05);
+  g.add(new THREE.Mesh(stemGeo,mat('#5a2e14')),stemInk);
   cyl(g,.36,.36,.045,'#a0602e',0,.66,0,{seg:28,ol:.01});
   box(g,.64,.26,.54,W,0,.705,0,{ol:.012});box(g,.68,.035,.58,'#5a2e14',0,.705,0,{ol:.006});box(g,.68,.03,.58,B,0,.96,0,{ol:.005});
-  for(const [sx,sz] of[[-1,-1],[1,-1],[-1,1],[1,1]])box(g,.05,.26,.05,B,sx*.31,.705,sz*.26,{ol:false});box(g,.4,.14,.01,'#5a2e14',0,.76,.275,{ol:false});box(g,.44,.18,.008,B,0,.74,.272,{ol:false});
+  for(const [sx,sz] of[[-1,-1],[1,-1],[-1,1],[1,1]])box(g,.05,.26,.05,B,sx*.31,.705,sz*.26,{ol:false});
+  box(g,.44,.18,.032,B,0,.74,.27,{ol:.004});
+  box(g,.385,.14,.014,'#502414',0,.76,.284,{ol:false});
+  for(const y of [.773,.817,.861])box(g,.39,.026,.022,'#e8b65b',0,y,.289,{ol:false});
   cyl(g,.022,.022,.06,B,.32,.8,.08,{seg:8,ol:false,rz:Math.PI/2,center:true});box(g,.025,.11,.025,B,.355,.76,.08,{ol:false});sph(g,.025,'#5a2e14',.355,.71,.08,{ws:8,hs:6,ol:false});
   const tt=new THREE.Group();tt.position.set(-.04,.995,.02);g.add(tt);cyl(tt,.2,.2,.016,'#1c1c26',0,0,0,{seg:32,ol:.005});
   {const lb=mfDisc(.06,mfCanvasTex(64,64,(x)=>{x.fillStyle='#c0392b';x.fillRect(0,0,64,64);x.fillStyle='#ffd45c';x.beginPath();x.arc(32,32,6,0,7);x.fill();}));lb.rotation.x=-Math.PI/2;lb.position.y=.017;tt.add(lb);}
   for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.09+i*.026,.0025,4,36),mfBasic('#3a3a4a'));r.rotation.x=Math.PI/2;r.position.y=.017;tt.add(r);}MFM.anim.push(dt=>{tt.rotation.y+=dt*3.5;});
   cyl(g,.04,.045,.08,B,.19,.99,-.15,{seg:10,ol:.004});
   {const a=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.19,1.07,-.15),new THREE.Vector3(.14,1.07,-.04),new THREE.Vector3(.04,1.045,.06)]),12,.012,8),mat(B));g.add(a);cyl(g,.05,.05,.03,'#cfa860',.02,1.015,.07,{seg:16,ol:.004,rx:Math.PI/2,center:true});}
-  const pts=[];for(let i=0;i<=18;i++){const t=i/18;pts.push([.028+.06*t+.3*Math.pow(t,3.2),t*.6]);}pts.push([.4,.61],[.405,.6]);
-  const hg=new THREE.Group();hg.position.set(.02,1.26,-.2);hg.rotation.x=1.2;g.add(hg);hg.add(mfLathe(pts,B,{seg:36}));
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(.4,.018,8,40),mat('#f0c060'));rim.rotation.x=Math.PI/2;rim.position.y=.605;hg.add(rim);
-  for(let k=0;k<8;k++){const a=k/8*Math.PI*2,rib=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.filter((_,i)=>i%3===0).map(([r,y])=>new THREE.Vector3(Math.cos(a)*(r+.004),y,Math.sin(a)*(r+.004)))),12,.006,4),mat('#c8913a'));hg.add(rib);}
+  // Follow the outside up, around the rolled lip, then back down into the throat.
+  const bellProfile=[],bellColors=[];
+  const brass=new THREE.Color(B),lip=new THREE.Color('#f0c060'),throat=new THREE.Color('#70391d');
+  const bellPoint=(r,y,color)=>{bellProfile.push(new THREE.Vector2(r,y));bellColors.push(color);};
+  const lipR=.399,lipY=.603,roll=.019,startAngle=-1.07;
+  const outerR=lipR+roll*Math.cos(startAngle),outerY=lipY+roll*Math.sin(startAngle);
+  const innerR=lipR-roll*Math.cos(startAngle),innerY=lipY-roll*Math.sin(startAngle);
+  const flareSteps=11,rollSteps=8;
+  for(let i=0;i<=flareSteps;i++){
+    const t=i/flareSteps;
+    bellPoint(.038+.05*t+(outerR-.088)*t**3.2,outerY*t,brass);
+  }
+  for(let i=1;i<=rollSteps;i++){
+    const a=startAngle+Math.PI*i/rollSteps;
+    bellPoint(lipR+roll*Math.cos(a),lipY+roll*Math.sin(a),lip);
+  }
+  for(let i=1;i<=flareSteps;i++){
+    const t=1-i/flareSteps;
+    bellPoint(.022+(innerR-.022)*t**3.15,.048+(innerY-.048)*t,throat.clone().lerp(lip,t*t));
+  }
+  bellPoint(.013,.035,throat);
+  bellPoint(0,.035,throat);
+
+  const bellSeg=32,bellGeo=new THREE.LatheGeometry(bellProfile,bellSeg);
+  const normals=bellGeo.getAttribute('normal'),colors=new Float32Array(normals.count*3);
+  // Revolve the profile normals too, so both sides of the lathe seam shade alike.
+  for(let row=0;row<bellProfile.length;row++){
+    const before=bellProfile[Math.max(0,row-1)],after=bellProfile[Math.min(row+1,bellProfile.length-1)];
+    const normal=new THREE.Vector2(after.y-before.y,before.x-after.x).normalize();
+    for(let i=0;i<=bellSeg;i++){
+      const a=i%bellSeg*Math.PI*2/bellSeg,index=i*bellProfile.length+row;
+      normals.setXYZ(index,normal.x*Math.sin(a),normal.y,normal.x*Math.cos(a));
+      bellColors[row].toArray(colors,index*3);
+    }
+  }
+  bellGeo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  const bellBase=mat('#ffffff'),bellMat=bellBase.clone();
+  bellMat.vertexColors=true;
+  bellMat.onBeforeCompile=bellBase.onBeforeCompile;
+  const bell=new THREE.Mesh(bellGeo,bellMat);
+  bell.position.set(.02,1.26,-.2);
+  bell.rotation.x=1.2;
+  g.add(bell);
   {const n=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.19,1.07,-.15),new THREE.Vector3(.15,1.17,-.24),new THREE.Vector3(.02,1.26,-.2)]),14,.04,10),mat(B));g.add(n);}
   return g;}
 /* 🕰️ a grand grandfather clock */
