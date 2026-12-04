@@ -4100,7 +4100,7 @@ function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',
   for(const s of[-1,1]){box(sh,.5,2.72,.1,'#8c1c2c',s*1.2,0,-hz+.2,{ol:.012});box(sh,.56,.07,.14,'#c9a25a',s*1.2,1.25,-hz+.2,{ol:.008});   /* tie-back */}
   /* furniture: piano, fireplace, clock, coat rack, bookshelf, plants, sofa, rug */
   const put=(t,c,x,z,ry,s)=>{const f=buildFurn(t,c);f.position.set(x,0,z);f.rotation.y=ry||0;if(s)f.scale.setScalar(s);sh.add(f);return f;};
-  put('piano','#1c1c26',-3.6,-3.68,0);put('shelf',null,-4.75,-.6,Math.PI/2);put('plant',null,-4.55,3.45,0);put('plant',null,4.55,-3.62,0);
+  if(typeof mfMPiano!=='function')put('piano','#1c1c26',-3.6,-3.68,0);put('shelf',null,-4.75,-.6,Math.PI/2);put('plant',null,-4.55,3.45,0);put('plant',null,4.55,-3.62,0);
   if(typeof mfMChesterfield==='function'){const so=mfMChesterfield('#8c1c2c');so.position.set(-4.53,0,1.2);so.rotation.y=Math.PI/2;sh.add(so);}else put('sofa','#7a1f2e',-4.57,1.2,Math.PI/2,.9);   /* back against the wall */
   {const r=put('rug','#4a1820',0,0,0);r.scale.set(1.45,1,1.45);r.position.y=.005;}
   col(L,-4.4,-4,-2.8,-3.35);col(L,1.6,-4,3.6,-3.0);col(L,4.45,-3.35,5,-2.45);col(L,-5,-1.2,-4.5,0);col(L,-5,.2,-4.05,2.2);col(L,-4.95,-2.45,-4.25,-1.75);
@@ -4109,7 +4109,7 @@ function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',
   L.cone.userData.keep=1;bake(sh,true);
   /* the club's own models (they move, glow or carry pictures, so they stay out of the merge) */
   const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.keep=1;sh.add(m);return m;};
-  own(mfMFireplace(),2.6,0,-3.67,0);own(mfMClock(),4.71,0,-2.9,-Math.PI/2);own(mfMGramophone(),-4.6,0,-2.1,Math.PI/2);
+  own(mfMFireplace(),2.6,0,-3.67,0);if(typeof mfMPiano==='function')own(mfMPiano(),-3.6,0,-3.68,0);own(mfMClock(),4.71,0,-2.9,-Math.PI/2);own(mfMGramophone(),-4.6,0,-2.1,Math.PI/2);
   own(mfMCardSet(5),.15,.78,.2,.4);
   own(mfMPainting('wain-ginger-cat',.9,1.17),-hx+.01,1.35,1.2,Math.PI/2);own(mfMPainting('wain-fan-and-bow',.6,.45),-hx+.01,2.38,-2.1,Math.PI/2);own(mfMPainting('wain-at-the-play',1.12,.7),hx-.01,1.55,-1.6,-Math.PI/2);own(mfMPainting('ship',.9,.68),3.4,1.45,hz-.01,Math.PI);
   own(mfMNeon({frame:'#ffd45c',glow:'#ff5d9e',rows:[{t:'VELVET ROOM',c:'#ff5d9e',size:.5,x:.5,y:.52,it:1}]},2.4,.52),.6,2.32,hz-.01,Math.PI);
@@ -4381,7 +4381,7 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
    lampTick lights them like at home: a soft pool of light in the lamp's colour, a glow round the shade, and the 4 nearest give real light (you, people, furniture, shadows). */
 function mfLamps(L){const it=new THREE.Group();L.g.add(it);L.items=it;
   for(const [t,c,x,z,y,ry] of[['floorlamp','#ffd45c',-4.45,2.75,0,0],['floorlamp','#ff9ec4',-2.0,-3.55,0,0],['tablelamp','#ffd45c',11.95,-2.3,1.13,0],['tablelamp','#ff9ec4',11.95,2.3,1.13,0],
-    ['tablelamp','#8fd3ff',8.2,3.45,.78,0],['tablelamp','#7fdcb5',10.55,3.45,.78,0],['chandelier','#ffd27a',8.6,-.4,0,0],['ceillamp','#7fdcb5',8.8,-7.3,0,0],['floorlamp','#ffd45c',11.0,-6.15,0,0],['floorlamp','#ff9ec4',6.65,-5.0,0,0]]){
+    ['tablelamp','#8fd3ff',8.2,3.45,.78,0],['tablelamp','#7fdcb5',10.55,3.45,.78,0],['chandelier','#ffd27a',8.6,-.4,0,0],['ceillamp','#ffb070',8.8,-7.3,0,0],['floorlamp','#ffd45c',11.0,-6.15,0,0],['floorlamp','#ff9ec4',6.65,-5.0,0,0]]){
     const g=buildFurn(t,c,FURN[t].ceil?3.2:undefined);g.position.set(x,y,z);g.rotation.y=ry;g.userData.fl=0;it.add(g);lampPool(g,true,c);}
   col(L,-4.7,2.5,-4.2,3.0);col(L,-2.25,-3.8,-1.75,-3.3);col(L,10.75,-6.4,11.25,-5.9);col(L,6.4,-5.25,6.9,-4.75);}
 /* 🪑 sit anywhere: the sofa, the bar stools, the booths, the card table (a seat a regular sits on says "Taken");
