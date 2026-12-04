@@ -43,7 +43,7 @@ async def main():
         await A.ev("()=>{TARGET=findTarget();useTarget();}"); await both(P,6,.4)
         note(await A.ev("()=>!!MF.g&&MF.g.ph==='lobby'&&!!$('mfUi')"),'A hosts: lobby panel open')
         await until(P,B,"()=>{const v=mfHostView();return !!v&&v.ph==='lobby';}",30)
-        await B.ev("()=>{P.x=LOC.mafia.ox+1;P.z=LOC.mafia.oz+3.0;__run(3);TARGET=findTarget();useTarget();}"); await both(P,6,.4)
+        await B.ev("()=>{P.x=LOC.mafia.ox+1;P.z=LOC.mafia.oz+2.6;P.yaw=0;__run(3);TARGET=findTarget();useTarget();}"); await both(P,6,.4)
         note(await until(P,A,"()=>MF.g.seats.length===2",30),'B joins the lobby (2 at the table)')
         note(await until(P,B,"()=>!!$('mfUi')",20),'B sees the panel')
         await A.shot('lobby',both=True); await B.shot('lobby-b',both=False)

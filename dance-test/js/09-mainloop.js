@@ -3325,7 +3325,8 @@ function mfRand(...k){return seeded(mfHash(k.join('|')))();}
 /* --- the room --- */
 function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',5200,0,[-hx,-hz,hx,hz]),sh=new THREE.Group();L.g.add(sh);
   const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(c));p.rotation.x=down?Math.PI/2:-Math.PI/2;p.position.set(x,y||0,z);p.userData.keep=1;if(!down)p.receiveShadow=true;sh.add(p);};
-  flat(W,D,0,0,'#5a3826');flat(W,D,0,0,'#24131b',H,true);
+  flat(W,D,0,0,'#5a3826');flat(W,D,0,0,'#3a2230',H,true);
+  for(const [w,d,x,z] of[[W,.12,0,-hz+.06],[W,.12,0,hz-.06],[.12,D,-hx+.06,0],[.12,D,hx-.06,0]])box(sh,w,.16,d,'#c9a25a',x,H-.16,z,{ol:.01});   /* gold crown moulding: a clean edge where walls meet the ceiling */
   for(let i=-4;i<=4;i++)box(sh,.03,.006,D,'#3e2619',i*1.1,0,0,{ol:false});   /* floor boards */
   for(const [w,d,x,z] of[[W+.6,.3,0,-hz-.15],[W+.6,.3,0,hz+.15],[.3,D,-hx-.15,0],[.3,D,hx+.15,0]])box(sh,w,H,d,'#5b1f2e',x,0,z,{ol:false});
   for(const [w,d,x,z] of[[W,.05,0,-hz+.03],[W,.05,0,hz-.03],[.05,D,-hx+.03,0],[.05,D,hx-.03,0]]){box(sh,w,1.0,d,'#2e1a14',x,0,z,{ol:false});box(sh,w+.02,.07,d+.04,'#c9a25a',x,.98,z,{ol:.01});}
@@ -3333,34 +3334,49 @@ function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',
   /* the round table: green felt, gold rim, one leg */
   cyl(sh,1.32,1.32,.08,'#1f5d3f',0,.74,0,{seg:28});cyl(sh,1.36,1.36,.06,'#c9a25a',0,.7,0,{seg:28,ol:.012});cyl(sh,1.26,1.26,.12,'#6b4026',0,.6,0,{seg:28,ol:.01});cyl(sh,.16,.24,.7,'#2e1a14',0,0,0,{seg:12});cyl(sh,.55,.6,.06,'#2e1a14',0,0,0,{seg:16});
   for(let i=0;i<6;i++){const a=i*Math.PI/3;cyl(sh,.07,.07,.02,['#ff5d6c','#ffffff','#2b2b3a'][i%3],Math.sin(a)*.55,.79,Math.cos(a)*.55,{seg:10,ol:false});}   /* poker chips */
-  box(sh,.36,.03,.26,'#f4ead2',.25,.79,-.2,{ry:.4,ol:.008});box(sh,.36,.03,.26,'#f4ead2',.3,.82,-.18,{ry:.7,ol:.008});   /* cards */
-  L.seats=[];for(let i=0;i<MF_SEATS;i++){const a=i/MF_SEATS*Math.PI*2+Math.PI,x=Math.sin(a)*MF_R,z=Math.cos(a)*MF_R,c=buildFurn('chair','#7a1f2e');c.position.set(x*1.04,0,z*1.04);c.rotation.y=a;sh.add(c);
+  for(let i=0;i<3;i++)box(sh,.13,.012,.19,i===1?'#f4ead2':'#b3283c',.3+i*.06,.785+i*.004,-.25,{ry:.3-i*.3,ol:.006});   /* a small fan of cards */
+  L.seats=[];for(let i=0;i<MF_SEATS;i++){const a=i/MF_SEATS*Math.PI*2+Math.PI,x=Math.sin(a)*MF_R,z=Math.cos(a)*MF_R,c=buildFurn('chair','#7a1f2e');c.position.set(x*1.04,0,z*1.04);c.rotation.y=a+Math.PI;   /* (4 Dec fix, owner: the chairs faced away) seat towards the table */sh.add(c);
     L.seats.push({x:L.ox+x,z:L.oz+z,yaw:a+Math.PI});}
-  col(L,-1.4,-1.4,1.4,1.4);
+  col(L,-2.3,-2.3,2.3,2.3);   /* table and chairs: pets and people walk round them, not into them */
   /* one warm lamp low over the table (its light comes from the room light, moved there in mfRoomLight) */
-  cyl(sh,.02,.02,.95,'#111111',0,H-.95,0,{ol:false});cyl(sh,.12,.55,.36,'#2a5a3a',0,H-1.3,0,{seg:18,ol:.012});sph(sh,.14,null,0,H-1.32,0,{mat:GLOW,ol:false,ws:12,hs:8});
-  {const cone=new THREE.Mesh(new THREE.CylinderGeometry(.55,1.5,1.3,24,1,true),new THREE.MeshBasicMaterial({color:'#ffcf7a',transparent:true,opacity:.09,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));cone.position.set(0,H-1.3-.65-.18,0);cone.raycast=()=>{};sh.add(cone);L.cone=cone;}
+  cyl(sh,.02,.02,.95,'#111111',0,H-.95,0,{ol:false});cyl(sh,.12,.55,.36,'#2a5a3a',0,H-1.3,0,{seg:18,ol:.012});sph(sh,.14,null,0,H-1.2,0,{mat:GLOW,ol:false,ws:12,hs:8});
+  {const cone=new THREE.Mesh(new THREE.CylinderGeometry(.55,1.5,1.3,24,1,true),new THREE.MeshBasicMaterial({color:'#ffcf7a',transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));cone.scale.y=.7;cone.position.set(0,H-1.3-.18-.455,0);cone.raycast=()=>{};sh.add(cone);L.cone=cone;}
   /* the window with blinds (moonlight stripes), red velvet curtains */
-  windowAt(sh,0,1.0,-hz+.02,0,'#2e1a14',1.4,1.4,{view:1});for(let i=0;i<7;i++)box(sh,1.45,.04,.03,'#d9c9a4',0,1.12+i*.19,-hz+.08,{ol:false});
-  for(const s of[-1,1]){box(sh,.55,2.7,.12,'#8c1c2c',s*1.15,0,-hz+.12,{ol:.012});box(sh,.6,.18,.16,'#c9a25a',s*1.15,2.62,-hz+.12,{ol:.01});}
+  /* the window: a night sky with the moon behind half-open blinds, always (it is a night club) */
+  box(sh,1.6,1.6,.12,'#2e1a14',0,1.1,-hz+.06,{ol:.012});box(sh,1.4,1.4,.02,'#1b2a52',0,1.2,-hz+.13,{ol:false,mat:new THREE.MeshBasicMaterial({color:'#1b2a52'})});
+  sph(sh,.15,null,.38,1.6,-hz+.15,{mat:new THREE.MeshBasicMaterial({color:'#fff3c4'}),ol:false,ws:14,hs:10});for(const [sx,sy] of[[-.4,1.9],[-.2,1.45],[.5,2.0],[-.5,1.35]])sph(sh,.025,null,sx,sy,-hz+.15,{mat:new THREE.MeshBasicMaterial({color:'#ffffff'}),ol:false,ws:6,hs:4});
+  box(sh,.06,1.4,.03,'#2e1a14',0,1.2,-hz+.16,{ol:false});box(sh,1.4,.06,.03,'#2e1a14',0,1.87,-hz+.16,{ol:false});
+  for(let i=0;i<4;i++)box(sh,1.44,.05,.03,'#d9c9a4',0,2.16+i*.12,-hz+.18,{ol:false});cyl(sh,.025,.025,2.9,'#c9a25a',0,2.75,-hz+.26,{seg:8,rz:Math.PI/2,center:true,ol:.006});   /* blinds pulled half up, a gold curtain rod */
+  for(const s of[-1,1]){box(sh,.5,2.72,.1,'#8c1c2c',s*1.2,0,-hz+.2,{ol:.012});box(sh,.56,.07,.14,'#c9a25a',s*1.2,1.25,-hz+.2,{ol:.008});   /* tie-back */}
   /* furniture: piano, fireplace, clock, coat rack, bookshelf, plants, sofa, rug */
   const put=(t,c,x,z,ry,s)=>{const f=buildFurn(t,c);f.position.set(x,0,z);f.rotation.y=ry||0;if(s)f.scale.setScalar(s);sh.add(f);return f;};
-  put('piano','#1c1c26',-3.6,-3.25,0);put('fireplace',null,3.6,-3.45,0);put('clock',null,4.55,-1.4,-Math.PI/2);put('coatrack','#2e2347',4.4,3.2,0);
+  put('piano','#1c1c26',-3.6,-3.25,0);{const f=put('fireplace',null,3.6,-3.45,0);f.userData.keep=1;const fg=new THREE.Group();fg.userData.keep=1;sh.add(fg);sph(fg,.16,null,3.6,.22,-3.25,{mat:new THREE.MeshBasicMaterial({color:'#ff9a3c',transparent:true,opacity:.85}),ol:false,ws:10,hs:8});}   /* a warm glow in the hearth */put('clock',null,4.55,-1.4,-Math.PI/2);
   put('shelf',null,-4.6,-.6,Math.PI/2);put('plant',null,-4.5,3.3,0);put('plant',null,2.4,-3.5,0);put('sofa','#7a1f2e',-3.3,1.2,Math.PI/2,.9);
-  {const r=put('rug','#4a1820',0,0,0,1.45);r.position.y=.005;}
+  {const r=put('rug','#4a1820',0,0,0);r.scale.set(1.45,1,1.45);r.position.y=.005;}
   col(L,-4.4,-3.6,-2.8,-2.9);col(L,2.9,-3.9,4.3,-3.1);col(L,-4.9,-1.2,-4.2,0);col(L,-3.8,.5,-2.8,1.9);
   /* the Don's portrait and a neon sign */
-  box(sh,1.3,1.0,.06,'#c9a25a',-hx+.05,1.45,1.9,{ry:Math.PI/2,ol:.012});plate(sh,'🎩 THE DON','#2b1d14','#ffd45c',1.1,.8,-hx+.1,1.55,1.9,Math.PI/2,true);
-  plate(sh,'VELVET ROOM','#24131b','#ff5d9e',2.2,.5,1.2,2.55,hz-.1,Math.PI,true);
+  box(sh,1.3,1.0,.06,'#c9a25a',-hx+.05,1.45,1.9,{ry:Math.PI/2,ol:.012});
+  
   /* a gramophone on a little table */
-  cyl(sh,.25,.25,.6,'#2e1a14',3.9,0,1.3,{seg:12});box(sh,.34,.14,.34,'#4a2c1c',3.9,.6,1.3,{ol:.01});{const h=new THREE.Mesh(new THREE.ConeGeometry(.2,.4,14,1,true),mat('#c9a25a'));h.position.set(3.85,.98,1.3);h.rotation.z=.9;sh.add(h);}
+  box(sh,.6,.05,.6,'#6b4026',3.9,.7,1.3,{ol:.01});for(const [dx,dz] of[[-.24,-.24],[.24,-.24],[-.24,.24],[.24,.24]])box(sh,.05,.7,.05,'#4a2c1c',3.9+dx,0,1.3+dz,{ol:.006});
+  box(sh,.4,.16,.4,'#7a4a2a',3.9,.75,1.3,{ol:.01});cyl(sh,.17,.17,.02,'#1c1c26',3.9,.91,1.3,{seg:18,ol:.006});
+  cyl(sh,.025,.025,.36,'#c9a25a',4.02,.91,1.42,{seg:6,ol:false});
+  {const h=new THREE.Mesh(new THREE.CylinderGeometry(.3,.03,.5,18,1,true),(()=>{const m=mat('#e0b04a').clone();m.side=THREE.DoubleSide;return m;})());h.position.set(3.97,1.47,1.38);h.rotation.set(-.5,0,-.35);sh.add(h);}   /* gold horn opening up and out */
   /* the door back to the hallway */
   doorAt(sh,-2.6,hz,Math.PI,'#7a1f2e',false,true);
-  L.cone.userData.keep=1;bake(sh,true);   /* one piece per colour: lighter to draw than the beach (kit N37/N40) */inter(L,{x:-2.6,z:hz-1.0,r:1.4,icon:'🚪',label:'Back to the hallway',act:()=>mfExit()});
-  inter(L,{x:0,z:1.7,r:2.9,icon:'🎩',label:()=>mfLabel(),pri:()=>!MF.g&&!mfHostView(),act:()=>mfOpen()});
+  L.cone.userData.keep=1;bake(sh,true);
+  /* signs and pictures stay separate pieces (their pictures would be lost in the merge) */
+  plate(sh,'🎩 THE DON','#2b1d14','#ffd45c',1.1,.8,-hx+.1,1.95,1.9,Math.PI/2,true);
+  plate(sh,'VELVET ROOM','#24131b','#ff5d9e',2.2,.5,1.2,2.45,hz-.12,Math.PI,true);
+  plate(sh,'🍝','#f4ead2','#2b1d14',.6,.6,hx-.1,1.95,1.2,-Math.PI/2,true);plate(sh,'🌙 Napoli','#1b2a52','#ffd45c',.9,.6,hx-.1,1.95,-.3,-Math.PI/2,true);
+  plate(sh,'🃏','#7a1f2e','#ffd45c',.6,.6,-hx+.1,1.95,-2.2,Math.PI/2,true);plate(sh,'♠️ ♥️ ♣️ ♦️','#24131b','#ffd45c',1.0,.36,3.5,2.45,hz-.12,Math.PI,true);
+  /* little brass wall lamps on the long walls */
+  for(const [x,z,ry] of[[-hx+.08,.55,Math.PI/2],[-hx+.08,3.2,Math.PI/2],[hx-.08,.45,-Math.PI/2],[hx-.08,2.8,-Math.PI/2],[-1.6,hz-.08,Math.PI],[-1.6,-hz+.08,0]]){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.userData.keep=1;sh.add(g);
+    box(g,.14,.22,.04,'#c9a25a',0,1.7,0,{ol:.008});box(g,.04,.04,.12,'#c9a25a',0,1.8,.06,{ol:false});sph(g,.08,null,0,1.86,.12,{mat:GLOW,ol:false,ws:10,hs:8});}   /* one piece per colour: lighter to draw than the beach (kit N37/N40) */inter(L,{x:-2.6,z:hz-1.0,r:1.4,icon:'🚪',label:'Back to the hallway',act:()=>mfExit()});
+  inter(L,{x:0,z:0,rect:{x1:L.ox-1.4,x2:L.ox+1.4,z1:L.oz-1.4,z2:L.oz+1.4},r:1.7,icon:'🎩',label:()=>mfLabel(),pri:()=>true,act:()=>mfOpen()});
   L.botG=new THREE.Group();L.g.add(L.botG);
 }
-function mfEnter(){SFX.door();SFX.knock&&SFX.knock();fade(()=>{setLoc('mafia');const L=LOC.mafia;P.x=L.ox-2.6;P.z=L.oz+3.0;P.yaw=0;P.pitch=0;P.sit=null;bringFollowers();saveLocal();
+function mfEnter(){SFX.door();SFX.knock&&SFX.knock();fade(()=>{setLoc('mafia');const L=LOC.mafia;P.x=L.ox-.9;P.z=L.oz+2.7;P.yaw=.25;P.pitch=0;P.sit=null;bringFollowers();saveLocal();
   setTimeout(()=>{if(mfIn())showNote('🎩 The Velvet Room','Psst… welcome to the club. Tap the table to play Mafia with your friends (and a few shady regulars).',false,'🎩');},700);});}
 function mfExit(){mfLeaveGame(true);SFX.door();fade(()=>{const L=LOC.apt3;setLoc('apt3');const [dx,side]=FLAT_POS[0];P.x=L.ox+dx;P.z=L.oz+side*(2.2-1.1);P.yaw=side<0?Math.PI:0;P.pitch=0;P.sit=null;bringFollowers();saveLocal();});}
 function mfLabel(){const v=mfView();if(v&&v.ph!=='end'&&v.seats.some(s=>s.k===mfMe()))return'🎩 Your game';return v&&v.ph==='lobby'?'🎩 Join the game':'🎩 Play Mafia';}
@@ -3566,7 +3582,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
 /* --- the room's light: one warm lamp over the table, darker at night in the game --- */
 function mfRoomLight(){if(!mfIn()){if(MF.lc){lamp.color.copy(MF.lc);MF.lc=null;}return;}if(!MF.lc&&lamp.color)MF.lc=lamp.color.clone();const v=mfView(),night=v&&v.ph==='night'?1:0;MF.nk=lerp(MF.nk||0,night,.05);
   hemi.intensity=.36-.24*MF.nk;hemi.color.set('#ffd9b0');hemi.groundColor.set('#3a1e2c');sun.intensity=.12;
-  lamp.intensity=1.45-.6*MF.nk;lamp.color&&lamp.color.set(MF.nk>.5?'#9fb4ff':'#ffcf8a');lamp.position.set(CUR.ox,1.9,CUR.oz);if(CUR.cone)CUR.cone.material.opacity=.09-.06*MF.nk;}
+  lamp.intensity=1.45-.6*MF.nk;lamp.color&&lamp.color.set(MF.nk>.5?'#9fb4ff':'#ffcf8a');lamp.position.set(CUR.ox,1.9,CUR.oz);if(CUR.cone)CUR.cone.material.opacity=.05-.03*MF.nk;}
 function mfPeers(){if(!mfIn()||!MP.grp)return;const v=mfView();if(!v)return;const L=LOC.mafia;
   v.seats.forEach((s,i)=>{if(s.b||s.k===mfMe())return;const a=MP.peers.get(s.k);if(!a||!a.av||a.loc!=='mafia')return;const st=L.seats[i],R=a.av.root;
     R.position.set(st.x,-.07+(s.al?0:.15),st.z);R.rotation.y=st.yaw;sitPose(a.av);a.av.b.position.y=0;});}
