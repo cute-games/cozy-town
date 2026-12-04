@@ -3289,7 +3289,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   updSky();lampTick();dnRoomLight();mfRoomLight();if(AQ_STEPS[AQ.lv].far&&CUR&&CUR.type==='out'){const f=AQ_STEPS[AQ.lv].far;FOG.far=Math.min(FOG.far,f);FOG.near=Math.min(FOG.near,f*.45);}
   aqTick();AQ.farT+=dt;if(AQ.farT>.5||AQ.farL!==(AQ_STEPS[AQ.lv].far&&CUR&&CUR.type==='out'?CUR:null)){AQ.farT=0;aqFar();}
   if(DANCE.on&&DANCE.style)dnLaneDraw();
-  mfPeers();dnPetPose();if(MFM.anim.length&&mfIn()){const n=performance.now(),d=Math.min(.05,(n-(MFM.t||n))/1000);MFM.t=n;for(const f of MFM.anim)f(d);}renderer.render(scene,camera);
+  mfPeers();dnPetPose();if(mfIn())mfArtLoad();if(MFM.anim.length&&mfIn()){const n=performance.now(),d=Math.min(.05,(n-(MFM.t||n))/1000);MFM.t=n;for(const f of MFM.anim)f(d);}renderer.render(scene,camera);
 }
 /* ================= 🎩 MAFIA: the Velvet Room (4 Dec 2026, owner) =================
    A secret club in flat 31 (floor 3, the apartments by the park). A round table for 7: real friends in the room plus townspeople bots in hats.
@@ -3572,8 +3572,12 @@ const MF_PAINT={
     x.lineWidth=w*.03;x.strokeStyle='#ffd45c';x.beginPath();x.arc(w*.3,h*.32,w*.07,1.3,4.8);x.stroke();x.beginPath();x.arc(w*.7,h*.32,w*.07,-1.7,1.8);x.stroke();x.fillRect(w*.46,h*.6,w*.08,h*.14);x.fillRect(w*.36,h*.74,w*.28,h*.07);x.fillStyle='#fff3c4';x.beginPath();x.arc(w*.42,h*.3,w*.03,0,7);x.fill();x.fillStyle='#b3283c';x.fillRect(w*.36,h*.78,w*.28,h*.02);}};
 const MF_PTEX={};
 function mfPaintTex(kind){if(MF_PTEX[kind])return MF_PTEX[kind];const t=mfCanvasTex(320,250,(x,w,h)=>{MF_PAINT[kind](x,w,h);x.globalAlpha=.06;x.fillStyle='#ffffff';for(let i=0;i<50;i++)x.fillRect((i*53)%w,(i*29)%h,34,2);x.globalAlpha=1;});MF_PTEX[kind]=t;return t;}
+/* 🐱 real old paintings by Louis Wain (public domain), picked by the owner 4 Dec; files in img/, loaded when the club is built; the code painting shows until (or if not) it loads */
+const MF_ART={'wain-at-the-play':'cat','wain-top-hats':'jazz','wain-ginger-cat':'cat','wain-fan-and-bow':'cat','ronner-kittens':'cat'},MF_ARTQ=[];
+function mfArtLoad(){if(!MF_ARTQ.length)return;for(const [pm,kind] of MF_ARTQ.splice(0))new THREE.TextureLoader().load('img/'+kind+'.jpg',t=>{t.encoding=pm.map.encoding;pm.map=t;pm.needsUpdate=true;},undefined,()=>{});}   /* only once you walk into the club */
 function mfMPainting(kind,w,h){const g=new THREE.Group(),F=.075;
-  const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:mfPaintTex(kind),color:'#ece4dc'}));p.position.z=.048;g.add(p);
+  const pm=new THREE.MeshBasicMaterial({map:mfPaintTex(MF_ART[kind]||kind),color:MF_ART[kind]?'#fff8f0':'#ece4dc'}),p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),pm);p.position.z=.048;g.add(p);
+  if(MF_ART[kind])MF_ARTQ.push([pm,kind]);
   box(g,w+.02,h+.02,.02,'#3a2416',0,-h/2-.01,.01,{ol:false});
   const fr=new THREE.Shape();fr.moveTo(-w/2-F,-h/2-F);fr.lineTo(w/2+F,-h/2-F);fr.lineTo(w/2+F,h/2+F);fr.lineTo(-w/2-F,h/2+F);fr.closePath();const hole=new THREE.Path();hole.moveTo(-w/2,-h/2);hole.lineTo(-w/2,h/2);hole.lineTo(w/2,h/2);hole.lineTo(w/2,-h/2);hole.closePath();fr.holes.push(hole);
   g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(fr,{depth:.04,bevelEnabled:true,bevelThickness:.012,bevelSize:.008,bevelSegments:3}),mat('#d9a441')));
@@ -3801,7 +3805,7 @@ function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',
   const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.keep=1;sh.add(m);return m;};
   own(mfMFireplace(),2.6,0,-3.67,0);own(mfMClock(),4.71,0,-2.9,-Math.PI/2);own(mfMGramophone(),-4.6,0,-2.1,Math.PI/2);
   own(mfMCardSet(5),.15,.78,.2,.4);
-  own(mfMPainting('don',.95,1.15),-hx+.01,1.35,1.2,Math.PI/2);own(mfMPainting('cat',.62,.5),-hx+.01,1.65,-2.1,Math.PI/2);own(mfMPainting('napoli',1.1,.8),hx-.01,1.55,-1.6,-Math.PI/2);own(mfMPainting('ship',.9,.68),3.4,1.45,hz-.01,Math.PI);
+  own(mfMPainting('wain-ginger-cat',.9,1.17),-hx+.01,1.35,1.2,Math.PI/2);own(mfMPainting('wain-fan-and-bow',.6,.45),-hx+.01,2.38,-2.1,Math.PI/2);own(mfMPainting('wain-at-the-play',1.12,.7),hx-.01,1.55,-1.6,-Math.PI/2);own(mfMPainting('ship',.9,.68),3.4,1.45,hz-.01,Math.PI);
   own(mfMNeon({frame:'#ffd45c',glow:'#ff5d9e',rows:[{t:'VELVET ROOM',c:'#ff5d9e',size:.5,x:.5,y:.52,it:1}]},2.4,.52),.6,2.32,hz-.01,Math.PI);
   own(mfMNeon({frame:'#ff9ec4',glow:'#ffd45c',rows:[{t:'BACK BAR →',c:'#ffd45c',size:.55,x:.5,y:.52}]},1.5,.36),hx-.01,2.74,1.4,-Math.PI/2);
   for(const [x,z,ry] of[[-hx+.01,-.1,Math.PI/2],[-hx+.01,2.55,Math.PI/2],[-.9,hz-.01,Math.PI],[1.9,hz-.01,Math.PI],[-1.6,-hz+.01,0],[1.5,-hz+.01,0]])own(mfMSconce(),x,0,z,ry);
@@ -4095,12 +4099,12 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
   own(mfMNeon({frame:'#7cc8ff',glow:'#ff5d9e',rows:[{t:'BACK BAR',c:'#ff5d9e',size:.46,x:.52,y:.52,it:1}]},2.9,.8,mfNeonCocktail),13.29,2.48,0,-Math.PI/2);
   const BOT=['#5fd4b0','#ff5d6c','#ffd45c','#7cc8ff','#ff9a3c','#b98cff'];for(const y of[1.28,1.78])for(let i=0;i<9;i++)own(mfMBottle(BOT[(i+(y>1.5?3:0))%6],i+(y>1.5?1:0)),13.12,y,-1.95+i*.49,-Math.PI/2);
   if(typeof mfMBarStool==='function')for(const z of[-1.8,-.6,.6,1.8])own(mfMBarStool('#8c1c2c'),11.1,0,z,Math.PI/2);
-  own(mfMPainting('pasta',.8,.62),5.31,1.55,-1.9,Math.PI/2);own(mfMPainting('jazz',.9,.68),9.3,1.6,3.99,Math.PI);own(mfMPainting('moon',.8,.6),13.29,1.6,3.0,-Math.PI/2);
+  own(mfMPainting('pasta',.8,.62),5.31,1.55,-1.9,Math.PI/2);own(mfMPainting('wain-top-hats',1.0,.77),9.3,1.6,3.99,Math.PI);own(mfMPainting('moon',.8,.6),13.29,1.6,3.0,-Math.PI/2);
   own(mfMNeon({frame:'#5fd4b0',glow:'#5fd4b0',rows:[{t:'CARD ROOM',c:'#ffd45c',size:.56,x:.5,y:.52}]},1.7,.36,mfNeonSpade),8.7,2.86,-3.99,0);
   for(const [x,z,ry] of[[13.29,-3.0,-Math.PI/2],[5.31,-3.0,Math.PI/2],[7.0,3.99,Math.PI],[11.6,3.99,Math.PI]])own(mfMSconce(),x,0,z,ry);
   /* 🃏 Card Room: a real dartboard, cards on the table, paintings */
   own(mfMDart(),10.3,1.62,-10.29,0);own(mfMCardSet(4),8.8,.766,-7.3,.3);
-  own(mfMPainting('dogs',1.2,.9),8.0,1.55,-10.29,0);own(mfMPainting('aces',.7,.55),6.31,1.6,-5.6,Math.PI/2);own(mfMPainting('dice',.6,.5),6.31,1.6,-8.0,Math.PI/2);own(mfMPainting('trophy',.6,.5),11.29,1.6,-8.6,-Math.PI/2);
+  own(mfMPainting('ronner-kittens',1.2,.74),8.0,1.55,-10.29,0);own(mfMPainting('aces',.7,.55),6.31,1.6,-5.6,Math.PI/2);own(mfMPainting('dice',.6,.5),6.31,1.6,-8.0,Math.PI/2);own(mfMPainting('trophy',.6,.5),11.29,1.6,-8.6,-Math.PI/2);
   for(const [x,z,ry] of[[11.29,-6.4,-Math.PI/2],[6.31,-6.8,Math.PI/2]])own(mfMSconce(),x,0,z,ry);}
 
 /* --- the bots in the room (everyone draws them from the shared seats) --- */

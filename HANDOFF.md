@@ -5,6 +5,8 @@
 - Play: sit on any seat (sofa, stools, booths, card chairs; "Taken" when a regular sits there), `mfSitAndBar`; bar menu `mfMenu` (MF_MENU: 6 items, coins, hunger) at the counter or by sitting on a stool. Behind the bar is closed to guests (col). Regulars stand in groups (MF_GRP, MF_SPOTS 7th field) facing each other; one talks (arms), others listen, now and then all laugh; group lines MF_GRPL/MF_BARL. Barman wipes a glass, holds it up when he serves.
 - Room light (`mfRoomLight`) hangs over the room you are in. Game lamps via `mfLamps` (lampPool).
 - Checks: `tools/mafia` 22/22 (mafiat), bar/sit test 12/12 (2 screens), npcgeo 0 route problems (obstacles now read from L.cols). Paintings: owner asked about free public-domain art (question open: img/ folder outside the 3.0 MB file?).
+- Paintings: 5 real public-domain paintings the owner picked (Louis Wain cats x4, Henriette Ronner-Knip kittens) in `img/*.jpg` (~170 KB, outside the 3.0 MB joined file), loaded only when you enter the club (`MF_ART`, `mfArtLoad`); the code painting shows if a file can't load. Kit runs on one file can't load img/ (fallback).
+- Drawer (owner 4 Dec, later): club music, maybe from "The Nine Lives of Er The Cat" soundtrack, https://opengameart.org/content/the-nine-lives-of-er-the-cat-full-soundtrack (check its licence first).
 - Open: pets can sit right beside you and fill the view when you sit (old G4-205); critic room scores V 7, B 6-7, C 8.
 
 ## 4 Dec 2026 night (owner away: "build all the shit I asked for today"): one PR from `claude/tonight` (stamps 2026120403-06), merge is the owner's
