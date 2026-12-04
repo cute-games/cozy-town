@@ -1,6 +1,6 @@
 # HANDOFF — read this first (one page; updated 4 Dec 2026, day)
 
-## 4 Dec 2026 day: the club, made to look great and playable (branch `claude/club-v2`, stamp 2026120409, PR: the owner merges; backup `backup-2026-12-04c` = main 62ccced)
+## 4 Dec 2026 day: the club, made to look great and playable (branch `claude/club-v2`, stamp 2026120409, PR #88, the owner merges; backup `backup-2026-12-04c` = main 62ccced)
 - Club models block "the club's own models" in `js/09-mainloop.js` (before `buildMafia`): gramophone, clock, fireplace (teardrop flames, animated, glow), sconce, dartboard, cards/chips, bottles, neon signs, 11 code-painted pictures (MF_PAINT); Codex added mfMChesterfield, mfMBarStool, mfMBoothBench. Each scored by a critic alone in the studio (`/home/claude/w/studio.py` makes contact sheets): 7-8/10.
 - Play: sit on any seat (sofa, stools, booths, card chairs; "Taken" when a regular sits there), `mfSitAndBar`; bar menu `mfMenu` (MF_MENU: 6 items, coins, hunger) at the counter or by sitting on a stool. Behind the bar is closed to guests (col). Regulars stand in groups (MF_GRP, MF_SPOTS 7th field) facing each other; one talks (arms), others listen, now and then all laugh; group lines MF_GRPL/MF_BARL. Barman wipes a glass, holds it up when he serves.
 - Room light (`mfRoomLight`) hangs over the room you are in. Game lamps via `mfLamps` (lampPool).
