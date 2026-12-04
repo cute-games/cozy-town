@@ -4239,7 +4239,7 @@ function mfHostTick(){const G=MF.g;if(!G)return;const now=realMs();
   /* joiners in the lobby; real players who left the room are ghosts (lobby: removed) */
   if(MP.grp){for(const a of MP.peers.values()){const m=a.mf;if((G.ph==='lobby'||G.ph==='gather')&&m&&m.j&&m.g===G.id&&a.loc==='mafia'&&!mfSeat(G,a.peer)&&G.seats.length<MF_SEATS)G.seats.push({k:a.peer,nm:a.nm,b:false,al:true,r:''});}
     for(const s of G.seats.slice())if(!s.b&&s.k!==mfMe()){const a=MP.peers.get(s.k),here=a&&a.loc==='mafia'&&a.mf&&a.mf.g===G.id;if(!here){if(G.ph==='lobby'||G.ph==='gather')G.seats.splice(G.seats.indexOf(s),1);else if(s.al){s.al=false;G.ev=dnNm(s.nm)+' left the table.';}}}}
-  if(G.ph==='gather'){mfGatherFill(G,now);if(now>=G.t)mfDeal(G);return;}
+  if(G.ph==='gather'){mfGatherFill(G,now);const late=(G.gb||[]).some(e=>now<e[2]+mfRoute(mfIdle(e[0],e[2]).spot,mfSeatPlace(e[1])).len/MF_WALK*1000);if(now>=G.t&&(!late||now>=G.t+12000))mfDeal(G);return;}   /* the round starts when every regular has sat down (12 s at most extra) */
   if(G.ph==='lobby'||G.ph==='end')return;
   /* gather real players' actions */
   for(const s of G.seats){if(s.b||!s.al)continue;const act=s.k===mfMe()?MF.act:(MP.peers.get(s.k)||{}).mf;if(!act)continue;
@@ -4537,7 +4537,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
   document.body.classList.toggle('mfNight',v.ph==='night');
   document.body.classList.toggle('mfPlaying',v.ph!=='lobby'&&v.ph!=='end');   /* the look-around tip stays off the table during a game */
   const host=!!MF.g,ph=v.ph,mafia=me&&me.r==='m',iAmGhost=me&&!me.al;
-  const title={gather:'⏳ Starting in '+left+'s',lobby:'🎩 Waiting at the table',roles:'🃏 Your secret role',night:'🌙 Night, round '+v.d+(me&&me.al?'':' · 👻'),dawn:'🌅 Morning',day:'☀️ Talk time, round '+v.d,vote:'🗳️ Vote!',verdict:'⚖️ The town decides',end:'🏁 Game over'}[ph]||'';
+  const title={gather:left>0?'⏳ Starting in '+left+'s':'🚶 The regulars are sitting down…',lobby:'🎩 Waiting at the table',roles:'🃏 Your secret role',night:'🌙 Night, round '+v.d+(me&&me.al?'':' · 👻'),dawn:'🌅 Morning',day:'☀️ Talk time, round '+v.d,vote:'🗳️ Vote!',verdict:'⚖️ The town decides',end:'🏁 Game over'}[ph]||'';
   let hint='';
   if(ph==='gather')hint='Grab a seat: tap the table! The regulars are coming over…';
   else if(ph==='lobby')hint=host?`${v.seats.length} at the table. Tap <b>🎩 Start the game</b>: the regulars walk over and fill the empty seats.`:`Waiting for ${esc(dnNm(v.hostNm))} to start…`;
