@@ -3577,6 +3577,33 @@ function mfMBarStool(c='#8c1c2c'){
   return g;
 }
 
+function mfMBoothBench(c='#9a2a3a'){
+  const g=new THREE.Group(),wood='#4a2c1c',gold='#d8a44d',seat=shade(c,.11),piping=shade(c,.17);
+  rbox(g,.872,.327,.503,wood,0,.008,.006,{r:.067,b:.022,q:5,ol:.008});
+  box(g,.764,.018,.012,gold,0,.065,.259,{ol:false});
+  // The full-height wood shell leaves a flat rear face for the opposite booth.
+  rbox(g,.884,1.091,.104,wood,0,.008,-.215,{r:.034,b:.013,q:4,ol:.008});
+  rbox(g,.833,.730,.119,c,0,.370,-.133,{r:.066,b:.029,q:5,ol:.007});
+  rbox(g,.883,.047,.122,gold,0,1.096,-.205,{r:.040,b:.014,q:5,ol:.007});
+  rbox(g,.860,.126,.440,seat,0,.324,.045,{r:.073,b:.036,q:5,ol:.007});
+
+  const seam=[[-.354,.395,.250],[-.317,.406,.264],[-.22,.408,.265],[0,.408,.265],[.22,.408,.265],[.317,.406,.264],[.354,.395,.250]];
+  const curve=new THREE.CatmullRomCurve3(seam.map(p=>new THREE.Vector3(...p)));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,24,.005,8),mat(piping)));
+
+  // Form five rounded channels in one leather surface, tapered into the edges.
+  const w=.793,h=.612,geo=new THREE.PlaneGeometry(w,h,60,28),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),t=(x/w+.5)*5;
+    const roll=Math.pow(Math.abs(Math.sin(Math.PI*t)),.67);
+    const edge=clamp(Math.min((w/2-Math.abs(x))/.031,(h/2-Math.abs(y))/.051),0,1);
+    p.setZ(i,.002+edge*(.004+.044*roll));
+  }
+  geo.computeVertexNormals();
+  const back=new THREE.Mesh(geo,mat(c));back.position.set(0,.768,-.0735);g.add(back);
+  return g;
+}
+
 function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',5200,0,[-hx,-10.6,13.6,hz]),sh=new THREE.Group();L.g.add(sh);
   const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(c));p.rotation.x=down?Math.PI/2:-Math.PI/2;p.position.set(x,y||0,z);p.userData.keep=1;if(!down)p.receiveShadow=true;sh.add(p);};
   flat(W,D,0,0,'#5a3826');flat(W,D,0,0,'#3a2230',H,true);
