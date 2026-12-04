@@ -3715,124 +3715,22 @@ const MF_LBL={};function mfMBottle(c,kind=0){
 /* 🪑 a simple bar stool (4 Dec, owner: simpler): a round red cushion, a brass pole and a round foot, nothing more */
 function mfMStool(){const g=new THREE.Group();cyl(g,.2,.22,.05,'#5a2e14',0,0,0,{seg:16,ol:.008});cyl(g,.035,.035,.62,'#e0ad4a',0,.05,0,{seg:10,ol:.006});
   cyl(g,.21,.21,.1,'#c0392b',0,.67,0,{seg:18,ol:.01});return g;}
-function mfMBoothTable(){
-  const g=new THREE.Group(),wood='#75482e',gold='#e0ad4a';
-  const foot=cyl(g,.183,.217,.078,wood,0,0,0,{seg:16,ol:false});
-  const footInk=new THREE.CylinderGeometry(.189,.223,.084,16,1,true);
-  footInk.translate(0,.003,0);hull(g,footInk,foot,{});
-  cyl(g,.098,.116,.525,wood,0,.073,0,{seg:12,ol:.006});
-  cyl(g,.149,.095,.094,wood,0,.591,0,{seg:10,ol:false});
-  cyl(g,.127,.132,.025,gold,0,.102,0,{seg:12,ol:false});
-
-  const loft=(rings,bands,{bottom=-1,top=-1,fold}={})=>{
-    const n=rings[0].length,points=rings.flat(2),indices=[],geometry=new THREE.BufferGeometry();
-    for(let row=0;row<rings.length-1;row++){
-      const start=indices.length;
-      for(let i=0;i<n;i++){
-        const a=row*n+i,b=row*n+(i+1)%n;
-        indices.push(a,a+n,b,b,a+n,b+n);
-      }
-      geometry.addGroup(start,indices.length-start,bands[row]);
-    }
-    const cap=(ring,material,up,pieces=[ring.map((_,i)=>i)])=>{
-      if(material<0)return;
-      const offset=points.length/3,start=indices.length;
-      points.push(...ring.flat());
-      for(const path of pieces)for(let i=1;i<path.length-1;i++){
-        const a=offset+path[0],b=offset+path[i],c=offset+path[i+1];
-        indices.push(a,up?c:b,up?b:c);
-      }
-      geometry.addGroup(start,indices.length-start,material);
-    };
-    cap(rings[0],bottom,false);
-    cap(rings[rings.length-1],top,true,fold);
-    geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
-    geometry.setIndex(indices);geometry.computeVertexNormals();
-    return geometry;
-  };
-  const rectangle=(w,d,r,y,steps,midpoints=false)=>{
-    const ring=[];
-    for(let corner=0;corner<4;corner++){
-      const x=(corner===0||corner===3?1:-1)*(w-r),z=(corner<2?1:-1)*(d-r);
-      for(let i=0;i<=steps;i++){
-        const angle=(corner+i/steps)*Math.PI/2;
-        ring.push([x+r*Math.cos(angle),y,z+r*Math.sin(angle)]);
-      }
-      if(midpoints&&corner%2===0)ring.push([0,y,corner===0?d:-d]);
-    }
-    return ring;
-  };
-  // The full-height apron and brass band are sections of one continuous slab.
-  const halfWidth=.475,halfDepth=.350,cornerRadius=.106;
-  const slabRings=profile=>profile.map(([y,inset])=>
-    rectangle(halfWidth-inset,halfDepth-inset,cornerRadius-inset,y,4)
-  );
-  const topRings=slabRings([
-    [.680,.010],[.686,.004],[.697,.004],[.733,.004],[.740,.011]
-  ]);
-  const topGeo=loft(topRings,[0,1,0,0],{bottom:0,top:0});
-  const sideNormals=topGeo.attributes.normal,normal=new THREE.Vector3();
-  // Keep apron shading consistent across the triangulation at each corner.
-  const straightX=halfWidth-cornerRadius,straightZ=halfDepth-cornerRadius;
-  for(const [row,tilt] of [-1,0,0,0,1].entries()){
-    const ring=topRings[row];
-    for(let i=0;i<ring.length;i++){
-      const [x,,z]=ring[i];
-      const nx=x-clamp(x,-straightX,straightX),nz=z-clamp(z,-straightZ,straightZ);
-      normal.set(nx,tilt*Math.hypot(nx,nz),nz).normalize();
-      sideNormals.setXYZ(row*ring.length+i,normal.x,normal.y,normal.z);
-    }
-  }
-  const ramp=GRAD.clone();
-  ramp.minFilter=ramp.magFilter=THREE.LinearFilter;ramp.needsUpdate=true;
-  const top=new THREE.Mesh(topGeo,[toon({color:'#a8673a',gradientMap:ramp}),toon({color:gold,gradientMap:ramp})]);
-  g.add(top);
-  hull(g,loft(slabRings([[.674,.005],[.686,0],[.745,.004]]),[0,0]),top,{});
-
-  const settings=new THREE.Group();
-  settings.position.set(.226,.739,0);settings.scale.setScalar(1.6);g.add(settings);
-  // The red case, lip and white fold share a single shell around the slot.
-  const holderRings=[
-    [0,.081,.043,.014],[.009,.088,.048,.018],[.050,.088,.048,.018],
-    [.061,.057,.019,.010],[.093,.055,.016,.009]
-  ].map(([y,w,d,r])=>rectangle(w,d,r,y,2,true));
-  const paper=holderRings[holderRings.length-1];
-  for(const p of paper)p[1]+=.036*(1-Math.abs(p[0])/.055)+.19*p[2];
-  // Split the napkin roof at its crease, between the two edge midpoints.
-  const fold=[[3,4,5,6,7,8,9,10],[10,11,12,13,0,1,2,3]];
-  const holder=new THREE.Mesh(loft(holderRings,[0,0,1,2],{top:3,fold}),[
-    mat('#b2374e'),mat('#cd5060'),mat('#fff9eb'),mat('#fffdf6')
-  ]);
-  holder.position.z=-.050;settings.add(holder);
-
-  const caps=mfCanvasTex(64,64,(ctx,w,h)=>{
-    ctx.fillStyle='#edbd75';ctx.fillRect(0,0,w,h);
-    ctx.fillStyle='#553743';
-    for(const [x,y] of [[.36,.40],[.64,.40],[.50,.66]]){
-      ctx.beginPath();ctx.arc(w*x,h*y,w*.058,0,Math.PI*2);ctx.fill();
-    }
-  });
-  // Shape the ceramic and lid as one mesh, with the holes painted on its smooth cap.
-  const segments=16,lidRadius=.024;
-  const shakerGeo=loft([[0,.038],[.058,.030],[.072,.033],[.089,lidRadius]].map(([y,r])=>
-    Array.from({length:segments},(_,i)=>{
-      const angle=i*Math.PI*2/segments;
-      return [r*Math.cos(angle),y,r*Math.sin(angle)];
-    })
-  ),[0,1,1],{top:2});
-  const positions=shakerGeo.attributes.position,uv=[];
-  for(let i=0;i<positions.count;i++){
-    uv.push(.5+positions.getX(i)/(2*lidRadius),.5-positions.getZ(i)/(2*lidRadius));
-  }
-  shakerGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-  const lid=mat('#d49552'),lidTop=toon({map:caps});
-  for(const [x,color] of [[-.047,'#fff0d6'],[.047,'#633f4a']]){
-    const shaker=new THREE.Mesh(shakerGeo,[mat(color),lid,lidTop]);
-    shaker.position.set(x,0,.062);settings.add(shaker);
+function mfMBoothTable(){   /* a diner booth table: soft rounded top with a brass band, one pedestal; napkins, salt and pepper (simple rebuild, 4 Dec) */
+  const g=new THREE.Group(),wood='#5e3a26',gold='#e0ad4a',add=(geo,c,e,x,y,z)=>{const m=new THREE.Mesh(geo(0),mat(c));m.position.set(x,y,z);g.add(m);if(e)hull(g,geo(e),m,{});return m;};
+  cyl(g,.2,.22,.06,wood,0,0,0,{seg:16,ol:.01});
+  cyl(g,.085,.1,.56,wood,0,.06,0,{seg:12,ol:.008});
+  cyl(g,.16,.09,.06,wood,0,.62,0,{seg:12,ol:false});
+  add(e=>rboxGeo(.95,.06,.7,.13,.02,e,2),'#a8673a',.012,0,.68,0);   /* top .68 to .74 */
+  add(e=>rboxGeo(.97,.026,.72,.14,.004,e,2),gold,0,0,.697,0);          /* the band sits 1 cm out from the straight part of the edge */
+  const x0=.27;
+  add(e=>rboxGeo(.2,.08,.07,.025,.012,e,1),'#c94a5c',.006,x0,.74,-.06);   /* napkin holder */
+  add(e=>rboxGeo(.17,.125,.04,.03,.015,e,2),'#ffffff',.006,x0,.74,-.06);   /* white napkins stick out of it */
+  for(const [dx,c] of [[-.06,'#fff3dc'],[.06,'#8a6a58']]){
+    cyl(g,.032,.036,.08,c,x0+dx,.74,.085,{seg:10,ol:.006});
+    cyl(g,.027,.034,.03,'#e0ad4a',x0+dx,.82,.085,{seg:10,ol:.006});
   }
   return g;
 }
-
 function mfMBoothBench(c='#9a2a3a'){
   const g=new THREE.Group(),wood='#4a2c1c',gold='#d8a44d',seat=shade(c,.11),piping=shade(c,.17),seamColor=shade(c,-.11);
   // Seat the cushion and brass strip well inside the plinth while leaving their faces proud.

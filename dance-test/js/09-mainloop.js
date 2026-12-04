@@ -3715,85 +3715,22 @@ const MF_LBL={};function mfMBottle(c,kind=0){
 /* 🪑 a simple bar stool (4 Dec, owner: simpler): a round red cushion, a brass pole and a round foot, nothing more */
 function mfMStool(){const g=new THREE.Group();cyl(g,.2,.22,.05,'#5a2e14',0,0,0,{seg:16,ol:.008});cyl(g,.035,.035,.62,'#e0ad4a',0,.05,0,{seg:10,ol:.006});
   cyl(g,.21,.21,.1,'#c0392b',0,.67,0,{seg:18,ol:.01});return g;}
-function mfMBoothTable(){
-  const g=new THREE.Group(),wood='#75482e',gold='#e0ad4a';
-  const bare={ol:false};
-  const foot=cyl(g,.183,.217,.078,wood,0,0,0,{seg:16,ol:false});
-  const footInk=new THREE.CylinderGeometry(.189,.223,.084,16,1,true);
-  footInk.translate(0,.003,0);hull(g,footInk,foot,{});
-  cyl(g,.098,.116,.525,wood,0,.073,0,{seg:12,ol:.006});
-  cyl(g,.149,.095,.082,wood,0,.591,0,{seg:10,ol:false});
-  cyl(g,.127,.132,.025,gold,0,.102,0,{seg:12,ol:false});
-
-  // Each chamfer and the brass edge share the same symmetric perimeter.
-  const slab=(profile,band)=>{
-    const corners=4,steps=4,n=corners*(steps+1),radius=.106;
-    const points=[],indices=[],geometry=new THREE.BufferGeometry();
-    for(const [y,inset] of profile){
-      for(let corner=0;corner<corners;corner++){
-        const x=(corner===0||corner===3?1:-1)*(.475-radius);
-        const z=(corner<2?1:-1)*(.350-radius);
-        for(let i=0;i<=steps;i++){
-          const angle=(corner+i/steps)*Math.PI/2;
-          points.push(x+Math.cos(angle)*(radius-inset),y,z+Math.sin(angle)*(radius-inset));
-        }
-      }
-    }
-    for(let row=0;row<profile.length-1;row++){
-      const start=indices.length;
-      for(let i=0;i<n;i++){
-        const a=row*n+i,b=row*n+(i+1)%n;
-        indices.push(a,a+n,b,b,a+n,b+n);
-      }
-      geometry.addGroup(start,indices.length-start,row===band?1:0);
-    }
-    const start=indices.length,top=(profile.length-1)*n;
-    for(let i=1;i<n-1;i++)indices.push(0,i,i+1,top,top+i+1,top+i);
-    geometry.addGroup(start,indices.length-start,0);
-    geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
-    geometry.setIndex(indices);geometry.computeVertexNormals();
-    return geometry;
-  };
-  const top=new THREE.Mesh(slab([[.665,.018],[.678,.004],[.696,.004],[.728,.004],[.740,.016]],1),[
-    mat('#a8673a'),mat(gold)
-  ]);
-  g.add(top);
-  hull(g,slab([[.659,.013],[.675,0],[.732,0],[.746,.011]]),top,{});
-
-  const settings=new THREE.Group(),holderZ=-.050;
-  settings.position.set(.232,.740,0);settings.scale.setScalar(1.6);g.add(settings);
-  const trayProfile=rrPath(new THREE.Shape(),-.088,-.045,.088,.045,.021);
-  const trayGeo=new THREE.ExtrudeGeometry(trayProfile,{depth:.057,curveSegments:1,bevelEnabled:false});
-  trayGeo.rotateX(-Math.PI/2);
-  const tray=new THREE.Mesh(trayGeo,mat('#b67643'));
-  tray.position.set(0,-.001,holderZ);settings.add(tray);
-  box(settings,.141,.024,.016,gold,0,.020,holderZ+.044,bare);
-  const fold=new THREE.Shape();
-  fold.moveTo(-.067,0);fold.lineTo(.067,0);fold.lineTo(.067,.041);
-  fold.quadraticCurveTo(.067,.050,.054,.052);
-  fold.lineTo(-.014,.077);fold.quadraticCurveTo(-.026,.082,-.041,.070);
-  fold.lineTo(-.067,.051);fold.closePath();
-  const napkins=new THREE.Mesh(
-    new THREE.ExtrudeGeometry(fold,{depth:.043,curveSegments:2,bevelEnabled:false}),
-    mat('#fff1d8')
-  );
-  napkins.position.set(0,.040,holderZ-.023);settings.add(napkins);
-
-  const caps=mfCanvasTex(64,64,(ctx,w,h)=>{
-    ctx.fillStyle='#edbd75';ctx.fillRect(0,0,w,h);
-    ctx.fillStyle='#553743';
-    for(const [x,y] of [[.36,.40],[.64,.40],[.50,.66]]){
-      ctx.beginPath();ctx.arc(w*x,h*y,w*.058,0,Math.PI*2);ctx.fill();
-    }
-  });
-  const capMaterials=[mat('#d49552'),toon({map:caps}),mat('#d49552')];
-  for(const [x,color] of [[-.047,'#fff0d6'],[.047,'#633f4a']]){
-    cyl(settings,.030,.037,.064,color,x,-.001,.062,{seg:10,ol:false});
-    cyl(settings,.025,.033,.026,'#d49552',x,.059,.062,{seg:8,ol:false,mat:capMaterials});
+function mfMBoothTable(){   /* a diner booth table: soft rounded top with a brass band, one pedestal; napkins, salt and pepper (simple rebuild, 4 Dec) */
+  const g=new THREE.Group(),wood='#5e3a26',gold='#e0ad4a',add=(geo,c,e,x,y,z)=>{const m=new THREE.Mesh(geo(0),mat(c));m.position.set(x,y,z);g.add(m);if(e)hull(g,geo(e),m,{});return m;};
+  cyl(g,.2,.22,.06,wood,0,0,0,{seg:16,ol:.01});
+  cyl(g,.085,.1,.56,wood,0,.06,0,{seg:12,ol:.008});
+  cyl(g,.16,.09,.06,wood,0,.62,0,{seg:12,ol:false});
+  add(e=>rboxGeo(.95,.06,.7,.13,.02,e,2),'#a8673a',.012,0,.68,0);   /* top .68 to .74 */
+  add(e=>rboxGeo(.97,.026,.72,.14,.004,e,2),gold,0,0,.697,0);          /* the band sits 1 cm out from the straight part of the edge */
+  const x0=.27;
+  add(e=>rboxGeo(.2,.08,.07,.025,.012,e,1),'#c94a5c',.006,x0,.74,-.06);   /* napkin holder */
+  add(e=>rboxGeo(.17,.125,.04,.03,.015,e,2),'#ffffff',.006,x0,.74,-.06);   /* white napkins stick out of it */
+  for(const [dx,c] of [[-.06,'#fff3dc'],[.06,'#8a6a58']]){
+    cyl(g,.032,.036,.08,c,x0+dx,.74,.085,{seg:10,ol:.006});
+    cyl(g,.027,.034,.03,'#e0ad4a',x0+dx,.82,.085,{seg:10,ol:.006});
   }
   return g;
 }
-
 function mfMBoothBench(c='#9a2a3a'){
   const g=new THREE.Group(),wood='#4a2c1c',gold='#d8a44d',seat=shade(c,.11),piping=shade(c,.17),seamColor=shade(c,-.11);
   // Seat the cushion and brass strip well inside the plinth while leaving their faces proud.
