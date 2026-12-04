@@ -3852,6 +3852,112 @@ const MF_LBL={};function mfMBottle(c,kind=0){
 /* 🪑 a simple bar stool (4 Dec, owner: simpler): a round red cushion, a brass pole and a round foot, nothing more */
 function mfMStool(){const g=new THREE.Group();cyl(g,.2,.22,.05,'#5a2e14',0,0,0,{seg:16,ol:.008});cyl(g,.035,.035,.62,'#e0ad4a',0,.05,0,{seg:10,ol:.006});
   cyl(g,.21,.21,.1,'#c0392b',0,.67,0,{seg:18,ol:.01});return g;}
+function mfMCeilingRose(r=.6){
+  const g=new THREE.Group(),cream='#f3e2c4',gold='#e0ad4a';
+  const turned=(profile,segments)=>new THREE.LatheGeometry(
+    profile.map(([x,y])=>new THREE.Vector2(x*r,y*r)),segments
+  );
+  const base=new THREE.Mesh(turned([[0,-.082],[.925,-.082],[.984,-.032],[.984,0],[0,0]],24),mat(cream));
+  g.add(base);
+  const outline=new THREE.CylinderGeometry(r,.972*r,.090*r,24);
+  outline.translate(0,-.045*r,0);hull(g,outline,base,{});
+  for(const [inner,outer,segments] of [[.850,.917,24],[.197,.261,16]]){
+    const ring=turned([[inner,-.079],[(inner+outer)/2,-.102],[outer,-.079]],segments);
+    g.add(new THREE.Mesh(ring,mat(gold)));
+  }
+
+  // One sculpted petal is repeated around the underside of the plaster disk.
+  const points=[0,-.160,0],indices=[],tints=[1,1,1];
+  const edge=[[0,-.265],[.085,-.125],[.125,.025],[.093,.165],[0,.255],[-.093,.165],[-.125,.025],[-.085,-.125]];
+  for(const [x,z] of edge){
+    points.push(x,-.080,z);
+    const tint=.76+.65*x;
+    tints.push(tint,tint,tint);
+  }
+  for(let i=0;i<edge.length;i++)indices.push(0,i+1,(i+1)%edge.length+1);
+  const petal=new THREE.BufferGeometry();
+  petal.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  petal.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
+  petal.setIndex(indices);petal.computeVertexNormals();
+  const relief=toon({color:cream,vertexColors:true});
+  for(let i=0;i<10;i++){
+    const angle=i*Math.PI/5,mesh=new THREE.Mesh(petal,relief);
+    mesh.scale.setScalar(r);
+    mesh.rotation.y=angle;
+    mesh.position.set(.547*r*Math.sin(angle),0,.547*r*Math.cos(angle));
+    g.add(mesh);
+  }
+  cyl(g,.176*r,.142*r,.052*r,cream,0,-.131*r,0,{seg:12,ol:false});
+  return g;
+}
+
+function mfMCeilingBeam(len){
+  const g=new THREE.Group(),edge=Math.min(.006,len/8);
+  const beam=box(g,len-2*edge,.154,.208,'#4a2c1c',0,-.154,0,{ol:false});
+  const outline=new THREE.BoxGeometry(len,.160,.220);
+  outline.translate(0,-.003,0);hull(g,outline,beam,{});
+  for(const z of [-.103,.103]){
+    box(g,len-4*edge,.011,.010,'#e0ad4a',0,-.159,z,{ol:false});
+  }
+  return g;
+}
+
+function mfMBoothTable(){
+  const g=new THREE.Group(),wood='#4a2c1c',gold='#e0ad4a';
+  const bare={ol:false};
+  const foot=cyl(g,.183,.217,.078,wood,0,0,0,{seg:16,ol:false});
+  const footInk=new THREE.CylinderGeometry(.189,.223,.084,16);
+  footInk.translate(0,.003,0);hull(g,footInk,foot,{});
+  cyl(g,.098,.116,.525,wood,0,.073,0,{seg:12,ol:.006});
+  cyl(g,.149,.095,.082,wood,0,.591,0,{seg:12,ol:false});
+  cyl(g,.117,.123,.025,gold,0,.102,0,{seg:12,ol:false});
+  const slab=(w,h,d,r,b)=>{
+    const geometry=rboxGeo(w,h,d,r,b,0,1);
+    geometry.computeBoundingBox();
+    const {min,max}=geometry.boundingBox;
+    geometry.scale(w/(max.x-min.x),1,d/(max.z-min.z));
+    return geometry;
+  };
+  const top=new THREE.Mesh(slab(.936,.075,.686,.105,.014),mat('#a8673a'));
+  top.position.y=.665;g.add(top);
+  const topInk=slab(.950,.089,.700,.112,.014);
+  topInk.translate(0,-.007,0);hull(g,topInk,top,{});
+  const trim=new THREE.Mesh(slab(.948,.018,.698,.111,.004),mat(gold));
+  trim.position.y=.684;g.add(trim);
+
+  const holderX=-.065,holderZ=-.087;
+  const trayProfile=rrPath(new THREE.Shape(),-.088,-.045,.088,.045,.021);
+  const trayGeo=new THREE.ExtrudeGeometry(trayProfile,{depth:.057,curveSegments:2,bevelEnabled:false});
+  trayGeo.rotateX(-Math.PI/2);
+  const tray=new THREE.Mesh(trayGeo,mat('#b67643'));
+  tray.position.set(holderX,.739,holderZ);g.add(tray);
+  box(g,.141,.024,.016,'#e0ad4a',holderX,.760,holderZ+.044,bare);
+  const fold=new THREE.Shape();
+  fold.moveTo(-.067,0);fold.lineTo(.067,0);fold.lineTo(.067,.041);
+  fold.quadraticCurveTo(.067,.050,.054,.052);
+  fold.lineTo(-.014,.077);fold.quadraticCurveTo(-.026,.082,-.041,.070);
+  fold.lineTo(-.067,.051);fold.closePath();
+  const napkins=new THREE.Mesh(
+    new THREE.ExtrudeGeometry(fold,{depth:.043,curveSegments:2,bevelEnabled:false}),
+    mat('#fff1d8')
+  );
+  napkins.position.set(holderX,.780,holderZ-.023);g.add(napkins);
+
+  const caps=mfCanvasTex(64,64,(ctx,w,h)=>{
+    ctx.fillStyle='#edbd75';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#553743';
+    for(const [x,y] of [[.36,.40],[.64,.40],[.50,.66]]){
+      ctx.beginPath();ctx.arc(w*x,h*y,w*.058,0,Math.PI*2);ctx.fill();
+    }
+  });
+  const capMaterials=[mat('#d49552'),toon({map:caps}),mat('#d49552')];
+  for(const [x,color] of [[.079,'#fff0d6'],[.171,'#633f4a']]){
+    cyl(g,.030,.037,.064,color,x,.739,holderZ+.010,{seg:10,ol:false});
+    cyl(g,.025,.033,.026,'#d49552',x,.799,holderZ+.010,{seg:8,ol:false,mat:capMaterials});
+  }
+  return g;
+}
+
 function mfMBoothBench(c='#9a2a3a'){
   const g=new THREE.Group(),wood='#4a2c1c',gold='#d8a44d',seat=shade(c,.11),piping=shade(c,.17),seamColor=shade(c,-.11);
   // Seat the cushion and brass strip well inside the plinth while leaving their faces proud.
