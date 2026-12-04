@@ -3717,84 +3717,137 @@ function mfMStool(){const g=new THREE.Group();cyl(g,.2,.22,.05,'#5a2e14',0,0,0,{
   cyl(g,.21,.21,.1,'#c0392b',0,.67,0,{seg:18,ol:.01});return g;}
 function mfMCeilingRose(r=.6){
   const g=new THREE.Group(),cream='#f3e2c4',gold='#e0ad4a';
+  const faceY=-.084*r,relief=Math.min(.028,.062*r);
   const turned=(profile,segments)=>new THREE.LatheGeometry(
-    profile.map(([x,y])=>new THREE.Vector2(x*r,y*r)),segments
+    profile.map(([x,y])=>new THREE.Vector2(x*r,y)),segments
   );
-  const base=new THREE.Mesh(turned([[0,-.082],[.925,-.082],[.984,-.032],[.984,0],[0,0]],24),mat(cream));
-  g.add(base);
-  const outline=new THREE.CylinderGeometry(r,.972*r,.090*r,24);
-  outline.translate(0,-.045*r,0);hull(g,outline,base,{});
-  for(const [inner,outer,segments] of [[.850,.917,24],[.197,.261,16]]){
-    const ring=turned([[inner,-.079],[(inner+outer)/2,-.102],[outer,-.079]],segments);
+  const base=cyl(g,.985*r,.935*r,-faceY,cream,0,faceY,0,{seg:24,ol:false});
+  const outline=new THREE.CylinderGeometry(r,.950*r,.094*r,24);
+  outline.translate(0,-.005*r,0);hull(g,outline,base,{});
+  for(const [inner,outer,step,segments] of [[.842,.919,.024,24],[.190,.258,.035,16]]){
+    const ring=turned([
+      [inner,faceY+.002],[inner+.012,faceY-step*r],
+      [outer-.012,faceY-step*r],[outer,faceY+.002]
+    ],segments);
     g.add(new THREE.Mesh(ring,mat(gold)));
   }
 
-  // One sculpted petal is repeated around the underside of the plaster disk.
-  const points=[0,-.160,0],indices=[],tints=[1,1,1];
-  const edge=[[0,-.265],[.085,-.125],[.125,.025],[.093,.165],[0,.255],[-.093,.165],[-.125,.025],[-.085,-.125]];
-  for(const [x,z] of edge){
-    points.push(x,-.080,z);
-    const tint=.76+.65*x;
-    tints.push(tint,tint,tint);
+  // The inset face and sloped shoulder keep each leaf readable from underneath.
+  const points=[],indices=[],tints=[];
+  const edge=[[0,-.254],[.096,-.131],[.143,.016],[.102,.157],[0,.260],[-.102,.157],[-.143,.016],[-.096,-.131]];
+  const n=edge.length;
+  for(const [scale,y,tint] of [[1,faceY+.001,.61],[.78,faceY-relief*.81,.91]]){
+    for(const [x,z] of edge){
+      points.push(x*r*scale,y,z*r*scale);
+      tints.push(tint,tint,tint);
+    }
   }
-  for(let i=0;i<edge.length;i++)indices.push(0,i+1,(i+1)%edge.length+1);
+  points.push(0,faceY-relief,0);
+  tints.push(1,1,1);
+  for(let i=0;i<n;i++){
+    const j=(i+1)%n;
+    indices.push(i,j,n+i,j,n+j,n+i,2*n,n+i,n+j);
+  }
   const petal=new THREE.BufferGeometry();
   petal.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
   petal.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
   petal.setIndex(indices);petal.computeVertexNormals();
-  const relief=toon({color:cream,vertexColors:true});
-  for(let i=0;i<10;i++){
-    const angle=i*Math.PI/5,mesh=new THREE.Mesh(petal,relief);
-    mesh.scale.setScalar(r);
+  const plaster=toon({color:cream,vertexColors:true});
+  for(let i=0;i<8;i++){
+    const angle=i*Math.PI/4,mesh=new THREE.Mesh(petal,plaster);
     mesh.rotation.y=angle;
-    mesh.position.set(.547*r*Math.sin(angle),0,.547*r*Math.cos(angle));
+    mesh.position.set(.550*r*Math.sin(angle),0,.550*r*Math.cos(angle));
     g.add(mesh);
   }
-  cyl(g,.176*r,.142*r,.052*r,cream,0,-.131*r,0,{seg:12,ol:false});
+  const bossDepth=Math.min(.044,.077*r);
+  const boss=turned([[0,faceY-bossDepth],[.105,faceY-bossDepth],[.151,faceY-.68*bossDepth],[.175,faceY+.001]],12);
+  g.add(new THREE.Mesh(boss,mat(cream)));
   return g;
 }
 
 function mfMCeilingBeam(len){
-  const g=new THREE.Group(),edge=Math.min(.006,len/8);
-  const beam=box(g,len-2*edge,.154,.208,'#4a2c1c',0,-.154,0,{ol:false});
-  const outline=new THREE.BoxGeometry(len,.160,.220);
-  outline.translate(0,-.003,0);hull(g,outline,beam,{});
+  const g=new THREE.Group(),ink=Math.min(.006,len/16),bevel=Math.min(.024,len/8);
+  const shell=(halfLength,halfWidth,bottom)=>{
+    const points=[],indices=[0,2,1,0,3,2,12,13,14,12,14,15];
+    for(const [x,cut] of [[-halfLength,bevel],[-halfLength+bevel,0],[halfLength-bevel,0],[halfLength,bevel]]){
+      const z=halfWidth-cut,y=bottom+cut;
+      points.push(x,0,-z,x,0,z,x,y,z,x,y,-z);
+    }
+    for(let section=0;section<3;section++)for(let side=0;side<4;side++){
+      const a=4*section+side,b=4*section+(side+1)%4;
+      indices.push(a,b,a+4,b,b+4,a+4);
+    }
+    const indexed=new THREE.BufferGeometry();
+    indexed.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+    indexed.setIndex(indices);
+    const geometry=indexed.toNonIndexed();
+    geometry.computeVertexNormals();
+    return geometry;
+  };
+  const beam=new THREE.Mesh(shell(len/2-ink,.104,-.154),mat('#4a2c1c'));
+  g.add(beam);
+  hull(g,shell(len/2,.110,-.160),beam,{});
+  const stripeLength=len-2*(ink+bevel);
+  box(g,stripeLength,.006,.056,'#5d3c28',0,-.157,0,{ol:false});
   for(const z of [-.103,.103]){
-    box(g,len-4*edge,.011,.010,'#e0ad4a',0,-.159,z,{ol:false});
+    box(g,stripeLength,.011,.010,'#e0ad4a',0,-.159,z,{ol:false});
   }
   return g;
 }
 
 function mfMBoothTable(){
-  const g=new THREE.Group(),wood='#4a2c1c',gold='#e0ad4a';
+  const g=new THREE.Group(),wood='#75482e',gold='#e0ad4a';
   const bare={ol:false};
   const foot=cyl(g,.183,.217,.078,wood,0,0,0,{seg:16,ol:false});
-  const footInk=new THREE.CylinderGeometry(.189,.223,.084,16);
+  const footInk=new THREE.CylinderGeometry(.189,.223,.084,16,1,true);
   footInk.translate(0,.003,0);hull(g,footInk,foot,{});
   cyl(g,.098,.116,.525,wood,0,.073,0,{seg:12,ol:.006});
-  cyl(g,.149,.095,.082,wood,0,.591,0,{seg:12,ol:false});
-  cyl(g,.117,.123,.025,gold,0,.102,0,{seg:12,ol:false});
-  const slab=(w,h,d,r,b)=>{
-    const geometry=rboxGeo(w,h,d,r,b,0,1);
-    geometry.computeBoundingBox();
-    const {min,max}=geometry.boundingBox;
-    geometry.scale(w/(max.x-min.x),1,d/(max.z-min.z));
+  cyl(g,.149,.095,.082,wood,0,.591,0,{seg:10,ol:false});
+  cyl(g,.127,.132,.025,gold,0,.102,0,{seg:12,ol:false});
+
+  // Each chamfer and the brass edge share the same symmetric perimeter.
+  const slab=(profile,band)=>{
+    const corners=4,steps=4,n=corners*(steps+1),radius=.106;
+    const points=[],indices=[],geometry=new THREE.BufferGeometry();
+    for(const [y,inset] of profile){
+      for(let corner=0;corner<corners;corner++){
+        const x=(corner===0||corner===3?1:-1)*(.475-radius);
+        const z=(corner<2?1:-1)*(.350-radius);
+        for(let i=0;i<=steps;i++){
+          const angle=(corner+i/steps)*Math.PI/2;
+          points.push(x+Math.cos(angle)*(radius-inset),y,z+Math.sin(angle)*(radius-inset));
+        }
+      }
+    }
+    for(let row=0;row<profile.length-1;row++){
+      const start=indices.length;
+      for(let i=0;i<n;i++){
+        const a=row*n+i,b=row*n+(i+1)%n;
+        indices.push(a,a+n,b,b,a+n,b+n);
+      }
+      geometry.addGroup(start,indices.length-start,row===band?1:0);
+    }
+    const start=indices.length,top=(profile.length-1)*n;
+    for(let i=1;i<n-1;i++)indices.push(0,i,i+1,top,top+i+1,top+i);
+    geometry.addGroup(start,indices.length-start,0);
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+    geometry.setIndex(indices);geometry.computeVertexNormals();
     return geometry;
   };
-  const top=new THREE.Mesh(slab(.936,.075,.686,.105,.014),mat('#a8673a'));
-  top.position.y=.665;g.add(top);
-  const topInk=slab(.950,.089,.700,.112,.014);
-  topInk.translate(0,-.007,0);hull(g,topInk,top,{});
-  const trim=new THREE.Mesh(slab(.948,.018,.698,.111,.004),mat(gold));
-  trim.position.y=.684;g.add(trim);
+  const top=new THREE.Mesh(slab([[.665,.018],[.678,.004],[.696,.004],[.728,.004],[.740,.016]],1),[
+    mat('#a8673a'),mat(gold)
+  ]);
+  g.add(top);
+  hull(g,slab([[.659,.013],[.675,0],[.732,0],[.746,.011]]),top,{});
 
-  const holderX=-.065,holderZ=-.087;
+  const settings=new THREE.Group(),holderZ=-.050;
+  settings.position.set(.232,.740,0);settings.scale.setScalar(1.6);g.add(settings);
   const trayProfile=rrPath(new THREE.Shape(),-.088,-.045,.088,.045,.021);
-  const trayGeo=new THREE.ExtrudeGeometry(trayProfile,{depth:.057,curveSegments:2,bevelEnabled:false});
+  const trayGeo=new THREE.ExtrudeGeometry(trayProfile,{depth:.057,curveSegments:1,bevelEnabled:false});
   trayGeo.rotateX(-Math.PI/2);
   const tray=new THREE.Mesh(trayGeo,mat('#b67643'));
-  tray.position.set(holderX,.739,holderZ);g.add(tray);
-  box(g,.141,.024,.016,'#e0ad4a',holderX,.760,holderZ+.044,bare);
+  tray.position.set(0,-.001,holderZ);settings.add(tray);
+  box(settings,.141,.024,.016,gold,0,.020,holderZ+.044,bare);
   const fold=new THREE.Shape();
   fold.moveTo(-.067,0);fold.lineTo(.067,0);fold.lineTo(.067,.041);
   fold.quadraticCurveTo(.067,.050,.054,.052);
@@ -3804,7 +3857,7 @@ function mfMBoothTable(){
     new THREE.ExtrudeGeometry(fold,{depth:.043,curveSegments:2,bevelEnabled:false}),
     mat('#fff1d8')
   );
-  napkins.position.set(holderX,.780,holderZ-.023);g.add(napkins);
+  napkins.position.set(0,.040,holderZ-.023);settings.add(napkins);
 
   const caps=mfCanvasTex(64,64,(ctx,w,h)=>{
     ctx.fillStyle='#edbd75';ctx.fillRect(0,0,w,h);
@@ -3814,9 +3867,9 @@ function mfMBoothTable(){
     }
   });
   const capMaterials=[mat('#d49552'),toon({map:caps}),mat('#d49552')];
-  for(const [x,color] of [[.079,'#fff0d6'],[.171,'#633f4a']]){
-    cyl(g,.030,.037,.064,color,x,.739,holderZ+.010,{seg:10,ol:false});
-    cyl(g,.025,.033,.026,'#d49552',x,.799,holderZ+.010,{seg:8,ol:false,mat:capMaterials});
+  for(const [x,color] of [[-.047,'#fff0d6'],[.047,'#633f4a']]){
+    cyl(settings,.030,.037,.064,color,x,-.001,.062,{seg:10,ol:false});
+    cyl(settings,.025,.033,.026,'#d49552',x,.059,.062,{seg:8,ol:false,mat:capMaterials});
   }
   return g;
 }
