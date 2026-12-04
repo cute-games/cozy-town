@@ -61,7 +61,7 @@ function makePerson(L){
   if(L.glasses&&L.glasses!=='none')glassesFor(head,L.glasses,L.glc);
   if(L.co&&COSTUMES[L.co])costumeFor(b,head,legs,arms,L.co);   /* 🎃 a costume over the clothes (run 4, job 3) */
   root.traverse(o=>{if(o.isMesh&&o.material===OL)o.material=OLP;});
-  return {root,b,legs,arms,head,phase:Math.random()*6,wave:0};
+  return {root,b,legs,arms,head,phase:Math.random()*6,wave:0,skin:L.skin};
 }
 const HAT_DEF={party:'#ff6b6b',cap:'#ff6b6b',beanie:'#7cc8ff',bow:'#ff4d8d',flowers:'#ff7aa8',crown:'#ffd45c',headphones:'#ff7aa8',bunny:'#ffffff',cat:'#2e2347',cowboy:'#9a6a43',witch:'#2e2347',tiara:'#ff7aa8',glasses:'#3d2c5e',sunglasses:'#2e2347',hearts:'#ff4d8d',tophat:'#2e2347',flower:'#ff7aa8',halo:'#ffd45c',unicorn:'#ffffff',beret:'#ff6b6b'};
 /* 🎀 a proper bow: two ribbon loops pinched at a knot, with two little tails (s = size) */
