@@ -3592,10 +3592,10 @@ function mfMSconce(){const g=new THREE.Group(),B='#e0ad4a';
   {const p=cyl(g,.085,.085,.025,B,0,1.62,.012,{seg:16,rx:Math.PI/2,center:true,ol:.005});p.scale.set(.8,1,1.4);const r=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,5,16),mat('#c8913a'));r.position.set(0,1.62,.026);r.scale.set(.8,1.4,1);g.add(r);sph(g,.022,B,0,1.62,.03,{ws:8,hs:6,ol:false});}
   {const a=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,1.62,.03),new THREE.Vector3(0,1.56,.1),new THREE.Vector3(0,1.6,.18),new THREE.Vector3(0,1.7,.2)]),10,.014,6),mat(B));g.add(a);}
   cyl(g,.04,.028,.05,B,0,1.69,.2,{seg:10,ol:false});
-  const pr=[];for(let i=0;i<=10;i++){const t=i/10;pr.push([.035+.075*Math.sin(t*Math.PI*.55)+.03*t*t,t*.19]);}const sh=mfLathe(pr,'#f6cf8e',{seg:16});sh.material.side=THREE.DoubleSide;sh.position.set(0,1.72,.2);g.add(sh);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(pr[10][0],.009,5,16),mat('#c8913a'));rim.rotation.x=Math.PI/2;rim.position.set(0,1.91,.2);g.add(rim);
-  const inn=mfLathe(pr.map(([r,y])=>[r*.94,y]),'#fff1c8',{seg:16});inn.material=mfBasic('#ffe6a8',{side:THREE.BackSide});inn.position.set(0,1.72,.2);g.add(inn);
-  sph(g,.05,null,0,1.79,.2,{mat:mfBasic('#fffbe6'),ol:false,ws:10,hs:8});sh.material.emissive=new THREE.Color('#7a4a10');return g;}
+  const pr=[];for(let i=0;i<=10;i++){const t=i/10;pr.push([.035+.075*Math.sin(t*Math.PI*.55)+.03*t*t,t*.19]);}const sh=mfLathe(pr,'#f6cf8e',{seg:20});sh.material.side=THREE.DoubleSide;sh.position.set(0,1.72,.2);g.add(sh);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(pr[10][0],.011,6,20),mat('#c8913a'));rim.rotation.x=Math.PI/2;rim.position.set(0,1.91,.2);g.add(rim);
+  const inn=mfLathe(pr.map(([r,y])=>[r*.94,y]),'#fff1c8',{seg:20});inn.material=mfBasic('#ffe6a8',{side:THREE.BackSide});inn.position.set(0,1.72,.2);g.add(inn);
+  sph(g,.05,null,0,1.79,.2,{mat:mfBasic('#fffbe6'),ol:false,ws:14,hs:10});sh.material.emissive=new THREE.Color('#7a4a10');return g;}
 /* 🎯 a real dartboard */
 function mfMDart(){const g=new THREE.Group();
   const t=mfCanvasTex(512,512,(x)=>{const C=256,N=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];x.fillStyle='#141414';x.beginPath();x.arc(C,C,256,0,7);x.fill();
@@ -3662,7 +3662,7 @@ const MF_PTEX={};
 function mfPaintTex(kind){if(MF_PTEX[kind])return MF_PTEX[kind];const t=mfCanvasTex(320,250,(x,w,h)=>{MF_PAINT[kind](x,w,h);x.globalAlpha=.06;x.fillStyle='#ffffff';for(let i=0;i<50;i++)x.fillRect((i*53)%w,(i*29)%h,34,2);x.globalAlpha=1;});MF_PTEX[kind]=t;return t;}
 /* 🐱 real old paintings by Louis Wain (public domain), picked by the owner 4 Dec; files in img/, loaded when the club is built; the code painting shows until (or if not) it loads */
 const MF_ART={'wain-at-the-play':'cat','wain-top-hats':'jazz','wain-ginger-cat':'cat','wain-fan-and-bow':'cat','ronner-kittens':'cat'},MF_ARTQ=[];
-function mfArtLoad(){if(!MF_ARTQ.length)return;for(const [pm,kind] of MF_ARTQ.splice(0))new THREE.TextureLoader().load('img/'+kind+'.jpg',t=>{t.encoding=pm.map.encoding;pm.map=t;pm.needsUpdate=true;},undefined,()=>{});}   /* only once you walk into the club */
+function mfArtLoad(){if(!MF_ARTQ.length)return;for(const [pm,kind] of MF_ARTQ.splice(0))new THREE.TextureLoader().load('img/'+kind+'.png',t=>{t.encoding=pm.map.encoding;pm.map=t;pm.needsUpdate=true;},undefined,()=>{});}   /* only once you walk into the club */
 function mfMPainting(kind,w,h){const g=new THREE.Group(),F=.075;
   const pm=new THREE.MeshBasicMaterial({map:mfPaintTex(MF_ART[kind]||kind),color:MF_ART[kind]?'#fff8f0':'#ece4dc'}),p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),pm);p.position.z=.048;g.add(p);
   if(MF_ART[kind])MF_ARTQ.push([pm,kind]);
