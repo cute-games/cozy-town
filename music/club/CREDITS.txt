@@ -1,0 +1,12 @@
+Music by Thor Arisland - www.tcarisland.com - from The Nine Lives of Er the Cat (OpenGameArt)
+Source: https://opengameart.org/content/the-nine-lives-of-er-the-cat-full-soundtrack
+Accessed: 2026-12-04
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Changes: Trimmed silence at track boundaries, normalized loudness, and converted from WAV to MP3.
+
+Merry Robbers (merry_robbers.mp3)
+Inn Music (inn_music.mp3)
+March Two-Step (march_two-step.mp3)
+Shopkeeper's Theme (shopkeepers_theme.mp3)
+City at Night (city_at_night.mp3)
