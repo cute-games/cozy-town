@@ -3392,13 +3392,13 @@ function mfMFireplace(){const g=new THREE.Group(),S='#b9a08a';
   return g;}
 /* 💡 a brass wall lamp: oval back plate, S-shaped arm, a tulip glass shade with a glowing bulb */
 function mfMSconce(){const g=new THREE.Group(),B='#e0ad4a';
-  {const p=cyl(g,.085,.085,.025,B,0,1.62,.012,{seg:28,rx:Math.PI/2,center:true,ol:.005});p.scale.set(.8,1,1.4);const r=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,8,28),mat('#c8913a'));r.position.set(0,1.62,.026);r.scale.set(.8,1.4,1);g.add(r);sph(g,.022,B,0,1.62,.03,{ws:10,hs:8,ol:false});}
-  {const a=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,1.62,.03),new THREE.Vector3(0,1.56,.1),new THREE.Vector3(0,1.6,.18),new THREE.Vector3(0,1.7,.2)]),20,.014,8),mat(B));g.add(a);}
-  cyl(g,.04,.028,.05,B,0,1.69,.2,{seg:16,ol:false});
-  const pr=[];for(let i=0;i<=10;i++){const t=i/10;pr.push([.035+.075*Math.sin(t*Math.PI*.55)+.03*t*t,t*.19]);}const sh=mfLathe(pr,'#f6cf8e',{seg:32});sh.material.side=THREE.DoubleSide;sh.position.set(0,1.72,.2);g.add(sh);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(pr[10][0],.009,8,32),mat('#c8913a'));rim.rotation.x=Math.PI/2;rim.position.set(0,1.91,.2);g.add(rim);
-  const inn=mfLathe(pr.map(([r,y])=>[r*.94,y]),'#fff1c8',{seg:32});inn.material=mfBasic('#ffe6a8',{side:THREE.BackSide});inn.position.set(0,1.72,.2);g.add(inn);
-  sph(g,.05,null,0,1.79,.2,{mat:mfBasic('#fffbe6'),ol:false,ws:14,hs:10});sh.material.emissive=new THREE.Color('#7a4a10');return g;}
+  {const p=cyl(g,.085,.085,.025,B,0,1.62,.012,{seg:16,rx:Math.PI/2,center:true,ol:.005});p.scale.set(.8,1,1.4);const r=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,5,16),mat('#c8913a'));r.position.set(0,1.62,.026);r.scale.set(.8,1.4,1);g.add(r);sph(g,.022,B,0,1.62,.03,{ws:8,hs:6,ol:false});}
+  {const a=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,1.62,.03),new THREE.Vector3(0,1.56,.1),new THREE.Vector3(0,1.6,.18),new THREE.Vector3(0,1.7,.2)]),10,.014,6),mat(B));g.add(a);}
+  cyl(g,.04,.028,.05,B,0,1.69,.2,{seg:10,ol:false});
+  const pr=[];for(let i=0;i<=10;i++){const t=i/10;pr.push([.035+.075*Math.sin(t*Math.PI*.55)+.03*t*t,t*.19]);}const sh=mfLathe(pr,'#f6cf8e',{seg:16});sh.material.side=THREE.DoubleSide;sh.position.set(0,1.72,.2);g.add(sh);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(pr[10][0],.009,5,16),mat('#c8913a'));rim.rotation.x=Math.PI/2;rim.position.set(0,1.91,.2);g.add(rim);
+  const inn=mfLathe(pr.map(([r,y])=>[r*.94,y]),'#fff1c8',{seg:16});inn.material=mfBasic('#ffe6a8',{side:THREE.BackSide});inn.position.set(0,1.72,.2);g.add(inn);
+  sph(g,.05,null,0,1.79,.2,{mat:mfBasic('#fffbe6'),ol:false,ws:10,hs:8});sh.material.emissive=new THREE.Color('#7a4a10');return g;}
 /* 🎯 a real dartboard */
 function mfMDart(){const g=new THREE.Group();
   const t=mfCanvasTex(512,512,(x)=>{const C=256,N=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];x.fillStyle='#141414';x.beginPath();x.arc(C,C,256,0,7);x.fill();
@@ -3494,7 +3494,7 @@ function mfCardTex(face){if(MF_CTEX[face])return MF_CTEX[face];const t=mfCanvasT
     x.font='900 32px serif';x.fillText(v,22,26);x.font='900 26px serif';x.fillText(s,22,54);x.save();x.translate(106,154);x.rotate(Math.PI);x.font='900 32px serif';x.fillText(v,0,0);x.font='900 26px serif';x.fillText(s,0,28);x.restore();x.font='900 76px serif';x.fillText(s,64,94);}});MF_CTEX[face]=t;return t;}
 function mfMCard(face){const s=2.8;return new THREE.Mesh(new THREE.BoxGeometry(.063*s,.0025,.088*s),[0,1,2,3,4,5].map(i=>i===2?new THREE.MeshBasicMaterial({map:mfCardTex(face),color:'#f2ebe0'}):i===3?new THREE.MeshBasicMaterial({map:mfCardTex('back'),color:'#f2ebe0'}):mfBasic('#e8e0d0')));}
 const MF_CHIPT={};function mfChip(c){if(!MF_CHIPT[c])MF_CHIPT[c]=mfCanvasTex(64,64,(x)=>{x.fillStyle=c;x.beginPath();x.arc(32,32,32,0,7);x.fill();x.fillStyle='#ffffff';for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.save();x.translate(32+Math.cos(a)*26,32+Math.sin(a)*26);x.rotate(a);x.fillRect(-3,-5,6,10);x.restore();}x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.beginPath();x.arc(32,32,18,0,7);x.stroke();});
-  const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.008,20),mfBasic(c)));const top=mfDisc(.028,MF_CHIPT[c]);top.rotation.x=-Math.PI/2;top.position.y=.0041;g.add(top);return g;}
+  const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.008,12),mfBasic(c)));const top=mfDisc(.028,MF_CHIPT[c]);top.rotation.x=-Math.PI/2;top.position.y=.0041;g.add(top);return g;}
 function mfMCardSet(n){const g=new THREE.Group(),F=['A:♠','K:♥','Q:♦','J:♣','10:♥'];
   for(let i=0;i<(n||5);i++){const c=mfMCard(F[i%F.length]);c.position.set(-.18+i*.09,.0015+i*.0026,-.02+Math.abs(i-2)*.02);c.rotation.y=.5-i*.25;g.add(c);}
   for(let i=0;i<6;i++){const c=mfMCard('back');c.rotation.x=Math.PI;c.position.set(.4+i*.006,.0015+i*.0026,.06-i*.005);c.rotation.y=.12+i*.09;g.add(c);}
@@ -3723,13 +3723,13 @@ function mfResolveNight(G){const al=G.seats.filter(s=>s.al),maf=al.filter(s=>s.r
   let tgt=null,best=0;for(const s of G.seats)if(tally[s.k]>best){best=tally[s.k];tgt=s.k;}
   const doc=al.find(s=>s.r==='d'),saved=doc&&G.np[doc.k];const det=al.find(s=>s.r==='c');
   if(det&&G.np[det.k]){const t=mfSeat(G,G.np[det.k]);if(t)G.ck.push([det.k,t.k,t.r==='m'?1:0]);}
-  if(tgt&&saved===tgt){(G.hi=G.hi||[]).push('🩺 Night '+G.d+': the Doctor saved someone');G.sv=true;G.out=null;G.ev='The Mafia came for someone… but the Doctor saved them! 🩺';}
-  else if(tgt){const s=mfSeat(G,tgt);s.al=false;s.how='n';(G.hi=G.hi||[]).push('👻 Night '+G.d+': '+dnNm(s.nm)+' was caught');G.out=tgt;G.ev=dnNm(s.nm)+' was caught by the Mafia! 👻';}
+  if(tgt&&saved===tgt){(G.hi=G.hi||[]).push('🩺 Round '+G.d+', night: the Doctor saved someone');G.sv=true;G.out=null;G.ev='The Mafia came for someone… but the Doctor saved them! 🩺';}
+  else if(tgt){const s=mfSeat(G,tgt);s.al=false;s.how='n';(G.hi=G.hi||[]).push('👻 Round '+G.d+', night: '+dnNm(s.nm)+' was caught');G.out=tgt;G.ev=dnNm(s.nm)+' was caught by the Mafia! 👻';}
   else{G.out=null;G.ev='A quiet night. Nobody was caught.';}}
 function mfResolveVote(G){const tally={};for(const [v,t] of Object.entries(G.vt)){const vs=mfSeat(G,v);if(vs&&vs.al&&t!=='skip')tally[t]=(tally[t]||0)+1;}
   let tgt=null,best=0,tie=false;for(const k in tally){if(tally[k]>best){best=tally[k];tgt=k;tie=false;}else if(tally[k]===best)tie=true;}
   if(!tgt||tie){G.out=null;G.ev=tie?'A tie! Nobody is voted out.':'Nobody is voted out.';return;}
-  const s=mfSeat(G,tgt);s.al=false;s.how='v';(G.hi=G.hi||[]).push('🗳️ Day '+G.d+': '+dnNm(s.nm)+' voted out'+(s.r==='m'?' (Mafia!)':' (not Mafia)'));G.out=tgt;G.ev=dnNm(s.nm)+' is voted out… and was '+(s.r==='m'?'MAFIA! 🎩':'NOT Mafia. 😬');}
+  const s=mfSeat(G,tgt);s.al=false;s.how='v';(G.hi=G.hi||[]).push('🗳️ Round '+G.d+', vote: '+dnNm(s.nm)+' voted out'+(s.r==='m'?' (Mafia!)':' (not Mafia)'));G.out=tgt;G.ev=dnNm(s.nm)+' is voted out… and was '+(s.r==='m'?'MAFIA! 🎩':'NOT Mafia. 😬');}
 function mfWin(G){const al=G.seats.filter(s=>s.al),m=al.filter(s=>s.r==='m').length,o=al.length-m;
   if(m===0)G.win='town';else if(m>=o)G.win='mafia';else return false;
   G.ph='end';G.t=realMs();G.ev=G.win==='town'?'The town wins! Every Mafia is caught. 🏮':'The Mafia wins! They run this town now. 🎩';return true;}

@@ -3392,13 +3392,13 @@ function mfMFireplace(){const g=new THREE.Group(),S='#b9a08a';
   return g;}
 /* 💡 a brass wall lamp: oval back plate, S-shaped arm, a tulip glass shade with a glowing bulb */
 function mfMSconce(){const g=new THREE.Group(),B='#e0ad4a';
-  {const p=cyl(g,.085,.085,.025,B,0,1.62,.012,{seg:28,rx:Math.PI/2,center:true,ol:.005});p.scale.set(.8,1,1.4);const r=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,8,28),mat('#c8913a'));r.position.set(0,1.62,.026);r.scale.set(.8,1.4,1);g.add(r);sph(g,.022,B,0,1.62,.03,{ws:10,hs:8,ol:false});}
-  {const a=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,1.62,.03),new THREE.Vector3(0,1.56,.1),new THREE.Vector3(0,1.6,.18),new THREE.Vector3(0,1.7,.2)]),20,.014,8),mat(B));g.add(a);}
-  cyl(g,.04,.028,.05,B,0,1.69,.2,{seg:16,ol:false});
-  const pr=[];for(let i=0;i<=10;i++){const t=i/10;pr.push([.035+.075*Math.sin(t*Math.PI*.55)+.03*t*t,t*.19]);}const sh=mfLathe(pr,'#f6cf8e',{seg:32});sh.material.side=THREE.DoubleSide;sh.position.set(0,1.72,.2);g.add(sh);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(pr[10][0],.009,8,32),mat('#c8913a'));rim.rotation.x=Math.PI/2;rim.position.set(0,1.91,.2);g.add(rim);
-  const inn=mfLathe(pr.map(([r,y])=>[r*.94,y]),'#fff1c8',{seg:32});inn.material=mfBasic('#ffe6a8',{side:THREE.BackSide});inn.position.set(0,1.72,.2);g.add(inn);
-  sph(g,.05,null,0,1.79,.2,{mat:mfBasic('#fffbe6'),ol:false,ws:14,hs:10});sh.material.emissive=new THREE.Color('#7a4a10');return g;}
+  {const p=cyl(g,.085,.085,.025,B,0,1.62,.012,{seg:16,rx:Math.PI/2,center:true,ol:.005});p.scale.set(.8,1,1.4);const r=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,5,16),mat('#c8913a'));r.position.set(0,1.62,.026);r.scale.set(.8,1.4,1);g.add(r);sph(g,.022,B,0,1.62,.03,{ws:8,hs:6,ol:false});}
+  {const a=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,1.62,.03),new THREE.Vector3(0,1.56,.1),new THREE.Vector3(0,1.6,.18),new THREE.Vector3(0,1.7,.2)]),10,.014,6),mat(B));g.add(a);}
+  cyl(g,.04,.028,.05,B,0,1.69,.2,{seg:10,ol:false});
+  const pr=[];for(let i=0;i<=10;i++){const t=i/10;pr.push([.035+.075*Math.sin(t*Math.PI*.55)+.03*t*t,t*.19]);}const sh=mfLathe(pr,'#f6cf8e',{seg:16});sh.material.side=THREE.DoubleSide;sh.position.set(0,1.72,.2);g.add(sh);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(pr[10][0],.009,5,16),mat('#c8913a'));rim.rotation.x=Math.PI/2;rim.position.set(0,1.91,.2);g.add(rim);
+  const inn=mfLathe(pr.map(([r,y])=>[r*.94,y]),'#fff1c8',{seg:16});inn.material=mfBasic('#ffe6a8',{side:THREE.BackSide});inn.position.set(0,1.72,.2);g.add(inn);
+  sph(g,.05,null,0,1.79,.2,{mat:mfBasic('#fffbe6'),ol:false,ws:10,hs:8});sh.material.emissive=new THREE.Color('#7a4a10');return g;}
 /* 🎯 a real dartboard */
 function mfMDart(){const g=new THREE.Group();
   const t=mfCanvasTex(512,512,(x)=>{const C=256,N=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];x.fillStyle='#141414';x.beginPath();x.arc(C,C,256,0,7);x.fill();
@@ -3494,7 +3494,7 @@ function mfCardTex(face){if(MF_CTEX[face])return MF_CTEX[face];const t=mfCanvasT
     x.font='900 32px serif';x.fillText(v,22,26);x.font='900 26px serif';x.fillText(s,22,54);x.save();x.translate(106,154);x.rotate(Math.PI);x.font='900 32px serif';x.fillText(v,0,0);x.font='900 26px serif';x.fillText(s,0,28);x.restore();x.font='900 76px serif';x.fillText(s,64,94);}});MF_CTEX[face]=t;return t;}
 function mfMCard(face){const s=2.8;return new THREE.Mesh(new THREE.BoxGeometry(.063*s,.0025,.088*s),[0,1,2,3,4,5].map(i=>i===2?new THREE.MeshBasicMaterial({map:mfCardTex(face),color:'#f2ebe0'}):i===3?new THREE.MeshBasicMaterial({map:mfCardTex('back'),color:'#f2ebe0'}):mfBasic('#e8e0d0')));}
 const MF_CHIPT={};function mfChip(c){if(!MF_CHIPT[c])MF_CHIPT[c]=mfCanvasTex(64,64,(x)=>{x.fillStyle=c;x.beginPath();x.arc(32,32,32,0,7);x.fill();x.fillStyle='#ffffff';for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.save();x.translate(32+Math.cos(a)*26,32+Math.sin(a)*26);x.rotate(a);x.fillRect(-3,-5,6,10);x.restore();}x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.beginPath();x.arc(32,32,18,0,7);x.stroke();});
-  const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.008,20),mfBasic(c)));const top=mfDisc(.028,MF_CHIPT[c]);top.rotation.x=-Math.PI/2;top.position.y=.0041;g.add(top);return g;}
+  const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.008,12),mfBasic(c)));const top=mfDisc(.028,MF_CHIPT[c]);top.rotation.x=-Math.PI/2;top.position.y=.0041;g.add(top);return g;}
 function mfMCardSet(n){const g=new THREE.Group(),F=['A:♠','K:♥','Q:♦','J:♣','10:♥'];
   for(let i=0;i<(n||5);i++){const c=mfMCard(F[i%F.length]);c.position.set(-.18+i*.09,.0015+i*.0026,-.02+Math.abs(i-2)*.02);c.rotation.y=.5-i*.25;g.add(c);}
   for(let i=0;i<6;i++){const c=mfMCard('back');c.rotation.x=Math.PI;c.position.set(.4+i*.006,.0015+i*.0026,.06-i*.005);c.rotation.y=.12+i*.09;g.add(c);}
@@ -3510,15 +3510,15 @@ const MF_LBL={};function mfMBottle(c,kind){kind=kind||0;const H=[.3,.27,.33,.29]
 
 function mfMChesterfield(c='#8c1c2c'){
   const g=new THREE.Group(),dark=shade(c,-.085),cushion=shade(c,.125),rollColor=shade(c,.075),piping=shade(c,.17),button=shade(c,-.21),gold='#d8a44d';
-  rbox(g,1.90,.104,.85,dark,0,.133,0,{r:.134,b:.033,q:5,ol:.010});
-  rbox(g,1.83,.148,.803,shade(c,-.049),0,.211,0,{r:.116,b:.041,q:5,ol:false});
-  rbox(g,1.79,.63,.24,c,0,.252,-.324,{r:.102,b:.052,q:4,ol:.012});
-  const welt=(points,r)=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),32,r,8),mat(piping)));
+  rbox(g,1.90,.104,.85,dark,0,.133,0,{r:.134,b:.033,q:2,ol:.010});
+  rbox(g,1.83,.148,.803,shade(c,-.049),0,.211,0,{r:.116,b:.041,q:1,ol:false});
+  rbox(g,1.79,.63,.24,c,0,.252,-.324,{r:.102,b:.052,q:2,ol:.012});
+  const welt=(points,r)=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),10,r,4),mat(piping)));
   welt([[-.765,.843,-.221],[-.654,.863,-.220],[0,.869,-.222],[.654,.863,-.220],[.765,.843,-.221]],.010);
   for(const s of [-1,1]){
-    rbox(g,.643,.122,.615,cushion,s*.333,.328,.085,{r:.14,b:.050,q:5,ol:.006});
+    rbox(g,.643,.122,.615,cushion,s*.333,.328,.085,{r:.14,b:.050,q:2,ol:.006});
     for(const z of [-.318,.316]){
-      const foot=mfLathe([[0,0],[.055,0],[.064,.016],[.061,.035],[.047,.048],[.068,.080],[.060,.113],[.048,.13],[0,.13]],'#3c2118',{seg:24});
+      const foot=mfLathe([[0,0],[.055,0],[.064,.016],[.047,.048],[.068,.080],[.048,.13],[0,.13]],'#3c2118',{seg:6});
       foot.scale.setScalar(1.3);foot.position.set(s*.787,0,z);g.add(foot);
     }
   }
@@ -3530,78 +3530,87 @@ function mfMChesterfield(c='#8c1c2c'){
       const edge=clamp(Math.min((w/2-Math.abs(x))/.06,(h/2-Math.abs(y))/.052),0,1);
       return .002+edge*(.010+.056*Math.pow(quilt,.61));
     };
-    const geo=new THREE.PlaneGeometry(w,h,Math.ceil(w*44),Math.ceil(h*88)),p=geo.attributes.position;
-    for(let i=0;i<p.count;i++)p.setZ(i,relief(p.getX(i),p.getY(i)));
+    // Sample the coarse grid on the button centres as well as the raised folds.
+    const sx=dx/4,sy=dy/3,nx=Math.ceil(w/(2*sx)),ny=Math.ceil(h/(2*sy)),stride=nx*2+1;
+    const geo=new THREE.PlaneGeometry(w,h,nx*2,ny*2),p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const x=clamp((i%stride-nx)*sx,-w/2,w/2),y=clamp((ny-Math.floor(i/stride))*sy,-h/2,h/2);
+      p.setXYZ(i,x,y,relief(x,y));
+    }
     geo.computeVertexNormals();panel.add(new THREE.Mesh(geo,mat(c)));
     const rows=Math.floor((h/2-.022)/dy);
     for(let row=-rows;row<=rows;row++)for(let col=-Math.ceil(w/dx/2);col<=Math.ceil(w/dx/2);col++){
       const x=(col+(Math.abs(row)%2)*.5)*dx,y=row*dy;
-      if(Math.abs(x)<w/2-.028)sph(panel,.026,button,x,y,relief(x,y)+.010,{s:[1,1,.49],ws:12,hs:7,ol:false});
+      if(Math.abs(x)<w/2-.028)sph(panel,.026,button,x,y,relief(x,y)+.010,{s:[1,1,.49],ws:6,hs:3,ol:false});
     }
   };
   const back=new THREE.Group();back.position.set(0,.633,-.203);tuft(back,1.47,.38,.211,.092);g.add(back);
   for(const s of [-1,1]){
     const x=s*.819;
-    rbox(g,.294,.51,.777,c,x,.178,.034,{r:.116,b:.044,q:5,ol:false});
-    const roll=mfLathe([[0,0],[.102,0],[.135,.010],[.151,.026],[.157,.049],[.157,.703],[.151,.733],[.137,.750],[.103,.762],[.057,.769],[0,.772]],rollColor,{seg:44});
+    rbox(g,.294,.51,.777,c,x,.178,.034,{r:.116,b:.044,q:2,ol:false});
+    const roll=mfLathe([[0,0],[.111,0],[.157,.049],[.157,.703],[.151,.733],[.137,.750],[.093,.764],[0,.772]],rollColor,{seg:16});
     roll.rotation.x=Math.PI/2;roll.position.set(x,.724,-.337);g.add(roll);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(.137,.009,10,48),mat(piping));
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.137,.009,4,16),mat(piping));
     rim.position.set(x,.724,.418);g.add(rim);
     const shoulder=x+s*.109;
     welt([[shoulder,.836,-.269],[shoulder,.837,-.12],[shoulder,.837,.20],[shoulder,.836,.360]],.007);
     const arm=new THREE.Group();arm.position.set(s*.667,.566,.035);arm.rotation.y=-s*Math.PI/2;tuft(arm,.587,.274,.14,.065);g.add(arm);
-    for(let j=0;j<=11;j++)sph(g,.010,gold,s*.970,.573,-.270+j*.050,{ws:7,hs:5,ol:false});
-    for(let j=0;j<=6;j++)sph(g,.010,gold,x+s*.075,.315+j*.039,.416,{ws:7,hs:5,ol:false});
+    for(let j=0;j<=11;j++)sph(g,.010,gold,s*.970,.573,-.270+j*.050,{ws:5,hs:2,ol:false});
+    for(let j=0;j<=6;j++)sph(g,.010,gold,x+s*.075,.315+j*.039,.416,{ws:5,hs:2,ol:false});
   }
   return g;
 }
 
 function mfMBarStool(c='#8c1c2c'){
   const g=new THREE.Group(),gold='#d8a44d',brass='#ba8638',dark='#4d4247';
-  g.add(mfLathe([[0,0],[.256,0],[.273,.004],[.281,.012],[.284,.023],[.281,.038],[.270,.049],[.245,.057],[.135,.071],[.092,.082],[0,.082]],dark,{seg:64}));
-  const ring=(r,t,y,col,outline)=>{
-    const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,64),mat(col));m.rotation.x=-Math.PI/2;m.position.y=y;g.add(m);
-    if(outline)hull(g,new THREE.TorusGeometry(r,t+outline,10,64),m,{});
+  g.add(mfLathe([[0,0],[.273,0],[.284,.023],[.281,.038],[.246,.056],[.135,.071],[.092,.082],[0,.082]],dark,{seg:20}));
+  const ring=(r,t,y,segments,sides,outline)=>{
+    const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,sides,segments),mat(gold));m.rotation.x=-Math.PI/2;m.position.y=y;g.add(m);
+    if(outline)hull(g,new THREE.TorusGeometry(r,t+outline,sides,segments),m,{});
   };
-  ring(.281,.008,.037,gold,.003);
-  g.add(mfLathe([[0,.062],[.103,.062],[.103,.081],[.093,.093],[.078,.102],[.071,.118],[.068,.190],[.073,.218],[.088,.228],[.094,.239],[.094,.277],[.086,.287],[.073,.298],[.067,.331],[.061,.449],[.066,.495],[.079,.514],[.092,.530],[.093,.551],[.084,.566],[.074,.578],[.077,.592],[.107,.608],[0,.608]],brass,{seg:44}));
-  for(const [r,y] of [[.101,.081],[.093,.241],[.093,.275],[.092,.541]])ring(r,.005,y,gold);
+  ring(.283,.009,.037,20,4);
+  g.add(mfLathe([[0,.062],[.103,.062],[.103,.081],[.072,.111],[.068,.206],[.094,.239],[.094,.277],[.070,.302],[.061,.449],[.069,.503],[.093,.534],[.092,.552],[.074,.578],[.107,.608],[0,.608]],brass,{seg:12}));
+  for(const [r,y] of [[.106,.081],[.098,.241],[.098,.275],[.097,.541]]){
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.009,12,1,true),mat(gold));
+    band.position.y=y;g.add(band);
+  }
   for(const a of [0,Math.PI*2/3,Math.PI*4/3]){
     const spoke=new THREE.Group();spoke.rotation.y=a;g.add(spoke);
-    cyl(spoke,.013,.013,.121,gold,.1455,.258,0,{rz:Math.PI/2,center:true,seg:14,ol:false});
+    cyl(spoke,.013,.013,.121,gold,.1455,.258,0,{rz:Math.PI/2,center:true,seg:6,ol:false});
   }
-  ring(.208,.018,.258,gold,.005);
-  cyl(g,.144,.103,.025,dark,0,.592,0,{seg:40,ol:.005});
-  g.add(mfLathe([[0,.609],[.142,.609],[.175,.618],[.200,.633],[.216,.651],[.225,.673],[.226,.692],[.221,.713],[.208,.730],[.189,.741],[.159,.748],[.114,.753],[.053,.756],[0,.757]],c,{seg:64}));
-  ring(.216,.009,.651,gold,.003);
+  ring(.208,.018,.258,20,5,.005);
+  cyl(g,.144,.103,.025,dark,0,.592,0,{seg:12,ol:false});
+  g.add(mfLathe([[0,.609],[.153,.609],[.200,.633],[.216,.651],[.226,.686],[.216,.721],[.185,.743],[.116,.753],[0,.757]],c,{seg:20}));
+  ring(.216,.009,.651,20,4);
+  for(const mesh of bake(g,false))mesh.receiveShadow=false;
   return g;
 }
 
 function mfMBoothBench(c='#9a2a3a'){
   const g=new THREE.Group(),wood='#4a2c1c',gold='#d8a44d',seat=shade(c,.11),piping=shade(c,.17),seamColor=shade(c,-.11);
-  rbox(g,.872,.327,.503,wood,0,.008,.006,{r:.067,b:.022,q:5,ol:.008});
+  rbox(g,.872,.327,.503,wood,0,.008,.006,{r:.067,b:.022,q:2,ol:.008});
   box(g,.764,.033,.014,gold,0,.062,.260,{ol:false});
   // Recess the wood shell behind two raised frames within the original footprint.
-  rbox(g,.884,1.091,.084,wood,0,.008,-.205,{r:.034,b:.013,q:4,ol:.008});
+  rbox(g,.884,1.091,.084,wood,0,.008,-.205,{r:.034,b:.013,q:1,ol:.008});
   const shape=rrPath(new THREE.Shape(),-.185,-.439,.185,.439,.028);
   const inset=rrPath(new THREE.Path(),-.152,-.406,.152,.406,.022);
   shape.holes.push(inset);
-  const frameGeo=new THREE.ExtrudeGeometry(shape,{depth:.014,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:2,curveSegments:5});
+  const frameGeo=new THREE.ExtrudeGeometry(shape,{depth:.014,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:1,curveSegments:2});
   for(const x of [-.204,.204]){
     box(g,.347,.854,.010,'#5b3724',x,.118,-.248,{ol:false});
     const frame=new THREE.Mesh(frameGeo.clone(),mat('#794a2f'));frame.rotation.y=Math.PI;frame.position.set(x,.545,-.257);g.add(frame);
   }
   frameGeo.dispose();
-  rbox(g,.833,.730,.119,c,0,.370,-.133,{r:.066,b:.029,q:5,ol:.007});
-  rbox(g,.888,.076,.128,gold,0,1.068,-.205,{r:.038,b:.012,q:5,ol:.006});
-  rbox(g,.860,.126,.440,seat,0,.324,.045,{r:.073,b:.036,q:5,ol:.007});
+  rbox(g,.833,.730,.119,c,0,.370,-.133,{r:.066,b:.029,q:2,ol:false});
+  rbox(g,.888,.076,.128,gold,0,1.068,-.205,{r:.038,b:.012,q:2,ol:.006});
+  rbox(g,.860,.126,.440,seat,0,.324,.045,{r:.073,b:.036,q:2,ol:.006});
 
   const seam=[[-.354,.395,.250],[-.317,.406,.264],[-.22,.408,.265],[0,.408,.265],[.22,.408,.265],[.317,.406,.264],[.354,.395,.250]];
   const curve=new THREE.CatmullRomCurve3(seam.map(p=>new THREE.Vector3(...p)));
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,24,.005,8),mat(piping)));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,12,.005,4),mat(piping)));
 
   // Form five rounded channels in one leather surface, tapered into the edges.
-  const w=.793,h=.612,geo=new THREE.PlaneGeometry(w,h,60,28),p=geo.attributes.position;
+  const w=.793,h=.612,geo=new THREE.PlaneGeometry(w,h,30,10),p=geo.attributes.position;
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),t=(x/w+.5)*5;
     const roll=Math.pow(Math.abs(Math.sin(Math.PI*t)),.67);
@@ -3613,7 +3622,7 @@ function mfMBoothBench(c='#9a2a3a'){
   for(let i=1;i<5;i++){
     const x=(i/5-.5)*w;
     const stitch=new THREE.CatmullRomCurve3([[-.288,.001],[-.253,.006],[.253,.006],[.288,.001]].map(([y,z])=>new THREE.Vector3(x,y+.768,z-.0735)));
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(stitch,20,.005,7),mat(seamColor)));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(stitch,6,.005,4),mat(seamColor)));
   }
   return g;
 }
@@ -3714,13 +3723,13 @@ function mfResolveNight(G){const al=G.seats.filter(s=>s.al),maf=al.filter(s=>s.r
   let tgt=null,best=0;for(const s of G.seats)if(tally[s.k]>best){best=tally[s.k];tgt=s.k;}
   const doc=al.find(s=>s.r==='d'),saved=doc&&G.np[doc.k];const det=al.find(s=>s.r==='c');
   if(det&&G.np[det.k]){const t=mfSeat(G,G.np[det.k]);if(t)G.ck.push([det.k,t.k,t.r==='m'?1:0]);}
-  if(tgt&&saved===tgt){(G.hi=G.hi||[]).push('🩺 Night '+G.d+': the Doctor saved someone');G.sv=true;G.out=null;G.ev='The Mafia came for someone… but the Doctor saved them! 🩺';}
-  else if(tgt){const s=mfSeat(G,tgt);s.al=false;s.how='n';(G.hi=G.hi||[]).push('👻 Night '+G.d+': '+dnNm(s.nm)+' was caught');G.out=tgt;G.ev=dnNm(s.nm)+' was caught by the Mafia! 👻';}
+  if(tgt&&saved===tgt){(G.hi=G.hi||[]).push('🩺 Round '+G.d+', night: the Doctor saved someone');G.sv=true;G.out=null;G.ev='The Mafia came for someone… but the Doctor saved them! 🩺';}
+  else if(tgt){const s=mfSeat(G,tgt);s.al=false;s.how='n';(G.hi=G.hi||[]).push('👻 Round '+G.d+', night: '+dnNm(s.nm)+' was caught');G.out=tgt;G.ev=dnNm(s.nm)+' was caught by the Mafia! 👻';}
   else{G.out=null;G.ev='A quiet night. Nobody was caught.';}}
 function mfResolveVote(G){const tally={};for(const [v,t] of Object.entries(G.vt)){const vs=mfSeat(G,v);if(vs&&vs.al&&t!=='skip')tally[t]=(tally[t]||0)+1;}
   let tgt=null,best=0,tie=false;for(const k in tally){if(tally[k]>best){best=tally[k];tgt=k;tie=false;}else if(tally[k]===best)tie=true;}
   if(!tgt||tie){G.out=null;G.ev=tie?'A tie! Nobody is voted out.':'Nobody is voted out.';return;}
-  const s=mfSeat(G,tgt);s.al=false;s.how='v';(G.hi=G.hi||[]).push('🗳️ Day '+G.d+': '+dnNm(s.nm)+' voted out'+(s.r==='m'?' (Mafia!)':' (not Mafia)'));G.out=tgt;G.ev=dnNm(s.nm)+' is voted out… and was '+(s.r==='m'?'MAFIA! 🎩':'NOT Mafia. 😬');}
+  const s=mfSeat(G,tgt);s.al=false;s.how='v';(G.hi=G.hi||[]).push('🗳️ Round '+G.d+', vote: '+dnNm(s.nm)+' voted out'+(s.r==='m'?' (Mafia!)':' (not Mafia)'));G.out=tgt;G.ev=dnNm(s.nm)+' is voted out… and was '+(s.r==='m'?'MAFIA! 🎩':'NOT Mafia. 😬');}
 function mfWin(G){const al=G.seats.filter(s=>s.al),m=al.filter(s=>s.r==='m').length,o=al.length-m;
   if(m===0)G.win='town';else if(m>=o)G.win='mafia';else return false;
   G.ph='end';G.t=realMs();G.ev=G.win==='town'?'The town wins! Every Mafia is caught. 🏮':'The Mafia wins! They run this town now. 🎩';return true;}
