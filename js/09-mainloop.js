@@ -3978,6 +3978,102 @@ function mfMBoothBench(c='#9a2a3a'){
   return g;
 }
 
+function mfMPiano(){
+  const g=new THREE.Group(),wood='#3a1c12',frame='#52291b',panel='#6e3c26',brass='#d5a04b';
+  rbox(g,1.396,1.183,.393,wood,0,.074,-.097,{r:.045,b:.024,q:1,ol:.008});
+  box(g,1.386,.074,.410,wood,0,0,-.087,{ol:false});
+  box(g,1.379,.016,.018,brass,0,.078,.115,{ol:false});
+  rbox(g,1.433,.057,.414,wood,0,1.243,-.089,{r:.039,b:.014,q:1,ol:.007});
+  box(g,1.34,.014,.019,brass,0,1.231,.117,{ol:false});
+  rbox(g,1.230,.459,.040,frame,0,.143,.098,{r:.027,b:.013,q:1,ol:.005});
+  rbox(g,1.136,.376,.030,panel,0,.185,.115,{r:.022,b:.009,q:1,ol:false});
+  box(g,1.295,.338,.043,frame,0,.899,.107,{ol:false});
+  for(const s of [-1,1])box(g,.346,.239,.034,panel,s*.448,.949,.128,{ol:false});
+
+  rbox(g,1.409,.093,.259,wood,0,.681,.161,{r:.036,b:.018,q:1,ol:.008});
+  box(g,1.367,.013,.018,brass,0,.713,.286,{ol:false});
+  box(g,1.256,.014,.195,'#271818',0,.765,.178,{ol:false});
+  for(const s of [-1,1])rbox(g,.080,.090,.223,frame,s*.666,.759,.175,{r:.023,b:.011,q:1,ol:false});
+
+  // Three octaves of ivory keys, with the raised ebony keys in groups of two and three.
+  const keys=new THREE.Group(),keyStep=1.225/21;
+  for(let i=0;i<21;i++){
+    const x=(i-10)*keyStep;
+    box(keys,keyStep-.004,.037,.188,'#fff2d6',x,.777,.179,{ol:false});
+    if(i%7!==2&&i%7!==6)box(keys,.031,.035,.108,'#251b26',x+keyStep/2,.812,.144,{ol:false});
+  }
+  for(const mesh of bake(keys,false))mesh.receiveShadow=false;
+  g.add(keys);
+  const fallboard=new THREE.Group();
+  fallboard.position.set(0,.855,.172);fallboard.rotation.x=-.30;g.add(fallboard);
+  box(fallboard,1.251,.145,.030,wood,0,0,0,{ol:.005});
+  box(fallboard,1.169,.087,.013,panel,0,.024,.015,{ol:false});
+  box(fallboard,1.184,.015,.017,brass,0,.011,.016,{ol:false});
+
+  const legGeo=new THREE.LatheGeometry(
+    [[0,.066],[.053,.066],[.054,.097],[.037,.139],[.034,.456],[.044,.55],[.061,.618],[.061,.708],[0,.708]]
+      .map(([r,y])=>new THREE.Vector2(r,y)),8);
+  for(const s of [-1,1]){
+    const x=s*.631,z=.215;
+    box(g,.141,.074,.153,wood,x,.006,z,{ol:.006});
+    const leg=new THREE.Mesh(legGeo,mat(wood)),ink=new THREE.Mesh(legGeo,OL);
+    leg.position.set(x,0,z);ink.position.copy(leg.position);ink.scale.set(1.09,1,1.09);
+    g.add(leg,ink);
+    cyl(g,.062,.060,.024,brass,x,.617,z,{seg:10,ol:false});
+  }
+  box(g,.318,.120,.102,frame,0,.015,.133,{ol:.007});
+  for(const x of [-.091,0,.091]){
+    box(g,.042,.026,.097,brass,x,.044,.216,{ol:false,rx:-.10});
+    cyl(g,.029,.026,.024,brass,x,.044,.25,{seg:8,s:[1,1,1.32],ol:false});
+  }
+
+  const rack=new THREE.Group();
+  rack.position.set(0,1.012,.164);rack.rotation.x=-.15;g.add(rack);
+  box(rack,.476,.222,.025,frame,0,0,0,{ol:.005});
+  box(rack,.493,.023,.070,brass,0,-.011,.020,{ol:false});
+  const score=mfCanvasTex(256,128,x=>{
+    x.fillStyle='#ffedcd';x.fillRect(0,0,256,128);
+    const fold=x.createLinearGradient(116,0,140,0);
+    fold.addColorStop(0,'#ffedcd');fold.addColorStop(.5,'#c69c6d');fold.addColorStop(1,'#ffedcd');
+    x.fillStyle=fold;x.fillRect(116,0,24,128);
+    x.strokeStyle='#553829';x.fillStyle='#553829';
+    const pitches=[[14,9,13,6,9],[8,12,16,12,7],[15,11,7,5,11],[8,11,6,12,17]];
+    for(let page=0;page<2;page++)for(let row=0;row<2;row++){
+      const left=16+page*128,top=28+row*50;
+      x.lineWidth=1.5;x.beginPath();
+      for(let line=0;line<5;line++){x.moveTo(left,top+line*5);x.lineTo(left+96,top+line*5);}
+      x.moveTo(left+95,top);x.lineTo(left+95,top+20);x.stroke();
+      pitches[page*2+row].forEach((pitch,i)=>{
+        const px=left+12+i*16,py=top+pitch;
+        x.beginPath();x.ellipse(px,py,4.2,2.7,-.35,0,Math.PI*2);x.fill();
+        x.lineWidth=2;x.beginPath();x.moveTo(px+3,py);x.lineTo(px+3,py-13);x.stroke();
+      });
+    }
+  });
+  const pageGeo=new THREE.PlaneGeometry(.438,.199,8,1),pagePos=pageGeo.getAttribute('position');
+  for(let i=0;i<pagePos.count;i++){
+    const t=Math.abs(pagePos.getX(i))/.219;
+    pagePos.setY(i,pagePos.getY(i)+.004*t);
+    pagePos.setZ(i,.017+.022*t+.006*Math.sin(Math.PI*t));
+  }
+  const sheets=new THREE.Mesh(pageGeo,mfBasic('#ffffff',{map:score}));
+  sheets.position.y=.108;rack.add(sheets);
+
+  for(const s of [-1,1]){
+    const x=s*.474;
+    cyl(g,.040,.044,.018,brass,x,1.065,.149,{seg:10,rx:Math.PI/2,center:true,ol:.004});
+    const arm=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x,1.065,.153),new THREE.Vector3(x,1.045,.202),new THREE.Vector3(x,1.083,.235),
+    ]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(arm,5,.015,5),mat(brass)));
+    cyl(g,.052,.034,.022,brass,x,1.078,.235,{seg:10,ol:.004});
+    cyl(g,.026,.029,.125,'#fff1d2',x,1.098,.235,{seg:8,ol:false});
+    const flame=new THREE.Mesh(new THREE.ConeGeometry(.013,.052,8),mfBasic('#ffd065'));
+    flame.position.set(x,1.245,.235);g.add(flame);
+  }
+  return g;
+}
+
 function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',5200,0,[-hx,-10.6,13.6,hz]),sh=new THREE.Group();L.g.add(sh);
   const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(c));p.rotation.x=down?Math.PI/2:-Math.PI/2;p.position.set(x,y||0,z);p.userData.keep=1;if(!down)p.receiveShadow=true;sh.add(p);};
   flat(W,D,0,0,'#5a3826');flat(W,D,0,0,'#3a2230',H,true);
