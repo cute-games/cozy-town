@@ -4140,8 +4140,8 @@ function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',
     L.seats.push({x:L.ox+x,z:L.oz+z,yaw:a+Math.PI});}
   col(L,-2.3,-2.3,2.3,2.3);   /* table and chairs: pets and people walk round them, not into them */
   /* one warm lamp low over the table (its light comes from the room light, moved there in mfRoomLight) */
-  cyl(sh,.02,.02,.95,'#111111',0,H-.95,0,{ol:false});cyl(sh,.12,.55,.36,'#2a5a3a',0,H-1.3,0,{seg:18,ol:.012});sph(sh,.14,null,0,H-1.2,0,{mat:GLOW,ol:false,ws:12,hs:8});
-  {const cone=new THREE.Mesh(new THREE.CylinderGeometry(.55,1.5,1.3,24,1,true),new THREE.MeshBasicMaterial({color:'#ffcf7a',transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));cone.scale.y=.7;cone.position.set(0,H-1.3-.18-.455,0);cone.raycast=()=>{};sh.add(cone);L.cone=cone;}
+  cyl(sh,.02,.02,.6,'#111111',0,H-.6,0,{ol:false});cyl(sh,.12,.55,.36,'#2a5a3a',0,H-.95,0,{seg:18,ol:.012});sph(sh,.14,null,0,H-.85,0,{mat:GLOW,ol:false,ws:12,hs:8});   /* (4 Dec) hung higher: above the people's heads */
+  {const cone=new THREE.Mesh(new THREE.CylinderGeometry(.55,1.5,1.3,24,1,true),new THREE.MeshBasicMaterial({color:'#ffcf7a',transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));cone.scale.y=.7;cone.position.set(0,H-.95-.18-.455,0);cone.raycast=()=>{};sh.add(cone);L.cone=cone;}
   windowIn(sh,0,1.0,-hz+.02,0,'#8c1c2c');   /* 4 Dec (owner): the same window as everywhere else in the game */
   /* furniture: piano, fireplace, clock, coat rack, bookshelf, plants, sofa, rug */
   const put=(t,c,x,z,ry,s)=>{const f=buildFurn(t,c);f.position.set(x,0,z);f.rotation.y=ry||0;if(s)f.scale.setScalar(s);sh.add(f);return f;};
@@ -4287,8 +4287,8 @@ function mfTick(dt){if(!LOC.mafia)return;
   mfNpcs(v,dt);mfChat(v);mfBubbles(dt);if($('mfUi'))mfUiDraw(false);}
 /* 🎬 a big banner for every new phase, so a kid always knows what just happened (4 Dec, owner: "needs to be much better") */
 function mfBanner(icon,big,small,cls){let b=$('mfBanner');if(!b){b=document.createElement('div');b.id='mfBanner';document.body.appendChild(b);}
-  b.className='show '+(cls||'');b.innerHTML=`<div class="mfBI">${icon}</div><div class="mfBB">${big}</div>${small?`<div class="mfBS">${small}</div>`:''}`;clearTimeout(MF.banT);MF.banT=setTimeout(()=>{b.className='';},2600);}
-function mfPhaseFx(v,was){const me=v.seats.find(s=>s.k===mfMe());if(!me)return;
+  b.className='show '+(cls||'');b.innerHTML=`<div class="mfBI">${icon}</div><div class="mfBB">${big}</div>${small?`<div class="mfBS">${small}</div>`:''}`;clearTimeout(MF.banT);MF.banT=setTimeout(()=>{b.className='';},2300);}
+function mfPhaseFx(v,was){const me=v.seats.find(s=>s.k===mfMe());if(!me)return;MF.bubbles=[];   /* a new phase: old speech bubbles go */
   {const R=me.r&&MF_ROLES[me.r],nm=k=>{const s=v.seats.find(x=>x.k===k);return s?esc(dnNm(s.nm)):'';};
     if(v.ph==='roles'&&R)mfBanner(R.i,'You are the '+R.n+'!',R.t,'role');
     else if(v.ph==='night')mfBanner('🌙','Night falls…',!me.al?'You watch from the shadows 👻':me.r==='t'?'Close your eyes. Shh!':me.r==='m'?'Mafia, pick who to catch!':me.r==='d'?'Doctor, who will you protect?':'Detective, who will you check?','night');
@@ -4400,7 +4400,7 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   for(const y of[1.25,1.75])box(sh,.3,.05,4.6,'#6b4026',13.15,y,0,{ol:.008});
 
   /* two booths by the front wall */
-  for(const bx of[8.2,10.55]){box(sh,.8,.06,.7,'#6b4026',bx,.72,3.3,{ol:.01});box(sh,.12,.72,.12,'#4a2c1c',bx,0,3.3,{ol:false});
+  for(const bx of[8.2,10.55]){{const t=mfMBoothTable();t.position.set(bx,0,3.3);t.rotation.y=Math.PI/2;t.userData.keep=1;sh.add(t);}   /* Codex booth table, long side between the walls */
     for(const s of[-1,1]){if(typeof mfMBoothBench==='function'){const b=mfMBoothBench();b.position.set(bx+s*.68,0,3.3);b.rotation.y=-s*Math.PI/2;sh.add(b);}else{box(sh,.45,.42,.9,'#9a2a3a',bx+s*.68,0,3.3,{ol:.01});box(sh,.12,.55,.9,'#9a2a3a',bx+s*.86,.42,3.3,{ol:.01});}}col(L,bx-.95,2.8,bx+.95,4);}
   /* the jukebox: just a glowing decoration (4 Dec, owner: no music, not interactable) */
   {const jb=mfMJukebox();jb.position.set(6.2,0,3.66);jb.rotation.y=Math.PI;jb.userData.keep=1;sh.add(jb);}
@@ -4478,7 +4478,10 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
   {const d=own(mfMDart(),8.8,MF_DBY,-10.29,0);d.scale.setScalar(MF_DBS);MFD.board=d;}   /* a big dartboard (owner) */
   MFD.chalk=own(mfMChalk(),6.31,1.55,-6.3,Math.PI/2);mfDartDraw();
   own(mfMPainting('ronner-kittens',1.2,.74),11.29,1.65,-7.0,-Math.PI/2);own(mfMPainting('trophy',.6,.5),11.29,1.6,-8.9,-Math.PI/2);
-  for(const [x,z,ry] of[[11.29,-5.3,-Math.PI/2],[6.31,-7.65,Math.PI/2]])own(mfMSconce(),x,0,z,ry);}
+  for(const [x,z,ry] of[[11.29,-5.3,-Math.PI/2],[6.31,-7.65,Math.PI/2]])own(mfMSconce(),x,0,z,ry);
+  /* ceilings (critic: a dark empty dome): wooden beams and plaster roses; a rose is also the canopy of each hanging lamp */
+  const H=3.2;for(const z of[-2.3,2.3])own(mfMCeilingBeam(9.6),0,H,z,0);own(mfMCeilingRose(.5),0,H,0,0);
+  for(const z of[-2.3,2.3])own(mfMCeilingBeam(7.6),9.3,H,z,0);own(mfMCeilingRose(.6),9.3,H,0,0);own(mfMCeilingRose(.4),8.8,H,-7.3,0);}
 
 /* --- the bots in the room (everyone draws them from the shared seats) --- */
 /* --- chat: everyone's phrases into the log and as bubbles --- */
@@ -4546,7 +4549,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
     if(MF.ui.need!=null){chat=`<div class="mfPick"><span>Who? →</span>${v.seats.filter(s=>s.al&&s.k!==mfMe()).map(s=>`<button class="mfChip" data-mf="pt:${esc(s.k)}">${esc(dnNm(s.nm))}</button>`).join('')}<button class="mfChip x" data-mf="cat:${MF.ui.cat}">✕</button></div>`;}
     else chat=`<div class="mfCats">${cats.map(i=>`<button class="mfTab${i===MF.ui.cat?' on':''}" data-mf="cat:${i}">${MF_PH[i][0]}</button>`).join('')}</div><div class="mfPh">${MF_PH[MF.ui.cat][1].map((t,j)=>`<button class="mfChip" data-mf="ph:${MF.ui.cat*100+j}">${esc(t.replace('{p}','…'))}</button>`).join('')}</div>`;}
   const log=MF.log.slice(-8).map(l=>`<div class="mfL${l.ghost?' ghost':''}"><b>${esc(dnNm(l.who))}:</b> ${esc(l.txt)}</div>`).join('');
-  el.className=ph==='roles'?'roles':ph==='end'?'end':'';
+  el.className=(ph==='roles'?'roles ':ph==='end'?'end ':'')+'ph-'+ph;
   el.innerHTML=`<div class="mfTop"><div><b>${title}</b>${left&&ph!=='lobby'&&ph!=='end'&&ph!=='gather'?`<span class="mfTime">${left}s</span>`:''}</div><div class="mfHint">${hint}</div></div>
     <div class="mfMid"><div class="mfSeats">${seats}</div><div class="mfLog">${log||'<div class="mfL dim">The room is quiet…</div>'}</div></div>
     ${chat?`<div class="mfChat">${chat}</div>`:''}<div class="mfBtns">${actions}</div>`;}
