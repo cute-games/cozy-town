@@ -4256,7 +4256,7 @@ function mfTick(dt){if(!LOC.mafia)return;
   const seated=v&&MF.left!==v.id&&v.seats.some(s=>s.k===mfMe());
   if(seated&&!$('mfUi'))mfUiShow(true);
   if(seated){const i=v.seats.findIndex(s=>s.k===mfMe()),s=LOC.mafia.seats[i];const L=LOC.mafia,bx=s&&s.x+(s.x-L.ox)*.2,bz=s&&s.z+(s.z-L.oz)*.2;   /* the eye sits a little back and up from the chair, so the whole table and the faces round it fit beside the panel */
-    if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:1.42};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
+    if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:1.42,tg:MF_LEAVE_T};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
   mfNpcs(v,dt);mfChat(v);mfBubbles(dt);if($('mfUi'))mfUiDraw(false);}
 /* 🎬 a big banner for every new phase, so a kid always knows what just happened (4 Dec, owner: "needs to be much better") */
 function mfBanner(icon,big,small,cls){let b=$('mfBanner');if(!b){b=document.createElement('div');b.id='mfBanner';document.body.appendChild(b);}
@@ -4424,6 +4424,7 @@ function mfThrow(){if(!MFD.on||MFD.n>=3||MFD.fly.length)return;const L=LOC.mafia
   MFD.fly.push({m,t:0,a:c.clone().add(new THREE.Vector3(.12,-.15,0)),b:end,done:()=>{MFD.stuck.push(m);MFD.round.push(sc);
     if(sc>=50)SFX.yay();else if(sc>0)SFX.coin();else SFX.no();popText(sc>0?'+'+sc:'miss',sc>=50?'coin':'');
     if(MFD.round.length>=3){const tot=MFD.round.reduce((a,b)=>a+b,0);MFD.rounds.push(tot);if(tot>MFD.best){MFD.best=tot;if(tot>0)toast('⭐ '+tot+'!',2);}}mfDartDraw();}});}
+const MF_LEAVE_T={icon:'👋',label:'Leave the table',act:()=>{mfLeaveGame();P.sit=null;}};   /* (Codex 04) at the Mafia table the action button leaves, it doesn't 'stand up' and sit you back down */
 const MFD_T={icon:'🎯',label:()=>MFD.n<3?'Throw 🎯 '+(3-MFD.n):'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
 function mfSeatTaken(sp){return(MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3);}
 function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry),bar=sp.grp==='bar';

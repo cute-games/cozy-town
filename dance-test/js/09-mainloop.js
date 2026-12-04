@@ -3677,143 +3677,6 @@ function mfMPainting(kind,w,h){const g=new THREE.Group(),F=.075;
   g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(fr,{depth:.04,bevelEnabled:true,bevelThickness:.012,bevelSize:.008,bevelSegments:3}),mat('#d9a441')));
   const ln=new THREE.Shape();ln.moveTo(-w/2-.012,-h/2-.012);ln.lineTo(w/2+.012,-h/2-.012);ln.lineTo(w/2+.012,h/2+.012);ln.lineTo(-w/2-.012,h/2+.012);ln.closePath();ln.holes.push(hole);
   return g;}
-/* 🃏 real playing cards */
-const MF_CTEX={};
-function mfCardTex(face){
-  if(MF_CTEX[face])return MF_CTEX[face];
-  return MF_CTEX[face]=mfCanvasTex(192,268,(x,w,h)=>{
-    const ink='#34213e';
-    x.fillStyle='#fff3db';x.fillRect(0,0,w,h);
-    if(face==='back'){
-      x.fillStyle='#a32b49';rr(x,11,11,w-22,h-22,14);x.fill();
-      x.strokeStyle='#ffc968';x.lineWidth=5;rr(x,21,21,w-42,h-42,9);x.stroke();
-      for(const [cy,r] of[[66,11],[134,46],[202,11]]){
-        x.fillStyle='#ffc968';x.beginPath();
-        x.moveTo(w/2,cy-r);x.lineTo(w/2+r*.78,cy);
-        x.lineTo(w/2,cy+r);x.lineTo(w/2-r*.78,cy);x.fill();
-      }
-      x.fillStyle='#7d2143';x.beginPath();x.arc(w/2,h/2,16,0,Math.PI*2);x.fill();
-      return;
-    }
-
-    const [rank,suit]=face.split(':'),pip=suit+'\uFE0E';
-    x.strokeStyle='#c9a676';x.lineWidth=4;rr(x,7,7,w-14,h-14,11);x.stroke();
-    x.fillStyle=suit==='♥'||suit==='♦'?'#bc2d44':ink;
-    x.textAlign='center';x.textBaseline='middle';
-    x.font='bold 124px sans-serif';x.fillText(pip,w/2,h/2+6);
-    for(let i=0;i<2;i++){
-      x.save();x.translate(i?w-40:40,i?h-41:41);x.rotate(i*Math.PI);
-      x.font='900 46px sans-serif';x.fillText(rank,0,0);
-      x.font='bold 38px sans-serif';x.fillText(pip,0,44);
-      x.restore();
-    }
-  });
-}
-function mfMCard(face,thickness=.006){
-  const w=.216,d=.302,hx=w/2,hz=d/2,r=.014;
-  const s=new THREE.Shape();
-  s.moveTo(-hx+r,-hz);s.lineTo(hx-r,-hz);s.quadraticCurveTo(hx,-hz,hx,-hz+r);
-  s.lineTo(hx,hz-r);s.quadraticCurveTo(hx,hz,hx-r,hz);
-  s.lineTo(-hx+r,hz);s.quadraticCurveTo(-hx,hz,-hx,hz-r);
-  s.lineTo(-hx,-hz+r);s.quadraticCurveTo(-hx,-hz,-hx+r,-hz);
-  const geo=new THREE.ExtrudeGeometry(s,{depth:thickness,bevelEnabled:false,curveSegments:2});
-  const [faces,edge]=geo.groups,cap=faces.count/2,uv=geo.attributes.uv,p=geo.attributes.position;
-  // r128 emits the back cap first, followed by the printed face and the edge.
-  geo.clearGroups();
-  geo.addGroup(0,cap,0);geo.addGroup(cap,cap,1);geo.addGroup(edge.start,edge.count,2);
-  for(let i=0;i<faces.count;i++)uv.setXY(i,.5+(i<cap?-1:1)*p.getX(i)/w,.5+p.getY(i)/d);
-  geo.rotateX(-Math.PI/2);geo.translate(0,-thickness/2,0);
-  return new THREE.Mesh(geo,[
-    mfBasic('#ffffff',{map:mfCardTex('back')}),
-    mfBasic('#ffffff',{map:mfCardTex(face)}),
-    mat('#a77f59')
-  ]);
-}
-const MF_CHIPT={};function mfChip(c,height=.020,r=.062){
-  if(!MF_CHIPT[c]){
-    const cream='#ffe6b4',ink='#35243c',marks=6,stripe=.30;
-    const cap=mfCanvasTex(128,128,(x,w,h)=>{
-      const mid=w/2;
-      x.fillStyle=c;x.fillRect(0,0,w,h);
-      for(let i=0;i<marks;i++){
-        const a=(i+.5)/marks*Math.PI*2;
-        x.fillStyle=cream;x.beginPath();x.moveTo(mid,mid);
-        x.arc(mid,mid,mid+4,a-Math.PI/2-Math.PI*stripe/marks,a-Math.PI/2+Math.PI*stripe/marks);x.fill();
-      }
-      x.fillStyle=c;x.beginPath();x.arc(mid,mid,mid*.72,0,Math.PI*2);x.fill();
-      x.strokeStyle=cream;x.lineWidth=5;
-      x.beginPath();x.arc(mid,mid,mid*.56,0,Math.PI*2);x.stroke();
-      x.fillStyle=cream;x.beginPath();x.moveTo(mid,mid-16);x.lineTo(mid+13,mid);
-      x.lineTo(mid,mid+16);x.lineTo(mid-13,mid);x.fill();
-      x.strokeStyle=ink;x.lineWidth=6;
-      x.beginPath();x.arc(mid,mid,mid-2,0,Math.PI*2);x.stroke();
-    });
-    const edge=mfCanvasTex(192,32,(x,w,h)=>{
-      const step=w/marks;
-      x.fillStyle=c;x.fillRect(0,0,w,h);
-      x.fillStyle=cream;
-      for(let i=0;i<marks;i++)x.fillRect((i+(1-stripe)/2)*step,0,stripe*step,h);
-      x.fillStyle=ink;x.fillRect(0,0,w,3);x.fillRect(0,h-3,w,3);
-    });
-    const side=mat('#ffffff').clone();side.map=edge;
-    MF_CHIPT[c]=[side,mfBasic('#ffffff',{map:cap}),mat(c)];
-  }
-  const g=new THREE.Group(),seg=18;
-  const chip=cyl(g,r,r,height,c,0,0,0,{seg,mat:MF_CHIPT[c],ol:false});
-  hull(g,new THREE.CylinderGeometry(r+.0015,r+.0015,height,seg,1,true),chip,{});
-  return g;
-}
-function mfMCardSet(n){
-  const g=new THREE.Group(),fan=new THREE.Group(),faces=['A:♠','K:♥','Q:♦','J:♣','10:♥'];
-  const count=n||5,cardHeight=.006,chipHeight=.020,chipRadius=.062;
-  fan.rotation.x=.075;
-  for(let i=0;i<count;i++){
-    const card=mfMCard(faces[i%faces.length],cardHeight),fromCenter=i-(count-1)/2;
-    card.position.set(-.032+fromCenter*.122,(i+.5)*cardHeight,-.125+Math.abs(fromCenter)*.014);
-    card.rotation.y=-fromCenter*.14;fan.add(card);
-  }
-  // Use the rounded card's real low point so the fan touches the felt.
-  const vertex=new THREE.Vector3();
-  let lift=0;
-  fan.updateMatrixWorld(true);
-  for(const card of fan.children){
-    const points=card.geometry.attributes.position;
-    for(let i=0;i<points.count;i++){
-      vertex.fromBufferAttribute(points,i).applyMatrix4(card.matrixWorld);
-      lift=Math.max(lift,-vertex.y);
-    }
-  }
-  fan.position.y=lift;
-  g.add(fan);
-  for(let i=0;i<6;i++){
-    const card=mfMCard('back',cardHeight);
-    card.position.set(.403+i*.0015,(i+.5)*cardHeight,.228-i*.0015);
-    card.rotation.y=-.14+(i-2)*.008;g.add(card);
-  }
-
-  // The front of the loose red chip meets the underside of the raised first card.
-  const supportX=(fan.children[0]?.position.x??-.274)-.046;
-  const supportZ=(lift-chipHeight)/Math.tan(fan.rotation.x)-chipRadius;
-  const red='#bd394d',blue='#367dcc',plum='#5c395f',green='#368c66';
-  for(const [x,z,c,layers] of[
-    [-.50,-.13,red,8],[-.51,.02,blue,6],[-.47,.17,plum,7],[-.33,.24,green,4],
-    [supportX,supportZ,red,1],[.015,.255,blue,1]
-  ]){
-    for(let i=0;i<layers;i++){
-      const chip=mfChip(c,chipHeight,chipRadius);
-      chip.position.set(x+(i%2)*.002,i*chipHeight,z);
-      chip.rotation.y=(i%2)*.10;g.add(chip);
-    }
-  }
-
-  // Room builders anchor the sets at the old offsets, just above or below the felt.
-  g.addEventListener('added',()=>{
-    if(!g.userData.keep)return;
-    if(g.position.y===.78)g.position.y=.82;
-    if(g.position.y===.766)g.position.y=.765;
-  });
-  return g;
-}
 /* 🍾 fancy soda bottles */
 const MF_LBL={};function mfMBottle(c,kind=0){
   const k=kind%4,H=[.3,.27,.33,.29][k],top=H+.014,key=c+':'+k,g=new THREE.Group();
@@ -3852,6 +3715,85 @@ const MF_LBL={};function mfMBottle(c,kind=0){
 /* 🪑 a simple bar stool (4 Dec, owner: simpler): a round red cushion, a brass pole and a round foot, nothing more */
 function mfMStool(){const g=new THREE.Group();cyl(g,.2,.22,.05,'#5a2e14',0,0,0,{seg:16,ol:.008});cyl(g,.035,.035,.62,'#e0ad4a',0,.05,0,{seg:10,ol:.006});
   cyl(g,.21,.21,.1,'#c0392b',0,.67,0,{seg:18,ol:.01});return g;}
+function mfMBoothTable(){
+  const g=new THREE.Group(),wood='#75482e',gold='#e0ad4a';
+  const bare={ol:false};
+  const foot=cyl(g,.183,.217,.078,wood,0,0,0,{seg:16,ol:false});
+  const footInk=new THREE.CylinderGeometry(.189,.223,.084,16,1,true);
+  footInk.translate(0,.003,0);hull(g,footInk,foot,{});
+  cyl(g,.098,.116,.525,wood,0,.073,0,{seg:12,ol:.006});
+  cyl(g,.149,.095,.082,wood,0,.591,0,{seg:10,ol:false});
+  cyl(g,.127,.132,.025,gold,0,.102,0,{seg:12,ol:false});
+
+  // Each chamfer and the brass edge share the same symmetric perimeter.
+  const slab=(profile,band)=>{
+    const corners=4,steps=4,n=corners*(steps+1),radius=.106;
+    const points=[],indices=[],geometry=new THREE.BufferGeometry();
+    for(const [y,inset] of profile){
+      for(let corner=0;corner<corners;corner++){
+        const x=(corner===0||corner===3?1:-1)*(.475-radius);
+        const z=(corner<2?1:-1)*(.350-radius);
+        for(let i=0;i<=steps;i++){
+          const angle=(corner+i/steps)*Math.PI/2;
+          points.push(x+Math.cos(angle)*(radius-inset),y,z+Math.sin(angle)*(radius-inset));
+        }
+      }
+    }
+    for(let row=0;row<profile.length-1;row++){
+      const start=indices.length;
+      for(let i=0;i<n;i++){
+        const a=row*n+i,b=row*n+(i+1)%n;
+        indices.push(a,a+n,b,b,a+n,b+n);
+      }
+      geometry.addGroup(start,indices.length-start,row===band?1:0);
+    }
+    const start=indices.length,top=(profile.length-1)*n;
+    for(let i=1;i<n-1;i++)indices.push(0,i,i+1,top,top+i+1,top+i);
+    geometry.addGroup(start,indices.length-start,0);
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+    geometry.setIndex(indices);geometry.computeVertexNormals();
+    return geometry;
+  };
+  const top=new THREE.Mesh(slab([[.665,.018],[.678,.004],[.696,.004],[.728,.004],[.740,.016]],1),[
+    mat('#a8673a'),mat(gold)
+  ]);
+  g.add(top);
+  hull(g,slab([[.659,.013],[.675,0],[.732,0],[.746,.011]]),top,{});
+
+  const settings=new THREE.Group(),holderZ=-.050;
+  settings.position.set(.232,.740,0);settings.scale.setScalar(1.6);g.add(settings);
+  const trayProfile=rrPath(new THREE.Shape(),-.088,-.045,.088,.045,.021);
+  const trayGeo=new THREE.ExtrudeGeometry(trayProfile,{depth:.057,curveSegments:1,bevelEnabled:false});
+  trayGeo.rotateX(-Math.PI/2);
+  const tray=new THREE.Mesh(trayGeo,mat('#b67643'));
+  tray.position.set(0,-.001,holderZ);settings.add(tray);
+  box(settings,.141,.024,.016,gold,0,.020,holderZ+.044,bare);
+  const fold=new THREE.Shape();
+  fold.moveTo(-.067,0);fold.lineTo(.067,0);fold.lineTo(.067,.041);
+  fold.quadraticCurveTo(.067,.050,.054,.052);
+  fold.lineTo(-.014,.077);fold.quadraticCurveTo(-.026,.082,-.041,.070);
+  fold.lineTo(-.067,.051);fold.closePath();
+  const napkins=new THREE.Mesh(
+    new THREE.ExtrudeGeometry(fold,{depth:.043,curveSegments:2,bevelEnabled:false}),
+    mat('#fff1d8')
+  );
+  napkins.position.set(0,.040,holderZ-.023);settings.add(napkins);
+
+  const caps=mfCanvasTex(64,64,(ctx,w,h)=>{
+    ctx.fillStyle='#edbd75';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#553743';
+    for(const [x,y] of [[.36,.40],[.64,.40],[.50,.66]]){
+      ctx.beginPath();ctx.arc(w*x,h*y,w*.058,0,Math.PI*2);ctx.fill();
+    }
+  });
+  const capMaterials=[mat('#d49552'),toon({map:caps}),mat('#d49552')];
+  for(const [x,color] of [[-.047,'#fff0d6'],[.047,'#633f4a']]){
+    cyl(settings,.030,.037,.064,color,x,-.001,.062,{seg:10,ol:false});
+    cyl(settings,.025,.033,.026,'#d49552',x,.059,.062,{seg:8,ol:false,mat:capMaterials});
+  }
+  return g;
+}
+
 function mfMBoothBench(c='#9a2a3a'){
   const g=new THREE.Group(),wood='#4a2c1c',gold='#d8a44d',seat=shade(c,.11),piping=shade(c,.17),seamColor=shade(c,-.11);
   // Seat the cushion and brass strip well inside the plinth while leaving their faces proud.
@@ -4171,8 +4113,8 @@ function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',
     L.seats.push({x:L.ox+x,z:L.oz+z,yaw:a+Math.PI});}
   col(L,-2.3,-2.3,2.3,2.3);   /* table and chairs: pets and people walk round them, not into them */
   /* one warm lamp low over the table (its light comes from the room light, moved there in mfRoomLight) */
-  cyl(sh,.02,.02,.95,'#111111',0,H-.95,0,{ol:false});cyl(sh,.12,.55,.36,'#2a5a3a',0,H-1.3,0,{seg:18,ol:.012});sph(sh,.14,null,0,H-1.2,0,{mat:GLOW,ol:false,ws:12,hs:8});
-  {const cone=new THREE.Mesh(new THREE.CylinderGeometry(.55,1.5,1.3,24,1,true),new THREE.MeshBasicMaterial({color:'#ffcf7a',transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));cone.scale.y=.7;cone.position.set(0,H-1.3-.18-.455,0);cone.raycast=()=>{};sh.add(cone);L.cone=cone;}
+  cyl(sh,.02,.02,.6,'#111111',0,H-.6,0,{ol:false});cyl(sh,.12,.55,.36,'#2a5a3a',0,H-.95,0,{seg:18,ol:.012});sph(sh,.14,null,0,H-.85,0,{mat:GLOW,ol:false,ws:12,hs:8});   /* (4 Dec) hung higher: above the people's heads */
+  {const cone=new THREE.Mesh(new THREE.CylinderGeometry(.55,1.5,1.3,24,1,true),new THREE.MeshBasicMaterial({color:'#ffcf7a',transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));cone.scale.y=.7;cone.position.set(0,H-.95-.18-.455,0);cone.raycast=()=>{};sh.add(cone);L.cone=cone;}
   windowIn(sh,0,1.0,-hz+.02,0,'#8c1c2c');   /* 4 Dec (owner): the same window as everywhere else in the game */
   /* furniture: piano, fireplace, clock, coat rack, bookshelf, plants, sofa, rug */
   const put=(t,c,x,z,ry,s)=>{const f=buildFurn(t,c);f.position.set(x,0,z);f.rotation.y=ry||0;if(s)f.scale.setScalar(s);sh.add(f);return f;};
@@ -4314,12 +4256,12 @@ function mfTick(dt){if(!LOC.mafia)return;
   const seated=v&&MF.left!==v.id&&v.seats.some(s=>s.k===mfMe());
   if(seated&&!$('mfUi'))mfUiShow(true);
   if(seated){const i=v.seats.findIndex(s=>s.k===mfMe()),s=LOC.mafia.seats[i];const L=LOC.mafia,bx=s&&s.x+(s.x-L.ox)*.2,bz=s&&s.z+(s.z-L.oz)*.2;   /* the eye sits a little back and up from the chair, so the whole table and the faces round it fit beside the panel */
-    if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:1.42};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
+    if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:1.42,tg:MF_LEAVE_T};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
   mfNpcs(v,dt);mfChat(v);mfBubbles(dt);if($('mfUi'))mfUiDraw(false);}
 /* 🎬 a big banner for every new phase, so a kid always knows what just happened (4 Dec, owner: "needs to be much better") */
 function mfBanner(icon,big,small,cls){let b=$('mfBanner');if(!b){b=document.createElement('div');b.id='mfBanner';document.body.appendChild(b);}
-  b.className='show '+(cls||'');b.innerHTML=`<div class="mfBI">${icon}</div><div class="mfBB">${big}</div>${small?`<div class="mfBS">${small}</div>`:''}`;clearTimeout(MF.banT);MF.banT=setTimeout(()=>{b.className='';},2600);}
-function mfPhaseFx(v,was){const me=v.seats.find(s=>s.k===mfMe());if(!me)return;
+  b.className='show '+(cls||'');b.innerHTML=`<div class="mfBI">${icon}</div><div class="mfBB">${big}</div>${small?`<div class="mfBS">${small}</div>`:''}`;clearTimeout(MF.banT);MF.banT=setTimeout(()=>{b.className='';},2300);}
+function mfPhaseFx(v,was){const me=v.seats.find(s=>s.k===mfMe());if(!me)return;MF.bubbles=[];MF.ui.need=null;   /* a new phase: old speech bubbles and an open 'Who?' picker go */
   {const R=me.r&&MF_ROLES[me.r],nm=k=>{const s=v.seats.find(x=>x.k===k);return s?esc(dnNm(s.nm)):'';};
     if(v.ph==='roles'&&R)mfBanner(R.i,'You are the '+R.n+'!',R.t,'role');
     else if(v.ph==='night')mfBanner('🌙','Night falls…',!me.al?'You watch from the shadows 👻':me.r==='t'?'Close your eyes. Shh!':me.r==='m'?'Mafia, pick who to catch!':me.r==='d'?'Doctor, who will you protect?':'Detective, who will you check?','night');
@@ -4345,8 +4287,8 @@ const MF_GRP={fire:[2.6,-2.95],gram:[-4.1,-2.1],door:[-.6,2.6],trio:[8.55,-1.25]
 const MF_SPOTS=[
   [-4.22,.8,Math.PI/2,'s',0,null,'sofa'],[-4.22,1.62,Math.PI/2,'s',0,null,'sofa'],[2.05,-2.6,0,'t',0,null,'fire'],[3.15,-2.55,0,'t',0,null,'fire'],[-3.75,-1.55,0,'t',0,null,'gram'],[-3.55,-2.6,0,'t',0,null,'gram'],
   [-1.05,3.3,0,'t',0,null,'door'],[-.15,3.35,0,'t',0,null,'door'],[3.6,-.4,mfFace(3.6,-.4,0,0),'t',0,null,null],
-  [11.1,-1.8,Math.PI/2,'s',.3,null,'bar'],[11.1,-.6,Math.PI/2,'s',.3,null,'bar'],[11.1,.6,Math.PI/2,'s',.3,null,'bar'],[11.1,1.8,Math.PI/2,'s',.3,null,'bar'],
-  [7.6,3.25,Math.PI/2,'s',0,[[7.6,2.35]],'booth1'],[8.8,3.25,-Math.PI/2,'s',0,[[8.8,2.35]],'booth1'],[10.0,3.25,Math.PI/2,'s',0,[[10.0,2.35]],'booth2'],[11.15,3.25,-Math.PI/2,'s',0,[[11.15,2.35]],'booth2'],
+  [11.1,-1.8,Math.PI/2,'s',.3,[[10.35,-1.8]],'bar'],[11.1,-.6,Math.PI/2,'s',.3,[[10.35,-.6]],'bar'],[11.1,.6,Math.PI/2,'s',.3,[[10.35,.6]],'bar'],[11.1,1.8,Math.PI/2,'s',.3,[[10.35,1.8]],'bar'],
+  [7.6,3.25,Math.PI/2,'s',0,[[7.6,2.35]],'booth1'],[8.8,3.25,-Math.PI/2,'s',0,[[8.8,2.35]],'booth1'],[10.0,3.25,Math.PI/2,'s',0,[[10.0,2.35]],'booth2'],[11.15,3.25,-Math.PI/2,'s',0,[[10.45,2.4],[11.15,2.4]],'booth2'],
   [6.0,2.35,0,'t',0,null,'juke'],[6.85,2.3,0,'t',0,null,'juke'],[8.0,-1.2,0,'t',0,null,'trio'],[8.85,-1.75,0,'t',0,null,'trio'],[8.95,-.75,0,'t',0,null,'trio'],
   [7.4,-6.5,0,'t',0,[[8.7,-5.4]],'dart'],[10.2,-6.4,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
     if(pose==='t'&&grp){const c=MF_GRP[grp];ry=mfFace(x,z,c[0],c[1]);}return{x,z,ry,pose,h,room:mfRoomOf(x,z),ra:Math.atan2(x,z),via:via||[],grp};});
@@ -4393,6 +4335,7 @@ function mfNpcs(v,dt){const L=LOC.mafia,now=realMs();if(!L.npc){L.npc=[];MF_BOTS
     if(MF.wasIn&&MF.wasIn.has(i)&&!st.game){const q=MF.npcPos[i]||st;MF.rel[i]={from:{x:q.x,z:q.z,room:mfRoomOf(q.x,q.z),ra:Math.atan2(q.x,q.z)},t:now};}   /* got up from the table: walks back */
     const seat=st.game&&st.done&&v?v.seats.find(s=>s.b&&s.nm===MF_BOTS[i][0]):null,ghost=!!(seat&&!seat.al);
     if(p.ghost!==ghost){p.ghost=ghost;p.root.traverse(o=>{if(o.isMesh&&o.material){if(!o.material.userData.mfOwn){o.material=o.material.clone();o.material.userData.mfOwn=1;}o.material.transparent=ghost;o.material.opacity=ghost?.5:1;}});}
+    p.root.visible=Math.hypot(L.ox+st.x-P.x,L.oz+st.z-P.z)>.75;   /* a regular walking through you is not drawn in your face */
     const sit=st.pose==='s',walk=st.pose==='w';p.root.position.set(st.x,(sit?-.07+st.h:0)+(ghost?.15+.05*Math.sin(performance.now()/500+i):0),st.z);
     p.root.rotation.y=walk?st.ry:lerpAngle(p.root.rotation.y,st.ry,.2);animPerson(p,dt,walk,1);if(sit){sitPose(p);p.b.position.y=0;}
     p.head.rotation.x*=.8;MF.npcPos[i]={x:st.x,z:st.z,sit,grp:!walk&&!st.game&&st.spot?st.spot.grp:null,p};});
@@ -4431,7 +4374,7 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   for(const y of[1.25,1.75])box(sh,.3,.05,4.6,'#6b4026',13.15,y,0,{ol:.008});
 
   /* two booths by the front wall */
-  for(const bx of[8.2,10.55]){box(sh,.8,.06,.7,'#6b4026',bx,.72,3.3,{ol:.01});box(sh,.12,.72,.12,'#4a2c1c',bx,0,3.3,{ol:false});
+  for(const bx of[8.2,10.55]){{const t=mfMBoothTable();t.position.set(bx,0,3.3);t.rotation.y=Math.PI/2;t.userData.keep=1;sh.add(t);}   /* Codex booth table, long side between the walls */
     for(const s of[-1,1]){if(typeof mfMBoothBench==='function'){const b=mfMBoothBench();b.position.set(bx+s*.68,0,3.3);b.rotation.y=-s*Math.PI/2;sh.add(b);}else{box(sh,.45,.42,.9,'#9a2a3a',bx+s*.68,0,3.3,{ol:.01});box(sh,.12,.55,.9,'#9a2a3a',bx+s*.86,.42,3.3,{ol:.01});}}col(L,bx-.95,2.8,bx+.95,4);}
   /* the jukebox: just a glowing decoration (4 Dec, owner: no music, not interactable) */
   {const jb=mfMJukebox();jb.position.set(6.2,0,3.66);jb.rotation.y=Math.PI;jb.userData.keep=1;sh.add(jb);}
@@ -4447,7 +4390,7 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   {const s=buildFurn('shelf',null);s.position.set(6.6,0,-9.2);s.rotation.y=Math.PI/2;sh.add(s);col(L,6.3,-9.8,7.0,-8.6);}
   {const a=buildFurn('armchair','#7a1f2e');if(a){a.position.set(10.6,0,-5.2);a.rotation.y=-Math.PI*.75;sh.add(a);col(L,10.1,-5.7,11.1,-4.7);}}
   {const f=buildFurn('plant',null);f.position.set(10.8,0,-10.0);sh.add(f);}
-  box(sh,1.6,.012,.08,'#ffd45c',8.8,0,-7.4,{ol:false});   /* 🎯 the throw line, 2.9 m from the board */
+  box(sh,1.6,.012,.08,'#ffd45c',8.8,0,-7.42,{ol:false});   /* 🎯 the throw line, 2.9 m from the board */
 }
 /* 💡 4 Dec (owner: "lights and lamps like we do in the game, with real lighting"): the game's own lamps (the Decorate shop's), switched on.
    lampTick lights them like at home: a soft pool of light in the lamp's colour, a glow round the shade, and the 4 nearest give real light (you, people, furniture, shadows). */
@@ -4468,27 +4411,30 @@ function mfDartDraw(){const c=MFD.chalk;if(!c)return;const cv=c.userData.cv,x=cv
   const tot=MFD.round.reduce((a,b)=>a+b,0);x.fillStyle='#f6f1e4';x.font='900 64px "Baloo 2",sans-serif';x.fillText('= '+tot,W/2,225);
   x.font='800 34px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';x.fillText(MFD.rounds.slice(-4).join('  ·  ')||' ',W/2,295);
   x.fillStyle='#ffd45c';x.font='900 40px "Baloo 2",sans-serif';x.fillText('⭐ '+MFD.best,W/2,350);c.userData.tex.needsUpdate=true;}
-function mfDartStart(L){if(MFD.round.length>=3)MFD.round=[];for(const d of MFD.stuck)d.parent&&d.parent.remove(d);MFD.stuck=[];MFD.on=true;MFD.n=0;
-  P.sit={x:L.ox+8.8,z:L.oz-7.1,yaw:0,h:1.5,tg:MFD_T};P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=.02;SFX.pop();mfDartDraw();toast('🎯',1.2);
+function mfDartStart(L){MFD.round=[];for(const d of MFD.stuck)d.parent&&d.parent.remove(d);MFD.stuck=[];MFD.on=true;MFD.n=0;
+  P.sit={x:L.ox+8.8,z:L.oz-7.2,yaw:0,h:1.5,tg:MFD_T};document.body.classList.add('mfDarts');P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=.02;SFX.pop();mfDartDraw();toast('🎯',1.2);
   if(!MFD.ani){MFD.ani=1;MFM.anim.push(dt=>{for(let k=MFD.fly.length-1;k>=0;k--){const f=MFD.fly[k];f.t+=dt/.32;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.25*Math.sin(u*Math.PI);if(u>=1){MFD.fly.splice(k,1);f.done();}}
-    if(MFD.on&&!(P.sit&&P.sit.tg===MFD_T))MFD.on=false;});}}
+    if(MFD.on&&!(P.sit&&P.sit.tg===MFD_T)){MFD.on=false;document.body.classList.remove('mfDarts');}});}}
 function mfThrow(){if(!MFD.on||MFD.n>=3||MFD.fly.length)return;const L=LOC.mafia,c=camera.getWorldPosition(new THREE.Vector3()),dir=new THREE.Vector3();camera.getWorldDirection(dir);
-  const zf=L.oz-10.29+.027*MF_DBS;if(dir.z>-.05){SFX.no();return;}const k=(zf-c.z)/dir.z,hit=c.clone().addScaledVector(dir,k);
+  const zf=L.oz-10.29+.027*MF_DBS;if(dir.z>-.3){SFX.no();toast('🎯 ⬆️',1.2);return;}const k=(zf-c.z)/dir.z,hit=c.clone().addScaledVector(dir,k);
   const wob=()=>(Math.random()+Math.random()-1)*.06,ts=performance.now()/1000;hit.x+=wob()+.03*Math.sin(ts*1.7);hit.y+=wob()+.03*Math.sin(ts*2.3);   /* a little wobble: your own game, so plain random is fine */
   const dx=(hit.x-(L.ox+8.8))/MF_DBS,dy=(hit.y-MF_DBY)/MF_DBS,onBoard=Math.hypot(dx,dy)<=.27,sc=mfDartScore(dx,dy);
   const m=mfDartMesh(['#ff5d6c','#5fd4b0','#ffd45c'][MFD.n%3]);m.rotation.set(-.5,.25*(MFD.n-1),0);scene.add(m);   /* tilted, so you see the shaft and the flights */MFD.n++;SFX.tap();
-  const end=onBoard?hit.clone():new THREE.Vector3(hit.x,Math.max(.05,hit.y-.6),zf+.02);
+  const end=onBoard?hit.clone():new THREE.Vector3(hit.x,Math.max(.05,hit.y),L.oz-10.29+.01);
   MFD.fly.push({m,t:0,a:c.clone().add(new THREE.Vector3(.12,-.15,0)),b:end,done:()=>{MFD.stuck.push(m);MFD.round.push(sc);
     if(sc>=50)SFX.yay();else if(sc>0)SFX.coin();else SFX.no();popText(sc>0?'+'+sc:'miss',sc>=50?'coin':'');
     if(MFD.round.length>=3){const tot=MFD.round.reduce((a,b)=>a+b,0);MFD.rounds.push(tot);if(tot>MFD.best){MFD.best=tot;if(tot>0)toast('⭐ '+tot+'!',2);}}mfDartDraw();}});}
+const MF_LEAVE_T={icon:'👋',label:'Leave the table',act:()=>{mfLeaveGame();P.sit=null;}};   /* (Codex 04) at the Mafia table the action button leaves, it doesn't 'stand up' and sit you back down */
 const MFD_T={icon:'🎯',label:()=>MFD.n<3?'Throw 🎯 '+(3-MFD.n):'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
 function mfSeatTaken(sp){return(MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3);}
 function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry),bar=sp.grp==='bar';
-    inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?1.4:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>mfSeatTaken(sp)?'Taken by a regular':'Sit down',act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
+    inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?.95:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>mfSeatTaken(sp)?'Taken by a regular':'Sit down',act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
       P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
       if(sp.grp==='bar'){toast('🍹 "What\'ll it be, kid?"',2.4);setTimeout(()=>{if(P.sit&&mfIn())mfMenu();},700);}else toast('Comfy! Move to stand up.',2);}});}
   inter(L,{x:12.5,z:0,r:2.8,y:1.7,icon:'🍹',label:'Order at the bar',act:()=>mfMenu()});
-  inter(L,{x:8.8,z:-7.1,r:1.3,icon:'🎯',label:'Play darts',act:()=>mfDartStart(L)});}   /* look at the barman to order, at a stool to sit */
+  inter(L,{x:8.8,z:-7.1,r:1.3,icon:'🎯',label:'Play darts',act:()=>mfDartStart(L)});
+  for(const z of[-1.8,-.6,.6,1.8])col(L,10.88,z-.2,11.3,z+.2);   /* you can't walk through the bar stools */
+  inter(L,{x:10.6,z:-5.2,r:1.1,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+10.55,z:L.oz-5.15,yaw:-Math.PI*.75+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.1;SFX.pop();toast('Comfy! Move to stand up.',2);}});   /* the darts room armchair */}   /* look at the barman to order, at a stool to sit */
 const MF_MENU=[['soda','🥤','Fizzy Soda','Cherry, lime or grape',4,8],['lemonade','🍋','Lemonade','Fresh squeezed, lots of ice',5,12],['cocoa','☕','Hot Cocoa','With whipped cream',6,14],
   ['cannoli','🥐','Cannoli','Crispy shell, sweet filling',8,16],['gelato','🍨','Gelato','Pistachio & strawberry',9,18],['meatballs','🍝','Spaghetti & Meatballs','Nonna Rosa\'s recipe',14,32]];
 function mfMenu(){SFX.tap();openPanel(`<div class="mfMenu"><div class="mfMenuTop"><span class="mfMenuNeon">🎷 The Back Bar</span><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
@@ -4577,14 +4523,14 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
     if(MF.ui.need!=null){chat=`<div class="mfPick"><span>Who? →</span>${v.seats.filter(s=>s.al&&s.k!==mfMe()).map(s=>`<button class="mfChip" data-mf="pt:${esc(s.k)}">${esc(dnNm(s.nm))}</button>`).join('')}<button class="mfChip x" data-mf="cat:${MF.ui.cat}">✕</button></div>`;}
     else chat=`<div class="mfCats">${cats.map(i=>`<button class="mfTab${i===MF.ui.cat?' on':''}" data-mf="cat:${i}">${MF_PH[i][0]}</button>`).join('')}</div><div class="mfPh">${MF_PH[MF.ui.cat][1].map((t,j)=>`<button class="mfChip" data-mf="ph:${MF.ui.cat*100+j}">${esc(t.replace('{p}','…'))}</button>`).join('')}</div>`;}
   const log=MF.log.slice(-8).map(l=>`<div class="mfL${l.ghost?' ghost':''}"><b>${esc(dnNm(l.who))}:</b> ${esc(l.txt)}</div>`).join('');
-  el.className=ph==='roles'?'roles':ph==='end'?'end':'';
+  el.className=(ph==='roles'?'roles ':ph==='end'?'end ':'')+'ph-'+ph;
   el.innerHTML=`<div class="mfTop"><div><b>${title}</b>${left&&ph!=='lobby'&&ph!=='end'&&ph!=='gather'?`<span class="mfTime">${left}s</span>`:''}</div><div class="mfHint">${hint}</div></div>
     <div class="mfMid"><div class="mfSeats">${seats}</div><div class="mfLog">${log||'<div class="mfL dim">The room is quiet…</div>'}</div></div>
     ${chat?`<div class="mfChat">${chat}</div>`:''}<div class="mfBtns">${actions}</div>`;}
 /* --- the room's light: one warm lamp over the table, darker at night in the game --- */
 function mfRoomLight(){if(!mfIn()){if(MF.lc){lamp.color.copy(MF.lc);MF.lc=null;}return;}if(!MF.lc&&lamp.color)MF.lc=lamp.color.clone();const v=mfView(),night=v&&v.ph==='night'?1:0;MF.nk=lerp(MF.nk||0,night,.05);
   hemi.intensity=Math.min(hemi.intensity,.42)*(1-.55*MF.nk);hemi.color.lerp(MF.warm||(MF.warm=new THREE.Color('#ffd9b0')),.6);hemi.groundColor.set('#3a1e2c');sun.intensity=Math.min(sun.intensity,.3);
-  lamp.intensity=1.75-.6*MF.nk;lamp.color&&lamp.color.set(MF.nk>.5?'#9fb4ff':'#ffcf8a');{const rm=mfRoomOf(P.x-CUR.ox,P.z-CUR.oz),c=rm==='V'?[0,0]:rm==='B'?[9.25,0]:[8.7,-7.4];lamp.position.set(CUR.ox+c[0],2.1,CUR.oz+c[1]);}   /* the room light hangs over the room you are in */if(CUR.cone)CUR.cone.material.opacity=.05-.03*MF.nk;}
+  lamp.intensity=1.75-.6*MF.nk;lamp.color&&lamp.color.set(MF.nk>.5?'#9fb4ff':'#ffcf8a');{const rm=mfRoomOf(P.x-CUR.ox,P.z-CUR.oz),c=rm==='V'?[0,0]:rm==='B'?[9.25,0]:[8.7,-7.4];const tx=CUR.ox+c[0],tz=CUR.oz+c[1];if(Math.abs(lamp.position.x-tx)>30)lamp.position.set(tx,2.1,tz);else{lamp.position.x+=(tx-lamp.position.x)*.06;lamp.position.z+=(tz-lamp.position.z)*.06;lamp.position.y=2.1;}}   /* glides between rooms (no sudden switch) */   /* the room light hangs over the room you are in */if(CUR.cone)CUR.cone.material.opacity=.05-.03*MF.nk;}
 function mfPeers(){if(!mfIn()||!MP.grp)return;const v=mfView();if(!v)return;const L=LOC.mafia;
   v.seats.forEach((s,i)=>{if(s.b||s.k===mfMe())return;const a=MP.peers.get(s.k);if(!a||!a.av||a.loc!=='mafia')return;const st=L.seats[i],R=a.av.root;
     R.position.set(st.x,-.07+(s.al?0:.15),st.z);R.rotation.y=st.yaw;sitPose(a.av);a.av.b.position.y=0;});}
