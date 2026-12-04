@@ -3870,42 +3870,71 @@ function mfMBarStool(c='#8c1c2c'){
 
 function mfMBoothBench(c='#9a2a3a'){
   const g=new THREE.Group(),wood='#4a2c1c',gold='#d8a44d',seat=shade(c,.11),piping=shade(c,.17),seamColor=shade(c,-.11);
-  rbox(g,.872,.327,.503,wood,0,.008,.006,{r:.067,b:.022,q:2,ol:.008});
-  box(g,.764,.033,.014,gold,0,.062,.260,{ol:false});
-  // Recess the wood shell behind two raised frames within the original footprint.
-  rbox(g,.884,1.091,.084,wood,0,.008,-.205,{r:.034,b:.013,q:1,ol:.008});
+  // Seat the cushion and brass strip well inside the plinth while leaving their faces proud.
+  rbox(g,.888,.329,.480,wood,0,.006,.0095,{r:.067,b:.022,q:2,ol:.006});
+  box(g,.764,.033,.028,gold,0,.062,.253,{ol:false});
+  rbox(g,.860,1.062,.084,wood,0,.024,-.205,{r:.034,b:.013,q:1,ol:.008});
   const shape=rrPath(new THREE.Shape(),-.185,-.439,.185,.439,.028);
   const inset=rrPath(new THREE.Path(),-.152,-.406,.152,.406,.022);
   shape.holes.push(inset);
-  const frameGeo=new THREE.ExtrudeGeometry(shape,{depth:.014,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:1,curveSegments:2});
+  const frameGeo=new THREE.ExtrudeGeometry(shape,{depth:.027,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:1,curveSegments:2});
+  const inlayGeo=new THREE.PlaneGeometry(.347,.854);
   for(const x of [-.204,.204]){
-    box(g,.347,.854,.010,'#5b3724',x,.118,-.248,{ol:false});
-    const frame=new THREE.Mesh(frameGeo.clone(),mat('#794a2f'));frame.rotation.y=Math.PI;frame.position.set(x,.545,-.257);g.add(frame);
+    const inlay=new THREE.Mesh(inlayGeo,mat('#5b3724'));
+    inlay.rotation.y=Math.PI;inlay.position.set(x,.545,-.263);g.add(inlay);
+    const frame=new THREE.Mesh(frameGeo.clone(),mat('#794a2f'));frame.rotation.y=Math.PI;frame.position.set(x,.545,-.244);g.add(frame);
   }
   frameGeo.dispose();
-  rbox(g,.833,.730,.119,c,0,.370,-.133,{r:.066,b:.029,q:2,ol:false});
   rbox(g,.888,.076,.128,gold,0,1.068,-.205,{r:.038,b:.012,q:2,ol:.006});
-  rbox(g,.860,.126,.440,seat,0,.324,.045,{r:.073,b:.036,q:2,ol:.006});
+  const cushionMap=mfCanvasTex(256,64,(ctx,w,h)=>{
+    ctx.fillStyle=seat;ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle=piping;ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(23,27);ctx.quadraticCurveTo(35,21,64,21);
+    ctx.lineTo(192,21);ctx.quadraticCurveTo(221,21,233,27);ctx.stroke();
+  });
+  const cushionHeight=.131;
+  const cushion=rbox(g,.860,cushionHeight,.440,seat,0,.319,.0486,{r:.073,b:.036,q:2,ol:.006,mat:toon({map:cushionMap})});
+  const cushionPos=cushion.geometry.attributes.position,cushionUV=cushion.geometry.attributes.uv;
+  const cushionNormals=cushion.geometry.attributes.normal;
+  for(let i=0;i<cushionPos.count;i++){
+    if(cushionNormals.getZ(i)>.15)cushionUV.setXY(i,cushionPos.getX(i)/.860+.5,cushionPos.getY(i)/cushionHeight);
+    else cushionUV.setXY(i,0,0);
+  }
+  cushion.userData.keep=1;cushion.castShadow=true;cushion.receiveShadow=true;
 
-  const seam=[[-.354,.395,.250],[-.317,.406,.264],[-.22,.408,.265],[0,.408,.265],[.22,.408,.265],[.317,.406,.264],[.354,.395,.250]];
-  const curve=new THREE.CatmullRomCurve3(seam.map(p=>new THREE.Vector3(...p)));
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,12,.005,4),mat(piping)));
-
-  // Form five rounded channels in one leather surface, tapered into the edges.
-  const w=.793,h=.612,geo=new THREE.PlaneGeometry(w,h,30,10),p=geo.attributes.position;
+  // The channels, border and stitched seams share a single upholstered surface.
+  const w=.833,h=.730,channelWidth=.793,channelHeight=.612,baseY=.370;
+  const columns=[-w/2,-.405];
+  for(let i=0;i<=30;i++)columns.push(channelWidth*(i/30-.5));
+  columns.push(.405,w/2);
+  const rows=[baseY,.388,.419,.443];
+  for(let i=0;i<=10;i++)rows.push(.768+channelHeight*(i/10-.5));
+  rows.push(1.088,baseY+h);
+  const geo=new THREE.PlaneGeometry(w,h,columns.length-1,rows.length-1),p=geo.attributes.position,uv=geo.attributes.uv;
   for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),t=(x/w+.5)*5;
-    const roll=Math.pow(Math.abs(Math.sin(Math.PI*t)),.67);
-    const edge=clamp(Math.min((w/2-Math.abs(x))/.031,(h/2-Math.abs(y))/.051),0,1);
-    p.setZ(i,.002+edge*(.004+.074*roll));
+    const column=columns[i%columns.length],y=rows[rows.length-1-Math.floor(i/columns.length)];
+    const endDistance=h/2-Math.abs(y-baseY-h/2),corner=Math.max(0,.028-endDistance);
+    const x=column*(1-(.028-Math.sqrt(Math.max(0,.028**2-corner**2)))/(w/2));
+    const border=clamp(Math.min(w/2-Math.abs(column),endDistance)/.030,0,1);
+    const pad=-.195+.123*Math.sqrt(border*(2-border));
+    const channel=(x/channelWidth+.5)*5,roll=Math.pow(Math.abs(Math.sin(Math.PI*channel)),.67);
+    const edge=clamp(Math.min((channelWidth/2-Math.abs(x))/.031,(channelHeight/2-Math.abs(y-.768))/.051),0,1);
+    p.setXYZ(i,x,y,pad+edge*(.004+.074*roll));
+    uv.setXY(i,x/w+.5,(y-baseY)/h);
   }
   geo.computeVertexNormals();
-  const back=new THREE.Mesh(geo,mat(c));back.position.set(0,.768,-.0735);g.add(back);
-  for(let i=1;i<5;i++){
-    const x=(i/5-.5)*w;
-    const stitch=new THREE.CatmullRomCurve3([[-.288,.001],[-.253,.006],[.253,.006],[.288,.001]].map(([y,z])=>new THREE.Vector3(x,y+.768,z-.0735)));
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(stitch,6,.005,4),mat(seamColor)));
-  }
+  const backMap=mfCanvasTex(256,256,(ctx,width,height)=>{
+    ctx.fillStyle=c;ctx.fillRect(0,0,width,height);
+    ctx.strokeStyle=seamColor;ctx.lineWidth=2.6;ctx.lineCap='round';
+    for(let i=1;i<5;i++){
+      const x=width*(.5+(i/5-.5)*channelWidth/w);
+      ctx.beginPath();ctx.moveTo(x,height*(1-(1.056-baseY)/h));
+      ctx.lineTo(x,height*(1-(.480-baseY)/h));ctx.stroke();
+    }
+  });
+  const back=new THREE.Mesh(geo,toon({map:backMap}));
+  back.material.shadowSide=THREE.DoubleSide;
+  back.userData.keep=1;back.castShadow=true;back.receiveShadow=true;g.add(back);
   return g;
 }
 
