@@ -3672,8 +3672,8 @@ function mfLabel(){const v=mfView();if(v&&v.ph!=='end'&&v.seats.some(s=>s.k===mf
 function mfHostView(){if(!MP.grp)return null;let best=null;for(const a of MP.peers.values()){const m=a.mf;if(!m||!m.h||a.loc!=='mafia'||!Array.isArray(m.s))continue;
     const mine=m.s.some(s=>s[0]===mfMe());if(!best||mine)best={a,m};if(mine)break;}
   if(!best)return null;const m=best.m;
-  return{id:m.g,host:best.a.peer,hostNm:best.a.nm,ph:m.ph,t:m.t,d:m.d|0,seats:m.s.map(s=>({k:s[0],nm:s[1],b:!!s[2],al:!!s[3],r:s[4]})),out:m.o||null,sv:!!m.sv,win:m.w||null,ck:m.ck||[],bc:m.bc||[],vt:m.vt||[],mp:m.mp||[],ev:m.ev||'',rd:m.rd||[],gb:Array.isArray(m.gb)?m.gb:[]};}
-function mfView(){const G=MF.g;if(G)return{id:G.id,host:mfMe(),hostNm:S.name||'You',ph:G.ph,t:G.t,d:G.d,seats:G.seats,out:G.out,sv:G.sv,win:G.win,ck:G.ck,bc:G.bc,vt:Object.entries(G.vt),mp:Object.entries(G.np).filter(([k])=>mfSeat(G,k)&&mfSeat(G,k).r==='m'),ev:G.ev,rd:Object.keys(G.rd),gb:G.gb||[]};return mfHostView();}
+  return{id:m.g,host:best.a.peer,hostNm:best.a.nm,ph:m.ph,t:m.t,d:m.d|0,seats:m.s.map(s=>({k:s[0],nm:s[1],b:!!s[2],al:!!s[3],r:s[4],how:s[5]==='v'?'v':s[5]==='n'?'n':null})),out:m.o||null,sv:!!m.sv,win:m.w||null,ck:m.ck||[],bc:m.bc||[],vt:m.vt||[],mp:m.mp||[],ev:m.ev||'',rd:m.rd||[],gb:Array.isArray(m.gb)?m.gb:[],hi:Array.isArray(m.hi)?m.hi.filter(x=>typeof x==='string').slice(0,20):[]};}
+function mfView(){const G=MF.g;if(G)return{id:G.id,host:mfMe(),hostNm:S.name||'You',ph:G.ph,t:G.t,d:G.d,seats:G.seats,out:G.out,sv:G.sv,win:G.win,ck:G.ck,bc:G.bc,vt:Object.entries(G.vt),mp:Object.entries(G.np).filter(([k])=>mfSeat(G,k)&&mfSeat(G,k).r==='m'),ev:G.ev,rd:Object.keys(G.rd),gb:G.gb||[],hi:G.hi||[]};return mfHostView();}
 function mfSeat(G,k){return G.seats.find(s=>s.k===k);}
 /* --- opening the table --- */
 function mfOpen(){audioInit();SFX.tap();const v=mfView();
@@ -3714,13 +3714,13 @@ function mfResolveNight(G){const al=G.seats.filter(s=>s.al),maf=al.filter(s=>s.r
   let tgt=null,best=0;for(const s of G.seats)if(tally[s.k]>best){best=tally[s.k];tgt=s.k;}
   const doc=al.find(s=>s.r==='d'),saved=doc&&G.np[doc.k];const det=al.find(s=>s.r==='c');
   if(det&&G.np[det.k]){const t=mfSeat(G,G.np[det.k]);if(t)G.ck.push([det.k,t.k,t.r==='m'?1:0]);}
-  if(tgt&&saved===tgt){G.sv=true;G.out=null;G.ev='The Mafia came for someone… but the Doctor saved them! 🩺';}
-  else if(tgt){const s=mfSeat(G,tgt);s.al=false;G.out=tgt;G.ev=dnNm(s.nm)+' was caught by the Mafia! 👻';}
+  if(tgt&&saved===tgt){(G.hi=G.hi||[]).push('🩺 Night '+G.d+': the Doctor saved someone');G.sv=true;G.out=null;G.ev='The Mafia came for someone… but the Doctor saved them! 🩺';}
+  else if(tgt){const s=mfSeat(G,tgt);s.al=false;s.how='n';(G.hi=G.hi||[]).push('👻 Night '+G.d+': '+dnNm(s.nm)+' was caught');G.out=tgt;G.ev=dnNm(s.nm)+' was caught by the Mafia! 👻';}
   else{G.out=null;G.ev='A quiet night. Nobody was caught.';}}
 function mfResolveVote(G){const tally={};for(const [v,t] of Object.entries(G.vt)){const vs=mfSeat(G,v);if(vs&&vs.al&&t!=='skip')tally[t]=(tally[t]||0)+1;}
   let tgt=null,best=0,tie=false;for(const k in tally){if(tally[k]>best){best=tally[k];tgt=k;tie=false;}else if(tally[k]===best)tie=true;}
   if(!tgt||tie){G.out=null;G.ev=tie?'A tie! Nobody is voted out.':'Nobody is voted out.';return;}
-  const s=mfSeat(G,tgt);s.al=false;G.out=tgt;G.ev=dnNm(s.nm)+' is voted out… and was '+(s.r==='m'?'MAFIA! 🎩':'a '+MF_ROLES[s.r].n+'. 😬');}
+  const s=mfSeat(G,tgt);s.al=false;s.how='v';(G.hi=G.hi||[]).push('🗳️ Day '+G.d+': '+dnNm(s.nm)+' voted out'+(s.r==='m'?' (Mafia!)':' (not Mafia)'));G.out=tgt;G.ev=dnNm(s.nm)+' is voted out… and was '+(s.r==='m'?'MAFIA! 🎩':'NOT Mafia. 😬');}
 function mfWin(G){const al=G.seats.filter(s=>s.al),m=al.filter(s=>s.r==='m').length,o=al.length-m;
   if(m===0)G.win='town';else if(m>=o)G.win='mafia';else return false;
   G.ph='end';G.t=realMs();G.ev=G.win==='town'?'The town wins! Every Mafia is caught. 🏮':'The Mafia wins! They run this town now. 🎩';return true;}
@@ -3752,8 +3752,8 @@ function mfBotTick(G,now){if(!MF.botPlan)return;
   if(G.ph==='vote'){for(const s of G.seats)if(s.b&&s.al&&!G.vt[s.k]&&now>G.t-MF_T.vote*1000+2500+mfRand(G.rid||G.id,G.d,s.k,'vw')*9000)G.vt[s.k]=mfSuspect(G,s,'vote');}}
 /* --- what I send online --- */
 function mfStamp(st){if(!mfIn()){st.mf=null;return;}const G=MF.g;
-  if(G){st.mf={g:G.id,h:1,ph:G.ph,t:G.t,d:G.d,s:G.seats.map(s=>[s.k,s.nm,s.b?1:0,s.al?1:0,s.r]),o:G.out,sv:G.sv?1:null,w:G.win,ck:G.ck,bc:G.bc,vt:Object.entries(G.vt),
-    mp:Object.entries(G.np).filter(([k])=>(mfSeat(G,k)||{}).r==='m'),ev:G.ev,rd:Object.keys(G.rd),gb:G.gb||[],c:MF.mine.c};return;}
+  if(G){st.mf={g:G.id,h:1,ph:G.ph,t:G.t,d:G.d,s:G.seats.map(s=>s.how?[s.k,s.nm,s.b?1:0,s.al?1:0,s.r,s.how]:[s.k,s.nm,s.b?1:0,s.al?1:0,s.r]),o:G.out,sv:G.sv?1:null,w:G.win,ck:G.ck,bc:G.bc,vt:Object.entries(G.vt),
+    mp:Object.entries(G.np).filter(([k])=>(mfSeat(G,k)||{}).r==='m'),ev:G.ev,rd:Object.keys(G.rd),gb:G.gb||[],hi:G.hi||[],c:MF.mine.c};return;}
   if(MF.join){const a=MF.act||{};st.mf={g:MF.join,j:1,np:a.np||null,vt:a.vt||null,rd:a.rd?1:null,c:MF.mine.c};return;}
   st.mf=null;}
 function mfFields(a,pr){const m=pr.mf;a.mf=m&&typeof m==='object'&&typeof m.g==='string'?m:null;}
@@ -3784,7 +3784,17 @@ function mfTick(dt){if(!LOC.mafia)return;
   if(seated){const i=v.seats.findIndex(s=>s.k===mfMe()),s=LOC.mafia.seats[i];const L=LOC.mafia,bx=s&&s.x+(s.x-L.ox)*.2,bz=s&&s.z+(s.z-L.oz)*.2;   /* the eye sits a little back and up from the chair, so the whole table and the faces round it fit beside the panel */
     if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:1.42};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
   mfNpcs(v,dt);mfChat(v);mfBubbles(dt);if($('mfUi'))mfUiDraw(false);}
+/* 🎬 a big banner for every new phase, so a kid always knows what just happened (4 Dec, owner: "needs to be much better") */
+function mfBanner(icon,big,small,cls){let b=$('mfBanner');if(!b){b=document.createElement('div');b.id='mfBanner';document.body.appendChild(b);}
+  b.className='show '+(cls||'');b.innerHTML=`<div class="mfBI">${icon}</div><div class="mfBB">${big}</div>${small?`<div class="mfBS">${small}</div>`:''}`;clearTimeout(MF.banT);MF.banT=setTimeout(()=>{b.className='';},2600);}
 function mfPhaseFx(v,was){const me=v.seats.find(s=>s.k===mfMe());if(!me)return;
+  {const R=me.r&&MF_ROLES[me.r],nm=k=>{const s=v.seats.find(x=>x.k===k);return s?esc(dnNm(s.nm)):'';};
+    if(v.ph==='roles'&&R)mfBanner(R.i,'You are the '+R.n+'!',R.t,'role');
+    else if(v.ph==='night')mfBanner('🌙','Night falls…',!me.al?'You watch from the shadows 👻':me.r==='t'?'Close your eyes. Shh!':me.r==='m'?'Mafia, pick who to catch!':me.r==='d'?'Doctor, who will you protect?':'Detective, who will you check?','night');
+    else if(v.ph==='dawn')mfBanner(v.out?'👻':v.sv?'🩺':'🌅','Good morning!',esc(v.ev),'dawn');
+    else if(v.ph==='vote')mfBanner('🗳️','Vote time!','Who is the Mafia?','vote');
+    else if(v.ph==='verdict')mfBanner(v.out?(/MAFIA/.test(v.ev)?'🎩':'😬'):'🤷','The town decides…',esc(v.ev),'verdict');
+    else if(v.ph==='end')mfBanner(v.win==='town'?'🏮':'🎩',v.win==='town'?'The town wins!':'The Mafia wins!',(me.r==='m')===(v.win==='mafia')?'You won! 🎉':'Better luck next time!','end');}
   if(v.ph==='roles'){SFX.yay();}
   if(v.ph==='gather'){SFX.ding();}
   if(v.ph==='night'){SFX.door();}
@@ -3838,12 +3848,12 @@ function mfNpcState(i,now,v){const nm=MF_BOTS[i][0];
 function mfGatherFill(G,now){const r=G.seats.length;G.gb=(G.gb||[]).filter(e=>e[1]>=r);const used=new Set(G.gb.map(e=>e[0]));let k=0;
   for(let c=r;c<MF_SEATS;c++){if(G.gb.some(e=>e[1]===c))continue;let best=-1,bd=1e9;for(let i=0;i<MF_BOTS.length;i++){if(used.has(i))continue;const sp=mfIdle(i,now).spot,d=mfRoute(sp,mfSeatPlace(c)).len;if(d<bd){bd=d;best=i;}}
     if(best<0)break;used.add(best);G.gb.push([best,c,now+400+k*1100]);k++;}}
-function mfDeal(G){G.n=(G.n||0)+1;G.rid=G.id+'.'+G.n;G.d=0;
+function mfDeal(G){G.n=(G.n||0)+1;G.rid=G.id+'.'+G.n;G.d=0;G.hi=[];
   for(const e of G.gb.slice().sort((a,b)=>a[1]-b[1]))G.seats.push({k:'b'+e[0],nm:MF_BOTS[e[0]][0],b:true,al:true,r:''});
   const roles=['m','m','d','c','t','t','t'],order=G.seats.map((s,i)=>[mfRand(G.rid,'role',i),i]).sort((a,b)=>a[0]-b[0]);
   order.forEach(([,i],j)=>{if(G.seats[i])G.seats[i].r=roles[j];});mfPhase(G,'roles');}
 /* 🛑 the host ends the game: back to the table with the real players, so others can join again */
-function mfEndGame(){const G=MF.g;if(!G)return;G.seats=G.seats.filter(s=>!s.b).map(s=>Object.assign(s,{al:true,r:''}));G.ph='lobby';G.t=0;G.d=0;G.gb=[];G.np={};G.vt={};G.rd={};G.out=null;G.sv=false;G.win=null;G.ck=[];G.bc=[];G.ev='';MF.botPlan=null;MF.act={};SFX.pop();}
+function mfEndGame(){const G=MF.g;if(!G)return;G.seats=G.seats.filter(s=>!s.b).map(s=>Object.assign(s,{al:true,r:'',how:null}));G.ph='lobby';G.t=0;G.d=0;G.gb=[];G.np={};G.vt={};G.rd={};G.out=null;G.sv=false;G.win=null;G.ck=[];G.bc=[];G.ev='';MF.botPlan=null;MF.act={};SFX.pop();}
 /* the people: 8 regulars and the barman, drawn the same for everyone (shared clock + the host's list) */
 function mfNpcs(v,dt){const L=LOC.mafia,now=realMs();if(!L.npc){L.npc=[];MF_BOTS.forEach((b,i)=>{const p=makePerson(Object.assign({},DEFAULT_LOOK,{skin:b[1],hair:b[2],style:b[3],hat:b[4],hatc:b[5]||'#1c1c26',top:b[6],bottom:'#4a3d5c',shoes:'#2e2347',outfit:'sweater',nohat:true}));bakePerson(p);p.ghost=false;L.botG.add(p.root);L.npc.push(p);});
     const bm=makePerson(Object.assign({},DEFAULT_LOOK,{skin:'#e0a77a',hair:'#2a1a10',style:'short',hat:'none',top:'#f4ead2',bottom:'#1c1c26',shoes:'#111111',outfit:'sweater',nohat:true}));bakePerson(bm);bm.root.position.set(12.7,.42,0);box(L.botG,.55,.42,5,'#3a2216',12.7,0,0,{ol:false});bm.root.rotation.y=-Math.PI/2;L.botG.add(bm.root);L.barman=bm;}
@@ -3962,7 +3972,7 @@ function mfBubbles(){let host=$('mfBub');if(!host){host=document.createElement('
   host.innerHTML=MF.bubbles.map(b=>{const q=b.n!=null?MF.npcPos&&MF.npcPos[b.n]:null,s=q?{x:L.ox+q.x,z:L.oz+q.z}:L.seats[b.i];if(!s)return'';v3.set(s.x,q&&!q.sit?2.05:1.75,s.z).project(camera);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1)return'';
     const ui=$('mfUi'),r=ui&&ui.getBoundingClientRect(),maxX=r&&r.left>innerWidth*.3?r.left-110:innerWidth-110,maxY=r&&r.left<=innerWidth*.3?r.top-10:innerHeight-10;const x=clamp((v3.x*.5+.5)*innerWidth,110,maxX),y=clamp((-v3.y*.5+.5)*innerHeight,96,maxY);   /* bubbles stay off the top bar and the panel */const k=MF.bubbles.indexOf(b),yy=y+(MF.bubbles.slice(0,k).filter(o=>Math.abs((o._x||0)-x)<200&&Math.abs((o._y||0)-y)<40).length)*40;b._x=x;b._y=y;return`<div class="mfB" style="left:${Math.round(x)}px;top:${Math.round(yy)}px;opacity:${Math.min(1,(5200-(now-b.t))/600)}">${esc(b.txt)}</div>`;}).join('');}
 /* --- the panel --- */
-function mfUiShow(on){let el=$('mfUi');if(!on){if(el)el.remove();const b=$('mfBub');if(b)b.innerHTML='';document.body.classList.remove('mfNight','mfOn');return;}
+function mfUiShow(on){let el=$('mfUi');if(!on){if(el)el.remove();const b=$('mfBub');if(b)b.innerHTML='';document.body.classList.remove('mfNight','mfOn','mfPlaying');return;}
   if(!el){el=document.createElement('div');el.id='mfUi';document.body.appendChild(el);el.addEventListener('click',mfUiClick);}document.body.classList.add('mfOn');mfUiDraw(true);}
 function mfUiClick(e){const b=e.target.closest('[data-mf]');if(!b)return;e.stopPropagation();const [k,v]=b.dataset.mf.split(':');
   if(k==='start'){if(MF.g&&MF.g.ph==='lobby')mfStart();}
@@ -3979,37 +3989,40 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
   const sig=[v.id,v.ph,left,v.seats.map(s=>s.k+s.al+(v.vt.find(x=>x[0]===s.k)||[''])[1]).join(),JSON.stringify(MF.act),MF.ui.cat,MF.ui.need,MF.log.length,v.ev,v.mp.join()].join('|');
   if(!force&&sig===MF.ui.sig)return;MF.ui.sig=sig;
   document.body.classList.toggle('mfNight',v.ph==='night');
+  document.body.classList.toggle('mfPlaying',v.ph!=='lobby'&&v.ph!=='end');   /* the look-around tip stays off the table during a game */
   const host=!!MF.g,ph=v.ph,mafia=me&&me.r==='m',iAmGhost=me&&!me.al;
   const title={gather:'⏳ Starting in '+left+'s',lobby:'🎩 Waiting at the table',roles:'🃏 Your secret role',night:'🌙 Night, round '+v.d+(me&&me.al?'':' · 👻'),dawn:'🌅 Morning',day:'☀️ Talk time, round '+v.d,vote:'🗳️ Vote!',verdict:'⚖️ The town decides',end:'🏁 Game over'}[ph]||'';
   let hint='';
   if(ph==='gather')hint='Grab a seat: tap the table! The regulars are coming over…';
   else if(ph==='lobby')hint=host?`${v.seats.length} at the table. Empty seats get regulars from town. Ready?`:`Waiting for ${esc(dnNm(v.hostNm))} to start…`;
   else if(ph==='roles')hint=R?`You are <b style="color:${R.c}">${R.i} ${R.n}</b>. ${R.t}${mafia?' Your partner: '+v.seats.filter(s=>s.r==='m'&&s.k!==mfMe()).map(s=>esc(dnNm(s.nm))).join(', '):''}`:'';
-  else if(ph==='night')hint=iAmGhost?'👻 You watch from the shadows.':me.r==='t'?'Close your eyes… 😴 The town sleeps.':me.r==='m'?'🎩 Pick someone to catch (your partner sees your pick).':me.r==='d'?'🩺 Pick someone to protect.':'🔍 Pick someone to check.';
+  else if(ph==='night')hint=(MF.act.np&&!iAmGhost?`✔ You picked <b>${esc(dnNm((v.seats.find(s=>s.k===MF.act.np)||{}).nm||''))}</b>. `:'')+(iAmGhost?'👻 You watch from the shadows.':me.r==='t'?'Close your eyes… 😴 The town sleeps.':me.r==='m'?'🎩 Pick someone to catch (your partner sees your pick).':me.r==='d'?'🩺 Pick someone to protect.':'🔍 Pick someone to check.');
   else if(ph==='dawn'||ph==='verdict'||ph==='end')hint=esc(v.ev);
   else if(ph==='day')hint=(v.ev?esc(v.ev)+' ':'')+'Talk, then tap <b>Ready to vote</b>.';
   else if(ph==='vote')hint='Tap who you think is Mafia (or Skip).';
+  if(ph==='end'&&v.hi&&v.hi.length)hint+=`<div class="mfStory">${v.hi.map(h=>`<div>${esc(h)}</div>`).join('')}</div>`;   /* the story of the game */
+  {const lc=me&&me.r==='c'&&(ph==='dawn'||ph==='day')?v.ck.filter(c=>c[0]===mfMe()).slice(-1)[0]:null,ls=lc&&v.seats.find(s=>s.k===lc[1]);if(ls)hint+=`<div class="mfCheck ${lc[2]?'bad':'ok'}">🔍 Your check: <b>${esc(dnNm(ls.nm))}</b> ${lc[2]?'is MAFIA! 🎩':'is not Mafia ✅'}</div>`;}
   const myCk=me&&me.r==='c'?v.ck.filter(c=>c[0]===mfMe()):[];
-  const tally={};for(const [a,t] of v.vt){const s=v.seats.find(x=>x.k===a);if(s&&s.al)tally[t]=(tally[t]||0)+1;}
+  const tally={},voters={};for(const [a,t] of v.vt){const s=v.seats.find(x=>x.k===a);if(s&&s.al){tally[t]=(tally[t]||0)+1;(voters[t]=voters[t]||[]).push(dnNm(s.nm).split(' ')[0]);}}
   const shown=ph==='gather'?v.seats.concat(v.gb.slice().sort((a,b)=>a[1]-b[1]).map(e=>({k:'b'+e[0],nm:MF_BOTS[e[0]][0],b:true,al:true,r:'',walk:realMs()<e[2]+((mfRoute(mfIdle(e[0],e[2]).spot,mfSeatPlace(e[1])).len/MF_WALK)*1000)}))):v.seats;
-  const seats=shown.map(s=>{const mine=s.k===mfMe(),showRole=mine&&s.r||ph==='end'||(!s.al&&ph!=='lobby')||(mafia&&s.r==='m');const r=showRole&&s.r&&MF_ROLES[s.r];
+  const seats=shown.map(s=>{const mine=s.k===mfMe(),showRole=mine&&s.r||ph==='end'||(mafia&&s.r==='m');   /* the dead keep their role secret until the end (4 Dec, owner) */const r=showRole&&s.r&&MF_ROLES[s.r];
     const ck=myCk.find(c=>c[1]===s.k);const picked=ph==='night'&&MF.act.np===s.k||ph==='vote'&&MF.act.vt===s.k;const mp=mafia&&ph==='night'?v.mp.filter(x=>x[1]===s.k&&x[0]!==mfMe()).length:0;
     const can=!iAmGhost&&s.al&&((ph==='night'&&me&&me.r!=='t'&&(me.r==='d'||!mine)&&!(me.r==='m'&&s.r==='m'))||(ph==='vote'&&!mine));
-    return`<button class="mfSeat${s.al?'':' ghost'}${mine?' me':''}${picked?' picked':''}" ${can?`data-mf="${ph==='night'?'np':'vt'}:${esc(s.k)}"`:'disabled'}><span class="mfN">${s.al?'':'👻 '}${esc(dnNm(s.nm))}${mine?' (you)':''}</span>${s.walk?'<span class="mfR"><i>🚶 coming…</i></span>':''}
-      <span class="mfR">${r?`<i style="color:${r.c}">${r.i} ${r.n}</i>`:''}${ck?`<i class="${ck[2]?'bad':'ok'}">${ck[2]?'🎩 Mafia!':'✅ Not Mafia'}</i>`:''}${mp?`<i class="bad">🎩×${mp}</i>`:''}${ph==='vote'&&tally[s.k]?`<i class="vote">🗳️ ${tally[s.k]}</i>`:''}</span></button>`;}).join('');
+    return`<button class="mfSeat${s.al?'':' ghost'}${mine?' me':''}${picked?' picked':''}" ${can?`data-mf="${ph==='night'?'np':'vt'}:${esc(s.k)}"`:'disabled'}><span class="mfN">${s.al?'':s.how==='v'?'🗳️ ':'👻 '}${esc(dnNm(s.nm))}${mine?' (you)':''}</span>${s.walk?'<span class="mfR"><i>🚶 coming…</i></span>':''}
+      <span class="mfR">${r?`<i style="color:${r.c}">${r.i} ${r.n}</i>`:''}${ck?`<i class="${ck[2]?'bad':'ok'}">${ck[2]?'🎩 Mafia!':'✅ Not Mafia'}</i>`:''}${mp?`<i class="bad">🎩×${mp}</i>`:''}${(ph==='vote'||ph==='verdict')&&tally[s.k]?`<i class="vote">🗳️ ${tally[s.k]}: ${esc(voters[s.k].join(', '))}</i>`:''}</span></button>`;}).join('');
   let actions='';
-  if(ph==='gather')actions=host?`<button class="btn white" data-mf="end">✋ Wait, not yet</button>`:`<button class="btn white" data-mf="leave">Leave</button>`;
+  if(ph==='gather')actions=host?`<button class="btn white" data-mf="end">✋ Stop the countdown</button>`:`<button class="btn white" data-mf="leave">Leave</button>`;
   else if(ph==='lobby')actions=host?`<button class="btn mint" data-mf="start">🎩 Start the game</button><button class="btn white" data-mf="leave">Leave</button>`:`<button class="btn white" data-mf="leave">Leave</button>`;
   else if(ph==='day'&&me&&me.al)actions=MF.act.rd?`<span class="mfWait">✅ Ready. Waiting for the others…</span>`:`<button class="btn butter" data-mf="rd:1">🗳️ Ready to vote</button>`;
   else if(ph==='vote'&&me&&me.al)actions=`<button class="btn white${MF.act.vt==='skip'?' picked':''}" data-mf="vt:skip">🙅 Skip</button>`;
   else if(ph==='end')actions=`${host?'<button class="btn mint" data-mf="again">🔁 Back to the table</button>':''}<button class="btn white" data-mf="leave">👋 Leave the table</button>`;
   /* the phrases */
-  if(host&&!['lobby','gather','end'].includes(ph))actions+=`<button class="btn white" data-mf="end">🛑 End game</button>`;   /* the host can stop a game, so others can join again */
+  if(host&&!['lobby','gather','end'].includes(ph))actions+=`<button class="btn white mfEnd" data-mf="end">🛑 End game</button>`;   /* the host can stop a game, so others can join again */
   let chat='';if(me&&ph!=='lobby'&&ph!=='roles'&&ph!=='end'&&!(ph==='night'&&me.al)){
     const cats=iAmGhost?[MF_GHOST_CAT]:MF_PH.map((c,i)=>i).filter(i=>i!==MF_GHOST_CAT);if(!cats.includes(MF.ui.cat))MF.ui.cat=cats[0];
     if(MF.ui.need!=null){chat=`<div class="mfPick"><span>Who? →</span>${v.seats.filter(s=>s.al&&s.k!==mfMe()).map(s=>`<button class="mfChip" data-mf="pt:${esc(s.k)}">${esc(dnNm(s.nm))}</button>`).join('')}<button class="mfChip x" data-mf="cat:${MF.ui.cat}">✕</button></div>`;}
     else chat=`<div class="mfCats">${cats.map(i=>`<button class="mfTab${i===MF.ui.cat?' on':''}" data-mf="cat:${i}">${MF_PH[i][0]}</button>`).join('')}</div><div class="mfPh">${MF_PH[MF.ui.cat][1].map((t,j)=>`<button class="mfChip" data-mf="ph:${MF.ui.cat*100+j}">${esc(t.replace('{p}','…'))}</button>`).join('')}</div>`;}
-  const log=MF.log.slice(-5).map(l=>`<div class="mfL${l.ghost?' ghost':''}"><b>${esc(dnNm(l.who))}:</b> ${esc(l.txt)}</div>`).join('');
+  const log=MF.log.slice(-8).map(l=>`<div class="mfL${l.ghost?' ghost':''}"><b>${esc(dnNm(l.who))}:</b> ${esc(l.txt)}</div>`).join('');
   el.className=ph==='roles'?'roles':ph==='end'?'end':'';
   el.innerHTML=`<div class="mfTop"><div><b>${title}</b>${left&&ph!=='lobby'&&ph!=='end'&&ph!=='gather'?`<span class="mfTime">${left}s</span>`:''}</div><div class="mfHint">${hint}</div></div>
     <div class="mfMid"><div class="mfSeats">${seats}</div><div class="mfLog">${log||'<div class="mfL dim">The room is quiet…</div>'}</div></div>
