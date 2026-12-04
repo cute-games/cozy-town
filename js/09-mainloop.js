@@ -3601,19 +3601,141 @@ const mfNeonCocktail=(x,W,H,tube)=>{tube(()=>{x.beginPath();x.moveTo(W*.06,H*.26
 const mfNeonSpade=(x,W,H,tube)=>{for(const cx of[.09,.91])tube(()=>{x.beginPath();x.moveTo(W*cx,H*.24);x.bezierCurveTo(W*(cx-.07),H*.44,W*(cx-.06),H*.66,W*cx,H*.56);x.bezierCurveTo(W*(cx+.06),H*.66,W*(cx+.07),H*.44,W*cx,H*.24);x.moveTo(W*cx,H*.56);x.lineTo(W*(cx-.025),H*.76);x.lineTo(W*(cx+.025),H*.76);x.closePath();},'#5fd4b0',7);};
 /* 🃏 real playing cards */
 const MF_CTEX={};
-function mfCardTex(face){if(MF_CTEX[face])return MF_CTEX[face];const t=mfCanvasTex(128,180,(x)=>{
-  if(face==='back'){x.fillStyle='#fffaf0';x.fillRect(0,0,128,180);x.fillStyle='#b3283c';x.fillRect(8,8,112,164);x.strokeStyle='#ffd45c';x.lineWidth=3;x.strokeRect(14,14,100,152);x.save();x.beginPath();x.rect(14,14,100,152);x.clip();x.strokeStyle='rgba(255,212,92,.6)';x.lineWidth=2;for(let i=-180;i<180;i+=14){x.beginPath();x.moveTo(14+i,14);x.lineTo(114+i,166);x.moveTo(114-i,14);x.lineTo(14-i,166);x.stroke();}x.restore();}
-  else{const [v,s]=face.split(':'),red=s==='♥'||s==='♦';x.fillStyle='#fffaf0';x.fillRect(0,0,128,180);x.strokeStyle='#d8cdb8';x.lineWidth=4;x.strokeRect(2,2,124,176);x.fillStyle=red?'#c0392b':'#1c1c26';x.textAlign='center';x.textBaseline='middle';
-    x.font='900 32px serif';x.fillText(v,22,26);x.font='900 26px serif';x.fillText(s,22,54);x.save();x.translate(106,154);x.rotate(Math.PI);x.font='900 32px serif';x.fillText(v,0,0);x.font='900 26px serif';x.fillText(s,0,28);x.restore();x.font='900 76px serif';x.fillText(s,64,94);}});MF_CTEX[face]=t;return t;}
-function mfMCard(face){const s=2.8;return new THREE.Mesh(new THREE.BoxGeometry(.063*s,.0025,.088*s),[0,1,2,3,4,5].map(i=>i===2?new THREE.MeshBasicMaterial({map:mfCardTex(face),color:'#f2ebe0'}):i===3?new THREE.MeshBasicMaterial({map:mfCardTex('back'),color:'#f2ebe0'}):mfBasic('#e8e0d0')));}
-const MF_CHIPT={};function mfChip(c){if(!MF_CHIPT[c])MF_CHIPT[c]=mfCanvasTex(64,64,(x)=>{x.fillStyle=c;x.beginPath();x.arc(32,32,32,0,7);x.fill();x.fillStyle='#ffffff';for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.save();x.translate(32+Math.cos(a)*26,32+Math.sin(a)*26);x.rotate(a);x.fillRect(-3,-5,6,10);x.restore();}x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.beginPath();x.arc(32,32,18,0,7);x.stroke();});
-  const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.008,12),mfBasic(c)));const top=mfDisc(.028,MF_CHIPT[c]);top.rotation.x=-Math.PI/2;top.position.y=.0041;g.add(top);return g;}
-function mfMCardSet(n){const g=new THREE.Group(),F=['A:♠','K:♥','Q:♦','J:♣','10:♥'];
-  for(let i=0;i<(n||5);i++){const c=mfMCard(F[i%F.length]);c.position.set(-.18+i*.09,.0015+i*.0026,-.02+Math.abs(i-2)*.02);c.rotation.y=.5-i*.25;g.add(c);}
-  for(let i=0;i<6;i++){const c=mfMCard('back');c.rotation.x=Math.PI;c.position.set(.4+i*.006,.0015+i*.0026,.06-i*.005);c.rotation.y=.12+i*.09;g.add(c);}
-  for(const [x,z,c,n2] of[[-.36,.12,'#c0392b',8],[-.29,.18,'#1f6ad0',6],[-.4,.02,'#1c1c26',7],[-.28,.05,'#2f8f5a',4]])for(let k=0;k<n2;k++){const ch=mfChip(c);ch.scale.setScalar(1.9);ch.position.set(x*1.25+(k%2)*.003,.008+k*.0155,z*1.2);g.add(ch);}
-  for(const [x,z,c] of[[-.05,.16,'#c0392b'],[.06,.2,'#1f6ad0']]){const ch=mfChip(c);ch.scale.setScalar(1.9);ch.position.set(x,.008,z);g.add(ch);}
-  return g;}
+function mfCardTex(face){
+  if(MF_CTEX[face])return MF_CTEX[face];
+  return MF_CTEX[face]=mfCanvasTex(192,268,(x,w,h)=>{
+    const ink='#34213e';
+    x.fillStyle='#fff3db';x.fillRect(0,0,w,h);
+    if(face==='back'){
+      x.fillStyle='#a32b49';rr(x,11,11,w-22,h-22,14);x.fill();
+      x.strokeStyle='#ffc968';x.lineWidth=5;rr(x,21,21,w-42,h-42,9);x.stroke();
+      for(const [cy,r] of[[66,11],[134,46],[202,11]]){
+        x.fillStyle='#ffc968';x.beginPath();
+        x.moveTo(w/2,cy-r);x.lineTo(w/2+r*.78,cy);
+        x.lineTo(w/2,cy+r);x.lineTo(w/2-r*.78,cy);x.fill();
+      }
+      x.fillStyle='#7d2143';x.beginPath();x.arc(w/2,h/2,16,0,Math.PI*2);x.fill();
+      return;
+    }
+
+    const [rank,suit]=face.split(':'),pip=suit+'\uFE0E';
+    x.strokeStyle='#c9a676';x.lineWidth=4;rr(x,7,7,w-14,h-14,11);x.stroke();
+    x.fillStyle=suit==='♥'||suit==='♦'?'#bc2d44':ink;
+    x.textAlign='center';x.textBaseline='middle';
+    x.font='bold 124px sans-serif';x.fillText(pip,w/2,h/2+6);
+    for(let i=0;i<2;i++){
+      x.save();x.translate(i?w-40:40,i?h-41:41);x.rotate(i*Math.PI);
+      x.font='900 46px sans-serif';x.fillText(rank,0,0);
+      x.font='bold 38px sans-serif';x.fillText(pip,0,44);
+      x.restore();
+    }
+  });
+}
+function mfMCard(face,thickness=.006){
+  const w=.216,d=.302,hx=w/2,hz=d/2,r=.014;
+  const s=new THREE.Shape();
+  s.moveTo(-hx+r,-hz);s.lineTo(hx-r,-hz);s.quadraticCurveTo(hx,-hz,hx,-hz+r);
+  s.lineTo(hx,hz-r);s.quadraticCurveTo(hx,hz,hx-r,hz);
+  s.lineTo(-hx+r,hz);s.quadraticCurveTo(-hx,hz,-hx,hz-r);
+  s.lineTo(-hx,-hz+r);s.quadraticCurveTo(-hx,-hz,-hx+r,-hz);
+  const geo=new THREE.ExtrudeGeometry(s,{depth:thickness,bevelEnabled:false,curveSegments:2});
+  const [faces,edge]=geo.groups,cap=faces.count/2,uv=geo.attributes.uv,p=geo.attributes.position;
+  // r128 emits the back cap first, followed by the printed face and the edge.
+  geo.clearGroups();
+  geo.addGroup(0,cap,0);geo.addGroup(cap,cap,1);geo.addGroup(edge.start,edge.count,2);
+  for(let i=0;i<faces.count;i++)uv.setXY(i,.5+(i<cap?-1:1)*p.getX(i)/w,.5+p.getY(i)/d);
+  geo.rotateX(-Math.PI/2);geo.translate(0,-thickness/2,0);
+  return new THREE.Mesh(geo,[
+    mfBasic('#ffffff',{map:mfCardTex('back')}),
+    mfBasic('#ffffff',{map:mfCardTex(face)}),
+    mat('#a77f59')
+  ]);
+}
+const MF_CHIPT={};function mfChip(c,height=.020,r=.062){
+  if(!MF_CHIPT[c]){
+    const cream='#ffe6b4',ink='#35243c',marks=6,stripe=.30;
+    const cap=mfCanvasTex(128,128,(x,w,h)=>{
+      const mid=w/2;
+      x.fillStyle=c;x.fillRect(0,0,w,h);
+      for(let i=0;i<marks;i++){
+        const a=(i+.5)/marks*Math.PI*2;
+        x.fillStyle=cream;x.beginPath();x.moveTo(mid,mid);
+        x.arc(mid,mid,mid+4,a-Math.PI/2-Math.PI*stripe/marks,a-Math.PI/2+Math.PI*stripe/marks);x.fill();
+      }
+      x.fillStyle=c;x.beginPath();x.arc(mid,mid,mid*.72,0,Math.PI*2);x.fill();
+      x.strokeStyle=cream;x.lineWidth=5;
+      x.beginPath();x.arc(mid,mid,mid*.56,0,Math.PI*2);x.stroke();
+      x.fillStyle=cream;x.beginPath();x.moveTo(mid,mid-16);x.lineTo(mid+13,mid);
+      x.lineTo(mid,mid+16);x.lineTo(mid-13,mid);x.fill();
+      x.strokeStyle=ink;x.lineWidth=6;
+      x.beginPath();x.arc(mid,mid,mid-2,0,Math.PI*2);x.stroke();
+    });
+    const edge=mfCanvasTex(192,32,(x,w,h)=>{
+      const step=w/marks;
+      x.fillStyle=c;x.fillRect(0,0,w,h);
+      x.fillStyle=cream;
+      for(let i=0;i<marks;i++)x.fillRect((i+(1-stripe)/2)*step,0,stripe*step,h);
+      x.fillStyle=ink;x.fillRect(0,0,w,3);x.fillRect(0,h-3,w,3);
+    });
+    const side=mat('#ffffff').clone();side.map=edge;
+    MF_CHIPT[c]=[side,mfBasic('#ffffff',{map:cap}),mat(c)];
+  }
+  const g=new THREE.Group(),seg=18;
+  const chip=cyl(g,r,r,height,c,0,0,0,{seg,mat:MF_CHIPT[c],ol:false});
+  hull(g,new THREE.CylinderGeometry(r+.0015,r+.0015,height,seg,1,true),chip,{});
+  return g;
+}
+function mfMCardSet(n){
+  const g=new THREE.Group(),fan=new THREE.Group(),faces=['A:♠','K:♥','Q:♦','J:♣','10:♥'];
+  const count=n||5,cardHeight=.006,chipHeight=.020,chipRadius=.062;
+  fan.rotation.x=.075;
+  for(let i=0;i<count;i++){
+    const card=mfMCard(faces[i%faces.length],cardHeight),fromCenter=i-(count-1)/2;
+    card.position.set(-.032+fromCenter*.122,(i+.5)*cardHeight,-.125+Math.abs(fromCenter)*.014);
+    card.rotation.y=-fromCenter*.14;fan.add(card);
+  }
+  // Use the rounded card's real low point so the fan touches the felt.
+  const vertex=new THREE.Vector3();
+  let lift=0;
+  fan.updateMatrixWorld(true);
+  for(const card of fan.children){
+    const points=card.geometry.attributes.position;
+    for(let i=0;i<points.count;i++){
+      vertex.fromBufferAttribute(points,i).applyMatrix4(card.matrixWorld);
+      lift=Math.max(lift,-vertex.y);
+    }
+  }
+  fan.position.y=lift;
+  g.add(fan);
+  for(let i=0;i<6;i++){
+    const card=mfMCard('back',cardHeight);
+    card.position.set(.403+i*.0015,(i+.5)*cardHeight,.228-i*.0015);
+    card.rotation.y=-.14+(i-2)*.008;g.add(card);
+  }
+
+  // The front of the loose red chip meets the underside of the raised first card.
+  const supportX=(fan.children[0]?.position.x??-.274)-.046;
+  const supportZ=(lift-chipHeight)/Math.tan(fan.rotation.x)-chipRadius;
+  const red='#bd394d',blue='#367dcc',plum='#5c395f',green='#368c66';
+  for(const [x,z,c,layers] of[
+    [-.50,-.13,red,8],[-.51,.02,blue,6],[-.47,.17,plum,7],[-.33,.24,green,4],
+    [supportX,supportZ,red,1],[.015,.255,blue,1]
+  ]){
+    for(let i=0;i<layers;i++){
+      const chip=mfChip(c,chipHeight,chipRadius);
+      chip.position.set(x+(i%2)*.002,i*chipHeight,z);
+      chip.rotation.y=(i%2)*.10;g.add(chip);
+    }
+  }
+
+  // Room builders anchor the sets at the old offsets, just above or below the felt.
+  g.addEventListener('added',()=>{
+    if(!g.userData.keep)return;
+    if(g.position.y===.78)g.position.y=.82;
+    if(g.position.y===.766)g.position.y=.765;
+  });
+  return g;
+}
 /* 🍾 fancy soda bottles */
 const MF_LBL={};function mfMBottle(c,kind=0){
   const k=kind%4,H=[.3,.27,.33,.29][k],top=H+.014,key=c+':'+k,g=new THREE.Group();
