@@ -3891,7 +3891,7 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   if(typeof mfMBarStool!=='function')for(const z of[-1.8,-.6,.6,1.8]){cyl(sh,.2,.2,.07,'#7a1f2e',11.1,.68,z,{seg:14,ol:.008});cyl(sh,.04,.04,.68,'#c9a25a',11.1,0,z,{seg:6,ol:false});cyl(sh,.16,.18,.03,'#c9a25a',11.1,0,z,{seg:12,ol:false});}
   /* two booths by the front wall */
   for(const bx of[8.2,10.55]){box(sh,.8,.06,.7,'#6b4026',bx,.72,3.3,{ol:.01});box(sh,.12,.72,.12,'#4a2c1c',bx,0,3.3,{ol:false});
-    for(const s of[-1,1]){box(sh,.45,.42,.9,'#9a2a3a',bx+s*.68,0,3.3,{ol:.01});box(sh,.12,.55,.9,'#9a2a3a',bx+s*.86,.42,3.3,{ol:.01});}col(L,bx-.95,2.8,bx+.95,4);}
+    for(const s of[-1,1]){if(typeof mfMBoothBench==='function'){const b=mfMBoothBench();b.position.set(bx+s*.68,0,3.3);b.rotation.y=-s*Math.PI/2;sh.add(b);}else{box(sh,.45,.42,.9,'#9a2a3a',bx+s*.68,0,3.3,{ol:.01});box(sh,.12,.55,.9,'#9a2a3a',bx+s*.86,.42,3.3,{ol:.01});}}col(L,bx-.95,2.8,bx+.95,4);}
   /* the jukebox */
   box(sh,.8,1.15,.5,'#7a1f2e',6.2,0,3.62,{ol:.012});cyl(sh,.4,.4,.5,'#c9a25a',6.2,1.15,3.62,{seg:18,rx:Math.PI/2,center:true,ol:false});
   {const jg=new THREE.Group();jg.userData.keep=1;sh.add(jg);box(jg,.6,.5,.02,null,6.2,.5,3.36,{mat:new THREE.MeshBasicMaterial({color:'#ff9ad0'}),ol:false});box(jg,.5,.06,.02,null,6.2,.35,3.36,{mat:new THREE.MeshBasicMaterial({color:'#7cc8ff'}),ol:false});for(const sx of[-.36,.36])box(jg,.06,1.0,.03,null,6.2+sx,.1,3.36,{mat:new THREE.MeshBasicMaterial({color:sx<0?'#ffd45c':'#5fd4b0'}),ol:false});}
@@ -3903,9 +3903,9 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   wall(.3,6.6,6.15,-7.3);wall(.3,6.6,11.45,-7.3);wall(5.6,.3,8.8,-10.45);
   wains(.05,6,6.33,-7.3);wains(.05,6,11.27,-7.3);wains(5,.05,8.8,-10.27);mould(.12,6,6.36,-7.3);mould(.12,6,11.24,-7.3);mould(5,.12,8.8,-10.24);mould(5,.12,8.8,-4.36);
   col(L,5.6,-10.6,6.3,-4.3);col(L,11.3,-10.6,12,-4.3);col(L,6,-11,11.6,-10.3);
-  box(sh,1.2,.06,1.2,'#1f5d3f',8.8,.72,-7.3,{ol:.012});box(sh,1.26,.05,1.26,'#c9a25a',8.8,.69,-7.3,{ol:.008});box(sh,.14,.69,.14,'#4a2c1c',8.8,0,-7.3,{ol:false});col(L,8.0,-8.1,9.6,-6.5);
+  cyl(sh,.74,.74,.07,'#4a2c1c',8.8,.68,-7.3,{seg:40,ol:.012});cyl(sh,.66,.66,.02,'#1f7a4a',8.8,.745,-7.3,{seg:40,ol:false});{const r=new THREE.Mesh(new THREE.TorusGeometry(.7,.03,8,40),mat('#e0ad4a'));r.rotation.x=Math.PI/2;r.position.set(8.8,.75,-7.3);sh.add(r);}cyl(sh,.12,.16,.62,'#4a2c1c',8.8,.06,-7.3,{seg:16,ol:.008});cyl(sh,.4,.45,.07,'#4a2c1c',8.8,0,-7.3,{seg:24,ol:.008});   /* a round green-felt card table with a brass rail */col(L,8.0,-8.1,9.6,-6.5);
 
-  for(const [x,z,ry] of[[8.8,-6.45,Math.PI],[8.8,-8.15,0],[7.95,-7.3,Math.PI/2],[9.65,-7.3,-Math.PI/2]]){const c=buildFurn('chair','#c9a25a');c.position.set(x+Math.sin(ry)*-.06,0,z+Math.cos(ry)*-.06);c.rotation.y=ry;sh.add(c);}
+  for(const [x,z,ry] of[[8.8,-6.45,Math.PI],[8.8,-8.15,0],[7.95,-7.3,Math.PI/2],[9.65,-7.3,-Math.PI/2]]){const c=buildFurn('chair','#9a2a3a');c.position.set(x+Math.sin(ry)*-.06,0,z+Math.cos(ry)*-.06);c.rotation.y=ry;sh.add(c);}
   {const s=buildFurn('shelf',null);s.position.set(6.6,0,-9.2);s.rotation.y=Math.PI/2;sh.add(s);col(L,6.3,-9.8,7.0,-8.6);}
   {const a=buildFurn('armchair','#7a1f2e');if(a){a.position.set(10.6,0,-5.2);a.rotation.y=-Math.PI*.75;sh.add(a);col(L,10.1,-5.7,11.1,-4.7);}}
   {const f=buildFurn('plant',null);f.position.set(10.8,0,-10.0);sh.add(f);}
@@ -3943,7 +3943,7 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
   own(mfMNeon({frame:'#5fd4b0',glow:'#5fd4b0',rows:[{t:'CARD ROOM',c:'#ffd45c',size:.56,x:.5,y:.52}]},1.7,.36,mfNeonSpade),8.7,2.86,-3.99,0);
   for(const [x,z,ry] of[[13.29,-3.0,-Math.PI/2],[5.31,-3.0,Math.PI/2],[7.0,3.99,Math.PI],[11.6,3.99,Math.PI]])own(mfMSconce(),x,0,z,ry);
   /* 🃏 Card Room: a real dartboard, cards on the table, paintings */
-  own(mfMDart(),10.3,1.62,-10.29,0);own(mfMCardSet(4),8.8,.786,-7.3,.3);
+  own(mfMDart(),10.3,1.62,-10.29,0);own(mfMCardSet(4),8.8,.766,-7.3,.3);
   own(mfMPainting('dogs',1.2,.9),8.0,1.55,-10.29,0);own(mfMPainting('aces',.7,.55),6.31,1.6,-5.6,Math.PI/2);own(mfMPainting('dice',.6,.5),6.31,1.6,-8.0,Math.PI/2);own(mfMPainting('trophy',.6,.5),11.29,1.6,-8.6,-Math.PI/2);
   for(const [x,z,ry] of[[11.29,-6.4,-Math.PI/2],[6.31,-6.8,Math.PI/2]])own(mfMSconce(),x,0,z,ry);}
 
@@ -4017,7 +4017,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
 /* --- the room's light: one warm lamp over the table, darker at night in the game --- */
 function mfRoomLight(){if(!mfIn()){if(MF.lc){lamp.color.copy(MF.lc);MF.lc=null;}return;}if(!MF.lc&&lamp.color)MF.lc=lamp.color.clone();const v=mfView(),night=v&&v.ph==='night'?1:0;MF.nk=lerp(MF.nk||0,night,.05);
   hemi.intensity=Math.min(hemi.intensity,.42)*(1-.55*MF.nk);hemi.color.lerp(MF.warm||(MF.warm=new THREE.Color('#ffd9b0')),.6);hemi.groundColor.set('#3a1e2c');sun.intensity=Math.min(sun.intensity,.3);
-  lamp.intensity=1.45-.6*MF.nk;lamp.color&&lamp.color.set(MF.nk>.5?'#9fb4ff':'#ffcf8a');{const rm=mfRoomOf(P.x-CUR.ox,P.z-CUR.oz),c=rm==='V'?[0,0]:rm==='B'?[9.25,0]:[8.7,-7.4];lamp.position.set(CUR.ox+c[0],2.1,CUR.oz+c[1]);if(rm==='C')lamp.intensity*=1.25;}   /* the room light hangs over the room you are in */if(CUR.cone)CUR.cone.material.opacity=.05-.03*MF.nk;}
+  lamp.intensity=1.45-.6*MF.nk;lamp.color&&lamp.color.set(MF.nk>.5?'#9fb4ff':'#ffcf8a');{const rm=mfRoomOf(P.x-CUR.ox,P.z-CUR.oz),c=rm==='V'?[0,0]:rm==='B'?[9.25,0]:[8.7,-7.4];lamp.position.set(CUR.ox+c[0],2.1,CUR.oz+c[1]);}   /* the room light hangs over the room you are in */if(CUR.cone)CUR.cone.material.opacity=.05-.03*MF.nk;}
 function mfPeers(){if(!mfIn()||!MP.grp)return;const v=mfView();if(!v)return;const L=LOC.mafia;
   v.seats.forEach((s,i)=>{if(s.b||s.k===mfMe())return;const a=MP.peers.get(s.k);if(!a||!a.av||a.loc!=='mafia')return;const st=L.seats[i],R=a.av.root;
     R.position.set(st.x,-.07+(s.al?0:.15),st.z);R.rotation.y=st.yaw;sitPose(a.av);a.av.b.position.y=0;});}
