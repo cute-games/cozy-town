@@ -665,10 +665,10 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 #mfUi .mfR{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
 #mfUi .mfR i{font-style:normal;background:rgba(0,0,0,.35);border-radius:8px;padding:0 5px}
 #mfUi .mfR i.bad{color:#ff8a95}#mfUi .mfR i.ok{color:#7fe0bd}#mfUi .mfR i.vote{color:#ffd45c}
-#mfUi .mfLog{background:rgba(0,0,0,.3);border-radius:12px;padding:5px 8px;font-size:13px;line-height:1.3;min-height:3.9em;flex:0 0 auto}
+#mfUi .mfLog{background:rgba(0,0,0,.3);border-radius:12px;padding:6px 9px;font-size:14px;line-height:1.35;min-height:6em;flex:1 0 auto}
 #mfUi .mfL b{color:#ffd45c}#mfUi .mfL.ghost{opacity:.6;font-style:italic}#mfUi .mfL.dim{opacity:.55}
-#mfUi .mfChat{flex:0 1 auto;display:flex;flex-direction:column;gap:5px;max-height:36%;min-height:84px}
-#mfUi .mfCats{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:0 0 auto}
+#mfUi .mfChat{flex:0 1 auto;display:flex;flex-direction:column;gap:5px;max-height:42%;min-height:84px}
+#mfUi .mfCats{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:2px;flex:0 0 auto}
 #mfUi .mfTab{flex:0 0 auto;border:2px solid #5b3a2a;background:#2a1a20;color:#f6e9d6;border-radius:999px;padding:4px 10px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
 #mfUi .mfTab.on{background:#c9a25a;color:#2a1420;border-color:#ffd45c}
 #mfUi .mfPh,#mfUi .mfPick{display:flex;flex-wrap:wrap;gap:5px;overflow-y:auto;min-height:0}
@@ -723,3 +723,32 @@ body.dnPractice #dnBar,body.dnPractice #dnTop .dnFace:not(.me){visibility:hidden
 .shopCard .newin .pr{position:relative;padding-left:18px}.shopCard .newin .pr::before{content:'';position:absolute;left:6px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--paper);border:2px solid #6b3f22}
 .shopCard .newin .pr::after{content:'';position:absolute;left:8px;top:-9px;width:2px;height:10px;background:#6b3f22;transform:rotate(18deg)}
 @media (max-height:500px) and (orientation:landscape){.shopCard .newin{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.shopCard .newin .nimg{width:70px;height:70px}.shopCard .newin .it{padding:6px 4px;font-size:12px}}
+/* 🍹 the Back Bar menu card (4 Dec 2026) */
+#card.mfMenuCard{background:radial-gradient(ellipse at 50% 0%,#245a3e,#0f2a1e 75%);border:4px double #e0ad4a;color:#f6e9d6;box-shadow:0 6px 0 rgba(0,0,0,.45),inset 0 0 40px rgba(0,0,0,.45);max-width:520px}
+.mfMenuTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mfMenuNeon{font-size:28px;font-weight:900;font-style:italic;color:#ffd6ec;text-shadow:0 0 6px #ff5d9e,0 0 14px #ff5d9e,0 0 26px #ff2d86;letter-spacing:.5px}
+.mfMenuSay{margin:6px 0 10px;color:#e8d9b8;font-size:15px}.mfMenuSay i{color:#ffd45c}
+.mfMenuList{display:flex;flex-direction:column;gap:6px}
+.mfMenuIt{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:2px solid rgba(224,173,74,.45);border-radius:14px;background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mfMenuIt:hover{border-color:#ffd45c;background:rgba(255,212,92,.12)}.mfMenuIt:active{transform:translateY(2px)}
+.mfMenuI{font-size:32px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+.mfMenuN{display:flex;flex-direction:column}.mfMenuN b{font-size:17px;color:#fff3dc}.mfMenuN small{font-size:14px;color:#e2d3b0}
+.mfMenuDots{flex:1;border-bottom:3px dotted rgba(224,173,74,.55);margin:0 4px 6px;align-self:flex-end}
+.mfMenuP{min-width:58px;text-align:center;font-weight:900;font-size:16px;color:#3a2416;background:#ffd45c;border:2px solid #6b3f22;border-radius:6px 12px 12px 6px;padding:2px 10px;transform:rotate(-2deg)}
+.mfMenuIt.poor{opacity:.55}.mfMenuIt.poor .mfMenuP{background:#c9b894}
+.mfMenuFoot{margin:10px 0 0;font-size:15px;color:#e8d9b8;text-align:center}
+@media (max-height:500px) and (orientation:landscape){.mfMenuNeon{font-size:22px}.mfMenuIt{padding:5px 8px}.mfMenuI{font-size:24px}.mfMenuN b{font-size:14px}.mfMenuN small{display:none}}
+
+/* 🎬 Mafia phase banner + clearer bits (4 Dec 2026) */
+#mfBanner{position:fixed;z-index:70;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;padding:18px 34px;border-radius:26px;background:rgba(30,12,24,.88);border:4px solid #c9a25a;box-shadow:0 10px 0 rgba(0,0,0,.45);color:#fff3dc;max-width:min(560px,86vw);transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+#mfBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#mfBanner .mfBI{font-size:64px;line-height:1.1}#mfBanner .mfBB{font-size:34px;font-weight:900;color:#ffd45c;text-shadow:0 3px 0 #000}#mfBanner .mfBS{font-size:19px;margin-top:6px;color:#f6e9d6}
+#mfBanner.night{background:rgba(14,18,48,.9);border-color:#8fa8ff}#mfBanner.night .mfBB{color:#c9d6ff}
+#mfBanner.role{border-color:#ffd45c;background:rgba(60,20,40,.92)}#mfBanner.role .mfBI{font-size:84px}
+#mfBanner.end .mfBB{font-size:40px}
+#mfUi .mfCheck{margin-top:6px;padding:6px 9px;border-radius:10px;font-weight:800;background:rgba(0,0,0,.35)}#mfUi .mfCheck.bad{color:#ff8a95}#mfUi .mfCheck.ok{color:#7fe0bd}
+#mfUi .mfBtns .btn.mfEnd{min-height:34px;font-size:13px;padding:4px 10px;opacity:.85}
+@media (max-height:520px){#mfBanner .mfBI{font-size:44px}#mfBanner .mfBB{font-size:26px}#mfBanner .mfBS{font-size:15px}}
+body.mfPlaying #mlHint{display:none!important}
+#mfUi .mfStory{margin-top:8px;font-size:14px;color:#f6e9d6;background:rgba(0,0,0,.3);border-radius:10px;padding:6px 9px;line-height:1.45}
+#mfUi .mfR i.vote{font-size:13px;font-weight:800}
