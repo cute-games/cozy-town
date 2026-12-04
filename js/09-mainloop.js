@@ -3503,6 +3503,87 @@ const MF_LBL={};function mfMBottle(c,kind){kind=kind||0;const H=[.3,.27,.33,.29]
   const lab=new THREE.Mesh(new THREE.CylinderGeometry(.0515,.0515,.075,20,1,true),new THREE.MeshBasicMaterial({map:MF_LBL[c+kind],color:'#f0e8dc'}));lab.position.y=H*.32;g.add(lab);
   cyl(g,.02,.02,.016,'#d9a441',0,H-.004,0,{seg:12,ol:false});const r=new THREE.Mesh(new THREE.TorusGeometry(.02,.003,4,14),mat('#b98a30'));r.rotation.x=Math.PI/2;r.position.y=H+.002;g.add(r);sph(g,.012,'#ffffff',-.025,H*.5,.04,{ws:6,hs:4,ol:false});return g;}
 
+function mfMChesterfield(c='#8c1c2c'){
+  const g=new THREE.Group(),dark=shade(c,-.085),piping=shade(c,.045),button=shade(c,-.16),gold='#d8a44d';
+  rbox(g,1.90,.255,.85,dark,0,.115,0,{r:.14,b:.044,ol:.013});
+  rbox(g,1.79,.63,.24,c,0,.252,-.324,{r:.102,b:.052,ol:.014});
+  for(const s of [-1,1]){
+    rbox(g,.643,.122,.615,shade(c,.035),s*.333,.328,.085,{r:.14,b:.050,ol:.006});
+    for(const z of [-.318,.316]){
+      const foot=mfLathe([[0,0],[.055,0],[.064,.016],[.061,.035],[.047,.048],[.068,.080],[.060,.113],[.048,.13],[0,.13]],'#3c2118',{seg:16});
+      foot.position.set(s*.787,0,z);g.add(foot);
+    }
+  }
+  // The leather pillows up between diagonal folds. Buttons sit in the actual recesses.
+  const tuft=(panel,w,h,dx,dy)=>{
+    const relief=(x,y)=>{
+      const a=x/dx+y/(2*dy),b=x/dx-y/(2*dy);
+      const quilt=Math.abs(Math.sin(Math.PI*a)*Math.sin(Math.PI*b));
+      const edge=clamp(Math.min((w/2-Math.abs(x))/.06,(h/2-Math.abs(y))/.052),0,1);
+      return .002+edge*(.012+.033*Math.pow(quilt,.7));
+    };
+    const geo=new THREE.PlaneGeometry(w,h,Math.ceil(w*32),Math.ceil(h*66)),p=geo.attributes.position;
+    for(let i=0;i<p.count;i++)p.setZ(i,relief(p.getX(i),p.getY(i)));
+    geo.computeVertexNormals();panel.add(new THREE.Mesh(geo,mat(c)));
+    const rows=Math.floor((h/2-.022)/dy);
+    for(let row=-rows;row<=rows;row++)for(let col=-Math.ceil(w/dx/2);col<=Math.ceil(w/dx/2);col++){
+      const x=(col+(Math.abs(row)%2)*.5)*dx,y=row*dy;
+      if(Math.abs(x)<w/2-.024)sph(panel,.016,button,x,y,relief(x,y)+.003,{s:[1,1,.52],ws:8,hs:5,ol:false});
+    }
+  };
+  const back=new THREE.Group();back.position.set(0,.633,-.203);tuft(back,1.47,.38,.211,.092);g.add(back);
+  for(const s of [-1,1]){
+    const x=s*.819;
+    rbox(g,.294,.55,.777,c,x,.147,.034,{r:.116,b:.044,ol:false});
+    cyl(g,.157,.157,.74,c,x,.724,.025,{seg:22,rx:Math.PI/2,center:true,ol:.013});
+    cyl(g,.145,.145,.040,piping,x,.724,.392,{seg:22,rx:Math.PI/2,center:true,ol:.008});
+    sph(g,.139,c,x,.724,.408,{s:[1,1,.21],ws:20,hs:10,ol:false});
+    const curl=[];
+    for(let i=0;i<=30;i++){
+      const t=i/30,a=.45+t*Math.PI*2.35,r=.019+.094*t;
+      curl.push(new THREE.Vector3(x+s*Math.cos(a)*r,.724+Math.sin(a)*r,.408+.030*Math.sqrt(1-(r/.139)**2)));
+    }
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curl),30,.0045,5,false),mat(dark)));
+    const arm=new THREE.Group();arm.position.set(s*.667,.566,.035);arm.rotation.y=-s*Math.PI/2;tuft(arm,.587,.274,.14,.065);g.add(arm);
+    for(let j=0;j<=11;j++)sph(g,.010,gold,s*.970,.573,-.270+j*.050,{ws:7,hs:5,ol:false});
+    for(let j=0;j<=6;j++)sph(g,.010,gold,x+s*.075,.315+j*.039,.416,{ws:7,hs:5,ol:false});
+  }
+  return g;
+}
+
+function mfMBarStool(c='#8c1c2c'){
+  const g=new THREE.Group(),gold='#d8a44d',chrome='#b9b6b5',dark='#4d4247';
+  g.add(mfLathe([[0,0],[.264,0],[.282,.013],[.280,.039],[.254,.054],[.135,.070],[.092,.082],[0,.082]],dark,{seg:32}));
+  const ring=(r,t,y,col,outline)=>{
+    const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,36),mat(col));m.rotation.x=-Math.PI/2;m.position.y=y;g.add(m);
+    if(outline)hull(g,new THREE.TorusGeometry(r,t+outline,8,36),m,{});
+  };
+  ring(.279,.008,.035,gold,.003);
+  cyl(g,.047,.061,.55,chrome,0,.076,0,{seg:16,ol:.009});
+  cyl(g,.076,.092,.057,gold,0,.065,0,{seg:18,ol:.006});
+  cyl(g,.078,.073,.042,gold,0,.237,0,{seg:18,ol:.006});
+  cyl(g,.088,.062,.047,gold,0,.612,0,{seg:18,ol:.006});
+  for(const a of [0,Math.PI*2/3,Math.PI*4/3]){
+    const spoke=new THREE.Group();spoke.rotation.y=a;g.add(spoke);
+    cyl(spoke,.013,.013,.155,gold,.136,.258,0,{rz:Math.PI/2,center:true,seg:8,ol:.004});
+  }
+  ring(.208,.018,.258,gold,.005);
+  cyl(g,.195,.10,.043,dark,0,.642,0,{seg:24,ol:.009});
+  cyl(g,.213,.194,.039,shade(c,-.045),0,.678,0,{seg:32,ol:.007});
+  ring(.212,.010,.711,gold,.004);
+  const knots=[[0,0]];
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;knots.push([.103*Math.cos(a),.103*Math.sin(a)]);}
+  const radius=.213,seatY=(x,z)=>{
+    const dent=Math.min(...knots.map(([a,b])=>(x-a)**2+(z-b)**2));
+    return .716+.043*Math.sqrt(Math.max(0,1-(x*x+z*z)/(radius*radius)))-.016*Math.exp(-dent/.00045);
+  };
+  const geo=new THREE.SphereGeometry(radius,36,15,0,Math.PI*2,0,Math.PI/2),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++)p.setY(i,seatY(p.getX(i),p.getZ(i)));
+  geo.computeVertexNormals();g.add(new THREE.Mesh(geo,mat(c)));
+  for(const [x,z] of knots)sph(g,.014,shade(c,-.15),x,seatY(x,z)+.003,z,{s:[1,.50,1],ws:8,hs:5,ol:false});
+  return g;
+}
+
 function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',5200,0,[-hx,-10.6,13.6,hz]),sh=new THREE.Group();L.g.add(sh);
   const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(c));p.rotation.x=down?Math.PI/2:-Math.PI/2;p.position.set(x,y||0,z);p.userData.keep=1;if(!down)p.receiveShadow=true;sh.add(p);};
   flat(W,D,0,0,'#5a3826');flat(W,D,0,0,'#3a2230',H,true);
