@@ -3289,7 +3289,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   updSky();lampTick();dnRoomLight();mfRoomLight();if(AQ_STEPS[AQ.lv].far&&CUR&&CUR.type==='out'){const f=AQ_STEPS[AQ.lv].far;FOG.far=Math.min(FOG.far,f);FOG.near=Math.min(FOG.near,f*.45);}
   aqTick();AQ.farT+=dt;if(AQ.farT>.5||AQ.farL!==(AQ_STEPS[AQ.lv].far&&CUR&&CUR.type==='out'?CUR:null)){AQ.farT=0;aqFar();}
   if(DANCE.on&&DANCE.style)dnLaneDraw();
-  mfPeers();dnPetPose();if(mfIn())mfArtLoad();if(MFM.anim.length&&mfIn()){const n=performance.now(),d=Math.min(.05,(n-(MFM.t||n))/1000);MFM.t=n;for(const f of MFM.anim)f(d);}renderer.render(scene,camera);
+  mfPeers();dnPetPose();if(mfIn())mfArtLoad();else if(MFJ.a&&!MFJ.a.paused)mfJukeStop();if(MFJ.a)MFJ.a.muted=!SET.sound;if(MFM.anim.length&&mfIn()){const n=performance.now(),d=Math.min(.05,(n-(MFM.t||n))/1000);MFM.t=n;for(const f of MFM.anim)f(d);}renderer.render(scene,camera);
 }
 /* ================= 🎩 MAFIA: the Velvet Room (4 Dec 2026, owner) =================
    A secret club in flat 31 (floor 3, the apartments by the park). A round table for 7: real friends in the room plus townspeople bots in hats.
@@ -4421,9 +4421,8 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   /* two booths by the front wall */
   for(const bx of[8.2,10.55]){box(sh,.8,.06,.7,'#6b4026',bx,.72,3.3,{ol:.01});box(sh,.12,.72,.12,'#4a2c1c',bx,0,3.3,{ol:false});
     for(const s of[-1,1]){if(typeof mfMBoothBench==='function'){const b=mfMBoothBench();b.position.set(bx+s*.68,0,3.3);b.rotation.y=-s*Math.PI/2;sh.add(b);}else{box(sh,.45,.42,.9,'#9a2a3a',bx+s*.68,0,3.3,{ol:.01});box(sh,.12,.55,.9,'#9a2a3a',bx+s*.86,.42,3.3,{ol:.01});}}col(L,bx-.95,2.8,bx+.95,4);}
-  /* the jukebox */
-  box(sh,.8,1.15,.5,'#7a1f2e',6.2,0,3.62,{ol:.012});cyl(sh,.4,.4,.5,'#c9a25a',6.2,1.15,3.62,{seg:18,rx:Math.PI/2,center:true,ol:false});
-  {const jg=new THREE.Group();jg.userData.keep=1;sh.add(jg);box(jg,.6,.5,.02,null,6.2,.5,3.36,{mat:new THREE.MeshBasicMaterial({color:'#ff9ad0'}),ol:false});box(jg,.5,.06,.02,null,6.2,.35,3.36,{mat:new THREE.MeshBasicMaterial({color:'#7cc8ff'}),ol:false});for(const sx of[-.36,.36])box(jg,.06,1.0,.03,null,6.2+sx,.1,3.36,{mat:new THREE.MeshBasicMaterial({color:sx<0?'#ffd45c':'#5fd4b0'}),ol:false});}
+  /* 🎵 the jukebox (Codex model): tap it for Play / Stop / Next; music by Thor Arisland (4 Dec, owner) */
+  {const jb=mfMJukebox();jb.position.set(6.2,0,3.66);jb.rotation.y=Math.PI;jb.userData.keep=1;sh.add(jb);MFJ.box=jb;inter(L,{x:6.2,z:2.75,r:1.3,icon:'🎵',label:()=>MFJ.a&&!MFJ.a.paused?'Jukebox: '+MF_SONGS[MFJ.i][1]:'Jukebox',act:()=>mfJukeUI()});}
   col(L,5.7,3.3,6.7,4);
   {const r=buildFurn('rug','#3a1820');r.position.set(8.2,.005,-.6);r.scale.set(1.3,1,1);sh.add(r);}
   {const f=buildFurn('plant',null);f.position.set(5.75,0,-3.55);sh.add(f);}
@@ -4448,6 +4447,18 @@ function mfSconceLamps(L){const list=[];L.g.traverse(o=>{if(o.userData.sconce)li
   for(const o of list){L.items.attach(o);o.userData.fl=0;lampPool(o,true,'#ffcf80');if(o.userData.pool)o.userData.pool.visible=false;}}
 /* 🪑 sit anywhere: the sofa, the bar stools, the booths, the card table (a seat a regular sits on says "Taken");
    🍹 order at the bar: the barman's menu card (4 Dec, owner: "why can't I buy anything or sit on chairs") */
+/* 🎵 jukebox music: only you hear your jukebox; it stops when you leave the club; sound off in Settings = silent */
+const MF_SONGS=[['merry_robbers','Merry Robbers'],['inn_music','Inn Music'],['march_two-step','March Two-Step'],['shopkeepers_theme',"Shopkeeper's Theme"],['city_at_night','City at Night']],MFJ={i:0,a:null,box:null};
+function mfJukePlay(i){MFJ.i=((i%MF_SONGS.length)+MF_SONGS.length)%MF_SONGS.length;if(!MFJ.a){MFJ.a=new Audio();MFJ.a.preload='none';MFJ.a.addEventListener('ended',()=>mfJukePlay(MFJ.i+1));}
+  MFJ.a.src='music/club/'+MF_SONGS[MFJ.i][0]+'.mp3';MFJ.a.volume=.55;MFJ.a.muted=!SET.sound;const pr=MFJ.a.play();if(pr&&pr.catch)pr.catch(()=>{});if(MFJ.box&&MFJ.box.userData.setOn)MFJ.box.userData.setOn(true);}
+function mfJukeStop(){if(MFJ.a){MFJ.a.pause();MFJ.a.currentTime=0;}if(MFJ.box&&MFJ.box.userData.setOn)MFJ.box.userData.setOn(false);}
+function mfJukeUI(){SFX.tap();const on=MFJ.a&&!MFJ.a.paused,nm=MF_SONGS[MFJ.i][1];
+  openPanel(`<div class="mfMenu mfJuke"><div class="mfMenuTop"><span class="mfMenuNeon">🎵 Jukebox</span><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
+  <p class="mfMenuSay">${on?'Now playing: <b>'+esc(nm)+'</b>':'Pick a song!'}${SET.sound?'':' <i>(sound is off in Settings)</i>'}</p>
+  <div class="mfJukeBtns"><button class="btn mint" data-a="mfjuke:play">▶️ Play</button><button class="btn white" data-a="mfjuke:stop">⏹ Stop</button><button class="btn butter" data-a="mfjuke:next">⏭ Next</button></div>
+  <div class="mfMenuList">${MF_SONGS.map((sg,k)=>`<button class="mfMenuIt${k===MFJ.i?' on':''}" data-a="mfjuke:${k}"><span class="mfMenuI">${k===MFJ.i&&on?'🔊':'🎶'}</span><span class="mfMenuN"><b>${esc(sg[1])}</b></span></button>`).join('')}</div>
+  <p class="mfMenuFoot">Music by Thor Arisland · tcarisland.com · CC BY 4.0</p></div>`,{cls:'mfMenuCard'});}
+ACT.mfjuke=k=>{if(k==='play')mfJukePlay(MFJ.i);else if(k==='stop')mfJukeStop();else if(k==='next')mfJukePlay(MFJ.i+1);else if(/^\d$/.test(k))mfJukePlay(+k);mfJukeUI();};
 function mfSeatTaken(sp){return(MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3);}
 function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry);
     inter(L,{x:sp.x+fx*.45,z:sp.z+fz*.45,r:1.05,icon:'🪑',label:()=>mfSeatTaken(sp)?'Taken by a regular':'Sit down',act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
