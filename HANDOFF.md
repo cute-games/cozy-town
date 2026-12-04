@@ -20,6 +20,15 @@
   2. Lag + light (owner: "lagging, lower triangles in the whole area", "lighting scuffy: lit somewhere, not elsewhere"). Measure first (renderer.info triangles and draw calls per room, fps in the harness at iPad size), cut the club's triangles hard (piano, jukebox, benches, fireplace, gramophone, paintings frames, people), and replace the one gliding room PointLight + 4-nearest lamp pools with an even, fixed light per room (no light that moves or switches with you). Kit E1/N40/P19 must still pass.
      Owner 23:22 (picture of the jukebox): "too many details, paint those details instead of making them". So small parts become painted canvas textures on simple shapes: jukebox grille, buttons, record stack and turntable; bench tufting and mouldings; piano keys; fireplace bricks; frames. Same everywhere in the club.
   3. Darts: difficulty and 2 players with a scoreboard. NEW: give the owner a short plan first and wait for OK (my draft: Easy/Normal/Hard = wobble .03/.06/.10; 2 players take turns at the line, 3 darts each, 3 rounds, the chalkboard shows both names and totals, the winner gets a cheer; online through presence like the Mafia stamp; vs a regular when alone).
+  4. Owner's play-test bugs, 4 Dec 23:22-23:30 (he sent pictures; fix each, check like a player):
+     a. Lag on his desktop PC even outside in town (not only the club). Measure fps and triangles in town at night with the winter look, Christmas tree and lamps; find what got heavy recently (snow, lamp pools, tree lights).
+     b. Dance-off together with a friend (2 players): no music at all (the volume slider shows 70). Practice alone was fine earlier.
+     c. Dance-off score screen with 2 players: only YOU stand on the floor; the friend (winner Isabella) is missing from the scene.
+     d. When she dances with her pet (pet practice), the other player does not see the pet; and her name tag sits on her head under the disco ball.
+     e. The big teddy bear (furniture) looks bad: lumpy, faceted, stray grey slivers sticking out of it, a fat outline; the trophy next to it has the same stray slivers. Remake both clean.
+     f. Outlines in her house look violet, not the usual dark ink (pink room, night light): check the outline colour under coloured lamp light / the room's light.
+     g. The town Christmas tree: the lights are not put on correctly: big glowing blobs float off the tree and in front of it, bulbs sit off the cone. Put the bulbs on the tree surface, keep glows small.
+     h. Street lamps at night have big green/red/yellow glow blobs around the head (the Christmas light glows leaking onto lamps?). Lamps should have their one warm glow.
 
 ## 4 Dec 2026 night (owner away: "build all the shit I asked for today"): one PR from `claude/tonight` (stamps 2026120403-06), merge is the owner's
 - 🎩 Mafia (`js/09-mainloop.js`, block "MAFIA: the Velvet Room", before boot): flat 31, floor 3, apartments by the park (`mfDoor` in 02-world: APT.b 'ap3', f3 d1; a delivery or decorating job there wins).
