@@ -1,4 +1,11 @@
-# HANDOFF — read this first (one page; updated 4 Dec 2026)
+# HANDOFF — read this first (one page; updated 4 Dec 2026, day)
+
+## 4 Dec 2026 day: the club, made to look great and playable (branch `claude/club-v2`, stamp 2026120409, PR: the owner merges; backup `backup-2026-12-04c` = main 62ccced)
+- Club models block "the club's own models" in `js/09-mainloop.js` (before `buildMafia`): gramophone, clock, fireplace (teardrop flames, animated, glow), sconce, dartboard, cards/chips, bottles, neon signs, 11 code-painted pictures (MF_PAINT); Codex added mfMChesterfield, mfMBarStool, mfMBoothBench. Each scored by a critic alone in the studio (`/home/claude/w/studio.py` makes contact sheets): 7-8/10.
+- Play: sit on any seat (sofa, stools, booths, card chairs; "Taken" when a regular sits there), `mfSitAndBar`; bar menu `mfMenu` (MF_MENU: 6 items, coins, hunger) at the counter or by sitting on a stool. Behind the bar is closed to guests (col). Regulars stand in groups (MF_GRP, MF_SPOTS 7th field) facing each other; one talks (arms), others listen, now and then all laugh; group lines MF_GRPL/MF_BARL. Barman wipes a glass, holds it up when he serves.
+- Room light (`mfRoomLight`) hangs over the room you are in. Game lamps via `mfLamps` (lampPool).
+- Checks: `tools/mafia` 22/22 (mafiat), bar/sit test 12/12 (2 screens), npcgeo 0 route problems (obstacles now read from L.cols). Paintings: owner asked about free public-domain art (question open: img/ folder outside the 3.0 MB file?).
+- Open: pets can sit right beside you and fill the view when you sit (old G4-205); critic room scores V 7, B 6-7, C 8.
 
 ## 4 Dec 2026 night (owner away: "build all the shit I asked for today"): one PR from `claude/tonight` (stamps 2026120403-06), merge is the owner's
 - 🎩 Mafia (`js/09-mainloop.js`, block "MAFIA: the Velvet Room", before boot): flat 31, floor 3, apartments by the park (`mfDoor` in 02-world: APT.b 'ap3', f3 d1; a delivery or decorating job there wins).
