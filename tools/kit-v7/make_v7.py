@@ -245,6 +245,11 @@ def fix_map4(s):
             if not (c < 1): probs.append(f'{prof}: a corner-map drawing costs {c} ms (limit 1 ms)')
         inside = await g.ev("()=>{S.job=null;__goto('salon');""")
     return s
+def fix_furn4(s):
+    # N36 (4 Dec 2026, the owner: the Home shop on shelves by kind). Old: every new piece is a button in the catalog's one long list.
+    # New: every new piece is a button on one of the catalog's tabs (each tab opened in turn); the rest of the line is unchanged.
+    return rep(s, """const n=keys.filter(k=>!!document.querySelector('#card [data-a="csel:'+k+'"]')).length;closePanel();""",
+               """const seen=new Set(),tabs=typeof shopCats==='function'?shopCats().map(c=>c[0]):[null];for(const t of tabs){if(t)CAT.cat=t;CAT.sel=null;renderCatalog();for(const k of keys)if(document.querySelector('#card [data-a="csel:'+k+'"]'))seen.add(k);}const n=seen.size;closePanel();""")
 src = zipfile.ZipFile(SRC); out = io.BytesIO(); dst = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED)
 for info in src.infolist():
     data = src.read(info.filename)
@@ -257,6 +262,7 @@ for info in src.infolist():
     if info.filename == 'cozycheck/fonts.css': data = data + (b"@font-face{font-family:'Alfa Slab One';font-style:normal;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/__cozytest/alfaslabone-400.woff2) format('woff2')}\n"
                                                              b"@font-face{font-family:'Roboto Slab';font-style:normal;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/__cozytest/robotoslab-700.woff2) format('woff2')}\n"
                                                              b"@font-face{font-family:'Roboto Slab';font-style:normal;font-weight:800;font-display:swap;src:url(https://fonts.gstatic.com/__cozytest/robotoslab-800.woff2) format('woff2')}\n")
+    if info.filename == 'cozycheck/furn4.py': data = fix_furn4(data.decode('utf-8')).encode('utf-8'); compile(data, info.filename, 'exec')
     if info.filename == 'cozycheck/map4.py': data = fix_map4(data.decode('utf-8')).encode('utf-8'); compile(data, info.filename, 'exec')
     if info.filename == 'cozycheck/pets4.py': data = fix_n28(data.decode('utf-8')).encode('utf-8'); compile(data, info.filename, 'exec')
     # N37 (24 Nov 2026, the owner: the Tree Park moves into town as a Roblox-style obby, no teleport). Old: tree4.py tested the separate park (LOC.treepark).

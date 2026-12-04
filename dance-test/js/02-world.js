@@ -1868,7 +1868,7 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
     doorAt(sh,dx,wz,ry,dc,false,true);plate(sh,String(num),'#ffffff','#3d2c5e',.5,.3,dx,1.98,wz-side*.1,ry);
     box(sh,1.0,.03,.6,'#c98f5e',dx,0,wz-side*.45,{ol:false});
     FLAT_SPOT[num]={x:L.ox+dx,z:L.oz+wz-side*.02,ry,dc,wc:C.w,sd:2.65,flat:num,wallT:.32,n:'flat '+num};
-    inter(L,{x:dx,z:wz-side*1.1,r:1.5,icon:()=>dsFlat(num)&&!dlCarrying()?'🎨':'🚪',label:()=>dlCarrying()?`Knock and deliver 🍕`:dsFlat(num)?'Go in and decorate 🎨':`Knock on door ${num}`,pri:()=>dlCarrying()||dsFlat(num),act:()=>knockFlat(f,d)});}
+    inter(L,{x:dx,z:wz-side*1.1,r:1.5,icon:()=>mfDoor(f,d)?'🎩':dsFlat(num)&&!dlCarrying()?'🎨':'🚪',label:()=>mfDoor(f,d)?'Enter the Velvet Room (Mafia) 🎩':dlCarrying()?`Knock and deliver 🍕`:dsFlat(num)?'Go in and decorate 🎨':`Knock on door ${num}`,pri:()=>dlCarrying()||dsFlat(num)||mfDoor(f,d),act:()=>mfDoor(f,d)?mfEnter():knockFlat(f,d)});}
   plate(sh,`Floor ${f} · flats ${f}1–${f}5`,C.r,'#ffffff',2.4,.42,1.4,2.45,0,Math.PI/2,true);
   box(sh,.04,.5,.04,'#ffffff',1.4,2.66,-1.0,{ol:false});box(sh,.04,.5,.04,'#ffffff',1.4,2.66,1.0,{ol:false});
   /* stairs going up (north side) */
@@ -1893,6 +1893,8 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
   if(f===1){doorAt(sh,-hx,0,Math.PI/2,null,true,true);inter(L,{x:-8.6,z:0,r:1.7,icon:'🚪',label:'Go outside',act:()=>exitApt()});}
   else{windowAt(sh,-hx+.02,1.0,0,Math.PI/2,'#ffffff',1,1.25,{view:1});const pl=buildFurn('plant');pl.position.set(-8.9,0,1.6);sh.add(pl);}
 }
+/* 🎩 flat 31 in the apartments by the park is the Velvet Room, the Mafia club (4 Dec, owner); a delivery or decorating job there still wins */
+function mfDoor(f,d){return APT.b==='ap3'&&f===3&&d===1&&!dlCarrying()&&!dsFlat(31);}
 function buildApts(){for(let f=1;f<=3;f++){PANE_LV=f-1;buildAptFloor(f);}PANE_LV=0;}
 function buildPizzeria(){const {L,sh,pr}=room('pizza',1600,'#fff0e0','pizza');
   // the counter where you pick up pizzas

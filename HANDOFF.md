@@ -1,4 +1,15 @@
-# HANDOFF — read this first (one page; updated 27 Nov 2026)
+# HANDOFF — read this first (one page; updated 4 Dec 2026)
+
+## 4 Dec 2026 night (owner away: "build all the shit I asked for today"): one PR from `claude/tonight` (stamps 2026120403-06), merge is the owner's
+- 🎩 Mafia (`js/09-mainloop.js`, block "MAFIA: the Velvet Room", before boot): flat 31, floor 3, apartments by the park (`mfDoor` in 02-world: APT.b 'ap3', f3 d1; a delivery or decorating job there wins).
+  Room `mafia` (makeLoc ox 5200). Table of 7: real players in the room + regulars (MF_BOTS). Roles 2 Mafia, Doctor, Detective, 3 Townsfolk, seeded by game id. Phases on realMs (MF_T): roles 9, night 30, dawn 7, day 50, vote 22, verdict 7 s; all acted = 3 s.
+  The starter is the host: sends `st.mf` (seats, phase, events, bot chat, detective checks) via hpStamp/hpFields; others send `mf` {g,j,np,vt,rd,c}. Host leaves = game ends. Phrases MF_PH (9 tabs, ~95; {p} = pick a player). Ghosts: Ghost tab only. Coins 20 win / 5 lose, 3 games a day (S.mf).
+  Check `tools/mafia/check-mafia.py` (2 players + 5 regulars, full game): 18/18 on 4 screen shapes. Viewer rounds 4: mood 7, playability 8.
+- 🐾 Dance practice in the game: song screen row "Practise with" (pets in the room, not horses) or Just me. No Dance Buddy person (bot logic stays, its body is off the scene); a pet = perfect plan, hops beside your dancer (`dnPetPose`); alone = no events. Only your score (body.dnPractice hides the bar; one result card). The test page keeps the Buddy. Check `tools/dance-lab/tools/check-dance-pet.py` 9/9; dance songs check 22/22.
+- 🗺️ Big map badges (Codex commit 80aa4a7 + Claude fix): badges outside each roof on the door side, names and friends' names never over roofs; corner map without badges (705d344). Check `tools/map/check-map-badges.py` 12/12.
+- 🛍️ Home shop (`renderCatalog`, 04-panels): SHOP_CATS 13 tabs + New in!, shelf cards with `thumb()` pictures (colour per piece `shopCol`), detail view. Check `tools/shop/check-home-shop.py` 12/12. Critic 7.5/10 (owner wanted 10: more rounds open).
+- Quick kit run on the joined file: see the PR. Not verified: real devices, real friends playing Mafia together.
+
 
 ## 3 Dec 2026: two songs + song screen + vote spinner (PR from `claude/dance-songs`, stamp 2026120301) - owner: build the spinner too (1b), skip the full check (2)
 - Songs: Alley Cat + Week 34 Piecemeal (owner's 🕺 pick; Collected loop). Piecemeal made like Alley Cat: `tools/dance-lab/tools/build-song.py piecemeal music-src/piecemeal.ogg` (DANCE_SCALE=6),
