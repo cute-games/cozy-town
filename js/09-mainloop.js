@@ -3502,11 +3502,39 @@ function mfMCardSet(n){const g=new THREE.Group(),F=['A:♠','K:♥','Q:♦','J:�
   for(const [x,z,c] of[[-.05,.16,'#c0392b'],[.06,.2,'#1f6ad0']]){const ch=mfChip(c);ch.scale.setScalar(1.9);ch.position.set(x,.008,z);g.add(ch);}
   return g;}
 /* 🍾 fancy soda bottles */
-const MF_LBL={};function mfMBottle(c,kind){kind=kind||0;const H=[.3,.27,.33,.29][kind%4];const g=new THREE.Group();
-  const pts=[[0,0],[.045,0],[.05,.015],[.05,H*.58],[.04,H*.7],[.018,H*.85],[.016,H],[0,H]];const glass=mfLathe(pts,c,{seg:20});glass.material=new THREE.MeshToonMaterial({color:c,gradientMap:GRAD,transparent:true,opacity:.82});g.add(glass);const liq=mfLathe(pts.map(([r,y])=>[r*.86,Math.min(y,H*.62)]),c,{seg:20});liq.material=toon({color:new THREE.Color(c).multiplyScalar(.7).getStyle()});g.add(liq);
-  if(!MF_LBL[c+kind])MF_LBL[c+kind]=mfCanvasTex(128,48,(x)=>{x.fillStyle='#fffaf0';x.fillRect(0,0,128,48);x.fillStyle=c;x.fillRect(0,4,128,6);x.fillRect(0,38,128,6);x.fillStyle='#b3283c';x.beginPath();x.arc(64,24,11,0,7);x.fill();x.fillStyle='#ffd45c';x.font='900 14px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(['★','♥','♣','✿'][kind%4],64,25);});
-  const lab=new THREE.Mesh(new THREE.CylinderGeometry(.0515,.0515,.075,20,1,true),new THREE.MeshBasicMaterial({map:MF_LBL[c+kind],color:'#f0e8dc'}));lab.position.y=H*.32;g.add(lab);
-  cyl(g,.022,.022,.02,['#d9a441','#c0392b','#2f8f5a','#7cc8ff'][kind%4],0,H-.006,0,{seg:12,ol:false});const r=new THREE.Mesh(new THREE.TorusGeometry(.02,.003,4,14),mat('#b98a30'));r.rotation.x=Math.PI/2;r.position.y=H+.002;g.add(r);box(g,.008,H*.3,.004,'#ffffff',-.028,H*.35,.042,{ol:false});return g;}
+const MF_LBL={};function mfMBottle(c,kind=0){
+  const k=kind%4,H=[.3,.27,.33,.29][k],top=H+.014,key=c+':'+k,g=new THREE.Group();
+  // The label, glass tint and cap share the same curved surface.
+  const profile=[[0,0],[.045,0],[.050,.008],[.0515,.018],[.0515,H*.58],[.049,H*.64],[.043,H*.70],[.034,H*.76],
+    [.027,H*.82],[.026,H-.006],[.030,H-.006],[.030,H+.008],[.025,top],[0,top]];
+  const geo=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),16),uv=geo.attributes.uv,p=geo.attributes.position;
+  for(let i=0;i<uv.count;i++)uv.setY(i,clamp(p.getY(i)/top,0,1));
+  if(!MF_LBL[key])MF_LBL[key]=mfCanvasTex(128,128,(x,w,h)=>{
+    const Y=y=>h*(1-y/top),tint=x.createLinearGradient(0,0,0,h);
+    tint.addColorStop(0,shade(c,.19));tint.addColorStop(.25,shade(c,.10));
+    tint.addColorStop(.52,c);tint.addColorStop(1,shade(c,-.13));
+    x.fillStyle=tint;x.fillRect(0,0,w,h);
+    for(const u of [.09,.59]){
+      x.save();x.translate(u*w,Y(H*.68));x.scale(.043*w,.085*h);
+      const shine=x.createRadialGradient(0,0,0,0,0,1);
+      shine.addColorStop(0,'rgba(255,255,255,.66)');shine.addColorStop(1,'rgba(255,255,255,0)');
+      x.fillStyle=shine;x.fillRect(-1,-1,2,2);x.restore();
+    }
+    const y=Y(H*.32+.0375),band=.075*h/top;
+    x.fillStyle='#fffaf0';x.fillRect(0,y,w,band);
+    x.fillStyle=c;x.fillRect(0,y+band*.09,w,band*.13);x.fillRect(0,y+band*.78,w,band*.13);
+    const icon=['★','♥','♣','✿'][k],cy=y+band/2;
+    x.font=`900 ${band*.32}px sans-serif`;x.textAlign='center';x.textBaseline='middle';
+    for(const cx of [0,w/2,w]){
+      x.fillStyle='#b3283c';x.beginPath();x.arc(cx,cy,band*.23,0,TAU);x.fill();
+      x.fillStyle='#ffd45c';x.fillText(icon,cx,cy+band*.02);
+    }
+    x.fillStyle=['#d9a441','#c0392b','#2f8f5a','#7cc8ff'][k];x.fillRect(0,0,w,Y(H-.006));
+    x.fillStyle='#e2b45a';x.fillRect(0,Y(H+.003),w,.004*h/top);
+  });
+  g.add(new THREE.Mesh(geo,toon({map:MF_LBL[key]})));
+  return g;
+}
 
 function mfMChesterfield(c='#8c1c2c'){
   const g=new THREE.Group(),dark=shade(c,-.085),cushion=shade(c,.125),rollColor=shade(c,.075),piping=shade(c,.17),button=shade(c,-.21),gold='#d8a44d';
