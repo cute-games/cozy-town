@@ -4327,7 +4327,7 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   {const s=buildFurn('shelf',null);s.position.set(6.6,0,-9.2);s.rotation.y=Math.PI/2;sh.add(s);col(L,6.3,-9.8,7.0,-8.6);}
   {const a=buildFurn('armchair','#7a1f2e');if(a){a.position.set(10.6,0,-5.2);a.rotation.y=-Math.PI*.75;sh.add(a);col(L,10.1,-5.7,11.1,-4.7);}}
   {const f=buildFurn('plant',null);f.position.set(10.8,0,-10.0);sh.add(f);}
-  box(sh,1.6,.012,.08,'#ffd45c',8.8,0,-7.42,{ol:false});   /* 🎯 the throw line, 2.9 m from the board */
+  box(sh,1.6,.012,.08,'#ffd45c',8.8,0,-7.34,{ol:false});   /* 🎯 the throw line, 2.9 m from the board */
 }
 /* 💡 4 Dec (owner: "lights and lamps like we do in the game, with real lighting"): the game's own lamps (the Decorate shop's), switched on.
    lampTick lights them like at home: a soft pool of light in the lamp's colour, a glow round the shade, and the 4 nearest give real light (you, people, furniture, shadows). */
@@ -4348,7 +4348,7 @@ function mfDartDraw(){const c=MFD.chalk;if(!c)return;const cv=c.userData.cv,x=cv
   const tot=MFD.round.reduce((a,b)=>a+b,0);x.fillStyle='#f6f1e4';x.font='900 64px "Baloo 2",sans-serif';x.fillText('= '+tot,W/2,225);
   x.font='800 34px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';x.fillText(MFD.rounds.slice(-4).join('  ·  ')||' ',W/2,295);
   x.fillStyle='#ffd45c';x.font='900 40px "Baloo 2",sans-serif';x.fillText('⭐ '+MFD.best,W/2,350);c.userData.tex.needsUpdate=true;}
-function mfDartStart(L){MFD.round=[];for(const d of MFD.stuck)d.parent&&d.parent.remove(d);MFD.stuck=[];MFD.on=true;MFD.n=0;
+function mfDartStart(L){if(MFD.fly.length)return;MFD.round=[];for(const d of MFD.stuck)d.parent&&d.parent.remove(d);MFD.stuck=[];MFD.on=true;MFD.n=0;
   P.sit={x:L.ox+8.8,z:L.oz-7.2,yaw:0,h:1.5,tg:MFD_T};document.body.classList.add('mfDarts');P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=.02;SFX.pop();mfDartDraw();toast('🎯',1.2);
   if(!MFD.ani){MFD.ani=1;MFM.anim.push(dt=>{for(let k=MFD.fly.length-1;k>=0;k--){const f=MFD.fly[k];f.t+=dt/.32;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.25*Math.sin(u*Math.PI);if(u>=1){MFD.fly.splice(k,1);f.done();}}
     if(MFD.on&&!(P.sit&&P.sit.tg===MFD_T)){MFD.on=false;document.body.classList.remove('mfDarts');}});}}
@@ -4357,16 +4357,16 @@ function mfThrow(){if(!MFD.on||MFD.n>=3||MFD.fly.length)return;const L=LOC.mafia
   const wob=()=>(Math.random()+Math.random()-1)*.06,ts=performance.now()/1000;hit.x+=wob()+.03*Math.sin(ts*1.7);hit.y+=wob()+.03*Math.sin(ts*2.3);   /* a little wobble: your own game, so plain random is fine */
   const dx=(hit.x-(L.ox+8.8))/MF_DBS,dy=(hit.y-MF_DBY)/MF_DBS,onBoard=Math.hypot(dx,dy)<=.27,sc=mfDartScore(dx,dy);
   const m=mfDartMesh(['#ff5d6c','#5fd4b0','#ffd45c'][MFD.n%3]);m.rotation.set(-.5,.25*(MFD.n-1),0);scene.add(m);   /* tilted, so you see the shaft and the flights */MFD.n++;SFX.tap();
-  const end=onBoard?hit.clone():new THREE.Vector3(hit.x,Math.max(.05,hit.y),L.oz-10.29+.01);
+  const end=onBoard?hit.clone():new THREE.Vector3(clamp(hit.x,L.ox+6.45,L.ox+11.15),clamp(hit.y,.05,2.6),L.oz-10.29+.012);
   MFD.fly.push({m,t:0,a:c.clone().add(new THREE.Vector3(.12,-.15,0)),b:end,done:()=>{MFD.stuck.push(m);MFD.round.push(sc);
     if(sc>=50)SFX.yay();else if(sc>0)SFX.coin();else SFX.no();popText(sc>0?'+'+sc:'miss',sc>=50?'coin':'');
     if(MFD.round.length>=3){const tot=MFD.round.reduce((a,b)=>a+b,0);MFD.rounds.push(tot);if(tot>MFD.best){MFD.best=tot;if(tot>0)toast('⭐ '+tot+'!',2);}}mfDartDraw();}});}
 const MF_LEAVE_T={icon:'👋',label:'Leave the table',act:()=>{mfLeaveGame();P.sit=null;}};   /* (Codex 04) at the Mafia table the action button leaves, it doesn't 'stand up' and sit you back down */
-const MFD_T={icon:'🎯',label:()=>MFD.n<3?'Throw 🎯 '+(3-MFD.n):'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
+const MFD_T={icon:'🎯',label:()=>MFD.n<3?'Throw 🎯 '+(3-MFD.n):MFD.fly.length?'🎯 …':'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
 function mfSeatTaken(sp){return(MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3);}
 function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry),bar=sp.grp==='bar';
     inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?.95:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>mfSeatTaken(sp)?'Taken by a regular':'Sit down',act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
-      P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
+      const bk=sp.via&&sp.via.length?sp.via[0]:[sp.x+fx*.6,sp.z+fz*.6];P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined,bk:[L.ox+bk[0],L.oz+bk[1],sp.ry+Math.PI]};   /* (Codex N01) standing up puts you back in the aisle, never inside the counter */P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
       if(sp.grp==='bar'){toast('🍹 "What\'ll it be, kid?"',2.4);setTimeout(()=>{if(P.sit&&mfIn())mfMenu();},700);}else toast('Comfy! Move to stand up.',2);}});}
   inter(L,{x:12.5,z:0,r:2.8,y:1.7,icon:'🍹',label:'Order at the bar',act:()=>mfMenu()});
   inter(L,{x:8.8,z:-7.1,r:1.3,icon:'🎯',label:'Play darts',act:()=>mfDartStart(L)});
@@ -4435,7 +4435,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
   else if(ph==='roles')hint=R?`You are <b style="color:${R.c}">${R.i} ${R.n}</b>. ${R.t}${mafia?' Your partner: '+v.seats.filter(s=>s.r==='m'&&s.k!==mfMe()).map(s=>esc(dnNm(s.nm))).join(', '):''}`:'';
   else if(ph==='night')hint=(MF.act.np&&!iAmGhost?`✔ You picked <b>${esc(dnNm((v.seats.find(s=>s.k===MF.act.np)||{}).nm||''))}</b>. `:'')+(iAmGhost?'👻 You watch from the shadows.':me.r==='t'?'Close your eyes… 😴 The town sleeps.':me.r==='m'?'🎩 Pick someone to catch (your partner sees your pick).':me.r==='d'?'🩺 Pick someone to protect.':'🔍 Pick someone to check.');
   else if(ph==='dawn'||ph==='verdict'||ph==='end')hint=esc(v.ev);
-  else if(ph==='day')hint=(v.ev?esc(v.ev)+' ':'')+'Talk, then tap <b>Ready to vote</b>.';
+  else if(ph==='day')hint=(v.ev?esc(v.ev)+' ':'')+(me&&!me.al?'👻 Watch the talk.':'Talk, then tap <b>Ready to vote</b>.');
   else if(ph==='vote')hint='Tap who you think is Mafia (or Skip).';
   if(ph==='end'&&v.hi&&v.hi.length)hint+=`<div class="mfStory">${v.hi.map(h=>`<div>${esc(h)}</div>`).join('')}</div>`;   /* the story of the game */
   {const lc=me&&me.r==='c'&&(ph==='dawn'||ph==='day')?v.ck.filter(c=>c[0]===mfMe()).slice(-1)[0]:null,ls=lc&&v.seats.find(s=>s.k===lc[1]);if(ls)hint+=`<div class="mfCheck ${lc[2]?'bad':'ok'}">🔍 Your check: <b>${esc(dnNm(ls.nm))}</b> ${lc[2]?'is MAFIA! 🎩':'is not Mafia ✅'}</div>`;}
@@ -4467,7 +4467,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
 /* --- the room's light: one warm lamp over the table, darker at night in the game --- */
 function mfRoomLight(){if(!mfIn()){if(MF.lc){lamp.color.copy(MF.lc);MF.lc=null;}return;}if(!MF.lc&&lamp.color)MF.lc=lamp.color.clone();const v=mfView(),night=v&&v.ph==='night'?1:0;MF.nk=lerp(MF.nk||0,night,.05);
   hemi.intensity=Math.min(hemi.intensity,.42)*(1-.55*MF.nk);hemi.color.lerp(MF.warm||(MF.warm=new THREE.Color('#ffd9b0')),.6);hemi.groundColor.set('#3a1e2c');sun.intensity=Math.min(sun.intensity,.3);
-  lamp.intensity=1.75-.6*MF.nk;lamp.color&&lamp.color.set(MF.nk>.5?'#9fb4ff':'#ffcf8a');{const rm=mfRoomOf(P.x-CUR.ox,P.z-CUR.oz),c=rm==='V'?[0,0]:rm==='B'?[9.25,0]:[8.7,-7.4];const tx=CUR.ox+c[0],tz=CUR.oz+c[1];if(Math.abs(lamp.position.x-tx)>30)lamp.position.set(tx,2.1,tz);else{lamp.position.x+=(tx-lamp.position.x)*.06;lamp.position.z+=(tz-lamp.position.z)*.06;lamp.position.y=2.1;}}   /* glides between rooms (no sudden switch) */   /* the room light hangs over the room you are in */if(CUR.cone)CUR.cone.material.opacity=.05-.03*MF.nk;}
+  lamp.intensity=1.75-.6*MF.nk;lamp.color&&lamp.color.set(MF.nk>.5?'#9fb4ff':'#ffcf8a');{const rm=mfRoomOf(P.x-CUR.ox,P.z-CUR.oz),c=rm==='V'?[0,0]:rm==='B'?[9.25,0]:[8.7,-7.4];const tx=CUR.ox+c[0],tz=CUR.oz+c[1],q=MF.lp||(MF.lp={x:tx,z:tz});if(Math.abs(q.x-tx)>30){q.x=tx;q.z=tz;}else{q.x+=(tx-q.x)*.06;q.z+=(tz-q.z)*.06;}lamp.position.set(q.x,2.1,q.z);}   /* (Codex N03) its own position, so the glide finishes */   /* glides between rooms (no sudden switch) */   /* the room light hangs over the room you are in */if(CUR.cone)CUR.cone.material.opacity=.05-.03*MF.nk;}
 function mfPeers(){if(!mfIn()||!MP.grp)return;const v=mfView();if(!v)return;const L=LOC.mafia;
   v.seats.forEach((s,i)=>{if(s.b||s.k===mfMe())return;const a=MP.peers.get(s.k);if(!a||!a.av||a.loc!=='mafia')return;const st=L.seats[i],R=a.av.root;
     R.position.set(st.x,-.07+(s.al?0:.15),st.z);R.rotation.y=st.yaw;sitPose(a.av);a.av.b.position.y=0;});}
