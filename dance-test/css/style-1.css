@@ -723,3 +723,18 @@ body.dnPractice #dnBar,body.dnPractice #dnTop .dnFace:not(.me){visibility:hidden
 .shopCard .newin .pr{position:relative;padding-left:18px}.shopCard .newin .pr::before{content:'';position:absolute;left:6px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--paper);border:2px solid #6b3f22}
 .shopCard .newin .pr::after{content:'';position:absolute;left:8px;top:-9px;width:2px;height:10px;background:#6b3f22;transform:rotate(18deg)}
 @media (max-height:500px) and (orientation:landscape){.shopCard .newin{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.shopCard .newin .nimg{width:70px;height:70px}.shopCard .newin .it{padding:6px 4px;font-size:12px}}
+/* 🍹 the Back Bar menu card (4 Dec 2026) */
+#card.mfMenuCard{background:radial-gradient(ellipse at 50% 0%,#245a3e,#0f2a1e 75%);border:4px double #e0ad4a;color:#f6e9d6;box-shadow:0 6px 0 rgba(0,0,0,.45),inset 0 0 40px rgba(0,0,0,.45);max-width:520px}
+.mfMenuTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mfMenuNeon{font-size:28px;font-weight:900;font-style:italic;color:#ffd6ec;text-shadow:0 0 6px #ff5d9e,0 0 14px #ff5d9e,0 0 26px #ff2d86;letter-spacing:.5px}
+.mfMenuSay{margin:6px 0 10px;color:#e8d9b8;font-size:15px}.mfMenuSay i{color:#ffd45c}
+.mfMenuList{display:flex;flex-direction:column;gap:6px}
+.mfMenuIt{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:2px solid rgba(224,173,74,.45);border-radius:14px;background:rgba(0,0,0,.25);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mfMenuIt:hover{border-color:#ffd45c;background:rgba(255,212,92,.12)}.mfMenuIt:active{transform:translateY(2px)}
+.mfMenuI{font-size:32px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+.mfMenuN{display:flex;flex-direction:column}.mfMenuN b{font-size:17px;color:#fff3dc}.mfMenuN small{font-size:14px;color:#e2d3b0}
+.mfMenuDots{flex:1;border-bottom:3px dotted rgba(224,173,74,.55);margin:0 4px 6px;align-self:flex-end}
+.mfMenuP{min-width:58px;text-align:center;font-weight:900;font-size:16px;color:#3a2416;background:#ffd45c;border:2px solid #6b3f22;border-radius:6px 12px 12px 6px;padding:2px 10px;transform:rotate(-2deg)}
+.mfMenuIt.poor{opacity:.55}.mfMenuIt.poor .mfMenuP{background:#c9b894}
+.mfMenuFoot{margin:10px 0 0;font-size:15px;color:#e8d9b8;text-align:center}
+@media (max-height:500px) and (orientation:landscape){.mfMenuNeon{font-size:22px}.mfMenuIt{padding:5px 8px}.mfMenuI{font-size:24px}.mfMenuN b{font-size:14px}.mfMenuN small{display:none}}
