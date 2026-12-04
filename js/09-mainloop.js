@@ -3578,13 +3578,22 @@ function mfMBarStool(c='#8c1c2c'){
 }
 
 function mfMBoothBench(c='#9a2a3a'){
-  const g=new THREE.Group(),wood='#4a2c1c',gold='#d8a44d',seat=shade(c,.11),piping=shade(c,.17);
+  const g=new THREE.Group(),wood='#4a2c1c',gold='#d8a44d',seat=shade(c,.11),piping=shade(c,.17),seamColor=shade(c,-.11);
   rbox(g,.872,.327,.503,wood,0,.008,.006,{r:.067,b:.022,q:5,ol:.008});
-  box(g,.764,.018,.012,gold,0,.065,.259,{ol:false});
-  // The full-height wood shell leaves a flat rear face for the opposite booth.
-  rbox(g,.884,1.091,.104,wood,0,.008,-.215,{r:.034,b:.013,q:4,ol:.008});
+  box(g,.764,.033,.014,gold,0,.062,.260,{ol:false});
+  // Recess the wood shell behind two raised frames within the original footprint.
+  rbox(g,.884,1.091,.084,wood,0,.008,-.205,{r:.034,b:.013,q:4,ol:.008});
+  const shape=rrPath(new THREE.Shape(),-.185,-.439,.185,.439,.028);
+  const inset=rrPath(new THREE.Path(),-.152,-.406,.152,.406,.022);
+  shape.holes.push(inset);
+  const frameGeo=new THREE.ExtrudeGeometry(shape,{depth:.014,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:2,curveSegments:5});
+  for(const x of [-.204,.204]){
+    box(g,.347,.854,.010,'#5b3724',x,.118,-.248,{ol:false});
+    const frame=new THREE.Mesh(frameGeo.clone(),mat('#794a2f'));frame.rotation.y=Math.PI;frame.position.set(x,.545,-.257);g.add(frame);
+  }
+  frameGeo.dispose();
   rbox(g,.833,.730,.119,c,0,.370,-.133,{r:.066,b:.029,q:5,ol:.007});
-  rbox(g,.883,.047,.122,gold,0,1.096,-.205,{r:.040,b:.014,q:5,ol:.007});
+  rbox(g,.888,.076,.128,gold,0,1.068,-.205,{r:.038,b:.012,q:5,ol:.006});
   rbox(g,.860,.126,.440,seat,0,.324,.045,{r:.073,b:.036,q:5,ol:.007});
 
   const seam=[[-.354,.395,.250],[-.317,.406,.264],[-.22,.408,.265],[0,.408,.265],[.22,.408,.265],[.317,.406,.264],[.354,.395,.250]];
@@ -3597,10 +3606,15 @@ function mfMBoothBench(c='#9a2a3a'){
     const x=p.getX(i),y=p.getY(i),t=(x/w+.5)*5;
     const roll=Math.pow(Math.abs(Math.sin(Math.PI*t)),.67);
     const edge=clamp(Math.min((w/2-Math.abs(x))/.031,(h/2-Math.abs(y))/.051),0,1);
-    p.setZ(i,.002+edge*(.004+.044*roll));
+    p.setZ(i,.002+edge*(.004+.074*roll));
   }
   geo.computeVertexNormals();
   const back=new THREE.Mesh(geo,mat(c));back.position.set(0,.768,-.0735);g.add(back);
+  for(let i=1;i<5;i++){
+    const x=(i/5-.5)*w;
+    const stitch=new THREE.CatmullRomCurve3([[-.288,.001],[-.253,.006],[.253,.006],[.288,.001]].map(([y,z])=>new THREE.Vector3(x,y+.768,z-.0735)));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(stitch,20,.005,7),mat(seamColor)));
+  }
   return g;
 }
 
