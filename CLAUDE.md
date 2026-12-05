@@ -28,6 +28,7 @@ A three.js toon game for kids: `index.html` + `css/` + `js/` since Plan 1 (29 Oc
 - Bump `COZY_BUILD` once at the end of each stage (date + counter, always bigger than the live stamp).
 - Never push to `main`: changes go in through pull requests the owner merges, or a merge the owner asked for after the full check passed.
 - Run nothing heavy next to a check: on a busy machine N13 and N15 fail on timing alone.
+- Before every pull request compare the file list with main (`git diff --name-status origin/main -- . | grep ^D`): any deleted file the owner did not ask to delete stops the PR. (5 Dec: deleting the club music took the dance-off songs with it; the kit counts game things, not files.)
 
 ## Update rules v3 (agreed with the owner 23 Oct; they cut tokens, the final check is not weakened)
 Why: a viewer used 140k-265k tokens for 38 pictures; a full pass was about 1,070 picture views (4-7M tokens); no fix above minor since pass 13; pass 7 hit the spend limit.
