@@ -1003,6 +1003,10 @@ function jobPhone(){let h;
     if(o){const S0=SUBJ[o.subj];h+=`<div class="qcard"><div class="qtop"><span class="qi">${S0.i}</span><div><div class="qt">Teach the ${S0.n} class</div><div class="qd">Go to <b>Cozy Town School</b>. In the hallway, it's ${tcDoor(S0)}.</div></div></div></div>`;}
     else h+=`<p class="ph-sub">${d.done>=TC_MAX?'🌟 All classes done today! More tomorrow.':!isDaytime()?workAt()+' Classes are from 8:00 to 20:00.':'📱 Mrs. Maple will message you when a class needs you.'}</p>`;
     h+=`<div class="row"><button class="btn butter" data-a="nav:school">📍 Show me the school</button><button class="btn sky" data-a="phchat:dr">💬 Messages</button></div>`;}
+  if(S.job==='photo'){const d=pt(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${PT_MAX}</b> photos<br>💰 <b>${PT_PAY[1]}–${PT_PAY[5]} 🪙</b> a photo: more ⭐ = more coins!</p>`;   /* 📸 the booking in the Job app too (hunt round 4 C04) */
+    if(o){const K=PT_KINDS[o.kind],Sp=ptSpotOf(o),W=WHO[o.who[0]];h+=`<div class="qcard"><div class="qtop"><span class="qi">${K.i}</span><div><div class="qt">${esc(W?W.nm:'')}: ${esc(K.n)}</div><div class="qd">At <b>${esc(Sp.n)}</b>. Follow the dot on your map!</div></div></div></div>`;}
+    else h+=`<p class="ph-sub">${d.done>=PT_MAX?`🌟 All ${PT_MAX} photos done today! More bookings tomorrow.`:!isDaytime()?workAt():'📸 A booking will come in a message soon!'}</p>`;
+    h+=`<div class="row"><button class="btn white" data-a="pttutgo">📖 Tips</button></div>`;}
   if(S.job==='hair'){const d=hs();h+=`<p class="ph-sub">Today: <b>${d.done} / ${HS_MAX}</b> customers<br>💰 <b>${HS_PAY[1]}–${HS_PAY[5]} 🪙</b> a customer: more ⭐ = more coins!</p>
     <p class="ph-sub">${d.done>=HS_MAX?'🌟 All customers done today! More tomorrow.':!isDaytime()?workAt()+' The salon is open from 8:00 to 20:00.':'✂️ Go to the Hair Salon on the west road. Customers come in and sit in your chair!'}</p>
     <div class="row"><button class="btn butter" data-a="nav:salon">📍 Show me the salon</button><button class="btn white" data-a="hstutgo">📖 Tips</button></div>`;}

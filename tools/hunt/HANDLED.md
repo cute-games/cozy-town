@@ -47,3 +47,19 @@ Round 2 rechecks by Codex: C01, C02, C03, C04, B02 all fixed.
 | A03/A04 photo view and bus cabin submit 300-600k triangles | yes | 2 | NOT FIXED: lag job (town batches) |
 | A05 photo client label textures not freed | likely | 1 | not fixed (grade 1, lag job) |
 | B03 bus travel card sunny while it snows | yes | 1 | not fixed (grade 1) |
+
+## Round 4 (handled 5 Dec, stamp 2026120504)
+Round 3 rechecks by Codex: C02, B02 both fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| B01 Café board prices differ from checkout | yes: `buildCafe` board had old fixed numbers; same on the Bakery, Ice Cream and Pizzeria boards | 2 | FIXED: all four boards read the price from `FOODS` (`fpr`) |
+| C01 guest can say "I'll come!" to a party the host called off | yes: `hpAnswer` never re-checked the host's party | 2 | FIXED: `hpLive` check; the open card closes when the party is gone, a late tap says "That party was called off" |
+| C06 the arrow keeps pointing to a party that ended or was called off | yes: `hpNav` route never cleared | 2 | FIXED: the party arrow remembers the party id and clears when the host's party ends or changes |
+| C02 Map route from the back beds of garden level 2 goes through the side fence | yes: `laneOut` used the old z -24.6 yard edge | 2 | FIXED: uses the lot's real yard levels (`yardBack`), new bed aisles to the gate path. Pet-yard back corner (level 2+) still goes straight to the stepping stones: not checked |
+| C04 Job app shows nothing for a Photographer booking | yes: `jobPhone` had no photo branch, no badge | 2 | FIXED: today's count, the booking card, Tips; Job badge when a booking is open |
+| C05 winter daily quest "Cook pumpkin soup" with no way to get a pumpkin | yes: `questCandidates` took every recipe | 2 | FIXED: only recipes whose food a shop sells or this season grows |
+| C07 Little Chef step ticked by any recipe | yes: step listened to `cook` | 1 | FIXED (one word): listens to `cook:sandwich` |
+| B02 mailbox says "disco floor and ball" with only a floor | yes | 1 | FIXED (copy): "You have a disco floor: a dance party!", tip line too |
+| C03 Market buys eggs/milk after closing | yes | 1 | not fixed (grade 1) |
+| A01 garden badge textures not freed | yes (counts) | 1 | not fixed (grade 1, lag job) |
+| A02 full Map still draws the whole town behind it | yes | 2 | NOT FIXED: owner's job 2 "lag + light" |
