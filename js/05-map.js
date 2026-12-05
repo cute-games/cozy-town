@@ -486,7 +486,7 @@ ACT.hsign=k=>{S.hard[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+hq(k).t+'! ğŸ
 ACT.hget=k=>{const st=S.hard[k],H=hq(k);if(!st||st.s!=='ready'||!H)return;S.coins+=H.r;SFX.coin();SFX.yay();
   const lv=(st.lv|0)+1,N=hq(k,lv);if(N){S.hard[k]={s:'on',n:0,lv};setTimeout(()=>{SFX.pop();toast('ğŸ”¥ New challenge: '+N.t+'! '+N.d,4.2);},800);}else st.s='done';
   updPhoneBadge();change();renderPhone();hardCheck();};
-ACT.qsign=k=>{const Q=getQ(k);if(!Q)return;S.q.st[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+Q.t+'! '+Q.i,2.6);change();renderPhone();};
+ACT.qsign=k=>{const Q=getQ(k);if(!Q||!S.q.list.includes(k)){renderPhone();return;}   /* a card from yesterday: redraw today's list (hunt 11 C03) */S.q.st[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+Q.t+'! '+Q.i,2.6);change();renderPhone();};
 ACT.qget=k=>{const st=S.q.st[k],Q=getQ(k);if(!st||st.s!=='ready'||!Q)return;st.s='done';S.coins+=Q.r;SFX.coin();SFX.yay();
   const idx=S.q.list.indexOf(k),C=questCandidates(Math.random),hist=new Set(S.qhist||[]),base=(Q.steps?C.tricky:C.simple).filter(q=>!S.q.used.includes(q));
   const pool=base.filter(q=>!hist.has(q)).length?base.filter(q=>!hist.has(q)):base;

@@ -314,8 +314,10 @@ ACT.cbuy=()=>{const F=FURN[CAT.sel];if(S.coins<F.p)return;S.coins-=F.p;SFX.coin(
   if(!(CUR.id==='home'&&DECO.on&&DX()===HOMEX)){S.home.store.push(it);change();renderCatalog();toast('📦 Bought! Go home and place it from 📦 My stuff.',3.6);return;}
   closePanel();startPlacing(it);toast('Look where it should go, then tap ✅',3);change();};
 ACT.cplace=i=>{if(!(CUR.id==='home'&&DECO.on&&DX()===HOMEX)){SFX.no();toast('🏠 Go home to place it! Tap 🛋️ in your house.',3.2);return;}const it=S.home.store.splice(+i,1)[0];if(!it)return;closePanel();startPlacing(it);change();};
-ACT.bighouse=()=>{const n=homeFloors();if(n>=6||sk('decor').lv<10*n||S.coins<BIG_PRICE)return;S.coins-=BIG_PRICE;if(n===1)S.bighouse=true;else S.home.xf=(S.home.xf|0)+1;closePanel();
-  applyHouse();rebuildHome();SFX.coin();SFX.yay();change();toast(n===1?'🎉 You got the big house! Go inside: the stairs are in the west wall! 🪜':'🎉 Floor '+(n+1)+' is yours! The stairs go on up 🪜',4.5);
+ACT.bighouse=()=>{const n=homeFloors();if(n>=6||sk('decor').lv<10*n||S.coins<BIG_PRICE)return;S.coins-=BIG_PRICE;let mv=0;if(n===1){S.bighouse=true;S.home.shrunk=1;S.home.shrinkTold=1;   /* a new big house is already the current size: the old-save shrink never runs on it (hunt 11 C02) */
+    const keep=[];for(const it of S.home.items){const F=FURN[furnOf(it)];if(F&&!F.flat&&!F.hang&&!(it.f|0)&&homeBlocked(fpRect(it.t,it.x,it.z,it.r),0)){it.mv=1;S.home.store.push(it);mv++;}else keep.push(it);}S.home.items=keep;}   /* the new stairs' landing is kept free: a piece standing there waits in 📦 My stuff (hunt 11 C01) */
+  else S.home.xf=(S.home.xf|0)+1;closePanel();
+  applyHouse();rebuildHome();SFX.coin();SFX.yay();change();toast(n===1?'🎉 You got the big house! Go inside: the stairs are in the west wall! 🪜'+(mv?' '+mv+' thing'+(mv>1?'s wait':' waits')+' in 📦 My stuff to clear the stairs.':''):'🎉 Floor '+(n+1)+' is yours! The stairs go on up 🪜',4.5);
   laneRefresh(true);const [hx,hz]=yardPt(-17,-10.5);for(let i=0;i<8;i++)setTimeout(()=>floatText(pick(['🎉','⭐','✨','🏡']),hx+rand(-3,3),4.5+rand(0,3),hz+rand(-1,1),{h:.8}),i*150);};
 ACT.hcol=c=>{SFX.pop();hpPick(c||null);};   /* 🎨 the house-colour buttons (run 4, item 23): they only pick; 🎨 Paint pays and paints (24 Nov: this line sat inside ACT.bighouse, so the buttons did nothing until you bought a floor) */
 ACT.hpaint=()=>hpPay();

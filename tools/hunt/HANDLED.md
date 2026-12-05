@@ -155,3 +155,18 @@ Round 9 rechecks by Codex (on 17638f5): C01-C04 fixed; C05 partly (headline foll
 | B02 dance audio delay number dark on dark | yes: hard-coded dark text | 1 (unreadable) | FIXED: the number takes the row's text colour (one-word change) |
 | A01 scold sprite textures not freed | yes (counts) | 1 | NOT FIXED: owner's job 2 "lag + light" |
 | A02 salon wish portrait geometry not freed | yes (counts) | 1 | NOT FIXED: lag job |
+
+## Round 11 (handled 5 Dec, stamp 2026120511)
+Round 10 rechecks by Codex (on 6ce83dc): C01, C02, C05, B01, B02 and round 9 C05 all fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 a wardrobe in the new stair opening after buying the second floor | yes: `ACT.bighouse` kept pieces standing on the new landing | 3 | FIXED: on the first floor purchase, ground-floor pieces on the landing go to 📦 My stuff (the toast says how many) |
+| C02 first reload after the upgrade shifts furniture, sends pieces to My stuff | yes: a new big house had no `shrunk` flag, so the old-save shrink ran on it | 3 | FIXED: a bought big house is marked current (`shrunk`, `shrinkTold`); old big-house saves still shrink once (N34 PASS) |
+| C03 Quest card stays on yesterday after midnight; old signup vanishes | yes: `qNewDay` did not redraw an open card; `ACT.qsign` took any key | 2 | FIXED: an open Quest card redraws on the new day; a signup for a quest not in today's list just redraws |
+| C04 auto update reloads while on the swing | yes: `updCalm` did not check `P.ride` | 2 | FIXED: the update waits until you get off |
+| B01 sideways iPhone: Shop offscreen with a piece selected | yes: 7 buttons in one column, 428 px | 2 | FIXED: short sideways screens show the bar in two columns (measured: all 7 between y 176 and 376 of 390; iPad/PC unchanged) |
+| C05 school Fun Facts counts for Bookworm (library quest) | yes | 1 | not fixed (grade 1) |
+| B02 two overlapping rugs flicker | yes | 1 (looks only, only when rugs overlap) | not fixed (grade 1) |
+| A01 litter geometry/sparkles not freed | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 sold/moved furniture geometry not freed | yes (counts) | 1 | NOT FIXED: lag job |
+| A03 old decorate grid not freed on a new floor | yes (counts) | 1 | NOT FIXED: lag job |
