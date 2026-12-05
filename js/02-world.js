@@ -908,11 +908,13 @@ function busOff(why){const R=BUS.ride;if(!R||R.go)return;const b=P.sit&&P.sit.bk
   else toast(R.fare?`🚌 Driver Dot: “Bye for now! Here are your ${R.fare} 🪙 back 💛”`:'🚌 Driver Dot: “Bye for now! 👋”',R.fare?3.2:2.6);change();}
 function busGo(){const R=BUS.ride;if(!R||R.go)return;R.go=1;BUS.hold=1;const b=bch();b.bus=1;tone(1319,.12,'triangle',.12);tone(1319,.14,'triangle',.12,.2);tone(98,.6,'sawtooth',.03,.2,150);   /* ding ding, off we go */
   busRideFx(R.to,()=>busArrive(R));}
+let BUS_COVER=false;   /* the Next stop picture covers the whole screen: the 3D scene is not drawn under it (hunt 18 A02) */
 function busRideFx(to,fn){fading=true;let el=$('busRide');
   if(!el){el=document.createElement('div');el.id='busRide';el.setAttribute('aria-hidden','true');el.innerHTML='<div class="brs">☀️</div><div class="brc">☁️</div><div class="brt"></div><div class="brr"></div><div class="brd"></div><div class="brb">🚌<span>💨</span></div>';document.body.appendChild(el);}
   const nt=nightF(S.time)>.5;el.querySelector('.brt').textContent=to==='beach'?'🏖️ Next stop: the beach!':'🏘️ Next stop: Cozy Town!';el.querySelector('.brd').textContent=to==='beach'?'🌴🏖️🌴':'🏡🌳🏡';el.querySelector('.brs').textContent=nt?'🌙':'☀️';el.classList.toggle('night',nt);
   const b=el.querySelector('.brb');b.style.animation='none';void b.offsetWidth;b.style.animation='';el.classList.add('on');
-  setTimeout(()=>{try{fn();}catch(e){console.error(e);}setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{fading=false;},300);},300);},1450);}
+  setTimeout(()=>{if(el.classList.contains('on'))BUS_COVER=true;},320);   /* (after its .28 s fade-in) */
+  setTimeout(()=>{BUS_COVER=false;try{fn();}catch(e){console.error(e);}setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{fading=false;},300);},300);},1450);}
 function busArrive(R){if(R&&R.s&&!R.s.dd)bch().r1=1;   /* 🎟️ the free first ride is used up when you arrive, so a reload on the way keeps it (hunt 12 C01) */BUS.ride=null;BUS.hold=0;document.body.classList.remove('bus');P.sit=null;P.ride=null;closePanel();if(DECO.on)decoEnd();
   if(R.to==='beach'){setLoc('beach');const L=LOC.beach,d=DOORS.beach.inside;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];}
   else{if(S.beach){delete S.beach.camp;delete S.beach.dd;}setLoc('city');const b=busXZ('park',0),[x,z]=busW(3.2,3.6,b),[fx,fz]=busW(1.2,0,b);P.x=x;P.z=z;P.yaw=Math.atan2(-(fx-x),-(fz-z));   /* on the pavement, waving the bus goodbye */

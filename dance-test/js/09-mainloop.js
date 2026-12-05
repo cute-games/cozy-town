@@ -3280,7 +3280,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     if(CR)crCam(dt);else if(P.ride)updateRide(dt);else updateCamera(dt);if(CUT)cutCam(dt);swingUI();
     if(DECO.on)decoUpdate();
     TARGET=(UI.open||DECO.on||CUT||CLIMB||TUT||DTUT)?null:findTarget();showAction();jobTick(dt);
-    hudT+=dt;if(hudT>.5||Math.floor(S.time*6)!==hudM){hudT=0;hudM=Math.floor(S.time*6);updHud(false);padSize();}   /* (run 4 finish: and at once when the shown time steps on 10 minutes; the chip and the phone trailed it by up to half a second) */
+    hudT+=dt;if(hudT>.5||Math.floor(S.time*6)!==hudM){hudT=0;hudM=Math.floor(S.time*6);updHud(false);padSize();jobPhoneLive();}   /* (run 4 finish: and at once when the shown time steps on 10 minutes; the chip and the phone trailed it by up to half a second) */
     saveT+=dt;if(saveT>10){saveT=0;saveLocal();}
     hardT+=dt;if(hardT>1){hardT=0;hardCheck();}
     navT+=dt;if(navT>.15){navT=0;updNav();}if(BEACON&&BEACON.visible&&BEACON.pin)BEACON.pin.position.y=3.4+Math.sin(performance.now()/300)*.25;
@@ -3301,7 +3301,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   updSky();lampTick();dnRoomLight();mfRoomLight();if(AQ_STEPS[AQ.lv].far&&CUR&&CUR.type==='out'){const f=AQ_STEPS[AQ.lv].far;FOG.far=Math.min(FOG.far,f);FOG.near=Math.min(FOG.near,f*.45);}
   aqTick();AQ.farT+=dt;if(AQ.farT>.5||AQ.farL!==(AQ_STEPS[AQ.lv].far&&CUR&&CUR.type==='out'?CUR:null)){AQ.farT=0;aqFar();}
   if(DANCE.on&&DANCE.style)dnLaneDraw();
-  mfPeers();dnPetPose();if(mfIn())mfArtLoad();if(MFM.anim.length&&mfIn()){const n=performance.now(),d=Math.min(.05,(n-(MFM.t||n))/1000);MFM.t=n;for(const f of MFM.anim)f(d);}renderer.render(scene,camera);
+  mfPeers();dnPetPose();if(mfIn())mfArtLoad();if(MFM.anim.length&&mfIn()){const n=performance.now(),d=Math.min(.05,(n-(MFM.t||n))/1000);MFM.t=n;for(const f of MFM.anim)f(d);}if(!BUS_COVER)renderer.render(scene,camera);
 }
 /* ================= 🎩 MAFIA: the Velvet Room (4 Dec 2026, owner) =================
    A secret club in flat 31 (floor 3, the apartments by the park). A round table for 7: real friends in the room plus townspeople bots in hats.

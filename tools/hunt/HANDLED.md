@@ -221,3 +221,15 @@ Rechecks: r13 C01, r16 C01 (distinct names), r16 C02, r16 A01 all pass.
 | r17 A01 three ripe kale beds ~33.7k triangles | yes | 2 | FIXED (lag): fewer segments on kale leaves, one ripe bed 16,864 -> 13,312 triangles (tools/hunt/LAG.md) |
 | r17 B01 stale guest pet card says success | yes | 1 | not fixed (grade 1) |
 | r17 A02, A03, B02, B03 | yes | 1 | not fixed (grade 1) |
+
+## Round 18 (handled 5 Dec 18:xx, stamp 2026120516)
+Rechecks: r17 C01 and A01 pass; r17 C02 passes for different kinds, not for two same-coat dogs (C01 below).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r18 C01 two same-name, same-coat dogs: a guest's Pet/Play reaches the other one | yes: name + kind + colour can't tell them apart | 2 | FIXED: the owner sends each walking pet's own id (`st.pti`); the guest sends it back; the owner matches by id (a pet that is gone gets nothing). Older friends: as before |
+| r18 C02 open Job card doesn't follow a new class or the pizza clock | yes: the card was drawn once | 2 | FIXED: `jobPhoneLive` redraws only the card's body every half second when it changed (scroll stays) |
+| r18 A01 furniture preview: 6 geometries + 6 materials kept per Cancel | yes: `scene.remove` only | 2 | FIXED: `decoGhostOff` frees the preview's geometries, its cloned materials and the footprint |
+| r18 A02 the 3D scene drawn under the opaque bus picture (~539k tris) | yes | 1 | FIXED (lag): no 3D draw while the picture fully covers the screen (0.32 s to the arrival); drawing starts again before it fades |
+| r18 B01 two ceiling lamps at one spot | yes | 1 | not fixed (grade 1) |
+| r18 B02 guest stays seated when the host puts the sofa away | yes | 1 | not fixed (grade 1) |
+| r18 B03 lamb walks through the combine | yes | 1 | not fixed (grade 1) |
