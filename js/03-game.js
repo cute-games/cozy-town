@@ -139,6 +139,7 @@ function updSky(){
   const C=(k)=>_c1.set(a[k]).lerp(_c2.set(b[k]),t);
   skyU.top.value.copy(C(1));skyU.bot.value.copy(C(2));FOG.color.copy(skyU.bot.value);
   const nf=nightF(h),out=!CUR||CUR.type==='out';
+  {const k=nf*(out?.85:.55);OL.color.set(INK).lerp(_c3.set('#0d0a12'),k);OLP.color.copy(OL.color);}   /* (5 Dec, owner: 'outlines aren't seen by day, why at night?') the ink darkens with the night: unlit, it stayed violet against the dark */
   if(CURTAIN){CURTAIN.color.set(nf>.5?'#7d86d6':'#d6f2ff');JET.color.copy(CURTAIN.color);}
   WIN.emissive.set(nf>.5?'#ffc66b':'#5ab4e8');WIN.emissiveIntensity=nf>.5?nf*.9:.22*(1-nf);const shut=!!S&&!isDaytime();SWIN.emissive.copy(WIN.emissive);SWIN.emissiveIntensity=WIN.emissiveIntensity*(shut&&nf>.5?.4:1);if(CLOSED){CLOSED.visible=shut;CLOSED_L.visible=!!S&&!longOpen();}LAMP.emissiveIntensity=nf*1.2;WATER.emissiveIntensity=.3*(1-.85*nf);   /* (water glows less at night, like the grass round it darkens; run 4, stage 3: the pond stayed daytime blue) */
   if(NGLOW){NGLOW.uniforms.op.value=nf;NGLOW.visible=out&&nf>.01;}
