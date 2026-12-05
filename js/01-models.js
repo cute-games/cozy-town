@@ -61,7 +61,7 @@ function makePerson(L){
   if(L.glasses&&L.glasses!=='none')glassesFor(head,L.glasses,L.glc);
   if(L.co&&COSTUMES[L.co])costumeFor(b,head,legs,arms,L.co);   /* 🎃 a costume over the clothes (run 4, job 3) */
   root.traverse(o=>{if(o.isMesh&&o.material===OL)o.material=OLP;});
-  return {root,b,legs,arms,head,phase:Math.random()*6,wave:0};
+  return {root,b,legs,arms,head,phase:Math.random()*6,wave:0,skin:L.skin};
 }
 const HAT_DEF={party:'#ff6b6b',cap:'#ff6b6b',beanie:'#7cc8ff',bow:'#ff4d8d',flowers:'#ff7aa8',crown:'#ffd45c',headphones:'#ff7aa8',bunny:'#ffffff',cat:'#2e2347',cowboy:'#9a6a43',witch:'#2e2347',tiara:'#ff7aa8',glasses:'#3d2c5e',sunglasses:'#2e2347',hearts:'#ff4d8d',tophat:'#2e2347',flower:'#ff7aa8',halo:'#ffd45c',unicorn:'#ffffff',beret:'#ff6b6b'};
 /* 🎀 a proper bow: two ribbon loops pinched at a knot, with two little tails (s = size) */
@@ -642,14 +642,15 @@ const furnOf=it=>it.sh&&it.t==='shelf'?'shellshelf':it.t;
 const shopItem=(k,c)=>k==='shellshelf'?{u:uid(),t:'shelf',c:'#ffffff',sh:1,x:0,z:0,r:0,on:1}:{u:uid(),t:k,c,x:0,z:0,r:0,on:1};
 /* ✨ golden treasures: you can only get these from a gold capsule in the claw machine */
 function goldify(g){g.traverse(o=>{if(!o.isMesh||!o.material||o.material===OL||o.material===OLP||!o.material.color)return;const h={};o.material.color.getHSL(h);if(h.l<.18)return;o.material=mat(shade('#ffc93c',(h.l-.55)*.7));});}
-function sparkles(g,h){for(const [x,y,z,s] of [[.28,h*.9,.18,1],[-.3,h*.6,.1,.8],[.1,h*1.1,-.2,.7],[-.15,h*.3,.3,.6]]){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.045*s,0),mat('#fffbe6'));m.scale.set(.55,1.5,.55);m.position.set(x,y,z);g.add(m);}}
+function sparkles(g,h){const b=new THREE.Box3().setFromObject(g),M=new THREE.MeshBasicMaterial({color:'#fff4b0'});   /* (5 Dec) bright, and outside the gold piece: inside a big teddy they poked out as grey slivers */
+  for(const [fx,fy,fz,s] of [[1,.85,.6,1],[-1,.55,.4,.8],[.3,1.02,-1,.7],[-.6,.25,1,.65]]){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.05*s,0),M);m.scale.set(.5,1.5,.5);const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2,hx=(b.max.x-b.min.x)/2+.08,hz=(b.max.z-b.min.z)/2+.08;m.position.set(cx+fx*hx,b.min.y+(b.max.y-b.min.y)*fy,cz+fz*hz);m.userData.keep=1;g.add(m);}}
 Object.assign(FURN,{
   gteddy:{n:'Golden teddy',i:'🧸',p:200,w:1.0,d:1.05,gold:1,b(g){FURN.teddy.b(g);goldify(g);sparkles(g,1.2);}},
   gunicorn:{n:'Golden unicorn',i:'🦄',p:200,w:.6,d:.5,gold:1,b(g){FURN.unicorn.b(g,'#ffcf40');sparkles(g,.75);}},
   gtrophy:{n:'Golden trophy',i:'🏆',p:250,w:.6,d:.6,gold:1,b(g){const G='#ffc93c',D='#e0a92a';box(g,.44,.12,.44,'#3d2c5e',0,0,0);box(g,.36,.08,.36,'#ffffff',0,.12,0,{ol:.01});cyl(g,.05,.075,.22,G,0,.2,0,{seg:10});
     cyl(g,.25,.13,.34,G,0,.42,0,{seg:18});cyl(g,.255,.255,.035,D,0,.74,0,{seg:18,ol:false});
     for(const s of[-1,1]){const t=new THREE.Mesh(new THREE.TorusGeometry(.1,.026,6,14,Math.PI),mat(G));t.position.set(s*.25,.6,0);t.rotation.z=s*-Math.PI/2;g.add(t);}
-    sph(g,.055,'#ffffff',0,.56,.205,{s:[1,1,.35],ws:8,hs:6,ol:false});sparkles(g,.8);}},
+    sph(g,.05,'#fff6d0',0,.58,.178,{s:[1,1,.3],ws:8,hs:6,ol:false});sparkles(g,.8);}},   /* (5 Dec) the shine sits on the cup, it used to stick out as a white oval */
   gstar:{n:'Golden star lamp',i:'🌟',p:220,w:.5,d:.5,gold:1,b(g){cyl(g,.18,.22,.06,'#ffc93c',0,0,0,{seg:14});cyl(g,.025,.025,1.3,'#e0a92a',0,.06,0,{seg:8});
     const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*TAU+Math.PI/2,r=i%2?.11:.26;if(i)sh.lineTo(Math.cos(a)*r,Math.sin(a)*r);else sh.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
     const geo=new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelSize:.015,bevelThickness:.015,bevelSegments:1});geo.translate(0,0,-.035);
