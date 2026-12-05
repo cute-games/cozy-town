@@ -33,3 +33,17 @@ Round 1 rechecks by Codex: C01, C04, B05 all fixed.
 | B03 school result cut on sideways phone | likely | 1 | not fixed (grade 1) |
 | B04 zip-line post in the finish view | yes | 1 | not fixed (grade 1) |
 | B05 "Buy & place it" away from home | yes | 1 | not fixed (grade 1; the toast explains) |
+
+## Round 3 (handled 5 Dec, stamp 2026120503)
+Round 2 rechecks by Codex: C01, C02, C03, C04, B02 all fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C02 Photo: Sit drops a client under the auto frame, 3 stars | yes: `ptCamGo` frames the group standing, Sit lowers the root .45 m | 2 | FIXED: `ptRefit` after a pose change re-runs the camera step only when someone no longer fits |
+| B02 Photo: name badges printed in the photo | yes: labels hidden after `offShot`, not before | 2 | FIXED: badges hidden before the shot |
+| C01 Pet told "Stay here" inside the house gets no bowl/toy help | yes, but by design: only "Go home" (yard) counts as "At home", My pets says "Waits where you left it" | 2 | NOT FIXED: care rule change, needs the owner's OK |
+| B01 Dress up card covers the pet's head on a sideways phone | yes | 2 | NOT FIXED: needs a new layout/camera (design choice) |
+| A01 hat swap rebuilds the pet, geometry grows | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 guest lamp toggle rebuilds furniture | yes (counts) | 2 | NOT FIXED: lag job |
+| A03/A04 photo view and bus cabin submit 300-600k triangles | yes | 2 | NOT FIXED: lag job (town batches) |
+| A05 photo client label textures not freed | likely | 1 | not fixed (grade 1, lag job) |
+| B03 bus travel card sunny while it snows | yes | 1 | not fixed (grade 1) |
