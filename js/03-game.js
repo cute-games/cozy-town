@@ -1915,7 +1915,7 @@ function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
   MP.t+=dt;if(MP.t>=.15){MP.t=0;const st={nm:S.name||'Friend',lk:packLook(),loc,x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,ry:Math.round((P.sit&&P.sit.bus?P.sit.yaw:P.yaw)*100)/100,mv:P.moving?1:0,v:COZY_BUILD};   /* v: my version stamp (run 4, job 2): a friend with none or a smaller one shows ⏳ older version */   /* (on the bus your body faces forward on the seat, wherever you look) */
     {const b=LOC.city.ball,m=S.match||{l:0,r:0,v:0},r2=v=>Math.round(v*100)/100;st.sc=[m.l|0,m.r|0,m.v|0];st.bl=BS.mine&&b?[r2(b.x),r2(b.z),r2(b.vx),r2(b.vz),BS.k,Math.round((b.reset||0)*10)/10]:null;}
     st.zz=zzIn()?1:null;st.ob=nsMine()?1:null;st.aw=AW.on?1:null;   /* 🌙 ob: in my own bed at home (the night skip) */
-    st.st=P.sit&&!P.sit.bed&&!P.sit.bus?1:null;st.cy=(P.cy||0)>.02&&!P.horse?Math.round(P.cy*100)/100:null;   /* 🪜 how high I stand (Pet Shop floors, stairs, climbs; 24 Nov: friends saw you on the ground floor) */   /* 🪑 sitting on a bench or a chair; 😴 zz: in bed (optional; null clears them: presence merges) */
+    st.st=P.sit&&!P.sit.bed&&!P.sit.bus&&!P.sit.stand?1:null;st.cy=(P.cy||0)>.02&&!P.horse?Math.round(P.cy*100)/100:null;   /* 🪜 how high I stand (Pet Shop floors, stairs, climbs; 24 Nov: friends saw you on the ground floor) */   /* 🪑 sitting on a bench or a chair; 😴 zz: in bed (optional; null clears them: presence merges) */
     mpStamp(st);socStamp(st);   /* 🦘 jumps, 🐾 pets with me (optional); 💌 so: my key for friend requests (25 Nov) */
     laneStamp(st);hpStamp(st);const key=JSON.stringify(st);if(key!==MP.lastKey){MP.lastKey=key;MP.grp.presence(st).catch(()=>{});}}
   for(const a of MP.peers.values()){if(!a.av)continue;let sp=peerSpot(a);const vis=!!sp,lie=vis&&!!a.zz;a.av.root.visible=vis;if(lie)sp=mpBedSpot(a,sp);if(sp){a.tx=sp[0];a.tz=sp[1];a.ry=sp[2];}
@@ -2555,7 +2555,7 @@ function setupInput(){
   const T=$('touch'),joy=$('joy'),knob=$('knob');if(!TOUCHY)joy.hidden=true;
   const joyHome=()=>{joy.style.left='';joy.style.top='';joy.style.bottom='';joy.classList.remove('on');knob.style.transform='';};
   T.addEventListener('pointerdown',e=>{
-    if(!PLAYING||UI.open)return;audioInit();
+    if(!PLAYING||UI.open)return;audioInit();if(dtDown(e))return;   /* 🎯 Darts 2: a tap stops the meter */
     if(e.pointerType==='mouse'&&!TOUCHY&&e.button===0){if(document.pointerLockElement===T){tapAt(innerWidth/2,innerHeight/2);return;}if(mlCan()){try{T.requestPointerLock();}catch(_){}return;}}   /* (decorating and mini-games keep the old drag-to-look and click-where-you-point) */   /* 🖱️ PC (24 Nov): click once and the mouse looks around, like a normal PC game; a click uses what's in the middle; Esc gives the mouse back */
     const w=innerWidth,h=innerHeight;
     if(!(CUT&&CUT.tch)&&IN.joy.id===null&&e.pointerType!=='mouse'&&e.clientX<w*.42&&e.clientY>h*.3){
@@ -2580,6 +2580,7 @@ function setupInput(){
     if(CUT&&CUT.show&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){e.preventDefault();ACT.pstap();return;}
     if(CUT&&CUT.claw&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){e.preventDefault();ACT.clawtap();return;}
     if(!PLAYING||UI.open)return;
+    if(DT.on&&(e.code==='Space'||e.code==='KeyE'||e.code==='Enter')){e.preventDefault();if(!e.repeat)dtTap();return;}   /* 🎯 Darts 2 */
     if(e.code==='Space'){e.preventDefault();if(PHO.on)ACT.ptsnap();else jump();}if(PHO.on&&(e.code==='Equal'||e.code==='NumpadAdd'))ACT.ptzoom('+');if(PHO.on&&(e.code==='Minus'||e.code==='NumpadSubtract'))ACT.ptzoom('-');if(PHO.on&&e.code==='KeyN')ptNextBg();   /* 📸 Space snaps, + and - zoom, N the next background (run 4, job 15) */
     if(e.code==='KeyE'||e.code==='Enter'){e.preventDefault();if(DECO.on)return;if(TARGET===BALLT){if(!e.repeat)ballHold(true,null);}else if(TARGET)useTarget();}
     if(e.code==='KeyB')openBag();if(e.code==='KeyP')openPhone();if(e.code==='KeyM')openPhone('map');if(e.code==='KeyR'&&DECO.placing)decoTurn();});
@@ -2595,7 +2596,7 @@ for(const t of['gesturestart','gesturechange','gestureend'])document.addEventLis
 document.addEventListener('touchmove',e=>{if(e.touches.length<2||!e.cancelable)return;const t=e.target;if(t&&t.closest&&t.closest('#touch,#hud,input,textarea,.card,.ph-screen'))return;e.preventDefault();},{passive:false});
 document.addEventListener('dblclick',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('input,textarea')))e.preventDefault();});
 const RAY=new THREE.Raycaster(),NDC=new THREE.Vector2();
-function mlCan(){return PLAYING&&!UI.open&&!CUT&&!DECO.on&&!document.body.classList.contains('away')&&!document.body.classList.contains('mfGame');}   /* 🖱️ when the mouse may look around (PC): not over a card, a mini-game, decorating or the away screen */
+function mlCan(){return PLAYING&&!UI.open&&!CUT&&!DECO.on&&!document.body.classList.contains('away')&&!document.body.classList.contains('mfGame')&&!DT.on;}   /* 🖱️ when the mouse may look around (PC): not over a card, a mini-game, decorating or the away screen */
 function tapAt(cx,cy){if(CUT){if(CUT.tch)tcTap(cx,cy);return;}if(DECO.on){decoTap(cx,cy);return;}if(TN.on){tnSwing();return;}
   NDC.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);RAY.setFromCamera(NDC,camera);
   const ts=targets().filter(t=>t.obj&&t.obj.visible!==false);if(!ts.length)return;
@@ -2679,7 +2680,7 @@ function buildPlayerBody(){if(PB)scene.remove(PB.root);const p=makePerson(lookTo
   scene.add(p.root);PB=p;}
 let BASEFOV=70;
 function updateCamera(dt){const bob=P.moving&&P.jy<=0?Math.sin(P.bobT)*.04:0;P.bobA=lerp(P.bobA,bob,.25);
-  const tf=Math.max(BASEFOV*(PHO.on?PHO.zoom:1)+(P.run&&P.moving?7:0),dnFov());   /* 📸 the photographer's zoom (run 4, job 15) */if(Math.abs(camera.fov-tf)>.05){camera.fov=lerp(camera.fov,tf,Math.min(1,dt*6));camera.updateProjectionMatrix();}
+  const tf=Math.max(BASEFOV*(PHO.on?PHO.zoom:DT.on?.62:1)+(P.run&&P.moving?7:0),dnFov());   /* 📸 the photographer's zoom (run 4, job 15) */if(Math.abs(camera.fov-tf)>.05){camera.fov=lerp(camera.fov,tf,Math.min(1,dt*6));camera.updateProjectionMatrix();}
   if(PB){const show=PLAYING&&!P.sit&&!CR&&!P.ride&&!P.horse;PB.root.visible=show;if(show){const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);PB.root.position.set(P.x-fx*.13,P.jy+(P.cy||0),P.z-fz*.13);PB.root.rotation.y=P.yaw+Math.PI;animPerson(PB,dt,P.moving&&P.jy<=0,P.run?1.5:1);
     if(P.jy>0){PB.legs[0].rotation.x=.55;PB.legs[1].rotation.x=-.25;}}}
   if(P.sit){P.x=P.sit.x;P.z=P.sit.z;}

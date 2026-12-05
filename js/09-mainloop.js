@@ -147,8 +147,8 @@ ACT.hpset=v=>{const [d,h]=v.split(':').map(Number);if(!Number.isFinite(d)||!Numb
   toast(`🎉 Party ${d===clockNow().day?'today':'tomorrow'} at ${clockStr(h)}! Everyone playing hears about it. ${hpDisco()?'🪩 It will be a dance party!':'A 🪩 disco floor would make it a dance party!'}`,5);};
 ACT.hpcancel=()=>{S.hp=null;S.rsvpIn=null;change();closePanel();toast('The party is called off. Maybe another day! 💛',3);};
 /* what I send: my party, my answer, my dance round (optional fields: old versions ignore them) */
-function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;st.dp=DN_PITCH?1:null;mfStamp(st);}
-function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);a.dp=pr.dp===1;mfFields(a,pr);}
+function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;st.dp=DN_PITCH?1:null;mfStamp(st);dtStamp(st);}   /* 🎯 dtStamp: Darts 2 */
+function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);a.dp=pr.dp===1;mfFields(a,pr);dtFields(a,pr);}
 /* 💌 the invitation card, like the knock card */
 function hpCard(){if(HPT.cur||!HPT.queue.length)return;const q=HPT.queue.shift();if(!hpLive(q)){hpCard();return;}HPT.cur=q;const when=hpWhen({at:q.at,h:q.h});
   SFX.ding();   /* (run 4, stage 3: the card says it all; the note that used to show behind it is gone) */
@@ -3285,7 +3285,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     hardT+=dt;if(hardT>1){hardT=0;hardCheck();}
     navT+=dt;if(navT>.15){navT=0;updNav();}if(BEACON&&BEACON.visible&&BEACON.pin)BEACON.pin.position.y=3.4+Math.sin(performance.now()/300)*.25;
     if(MAPV.on){mapT+=dt;if(mapT>=.1){mapT=0;mapTick();}}   /* 🗺️ the open map: your arrow, the dotted way and friends move */
-    awTick(dt);netTick(dt);mfTick(dt);
+    awTick(dt);netTick(dt);mfTick(dt);dtTick(dt);   /* 🎯 Darts 2 */
   }else{titleT+=dt*.05;
     if(CUR&&CUR.id==='city'){wkStat();for(const w of WALKERS)w.update(dt);walkersApart(dt);updateCars(dt);}
     if(!S||!CUR||CUR.id==='city'){const cx=FTN?FTN.fx:0,cz=FTN?FTN.fz:0;camera.position.set(cx+Math.cos(titleT)*30,14,cz+Math.sin(titleT)*30);camera.lookAt(cx,1,cz);}}
@@ -4240,7 +4240,7 @@ const MF_SPOTS=[
   [11.1,-1.8,Math.PI/2,'s',.3,[[10.35,-1.8]],'bar'],[11.1,-.6,Math.PI/2,'s',.3,[[10.35,-.6]],'bar'],[11.1,.6,Math.PI/2,'s',.3,[[10.35,.6]],'bar'],[11.1,1.8,Math.PI/2,'s',.3,[[10.35,1.8]],'bar'],
   [7.6,3.25,Math.PI/2,'s',0,[[7.6,2.35]],'booth1'],[8.8,3.25,-Math.PI/2,'s',0,[[8.8,2.35]],'booth1'],[10.0,3.25,Math.PI/2,'s',0,[[10.0,2.35]],'booth2'],[11.15,3.25,-Math.PI/2,'s',0,[[10.45,2.4],[11.15,2.4]],'booth2'],
   [6.0,2.35,0,'t',0,null,'juke'],[6.85,2.3,0,'t',0,null,'juke'],[8.0,-1.2,0,'t',0,null,'trio'],[8.85,-1.75,0,'t',0,null,'trio'],[8.95,-.75,0,'t',0,null,'trio'],
-  [7.4,-6.5,0,'t',0,[[8.7,-5.4]],'dart'],[10.2,-6.4,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
+  [8.5,-6.15,0,'t',0,[[8.7,-5.4]],'dart'],[9.15,-6.0,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
     if(pose==='t'&&grp){const c=MF_GRP[grp];ry=mfFace(x,z,c[0],c[1]);}return{x,z,ry,pose,h,room:mfRoomOf(x,z),ra:Math.atan2(x,z),via:via||[],grp};});
 const mfRing=a=>[Math.sin(a)*MF_RING,Math.cos(a)*MF_RING];
 function mfArc(pts,a1,a2){let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const n=Math.ceil(Math.abs(d)/.4);for(let i=1;i<n;i++)pts.push(mfRing(a1+d*i/n));}
@@ -4340,7 +4340,7 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   {const s=buildFurn('shelf',null);s.position.set(6.6,0,-9.2);s.rotation.y=Math.PI/2;sh.add(s);col(L,6.3,-9.8,7.0,-8.6);}
   {const a=buildFurn('armchair','#7a1f2e');if(a){a.position.set(10.6,0,-5.2);a.rotation.y=-Math.PI*.75;sh.add(a);col(L,10.1,-5.7,11.1,-4.7);}}
   {const f=buildFurn('plant',null);f.position.set(10.8,0,-10.0);sh.add(f);}
-  box(sh,1.6,.012,.08,'#ffd45c',8.8,0,-7.34,{ol:false});   /* 🎯 the throw line, 2.9 m from the board */
+  for(const x of DT_LX)box(sh,1.1,.012,.08,'#ffd45c',x,0,-7.34,{ol:false});   /* 🎯 Darts 2: a throw line for each board */
 }
 /* 💡 4 Dec (owner: "lights and lamps like we do in the game, with real lighting"): the game's own lamps (the Decorate shop's), switched on.
    lampTick lights them like at home: a soft pool of light in the lamp's colour, a glow round the shade, and the 4 nearest give real light (you, people, furniture, shadows). */
@@ -4350,32 +4350,167 @@ function mfSconceLamps(L){const list=[];L.g.traverse(o=>{if(o.userData.sconce)li
   for(const o of list){L.items.attach(o);o.userData.fl=0;lampPool(o,true,'#ffcf80');if(o.userData.pool)o.userData.pool.visible=false;}}
 /* 🪑 sit anywhere: the sofa, the bar stools, the booths, the card table (a seat a regular sits on says "Taken");
    🍹 order at the bar: the barman's menu card (4 Dec, owner: "why can't I buy anything or sit on chairs") */
-/* 🎯 darts (4 Dec, owner): stand on the line, aim with your view, throw 3 darts; the chalkboard keeps the score (only on your screen) */
-const MF_DBS=2.4,MF_DBY=1.78,MFD={on:false,n:0,round:[],rounds:[],best:0,board:null,chalk:null,fly:[],stuck:[]};
+/* ===== 🎯 DARTS 2 (5 Dec, owner): two boards, play together; 3 taps a dart (↔, ↕, 💪 power), 3 rounds x 3 darts, faster each round.
+   You stand (P.sit.stand). Online st.dt {l,g,k,f,h,rs,ph,e}; friends see you aim, throw and score. No Math.random. ===== */
+const MF_DBS=2.1,MF_DBY=1.75,DT_LX=[7.55,10.05],DT_BZ=-10.29,DT_SZ=-7.12,DT_PITCH=Math.atan2(MF_DBY-1.5,DT_SZ-DT_BZ-.06);
+const DT_SPD=[[1.35,1.0],[1.8,1.3],[2.4,1.65]],DT_GREEN=.14,DT_COLS=['#ff5d6c','#5fd4b0','#ffd45c'];
+const MFD={board:[],chalk:null,top:null};
+const DT={on:false,l:-1,ph:'',mt:0,h:0,y:0,p:0,cur:[],rs:[],k:0,g:0,e:0,f:null,best:0,wait:0,after:null,fly:[],stuck:[],hand:null,ht:0,pv:{},ck:'',hk:'',ckT:0,rk:'',tk:'',top:0};
 const MF_DN=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 function mfDartScore(dx,dy){const px=Math.hypot(dx,dy)/.25*256;if(px>200)return 0;if(px<=10)return 50;if(px<=22)return 25;
   const a=Math.atan2(-dy,dx),i=((Math.round((a+Math.PI/2)/(Math.PI*2/20))%20)+20)%20,n=MF_DN[i];return px>=170?n*2:px>=95&&px<=110?n*3:n;}
-function mfDartDraw(){const c=MFD.chalk;if(!c)return;const cv=c.userData.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#1f3b2c';x.fillRect(0,0,W,H);
-  x.fillStyle='#f6f1e4';x.textAlign='center';x.textBaseline='middle';x.font='900 46px "Baloo 2",sans-serif';x.fillText('🎯',W/2,40);
-  for(let k=0;k<3;k++){const v=MFD.round[k];x.strokeStyle='rgba(246,241,228,.7)';x.lineWidth=5;x.beginPath();x.arc(W*(.22+k*.28),125,48,0,7);x.stroke();if(v!=null){x.fillStyle=v===50?'#ffd45c':'#f6f1e4';x.font='900 44px "Baloo 2",sans-serif';x.fillText(String(v),W*(.22+k*.28),128);}}
-  const tot=MFD.round.reduce((a,b)=>a+b,0);x.fillStyle='#f6f1e4';x.font='900 64px "Baloo 2",sans-serif';x.fillText('= '+tot,W/2,225);
-  x.font='800 34px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';x.fillText(MFD.rounds.slice(-4).join('  ·  ')||' ',W/2,295);
-  x.fillStyle='#ffd45c';x.font='900 40px "Baloo 2",sans-serif';x.fillText('⭐ '+MFD.best,W/2,350);c.userData.tex.needsUpdate=true;}
-function mfDartStart(L){if(MFD.fly.length)return;MFD.round=[];for(const d of MFD.stuck)d.parent&&d.parent.remove(d);MFD.stuck=[];MFD.on=true;MFD.n=0;
-  P.sit={x:L.ox+8.8,z:L.oz-7.2,yaw:0,h:1.5,tg:MFD_T};document.body.classList.add('mfDarts');P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=.02;SFX.pop();mfDartDraw();toast('🎯',1.2);
-  if(!MFD.ani){MFD.ani=1;MFM.anim.push(dt=>{for(let k=MFD.fly.length-1;k>=0;k--){const f=MFD.fly[k];f.t+=dt/.32;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.25*Math.sin(u*Math.PI);if(u>=1){MFD.fly.splice(k,1);f.done();}}
-    if(MFD.on&&!(P.sit&&P.sit.tg===MFD_T)){MFD.on=false;document.body.classList.remove('mfDarts');}});}}
-function mfThrow(){if(!MFD.on||MFD.n>=3||MFD.fly.length)return;const L=LOC.mafia,c=camera.getWorldPosition(new THREE.Vector3()),dir=new THREE.Vector3();camera.getWorldDirection(dir);
-  const zf=L.oz-10.29+.027*MF_DBS;if(dir.z>-.3){SFX.no();toast('🎯 ⬆️',1.2);return;}const k=(zf-c.z)/dir.z,hit=c.clone().addScaledVector(dir,k);
-  const wob=()=>(Math.random()+Math.random()-1)*.06,ts=performance.now()/1000;hit.x+=wob()+.03*Math.sin(ts*1.7);hit.y+=wob()+.03*Math.sin(ts*2.3);   /* a little wobble: your own game, so plain random is fine */
-  const dx=(hit.x-(L.ox+8.8))/MF_DBS,dy=(hit.y-MF_DBY)/MF_DBS,onBoard=Math.hypot(dx,dy)<=.27,sc=mfDartScore(dx,dy);
-  const m=mfDartMesh(['#ff5d6c','#5fd4b0','#ffd45c'][MFD.n%3]);m.rotation.set(-.5,.25*(MFD.n-1),0);scene.add(m);   /* tilted, so you see the shaft and the flights */MFD.n++;SFX.tap();
-  const end=onBoard?hit.clone():new THREE.Vector3(clamp(hit.x,L.ox+6.45,L.ox+11.15),clamp(hit.y,.05,2.6),L.oz-10.29+.012);
-  MFD.fly.push({m,t:0,a:c.clone().add(new THREE.Vector3(.12,-.15,0)),b:end,done:()=>{MFD.stuck.push(m);MFD.round.push(sc);
-    if(sc>=50)SFX.yay();else if(sc>0)SFX.coin();else SFX.no();popText(sc>0?'+'+sc:'miss',sc>=50?'coin':'');
-    if(MFD.round.length>=3){const tot=MFD.round.reduce((a,b)=>a+b,0);MFD.rounds.push(tot);if(tot>MFD.best){MFD.best=tot;if(tot>0)toast('⭐ '+tot+'!',2);}}mfDartDraw();}});}
+const dtTri=m=>{const u=((m%4)+4)%4;return u<2?u-1:3-u;},dtPow=m=>{const u=((m%2)+2)%2;return u<1?u:2-u;};
+const dtAx=v=>Math.sign(v)*Math.pow(Math.abs(v),1.4)*.2;
+const dtDrop=p=>p<.65?-(.65-p)*.4:p>.8?(p-.8)*.4:0;
+function dtVal(){return DT.ph==='p'?dtPow(DT.mt):dtTri(DT.mt);}
+function dtSum(a){return(a||[]).reduce((s,x)=>s+(+x||0),0);}
+function dtMineSc(){return dtSum(DT.rs)+dtSum(DT.cur.map(d=>d[2]));}
+function dtPeerSc(d){return dtSum(d.rs)+dtSum((d.h||[]).map(x=>x[2]));}
+function dtBoard(l){const L=LOC.mafia;return new THREE.Vector3(L.ox+DT_LX[l],MF_DBY,L.oz+DT_BZ+.027*MF_DBS);}
+function dtPeerOn(a){const d=a&&a.dt;return a&&a.loc==='mafia'&&d&&(d.l===0||d.l===1)?d:null;}
+function dtTaken(l){if(!MP.peers)return'';for(const a of MP.peers.values()){const d=dtPeerOn(a);if(d&&d.l===l)return a.nm||'a friend';}return'';}
+function dtFriend(){if(!MP.peers||!mfIn()||!DT.on)return null;for(const a of MP.peers.values()){const d=dtPeerOn(a);if(d&&d.l!==DT.l)return a;}return null;}
+function dtLanes(){const c=[null,null];if(MP.peers&&mfIn())for(const a of MP.peers.values()){const d=dtPeerOn(a);if(d&&!c[d.l])c[d.l]={nm:a.nm||'Friend',rs:d.rs,cur:dtSum((d.h||[]).map(x=>x[2])),e:d.e};}
+  if(DT.on)c[DT.l]={nm:S.name||'You',rs:DT.rs,cur:dtSum(DT.cur.map(d=>d[2])),e:DT.e};return c;}
+/* 🏆 the Top 10 of all time, shared online (like the Ideas Board: only where the game has its shared database; offline and inside Claude: your own best only).
+   One entry per player (S.pid): {n name, s score, d day}; it only ever goes up. Firebase rules for worlds/cozy-town/darts: tools/social/firebase-rules.json */
+const DTOP={on:false,ref:null,list:{},tried:false,PATH:'worlds/cozy-town/darts/top'};
+async function dtTopInit(){if(DTOP.tried||!(window.WEBNET&&WEBNET.on)||typeof window.WEBROOM!=='function')return;DTOP.tried=true;
+  try{await WEBROOM();DTOP.ref=window.firebase.database().ref(DTOP.PATH);DTOP.ref.on('value',s=>{DTOP.list=(s&&s.val())||{};DTOP.on=true;DT.tk='';},()=>{DTOP.on=false;});}catch(e){DTOP.on=false;}}
+function dtTop(){const L=[];for(const [k,v] of Object.entries(DTOP.list||{}))if(v&&typeof v==='object'&&Number.isFinite(v.s)&&v.s>0)L.push({k,n:String(v.n||'?').slice(0,24),s:v.s|0,d:typeof v.d==='string'?v.d.slice(0,10):''});
+  return L.sort((a,b)=>b.s-a.s||(a.d<b.d?-1:1)).slice(0,10);}
+function dtTopSave(s){if(!DTOP.on||!DTOP.ref||!(s>0))return 0;const me=bdMe(),old=DTOP.list[me];if(old&&old.s>=s)return 0;const d=realDate(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const v={n:String(S.name||'Player').slice(0,24),s,d:day};DTOP.list=Object.assign({},DTOP.list,{[me]:v});try{DTOP.ref.child(me).set(v).catch(()=>{});}catch(e){}DT.tk='';
+  const i=dtTop().findIndex(e=>e.k===me);return i>=0?i+1:0;}
+function dtTopDraw(){const c=MFD.top;if(!c)return;const L=dtTop(),key=JSON.stringify([DTOP.on,L,DT.best]);if(key===DT.tk)return;DT.tk=key;
+  const cv=c.userData.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#1f3b2c';x.fillRect(0,0,W,H);x.textBaseline='middle';
+  x.textAlign='center';x.fillStyle='#ffd45c';x.font='900 44px "Baloo 2",sans-serif';x.fillText('🏆 Top 10',W/2,40);
+  if(!DTOP.on){x.fillStyle='#f6f1e4';x.font='800 32px "Baloo 2",sans-serif';x.fillText('Your best',W/2,180);x.font='900 72px "Baloo 2",sans-serif';x.fillText('⭐ '+DT.best,W/2,260);c.userData.tex.needsUpdate=true;return;}
+  const me=S&&S.pid;for(let i=0;i<10;i++){const e=L[i],y=96+i*41;x.font='800 28px "Baloo 2",sans-serif';x.fillStyle=e&&e.k===me?'#ffd45c':i<3?'#ffe9a8':'#f6f1e4';
+    x.textAlign='left';x.fillText((i+1)+'.',18,y);if(!e){x.fillStyle='rgba(246,241,228,.35)';x.fillText('· · ·',70,y);continue;}
+    let n=e.n;while(x.measureText(n).width>230&&n.length>3)n=n.slice(0,-2)+'…';x.fillText(n,70,y);x.textAlign='right';x.font='900 30px "Baloo 2",sans-serif';x.fillText(String(e.s),W-18,y);}
+  c.userData.tex.needsUpdate=true;}
+function dtMTop(){const g=new THREE.Group();box(g,1.0,1.36,.05,'#6b3f22',0,-.68,0,{ol:.01});const cv=document.createElement('canvas');cv.width=400;cv.height=520;const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.17),new THREE.MeshBasicMaterial({map:t}));p.position.z=.03;g.add(p);g.userData.cv=cv;g.userData.tex=t;return g;}
+function dtStamp(st){st.dt=DT.on&&mfIn()?{l:DT.l,g:DT.g,k:DT.k,f:DT.f,h:DT.cur.map(d=>[Math.round(d[0]*1000)/1000,Math.round(d[1]*1000)/1000,d[2]]),rs:DT.rs.slice(),ph:DT.ph,e:DT.e?1:null}:null;}
+function dtFields(a,pr){const d=pr.dt;a.dt=d&&typeof d==='object'&&(d.l===0||d.l===1)&&Number.isFinite(d.k)?{l:d.l,g:d.g|0,k:d.k|0,f:Array.isArray(d.f)&&d.f.length===3&&d.f.every(Number.isFinite)?d.f:null,
+  h:Array.isArray(d.h)?d.h.slice(0,3).filter(x=>Array.isArray(x)&&x.length===3&&x.every(Number.isFinite)):[],rs:Array.isArray(d.rs)?d.rs.slice(0,3).map(x=>+x||0):[],ph:typeof d.ph==='string'?d.ph.slice(0,1):'',e:d.e===1}:null;}
+/* --- the room: two boards, two throw lines, the two "Play darts" spots --- */
+function dtSpots(L){for(const l of[0,1])inter(L,{x:DT_LX[l],z:-7.0,r:.95,icon:'🎯',label:()=>{const w=dtTaken(l);return w?'Taken by '+w:'Play darts';},act:()=>dtStart(l)});}
+/* --- start, tap, throw, leave --- */
+function dtStart(l){const L=LOC.mafia,w=dtTaken(l);if(w){SFX.no();toast('🎯 '+w+' is playing on this board!',2.4);return;}
+  if(UI.open&&$('card').classList.contains('dtres'))closePanel();dtClear();
+  Object.assign(DT,{place:0,all:[],on:true,l,ph:'h',mt:0,h:0,y:0,p:0,cur:[],rs:[],e:0,f:null,wait:0,after:null,ht:0});DT.g++;
+  P.sit={x:L.ox+DT_LX[l],z:L.oz+DT_SZ,yaw:0,h:1.5,tg:DT_T,stand:1};P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=DT_PITCH;
+  try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}
+  document.body.classList.add('dtOn');dtHud(true);SFX.pop();toast('🎯 Tap when the line is on green!',2.4);}
+function dtTap(){if(!DT.on||UI.open)return;const v=dtVal();
+  if(DT.ph==='h'||DT.ph==='v'){if(DT.ph==='h')DT.h=v;else DT.y=v;const g=Math.abs(v)<DT_GREEN;if(g)SFX.coin();else SFX.tap();dtYay(g?'Yay! 🎉':'');
+    DT.ph=DT.ph==='h'?'v':'p';DT.mt=0;dtHudDraw(true);return;}
+  if(DT.ph==='p'){DT.p=v;const ok=v>=.65&&v<=.8;if(ok)SFX.coin();else SFX.tap();dtYay(ok?'💪 Perfect!':'');dtThrow();}}
+function dtYay(s){const e=$('dtYay');if(!e)return;e.textContent=s;e.hidden=!s;e.style.animation='none';void e.offsetWidth;e.style.animation='';}
+function dtThrow(){const dx=dtAx(DT.h),dy=dtAx(DT.y)+dtDrop(DT.p);DT.ph='f';DT.k++;DT.f=[DT.k,Math.round(dx*1000)/1000,Math.round(dy*1000)/1000];DT.ht=0;dtHudDraw(true);
+  const sc=mfDartScore(dx,dy),c=DT_COLS[DT.cur.length%3];
+  DT.wait=.16;DT.after=()=>{const a=dtHandPos(),b=dtHit(DT.l,dx,dy),m=mfDartMesh(c);m.scale.setScalar(1.4);m.position.copy(a);scene.add(m);if(DT.hand)DT.hand.visible=false;SFX.swish();
+    DT.fly.push({m,t:0,a,b,s0:1.4,rx:-.3-.08*DT.cur.length,ry:.2*(DT.cur.length-1),done:()=>{DT.stuck.push(m);DT.cur.push([dx,dy,sc]);DT.all.push([dx,dy,sc]);
+      if(sc>=50){SFX.yay();popText('BULL! 50','coin');}else if(sc>0){SFX.hit();popText('+'+sc,sc>=25?'coin':'');}else{SFX.no();popText('Miss!','');}
+      if(DT.cur.length<3){DT.wait=.55;DT.after=()=>{DT.ph='h';DT.mt=0;dtHudDraw(true);};return;}
+      const tot=dtSum(DT.cur.map(d=>d[2]));DT.wait=1.3;DT.ph='d';dtHudDraw(true);
+      DT.after=()=>{DT.rs.push(tot);DT.cur=[];for(const d of DT.stuck)dtFree(d);DT.stuck=[];
+        if(DT.rs.length>=3){DT.ph='e';DT.e=1;const s=dtSum(DT.rs);if(s>DT.best)DT.best=s;DT.place=dtTopSave(s);dtHudDraw(true);dtResult(true);}
+        else{DT.ph='h';DT.mt=0;toast('🎯 Round '+(DT.rs.length+1)+' · faster!',1.8);dtHudDraw(true);}};
+}});};}
+function dtHit(l,dx,dy){const L=LOC.mafia,c=dtBoard(l),p=c.clone();p.x+=dx*MF_DBS;p.y+=dy*MF_DBS;
+  if(Math.hypot(dx,dy)>.27){p.x=clamp(p.x,L.ox+6.45,L.ox+11.15);p.y=clamp(p.y,.1,2.6);p.z=L.oz+DT_BZ+.012;}return p;}
+function dtFree(m){if(!m)return;m.parent&&m.parent.remove(m);m.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material&&o.material.side===THREE.DoubleSide)o.material.dispose();}});}
+function dtClear(){for(const d of DT.stuck)dtFree(d);for(const f of DT.fly)dtFree(f.m);DT.stuck=[];DT.fly=[];}
+function dtLeave(){DT.on=false;DT.ph='';DT.e=0;dtClear();if(DT.hand)DT.hand.visible=false;document.body.classList.remove('dtOn');dtHud(false);
+  if(UI.open&&$('card').classList.contains('dtres'))closePanel();}
+function dtDown(e){if(!DT.on||!PLAYING||UI.open)return false;if(e.pointerType==='mouse'&&e.button!==0)return false;e.preventDefault();dtTap();return true;}
+const DT_T={icon:'🎯',label:()=>DT.ph==='h'?'Stop ↔':DT.ph==='v'?'Stop ↕':DT.ph==='p'?'Throw 💪':'🎯 …',act:()=>dtTap()};
+ACT.dtagain=()=>{if(DT.l>=0)dtStart(DT.l);};
+ACT.dtbye=()=>{closePanel();if(P.sit&&P.sit.tg===DT_T){P.sit=null;P.z+=.35;}dtLeave();};
+/* --- your hand: a dart held at the bottom right of your view; it pulls back, then flies --- */
+function dtHandPos(){camera.updateMatrixWorld();const t=DT.ph==='f'?Math.min(1,DT.ht/.16):0;return new THREE.Vector3(.16,-.12+.05*t,-.6+.1*t).applyMatrix4(camera.matrixWorld);}
+function dtHandTick(dt){if(!DT.hand){const g=new THREE.Group(),d=mfDartMesh('#ff5d6c');d.scale.setScalar(1.1);g.add(d);g.userData.d=d;scene.add(g);DT.hand=g;}
+  const H=DT.hand,show=DT.on&&(DT.ph==='h'||DT.ph==='v'||DT.ph==='p'||(DT.ph==='f'&&!DT.fly.length&&DT.ht<.16));H.visible=show;if(!show)return;
+  DT.ht+=dt;const c=DT_COLS[DT.cur.length%3];if(H.userData.c!==c){H.userData.c=c;H.userData.d.traverse(o=>{if(o.isMesh&&o.material&&o.material.side===THREE.DoubleSide)o.material.color.set(c);});}
+  H.position.copy(dtHandPos());H.quaternion.copy(camera.quaternion);H.rotateY(.45);H.rotateX(.3);if(DT.ph==='f')H.rotateX(.35*Math.min(1,DT.ht/.16));}
+/* --- every frame (from the main loop, after the friends are posed) --- */
+function dtTick(dt){if(!LOC.mafia)return;dtPeers(dt);if(mfIn()&&!DTOP.tried)dtTopInit();
+  if(DT.on&&(!mfIn()||!(P.sit&&P.sit.tg===DT_T)))dtLeave();
+  for(let k=DT.fly.length-1;k>=0;k--){const f=DT.fly[k];f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);
+    f.m.scale.setScalar(f.s0+(3.2-f.s0)*u);f.m.rotation.set(f.rx*u+(1-u)*.15,f.ry*u,0);if(u>=1){DT.fly.splice(k,1);f.done&&f.done();}}
+  if(DT.on){P.yaw=0;P.pitch=DT_PITCH;const sp=DT_SPD[Math.min(2,DT.rs.length)];
+    if(DT.ph==='h'||DT.ph==='v')DT.mt+=dt*sp[0];else if(DT.ph==='p')DT.mt+=dt*sp[1];
+    if(DT.wait>0){DT.wait-=dt;if(DT.wait<=0){DT.wait=0;const f=DT.after;DT.after=null;if(f)f();}}
+    dtHandTick(dt);dtHudDraw(false);}
+  else if(DT.hand)DT.hand.visible=false;
+  DT.ckT-=dt;if(DT.ckT<=0&&mfIn()){DT.ckT=.3;dtChalk();if(DT.e&&UI.open&&$('card').classList.contains('dtres'))dtResult(false);}}
+/* --- friends on the other board: stand, aim (arm up, a dart in the hand), flick, the dart flies and sticks --- */
+function dtPeers(dt){const seen=new Set();
+  if(MP.peers)for(const a of MP.peers.values()){const d=mfIn()?dtPeerOn(a):null;if(!d||!a.av)continue;seen.add(a.peer);let q=DT.pv[a.peer];
+    if(!q||q.av!==a.av){if(q)dtPeerDrop(q);q=DT.pv[a.peer]={av:a.av,k:d.k,g:d.g,ft:-1,fly:null,stuck:[],hk:''};const hd=mfDartMesh('#ff5d6c');hd.scale.setScalar(1.4);hd.position.set(0,-.58,.05);a.av.arms[0].add(hd);q.hand=hd;}
+    const p=a.av,aim=d.ph==='h'||d.ph==='v'||d.ph==='p';
+    if(d.k!==q.k){const nw=d.k>q.k&&d.g===q.g&&d.f&&d.f[0]===d.k;q.k=d.k;q.g=d.g;if(nw){q.ft=0;q.tgt=[d.f[1],d.f[2]];}}
+    let ax=null;if(q.ft>=0){q.ft+=dt;const t=q.ft;ax=t<.14?lerp(-2.35,-2.8,t/.14):t<.26?lerp(-2.8,-1.25,(t-.14)/.12):t<.7?lerp(-1.25,-2.0,(t-.26)/.44):null;
+      if(t>=.24&&!q.fly&&q.tgt){q.hand.visible=false;const s=q.hand.getWorldPosition(new THREE.Vector3()),m=mfDartMesh(DT_COLS[Math.min(2,(d.h||[]).length)]);m.scale.setScalar(1.6);m.position.copy(s);scene.add(m);q.fly={m,t:0,a:s,b:dtHit(d.l,q.tgt[0],q.tgt[1])};}
+      if(t>=.7)q.ft=-1;}
+    if(q.fly){const f=q.fly;f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);f.m.scale.setScalar(1.6+1.6*u);f.m.rotation.set(-.3*u,0,0);if(u>=1){dtFree(f.m);q.fly=null;q.hk='';}}
+    if(ax==null&&aim)ax=-2.35;
+    if(ax!=null&&!a.mv){p.arms[0].rotation.x=ax;p.arms[0].rotation.z=-.12;p.arms[1].rotation.x=-.35;p.arms[1].rotation.z=.25;p.legs[0].rotation.x=-.18;p.legs[1].rotation.x=.12;p.head.rotation.z=0;}
+    q.hand.visible=aim&&q.ft<0&&!a.mv;if(q.hand.visible)q.hand.rotation.set(-p.arms[0].rotation.x-.15,Math.PI,0);
+    const hk=JSON.stringify([d.l,d.g,d.h]);if(hk!==q.hk&&!q.fly){q.hk=hk;for(const m of q.stuck)dtFree(m);q.stuck=(d.h||[]).map((x,i)=>{const m=mfDartMesh(DT_COLS[i%3]);m.position.copy(dtHit(d.l,x[0],x[1]));m.rotation.set(-.3-.08*i,.2*(i-1),0);scene.add(m);return m;});}}
+  for(const k of Object.keys(DT.pv))if(!seen.has(k)){dtPeerDrop(DT.pv[k]);delete DT.pv[k];}}
+function dtPeerDrop(q){for(const m of q.stuck)dtFree(m);if(q.fly)dtFree(q.fly.m);dtFree(q.hand);}
+/* --- the chalk scoreboard on the wall: both lanes --- */
+function dtChalk(){dtTopDraw();const c=MFD.chalk;if(!c)return;const cols=dtLanes();const key=JSON.stringify([cols,DT.best]);if(key===DT.ck)return;DT.ck=key;
+  const cv=c.userData.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#1f3b2c';x.fillRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
+  x.strokeStyle='rgba(246,241,228,.5)';x.lineWidth=3;x.beginPath();x.moveTo(W/2+30,20);x.lineTo(W/2+30,H-20);x.moveTo(20,92);x.lineTo(W-20,92);x.stroke();
+  x.font='800 30px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';['R1','R2','R3'].forEach((r,i)=>{x.textAlign='left';x.fillText(r,24,128+i*54);});x.fillText('=',30,302);x.textAlign='center';
+  for(let l=0;l<2;l++){const o=cols[l],cx=l?W*.79:W*.4;x.fillStyle=l?'#ffb3cf':'#8ff0d0';x.font='900 34px "Baloo 2",sans-serif';
+    let nm=o?String(o.nm):'🎯 '+(l+1);while(x.measureText(nm).width>190&&nm.length>3)nm=nm.slice(0,-2)+'…';x.fillText(o?nm:'🎯 '+(l+1),cx,52);
+    for(let i=0;i<3;i++){const v=o?(o.rs[i]!=null?o.rs[i]:i===o.rs.length?o.cur:null):null;x.fillStyle=i===(o?o.rs.length:-1)?'#ffd45c':'#f6f1e4';x.font='800 38px "Baloo 2",sans-serif';x.fillText(v==null?'·':String(v),cx,128+i*54);}
+    x.fillStyle='#f6f1e4';x.font='900 52px "Baloo 2",sans-serif';x.fillText(o?String(dtSum(o.rs)+(o.rs.length<3?o.cur:0)):'—',cx,302);}
+  x.fillStyle='#ffd45c';x.font='900 30px "Baloo 2",sans-serif';x.fillText('⭐ '+DT.best,W/2,360);c.userData.tex.needsUpdate=true;}
+function mfDartDraw(){DT.ck='';dtChalk();}
+/* --- the screen: a score bar like the dance-off's, the three meters, an aim ring on the board, Leave --- */
+function dtHud(on){let h=$('dtHud');if(!h&&on){h=document.createElement('div');h.id='dtHud';h.hidden=true;
+    h.innerHTML=`<div id="dtTop"><div class="dtFace me"><b class="nm"></b><i class="sc">0</i></div><div class="dtMid"><span class="rd"></span><span class="ds"></span></div><div class="dtFace you"><b class="nm"></b><i class="sc">—</i></div></div>
+      <div id="dtH" class="dtM"><i class="g"></i><s></s><b></b><em>↔</em></div><div id="dtV" class="dtM"><i class="g"></i><s></s><b></b><em>↕</em></div><div id="dtP" class="dtM"><i class="g"></i><s></s><b></b><em>💪</em></div>
+      <div id="dtTip"></div><div id="dtYay" hidden></div><div id="dtAim"></div><button class="btn white" id="dtBye">👋 Leave</button>`;document.body.appendChild(h);h.querySelector('#dtBye').onclick=()=>ACT.dtbye();}
+  if(h)h.hidden=!on;DT.hk='';}
+function dtHudDraw(force){const h=$('dtHud');if(!h||h.hidden)return;const v=dtVal(),ph=DT.ph,fr=dtFriend();
+  const k=JSON.stringify([ph,DT.rs,DT.cur.length,dtMineSc(),fr?[fr.nm,dtPeerSc(fr.dt),fr.dt.e]:0,innerWidth,innerHeight]);
+  if(force||k!==DT.hk){DT.hk=k;const me=h.querySelector('.dtFace.me'),yo=h.querySelector('.dtFace.you');me.querySelector('.nm').textContent=dnNm(S.name||'You');me.querySelector('.sc').textContent=dtMineSc();
+    yo.hidden=!fr;if(fr){yo.querySelector('.nm').textContent=dnNm(fr.nm||'Friend');yo.querySelector('.sc').textContent=dtPeerSc(fr.dt)+(fr.dt.e?' ✔':'');}
+    h.querySelector('.rd').textContent='Round '+Math.min(3,DT.rs.length+(ph==='e'?0:1))+' / 3';h.querySelector('.ds').innerHTML=[0,1,2].map(i=>`<u class="${i<DT.cur.length?'used':''}" style="--c:${DT_COLS[i]}"></u>`).join('');
+    for(const [id,p] of[['dtH','h'],['dtV','v'],['dtP','p']]){const m=$(id),ord='hvp'.indexOf(p),cur='hvp'.indexOf(ph);m.classList.toggle('on',ph===p);m.classList.toggle('done',cur>ord||ph==='f'||ph==='d');m.hidden=ph==='e';}
+    const tip=$('dtTip');tip.textContent=ph==='h'?'Tap on green! ↔':ph==='v'?'Tap on green! ↕':ph==='p'?'Power! Tap in the green 💪':ph==='d'?'Round '+(DT.rs.length+1)+': '+dtSum(DT.cur.map(d=>d[2])):'';tip.hidden=!tip.textContent;}
+  const pos=(m,val,vert)=>{const b=m.querySelector('b');if(vert)b.style.top=((1-val)/2*100)+'%';else b.style.left=((val+1)/2*100)+'%';};
+  const pw=(m,val)=>{m.querySelector('b').style.top=((1-val)*100)+'%';};
+  const H=$('dtH'),V=$('dtV'),Pw=$('dtP');
+  if(ph==='h')pos(H,v,0);else{pos(H,DT.h,0);H.querySelector('s').style.left=((DT.h+1)/2*100)+'%';}
+  if(ph==='v')pos(V,v,1);else if(ph!=='h'){pos(V,DT.y,1);V.querySelector('s').style.top=((1-DT.y)/2*100)+'%';}else pos(V,-1,1);
+  if(ph==='p')pw(Pw,v);else if(ph==='f'||ph==='d')pw(Pw,DT.p);else pw(Pw,0);
+  H.querySelector('s').hidden=ph==='h';V.querySelector('s').hidden=ph==='h'||ph==='v';
+  /* the aim ring: where the dart would land now */
+  const aim=$('dtAim');if(ph==='h'||ph==='v'||ph==='p'){const ax=dtAx(ph==='h'?v:DT.h),ay=ph==='h'?0:dtAx(ph==='v'?v:DT.y)+(ph==='p'?dtDrop(v):0);
+    const p=dtBoard(DT.l);p.x+=ax*MF_DBS;p.y+=ay*MF_DBS;camera.updateMatrixWorld();p.project(camera);aim.style.left=((p.x*.5+.5)*innerWidth)+'px';aim.style.top=((-p.y*.5+.5)*innerHeight)+'px';aim.hidden=false;aim.className=ph;}else aim.hidden=true;}
+/* --- the end: a score screen in the dance-off style (you / your friend, the winner gets the ribbon) --- */
+function dtResult(fresh){const fr=dtFriend(),d=fr&&fr.dt,mine=dtSum(DT.rs),th=d?dtPeerSc(d):0,both=!!d&&d.e,res=!both?0:mine>th?1:mine<th?-1:2;
+  const key=JSON.stringify([mine,d?[fr.nm,th,d.e,d.rs]:0]);if(!fresh&&key===DT.rk)return;DT.rk=key;
+  const nm=d?esc(dnNm(fr.nm||'Friend')):'';
+  const title=!d?'🎯 '+mine+' points!':!both?'🎯 You: '+mine:res===1?'<span class="dnWinCrown" aria-hidden="true">👑</span> You win!':res===-1?'🏆 '+nm+' wins!':'🤝 A tie!';
+  const note=(DT.place?'🏆 New high score! #'+DT.place+' in the Top 10. ':'')+(!d?(mine>=DT.best&&mine>0?'⭐ Your best yet!':'⭐ Best: '+DT.best):!both?nm+' is still throwing… 🎯':res===-1?'💛 Nice try!':'Great throwing!');
+  const card=(who,sc,rs,win,side,wait)=>`<div class="dnRC dtRC ${side}${win?' win':''}">${win?'<span class="ribbon">WINNER</span>':''}<div class="nm">${who}</div><div class="sc">${sc}</div>
+    <div class="cb">${wait?'🎯 throwing…':'⭐ Best round <b>'+Math.max(0,...rs.map(x=>+x||0))+'</b>'}</div><div class="dtRs">${[0,1,2].map(i=>`<span><b>${rs[i]!=null?rs[i]:'·'}</b>R${i+1}</span>`).join('')}</div></div>`;
+  const cards=card('You',mine,DT.rs,res===1,'me',false)+(d?card(nm,th,d.rs,res===-1,'you',!d.e):'');
+  const html=`<div class="dnResultHeader dnRB ${res===1?'win':res===-1?'lose':'tie'}"><div><div class="who${res===1&&!dnCalm()?' dnResultsWin':''}" style="--c:${res===-1?'#ffb7d6':'#ffe08a'}">${title}<small class="dnSub">${note}</small></div></div>
+    ${dnCalm()||!(res===1||!d)?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(18)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dtagain">↻ Again</button><button class="btn white" data-a="dtbye">👋 Done</button></div></div>${cards}`;
+  if(fresh){SFX.yay();openPanel(html,{bottom:true,lock:true,cls:'dnres dtres'});}else $('card').innerHTML=html;}
+/* ===== end of DARTS 2 ===== */
 const MF_LEAVE_T={icon:'👋',label:'Leave the table',act:()=>{mfLeaveGame();P.sit=null;}};   /* (Codex 04) at the Mafia table the action button leaves, it doesn't 'stand up' and sit you back down */
-const MFD_T={icon:'🎯',label:()=>MFD.fly.length?'🎯 …':MFD.n<3?'Throw 🎯 '+(3-MFD.n):'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
 function mfSeatTaken(sp){if((MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3))return'a regular';const L=LOC.mafia;
   for(const a of MP.peers.values())if(a.loc==='mafia'&&a.st&&Math.hypot(a.rx-(L.ox+sp.x),a.rz-(L.oz+sp.z))<.3)return a.nm;return'';}   /* (hunt 7 C01) a friend sitting there takes the seat too */
 function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry),bar=sp.grp==='bar';
@@ -4383,7 +4518,7 @@ function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;cons
       const bk=sp.via&&sp.via.length?sp.via[0]:[sp.x+fx*.6,sp.z+fz*.6];P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined,bk:[L.ox+bk[0],L.oz+bk[1],sp.ry+Math.PI]};   /* (Codex N01) standing up puts you back in the aisle, never inside the counter */P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
       if(sp.grp==='bar'){toast('🍹 "What\'ll it be, kid?"',2.4);setTimeout(()=>{if(P.sit&&mfIn())mfMenu();},700);}else toast('Comfy! Move to stand up.',2);}});}
   inter(L,{x:12.5,z:0,r:2.8,y:1.7,icon:'🍹',label:'Order at the bar',act:()=>mfMenu()});
-  inter(L,{x:8.8,z:-7.1,r:1.3,icon:'🎯',label:'Play darts',act:()=>mfDartStart(L)});
+  dtSpots(L);   /* 🎯 Darts 2: two boards */
   for(const z of[-1.8,-.6,.6,1.8])col(L,10.88,z-.2,11.3,z+.2);   /* you can't walk through the bar stools */
   inter(L,{x:10.6,z:-5.2,r:1.1,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+10.55,z:L.oz-5.15,yaw:-Math.PI*.75+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.1;SFX.pop();toast('Comfy! Move to stand up.',2);}});   /* the darts room armchair */}   /* look at the barman to order, at a stool to sit */
 const MF_MENU=[['soda','🥤','Fizzy Soda','Cherry, lime or grape',4,8],['lemonade','🍋','Lemonade','Fresh squeezed, lots of ice',5,12],['cocoa','☕','Hot Cocoa','With whipped cream',6,14],
@@ -4403,8 +4538,8 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
   
   for(const [x,z,ry] of[[13.29,-3.0,-Math.PI/2],[5.31,-3.0,Math.PI/2],[7.0,3.99,Math.PI],[11.6,3.99,Math.PI]])own(mfMSconce(),x,0,z,ry);
   /* 🃏 Card Room: a real dartboard, cards on the table, paintings */
-  {const d=own(mfMDart(),8.8,MF_DBY,-10.29,0);d.scale.setScalar(MF_DBS);MFD.board=d;}   /* a big dartboard (owner) */
-  MFD.chalk=own(mfMChalk(),6.31,1.55,-6.3,Math.PI/2);mfDartDraw();
+  for(const x of DT_LX){const d=own(mfMDart(),x,MF_DBY,DT_BZ,0);d.scale.setScalar(MF_DBS);MFD.board.push(d);}   /* 🎯 Darts 2: two boards side by side (owner 5 Dec) */
+  MFD.chalk=own(mfMChalk(),6.31,1.55,-6.3,Math.PI/2);MFD.top=own(dtMTop(),8.8,1.6,DT_BZ+.03,0);mfDartDraw();   /* 🏆 Darts 2: the Top 10 board between the two dartboards */
   own(mfMPainting('ronner-kittens',1.2,.74),11.29,1.65,-7.0,-Math.PI/2);own(mfMPainting('trophy',.6,.5),11.29,1.6,-8.9,-Math.PI/2);
   for(const [x,z,ry] of[[11.29,-5.3,-Math.PI/2],[6.31,-7.65,Math.PI/2]])own(mfMSconce(),x,0,z,ry);}
 
