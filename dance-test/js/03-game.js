@@ -94,7 +94,8 @@ function safeSpot(loc){const L=LOC[loc];if(!L||loc==='studio')return null;const 
    standing at the bus stop, so it keeps your coins as if you got off */
 function saveJSON(){snap();const R=BUS.ride,f=R&&R.fare&&P.sit&&P.sit.bus?R.fare:0;
   const hp=DECO.placing&&DX()===HOMEX?Object.assign({},DECO.placing):null;if(hp)delete hp.f;   /* (hunt 2, C01) a thing held in the placing preview at home is saved in 📦 My stuff, so a reload never loses it */
-  if(!f&&!hp)return JSON.stringify(S);S.coins+=f;if(hp)S.home.store.push(hp);try{return JSON.stringify(S);}finally{S.coins-=f;if(hp)S.home.store.pop();}}
+  const cp=DECO.placing&&DECO.placing._from&&DX()===CLX?Object.assign({},DECO.placing,DECO.placing._from):null,cL=cp?dsItems():null;if(cp){delete cp._from;delete cp.mv;}   /* (hunt 9, C01) a client piece held during Move is saved where it stood */
+  if(!f&&!hp&&!cp)return JSON.stringify(S);S.coins+=f;if(hp)S.home.store.push(hp);if(cp)cL.push(cp);try{return JSON.stringify(S);}finally{S.coins-=f;if(hp)S.home.store.pop();if(cp)cL.pop();}}
 function saveLocal(){if(!S||!PLAYING||SAVEOFF)return;try{localStorage.setItem(LS,saveJSON());}catch(e){}}
 const CSAVE={ref:null,pending:true,remote:null,dirty:false,writing:false,tm:0};
 async function cloudInit(){
@@ -441,7 +442,7 @@ const QUESTS={
   lucky:{i:'💌',t:'Lucky day',d:'A day full of surprises.',r:35,steps:[{d:'Check your mailbox',ev:'mail',n:1},{d:'Make a wish at the fountain',ev:'wish',n:1},{d:'Buy a cookie at the Café',ev:'buy:cookie',n:1}]},
   parkfun:{i:'🌳',t:'Park fun',d:'Play like a champion.',r:35,steps:[{d:'Run 200 meters',ev:'run',n:200},{d:'Jump 10 times',ev:'jump',n:10},{d:'Chat with a friend',ev:'chat',n:1}]},
 };
-const FLOWER_TYPES=['flowers','tulips','rosebush','sunflower','plant','cactus','christmasrose','snowdrops'];
+const FLOWER_TYPES=['flowers','tulips','rosebush','sunflower','lavender','fern','bonsai','plant','cactus','christmasrose','snowdrops'];   /* (hunt 9, C04: every Flower Shop plant counts) */
 const HARD={
   bff:{i:'💗',t:'Best friends',d:'Make a friend and get 3 hearts',n:3,r:100,prog:()=>Math.max(0,...FRIENDS.map(f=>heartsOf(f.id))),
     tiers:[{d:'Get 5 hearts with a friend',n:5,r:150},{d:'Get 3 hearts with 2 friends',n:2,r:150,prog:()=>FRIENDS.filter(f=>heartsOf(f.id)>=3).length},
@@ -856,7 +857,8 @@ function gearUse(k){const q=YARD.gear[k];if(!q||!q.o)return;const G=GEAR[q.id];i
   q.o.userData.m.updateWorldMatrix(true,false);const plan=GEAR_PLAY[q.id];e.gp={q,plan:[{m:'pet.walk',wa:[e.x,e.z],b:plan[0].a,v:2.4}].concat(plan),i:0,t:0,run:0};e.gy=0;e.sm=null;e.moving=false;SFX[PET_TYPES[petKind(e.d)].snd]();}
 /* where a plan point is in the world (the gear's own frame, scale and turn) */
 const gpAt=(q,p,v)=>q.o.userData.m.localToWorld(v.set(p[0],p[1],p[2]));
-function gearStep(e,dt){const g=e.gp,q=g.q;if(CUR.id!=='city'||!q.o||!q.o.parent||Math.hypot(P.x-e.x,P.z-e.z)>16){gearEnd(e,false);return;}
+function gearStep(e,dt){const g=e.gp,q=g.q;if(CUR.id!=='city'||!q.o||!q.o.parent){gearEnd(e,false);return;}
+  {const w=q.o.getWorldPosition(GPV[2]);if(Math.hypot(P.x-w.x,P.z-w.z)>16){gearEnd(e,false);return;}}   /* (hunt 9, C02) you walking away from the gear ends it, not a pet from the far end of the yard walking over */
   q.o.userData.m.updateWorldMatrix(true,false);   /* (the yard may have just been rebuilt or moved) */
   const sg=g.plan[g.i],A=sg.wa?GPV[0].set(sg.wa[0],0,sg.wa[1]):gpAt(q,sg.a,GPV[0]),B=sg.b?gpAt(q,sg.b,GPV[1]):GPV[1].copy(A),dx=B.x-A.x,dz=B.z-A.z,len=Math.hypot(dx,dz),
     dur=sg.t||Math.max(.3,len/(sg.v||1.5)),u=Math.min(1,Math.max(0,(g.t-(sg.d0||0))/(dur-(sg.d0||0))));

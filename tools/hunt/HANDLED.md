@@ -124,3 +124,18 @@ Round 7 rechecks by Codex (on 4b49b80): all four fixed (club seat, 31 Dec Calend
 | B01 Just me dance shows a second lane | yes | 1 | not fixed (grade 1, layout) |
 | A01 mirror preview geometries not freed | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
 | A02 temporary dancer geometry not freed | yes (counts) | 1 | NOT FIXED: lag job |
+
+## Round 9 (handled 5 Dec, stamp 2026120509)
+Round 8 rechecks by Codex (on a3638d8): all seven fixed (Mafia watcher, Close, owned colour, mirror visit, party arrow, disco storey, home seat).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 reload during Move drops a placed client piece | yes: `saveJSON` saved the client room without the piece held in Move | 2 | FIXED: the held piece is saved where it stood (`_from`), active room |
+| C02 dog from the front yard never reaches the agility course | yes: `gearStep` ended when YOU were 16 m from the pet, also while it walked over | 2 | FIXED: the 16 m check is you to the gear |
+| C03 New in! at the Flower Shop gives no quest credit or XP | yes: `ACT.nbuy` had no flower credit | 2 | FIXED: same `flower` quest event and 1 garden XP as the shelves |
+| C04 fern, bonsai, lavender don't count for Flower house | yes: `FLOWER_TYPES` missed them | 2 | FIXED: all Flower Shop plants count (and give garden XP) |
+| C05 open timetable still says the bus is here after it left | yes | 2 | FIXED: the open card's top line follows the bus (`busHere`, 4 times a second) |
+| B01 painted board says 20 coins on your first (free) ride | yes | 1 | not fixed (grade 1) |
+| B02 pet card shows steak/tennis but uses fish/yarn | yes | 1 | not fixed (grade 1) |
+| B03 Friends Lane hedge bright green in winter | yes | 1 | not fixed (grade 1, winter looks) |
+| A01 selection marker geometry not freed | yes (counts) | 1 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 client reviewer meshes not freed | yes (counts) | 1 | NOT FIXED: lag job |
