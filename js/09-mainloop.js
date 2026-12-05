@@ -4504,7 +4504,9 @@ function mfPlayClick(e){const b=e.target.closest('[data-mfp]');if(!b)return;e.pr
   if(k==='pick')mfPick(a);else if(k==='emo')mfEmo(+a);else if(k==='rd')mfAct('rd',1);else if(k==='skip')mfAct('vt','skip');else if(k==='end'){if(MF.g)mfEndGame();}else if(k==='x'){MF.ui.need=null;}
   MF.hudSig='';}
 function mfTapScene(e){if(!document.body.classList.contains('mfGame')||(e.target.id!=='c'&&e.target.id!=='touch'))return;   /* on touch screens the tap lands on the touch layer (hunt 13 C01) */const t=$('mfTags');if(!t)return;let best=null,bd=95;   /* a tap on a person in the room picks them (the nearest head within reach) */
-  for(const b of t.children){const r=b.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-e.clientX,r.bottom+40-e.clientY);if(d<bd&&b.classList.contains('can')){bd=d;best=b;}}
+  const L=LOC.mafia,v=new THREE.Vector3(),sp=y=>{v.y=y;v.project(camera);return[(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,v.z];};   /* hunt 16 (13 C01 again): measure to the seated person itself (head to seat), not to the name tag, which is held under the top pill */
+  for(const b of t.children){const st=L&&L.seats[+b.dataset.i];if(!st||!b.classList.contains('can'))continue;v.set(st.x,0,st.z);const A=sp(1.35);v.set(st.x,0,st.z);const B=sp(.7);if(A[2]>=1)continue;
+    const dx=B[0]-A[0],dy=B[1]-A[1],q=Math.max(0,Math.min(1,((e.clientX-A[0])*dx+(e.clientY-A[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(A[0]+q*dx-e.clientX,A[1]+q*dy-e.clientY);if(d<bd){bd=d;best=b;}}
   if(best){e.preventDefault();e.stopPropagation();mfPick(best.dataset.mfp.split(':')[1]);}}
 addEventListener('pointerdown',mfTapScene,true);
 function mfShutEyes(keys){const L=LOC.mafia;if(!L)return;const want=new Set(keys||[]);   /* awake at night (Mafia, Doctor, Detective): everyone else sleeps with eyes shut */

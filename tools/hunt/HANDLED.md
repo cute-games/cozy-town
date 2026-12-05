@@ -200,3 +200,14 @@ Round 11 C01 (wardrobe on the new stairs) came back in rounds 14-15: the full ch
 | r15 C01 duet cut short before a note pays 15 coins and a round | yes | 2 | FIXED: no pay, no round when nobody scored |
 | r15 A01 Duck Dock view of town ~914k triangles | yes | 2 | NEXT PASS (lag job, same as r13 A02) |
 | r15 B01, C02-C04 | yes | 1 | not fixed (grade 1) |
+
+## Round 16 (handled 5 Dec 16:xx, stamp 2026120514)
+Rechecks: 12 of 13 pass. 13 C01 (Mafia head tap) picked the next seat: fixed again below.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r13 C01 again: Mafia head tap picks the next seat | yes: `mfTapScene` measured to the name tag + 40 px, but tags are held under the top pill | 2 | FIXED: measures to the seated person (head to seat, projected) |
+| r16 C01 guest's Play reaches another pet after the owner's pets change | yes: only the place in the list was sent | 2 | FIXED: the pet's name goes too; older friends still send the place |
+| r16 C02 vet check-up stops when you walk to the bear's side | yes: `vetStep` kept you within 7 m of Room 1 | 2 | FIXED: anywhere on the upper floor; a toast says why when you leave |
+| r16 A01 Nurse Penny drawn from upstairs (2.7k tris, 15 draws) | yes | 1 | FIXED (lag): staff on another floor are hidden (`floorVis`) |
+| r16 C03 classes after hours | yes | 1 | not fixed (grade 1, rule choice) |
+| r16 B01-B03 | yes | 1 | not fixed (grade 1) |

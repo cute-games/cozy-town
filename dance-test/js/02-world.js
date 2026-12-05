@@ -1329,7 +1329,8 @@ function homeFloorL(k){const L=LOC.home;if(!k||!L.fls||!L.fls[k])return L;const 
 /* only the floor you stand on is attached and draws its furniture (fewer draw calls on iPads) */
 function floorVis(){const L=CUR;if(!L||!L.fls||L.fls.length<2||!L.items)return;const f=flOf(L,P.z);if(f===L.vf)return;L.vf=f;
   L.fls.forEach((F,k)=>{if(k===f){if(!F.g.parent)L.g.add(F.g);}else if(F.g.parent)L.g.remove(F.g);});
-  for(const g of L.items.children)g.visible=(g.userData.fl|0)===f;}
+  for(const g of L.items.children)g.visible=(g.userData.fl|0)===f;
+  for(const k of KEEPERS)if(k.L===L)k.p.root.visible=flOf(L,k.z)===f;}   /* staff on another floor are not drawn (hunt 16 A01: Nurse Penny cost 2.7k triangles upstairs) */
 /* up or down the stairs: the same step-by-step climb as in the flats, from this floor to the next */
 function hclimb(dir){const L=CUR;if(CLIMB||CUT||fading||!L.fls||L.fls.length<2)return;const f=flOf(L,P.z),to=f+dir;if(to<0||to>=L.fls.length)return;if(DECO.on)decoEnd();P.sit=null;SFX.tap();
   const w=L===LOC.home?HOMEW:L.W,x0=L.ox-w,z0=L.oz+UPZ*f;

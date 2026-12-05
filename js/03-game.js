@@ -893,7 +893,7 @@ let FPT=null;
 function openFPet(a,q){FPT={a,q};SFX[PET_TYPES[q.kind].snd]();renderFPet();}
 function renderFPet(msg){const {a,q}=FPT;openPanel(`<div class="who" style="--c:${q.col}">${PET_TYPES[q.kind].icon} ${esc(a.nm)}'s ${esc(q.nm)}</div>${q.h!=null?`<div class="hearts">${hearts(q.h)}</div>`:''}
     <p class="line">${esc(msg||q.nm+' sniffs your hand and wags. Hi!')}</p><div class="row"><button class="btn mint" data-a="fpet:p">💗 Pet</button><button class="btn sky" data-a="fpet:y">${PET_ITEMS[PET_TOY[q.kind]||'ball'].i} Play</button><button class="btn white" data-a="close">Bye!</button></div>`,{bottom:true,onClose:()=>{FPT=null;}});}
-function petByFriend(a,pc){const L=S.pets.filter(d=>!d.stay&&PET_TYPES[d.type]).slice(0,3),d=L[pc.i|0];if(!d)return;const y=pc.k==='y';
+function petByFriend(a,pc){const L=S.pets.filter(d=>!d.stay&&PET_TYPES[d.type]).slice(0,3),N=typeof pc.nm==='string'?pc.nm:null,d=N===null?L[pc.i|0]:L[pc.i|0]&&String(L[pc.i|0].name||'').slice(0,14)===N?L[pc.i|0]:L.find(x=>String(x.name||'').slice(0,14)===N);if(!d)return;   /* a named pet that stayed home gets nothing (hunt 16 C01); older friends send only the place in the list */const y=pc.k==='y';
   d.happy=Math.min(100,d.happy+(y?20:10));const e=PET_ACTORS.find(p=>p.d===d);if(e&&!e.nap)petMove(e,petHearts(d)>=5?'pet.veryHappy':'pet.happyDance');
   toast(`💗 ${a.nm} ${y?'played with':'petted'} ${d.name}!`,2.6);change();}
 /* 🩺 the vet (rules-vet-visit, screens-vet-app): book a 2-hour time between 7:00 and 23:00 (8 windows a day) for your sick pets, on the phone (any time)
@@ -950,7 +950,7 @@ let VX=null;
 const VXT=[[0,'listen'],[2.2,'Ears... fine.'],[4.2,'Teeth... fine.'],[6.2,'Ah, a little cold.'],[8,'treat'],[11,'off']];
 /* once a frame: the pet on the table, the vet's and the nurse's moves, their lines on time */
 function vetStep(dt){if(!VX)return;const e=VX.L[VX.i],R=VK('Dr. Rūta'),N=VK('Vet nurse Leo'),Lc=LOC.vet;
-  if(CUR!==Lc||Math.hypot(P.x-(Lc.ox-2.2),P.z-(Lc.oz+UPZ-2.6))>7||!e){vetEnd(false);return;}
+  if(CUR!==Lc||Math.abs(P.x-Lc.ox)>6||Math.abs(P.z-(Lc.oz+UPZ))>4.5||!e){if(e)toast('🩺 The check-up stopped: stay upstairs with your pet.');vetEnd(false);return;}   /* anywhere on the upper floor counts, both exam spots (hunt 16 C02) */
   const big=['bear','seal'].includes(petKind(e.d)),T=big?[3.2,.54,-2.6]:[-2.2,.99,-2.6];VX.t+=dt;
   while(VX.said<VXT.length&&VX.t>=VXT[VX.said][0]){const s=VXT[VX.said++][1],nm=e.d.name;
     if(s==='listen'){e.ps=true;e.moving=false;e.tag.visible=false;e.x=Lc.ox+T[0];e.z=Lc.oz+UPZ+T[2];e.g.position.set(e.x,T[1],e.z);e.g.rotation.y=0;VX.pm='pet.vetNervous';VX.p0=VX.t;
@@ -1967,7 +1967,7 @@ function mpPetsBuild(a,pt){mpPetsDrop(a);if(!Array.isArray(pt))return;const L=[]
     const m=makePet(kind,d.col);addOutfit(m,d);const keep=[...m.legs,m.tail,m.head].filter(Boolean);for(const g of keep)g.userData.keep=1;bake(m.b,false);for(const g of keep)bake(g,false);   /* few draw calls: only the legs and tail move */
     const nm=(typeof x[2]==='string'?x[2]:'').replace(/[^\p{L}\p{N} _.'-]/gu,'').trim().slice(0,14),tg=label(nm&&!bdBad(nm)?nm:T.name,.24);   /* a name that isn't kind shows as just "puppy" */
     tg.position.y=petTagY(kind);m.root.add(tg);m.root.visible=false;scene.add(m.root);
-    const q={m,g:m.root,tag:tg,x:a.x,z:a.z,face:0,mv:false,spd:1,i:pt.indexOf(x),kind,col:d.col,of:typeof x[3]==='string'?x[3]:'',nm:nm&&!bdBad(nm)?nm:T.name,wk:0,sm:null,sm0:0,look:'',h:null,cp:1};
+    const q={m,g:m.root,tag:tg,x:a.x,z:a.z,face:0,mv:false,spd:1,i:pt.indexOf(x),wn:String(x[2]||''),kind,col:d.col,of:typeof x[3]==='string'?x[3]:'',nm:nm&&!bdBad(nm)?nm:T.name,wk:0,sm:null,sm0:0,look:'',h:null,cp:1};
     q.target={x:0,z:0,r:2.1,icon:T.icon,label:()=>'Pet '+q.nm,act:()=>openFPet(a,q),obj:m.root};L.push(q);}   /* 💗 friends pet and play with your pets (stage 2) */
   a.pets=L.length?L:null;a.trl=null;}
 function mpPetsDrop(a){if(a.pets)for(const q of a.pets){scene.remove(q.g);q.g.traverse(o=>{if(o.isMesh)o.geometry.dispose();});q.tag.material.map.dispose();q.tag.material.dispose();}a.pets=null;a.pk='';}
@@ -2535,7 +2535,7 @@ if(UPD.on){const st=document.createElement('style');st.textContent='#updBtn{posi
 function setLoc(id){CUR=LOC[id];P.cy=0;for(const k in LOC)LOC[k].g.visible=LOC[k]===CUR;
   const out=CUR.type==='out';outside.visible=out&&id==='city';skyMesh.visible=out;sunSprite.visible=out;moonSprite.visible=out;stars.visible=out;
   FOG.near=out?60:900;FOG.far=out?340:1000;LOC.home.items.visible=id==='home';if(LOC.client)LOC.client.items.visible=id==='client';if(LOC.visit)LOC.visit.items.visible=id==='visit';
-  for(const k of KEEPERS)k.p.root.visible=k.L===CUR;for(const a of PEN)a.m.root.visible=CUR.id==='pets';
+  for(const k of KEEPERS)k.p.root.visible=k.L===CUR;if(CUR.fls)CUR.vf=-1;for(const a of PEN)a.m.root.visible=CUR.id==='pets';
   if(LOC.clothes&&LOC.clothes.manq)for(const m of LOC.clothes.manq)m.visible=id==='clothes';
   $('bDeco').hidden=id!=='home';renderer.setClearColor(id==='studio'?'#fff4fa':'#000000');paneLook();updSky();toastLeave(id);}
 function bringFollowers(quiet){let n=0;P.hd=P.yaw+Math.PI;for(const f of FRIEND_ACTORS)if(f.mode==='follow')f.loc=null;for(const p of PET_ACTORS)if(!p.d.stay&&!petWaitOut(p))p.loc=null;   /* placed one by one below (bear and seal may wait at the door) */
