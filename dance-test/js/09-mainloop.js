@@ -191,7 +191,7 @@ function hpTick(dt){if(!S)return;
         if(!HPT.rem[py.id]&&CUR&&CUR.id==='city'&&hpNav(a,true))HPT.rem[py.id]=1;}}   /* (the way is set as soon as the host's house is on Friends Lane) */
     if(S.hp&&a.pa&&a.pa.id===S.hp.id){S.rsvpIn=S.rsvpIn||{};if(S.rsvpIn[a.peer]!==a.pa.ok){S.rsvpIn[a.peer]=a.pa.ok;if(a.pa.ok&&PLAYING)toast('💌 '+a.nm+' is coming to your party!',3);}}}
   if(HPT.cur&&!hpLive(HPT.cur))hpDrop();   /* the party on the open card is over or called off */
-  if(NAV&&NAV.id==='party'&&NAV.pid){const a=MP.peers.get(NAV.peer),py=a&&a.py;if(a&&(!py||py.id!==NAV.pid||gameMs()>=py.at+HP_LEN)){clearNav();if(PLAYING)toast('🎉 '+a.nm+"'s party is over.",3);}}   /* (hunt round 4 C06: no way to a party that has ended) */
+  if(NAV&&NAV.id==='party'&&NAV.pid){const a=MP.peers.get(NAV.peer),py=a&&a.py;if(!a){clearNav();if(PLAYING)toast('🎉 The party is off: your friend left the game.',3);}else if(!py||py.id!==NAV.pid||gameMs()>=py.at+HP_LEN){clearNav();if(PLAYING)toast('🎉 '+a.nm+"'s party is over.",3);}}   /* (hunt 8 C04) the host went offline: no arrow to an empty house */   /* (hunt round 4 C06: no way to a party that has ended) */
   if(!HPT.cur&&HPT.queue.length&&PLAYING&&!CUT&&!fading&&!DANCE.on)hpCard();
   hpLights(dt);dnTick(dt);
   if(!DN_TEST&&DANCE.bot&&(DANCE.on||DANCE.res)){animPerson(DANCE.bot.av,dt,false,1);dnPeer(DANCE.bot,dt);}}   /* 🎵 3 Dec: practice with the Dance Buddy in the game */
@@ -749,8 +749,8 @@ function dnCountSound(){
 function dnHere(){const out=[];if(!MP.grp||!CUR)return out;for(const a of MP.peers.values()){if(!a.av)continue;if(CUR.id==='home'&&a.loc==='visit'&&a.ho===MP.me)out.push(a);else if(CUR.id==='visit'&&VIS.st==='in'&&((a.loc==='home'&&a.peer===VIS.host)||(a.loc==='visit'&&a.ho===VIS.host&&a.peer!==MP.me)))out.push(a);}return out;}
 /* the disco floor of this house (world x,z and its floor), only with a disco ball in the house too */
 function dnFloor(){if(!CUR||!S)return null;
-  if(CUR.id==='home'){const f=S.home.items.find(it=>it.t==='discofloor');if(!f)return null;const L=LOC.home;return{x:L.ox+f.x,z:L.oz+UPZ*(f.f|0)+f.z,fl:f.f|0,L,item:HOME_ITEMS.get(f.u)?.g};}
-  if(CUR.id==='visit'&&LOC.visit&&LOC.visit.items){let f=null;for(const g of LOC.visit.items.children){const r=g.userData.row;if(!r)continue;if(r.t==='discofloor'&&!f)f=g;}if(!f)return null;return{x:f.position.x,z:f.position.z,fl:f.userData.fl|0,L:LOC.visit,item:f};}
+  if(CUR.id==='home'){const mf=dnMyFloor(),fs=S.home.items.filter(it=>it.t==='discofloor'),f=fs.find(it=>(it.f|0)===mf)||fs[0];   /* (hunt 8 C05) the disco floor on your storey */if(!f)return null;const L=LOC.home;return{x:L.ox+f.x,z:L.oz+UPZ*(f.f|0)+f.z,fl:f.f|0,L,item:HOME_ITEMS.get(f.u)?.g};}
+  if(CUR.id==='visit'&&LOC.visit&&LOC.visit.items){let f=null;for(const g of LOC.visit.items.children){const r=g.userData.row;if(!r)continue;if(r.t==='discofloor'&&(!f||(f.userData.fl|0)!==dnMyFloor()&&(g.userData.fl|0)===dnMyFloor()))f=g;}if(!f)return null;return{x:f.position.x,z:f.position.z,fl:f.userData.fl|0,L:LOC.visit,item:f};}
   return null;}
 function dnMyFloor(){const L=CUR;return L?Math.round((P.z-L.oz)/UPZ):0;}
 function dnCan(){if(DANCE.on||DANCE.ask||DANCE.mine||DANCE.res||P.ride||CUT)return false;const f=dnFloor();return !!f&&f.fl===dnMyFloor();}   /* 🎵 3 Dec (owner): practice with the Dance Buddy is always possible, friends or not */
@@ -4440,7 +4440,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
   if(ph==='gather')hint='Grab a seat: tap the table! The regulars are coming over…';
   else if(ph==='lobby')hint=host?`${v.seats.length} at the table. Tap <b>🎩 Start the game</b>: the regulars walk over and fill the empty seats.`:`Waiting for ${esc(dnNm(v.hostNm))} to start…`;
   else if(ph==='roles')hint=R?`You are <b style="color:${R.c}">${R.i} ${R.n}</b>. ${R.t}${mafia?' Your partner: '+v.seats.filter(s=>s.r==='m'&&s.k!==mfMe()).map(s=>esc(dnNm(s.nm))).join(', '):''}`:'';
-  else if(ph==='night')hint=(MF.act.np&&!iAmGhost?`✔ You picked <b>${esc(dnNm((v.seats.find(s=>s.k===MF.act.np)||{}).nm||''))}</b>. `:'')+(iAmGhost?'👻 You watch from the shadows.':me.r==='t'?'Close your eyes… 😴 The town sleeps.':me.r==='m'?'🎩 Pick someone to catch (your partner sees your pick).':me.r==='d'?'🩺 Pick someone to protect.':'🔍 Pick someone to check.');
+  else if(ph==='night')hint=(MF.act.np&&!iAmGhost?`✔ You picked <b>${esc(dnNm((v.seats.find(s=>s.k===MF.act.np)||{}).nm||''))}</b>. `:'')+(!me?'👀 A game is on. You can watch, and join the next one.':iAmGhost?'👻 You watch from the shadows.':me.r==='t'?'Close your eyes… 😴 The town sleeps.':me.r==='m'?'🎩 Pick someone to catch (your partner sees your pick).':me.r==='d'?'🩺 Pick someone to protect.':'🔍 Pick someone to check.');
   else if(ph==='dawn'||ph==='verdict'||ph==='end')hint=esc(v.ev);
   else if(ph==='day')hint=(v.ev?esc(v.ev)+' ':'')+(me&&!me.al?'👻 Watch the talk.':'Talk, then tap <b>Ready to vote</b>.');
   else if(ph==='vote')hint='Tap who you think is Mafia (or Skip).';
@@ -4460,6 +4460,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
   else if(ph==='day'&&me&&me.al)actions=MF.act.rd?`<span class="mfWait">✅ Ready. Waiting for the others…</span>`:`<button class="btn butter" data-mf="rd:1">🗳️ Ready to vote</button>`;
   else if(ph==='vote'&&me&&me.al)actions=`<button class="btn white${MF.act.vt==='skip'?' picked':''}" data-mf="vt:skip">🙅 Skip</button>`;
   else if(ph==='end')actions=`${host?'<button class="btn mint" data-mf="again">🔁 Back to the table</button>':''}<button class="btn white" data-mf="leave">👋 Leave the table</button>`;
+  if(!me&&!['lobby','gather','end'].includes(ph))actions+=`<button class="btn white" data-mf="close">👀 Close</button>`;   /* (hunt 8 C07) someone watching without a seat can close the panel */
   /* the phrases */
   if(host&&!['lobby','gather','end'].includes(ph))actions+=`<button class="btn white mfEnd" data-mf="end">🛑 End game</button>`;   /* the host can stop a game, so others can join again */
   let chat='';if(me&&ph!=='lobby'&&ph!=='roles'&&ph!=='end'&&!(ph==='night'&&me.al)){

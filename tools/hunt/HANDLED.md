@@ -109,3 +109,18 @@ Round 5 and 6 rechecks by Codex (on 5dd9082): all fixed except round 6 B02 (the 
 | C03 pizza timer runs while you look up the flat number | yes (~6 s of 75) | 1 | not fixed (grade 1) |
 | A01 Christmas scenery ~20k triangles at Flower Corner | yes (counts) | 1 | NOT FIXED: owner's job 2 "lag + light" |
 | A02 VIP pizza name-tag textures not freed | yes (counts) | 1 | NOT FIXED: lag job |
+
+## Round 8 (handled 5 Dec, stamp 2026120508)
+Round 7 rechecks by Codex (on 4b49b80): all four fixed (club seat, 31 Dec Calendar, darts label, dark-mode gift name).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 Mafia table at night, no seat: broken panel, TypeError | yes: `mfUiDraw` night hint read `me.r` with no seat | 2 | FIXED: someone without a seat gets "A game is on. You can watch…" |
+| C07 Mafia panel for a watcher: no close, covers the hallway button | yes: no action button for someone without a seat | 2 | FIXED: "👀 Close" button for a watcher during a game |
+| C02 Clothes Shop sells a colour you own again | yes: `ACT.clobuy` had no owned check | 2 | FIXED: "✔ You have it" (no buy) on an owned colour; the buy refuses it too |
+| C03 host at the home mirror puts the guest outside | yes: `visTick` counted loc `studio` as away | 2 | FIXED: host in the studio after being home counts as home |
+| C04 party arrow stays after the host goes offline | yes: `hpTick` cleared only with the host online | 2 | FIXED: host gone = arrow cleared, toast "The party is off" |
+| C05 two disco floors: only the first in the save offers Dance! | yes: `dnFloor` took the first | 2 | FIXED: the floor on your storey first (home and visit) |
+| C06 guest sits on the host's occupied sofa | yes: no taken check in homes | 1→2 (same as round 7 C01: both vanish) | FIXED: `homeSeatBy` checks friends sitting there (host and guests), "Taken by <name>" |
+| B01 Just me dance shows a second lane | yes | 1 | not fixed (grade 1, layout) |
+| A01 mirror preview geometries not freed | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 temporary dancer geometry not freed | yes (counts) | 1 | NOT FIXED: lag job |
