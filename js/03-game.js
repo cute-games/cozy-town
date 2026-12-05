@@ -1742,7 +1742,7 @@ function mpSay(m,e){if(!MP.grp)return;const say={id:(++MP.said)+'-'+(Date.now()%
   const txt=m!==undefined?QUICK[m]:EMOS[e];floatText(txt,P.x-Math.sin(P.yaw)*1.2,2.0,P.z-Math.cos(P.yaw)*1.2,{h:.5});SFX.pop();if(MP.peers.size)qEvent('mproom');}
 const PLACE_OF={city:'📍 In town',home:'🏠 At home',studio:'👗 Changing clothes',market:'🍎 At the Market',cafe:'☕ At the Café',pets:'🐾 At the Pet Shop',flowers:'🌷 At the Flower Shop',clothes:'👗 At the Clothes Shop',toys:'🧸 At the Toy Store',bakery:'🥐 At the Bakery',icecream:'🍦 At the Ice Cream Shop',library:'📚 At the Library',school:'🏫 At School',fire:'🚒 At the Fire Station',treepark:'🌲 At the Tree Park'};
 /* ===================== 🏡 Friends Lane: everyone gets a house, and you can visit if they let you in ===================== */
-PLACE_OF.beach='🏖️ At the Beach';
+PLACE_OF.beach='🏖️ At the Beach';PLACE_OF.mafia='🎩 At the Velvet Room';PLACE_OF.salon='✂ At the Hair Salon';PLACE_OF.vet='🩺 At the Vet Station';   /* hunt C04 5 Dec: these showed "In town" */
 const LANE={own:[],slotOf:new Map(),mine:null,t:9,free:null};   /* mine: your lot (always there, also when you play alone) */
 const VIS={host:null,nm:'',id:'',st:'',t:0,hm:'',seenHome:false,away:0};
 const HOST={seen:new Set(),queue:[],cur:null,an:null,until:0,ct:0};

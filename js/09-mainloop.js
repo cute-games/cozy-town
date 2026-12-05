@@ -756,7 +756,7 @@ const DN_SPIN_MS=4500;
 function dnPickOf(){if(!DN_PICK.set){DN_PICK.hard=!SET.danceEasy;DN_PICK.set=true;}return {k:DN_SONG_KEYS.includes(DN_PICK.k)?DN_PICK.k:'c',hard:DN_PICK.hard};}
 function dnAsk(){const here=dnHere();
   if(!here.length){dnSongScreen('solo',null);return;}
-  openPanel(`<div class="hd"><h2>🕺 Dance!</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><div class="row wrap dnWho"><button class="btn butter" data-a="dnwho:">🤖 Practice with Dance Buddy</button>${here.map(a=>`<button class="btn mint" data-a="dnwho:${esc(a.peer)}">💃 ${esc(a.nm)}</button>`).join('')}</div><p class="dnSongNote">Practice gives no coins.</p>`,{bottom:true});}
+  openPanel(`<div class="hd"><h2>🕺 Dance!</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><div class="row wrap dnWho"><button class="btn butter" data-a="dnwho:">🐾 Practice (just me or my pet)</button>${here.map(a=>`<button class="btn mint" data-a="dnwho:${esc(a.peer)}">💃 ${esc(a.nm)}</button>`).join('')}</div><p class="dnSongNote">Practice gives no coins.</p>`,{bottom:true});}
 ACT.dnwho=p=>{closePanel();if(!p){dnSongScreen('solo',null);return;}const a=MP.peers.get(p);if(a&&dnHere().includes(a))dnSongScreen('host',p);else toast('💛 They are not here anymore.',2.4);};
 ACT.dnask=ACT.dnwho;
 function dnSongLen(song){return fmtClock(song.loop.duration);}
