@@ -864,12 +864,12 @@ function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;for(const k of C.k
   CUT=null;document.body.classList.remove('cut','tch');tcBar(null);if(UI.open)closePanel();resize();P.cy=0;P.x=L.ox;P.z=L.oz-1.8;P.yaw=Math.PI;P.pitch=0;change();jobHud(true);
   const d=tc();setTimeout(()=>toast(d.done>=TC_MAX?'🌟 All your classes are done today! More tomorrow.':'📚 Great job! Mrs. Maple will message you about your next class.',3.6),500);}
 function calHolidayLine(){const d=realDate();let t='';   /* 🎉 the month's holiday, in a line a child understands (run 4, stage 3) */
-  if(nyeParty(d))t='🎉 Happy New Year! Party hats and confetti for everyone today!';else if(schoolParty(d))t='🎈 School party day! Balloons at the school: talk to a teacher for a little globe.';
-  else if(HOL.cur==='halloween')t='🎃 Halloween month! Costumes at the Clothes Shop, little ghosts in town, and the spooky path at the Flower Corner after 18:00.';
+  const day=nyeParty(d)?'🎉 Happy New Year! Party hats and confetti for everyone today!':schoolParty(d)?'🎈 School party day! Balloons at the school: talk to a teacher for a little globe.':'';   /* (hunt 7 B02) the day's party comes first, the month's holiday (Santa, fireworks) stays */
+  if(HOL.cur==='halloween')t='🎃 Halloween month! Costumes at the Clothes Shop, little ghosts in town, and the spooky path at the Flower Corner after 18:00.';
   else if(HOL.cur==='valentine')t="💝 Valentine's month! The heart fountain and pink petals are at the Flower Corner.";
   else if(HOL.cur==='easter')t=`🐰 Easter month! The bunny hid 25 eggs around town. You found ${eggState().f.length} of 25.`;
   else if(HOL.cur==='xmas')t='🎄 Christmas month! The big tree and Santa are at the Flower Corner. Santa has coins for you once a day!'+(nyeFireworks(d)?' 🎆 Fireworks tonight from 19:00!':'');
-  return t?`<p class="ph-sub hol">${t}</p>`:'';}
+  t=[day,t].filter(Boolean).join(' ');return t?`<p class="ph-sub hol">${t}</p>`:'';}
 function skyIc(){const n=nightF(S.time)>.5;return WX.rain>.55?'🌧️':WX.snow>.55?'🌨️':WX.sky>.5?'☁️':n?'🌙':'☀️';}   /* the sky as the clock chip shows it (the calendar's today too) */
 function calBody(){const i0=wdIdx(),n=daysToShow();   /* 🕰️ the week: weekday names only, no day numbers (run 4) */
   let h=`<p class="ph-sub"><b>Today is ${wdName()}!</b> ${isShowDay()?(showDone()?'You did the 🏆 Pet Show today. The next one is next Saturday!':S.time>=PS_OFF?'Today\'s 🏆 Pet Show is over. The next one is next Saturday!':`🏆 It's Pet Show day! Bring your pet to the park from ${clockStr(PS_ON)} to ${clockStr(PS_OFF)}!`):`🏆 Pet Show in ${n} day${n>1?'s':''}: on Saturday, ${clockStr(PS_ON)} to ${clockStr(PS_OFF)}, in the park.`}</p>`;   /* ("Today is…" comes first, above the week: on a short screen it was below the fold; run 4, stage 3) */

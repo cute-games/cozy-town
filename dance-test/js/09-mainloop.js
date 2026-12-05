@@ -4368,10 +4368,11 @@ function mfThrow(){if(!MFD.on||MFD.n>=3||MFD.fly.length)return;const L=LOC.mafia
     if(sc>=50)SFX.yay();else if(sc>0)SFX.coin();else SFX.no();popText(sc>0?'+'+sc:'miss',sc>=50?'coin':'');
     if(MFD.round.length>=3){const tot=MFD.round.reduce((a,b)=>a+b,0);MFD.rounds.push(tot);if(tot>MFD.best){MFD.best=tot;if(tot>0)toast('⭐ '+tot+'!',2);}}mfDartDraw();}});}
 const MF_LEAVE_T={icon:'👋',label:'Leave the table',act:()=>{mfLeaveGame();P.sit=null;}};   /* (Codex 04) at the Mafia table the action button leaves, it doesn't 'stand up' and sit you back down */
-const MFD_T={icon:'🎯',label:()=>MFD.n<3?'Throw 🎯 '+(3-MFD.n):MFD.fly.length?'🎯 …':'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
-function mfSeatTaken(sp){return(MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3);}
+const MFD_T={icon:'🎯',label:()=>MFD.fly.length?'🎯 …':MFD.n<3?'Throw 🎯 '+(3-MFD.n):'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
+function mfSeatTaken(sp){if((MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3))return'a regular';const L=LOC.mafia;
+  for(const a of MP.peers.values())if(a.loc==='mafia'&&a.st&&Math.hypot(a.rx-(L.ox+sp.x),a.rz-(L.oz+sp.z))<.3)return a.nm;return'';}   /* (hunt 7 C01) a friend sitting there takes the seat too */
 function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry),bar=sp.grp==='bar';
-    inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?.95:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>mfSeatTaken(sp)?'Taken by a regular':'Sit down',act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
+    inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?.95:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>{const w=mfSeatTaken(sp);return w?'Taken by '+w:'Sit down';},act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
       const bk=sp.via&&sp.via.length?sp.via[0]:[sp.x+fx*.6,sp.z+fz*.6];P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined,bk:[L.ox+bk[0],L.oz+bk[1],sp.ry+Math.PI]};   /* (Codex N01) standing up puts you back in the aisle, never inside the counter */P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
       if(sp.grp==='bar'){toast('🍹 "What\'ll it be, kid?"',2.4);setTimeout(()=>{if(P.sit&&mfIn())mfMenu();},700);}else toast('Comfy! Move to stand up.',2);}});}
   inter(L,{x:12.5,z:0,r:2.8,y:1.7,icon:'🍹',label:'Order at the bar',act:()=>mfMenu()});

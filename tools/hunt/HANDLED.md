@@ -93,3 +93,19 @@ Round 5 rechecks by Codex: not valid. Codex tested 97a2163 (the lock commit, bef
 | A01 home shop thumbnails keep geometries | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
 | A02 stable road facing town submits ~870k triangles | yes | 2 | NOT FIXED: lag job |
 | A03 first horse-return path 41-47 ms | yes | 1 | not fixed (grade 1, lag job) |
+
+## Round 7 (handled 5 Dec, stamp 2026120507)
+Round 5 and 6 rechecks by Codex (on 5dd9082): all fixed except round 6 B02 (the name button `.mpl` kept `color:var(--ink)`).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| R6 B02 dark-mode locked gift name still light on cream | yes: `.mpl` sets its own colour | 1 | FIXED (CSS): the name button on a locked card uses the dark text too |
+| C01 two players sit on the same Velvet Room seat | yes: `mfSeatTaken` checked regulars only | 2 | FIXED: a friend sitting there (presence `st`, same room, within 0.3 m) takes the seat; label "Taken by <name>" |
+| B02 Calendar on 31 Dec drops Santa and the fireworks line | yes: `calHolidayLine` used else-if | 2 | FIXED: the New Year (or school party) line comes first, the month's holiday line stays |
+| C02 darts button says "Throw 2" while a dart flies, press ignored | yes: label checked the count before the flight | 1 | FIXED (label order): shows "🎯 …" while a dart flies |
+| B01 bar purchase toast covers part of the Gelato row on a sideways iPhone | yes | 1 | not fixed (grade 1, toast placement is shared UI) |
+| B03 open Calendar keeps the sun after snow starts | yes | 1 | not fixed (grade 1; reopening refreshes) |
+| B04 you can walk through Santa | yes | 1 | not fixed (grade 1; Christmas tree/lights are owner's job 4g) |
+| B05 friends see a zip-line rider upright, no handle | yes | 1 | not fixed (grade 1, needs a new presence field) |
+| C03 pizza timer runs while you look up the flat number | yes (~6 s of 75) | 1 | not fixed (grade 1) |
+| A01 Christmas scenery ~20k triangles at Flower Corner | yes (counts) | 1 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 VIP pizza name-tag textures not freed | yes (counts) | 1 | NOT FIXED: lag job |
