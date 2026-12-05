@@ -522,7 +522,7 @@ function openSettings(){const fromTitle=!PLAYING;
     <div class="opt"><span>✂️ Hairstylist job</span><button class="btn white" data-a="hstutgo">📖 Show me the tips</button></div>
     <div class="opt"><span>📸 Photographer job</span><button class="btn white" data-a="pttutgo">📖 Show me the tips</button></div>
     <!-- (27 Nov 2026, owner: the notepad is gone, so its switch is too; the pages stay in the save) -->
-    ${PLAYING&&S&&S.pets.length?`<div class="opt"><span>🐾 Pets</span><span class="row" style="margin:0"><button class="btn mint" data-a="fetchpets">🐾 Bring my pets to me</button>${S.pets.length>1?'<button class="btn sky" data-a="mypets">🐾 My pets</button>':''}</span></div>`:''}
+    ${PLAYING&&S&&S.pets.length?`<div class="opt"><span>🐾 Pets</span><span class="row" style="margin:0"><button class="btn mint" data-a="fetchpets">🐾 Bring my pets to me</button><button class="btn sky" data-a="mypets">🐾 My pets</button></span></div>`:''}
     ${PLAYING?'<div class="opt"><span>Stuck somewhere?</span><button class="btn mint" data-a="gohome">🏠 Take me home</button></div>':''}
     ${socOn()?`<div class="opt"><span>🌍 World chat</span><button class="btn ${SET.wchat!==false?'mint':'white'}" data-a="swchat" aria-pressed="${SET.wchat!==false}">${SET.wchat!==false?'💬 On':'Off'}</button></div>`:''}
     ${MV.on?'<div class="opt"><span>📱 Another iPad or phone</span><button class="btn sky" data-a="mvopen">📦 Move my game</button></div>':''}

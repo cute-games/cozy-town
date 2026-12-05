@@ -63,3 +63,18 @@ Round 3 rechecks by Codex: C02, B02 both fixed.
 | C03 Market buys eggs/milk after closing | yes | 1 | not fixed (grade 1) |
 | A01 garden badge textures not freed | yes (counts) | 1 | not fixed (grade 1, lag job) |
 | A02 full Map still draws the whole town behind it | yes | 2 | NOT FIXED: owner's job 2 "lag + light" |
+
+## Round 5 (handled 5 Dec, stamp 2026120505)
+Round 4 rechecks by Codex: B01, C01, C06, C02, C04, C05, C07, B02 all fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 license unreachable with one pet (Settings shows My pets only with 2+ pets) | yes: `openSettings` gate `S.pets.length>1`; the license strip lives in My pets | 2 | FIXED: Settings shows 🐾 My pets with any pet |
+| C03 beach timetable promises a bus home every morning 8:00-9:30 | yes: `busSess` runs the morning bus only on days with no trip | 2 | FIXED (text): card and beach board say "on a day with no trip" |
+| C02 school tap on a listening child warns a goofing child ~100 px away | yes: `tcTap` always preferred a goofing child within 1.2 x radius | 2 | FIXED: a tap right on a child (within half the radius, clearly nearer than the goofer) picks that child |
+| C04 Pet Show scores a different paw spot than the one drawn (slow frames) | yes: `ACT.pstap` re-read the clock (`psPos`) at tap time | 2 | FIXED: the tap scores the drawn spot (`C.vis`) |
+| B01 two wall cupboards accepted at the same spot | yes: `decoUpdate` checked hanging things only against the wall | 2 | FIXED: hanging things can't overlap another hanging thing at the same height (one above another is fine) |
+| B03 bear lock omits the healthy weeks | yes: `bigLock` text (level 2 text was also wrong) | 1 | FIXED (copy): level 2 and 3 texts list wins and healthy weeks as `LIC_NEED` |
+| B02 repeated wrong marks on one homework answer each count | yes, by design as written | 1 | not fixed (grade 1) |
+| A01 school students and planes not freed | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 designer Move/Cancel grows geometry | yes (counts) | 2 | NOT FIXED: lag job |
+| A03 Pet Show rivals not freed | yes (counts) | 2 | NOT FIXED: lag job |
