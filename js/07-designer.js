@@ -699,7 +699,8 @@ function clawResult(){const C=CUT,K=C.K;
   const msg=C.res==='slip'?'😱 So close! It slipped out of the claw!':pick(['😅 Missed! Try to stop right above a capsule.','🙈 Nothing this time! Aim for the middle of a capsule.','😮 Almost! Watch the claw carefully.']);
   openPanel(`<div class="hd"><h2>${C.res==='slip'?'Oh no!':'No prize this time'}</h2><div class="chip">🪙 <b>${S.coins}</b></div></div><p class="line">${msg}</p>
     <div class="row"><button class="btn butter" data-a="clawagain" ${S.coins<CLAW_COST?'disabled':''}>🕹️ Try again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>${S.coins<CLAW_COST?'<p class="note">Not enough coins for another try.</p>':''}`,{bottom:true,lock:true});}
-function clawTidy(C){const K=C.K;if(C.pop){K.g.remove(C.pop.g);C.pop=null;}if(C.drop){K.g.remove(C.drop.g);C.drop=null;}if(C.hold){K.caps.push(C.hold);C.hold=null;}if(C.fell){K.caps.push(C.fell.c);C.fell=null;}}
+function clawTidy(C){const K=C.K;if(C.pop){K.g.remove(C.pop.g);mpFreeAv(C.pop.g);C.pop=null;}if(C.drop){K.g.remove(C.drop.g);mpFreeAv(C.drop.g);C.drop=null;}   /* (hunt r22 A01) the opened capsule and the won one are freed (their shapes; colours are shared) */
+  if(C.hold){K.caps.push(C.hold);C.hold=null;}if(C.fell){K.caps.push(C.fell.c);C.fell=null;}}
 function clawEnd(){const C=CUT;if(!C||!C.claw)return;const K=C.K,L=LOC.toys;clawTidy(C);K.x=K.rx;K.z=K.rz;K.y=K.ry;K.open=.1;clawPose(K);
   CUT=null;document.body.classList.remove('cut');if(UI.open)closePanel();P.x=L.ox+K.mx+1.35;P.z=L.oz+K.mz;const a=psLook(L.ox+K.mx,1.5,L.oz+K.mz);P.yaw=a.yaw;P.pitch=0;change();}
 /* 📚 Teacher job: Mrs. Maple, the school director, texts you which class to teach. Find the room in the school

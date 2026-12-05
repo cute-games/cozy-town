@@ -609,7 +609,7 @@ function buildBeach(){
     sph(g,.09,'#ffffff',0,0,0,{s:[1,1,2.2],ws:8,hs:6,ol:.01});BEACH.gulls.push({g,w,a:i*2.1,r:9+i*4,cx:30+i*6,cz:-4+i*5,y:7+i*1.4,sp:.22+i*.05});}
   buildBus();
   return L;}
-function castleShow(){const C=BEACH.castle;if(C){C.parts.forEach((p,i)=>p.visible=i<=BEACH.stage);C.col.cr=BEACH.stage>0?1.15:.01;}}   /* (hunt r19 C03) the flat sand patch alone doesn't block walking */
+function castleShow(){const C=BEACH.castle;if(C){C.parts.forEach((p,i)=>p.visible=i<=BEACH.stage);C.col.cr=BEACH.stage>0?1.15:-1;}}   /* (hunt r19 C03, r22 recheck) the flat sand patch alone doesn't block walking (a radius below 0 never pushes anyone) */
 function castleTap(){const C=BEACH.castle;if(!C)return;if(!cool('castle',.3)){SFX.tap();return;}
   if(BEACH.stage>=5){BEACH.stage=0;castleShow();SFX.pop();toast('🌊 Swoosh! A little wave made the sand smooth again. Build a new sand castle!',3);return;}
   BEACH.stage++;castleShow();SFX.pop();addXP('sport',2);floatText(BEACH.stage>=5?'🏰':'+⭐',C.x,1.9,C.z,{h:.5});

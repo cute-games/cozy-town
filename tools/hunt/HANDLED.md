@@ -252,3 +252,18 @@ Rechecks (round 20): r18 C01, C02, A01 pass; r18 A02 partly (drawing came back d
 | r19 A01 Library 21.9k triangles facing the exit, r20 A01 farm ~25k triangles off-screen | yes | 1 | lag candidates, next passes |
 | r20 B01 teacher floats for watchers, B03 wrong horse coat for watchers, B04 vet dog on floor for watchers, B05 pizza box missing for watchers | yes (watcher view) | 1 | not fixed (grade 1), next passes: B03 first (`farmPeer` keeps `a.fh`) |
 | r21 B01 swing/slide riders stand still for watchers, B02 salon customer invisible for watchers, B03 floating on apartment stairs for watchers | yes (watcher view) | 1 | not fixed (grade 1), next passes |
+
+## Round 22 (handled 6 Dec 00:xx Vilnius, stamp 2026120601)
+Rechecks: r19 C01, r21 C01, r21 A01 pass; Flower Shop stands look the same; r18 A02 arrival hold passes (fade edges still draw, grade 1); r19 C03 partly (0.31 m block at the centre) -> fixed below.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r22 C03 Friends Go in the Pet Shop lands on floor 1 when the friend is upstairs | yes: `warpTo` never used the friend's height (`a.tcy`) | 2 | FIXED: in the Pet Shop you land on the friend's floor, on a spot of that floor (`psSupport`), else at the friend's spot |
+| r22 A01 claw machine: opened capsule and won capsule shapes kept after Done | yes: `clawTidy` only removed them | 2 | FIXED: `clawTidy` frees their shapes (`mpFreeAv`; colours are shared) |
+| r19 C03 rest: flat sand patch still blocks 0.31 m at its centre | yes: radius .01 + body radius | 1 | FIXED: radius -1 at stage 0 (never pushes) |
+| r22 B02 second-floor card promises "nothing moves" but stair-spot furniture goes to My stuff | yes: wrong words | 1 | FIXED (text): "anything standing where the stairs go is put in My stuff" |
+| r22 lag: capybara 34 spheres of 30x22 segments (42,840 tris per capybara) | yes | 2 | FIXED (lag): 22x16 segments, 22,440 tris per capybara (-20.4k; tools/hunt/LAG.md) |
+| r22 C04 tied Mafia night picks favour the earlier seat, no explanation | yes | 1 | MAIN CHAT (Mafia rework, claude/mafia-v3) |
+| r22 C01 claw Play button on at the daily cap (no coins taken, toast says empty) | yes | 1 | not fixed (grade 1) |
+| r22 C02 Pet a friend's pet through the Pet Shop floors | yes | 1 | not fixed (grade 1) |
+| r22 B01 claw idle for watchers, B04 ducks feed only for the feeder, B03 shoes in the Duck Dock deck for watchers | yes (watcher view) | 1 | not fixed (grade 1) |
+| r18 A02 fade edges still draw while opaque | yes | 1 | not fixed (grade 1, lag only) |
