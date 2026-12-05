@@ -4240,7 +4240,7 @@ const MF_SPOTS=[
   [11.1,-1.8,Math.PI/2,'s',.3,[[10.35,-1.8]],'bar'],[11.1,-.6,Math.PI/2,'s',.3,[[10.35,-.6]],'bar'],[11.1,.6,Math.PI/2,'s',.3,[[10.35,.6]],'bar'],[11.1,1.8,Math.PI/2,'s',.3,[[10.35,1.8]],'bar'],
   [7.6,3.25,Math.PI/2,'s',0,[[7.6,2.35]],'booth1'],[8.8,3.25,-Math.PI/2,'s',0,[[8.8,2.35]],'booth1'],[10.0,3.25,Math.PI/2,'s',0,[[10.0,2.35]],'booth2'],[11.15,3.25,-Math.PI/2,'s',0,[[10.45,2.4],[11.15,2.4]],'booth2'],
   [6.0,2.35,0,'t',0,null,'juke'],[6.85,2.3,0,'t',0,null,'juke'],[8.0,-1.2,0,'t',0,null,'trio'],[8.85,-1.75,0,'t',0,null,'trio'],[8.95,-.75,0,'t',0,null,'trio'],
-  [8.5,-6.15,0,'t',0,[[8.7,-5.4]],'dart'],[9.15,-6.0,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
+  [6.85,-5.3,0,'t',0,[[8.7,-5.4]],'dart'],[11.0,-6.5,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
     if(pose==='t'&&grp){const c=MF_GRP[grp];ry=mfFace(x,z,c[0],c[1]);}return{x,z,ry,pose,h,room:mfRoomOf(x,z),ra:Math.atan2(x,z),via:via||[],grp};});
 const mfRing=a=>[Math.sin(a)*MF_RING,Math.cos(a)*MF_RING];
 function mfArc(pts,a1,a2){let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const n=Math.ceil(Math.abs(d)/.4);for(let i=1;i<n;i++)pts.push(mfRing(a1+d*i/n));}
