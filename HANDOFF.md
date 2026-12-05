@@ -18,6 +18,7 @@
 - Lag (owner 5 Dec): each pass also cuts one or two big triangle costs without a visible change; log in tools/hunt/LAG.md.
 
 - 5 Dec 16:xx: round 16 handled (stamp 2026120514): Mafia head tap measures to the seated person (r13 C01 again), a guest's Pet/Play reaches the named pet (C01), vet check-up goes on anywhere upstairs (C02), clinic staff on the other floor hidden (A01: -2.7k tris, -15 draws upstairs; tools/hunt/LAG.md). Not fixed: grade 1 (C03, B01-B03). Quick kit: no new fails vs main. Round 17 sent to Codex after the push.
+- 5 Dec 17:xx: round 17 handled (stamp 2026120515): Pet Show picker left open past closing checks again (C01), guest Pet/Play finds the right pet when two share a name (C02, kind + colour sent), kale leaves fewer segments (A01, -3.5k tris per ripe bed). Not fixed: grade 1 (B01-B03, A02, A03). Quick kit: no new fails vs main. Round 18 sent to Codex after the push.
 
 ## 4 Dec 2026 day: the club, made to look great and playable (branch `claude/club-v2`, stamp 2026120409, PR #88, the owner merges; backup `backup-2026-12-04c` = main 62ccced)
 - Club models block "the club's own models" in `js/09-mainloop.js` (before `buildMafia`): gramophone, clock, fireplace (teardrop flames, animated, glow), sconce, dartboard, cards/chips, bottles, neon signs, 11 code-painted pictures (MF_PAINT); Codex added mfMChesterfield, mfMBarStool, mfMBoothBench. Each scored by a critic alone in the studio (`/home/claude/w/studio.py` makes contact sheets): 7-8/10.

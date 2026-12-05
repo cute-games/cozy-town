@@ -211,3 +211,13 @@ Rechecks: 12 of 13 pass. 13 C01 (Mafia head tap) picked the next seat: fixed aga
 | r16 A01 Nurse Penny drawn from upstairs (2.7k tris, 15 draws) | yes | 1 | FIXED (lag): staff on another floor are hidden (`floorVis`) |
 | r16 C03 classes after hours | yes | 1 | not fixed (grade 1, rule choice) |
 | r16 B01-B03 | yes | 1 | not fixed (grade 1) |
+
+## Round 17 (handled 5 Dec 17:xx, stamp 2026120515)
+Rechecks: r13 C01, r16 C01 (distinct names), r16 C02, r16 A01 all pass.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r17 C01 Pet Show picker left open past 20:00 / into Sunday still starts a show and pays | yes: `ACT.psgo` never checked the hours again | 2 | FIXED: picking checks hours, today's result and sickness again; if not ok, the normal Pet Show message shows |
+| r17 C02 two pets with the same name: a guest's Pet/Play reaches the wrong one | yes: the owner matched by name only | 2 | FIXED: the guest also sends the pet's kind and colour; older friends work as before |
+| r17 A01 three ripe kale beds ~33.7k triangles | yes | 2 | FIXED (lag): fewer segments on kale leaves, one ripe bed 16,864 -> 13,312 triangles (tools/hunt/LAG.md) |
+| r17 B01 stale guest pet card says success | yes | 1 | not fixed (grade 1) |
+| r17 A02, A03, B02, B03 | yes | 1 | not fixed (grade 1) |

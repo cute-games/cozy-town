@@ -4,6 +4,7 @@ Each hunt pass cuts one or two big triangle costs; proof = triangles before -> a
 | Pass | Object | Spot | Before | After | Looks the same? |
 | --- | --- | --- | ---: | ---: | --- |
 | 5 Dec 16:xx (round 16 A01) | Clinic staff on the other floor (Nurse Penny upstairs; the 3 upstairs vets downstairs) hidden by `floorVis` | Vet Room 1 (-3.45,-0.25) / Room 2 (3.8,1.25) / reception (0,2.7), iPad | 15,610 / 13,818 / 16,060 tris; 47 / 42 / 33 draws | 12,892 / 11,088 / 16,048 tris; 32 / 26 / 32 draws | yes (Sonnet helper: rooms the same; only the window view's snow differs, from the weather at a different game hour) |
+| 5 Dec 17:xx (round 17 A01) | Ripe kale leaves in the garden: main leaf 9x7 -> 9x6 segments, curls 7x5 -> 7x4 (`buildWinterCrop`) | one ripe kale bed alone, same camera, close and garden distance | 16,864 tris per bed (3 beds 50.6k) | 13,312 per bed (3 beds 39.9k: -10.7k) | yes at garden distance; close-up: 1-2 px rim kinks only (Sonnet helper, 2nd try; a first try with fewer segments, 10,912, looked slightly more angular close up and was undone) |
 
 Candidates (measured by Codex, not cut yet):
 - town batches seen across the lake: Tree Park Hard finish looking west 918,006 tris / 616 draws (away: 133,668 / 27) (round 13 A02); Duck Dock facing town 914k / 650 draws (away: 200k / 46) (round 15 A01).

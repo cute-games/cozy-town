@@ -288,10 +288,10 @@ function buildWinterCrop(g,seed,stage){
         const a=j*TAU/n+.24,L=new THREE.Group();
         L.rotation.y=-a;L.scale.setScalar(s);p.add(L);
         const c=j%2?'#24685e':'#215952',curl=j%2?'#328176':'#2e7167';
-        sph(L,.16,c,.12,.10,0,{s:[1.18,.29,.62],rz:.24,ws:9,hs:7,ol:.009});
+        sph(L,.16,c,.12,.10,0,{s:[1.18,.29,.62],rz:.24,ws:9,hs:6,ol:.009});   /* (hunt 17 A01: fewer segments on the small kale leaves) */
         for(const d of[-1,1]){
-          sph(L,.065,curl,.145,.12,d*.069,{s:[1.2,.46,.66],rz:-d*.24,ws:7,hs:5,ol:.007});
-          if(stage>=2)sph(L,.071,c,.233,.15,d*.039,{s:[1,.50,.70],rz:.40,ws:7,hs:5,ol:.007});
+          sph(L,.065,curl,.145,.12,d*.069,{s:[1.2,.46,.66],rz:-d*.24,ws:7,hs:4,ol:.007});
+          if(stage>=2)sph(L,.071,c,.233,.15,d*.039,{s:[1,.50,.70],rz:.40,ws:7,hs:4,ol:.007});
         }
         if(stage>=2)box(L,.18,.012,.012,'#559685',.12,.147,0,{rz:.23,center:true,ol:false});
       }
@@ -893,7 +893,7 @@ let FPT=null;
 function openFPet(a,q){FPT={a,q};SFX[PET_TYPES[q.kind].snd]();renderFPet();}
 function renderFPet(msg){const {a,q}=FPT;openPanel(`<div class="who" style="--c:${q.col}">${PET_TYPES[q.kind].icon} ${esc(a.nm)}'s ${esc(q.nm)}</div>${q.h!=null?`<div class="hearts">${hearts(q.h)}</div>`:''}
     <p class="line">${esc(msg||q.nm+' sniffs your hand and wags. Hi!')}</p><div class="row"><button class="btn mint" data-a="fpet:p">💗 Pet</button><button class="btn sky" data-a="fpet:y">${PET_ITEMS[PET_TOY[q.kind]||'ball'].i} Play</button><button class="btn white" data-a="close">Bye!</button></div>`,{bottom:true,onClose:()=>{FPT=null;}});}
-function petByFriend(a,pc){const L=S.pets.filter(d=>!d.stay&&PET_TYPES[d.type]).slice(0,3),N=typeof pc.nm==='string'?pc.nm:null,d=N===null?L[pc.i|0]:L[pc.i|0]&&String(L[pc.i|0].name||'').slice(0,14)===N?L[pc.i|0]:L.find(x=>String(x.name||'').slice(0,14)===N);if(!d)return;   /* a named pet that stayed home gets nothing (hunt 16 C01); older friends send only the place in the list */const y=pc.k==='y';
+function petByFriend(a,pc){const L=S.pets.filter(d=>!d.stay&&PET_TYPES[d.type]).slice(0,3),N=typeof pc.nm==='string'?pc.nm:null,ok=x=>String(x.name||'').slice(0,14)===N&&(typeof pc.kd!=='string'||petKind(x)===pc.kd)&&(typeof pc.c!=='string'||(HEX.test(x.col)?x.col:PET_TYPES[x.type].cols[0])===pc.c),d=N===null?L[pc.i|0]:L[pc.i|0]&&ok(L[pc.i|0])?L[pc.i|0]:L.find(ok);if(!d)return;   /* kind and colour too: two pets can share a name (hunt 17 C02) */   /* a named pet that stayed home gets nothing (hunt 16 C01); older friends send only the place in the list */const y=pc.k==='y';
   d.happy=Math.min(100,d.happy+(y?20:10));const e=PET_ACTORS.find(p=>p.d===d);if(e&&!e.nap)petMove(e,petHearts(d)>=5?'pet.veryHappy':'pet.happyDance');
   toast(`💗 ${a.nm} ${y?'played with':'petted'} ${d.name}!`,2.6);change();}
 /* 🩺 the vet (rules-vet-visit, screens-vet-app): book a 2-hour time between 7:00 and 23:00 (8 windows a day) for your sick pets, on the phone (any time)
