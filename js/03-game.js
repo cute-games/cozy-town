@@ -1736,7 +1736,7 @@ function mpTwin(pr){try{return!!S&&cleanName(pr.nm)===cleanName(S.name)&&JSON.st
 function mpUpsert(p){const pr=p.presence||{};if(!pr.nm)return;let a=MP.peers.get(p.peer);const nm=cleanName(pr.nm),fresh=!a;
   if(!a){a={peer:p.peer,nm,lk:'',x:0,z:0,tx:0,tz:0,ry:0,rx:0,rz:0,rry:0,mv:false,loc:'city',av:null,bub:null,bubT:0,sayId:pr.say&&pr.say.id,twin:mpTwin(pr)};MP.peers.set(p.peer,a);
     if(MP.ready){SFX.yay();toast(a.twin?'📱 Your game is open on your other iPad or phone too!':'👋 '+nm+' is here! Open 👫 Friends to go to them.',3.4);}}
-  a.loc=(typeof pr.loc==='string'&&LOC[pr.loc])?pr.loc:'city';const ok=v=>Number.isFinite(v)&&Math.abs(v)<20000;   /* (4 Dec) the salon, vet and club sit past x 2000: friends there were never drawn */if(ok(pr.x))a.rx=pr.x;if(ok(pr.z))a.rz=pr.z;if(ok(pr.ry))a.rry=pr.ry;a.mv=!!pr.mv;laneFields(a,pr,fresh);
+  a.loc=(typeof pr.loc==='string'&&LOC[pr.loc])?pr.loc:'city';const ok=v=>Number.isFinite(v)&&Math.abs(v)<20000;   /* (4 Dec) the salon, vet and club sit past x 2000: friends there were never drawn */if(ok(pr.x))a.rx=pr.x;if(ok(pr.z))a.rz=pr.z;if(ok(pr.ry))a.rry=pr.ry;a.mv=!!pr.mv;a.ab=typeof pr.ab==='string'&&isApt(pr.ab)?pr.ab:'';laneFields(a,pr,fresh);
   const lk=JSON.stringify(pr.lk||{}),old=!(Number.isFinite(pr.v)&&pr.v>=COZY_BUILD);a.v=Number.isFinite(pr.v)?pr.v:0;if(lk!==a.lk||nm!==a.nm||!a.av||old!==a.old){a.lk=lk;a.nm=nm;a.old=old;mpBuildAv(a,cleanLook(pr.lk));if(fresh){const sp=peerSpot(a)||[a.rx,a.rz,a.rry];a.x=a.tx=sp[0];a.z=a.tz=sp[1];a.ry=sp[2];}}
   const s=pr.say;if(s&&typeof s==='object'&&s.id!==a.sayId){a.sayId=s.id;const txt=Number.isInteger(s.m)&&QUICK[s.m]?QUICK[s.m]:Number.isInteger(s.e)&&EMOS[s.e]?EMOS[s.e]:null;if(txt&&!fresh)mpBubble(a,txt);}
   const bk=JSON.stringify(pr.bl||null);if(bk!==a.bk){a.bk=bk;if(pr.bl)ballFrom(a,pr.bl);else if(!BS.mine&&BS.own===a.peer)ballOwnerGone();}
@@ -1744,7 +1744,10 @@ function mpUpsert(p){const pr=p.presence||{};if(!pr.nm)return;let a=MP.peers.get
   a.zz=pr.zz===1?1:0;a.ob=pr.ob===1?1:0;a.aw=pr.aw===1?1:0;a.st=pr.st===1?1:0;mpExtra(a,pr,fresh);socPeer(a,pr);}
 /* 🕰️ run 4, job 1: there is one clock for everyone (clockNow), so nobody takes a friend's clock any more and presence carries no ck */
 function mpBuildAv(a,look){mpDropAv(a);const p=makePerson(lookToPerson(look));bakePerson(p);const txt='⭐ '+a.nm+(a.old?' · ⏳ older version':''),tg=label(txt,.3);tg.userData.txt=txt;tg.position.y=2.0;p.root.add(tg);p.tag=tg;scene.add(p.root);a.av=p;a.av.root.position.set(a.x,0,a.z);}
-function mpDropAv(a){if(a.av){scene.remove(a.av.root);a.av=null;}a.bub=null;a.lie=false;a.lieK='';if(a.zzs){a.zzs.material.map.dispose();a.zzs.material.dispose();a.zzs=null;}mpPetsDrop(a);}
+function mpDropAv(a){if(a.av){scene.remove(a.av.root);mpFreeAv(a.av.root);a.av=null;}a.bub=null;a.lie=false;a.lieK='';if(a.zzs){a.zzs.material.map.dispose();a.zzs.material.dispose();a.zzs=null;}mpPetsDrop(a);}
+/* (hunt r21 A01) a friend's old body is freed when it is rebuilt (new clothes) or they leave: its baked shapes, name tag and bubble pictures
+   (sprites share one three.js plane: only their own picture and material go) */
+function mpFreeAv(r){r.traverse(o=>{if(o.isSprite){if(o.material.map)o.material.map.dispose();o.material.dispose();}else if(o.isMesh&&o.geometry)o.geometry.dispose();});}
 function mpBubble(a,txt){if(!a.av)return;if(a.bub&&a.bub.parent)a.bub.parent.remove(a.bub);const b=label(txt,.36);b.userData.bub=1;b.position.y=2.45;a.av.root.add(b);a.bub=b;a.bubT=5;SFX.talk();
   if(a.loc===CUR.id)a.av.wave=1.2;toast('⭐ '+a.nm+': '+txt,3.4);}
 function mpSay(m,e){if(!MP.grp)return;const say={id:(++MP.said)+'-'+(Date.now()%1e6)};if(m!==undefined)say.m=m;else say.e=e;MP.grp.presence({say}).catch(()=>{});
@@ -1825,6 +1828,7 @@ function peerSpot(a){const me=CUR.id,VD=VOX-LOC.home.ox;
   if(a.loc==='home')return me==='visit'&&VIS.st==='in'&&VIS.host===a.peer?[a.rx+VD,a.rz,a.rry]:null;
   if(a.loc==='visit'){if(me==='home'&&MP.me&&a.ho===MP.me)return[a.rx,a.rz,a.rry];if(me==='visit'&&VIS.st==='in'&&a.ho===VIS.host)return[a.rx+VD,a.rz,a.rry];return null;}
   if(a.loc==='studio'||a.loc==='client')return null;
+  if(a.ab&&a.loc.startsWith('apt')&&a.ab!==APT.b)return null;   /* (hunt r21 C01) same floor, another building */
   return a.loc===me?[a.rx,a.rz,a.rry]:null;}
 function placeOf(a){if(a.loc==='visit'){if(MP.me&&a.ho===MP.me)return'🏠 Visiting your house!';const h=MP.peers.get(a.ho);return'🏠 At '+(h?esc(h.nm)+"'s house":"a friend's house");}return PLACE_OF[a.loc]||'📍 In town';}
 function laneFields(a,pr,fresh){a.jt=Number.isFinite(pr.jt)?pr.jt:undefined;a.bh=pr.bh?1:0;a.ho=typeof pr.ho==='string'?pr.ho:null;a.gd=typeof pr.gd==='string'?pr.gd.slice(0,1000):'';a.yd=typeof pr.yd==='string'?pr.yd.slice(0,12):'';
@@ -1912,7 +1916,7 @@ function hostAnswer(ok,quiet){const q=HOST.cur;if(!q)return;HOST.cur=null;const 
   else if(!quiet)toast('💛 Okay! '+q.nm+' can try again later.',2.4);
   setTimeout(hostCard,700);}
 function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
-  MP.t+=dt;if(MP.t>=.15){MP.t=0;const st={nm:S.name||'Friend',lk:packLook(),loc,x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,ry:Math.round((P.sit&&P.sit.bus?P.sit.yaw:P.yaw)*100)/100,mv:P.moving?1:0,v:COZY_BUILD};   /* v: my version stamp (run 4, job 2): a friend with none or a smaller one shows ⏳ older version */   /* (on the bus your body faces forward on the seat, wherever you look) */
+  MP.t+=dt;if(MP.t>=.15){MP.t=0;const st={nm:S.name||'Friend',lk:packLook(),loc,x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,ry:Math.round((P.sit&&P.sit.bus?P.sit.yaw:P.yaw)*100)/100,mv:P.moving?1:0,v:COZY_BUILD};if(loc.startsWith('apt'))st.ab=APT.b;   /* (hunt r21 C01) which apartment building: floors of all buildings share one room id */   /* v: my version stamp (run 4, job 2): a friend with none or a smaller one shows ⏳ older version */   /* (on the bus your body faces forward on the seat, wherever you look) */
     {const b=LOC.city.ball,m=S.match||{l:0,r:0,v:0},r2=v=>Math.round(v*100)/100;st.sc=[m.l|0,m.r|0,m.v|0];st.bl=BS.mine&&b?[r2(b.x),r2(b.z),r2(b.vx),r2(b.vz),BS.k,Math.round((b.reset||0)*10)/10]:null;}
     st.zz=zzIn()?1:null;st.ob=nsMine()?1:null;st.aw=AW.on?1:null;   /* 🌙 ob: in my own bed at home (the night skip) */
     st.st=P.sit&&!P.sit.bed&&!P.sit.bus?1:null;st.cy=(P.cy||0)>.02&&!P.horse?Math.round(P.cy*100)/100:null;   /* 🪜 how high I stand (Pet Shop floors, stairs, climbs; 24 Nov: friends saw you on the ground floor) */   /* 🪑 sitting on a bench or a chair; 😴 zz: in bed (optional; null clears them: presence merges) */

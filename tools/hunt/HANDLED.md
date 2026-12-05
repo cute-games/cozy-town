@@ -233,3 +233,22 @@ Rechecks: r17 C01 and A01 pass; r17 C02 passes for different kinds, not for two 
 | r18 B01 two ceiling lamps at one spot | yes | 1 | not fixed (grade 1) |
 | r18 B02 guest stays seated when the host puts the sofa away | yes | 1 | not fixed (grade 1) |
 | r18 B03 lamb walks through the combine | yes | 1 | not fixed (grade 1) |
+
+## Rounds 19-21 (handled 5 Dec 23:xx Vilnius, stamp 2026120517)
+Rechecks (round 20): r18 C01, C02, A01 pass; r18 A02 partly (drawing came back during the opaque hold after arrival) -> fixed below.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r19 C01 two players can sit on the same café/library/ice cream/bakery chair | yes: `seatAt` and the café `seat` never asked who sits there | 2 | FIXED: a friend sitting there takes the chair ("Taken by …", like home seats and the club; `pubSeatBy`) |
+| r21 C01 players in different apartment buildings see each other on the same floor; Friends → Go keeps your building | yes: all buildings share the room ids apt1-3, the building was not sent | 2 | FIXED: presence sends the building (`ab`); a friend in another building is not drawn; Go takes you into the friend's building (older friends: as before) |
+| r21 A01 a friend's old body (60 shapes, name tag picture) kept after each outfit change | yes: `mpDropAv` only removed it | 2 | FIXED: `mpFreeAv` frees the old shapes and the tag/bubble pictures (5 rebuilds: 571 geometries, 28 textures each time) |
+| r18 A02 rest: 3D drawn during the opaque hold after arrival | yes | 1 | FIXED (lag): drawing starts with the fade |
+| r19 C03 the flat sand patch blocks walking | yes: collider always on | 1 | FIXED: solid only once a sand stage is built |
+| r21 lag: Flower Shop stands ~67k of 71k triangles | yes | 2 | FIXED (lag): leaf balls 10x8 -> 8x6, blossoms 8x6 -> 6x5 segments: 71,342 -> 48,834 triangles (tools/hunt/LAG.md) |
+| r20 C01 tapping bare Mafia table felt casts a vote | yes | 2 | MAIN CHAT (Mafia rework, claude/mafia-v3): not fixed here |
+| r21 C02 one tap on the Mafia stop icon ends the match, no confirm | yes | 2 | MAIN CHAT (Mafia rework) |
+| r20 B02 watcher sees the darts player sitting in midair | yes | 1 | MAIN CHAT (darts rebuild, claude/darts2) |
+| r19 C02 two library shelves near the entrance can't be read | to check | 1 | not fixed (grade 1), next pass |
+| r19 B01 toy train cars overlap on bends, r19 B02 Hard obby flag at eye height | yes | 1 | not fixed (grade 1) |
+| r19 A01 Library 21.9k triangles facing the exit, r20 A01 farm ~25k triangles off-screen | yes | 1 | lag candidates, next passes |
+| r20 B01 teacher floats for watchers, B03 wrong horse coat for watchers, B04 vet dog on floor for watchers, B05 pizza box missing for watchers | yes (watcher view) | 1 | not fixed (grade 1), next passes: B03 first (`farmPeer` keeps `a.fh`) |
+| r21 B01 swing/slide riders stand still for watchers, B02 salon customer invisible for watchers, B03 floating on apartment stairs for watchers | yes (watcher view) | 1 | not fixed (grade 1), next passes |

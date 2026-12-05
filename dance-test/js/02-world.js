@@ -595,7 +595,7 @@ function buildBeach(){
    {const m=new THREE.Mesh(new THREE.RingGeometry(1.32,1.55,28),WATER);m.rotation.x=-Math.PI/2;m.position.y=.03;parts[4].add(m);m.userData.keep=1;}
    cyl(parts[5],.02,.02,.7,'#9a6a43',0,1.7,0,{seg:5,ol:false});box(parts[5],.36,.22,.02,'#ff4d6d',.19,2.15,0,{ol:.01});
    for(const [x,z,c] of [[0,-.8,'#ffc2d6'],[-.8,0,'#fff4ea'],[.8,0,'#e6dbff']])sph(parts[5],.07,c,x,.7,z,{s:[1,.5,1],ws:8,hs:5,ol:.01});
-   for(const p of parts)bake(p,true);colC(L,-2,3,1.15);BEACH.castle={C,parts,x:L.ox-2,z:L.oz+3};castleShow();
+   for(const p of parts)bake(p,true);colC(L,-2,3,1.15);BEACH.castle={C,parts,x:L.ox-2,z:L.oz+3,col:L.cols[L.cols.length-1]};castleShow();
    inter(L,{x:-2,z:3,r:2.7,icon:()=>BEACH.stage>=5?'🌊':'🏰',label:()=>BEACH.stage>=5?'Start a new sand castle':BEACH.stage?'Build the sand castle':'Build a sand castle',act:castleTap});}
   /* shells: a few new ones every day */
   for(let i=0;i<5;i++){const g=new THREE.Group();L.g.add(g);const c=['#ffc2d6','#fff4ea','#ffd9b8','#e6dbff','#ffe27a'][i];
@@ -609,7 +609,7 @@ function buildBeach(){
     sph(g,.09,'#ffffff',0,0,0,{s:[1,1,2.2],ws:8,hs:6,ol:.01});BEACH.gulls.push({g,w,a:i*2.1,r:9+i*4,cx:30+i*6,cz:-4+i*5,y:7+i*1.4,sp:.22+i*.05});}
   buildBus();
   return L;}
-function castleShow(){const C=BEACH.castle;if(C)C.parts.forEach((p,i)=>p.visible=i<=BEACH.stage);}
+function castleShow(){const C=BEACH.castle;if(C){C.parts.forEach((p,i)=>p.visible=i<=BEACH.stage);C.col.cr=BEACH.stage>0?1.15:.01;}}   /* (hunt r19 C03) the flat sand patch alone doesn't block walking */
 function castleTap(){const C=BEACH.castle;if(!C)return;if(!cool('castle',.3)){SFX.tap();return;}
   if(BEACH.stage>=5){BEACH.stage=0;castleShow();SFX.pop();toast('🌊 Swoosh! A little wave made the sand smooth again. Build a new sand castle!',3);return;}
   BEACH.stage++;castleShow();SFX.pop();addXP('sport',2);floatText(BEACH.stage>=5?'🏰':'+⭐',C.x,1.9,C.z,{h:.5});
@@ -914,7 +914,8 @@ function busRideFx(to,fn){fading=true;let el=$('busRide');
   const nt=nightF(S.time)>.5;el.querySelector('.brt').textContent=to==='beach'?'🏖️ Next stop: the beach!':'🏘️ Next stop: Cozy Town!';el.querySelector('.brd').textContent=to==='beach'?'🌴🏖️🌴':'🏡🌳🏡';el.querySelector('.brs').textContent=nt?'🌙':'☀️';el.classList.toggle('night',nt);
   const b=el.querySelector('.brb');b.style.animation='none';void b.offsetWidth;b.style.animation='';el.classList.add('on');
   setTimeout(()=>{if(el.classList.contains('on'))BUS_COVER=true;},320);   /* (after its .28 s fade-in) */
-  setTimeout(()=>{BUS_COVER=false;try{fn();}catch(e){console.error(e);}setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{fading=false;},300);},300);},1450);}
+  setTimeout(()=>{try{fn();}catch(e){console.error(e);}setTimeout(()=>{BUS_COVER=false;el.classList.remove('on');   /* (hunt r21: r18 A02) no 3D draw through the opaque hold after arrival either: drawing starts with the fade */
+    setTimeout(()=>{fading=false;},300);},300);},1450);}
 function busArrive(R){if(R&&R.s&&!R.s.dd)bch().r1=1;   /* 🎟️ the free first ride is used up when you arrive, so a reload on the way keeps it (hunt 12 C01) */BUS.ride=null;BUS.hold=0;document.body.classList.remove('bus');P.sit=null;P.ride=null;closePanel();if(DECO.on)decoEnd();
   if(R.to==='beach'){setLoc('beach');const L=LOC.beach,d=DOORS.beach.inside;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];}
   else{if(S.beach){delete S.beach.camp;delete S.beach.dd;}setLoc('city');const b=busXZ('park',0),[x,z]=busW(3.2,3.6,b),[fx,fz]=busW(1.2,0,b);P.x=x;P.z=z;P.yaw=Math.atan2(-(fx-x),-(fz-z));   /* on the pavement, waving the bus goodbye */
@@ -1621,8 +1622,8 @@ function buildMarket(){
 }
 function flowerStand(g,x,z,cols){
   for(let t=0;t<3;t++){const zz=z-t*.36,top=(t+1)*.34;box(g,2.7,top,.38,'#c98f5e',x,0,zz,{ol:.02});
-    for(let k=0;k<5;k++){const bx=x-1.04+k*.52;cyl(g,.15,.12,.28,'#c8cde0',bx,top,zz,{seg:10,ol:.015});sph(g,.14,'#5fbf74',bx,top+.33,zz,{ws:10,hs:8,ol:.012});
-      const c=cols[(t*5+k)%cols.length];for(let f=0;f<5;f++)sph(g,.075,c,bx+(f%3-1)*.09,top+.42+(f>2?.07:0),zz+(f>2?-.05:.05),{ws:8,hs:6,ol:.012});}}}
+    for(let k=0;k<5;k++){const bx=x-1.04+k*.52;cyl(g,.15,.12,.28,'#c8cde0',bx,top,zz,{seg:10,ol:.015});sph(g,.14,'#5fbf74',bx,top+.33,zz,{ws:8,hs:6,ol:.012});
+      const c=cols[(t*5+k)%cols.length];for(let f=0;f<5;f++)sph(g,.075,c,bx+(f%3-1)*.09,top+.42+(f>2?.07:0),zz+(f>2?-.05:.05),{ws:6,hs:5,ol:.012});}}}   /* (hunt lag 5 Dec) fewer segments on the small leaf balls and blossoms: 45 pots */
 function buildFlowerShop(){
   const L=makeLoc('flowers','in',600,0,[-6,-4.5,6,4.5]);const sh=new THREE.Group(),pr=new THREE.Group();L.g.add(sh,pr);
   shell(L,sh,12,9,3.3,mat('#efe6ff'),toon({map:floorTex('pink')}),'#f6f0ff');
@@ -1665,7 +1666,7 @@ function buildCafe(){
   const mb=menuBoard(2.6,1.6,'Café menu',[['☕ Hot cocoa',fpr('cocoa')],['🍪 Cookie',fpr('cookie')],['🧁 Muffin',fpr('muffin')],['🍩 Donut',fpr('donut')],['🍰 Cake',fpr('cake')]]);mb.position.set(-2,2.3,-4.44);L.g.add(mb);
   // tables and chairs you can sit on
   const seat=(x,z,rot,c)=>{const ch=buildFurn('chair',c);ch.position.set(x,0,z);ch.rotation.y=rot;pr.add(ch);colC(L,x,z,.3);
-    inter(L,{x,z,r:1.4,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');qEvent('cafesit');}});};
+    inter(L,{x,z,r:1.4,icon:'🪑',label:()=>pubSeatLbl(L,x,z),act:()=>{if(pubSeatNo(L,x,z))return;P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');qEvent('cafesit');}});};
   for(const [tx,tz,c] of [[2.6,-2.2,'#ffffff'],[2.6,1.4,'#ff9ec4'],[-2.6,1.2,'#7fdcb5']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);
     seat(tx-1.05,tz,Math.PI/2,WOOD);seat(tx+1.05,tz,-Math.PI/2,WOOD);
     const v=buildFurn('flowers',pick(['#ff7aa8','#ffd45c','#b79cff']));v.position.set(tx,.77,tz);v.scale.setScalar(.6);pr.add(v);
@@ -1702,7 +1703,11 @@ function room(id,ox,wallC,floorKind,ceil){const L=makeLoc(id,'in',ox,0,[-6,-4.5,
   shell(L,sh,12,9,3.3,mat(wallC),floorKind==='concrete'?mat('#cfccdb'):toon({map:floorTex(floorKind)}),ceil||'#fffaf2');
   doorAt(sh,0,4.5-.02,Math.PI,null,true,true);inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo(id)});return{L,sh,pr};}
 function seatAt(L,pr,x,z,rot,c,kind){const ch=buildFurn(kind||'chair',c);ch.position.set(x,0,z);ch.rotation.y=rot;pr.add(ch);colC(L,x,z,.3);
-  inter(L,{x,z,r:1.4,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}
+  inter(L,{x,z,r:1.4,icon:'🪑',label:()=>pubSeatLbl(L,x,z),act:()=>{if(pubSeatNo(L,x,z))return;P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}
+/* (hunt r19 C01) a friend already sitting on a shop/café/library chair takes it, like home seats and the club */
+function pubSeatBy(L,x,z){for(const a of MP.peers.values())if(a.loc===L.id&&a.st&&Math.hypot(a.rx-(L.ox+x),a.rz-(L.oz+z))<.4)return a.nm||'a friend';return'';}
+function pubSeatLbl(L,x,z){const w=pubSeatBy(L,x,z);return w?'Taken by '+w:'Sit down';}
+function pubSeatNo(L,x,z){const w=pubSeatBy(L,x,z);if(!w)return false;SFX.no();toast('🪑 Taken by '+w+'!',2.4);return true;}
 function bookcase(g,x,z,ry,w){w=w||2.4;const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);const W='#a8714a';
   box(p,w,2.2,.05,W,0,0,-.2);box(p,.06,2.2,.45,W,-w/2+.03,0,0);box(p,.06,2.2,.45,W,w/2-.03,0,0);box(p,w,.06,.45,W,0,2.14,0);const cols=['#ff7aa8','#7cc8ff','#ffd45c','#5fd4b0','#b79cff','#ff8a6b','#ffffff','#3d2c5e'],r=seeded(Math.round(x*7+z*13));
   for(let row=0;row<4;row++){const y=.12+row*.52;box(p,w-.1,.04,.4,'#c98f5e',0,y,0,{ol:false});let bx=-w/2+.12;while(bx<w/2-.18){const bw=.06+r()*.05,bh=.28+r()*.15;box(p,bw,bh,.3,cols[Math.floor(r()*cols.length)],bx+bw/2,y+.04,-.02,{ol:.006});bx+=bw+.012;}}}
