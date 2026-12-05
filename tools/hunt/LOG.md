@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 00:52 Vilnius
+- Codex: round 22 done (Pet Shop, Toy Store, Pizzeria, decorating, Duck Dock); round 23 sent (stairs of every building, side-on walking, Market, Castle/train, farm shop, Christmas tree square).
+- Fixed this pass: Friends Go in the Pet Shop now lands on your friend's floor; claw capsules freed; sand patch centre walkable; second-floor card wording.
+- Triangles saved: capybara 42.8k -> 22.4k each (-20.4k, looks the same).
+- Still open: small watcher-view ones, claw button at the daily cap. For the main chat: Mafia tied night picks favour the earlier seat.
+- PR: https://github.com/cute-games/cozy-town/pull/97
+
 ## Sat 5 Dec, 23:43 Vilnius
 - Codex: round 21 done (salon, clothes, Flower Shop, Tree park, apartments); round 22 sent (Pet Shop, Toy Store, Pizzeria, house decorating, Duck Dock).
 - Fixed this pass (rounds 19-21): two players on one café/library chair; friends in other apartment buildings seen, Friends Go wrong building; friend's old body kept after outfit change; bus picture arrival draw; sand patch blocking.
