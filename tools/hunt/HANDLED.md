@@ -139,3 +139,19 @@ Round 8 rechecks by Codex (on a3638d8): all seven fixed (Mafia watcher, Close, o
 | B03 Friends Lane hedge bright green in winter | yes | 1 | not fixed (grade 1, winter looks) |
 | A01 selection marker geometry not freed | yes (counts) | 1 | NOT FIXED: owner's job 2 "lag + light" |
 | A02 client reviewer meshes not freed | yes (counts) | 1 | NOT FIXED: lag job |
+
+## Round 10 (handled 5 Dec, stamp 2026120510)
+Round 9 rechecks by Codex (on 17638f5): C01-C04 fixed; C05 partly (headline follows the bus, the Today row did not).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r9 C05 open timetable's Today row stays as before the bus left | yes: only the headline was refreshed | 2 | FIXED: the rows refresh too (`busTabRows`, same 4-times-a-second tick) |
+| C01 reload on the photo result card: booking stuck, no new photo jobs | yes: the booking stayed in `done` state with nobody to end it | 3 | FIXED: `ptTick` ends a `done` booking that has no shoot on (as with Bye); old saves recover the same way |
+| C02 vet slot list left open: the tapped time books the next slot | yes: the button carried a list index, the list moved on | 2 | FIXED: the button carries day and hour; a time that has gone says so and redraws the list |
+| C05 open Messages list does not show a new message | yes: `addMsg` redrew only an open chat | 2 | FIXED: an open chat list redraws, keeps its scroll |
+| B01 riding guide covers the school message | yes: the message did not keep clear of `#lessonGuide` | 2 | FIXED: `#lessonGuide` in `keepClear` (like the Tree Park guide) |
+| C03 reload during homework restarts the lesson | yes | 1 (nothing lost but time; pay still comes) | not fixed (needs a new saved checkpoint) |
+| C04 after the riding licence the paddock horse has Ride, no Feed | yes | 1 (hand-feeding is a little extra; one action per horse) | not fixed (design: one button per horse) |
+| C06 reload mid-haircut brings a new client | yes | 1 | not fixed (grade 1) |
+| B02 dance audio delay number dark on dark | yes: hard-coded dark text | 1 (unreadable) | FIXED: the number takes the row's text colour (one-word change) |
+| A01 scold sprite textures not freed | yes (counts) | 1 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 salon wish portrait geometry not freed | yes (counts) | 1 | NOT FIXED: lag job |

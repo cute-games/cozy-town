@@ -2935,6 +2935,7 @@ function ptLeaveTick(dt){for(let i=PT_LEAVE.length-1;i>=0;i--){const m=PT_LEAVE[
   const f=m.face||0,dx=Math.cos(f),dz=-Math.sin(f),q=collideXZ(m.x+dx*1.3*dt,m.z+dz*1.3*dt,.3,LOC.city);m.x=q[0];m.z=q[1];m.y=groundY(m.x,m.z);
   m.root.position.set(m.x,m.y,m.z);m.root.rotation.y=f+Math.PI/2;if(m.kind==='pet')animPet(p,dt,true);else animPerson(p,dt,true,1);}}
 function ptTick(dt){const d=pt();ptInters();ptMarks();ptLeaveTick(dt);if(PHO.on&&PHO.res&&!(UI.open&&document.querySelector('#card [data-a="ptbye"]'))){ACT.ptbye();return;}   /* 📸 the result card went another way (the phone or the bag opened over it): the shoot ends as with Bye (run 4 finish: it stayed on, the map and the notepad hidden) */if(S.job!=='photo'){if(PHO.on||PHO.group.length)ptClear();return;}
+  if(d.o&&d.o.st==='done'&&!PHO.on){d.o=null;d.wait=rand(18,40);change();jobHud(true);}   /* (hunt 10, C01) a photo already taken and paid (a reload on the result card): the booking ends as with Bye, so new bookings come */
   if(!d.o&&d.done<PT_MAX&&!CUT&&isDaytime()&&CUR&&CUR.id==='city'){d.wait-=dt;if(d.wait<=0)ptNew();}
   if(PHO.on){if(CUR.id!=='city'){ptClear();if(d.o)d.o.st='go';}else{ptAnim(dt);tagsApart(PHO.group.filter(m=>m.lab&&m.lab.visible).map(m=>({tag:m.lab})));}}
   else if(d.o&&d.o.st==='go'&&CUR.id==='city'){if(!PHO.group.length){ptGroup(d.o);ptLine(d.o.bg);}ptWaitAnim(dt);}else if(PHO.group.length)ptClear();   /* 📸 the clients wait at the place (they go when you leave town, and come back with you) */   /* (the family's name tags step apart on screen) */

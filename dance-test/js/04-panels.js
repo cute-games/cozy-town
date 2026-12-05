@@ -362,7 +362,8 @@ function bigPaws(k){const l=bigLock(k),K=KEEPERS.find(q=>q.name==='Ms. Paws');if
 ACT.fpet=k=>{if(!FPT)return;const {a,q}=FPT;if(!MP.peers.has(a.peer)){closePanel();return;}PBR.pc={to:a.peer,i:q.i,k:k==='y'?'y':'p',n:++PBR.pcN};PBR.pcT=performance.now();
   if(cool('fpet'+a.peer,4))addXP('pets',1);SFX[k==='y'?PET_TYPES[q.kind].snd:'pet']();floatText(k==='y'?PET_ITEMS[PET_TOY[q.kind]||'ball'].i:'💗',q.x,1.1,q.z,{h:.55});
   renderFPet(k==='y'?q.nm+' plays with you! So much fun!':pick([q.nm+' loves that!',q.nm+' wiggles happily!','So soft!']));};
-ACT.vetbk=i=>{const s=vetSlots()[+i],sick=vetSick();if(!s||!sick.length||vetTaken(s[0],s[1]))return;S.vet.bk={d:s[0],h:s[1],ids:sick.map(d=>d.id)};SFX.ding();change();
+ACT.vetbk=i=>{const k=String(i).split(','),sl=vetSlots(),s=k.length>1?sl.find(q=>q[0]===+k[0]&&q[1]===+k[1]):sl[+i],sick=vetSick();   /* (hunt 10, C02) the button books the time it shows; a time that has gone meanwhile is not swapped for the next one */
+  if(!s&&k.length>1){SFX.no();toast('🩺 That time has gone. Pick another one!',3);renderPhone();return;}if(!s||!sick.length||vetTaken(s[0],s[1]))return;S.vet.bk={d:s[0],h:s[1],ids:sick.map(d=>d.id)};SFX.ding();change();
   toast(`🩺 Nurse Penny: “Come back between ${clockStr(s[1])} and ${clockStr(s[1]+2)}. Dr. Rūta will see you!”`,4);renderPhone();};
 ACT.tank=k=>{if(!TK)return;const it=TK.it,F=FURN.snaketank;let c=it.c;if(k==='off'){if(c!=='#5a5f72')it.lc=c;c='#5a5f72';}else if(k==='on')c=it.lc&&it.lc!=='#5a5f72'?it.lc:F.cols[0];else c=F.cols[+k]||c;
   if(c===it.c){SFX.click();return;}it.c=c;removeHomeItem(it.u);TK=addHomeItem(it);SFX.click();change();renderTank();};
