@@ -3,6 +3,7 @@
 ## Hunt loop (hourly scheduled task, since 5 Dec 2026)
 - Codex hunts (inspection only) on `claude/hunt-codex` (`tools/hunt/round-NN.md`); Claude fixes grade 2-3 on `claude/hunt-fixes` (one PR to main, the owner merges). `tools/hunt/LOCK` = a pass is running (stale after 50 min); `tools/hunt/HANDLED.md` = every find and what was done.
 - 5 Dec 00:xx: round 1 handled (stamp 2026120501): dance music files back (they went with the club music in d2002e7), roster labels for club/salon/vet, practice button label. Quick kit: no new fails vs main. Round 2 sent to Codex.
+- 5 Dec 01:xx: round 2 handled (stamp 2026120502): furniture held in the placing preview is saved in My stuff (reload lost paid items), vet booking kept for a pet that stayed home, riding lesson no "jump now" while standing, pizza chat no notepad, message card moves off the Tree Park guide. Quick kit: no new fails vs main (B1 = Rosie's bus text on load, in main's own full-kit list). Round 3 sent to Codex.
 
 ## 4 Dec 2026 day: the club, made to look great and playable (branch `claude/club-v2`, stamp 2026120409, PR #88, the owner merges; backup `backup-2026-12-04c` = main 62ccced)
 - Club models block "the club's own models" in `js/09-mainloop.js` (before `buildMafia`): gramophone, clock, fireplace (teardrop flames, animated, glow), sconce, dartboard, cards/chips, bottles, neon signs, 11 code-painted pictures (MF_PAINT); Codex added mfMChesterfield, mfMBarStool, mfMBoothBench. Each scored by a critic alone in the studio (`/home/claude/w/studio.py` makes contact sheets): 7-8/10.

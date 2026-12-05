@@ -90,7 +90,7 @@ function msgPhone(){const m=msgs(),c=PH.chat;
     return`<button class="chat" data-a="chat:${k}"><span class="cav" style="background:${C.c}">${C.av}</span><span class="cmid"><b>${C.n}</b><small>${last?esc((last.f==='me'?'You: ':'')+last.x):'No messages yet'}</small></span>${u?`<span class="cbadge">${u}</span>`:''}</button>`;}).join('')}</div>`;
   const C=CHATS[c],L=m[c];let h=`<div class="bubs">`;
   h+=L.length?L.map(b=>`<div class="bub ${b.f==='me'?'me':'them'}${b.r?' r':''}">${b.t2?`<b>${esc(b.t2)}</b><br>`:''}${b.img?ptImg(b.img):''}${esc(b.x)}<span class="tm">${wdName(b.d).slice(0,3)} · ${clockStr(b.h)}</span></div>`).join(''):`<p class="ph-sub">No messages yet.</p>`;h+='</div>';
-  if(c==='pz')h+=`<p class="ph-sub" style="margin-top:10px">✏️ Write the flat number on your notepad so you don't forget!</p>`;
+  if(c==='pz')h+=`<p class="ph-sub" style="margin-top:10px">📱 The flat number stays here in this chat. Look back any time!</p>`;
   if(c==='ro'){if(PH.jobs)h+=`<div class="phjobs">${jobCards()}</div>`;h+=`<div class="creply"><button class="btn mint" data-a="rjob">💼 I want a new job</button><button class="btn white" data-a="rhi">👋 Just saying hi!</button></div>`;}
   return h;}
 ACT.chat=c=>{PH.chat=c||null;PH.jobs=false;if(c){msgs().u[c]=0;updPhoneBadge();change();}if(c!=='ro')SFX.tap();renderPhone();};

@@ -92,7 +92,9 @@ function safeSpot(loc){const L=LOC[loc];if(!L||loc==='studio')return null;const 
   if((L.type==='in'||loc==='beach')&&DOORS[loc]){const d=DOORS[loc].inside;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];}else{P.x=-17;P.z=-4.6;P.yaw=0;}}return loc;}
 /* 🚌 sitting in the bus before it leaves: the fare is only lent. A game saved now (closing the app, an update, 📦 Move my game) starts again
    standing at the bus stop, so it keeps your coins as if you got off */
-function saveJSON(){snap();const R=BUS.ride,f=R&&R.fare&&P.sit&&P.sit.bus?R.fare:0;if(!f)return JSON.stringify(S);S.coins+=f;try{return JSON.stringify(S);}finally{S.coins-=f;}}
+function saveJSON(){snap();const R=BUS.ride,f=R&&R.fare&&P.sit&&P.sit.bus?R.fare:0;
+  const hp=DECO.placing&&DX()===HOMEX?Object.assign({},DECO.placing):null;if(hp)delete hp.f;   /* (hunt 2, C01) a thing held in the placing preview at home is saved in 📦 My stuff, so a reload never loses it */
+  if(!f&&!hp)return JSON.stringify(S);S.coins+=f;if(hp)S.home.store.push(hp);try{return JSON.stringify(S);}finally{S.coins-=f;if(hp)S.home.store.pop();}}
 function saveLocal(){if(!S||!PLAYING||SAVEOFF)return;try{localStorage.setItem(LS,saveJSON());}catch(e){}}
 const CSAVE={ref:null,pending:true,remote:null,dirty:false,writing:false,tm:0};
 async function cloudInit(){
@@ -909,7 +911,8 @@ function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;let h=`<p class="ph-s
     `<button class="btn white" disabled>${vetWhen(day,hh)} · taken</button>`:`<button class="btn mint" data-a="vetbk:${i}">${vetWhen(day,hh)}</button>`).join('')}</div>`;}
 function openVetBook(){PH.app='vet';PH.chat=null;PH.jobs=false;renderPhone();}   /* (Nurse Penny's desk opens the same screen: stage 4) */
 /* at the vet (stage 4 calls this): every sick pet with you is cured, mood normal; pay per pet, free if you can't pay. Gives the coins paid */
-function vetCure(list){const n=list.length,cost=S.coins>=VET.price*n?VET.price*n:0;S.coins-=cost;for(const d of list){d.sick=0;d.sad=0;d.happy=40;}S.vet.bk=null;change();return cost;}
+function vetCure(list){const n=list.length,cost=S.coins>=VET.price*n?VET.price*n:0;S.coins-=cost;for(const d of list){d.sick=0;d.sad=0;d.happy=40;}
+  const b=S.vet.bk;if(b){b.ids=b.ids.filter(id=>S.pets.some(d=>d.id===id&&d.sick));if(!b.ids.length)S.vet.bk=null;}change();return cost;}   /* (hunt 2, C02) a booked pet that stayed home keeps the booking */
 /* 🩺 the visit (stage 4, rules-vet-visit, story-vet-nurse, moves-vet-exam): Nurse Penny books at her desk (the phone's screen) and gives a free tip; upstairs
    Dr. Rūta checks every sick pet that came with you, one by one on the exam table (bear and seal on the big-pet platform): ears, teeth, a little cold; then
    Vet nurse Leo gives a treat and the pet is well (vetCure: normal mood, 50 coins a pet, free if you can't pay). Your own time, or nobody's time now: walk in.
@@ -3093,7 +3096,7 @@ function farmGuide(dt){const L=FARM.lesson,on=!!L&&CUR&&CUR.id==='city'&&PLAYING
   if(!T){LGD.el.hidden=true;LGD.g.visible=false;return;}
   const t=performance.now()/1000;LGD.g.visible=true;LGD.g.position.set(T.x,0,T.z);LGD.col.color.set(T.c);LGD.ring.scale.setScalar(T.r/1.6*(1+.06*Math.sin(t*4)));LGD.arw.position.y=3.4+.35*Math.sin(t*3);
   const d=Math.hypot(T.x-P.x,T.z-P.z),el=LGD.el;el.hidden=false;
-  const near=L.step===3&&d<7&&P.horse;el.querySelector('.lgl').textContent='🤠 '+(near?(TOUCHY?'Tap ⬆️ Jump now!':'Press Space to jump now!'):LESSON_SAY[L.step]);el.classList.toggle('now',!!near);
+  const near=L.step===3&&d<7&&P.horse&&P.horse.sp>=1;el.querySelector('.lgl').textContent='🤠 '+(near?(TOUCHY?'Tap ⬆️ Jump now!':'Press Space to jump now!'):L.step===3&&d<7&&P.horse?'Ride at it, then jump!':LESSON_SAY[L.step]);el.classList.toggle('now',!!near);   /* (hunt 2, C03) a horse standing still can't jump (farmJump), so no 'jump now' then */
   el.querySelector('.lgd').textContent=T.n+' · '+Math.round(d/1.23)+' m';
   /* edge arrow: points from the screen middle toward the target when it is off screen or behind */
   camera.updateMatrixWorld();const v=new THREE.Vector3(T.x,1.5,T.z).applyMatrix4(camera.matrixWorldInverse),a=el.querySelector('.lga'),vis=v.z<0&&Math.abs(v.x/-v.z)<.9;

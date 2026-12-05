@@ -2783,7 +2783,7 @@ function tpGuide(){const T=TP;if(!T.el){const d=document.createElement('div');d.
   if(show){const best=k=>{const v=S.tp&&S.tp.best&&S.tp.best[k];return v>0?'Best '+tpTime(v):'No best time yet';};
     if(R){const PA=TP_PATHS[R.k];if(!R.go){a=PA.e+' '+PA.n+': ready!';b='Jump off the pad to start the timer · '+best(R.k);}else{a=PA.e+' '+PA.n+' · ⏱ '+tpTime(R.t);b='🚩 Checkpoint '+R.cpn+' of '+R.n+' · '+best(R.k);}}
     else{const PA=TP_PATHS[D.k];a='🏁 '+PA.n+': '+tpTime(D.t);b=D.nb&&D.old>0?'🏆 A new best time!':D.nb?'🏆 Your first best time!':best(D.k);now=true;}}
-  const key=show?a+'|'+b+'|'+now:'';if(key===T.gk)return;T.gk=key;T.el.hidden=!show;if(!show)return;T.el.querySelector('.lgl').textContent=a;T.el.querySelector('.lgd').textContent=b;T.el.classList.toggle('now',now);}
+  const key=show?a+'|'+b+'|'+now:'';if(key===T.gk)return;T.gk=key;const was=T.el.hidden;T.el.hidden=!show;if(!show)return;T.el.querySelector('.lgl').textContent=a;T.el.querySelector('.lgd').textContent=b;T.el.classList.toggle('now',now);if(was)notePlace();}   /* (hunt 2, B02) an open message moves off the guide */
 /* ===== 📸 run 4, job 15 (item 9): the Photographer job. Rosie offers it like the others. A booking arrives as a text message (a family, a wedding, a birthday, pets with their owners) with the
    place; the map shows the way. At the spot: pick the background (2 or 3 per spot: one button cycles them, the group walks over), tap a person (or walk up and use the action button) for pose
    buttons, then frame, zoom and snap. Pay by how good the photo is (stars 1 to 5, pay 15/35/60/90/120 like the hairstylist): everyone inside the dashed frame and nobody cut off, faces towards
