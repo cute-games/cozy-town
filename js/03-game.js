@@ -901,8 +901,9 @@ const vetSick=()=>S.pets.filter(d=>d.sick);
 function vetSlots(){const now=gameMs(),c=clockNow(),out=[];for(let day=c.day;day<=c.day+1;day++)for(let h=VET.open;h<VET.close;h+=2)if(msAt(day,h+2)>now&&out.length<8)out.push([day,h]);return out;}
 const vetTaken=(day,h)=>[...MP.peers.values()].some(a=>Array.isArray(a.vb)&&a.vb[0]===day&&a.vb[1]===h);
 const vetWhen=(day,h)=>(day===S.day?'':wdName(day).slice(0,3)+' ')+clockStr(h)+'-'+clockStr(h+2);
-function vetTick(){const b=S.vet&&S.vet.bk;if(!b)return;const now=gameMs();
-  if(now>msAt(b.d,b.h+2)){S.vet.bk=null;change();if(PLAYING)toast("🩺 You missed your vet time. Let's book a new one! No coins lost.",4);return;}
+function vetTick(){const b=S.vet&&S.vet.bk;   /* hunt r6 C03: an exam that started in time keeps its booking until it ends */
+if(!b)return;const now=gameMs();
+  if(now>msAt(b.d,b.h+2)&&!VX){S.vet.bk=null;change();if(PLAYING)toast("🩺 You missed your vet time. Let's book a new one! No coins lost.",4);return;}
   if(!b.rm&&now>=msAt(b.d,b.h)-(msAt(b.d,b.h)-msAt(b.d,b.h-1))){b.rm=1;change();const nm=S.pets.filter(d=>b.ids.includes(d.id)).map(d=>d.name).join(', ')||'your pets';
     if(PLAYING)showNote('🩺 Vet time soon!',`Bring ${nm} to the vet station between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`,false,'🩺');}}
 function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;let h=`<p class="ph-sub">🩺 Dr. Rūta, open ${clockStr(VET.open)}-${clockStr(VET.close)}. ${VET.price} 🪙 a pet, paid at the vet. Free if you can't pay.</p>`;
@@ -1715,7 +1716,7 @@ function cleanLook(l){const o=Object.assign({},DEFAULT_LOOK);if(!l||typeof l!=='
   for(const k of['style','eyes','mouth'])if(LOOK_OPTS[k].some(([v])=>v===l[k]))o[k]=l[k];o.outfit=l.outfit==='dress'?'dress':'sweater';
   o.hat=CLOTHES[l.hat]&&CLOTHES[l.hat].hat?l.hat:'none';o.hatc=HEX.test(l.hatc)?l.hatc:null;o.glasses=CLOTHES[l.glasses]&&CLOTHES[l.glasses].gl?l.glasses:'none';o.glc=HEX.test(l.glc)?l.glc:null;o.co=COSTUMES[l.co]?l.co:null;return o;}
 function packLook(){const l=Object.assign({},DEFAULT_LOOK,S.look||{});const o={};for(const k of['skin','hair','style','eyes','mouth','top','bottom','shoes','outfit','hat','hatc','glasses','glc','co'])if(typeof l[k]==='string')o[k]=l[k];return o;}   /* co: a costume (run 4; old versions ignore it and show the clothes) */
-function mpUI(){if(PH.app==='mp'&&UI.open)renderPhone();}
+function mpUI(){if(PH.app==='mp'&&UI.open){const q=document.querySelector('#card .ph-screen'),y=q?q.scrollTop:0;renderPhone();const r=document.querySelector('#card .ph-screen');if(r&&y)r.scrollTop=y;}}   /* hunt r6 C02: a presence update keeps the Friends list where you scrolled it */
 async function mpConnect(){if(MP.grp||MP.state==='connecting')return;MP.state='connecting';mpUI();let r=null;
   try{const use=window.claude&&typeof window.claude.use==='function'?window.claude.use.bind(window.claude):null;r=await(MP.tries===0&&EARLY.room?EARLY.room:use?use('room'):(window.WEBROOM?window.WEBROOM():null));}catch(e){r=null;}
   MP.tries++;if(!r){MP.state='off';mpUI();mpRetryLater();return;}
@@ -2768,7 +2769,7 @@ const sellPrice=it=>sellLocked(it)?0:Math.floor(FURN[furnOf(it)].p/2);
 function sellBtn(it,act,attr='data-a',arg=''){const n=sellPrice(it);if(!n)return sellLocked(it)?'<span class="sellb lock" aria-label="Can\'t be sold">🔒</span>':'';const on=SELL.u===it.u&&performance.now()-SELL.t<3000;
   return`<button class="btn ${on?'coral':'white'} sellb" ${attr}="${act}${arg}">${on?'✓ ':'💰 '}${n}<span class="off50">-50%</span></button>`;}
 function sellTap(it,from){if(!it)return;const n=sellPrice(it);if(!n)return;
-  if(!(SELL.u===it.u&&performance.now()-SELL.t<3000)){SELL.u=it.u;SELL.t=performance.now();SFX.tap();setTimeout(()=>{if(SELL.u===it.u&&performance.now()-SELL.t>=3000){SELL.u=null;from==='room'?renderBar():(UI.open&&renderCatalog());}},3100);from==='room'?renderBar():renderCatalog();return;}
+  if(!(SELL.u===it.u&&performance.now()-SELL.t<3000)){SELL.u=it.u;SELL.t=performance.now();SFX.tap();setTimeout(()=>{if(SELL.u===it.u&&performance.now()-SELL.t>=3000){SELL.u=null;from==='room'?renderBar():(UI.open&&$('card').classList.contains('shopCard')&&renderCatalog());}},3100);   /* hunt r6 C01: the sale timer redraws only the Home shop, never another card */from==='room'?renderBar():renderCatalog();return;}
   SELL.u=null;if(from==='room'){const X=DX();if(X!==HOMEX)return;const L=X.list();const i=L.indexOf(it);if(i<0)return;L.splice(i,1);X.rm(it.u);selMark(null);}
   else{const i=S.home.store.indexOf(it);if(i<0)return;S.home.store.splice(i,1);}
   S.coins+=n;SFX.coin();floatText('+'+n+' 🪙',P.x-Math.sin(P.yaw)*1.5,1.6,P.z-Math.cos(P.yaw)*1.5,{h:.6});change();from==='room'?renderBar():renderCatalog();}
@@ -3109,7 +3110,7 @@ function farmGuide(dt){const L=FARM.lesson,on=!!L&&CUR&&CUR.id==='city'&&PLAYING
 function farmSay(who,l){toast((who==='Stan'?'🤠 Stan':who==='Ieva'?'🐴 Ieva':who)+`: “${l}”`,3.2);}
 function farmLine(k,L){let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===FARM.ln[k])i=(i+1)%L.length;FARM.ln[k]=i;return L[i];}   /* (never the same line twice in a row) */
 function farmIeva(){const p=FARM.ppl.find(q=>q.who==='ieva');if(p)p.mvT={mv:'coach.directTo',t0:gameMs()/1000,t1:gameMs()/1000+4,o:{target:[-8,0,4]}};
-  if(!S.ride.met){S.ride.met=1;change();farmSay('Ieva',"Hi! I'm Ieva. These horses are my best friends.");setTimeout(()=>{if(!P.horse)farmSay('Ieva',S.ride.lesson?'Stan says you did great! Pick a horse.':'Want a ride? First a lesson. Stan is at the jump field!');},2600);return;}   /* (picture pass 3: not over your ride, and no 'first a lesson' once it is done) */
+  if(!S.ride.met){S.ride.met=1;change();farmSay('Ieva',"Hi! I'm Ieva. These horses are my best friends.");setTimeout(()=>{if(!P.horse)farmSay('Ieva',S.ride.lesson?(farmOpen()?'Stan says you did great! Pick a horse.':'Stan says you did great! The stable is open from 7:00 to 21:00.'):'Want a ride? First a lesson. Stan is at the jump field!');},2600);return;}   /* (picture pass 3: not over your ride, and no 'first a lesson' once it is done) */
   if(!S.ride.lesson){farmSay('Ieva','Stan is waiting at the jump field!');return;}
   if(!farmOpen()){farmSay('Ieva','The stable is open from 7:00 to 21:00. See you then!');return;}
   if(!FARM.hs.some(h=>h.kind!=='lesson'&&farmHorseFree(h))){farmSay('Ieva','Every horse is out. Come back soon!');return;}

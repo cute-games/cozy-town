@@ -78,3 +78,18 @@ Round 4 rechecks by Codex: B01, C01, C06, C02, C04, C05, C07, B02 all fixed.
 | A01 school students and planes not freed | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
 | A02 designer Move/Cancel grows geometry | yes (counts) | 2 | NOT FIXED: lag job |
 | A03 Pet Show rivals not freed | yes (counts) | 2 | NOT FIXED: lag job |
+
+## Round 6 (handled 5 Dec, stamp 2026120506)
+Round 5 rechecks by Codex: not valid. Codex tested 97a2163 (the lock commit, before the round 5 fixes landed in 3a527cd), so C01-C04, B01, B03 still showed. Re-check them in round 7.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 sale timer replaces another card (colour picker, Settings) with My stuff | yes: `sellTap` timeout re-drew the catalog when any card was open | 2 | FIXED: the timer re-draws only while the Home shop card is showing |
+| C02 Friends list jumps to the top when a friend moves | yes: `mpUI` re-renders the phone screen, scroll lost | 2 | FIXED: `mpUI` keeps the phone screen's scroll |
+| C03 vet booking expires mid-exam, "missed" toast, still charged | yes: `vetTick` expired the booking while `VX` ran | 2 | FIXED: no expiry while an exam is running; `vetCure` clears it after |
+| B01 salon "Cut shorter" on a bob changes nothing you can see | yes: `hairFor` bob ignored length | 2 | FIXED: short bob has shorter sides, long bob gets the long back pieces |
+| B02 dark mode: locked gift name almost invisible on cream | yes: card kept the dark-mode light text | 1 | FIXED (one CSS value): dark text on the locked gift card |
+| B03 Ieva's first greeting says "Pick a horse" after closing | yes: delayed first line skipped `farmOpen` | 1 | FIXED (text): after hours she gives the opening hours |
+| B04 "Slow down" toast hidden behind the phone | yes | 1 | not fixed (grade 1, needs an inline status design) |
+| A01 home shop thumbnails keep geometries | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 stable road facing town submits ~870k triangles | yes | 2 | NOT FIXED: lag job |
+| A03 first horse-return path 41-47 ms | yes | 1 | not fixed (grade 1, lag job) |
