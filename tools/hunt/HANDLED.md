@@ -170,3 +170,33 @@ Round 10 rechecks by Codex (on 6ce83dc): C01, C02, C05, B01, B02 and round 9 C05
 | A01 litter geometry/sparkles not freed | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
 | A02 sold/moved furniture geometry not freed | yes (counts) | 1 | NOT FIXED: lag job |
 | A03 old decorate grid not freed on a new floor | yes (counts) | 1 | NOT FIXED: lag job |
+
+## Rounds 12-15 (handled 5 Dec 15:xx, stamp 2026120513)
+Round 11 C01 (wardrobe on the new stairs) came back in rounds 14-15: the full check had taken the fix out (kit N12 "the upgrade moves nothing": the old test also used the doorways' rule, so a lamp by the garden door moved).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r11 C01 wardrobe blocks the new stairs | yes | 3 | FIXED again: only a piece on the stairs' landing goes to My stuff; N12's bed, sofa and lamp stay put (probe) |
+| r12 C01 reload on the first free ride costs the free ticket | yes: `busGo` used it up at departure | 2 | FIXED: used up on arrival (`busArrive`) |
+| r12 C02 guest lands at Flower Corner when the host goes offline | yes: `laneHostDoor` lost the host's slot | 2 | FIXED: the host's door is remembered on entering (`VIS.door`) |
+| r12 B01 open shop card keeps the old open/closed note | yes | 2 | NEXT PASS |
+| r12 B02 other players see a pet that waits outside in the shop | yes | 2 | NEXT PASS (multiplayer: max effort) |
+| r12 A01 crop change rebuilds the house shell without freeing it | yes (counts) | 2 | NEXT PASS (lag) |
+| r12 B03-B06, A02 | yes | 1 | not fixed (grade 1) |
+| r13 C01 Mafia: tapping a head does nothing on touch | yes: the tap lands on `#touch`, the code only took `#c` | 2 | FIXED |
+| r13 C02 Mafia: 🙅 Skip ignored by the host | yes: the host took only seat keys | 2 | FIXED: 'skip' counts as an answer |
+| r13 C03 Mafia: the Doctor cannot pick themself | yes: no tag for your own seat | 2 | FIXED: a 🛡️ button for the Doctor at night |
+| r13 C04 song previews play with Sound off | yes | 2 | FIXED: a toast says sound is off |
+| r13 C05 no way out of the photo viewfinder | yes | 2 | FIXED: ✖ Later button (and Escape): the clients wait, the booking stays |
+| r13 B01 Photos chat loses older pictures after four | yes (only 4 kept, by design to keep the save small) | 2 | NEXT PASS (save size choice) |
+| r13 A01 dance floor dim tile materials not freed | yes | 1 | FIXED (one line, lag cleanup) |
+| r13 A02 Tree Park view of town ~918k triangles | yes | 2 | NEXT PASS (lag job: town batches by sector) |
+| r13 C06, B02, B03 | yes | 1 | not fixed (grade 1) |
+| r14 C01 Take me home while riding: stuck | yes | 2 | FIXED: off the horse first (`farmOff`) |
+| r14 C02 horse walks home through houses from east of Tree Park | yes | 2 | NEXT PASS |
+| r14 C03 steady rain ignores the Sound switch | yes: only a change in rain reached `wxSound` | 2 | FIXED |
+| r14 C04 job tips on the title do nothing | yes | 2 | FIXED: they say "Press Play first" |
+| r14 C05 horse stuck when its rider disconnects | yes | 2 | NEXT PASS (multiplayer) |
+| r14 C06, B01-B05, A01 | yes | 1 | not fixed (grade 1) |
+| r15 C01 duet cut short before a note pays 15 coins and a round | yes | 2 | FIXED: no pay, no round when nobody scored |
+| r15 A01 Duck Dock view of town ~914k triangles | yes | 2 | NEXT PASS (lag job, same as r13 A02) |
+| r15 B01, C02-C04 | yes | 1 | not fixed (grade 1) |

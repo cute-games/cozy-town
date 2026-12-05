@@ -541,7 +541,7 @@ ACT.fetchpets=()=>{if(!S||!S.pets.length){toast('You don\'t have any pets yet! A
   for(const p of PET_ACTORS)if(!go.includes(p)&&!petAtHome(p.d))petGoHome(p);
   SFX.yay();change();saveLocal();const nm=go.length===1?go[0].d.name:go.length+' pets';toast('🐾 '+nm+' '+(go.length===1?'is':'are')+' right here with you!'+(S.pets.length>go.length?' The others wait at home 🏡':''),3);closePanel();};
 ACT.gohome=()=>{if(CUR.id==='beach'&&!CR){closePanel();if(DECO.on)decoEnd();fade(()=>{const L=LOC.beach,d=DOORS.beach.inside;P.sit=null;P.ride=null;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];P.pitch=0;bringFollowers();saveLocal();busWarp('city');setNav('home',true);});return;}   /* at the beach: back to the boardwalk (home is by bus), and the pink arrow shows the way to your house */
-  closePanel();if(DECO.on)decoEnd();fade(()=>{if(CR){if(CR.av)scene.remove(CR.av.root);CR=null;camera.clearViewOffset();}setLoc('home');const L=LOC.home;P.x=L.ox;P.z=L.oz+DOORS.home.inside[1];P.yaw=0;P.pitch=0;P.sit=null;P.ride=null;
+  closePanel();if(DECO.on)decoEnd();fade(()=>{if(P.horse)farmOff(true);   /* off the horse first: it walks back to the farm (hunt 14 C01) */if(CR){if(CR.av)scene.remove(CR.av.root);CR=null;camera.clearViewOffset();}setLoc('home');const L=LOC.home;P.x=L.ox;P.z=L.oz+DOORS.home.inside[1];P.yaw=0;P.pitch=0;P.sit=null;P.ride=null;
   $('hud').hidden=false;resize();bringFollowers();saveLocal();toast('Home sweet home! 🏡',2.6);});};
 let WIPE=false;
 ACT.dnopt=v=>{

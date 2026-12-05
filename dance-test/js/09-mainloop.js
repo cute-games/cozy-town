@@ -791,6 +791,7 @@ function dnPetPose(){const D=DANCE,b=D.bot,p=b&&b.pet;if(!p||!(D.on||D.res)||!b.
 ACT.dnsong=k=>{if(!DN_SONGS[k])return;DN_PICK.k=k;SFX.tap();dnSongRedraw();};
 ACT.dnlvl=v=>{dnPickOf();DN_PICK.hard=v==='hard';SET.danceEasy=!DN_PICK.hard;saveSet();SFX.tap();dnSongRedraw();};
 ACT.dnhear=k=>{const was=DN_PICK.hear&&DN_PICK.hear.k;dnHearStop();if(was===k||!DN_SONGS[k]){dnSongRedraw();return;}
+  if(!SET.sound){toast('🔇 Sound is off (⚙️ Settings)',2.4);dnSongRedraw();return;}   /* no preview with Sound off (hunt 13 C04) */
   try{const el=new Audio(DN_SONGS[k].loop.profiles.steady.src+'#t='+DN_SONGS[k].loop.preroll);el.volume=.8;el.play().catch(()=>{});DN_PICK.hear={k,el,t:setTimeout(()=>{dnHearStop();dnSongRedraw();},12000)};}catch(e){}
   dnSongRedraw();};
 function dnHearStop(){const h=DN_PICK.hear;if(!h)return;DN_PICK.hear=null;clearTimeout(h.t);try{h.el.pause();h.el.removeAttribute('src');h.el.load();}catch(e){}}
@@ -1045,6 +1046,7 @@ function dnSpotsOff(){
     for(let i=0;i<fx.tiles.length;i++)fx.tiles[i].material=fx.original[i];
     for(const m of fx.spotM)m.dispose();
     for(const m of fx.tileM)m.dispose();
+    if(fx.dimM)for(const m of fx.dimM)m.dispose();   /* the dark beat tiles' copies too (hunt 13 A01) */
     for(const spot of g.children)spot.dispose();
     fx.geo.dispose();
   }else g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});
@@ -1530,7 +1532,7 @@ function dnEnd(why){
     }
     D.result=Math.sign(D.sc-D.osc);
     let coins=0;
-    if(!dnSolo()){
+    if(!dnSolo()&&!(why&&!D.sc&&!D.osc)){   /* a duet cut short before anyone scored pays nothing and uses no round (hunt 15 C01) */
       S.dance=S.dance||{rounds:0,wins:0};S.dance.rounds++;if(D.result>0)S.dance.wins++;
       if(S.dance.pd!==S.day){S.dance.pd=S.day;S.dance.pn=0;}
       coins=S.dance.pn<3?15:0;S.dance.pn++;S.coins+=coins;
@@ -2835,6 +2837,7 @@ function ptBar(){const o=pt().o,Sp=ptSpotOf(o),bar=$('ptbar');if(!PHO.on||!Sp){b
   bar.hidden=false;bar.innerHTML=`<div class="prow"><button class="btn white bg" data-a="ptbg" aria-label="Next background">🏞️ <span>${esc(B.n)}</span> ▸</button><button class="btn white sq" data-a="ptposes" aria-label="Poses">🧍<small>Pose</small></button></div>
     <div class="prow"><button class="btn white sq zm" data-a="ptzoom:-" aria-label="Zoom out">−<small>Zoom out</small></button><button class="btn white sq zm" data-a="ptzoom:+" aria-label="Zoom in">+<small>Zoom in</small></button><button class="btn butter snap" data-a="ptsnap">📸 Snap!</button></div>`;}
 ACT.ptbg=()=>ptNextBg();
+ACT.ptlater=()=>{const o=pt().o;if(!PHO.on||!o)return;PHO.on=0;o.st='go';document.body.classList.remove('shoot');$('ptvf').hidden=true;ptAside(false);if(UI.open&&document.querySelector('#card [data-a^="ptpose"]'))closePanel();ptLine(o.bg);ptBar();SFX.tap();toast('📸 They wait here. Come back to take the photo!',3);change();jobHud(true);};   /* step out of the viewfinder; the booking waits (hunt 13 C05) */
 ACT.ptzoom=w=>{if(!PHO.on)return;PHO.zoom=clamp(w==='+'?PHO.zoom*.82:PHO.zoom/.82,.42,1);SFX.tap();};
 function ptPoseCard(i){const m=PHO.group[i];if(!m||m.kind!=='person')return;SFX.tap();toastOff();ptPoseView();   /* (the shoot's hint goes: the card says what to do; run 4, stage 3) */
   const _v=m.root.position.clone();_v.y+=1;_v.project(camera);const right=_v.x<0&&innerWidth>innerHeight;   /* (on a wide screen the card opens on the side away from the person: run 4, stage 3) */
@@ -2945,6 +2948,7 @@ function ptTick(dt){const d=pt();ptInters();ptMarks();ptLeaveTick(dt);if(PHO.on&
 const PT_TUT=[{t:'Photographer 📸',x:'A booking comes as a message.',pic:'f1'},{t:'Go there 🗺️',x:'Follow the dot to the place.',pic:'f2'},{t:'Poses 🧍',x:'Pick a background, tap each person for a pose.',pic:'f3'},{t:'Snap! 📸',x:'Everyone in, nobody cut off.',pic:'f4'}];
 function ptTutStart(){if(TUT||!PLAYING)return;if(UI.open)closePanel();TUT={i:0,pt:1,steps:PT_TUT};$('tut').hidden=false;tutShow();}
 $('ptbar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();const [k,...r]=b.dataset.a.split(':');if(ACT[k])ACT[k](r.join(':'));});
+$('ptx').addEventListener('click',e=>{e.stopPropagation();ACT.ptlater();});   /* ✖ on the frame's corner: not now (hunt 13 C05) */
 let PT_DEC=null;
 function ptImg(id){const p=(S&&S.ptPics||[]).find(q=>q.id===id);return p&&p.u?`<img class="mimg" src="${p.u}" alt="The photo">`:'<span class="mimg none">📷</span>';}
 /* ===== 🎅💗🐰 run 4, job 11: the other holidays at the Flower Corner (the holiday spot of job 4), New Year and the school party ===== */
@@ -4115,7 +4119,7 @@ function mfHostTick(){const G=MF.g;if(!G)return;const now=realMs();
   /* gather real players' actions */
   for(const s of G.seats){if(s.b||!s.al)continue;const act=s.k===mfMe()?MF.act:(MP.peers.get(s.k)||{}).mf;if(!act)continue;
     if(G.ph==='night'&&s.r!=='t'&&typeof act.np==='string'&&mfSeat(G,act.np))G.np[s.k]=act.np;
-    if(G.ph==='vote'&&typeof act.vt==='string'&&mfSeat(G,act.vt))G.vt[s.k]=act.vt;
+    if(G.ph==='vote'&&typeof act.vt==='string'&&(act.vt==='skip'||mfSeat(G,act.vt)))G.vt[s.k]=act.vt;   /* 🙅 Skip counts as an answer (hunt 13 C02) */
     if(G.ph==='day'&&act.rd)G.rd[s.k]=1;}
   mfBotTick(G,now);
   const real=G.seats.filter(s=>!s.b&&s.al),done=G.ph==='night'?real.filter(s=>s.r!=='t').every(s=>G.np[s.k])&&G.seats.filter(s=>s.b&&s.al&&s.r!=='t').every(s=>G.np[s.k]):
@@ -4499,7 +4503,7 @@ function mfPlayOff(){for(const id of['mfHud','mfTags','mfLids']){const e=$(id);i
 function mfPlayClick(e){const b=e.target.closest('[data-mfp]');if(!b)return;e.preventDefault();e.stopPropagation();const [k,a]=b.dataset.mfp.split(':');const v=mfView();
   if(k==='pick')mfPick(a);else if(k==='emo')mfEmo(+a);else if(k==='rd')mfAct('rd',1);else if(k==='skip')mfAct('vt','skip');else if(k==='end'){if(MF.g)mfEndGame();}else if(k==='x'){MF.ui.need=null;}
   MF.hudSig='';}
-function mfTapScene(e){if(!document.body.classList.contains('mfGame')||e.target.id!=='c')return;const t=$('mfTags');if(!t)return;let best=null,bd=95;   /* a tap on a person in the room picks them (the nearest head within reach) */
+function mfTapScene(e){if(!document.body.classList.contains('mfGame')||(e.target.id!=='c'&&e.target.id!=='touch'))return;   /* on touch screens the tap lands on the touch layer (hunt 13 C01) */const t=$('mfTags');if(!t)return;let best=null,bd=95;   /* a tap on a person in the room picks them (the nearest head within reach) */
   for(const b of t.children){const r=b.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-e.clientX,r.bottom+40-e.clientY);if(d<bd&&b.classList.contains('can')){bd=d;best=b;}}
   if(best){e.preventDefault();e.stopPropagation();mfPick(best.dataset.mfp.split(':')[1]);}}
 addEventListener('pointerdown',mfTapScene,true);
@@ -4532,6 +4536,7 @@ function mfPlay(v){const on=mfGameOn(v);document.body.classList.toggle('mfGame',
     if(ph==='day'&&!ghost){btns=MF.ui.need!=null?`<button class="mfE x" data-mfp="x">✕</button>`:MF_EMO.map(([c,e])=>`<button class="mfE" data-mfp="emo:${c}">${e}</button>`).join('');btns+=MF.act.rd?'':`<button class="mfE go" data-mfp="rd">🗳️</button>`;}
     else if(ph==='day'&&ghost)btns=`<button class="mfE" data-mfp="emo:${MF_GHOST_CAT}">👻</button>`;
     else if(ph==='vote'&&!ghost&&!MF.act.vt)btns=`<button class="mfE" data-mfp="skip">🙅</button>`;
+    else if(ph==='night'&&!ghost&&me.r==='d'&&!MF.act.np)btns=`<button class="mfE" data-mfp="pick:${esc(mfMe())}">🛡️</button>`;   /* the Doctor can protect themself, as the role card says (hunt 13 C03) */
     if(MF.g)btns+=`<button class="mfE end" data-mfp="end">🛑</button>`;
     hud.innerHTML=`<div class="mfPill">${icon}${left>0?`<b>${left}</b>`:''}${tip?`<i>${tip}</i>`:''}</div>${(ph==='dawn'||ph==='verdict')&&v.ev?`<div class="mfNews">${esc(v.ev)}</div>`:''}${btns?`<div class="mfBar">${btns}</div>`:''}`;
     tags.innerHTML=v.seats.map((s,i)=>{if(s.k===mfMe())return'';const picked=ph==='night'&&MF.act.np===s.k||ph==='vote'&&MF.act.vt===s.k,can=mfCanPick(v,s);

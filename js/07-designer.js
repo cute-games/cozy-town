@@ -948,7 +948,7 @@ function dtutShow(){const st=DTUT_STEPS[DTUT.i],last=DTUT.i===DTUT_STEPS.length-
 function dtutEnd(){DTUT=null;$('dtut').hidden=true;if(S){S.dsTut=1;change();}}
 $('dtNext').addEventListener('click',()=>{audioInit();SFX.tap();if(!DTUT)return;if(DTUT.i>=DTUT_STEPS.length-1){dtutEnd();return;}DTUT.i++;dtutShow();});
 $('dtSkip').addEventListener('click',()=>{SFX.tap();dtutEnd();});
-ACT.dtutgo=()=>{closePanel();setTimeout(dtutStart,250);};
+ACT.dtutgo=()=>{if(!PLAYING){toast('▶ Press Play first: the tips open in the game.',3);return;}closePanel();setTimeout(dtutStart,250);};
 /* ✂️ the hairstylist's buttons (job 15; here because ACT is made just above) */
 SFX.snip=()=>{tone(1800,.05,'square',.05);tone(1500,.05,'square',.05,.08);};
 ACT.hscut=()=>{const c=HS.cust;if(!c||!c.sat)return;const h=c.hair;if(h.len==='long')h.len='shoulder';else if(h.len==='shoulder')h.len='short';else return;SFX.snip();hsRebuild(c);floatText('✂️',c.p.root.position.x,1.6,c.p.root.position.z,{h:.5});hsCard();};
@@ -960,8 +960,8 @@ ACT.hsdone=()=>{const c=HS.cust;if(!c||!c.sat)return;const h=c.hair,w=c.want,d=h
   openPanel(`<div class="who" style="--c:#ff9ec4">✂️ ${esc(c.name)}</div><p class="line">${esc(line)}</p><p class="earn">${starsHalf5(st)}<br>You got <b>${pay} 🪙</b>!</p><div class="row"><button class="btn mint" data-a="hsbye">👋 Bye!</button></div>`,{bottom:true,lock:true});};
 ACT.hsbye=()=>{const c=HS.cust;if(!c)return;closePanel();c.sat=false;c.leaving=true;hsRebuild(c,true);c.p.wave=1.2;const d=hs();
   setTimeout(()=>{if(PLAYING)toast(d.done>=HS_MAX?`🌟 That's ${HS_MAX} customers! Great job today! More tomorrow.`:'✂️ Nice work! The next customer will come soon.',3.4);},400);};
-ACT.hstutgo=()=>{closePanel();setTimeout(hsTutStart,250);};
-ACT.pttutgo=()=>{closePanel();setTimeout(ptTutStart,250);};
+ACT.hstutgo=()=>{if(!PLAYING){toast('▶ Press Play first: the tips open in the game.',3);return;}closePanel();setTimeout(hsTutStart,250);};
+ACT.pttutgo=()=>{if(!PLAYING){toast('▶ Press Play first: the tips open in the game.',3);return;}closePanel();setTimeout(ptTutStart,250);};
 
 
 /* the designer job, every frame */

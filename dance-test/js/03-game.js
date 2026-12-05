@@ -1145,7 +1145,7 @@ function wxTick(dt){if(!scene)return;wxBuild();const w=wxNow(),mix=(k)=>(w.a===k
   const leaf=out&&SEASON==='autumn'&&rain<.3&&snow<.3?1-Math.max(rain,snow):0;
   const rv=clamp((rain-.3)/.7,0,1),snv=clamp((snow-.3)/.7,0,1);   /* rain and snow only once the sky is grey (run 4, item 2) */
   RAINM.visible=out&&rv>.02;RAINM.material.uniforms.op.value=rv*(1-.45*(1-w.hv));SNOWM.visible=out&&snv>.02;SNOWM.material.uniforms.op.value=snv;leafTick(dt,leaf);
-  const sv=out&&rv>.02&&PLAYING?rv:0;if(Math.abs(sv-(WX.sv||0))>.02||(sv===0&&WX.snd)){WX.sv=sv;wxSound(sv);}}
+  const sv=out&&rv>.02&&PLAYING?rv:0;if(Math.abs(sv-(WX.sv||0))>.02||(sv===0&&WX.snd)||WX.so!==!!SET.sound){WX.sv=sv;WX.so=!!SET.sound;wxSound(sv);}}   /* the Sound switch reaches steady rain too (hunt 14 C03) */
 /* 🍂 the season's colours for the trees, set when the town is built */
 const SEASON_COLS={spring:{tree:['#9fe08a','#b4ea8e','#8fd97e','#a6e68c','#ffc9dc'],pine:['#5fc484','#6bcf8c']},summer:{tree:['#7ed37a','#6cc97c','#93dc76'],pine:['#4fb37a','#5bbf7e']},
   autumn:{tree:['#ff9f43','#ff6b4a','#ffd45c','#e8734a','#ffb347'],pine:['#4fa36f','#56ad76']},winter:{tree:['#cfe8dc','#dff2ea','#b8dcc8','#e8f4ee'],pine:['#9ccfb6','#b7dfcc']}};
@@ -1816,7 +1816,7 @@ function laneIcon(j){const o=LANE.own[j];return o&&o.k===laneMe()?'🏠':'🔔';
 function laneLabel(j){const o=LANE.own[j];if(!o)return'';if(o.k===laneMe())return'Go inside your house';
   return VIS.st==='knock'&&VIS.host===o.k?'⏳ Waiting at the door…':'Knock on '+o.nm+"'s door";}
 function laneDoor(j){const o=LANE.own[j];if(!o)return;if(o.k===laneMe()){enter('home');return;}laneKnock(o.k);}
-function laneHostDoor(){const j=LANE.slotOf.get(VIS.host),C=LOC.city;return j!=null&&C&&C.lane&&C.lane[j]?C.lane[j].door:[-17,-4.6,0];}
+function laneHostDoor(){const j=LANE.slotOf.get(VIS.host),C=LOC.city;if(j!=null&&C&&C.lane&&C.lane[j]){VIS.door=C.lane[j].door;return VIS.door;}return VIS.door||[-17,-4.6,0];}   /* the host's door is remembered, so a host who goes offline still leaves you on their doorstep (hunt 12 C02) */
 /* a friend (old version) standing in THEIR own yard in town shows up at their house on Friends Lane */
 function citySpot(a){const j=LANE.slotOf.get(a.peer);if(j!=null&&!a.v&&inYardR(a.rx,a.rz)){   /* (only an old version, which sends no v, can stand in its old town yard; a new version there is in the Flower Corner) */const q=lotPt(j,a.rx,a.rz);return[q[0],q[1],LANE_PLOTS[j].s<0?a.rry:a.rry+Math.PI];}return[a.rx,a.rz,a.rry];}
 /* where a friend's avatar shows up in MY game (null = not here) */
@@ -1867,7 +1867,7 @@ function visTick(dt){if(!VIS.st)return;const now=performance.now(),a=MP.peers.ge
     if(a.hm){const k=JSON.stringify(a.hm);if(k!==VIS.hm){VIS.hm=k;visFill(a.hm);}}
     if(a.loc==='home'||a.loc==='studio'&&VIS.seenHome){VIS.seenHome=true;VIS.away=0;}   /* (hunt 8 C03) the host at their home mirror is still at home */else{VIS.away+=dt;if((VIS.seenHome&&VIS.away>2.5)||VIS.away>15)visLeave('🏠 '+a.nm+' left the house, so you head outside too.');}}}
 function visEnter(a){if(fading||CUT){VIS.t=performance.now();return;}
-  VIS.st='in';VIS.hm=JSON.stringify(a.hm);VIS.seenHome=a.loc==='home';VIS.away=0;
+  VIS.st='in';VIS.door=null;laneHostDoor();VIS.hm=JSON.stringify(a.hm);VIS.seenHome=a.loc==='home';VIS.away=0;
   if(DECO.on)decoEnd();if(P.ride)stopRide();if(P.sit)standUp();closePanel();SFX.door();
   fade(()=>{visFill(a.hm);setLoc('visit');const L=LOC.visit;[P.x,P.z]=visSpot(L,a);P.yaw=0;P.pitch=0;P.sit=null;bringFollowers();SFX.yay();toast('🏠 Welcome to '+a.nm+"'s house!",3);});}
 /* 🚪 where a guest steps in: by the door, but not inside the host (who lands on the door spot too) and not right against a sofa */
@@ -2575,7 +2575,7 @@ function setupInput(){
   addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||document.body.classList.contains('away'))return;IN.keys[e.code]=true;
     if(DANCE.on&&DN_KEYS[e.code]!==undefined){e.preventDefault();if(!e.repeat||!DANCE.style)dnPress(DN_KEYS[e.code]);return;}   /* 🕺 the dance-off takes the arrows (run 4, job 17) */   /* away title: keys only press Play */
     if(DN_TEST)return;
-    if(e.code==='Escape'){if(UI.open&&!UI.lock)closePanel();else if(DECO.placing)decoCancel();return;}
+    if(e.code==='Escape'){if(UI.open&&!UI.lock)closePanel();else if(DECO.placing)decoCancel();else if(PHO.on)ACT.ptlater();return;}
     if(MAPV.on&&UI.open&&mapKeys(e))return;   /* 🗺️ + − zoom, arrows move the map, M closes it */
     if(CUT&&CUT.show&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){e.preventDefault();ACT.pstap();return;}
     if(CUT&&CUT.claw&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){e.preventDefault();ACT.clawtap();return;}
