@@ -4192,9 +4192,10 @@ function mfTick(dt){if(!LOC.mafia)return;
   if(v&&v.ph!==MF.lastPh){mfPhaseFx(v,MF.lastPh);MF.lastPh=v.ph;if(v.ph==='night'||v.ph==='vote'||v.ph==='day'){MF.act={};}}
   const seated=v&&MF.left!==v.id&&v.seats.some(s=>s.k===mfMe());
   if(seated&&!$('mfUi'))mfUiShow(true);
-  if(seated){const i=v.seats.findIndex(s=>s.k===mfMe()),s=LOC.mafia.seats[i];const L=LOC.mafia,bx=s&&s.x+(s.x-L.ox)*.2,bz=s&&s.z+(s.z-L.oz)*.2;   /* the eye sits a little back and up from the chair, so the whole table and the faces round it fit beside the panel */
-    if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:1.42,tg:MF_LEAVE_T};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
-  mfNpcs(v,dt);mfChat(v);mfBubbles(dt);if($('mfUi'))mfUiDraw(false);}
+  if(seated){const i=v.seats.findIndex(s=>s.k===mfMe()),s=LOC.mafia.seats[i];const L=LOC.mafia,gm=mfGameOn(v),bk=gm?.7:.2,bx=s&&s.x+(s.x-L.ox)*bk,bz=s&&s.z+(s.z-L.oz)*bk;   /* in a game the eye sits further back and higher: all six others in view */   /* the eye sits a little back and up from the chair, so the whole table and the faces round it fit beside the panel */
+    if(s&&gm){P.yaw=s.yaw+Math.PI;P.pitch=-.62;}   /* (owner 4 Dec) during a game the view is locked on the table */
+    if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01||Math.abs(P.sit.z-bz)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:gm?2.6:1.42,tg:MF_LEAVE_T};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
+  mfNpcs(v,dt);mfChat(v);mfBubbles(dt);if($('mfUi'))mfUiDraw(false);mfPlay(v);}
 /* 🎬 a big banner for every new phase, so a kid always knows what just happened (4 Dec, owner: "needs to be much better") */
 function mfBanner(icon,big,small,cls){let b=$('mfBanner');if(!b){b=document.createElement('div');b.id='mfBanner';document.body.appendChild(b);}
   b.className='show '+(cls||'');b.innerHTML=`<div class="mfBI">${icon}</div><div class="mfBB">${big}</div>${small?`<div class="mfBS">${small}</div>`:''}`;clearTimeout(MF.banT);MF.banT=setTimeout(()=>{b.className='';},2300);}
@@ -4272,7 +4273,7 @@ function mfNpcs(v,dt){const L=LOC.mafia,now=realMs();if(!L.npc){L.npc=[];MF_BOTS
     if(MF.wasIn&&MF.wasIn.has(i)&&!st.game){const q=MF.npcPos[i]||st;MF.rel[i]={from:{x:q.x,z:q.z,room:mfRoomOf(q.x,q.z),ra:Math.atan2(q.x,q.z)},t:now};}   /* got up from the table: walks back */
     const seat=st.game&&st.done&&v?v.seats.find(s=>s.b&&s.nm===MF_BOTS[i][0]):null,ghost=!!(seat&&!seat.al);
     if(p.ghost!==ghost){p.ghost=ghost;p.root.traverse(o=>{if(o.isMesh&&o.material){if(!o.material.userData.mfOwn){o.material=o.material.clone();o.material.userData.mfOwn=1;}o.material.transparent=ghost;o.material.opacity=ghost?.5:1;}});}
-    p.root.visible=Math.hypot(L.ox+st.x-P.x,L.oz+st.z-P.z)>.75;   /* a regular walking through you is not drawn in your face */
+    p.root.visible=Math.hypot(L.ox+st.x-P.x,L.oz+st.z-P.z)>(document.body.classList.contains('mfGame')?2.2:.75);   /* a regular walking through you is not drawn in your face */
     const sit=st.pose==='s',walk=st.pose==='w';p.root.position.set(st.x,(sit?-.07+st.h:0)+(ghost?.15+.05*Math.sin(performance.now()/500+i):0),st.z);
     p.root.rotation.y=walk?st.ry:lerpAngle(p.root.rotation.y,st.ry,.2);animPerson(p,dt,walk,1);if(sit){sitPose(p);p.b.position.y=0;}
     p.head.rotation.x*=.8;MF.npcPos[i]={x:st.x,z:st.z,sit,grp:!walk&&!st.game&&st.spot?st.spot.grp:null,p};});
@@ -4406,10 +4407,11 @@ function mfChat(v){if(!v)return;const add=(who,n,pi,tgt)=>{const key=who+'|'+n;i
 function mfBubbles(){let host=$('mfBub');if(!host){host=document.createElement('div');host.id='mfBub';document.body.appendChild(host);}
   if(!mfIn()){host.innerHTML='';return;}const now=performance.now(),L=LOC.mafia,v3=new THREE.Vector3();
   MF.bubbles=MF.bubbles.filter(b=>now-b.t<5200);
-  host.innerHTML=MF.bubbles.map(b=>{const q=b.n!=null?MF.npcPos&&MF.npcPos[b.n]:null,s=q?{x:L.ox+q.x,z:L.oz+q.z}:L.seats[b.i];if(!s)return'';v3.set(s.x,q&&!q.sit?2.05:1.75,s.z).project(camera);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1)return'';
-    const ui=$('mfUi'),r=ui&&ui.getBoundingClientRect(),maxX=r&&r.left>innerWidth*.3?r.left-110:innerWidth-110,maxY=r&&r.left<=innerWidth*.3?r.top-10:innerHeight-10;const x=clamp((v3.x*.5+.5)*innerWidth,110,maxX),y=clamp((-v3.y*.5+.5)*innerHeight,96,maxY);   /* bubbles stay off the top bar and the panel */const k=MF.bubbles.indexOf(b),yy=y+(MF.bubbles.slice(0,k).filter(o=>Math.abs((o._x||0)-x)<200&&Math.abs((o._y||0)-y)<40).length)*40;b._x=x;b._y=y;return`<div class="mfB" style="left:${Math.round(x)}px;top:${Math.round(yy)}px;opacity:${Math.min(1,(5200-(now-b.t))/600)}">${esc(b.txt)}</div>`;}).join('');}
+  const phoneGame=innerHeight<500&&document.body.classList.contains('mfGame');   /* a sideways phone in a game: only the newest 2 bubbles, so they don't pile up */
+  host.innerHTML=(phoneGame?MF.bubbles.slice(-2):MF.bubbles).map(b=>{const q=b.n!=null?MF.npcPos&&MF.npcPos[b.n]:null,s=q?{x:L.ox+q.x,z:L.oz+q.z}:L.seats[b.i];if(!s)return'';v3.set(s.x,q&&!q.sit?2.05:(document.body.classList.contains('mfGame')?2.3:1.75),s.z).project(camera);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1)return'';
+    const ui=$('mfUi'),r=ui&&ui.offsetParent&&ui.getBoundingClientRect(),maxX=r&&r.left>innerWidth*.3?r.left-110:innerWidth-110,maxY=r&&r.left<=innerWidth*.3?r.top-10:innerHeight-10;let x=clamp((v3.x*.5+.5)*innerWidth,110,maxX),y=clamp((-v3.y*.5+.5)*innerHeight,96,maxY);const tg=b.n==null&&document.body.classList.contains('mfGame')&&document.querySelector(`#mfTags [data-i="${b.i}"]`);if(tg&&tg.style.display!=='none'){const r=tg.getBoundingClientRect();x=clamp(r.left+r.width/2,110,innerWidth-110);y=Math.max(r.top-2,innerHeight<500?92:112);}   /* in a game a bubble sits right on its speaker's name tag */   /* bubbles stay off the top bar and the panel */const k=MF.bubbles.indexOf(b),yy=y+(MF.bubbles.slice(0,k).filter(o=>Math.abs((o._x||0)-x)<200&&Math.abs((o._y||0)-y)<40).length)*(tg?-34:40);b._x=x;b._y=y;return`<div class="mfB" style="left:${Math.round(x)}px;top:${Math.round(yy)}px;opacity:${Math.min(1,(5200-(now-b.t))/600)}">${esc(b.txt)}</div>`;}).join('');}
 /* --- the panel --- */
-function mfUiShow(on){let el=$('mfUi');if(!on){if(el)el.remove();const b=$('mfBub');if(b)b.innerHTML='';document.body.classList.remove('mfNight','mfOn','mfPlaying');return;}
+function mfUiShow(on){let el=$('mfUi');if(!on){if(el)el.remove();const b=$('mfBub');if(b)b.innerHTML='';document.body.classList.remove('mfNight','mfOn','mfPlaying','mfGame','mfSleep');mfPlayOff();return;}
   if(!el){el=document.createElement('div');el.id='mfUi';document.body.appendChild(el);el.addEventListener('click',mfUiClick);}document.body.classList.add('mfOn');mfUiDraw(true);}
 function mfUiClick(e){const b=e.target.closest('[data-mf]');if(!b)return;e.stopPropagation();const [k,v]=b.dataset.mf.split(':');
   if(k==='start'){if(MF.g&&MF.g.ph==='lobby')mfStart();}
@@ -4471,6 +4473,63 @@ function mfRoomLight(){if(!mfIn()){if(MF.lc){lamp.color.copy(MF.lc);MF.lc=null;}
 function mfPeers(){if(!mfIn()||!MP.grp)return;const v=mfView();if(!v)return;const L=LOC.mafia;
   v.seats.forEach((s,i)=>{if(s.b||s.k===mfMe())return;const a=MP.peers.get(s.k);if(!a||!a.av||a.loc!=='mafia')return;const st=L.seats[i],R=a.av.root;
     R.position.set(st.x,-.07+(s.al?0:.15),st.z);R.rotation.y=st.yaw;sitPose(a.av);a.av.b.position.y=0;});}
+/* --- the game without menus (owner 4 Dec): the view locked at your seat, tap a person to pick them, votes over heads, eyes shut at night --- */
+const MF_EMO=[[0,'👉'],[1,'🛡️'],[2,'👍'],[3,'🤔']];
+function mfGameOn(v){if(!v||!mfIn()||MF.left===v.id)return false;return v.seats.some(s=>s.k===mfMe())&&['roles','night','dawn','day','vote','verdict'].includes(v.ph);}
+function mfCanPick(v,s){const me=v.seats.find(x=>x.k===mfMe());if(!me||!me.al||!s||!s.al)return false;const mine=s.k===mfMe();
+  if(MF.ui.need!=null)return v.ph==='day'&&!mine;
+  if(v.ph==='night')return me.r!=='t'&&(me.r==='d'||!mine)&&!(me.r==='m'&&s.r==='m')&&!MF.act.np;
+  if(v.ph==='vote')return !mine&&!MF.act.vt;return false;}
+function mfPick(k){const v=mfView();if(!v)return false;const s=v.seats.find(x=>x.k===k);if(!mfCanPick(v,s))return false;
+  if(MF.ui.need!=null){const pi=MF.ui.need;MF.ui.need=null;mfSay(pi,k);}else mfAct(v.ph==='night'?'np':'vt',k);SFX.pop();MF.hudSig='';return true;}
+function mfEmo(c){const v=mfView();if(!v)return;const me=v.seats.find(s=>s.k===mfMe());if(!me)return;const ghost=!me.al;if(ghost)c=MF_GHOST_CAT;
+  const L=MF_PH[c][1],want=c===0,js=L.map((t,j)=>t.includes('{p}')===want?j:-1).filter(j=>j>=0),j=js[(MF.n+v.d)%js.length];   /* a different line each time, same kind */
+  if(want){MF.ui.need=c*100+j;SFX.tap();}else{MF.ui.need=null;mfSay(c*100+j);}MF.hudSig='';}
+function mfPlayOff(){for(const id of['mfHud','mfTags','mfLids']){const e=$(id);if(e)e.remove();}mfShutEyes(null);}
+function mfPlayClick(e){const b=e.target.closest('[data-mfp]');if(!b)return;e.preventDefault();e.stopPropagation();const [k,a]=b.dataset.mfp.split(':');const v=mfView();
+  if(k==='pick')mfPick(a);else if(k==='emo')mfEmo(+a);else if(k==='rd')mfAct('rd',1);else if(k==='skip')mfAct('vt','skip');else if(k==='end'){if(MF.g)mfEndGame();}else if(k==='x'){MF.ui.need=null;}
+  MF.hudSig='';}
+function mfTapScene(e){if(!document.body.classList.contains('mfGame')||e.target.id!=='c')return;const t=$('mfTags');if(!t)return;let best=null,bd=95;   /* a tap on a person in the room picks them (the nearest head within reach) */
+  for(const b of t.children){const r=b.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-e.clientX,r.bottom+40-e.clientY);if(d<bd&&b.classList.contains('can')){bd=d;best=b;}}
+  if(best){e.preventDefault();e.stopPropagation();mfPick(best.dataset.mfp.split(':')[1]);}}
+addEventListener('pointerdown',mfTapScene,true);
+function mfShutEyes(keys){const L=LOC.mafia;if(!L)return;const want=new Set(keys||[]);   /* awake at night (Mafia, Doctor, Detective): everyone else sleeps with eyes shut */
+  const lid=(p,on)=>{if(!p||!p.head)return;let g=p.head.userData.mfLid;if(!g&&on){g=new THREE.Group();const sk=p.skin||'#f2c4a0';for(const x of[-.11,.11]){const b=new THREE.Mesh(new THREE.BoxGeometry(.11,.135,.016),mat(sk));b.position.set(x,.23,.238);g.add(b);const l=new THREE.Mesh(new THREE.BoxGeometry(.085,.016,.01),mat('#1d1622'));l.position.set(x,.212,.249);g.add(l);}p.head.add(g);p.head.userData.mfLid=g;}if(g)g.visible=on;};
+  if(L.npc)L.npc.forEach((p,i)=>lid(p,want.has('b'+i)));
+  for(const a of MP.peers.values())if(a.av)lid(a.av,want.has(a.peer));}
+function mfPlay(v){const on=mfGameOn(v);document.body.classList.toggle('mfGame',on);
+  for(const q of PET_ACTORS)if(q.g){if(on&&q.loc==='mafia'){q.g.visible=false;q.mfHid=1;}else if(q.mfHid){q.g.visible=true;q.mfHid=0;}}   /* your pets wait out of view while you play */
+  for(const a of MP.peers.values())if(a.av)a.av.root.children.forEach(c=>{if(c.userData&&c.userData.txt!=null)c.visible=!(on&&a.loc==='mafia');});   /* a friend's floating name: the game shows its own tag */
+  if(!on){if($('mfHud')||$('mfTags'))mfPlayOff();document.body.classList.remove('mfSleep');return;}
+  if(document.pointerLockElement)document.exitPointerLock();   /* the mouse is for tapping people now */
+  const me=v.seats.find(s=>s.k===mfMe()),ph=v.ph,L=LOC.mafia,now=realMs(),left=Math.max(0,Math.ceil((v.t-now)/1000)),R=me.r&&MF_ROLES[me.r],ghost=!me.al;
+  const sleep=ph==='night'&&me.al&&me.r==='t';document.body.classList.toggle('mfSleep',sleep);
+  {let lids=$('mfLids');if(!lids){lids=document.createElement('div');lids.id='mfLids';lids.innerHTML='<i></i><i></i><b>😴</b>';document.body.appendChild(lids);}}
+  mfShutEyes(ph==='night'&&me.al&&me.r!=='t'?v.seats.filter(s=>s.k!==mfMe()).map(s=>s.b?'b'+MF_BOTS.findIndex(b=>b[0]===s.nm):s.k):null);
+  let hud=$('mfHud'),tags=$('mfTags');
+  if(!hud){hud=document.createElement('div');hud.id='mfHud';document.body.appendChild(hud);hud.addEventListener('pointerdown',mfPlayClick);}
+  if(!tags){tags=document.createElement('div');tags.id='mfTags';document.body.appendChild(tags);tags.addEventListener('pointerdown',mfPlayClick);}
+  const tally={};for(const [a,t] of v.vt){const s=v.seats.find(x=>x.k===a);if(s&&s.al)(tally[t]=tally[t]||[]).push(dnNm(s.nm).slice(0,1).toUpperCase());}
+  const myCk=me.r==='c'?v.ck.filter(c=>c[0]===mfMe()):[],mafia=me.r==='m';
+  const sig=[v.id,ph,left,me.al,JSON.stringify(MF.act),MF.ui.need,v.vt.join(),v.mp.join(),v.seats.map(s=>s.k+s.al).join()].join('|');
+  if(sig!==MF.hudSig){MF.hudSig=sig;
+    const icon={roles:'🃏',night:'🌙',dawn:'🌅',day:'☀️',vote:'🗳️',verdict:'⚖️'}[ph];
+    let tip='';if(ph==='roles'&&R)tip=`<span style="color:${R.c}">${R.i} ${R.n}</span>`;
+    else if(ph==='night')tip=ghost?'👻':me.r==='t'?'😴':MF.act.np?'✅':me.r==='m'?'🎯 👆':me.r==='d'?'🩺 👆':'🔍 👆';
+    else if(ph==='day')tip=MF.ui.need!=null?'👆 Who?':ghost?'👻':MF.act.rd?'✅':'';
+    else if(ph==='vote')tip=ghost?'👻':MF.act.vt?'✅':'👆';
+    let btns='';
+    if(ph==='day'&&!ghost){btns=MF.ui.need!=null?`<button class="mfE x" data-mfp="x">✕</button>`:MF_EMO.map(([c,e])=>`<button class="mfE" data-mfp="emo:${c}">${e}</button>`).join('');btns+=MF.act.rd?'':`<button class="mfE go" data-mfp="rd">🗳️</button>`;}
+    else if(ph==='day'&&ghost)btns=`<button class="mfE" data-mfp="emo:${MF_GHOST_CAT}">👻</button>`;
+    else if(ph==='vote'&&!ghost&&!MF.act.vt)btns=`<button class="mfE" data-mfp="skip">🙅</button>`;
+    if(MF.g)btns+=`<button class="mfE end" data-mfp="end">🛑</button>`;
+    hud.innerHTML=`<div class="mfPill">${icon}${left>0?`<b>${left}</b>`:''}${tip?`<i>${tip}</i>`:''}</div>${(ph==='dawn'||ph==='verdict')&&v.ev?`<div class="mfNews">${esc(v.ev)}</div>`:''}${btns?`<div class="mfBar">${btns}</div>`:''}`;
+    tags.innerHTML=v.seats.map((s,i)=>{if(s.k===mfMe())return'';const picked=ph==='night'&&MF.act.np===s.k||ph==='vote'&&MF.act.vt===s.k,can=mfCanPick(v,s);
+      const ck=myCk.find(c=>c[1]===s.k),mp=mafia&&ph==='night'?v.mp.filter(x=>x[1]===s.k&&x[0]!==mfMe()).length:0,mate=mafia&&s.r==='m';
+      const toks=(ph==='vote'||ph==='verdict')&&tally[s.k]?`<span class="mfToks">${tally[s.k].map(t=>`<u>${esc(t)}</u>`).join('')}</span>`:'';
+      return`<button class="mfTag${picked?' on':''}${can?' can':''}${s.al?'':' ghost'}" data-mfp="pick:${esc(s.k)}" data-i="${i}">${toks}<span>${s.al?'':'👻'}${mate?'🎩':''}${ck?(ck[2]?'🎩':'✅'):''}${mp?'🎯'.repeat(mp):''}${picked?'🎯':''}</span><em>${esc(dnNm(s.nm).split(' ')[0])}</em></button>`;}).join('');}
+  const v3=new THREE.Vector3();for(const b of tags.children){const st=L.seats[+b.dataset.i];if(!st)continue;v3.set(st.x,1.9,st.z).project(camera);const vis=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;b.style.display=vis?'':'none';
+    if(vis){b.style.left=Math.round((v3.x*.5+.5)*innerWidth)+'px';b.style.top=Math.max(innerHeight<500?100:118,Math.round((-v3.y*.5+.5)*innerHeight))+'px';}}}   /* never under the top pill */
 async function boot(){
   if(!DN_TEST)capsEarly();
   try{

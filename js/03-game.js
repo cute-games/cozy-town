@@ -1907,7 +1907,7 @@ function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
     laneStamp(st);hpStamp(st);const key=JSON.stringify(st);if(key!==MP.lastKey){MP.lastKey=key;MP.grp.presence(st).catch(()=>{});}}
   for(const a of MP.peers.values()){if(!a.av)continue;let sp=peerSpot(a);const vis=!!sp,lie=vis&&!!a.zz;a.av.root.visible=vis;if(lie)sp=mpBedSpot(a,sp);if(sp){a.tx=sp[0];a.tz=sp[1];a.ry=sp[2];}
     const d=Math.hypot(a.tx-a.x,a.tz-a.z);if(d>8||lie!==!!a.lie){a.x=a.tx;a.z=a.tz;}else{const k=Math.min(1,dt*8);a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;}
-    mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
+    mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&!(DANCE.res&&a.peer===DANCE.partner)&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
     if(a.bub){a.bubT-=dt;if(a.bubT<=0){a.av.root.remove(a.bub);a.bub=null;}}}}
 /* 🦘🐾🛏️💤 more of a friend shows up (optional presence fields: old versions ignore them, and friends on old versions just don't send them):
    jp = how many times they jumped (a new number = a hop), pt = the pets walking with them (at most 3: [kind, colour, name, outfit]).
@@ -2582,7 +2582,7 @@ for(const t of['gesturestart','gesturechange','gestureend'])document.addEventLis
 document.addEventListener('touchmove',e=>{if(e.touches.length<2||!e.cancelable)return;const t=e.target;if(t&&t.closest&&t.closest('#touch,#hud,input,textarea,.card,.ph-screen'))return;e.preventDefault();},{passive:false});
 document.addEventListener('dblclick',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('input,textarea')))e.preventDefault();});
 const RAY=new THREE.Raycaster(),NDC=new THREE.Vector2();
-function mlCan(){return PLAYING&&!UI.open&&!CUT&&!DECO.on&&!document.body.classList.contains('away');}   /* 🖱️ when the mouse may look around (PC): not over a card, a mini-game, decorating or the away screen */
+function mlCan(){return PLAYING&&!UI.open&&!CUT&&!DECO.on&&!document.body.classList.contains('away')&&!document.body.classList.contains('mfGame');}   /* 🖱️ when the mouse may look around (PC): not over a card, a mini-game, decorating or the away screen */
 function tapAt(cx,cy){if(CUT){if(CUT.tch)tcTap(cx,cy);return;}if(DECO.on){decoTap(cx,cy);return;}if(TN.on){tnSwing();return;}
   NDC.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);RAY.setFromCamera(NDC,camera);
   const ts=targets().filter(t=>t.obj&&t.obj.visible!==false);if(!ts.length)return;

@@ -763,3 +763,30 @@ body.mfOn #mfBanner{left:calc((100vw - min(400px,44vw) - 20px)/2)}
 @media (max-height:500px) and (orientation:landscape){#mfUi .mfMid{flex:0 0 auto;overflow:visible}#mfUi .mfChat{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}#mfUi{overflow-y:auto}#mfUi .mfPh{overflow:auto;min-height:0}
   #mfUi.end .mfLog,#mfUi.ph-day .mfLog{display:none}#mfUi.end .mfHint{font-size:13px}#mfUi .mfStory{max-height:4.6em}}
 body.mfDarts #mlHint{display:none!important}
+
+/* the Mafia game without menus (4 Dec): a small pill, emoji buttons, tags over heads, eyelids */
+body.mfGame #mfUi{display:none}body.mfGame #mlHint{display:none}
+#mfHud{position:fixed;inset:0;pointer-events:none;z-index:62}
+#mfHud .mfPill{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 16px;border-radius:999px;background:rgba(40,16,26,.86);border:2px solid #c9a25a;color:#fff;font-weight:800;font-size:24px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#mfHud .mfPill b{color:#ffd45c;min-width:1.4em;text-align:center}#mfHud .mfPill i{font-style:normal;font-size:20px}
+#mfHud .mfNews{position:absolute;top:66px;left:50%;transform:translateX(-50%);max-width:min(560px,80vw);padding:6px 14px;border-radius:14px;background:rgba(40,16,26,.82);color:#f6e9d6;font-weight:700;font-size:16px;text-align:center}
+#mfHud .mfBar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto}
+#mfHud .mfE{width:64px;height:64px;border-radius:50%;border:3px solid #c9a25a;background:#3a1f26;font-size:32px;line-height:1;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+#mfHud .mfE:active{transform:translateY(2px)}#mfHud .mfE.go{background:#2f6b4f}#mfHud .mfE.end{width:44px;height:44px;font-size:20px;align-self:flex-end;opacity:.8}#mfHud .mfE.x{background:#5a2330}
+#mfTags{position:fixed;inset:0;pointer-events:none;z-index:60}
+#mfTags .mfTag{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:54px;min-height:44px;padding:2px 6px;border:0;background:none;font:inherit;color:#fff;pointer-events:none}
+#mfTags .mfTag.can{pointer-events:auto;cursor:pointer}
+#mfTags .mfTag em{font-style:normal;font-weight:800;font-size:13px;padding:1px 8px;border-radius:999px;background:rgba(40,16,26,.7);border:2px solid transparent}
+#mfTags .mfTag.can em{border-color:#ffd45c;animation:mfGlow 1.2s ease-in-out infinite}
+#mfTags .mfTag.on em{background:#c9363f;border-color:#ffd45c}
+#mfTags .mfTag.ghost{opacity:.6}
+#mfTags .mfTag span{font-size:22px;line-height:1}
+#mfTags .mfToks{display:flex;gap:2px}#mfTags .mfToks u{text-decoration:none;width:20px;height:20px;border-radius:50%;background:#ffd45c;color:#3a1f26;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #3a1f26}
+@keyframes mfGlow{50%{box-shadow:0 0 0 4px rgba(255,212,92,.45)}}
+#mfLids{position:fixed;inset:0;pointer-events:none;z-index:61}
+#mfLids i{position:absolute;left:0;right:0;height:0;background:#120a10;transition:height .9s ease-in-out}#mfLids i:first-child{top:0;border-radius:0 0 50% 50%/0 0 40px 40px}#mfLids i:nth-child(2){bottom:0;border-radius:50% 50% 0 0/40px 40px 0 0}
+#mfLids b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:56px;opacity:0;transition:opacity .9s}
+body.mfSleep #mfLids i{height:51%}body.mfSleep #mfLids b{opacity:1}
+@media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:50px;height:50px;font-size:25px}#mfHud .mfPill{font-size:19px;top:8px}#mfHud .mfNews{top:52px;font-size:13px}}
+body.mfGame #mfBanner{left:50%}
+@media (max-height:500px) and (orientation:landscape){body.mfGame .mfB{font-size:12px;max-width:150px;padding:2px 7px}#mfTags .mfTag em{font-size:11px;padding:0 6px}#mfTags .mfTag{min-width:44px;min-height:40px}#mfTags .mfTag span{font-size:17px}}
