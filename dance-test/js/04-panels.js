@@ -315,7 +315,7 @@ ACT.cbuy=()=>{const F=FURN[CAT.sel];if(S.coins<F.p)return;S.coins-=F.p;SFX.coin(
   closePanel();startPlacing(it);toast('Look where it should go, then tap ✅',3);change();};
 ACT.cplace=i=>{if(!(CUR.id==='home'&&DECO.on&&DX()===HOMEX)){SFX.no();toast('🏠 Go home to place it! Tap 🛋️ in your house.',3.2);return;}const it=S.home.store.splice(+i,1)[0];if(!it)return;closePanel();startPlacing(it);change();};
 ACT.bighouse=()=>{const n=homeFloors();if(n>=6||sk('decor').lv<10*n||S.coins<BIG_PRICE)return;S.coins-=BIG_PRICE;let mv=0;if(n===1){S.bighouse=true;S.home.shrunk=1;S.home.shrinkTold=1;   /* a new big house is already the current size: the old-save shrink never runs on it (hunt 11 C02) */
-    const keep=[];for(const it of S.home.items){const F=FURN[furnOf(it)];if(F&&!F.flat&&!F.hang&&!(it.f|0)&&homeBlocked(fpRect(it.t,it.x,it.z,it.r),0)){it.mv=1;S.home.store.push(it);mv++;}else keep.push(it);}S.home.items=keep;}   /* the new stairs' landing is kept free: a piece standing there waits in 📦 My stuff (hunt 11 C01) */
+    }   /* (5 Dec, full check N12: the upgrade moves nothing; hunt 11 C01's move to My stuff taken back) */
   else S.home.xf=(S.home.xf|0)+1;closePanel();
   applyHouse();rebuildHome();SFX.coin();SFX.yay();change();toast(n===1?'🎉 You got the big house! Go inside: the stairs are in the west wall! 🪜'+(mv?' '+mv+' thing'+(mv>1?'s wait':' waits')+' in 📦 My stuff to clear the stairs.':''):'🎉 Floor '+(n+1)+' is yours! The stairs go on up 🪜',4.5);
   laneRefresh(true);const [hx,hz]=yardPt(-17,-10.5);for(let i=0;i<8;i++)setTimeout(()=>floatText(pick(['🎉','⭐','✨','🏡']),hx+rand(-3,3),4.5+rand(0,3),hz+rand(-1,1),{h:.8}),i*150);};
@@ -355,7 +355,7 @@ function bigLock(k){const [,n,N,h,lv,y]=BIGP[k];
   if(y&&sk('pets').lv<40)return['Pet care 40',`${N} need a lot of care. Reach Pet care 40 first!`];
   if(y&&yLv('pet')<3)return['Pet yard level 3',`A ${n} needs lots of space. Grow your pet yard to level 3!`];
   if(!bigHome(k))return[h[0].toUpperCase()+h.slice(1).replace(' in your house',''),`Where would it live? Get a ${h} first!`];
-  if((S.lic.lv|0)<lv)return['Animal license '+lv,lv>=3?`A ${n} needs an animal license level 3. Finish top 3 at 3 Pet Shows, once in 1st place, and have 3 healthy weeks!`:lv===2?`A ${n} needs an animal license level 2. Finish top 3 at 2 Pet Shows and have 2 healthy weeks!`:`A ${n} needs an animal license level ${lv}. Finish top 3 at a Pet Show and have a healthy week!`];   /* (stage 5: rules-animal-license line 8) */
+  if((S.lic.lv|0)<lv)return['Animal license '+lv,lv>=3?`A ${n} needs an animal license level 3. Finish top 3 at 3 Pet Shows, once in 1st place!`:lv===2?`A ${n} needs an animal license level 2. Finish top 3 at 2 Pet Shows and have 2 healthy weeks!`:`A ${n} needs an animal license level ${lv}. Finish top 3 at a Pet Show and have a healthy week!`];   /* (stage 5: rules-animal-license line 8) */
   return null;}
 function openBig(){SFX.talk();openPanel(`<div class="who" style="--c:#ffd45c">🐾 Ms. Paws</div><p class="line">Big pets need a little more. Tap one!</p><div class="row">${Object.keys(BIGP).map(k=>{const l=bigLock(k);
   return`<button class="btn ${l?'white':'mint'}" data-a="bigp:${k}">${BIGP[k][0]} ${l?'🔒 '+l[0]:'Ready!'}</button>`;}).join('')}<button class="btn white" data-a="close">Bye!</button></div>`,{bottom:true});}

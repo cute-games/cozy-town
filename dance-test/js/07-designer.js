@@ -473,7 +473,7 @@ function psCut(dt){psTags();const C=CUT,p=C.p,t=(C.t+=dt),u=t-C.st,sm=k=>k*k*(3-
   if(C.stage==='mv'){const s=trSpot(petKind(C.d),C.tr[C.round][0]),k=clamp(u/PS_MV,0,1);C.spot=[s.x,s.z];showCam();psHop(p.g,m,C.pos,[s.x,s.y,s.z],k,dt,s.ry);p.x=p.g.position.x;p.z=p.g.position.z;
     if(u>=PS_MV){psGo('aim');psAim();}return;}
   if(C.stage==='aim'||C.stage==='trick'){showCam();const kind=petKind(C.d),[id]=C.tr[C.round],s=trSpot(kind,id);
-    if(C.stage==='aim'){psPetPose(p,s.x,s.y,s.z,s.ry);animPet(m,dt,false);const el=$('psMark');C.vis=psPos();if(el)el.style.left=(C.vis*100).toFixed(1)+'%';
+    if(C.stage==='aim'){psPetPose(p,s.x,s.y,s.z,s.ry);animPet(m,dt,false);const el=$('psMark');C.vis=psPos();C.visT=C.t;if(el)el.style.left=(C.vis*100).toFixed(1)+'%';
       if(C.ts!=null&&u>=PS_AIM)psTapped(0);   /* in a shared show the time to aim runs out (the others are waiting): an oopsie */
       return;}
     psTrick(p.g,m,kind,id,C.res[C.round],u,C,C);p.x=s.x;p.z=s.z;
@@ -553,7 +553,7 @@ function psAim(){const C=CUT,[,nm]=C.tr[C.round],gw=psGoldW(C);C.t0=performance.
     <p class="note">🎩 Tap <b>⭐ NOW!</b> when the paw is in the <b>gold</b> spot!${gw>.08?' <b>Practised trick: a bigger gold spot!</b>':''}</p>
     <div class="psbar"><div class="psgood"></div><div class="psgold" style="left:${50-gw*100}%;right:${50-gw*100}%"></div><div id="psMark" class="psm">🐾</div></div>
     <div class="row"><button class="btn butter psnow" data-a="pstap">⭐ NOW!</button></div>`,{bottom:true,lock:true,cls:'psc aim'});}
-ACT.pstap=()=>{const C=CUT;if(!C||!C.show||C.stage!=='aim'||C.t-C.st<.25)return;const pos=C.vis!=null?C.vis:psPos(),   /* score where the paw was drawn (a slow frame must not move it) */
+ACT.pstap=()=>{const C=CUT;if(!C||!C.show||C.stage!=='aim'||C.t-C.st<.25)return;const pos=C.vis!=null&&C.visT===C.t?C.vis:psPos(),   /* score where the paw was drawn (a slow frame must not move it) */
   d=Math.abs(pos-.5),g=d<=psGoldW(C)?2:d<=.22?1:0;psTapped(g,pos);};
 function psTapped(g,pos){const C=CUT;C.res[C.round]=g;C.pts+=g;if(PSM.g&&C.ts!=null)PSM.g.gr=(PSM.g.gr||'')+g;C.stage='trick';C.st=C.t;const el=$('psMark');if(el&&pos!=null){el.style.left=(pos*100).toFixed(1)+'%';el.classList.add('hit');}
   const b=document.querySelector('.psnow');if(b)b.disabled=true;const sp=C.spot;
