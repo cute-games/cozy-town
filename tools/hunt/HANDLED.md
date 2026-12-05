@@ -1,0 +1,172 @@
+# Hunt finds handled (Codex rounds on `claude/hunt-codex`)
+
+Grade: 1 small, 2 clear, 3 broken. Fixed on `claude/hunt-fixes`.
+
+## Round 1 (handled 5 Dec, stamp 2026120501)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 dance music 404 | yes: the 6 dance mp3s were deleted with the club music in d2002e7 | 3 | FIXED: files back in `music/` and `dance-test/music/` |
+| C04 Friends roster "In town" in club/salon/vet | yes: `PLACE_OF` had no mafia/salon/vet | 2 | FIXED: 3 labels added |
+| B05 "Practice with Dance Buddy" opens solo | yes: no Buddy in the game since 4 Dec | 2 | FIXED: button says "Practice (just me or my pet)" |
+| A01-A05 lag (town, farm, Pet Shop, Flower Shop, club) | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" in HANDOFF, needs its own plan |
+| A06 dart geometry not freed | yes | 1 | not fixed (grade 1) |
+| B01 shop Close scrolls away on phone | yes | 1 | not fixed (grade 1; HANDOFF N10 same kind, left for later) |
+| B02 shelf seam lines | not checked | 1 | not fixed (grade 1) |
+| B03 big note on sideways phone | not checked | 1 | not fixed (grade 1) |
+| B04 darts: no total, no exit hint | yes | 2 | NOT FIXED: darts plan waits for the owner's OK (HANDOFF job 3) |
+| C02 Mafia table square collider | yes | 2 | NOT FIXED: HANDOFF "left for later" (Codex 12) |
+| C03 off-board dart lands on north wall | yes | 1 | not fixed (grade 1, darts plan) |
+
+## Round 2 (handled 5 Dec, stamp 2026120502)
+Round 1 rechecks by Codex: C01, C04, B05 all fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 paid furniture lost on reload while placing | yes: `ACT.cbuy`/`ACT.cplace` keep the item only in `DECO.placing`, the save had the coins taken | 3 | FIXED: `saveJSON` saves a home placing item into My stuff (also covers "place from My stuff" and "move") |
+| C02 Vet: treating one booked pet clears the whole booking | yes: `vetCure` set `S.vet.bk=null` | 2 | FIXED: cured pets leave `bk.ids`; the booking stays while a booked pet is still sick |
+| C03 lesson says "jump now" while the horse stands still | yes: `farmJump` needs speed 1+ | 2 | FIXED: standing still near the jump says "Ride at it, then jump!" |
+| C04 Chef Blaze's chat points to the hidden notepad | yes (notepad removed 27 Nov) | 1 | FIXED (one line): "The flat number stays here in this chat" |
+| B02 message card covers the Tree Park guide | yes: `keepClear` did not know `#obGuide` | 2 | FIXED: guide added to the keep-clear list, the message moves when the guide appears |
+| B01 Salon card covers the customer on a sideways phone | yes | 2 | NOT FIXED: needs a new layout (design choice), not a small fix |
+| A01 Salon dye leaks geometry | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 homework paper geometry not freed | yes (counts) | 1 | not fixed (grade 1, lag job) |
+| A03 Tree Park one big batch | yes | 1 | not fixed (lag job) |
+| B03 school result cut on sideways phone | likely | 1 | not fixed (grade 1) |
+| B04 zip-line post in the finish view | yes | 1 | not fixed (grade 1) |
+| B05 "Buy & place it" away from home | yes | 1 | not fixed (grade 1; the toast explains) |
+
+## Round 3 (handled 5 Dec, stamp 2026120503)
+Round 2 rechecks by Codex: C01, C02, C03, C04, B02 all fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C02 Photo: Sit drops a client under the auto frame, 3 stars | yes: `ptCamGo` frames the group standing, Sit lowers the root .45 m | 2 | FIXED: `ptRefit` after a pose change re-runs the camera step only when someone no longer fits |
+| B02 Photo: name badges printed in the photo | yes: labels hidden after `offShot`, not before | 2 | FIXED: badges hidden before the shot |
+| C01 Pet told "Stay here" inside the house gets no bowl/toy help | yes, but by design: only "Go home" (yard) counts as "At home", My pets says "Waits where you left it" | 2 | NOT FIXED: care rule change, needs the owner's OK |
+| B01 Dress up card covers the pet's head on a sideways phone | yes | 2 | NOT FIXED: needs a new layout/camera (design choice) |
+| A01 hat swap rebuilds the pet, geometry grows | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 guest lamp toggle rebuilds furniture | yes (counts) | 2 | NOT FIXED: lag job |
+| A03/A04 photo view and bus cabin submit 300-600k triangles | yes | 2 | NOT FIXED: lag job (town batches) |
+| A05 photo client label textures not freed | likely | 1 | not fixed (grade 1, lag job) |
+| B03 bus travel card sunny while it snows | yes | 1 | not fixed (grade 1) |
+
+## Round 4 (handled 5 Dec, stamp 2026120504)
+Round 3 rechecks by Codex: C02, B02 both fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| B01 Café board prices differ from checkout | yes: `buildCafe` board had old fixed numbers; same on the Bakery, Ice Cream and Pizzeria boards | 2 | FIXED: all four boards read the price from `FOODS` (`fpr`) |
+| C01 guest can say "I'll come!" to a party the host called off | yes: `hpAnswer` never re-checked the host's party | 2 | FIXED: `hpLive` check; the open card closes when the party is gone, a late tap says "That party was called off" |
+| C06 the arrow keeps pointing to a party that ended or was called off | yes: `hpNav` route never cleared | 2 | FIXED: the party arrow remembers the party id and clears when the host's party ends or changes |
+| C02 Map route from the back beds of garden level 2 goes through the side fence | yes: `laneOut` used the old z -24.6 yard edge | 2 | FIXED: uses the lot's real yard levels (`yardBack`), new bed aisles to the gate path. Pet-yard back corner (level 2+) still goes straight to the stepping stones: not checked |
+| C04 Job app shows nothing for a Photographer booking | yes: `jobPhone` had no photo branch, no badge | 2 | FIXED: today's count, the booking card, Tips; Job badge when a booking is open |
+| C05 winter daily quest "Cook pumpkin soup" with no way to get a pumpkin | yes: `questCandidates` took every recipe | 2 | FIXED: only recipes whose food a shop sells or this season grows |
+| C07 Little Chef step ticked by any recipe | yes: step listened to `cook` | 1 | FIXED (one word): listens to `cook:sandwich` |
+| B02 mailbox says "disco floor and ball" with only a floor | yes | 1 | FIXED (copy): "You have a disco floor: a dance party!", tip line too |
+| C03 Market buys eggs/milk after closing | yes | 1 | not fixed (grade 1) |
+| A01 garden badge textures not freed | yes (counts) | 1 | not fixed (grade 1, lag job) |
+| A02 full Map still draws the whole town behind it | yes | 2 | NOT FIXED: owner's job 2 "lag + light" |
+
+## Round 5 (handled 5 Dec, stamp 2026120505)
+Round 4 rechecks by Codex: B01, C01, C06, C02, C04, C05, C07, B02 all fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 license unreachable with one pet (Settings shows My pets only with 2+ pets) | yes: `openSettings` gate `S.pets.length>1`; the license strip lives in My pets | 2 | FIXED: Settings shows 🐾 My pets with any pet |
+| C03 beach timetable promises a bus home every morning 8:00-9:30 | yes: `busSess` runs the morning bus only on days with no trip | 2 | FIXED (text): card and beach board say "on a day with no trip" |
+| C02 school tap on a listening child warns a goofing child ~100 px away | yes: `tcTap` always preferred a goofing child within 1.2 x radius | 2 | FIXED: a tap right on a child (within half the radius, clearly nearer than the goofer) picks that child |
+| C04 Pet Show scores a different paw spot than the one drawn (slow frames) | yes: `ACT.pstap` re-read the clock (`psPos`) at tap time | 2 | FIXED: the tap scores the drawn spot (`C.vis`) |
+| B01 two wall cupboards accepted at the same spot | yes: `decoUpdate` checked hanging things only against the wall | 2 | FIXED: hanging things can't overlap another hanging thing at the same height (one above another is fine) |
+| B03 bear lock omits the healthy weeks | yes: `bigLock` text (level 2 text was also wrong) | 1 | FIXED (copy): level 2 and 3 texts list wins and healthy weeks as `LIC_NEED` |
+| B02 repeated wrong marks on one homework answer each count | yes, by design as written | 1 | not fixed (grade 1) |
+| A01 school students and planes not freed | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 designer Move/Cancel grows geometry | yes (counts) | 2 | NOT FIXED: lag job |
+| A03 Pet Show rivals not freed | yes (counts) | 2 | NOT FIXED: lag job |
+
+## Round 6 (handled 5 Dec, stamp 2026120506)
+Round 5 rechecks by Codex: not valid. Codex tested 97a2163 (the lock commit, before the round 5 fixes landed in 3a527cd), so C01-C04, B01, B03 still showed. Re-check them in round 7.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 sale timer replaces another card (colour picker, Settings) with My stuff | yes: `sellTap` timeout re-drew the catalog when any card was open | 2 | FIXED: the timer re-draws only while the Home shop card is showing |
+| C02 Friends list jumps to the top when a friend moves | yes: `mpUI` re-renders the phone screen, scroll lost | 2 | FIXED: `mpUI` keeps the phone screen's scroll |
+| C03 vet booking expires mid-exam, "missed" toast, still charged | yes: `vetTick` expired the booking while `VX` ran | 2 | FIXED: no expiry while an exam is running; `vetCure` clears it after |
+| B01 salon "Cut shorter" on a bob changes nothing you can see | yes: `hairFor` bob ignored length | 2 | FIXED: short bob has shorter sides, long bob gets the long back pieces |
+| B02 dark mode: locked gift name almost invisible on cream | yes: card kept the dark-mode light text | 1 | FIXED (one CSS value): dark text on the locked gift card |
+| B03 Ieva's first greeting says "Pick a horse" after closing | yes: delayed first line skipped `farmOpen` | 1 | FIXED (text): after hours she gives the opening hours |
+| B04 "Slow down" toast hidden behind the phone | yes | 1 | not fixed (grade 1, needs an inline status design) |
+| A01 home shop thumbnails keep geometries | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 stable road facing town submits ~870k triangles | yes | 2 | NOT FIXED: lag job |
+| A03 first horse-return path 41-47 ms | yes | 1 | not fixed (grade 1, lag job) |
+
+## Round 7 (handled 5 Dec, stamp 2026120507)
+Round 5 and 6 rechecks by Codex (on 5dd9082): all fixed except round 6 B02 (the name button `.mpl` kept `color:var(--ink)`).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| R6 B02 dark-mode locked gift name still light on cream | yes: `.mpl` sets its own colour | 1 | FIXED (CSS): the name button on a locked card uses the dark text too |
+| C01 two players sit on the same Velvet Room seat | yes: `mfSeatTaken` checked regulars only | 2 | FIXED: a friend sitting there (presence `st`, same room, within 0.3 m) takes the seat; label "Taken by <name>" |
+| B02 Calendar on 31 Dec drops Santa and the fireworks line | yes: `calHolidayLine` used else-if | 2 | FIXED: the New Year (or school party) line comes first, the month's holiday line stays |
+| C02 darts button says "Throw 2" while a dart flies, press ignored | yes: label checked the count before the flight | 1 | FIXED (label order): shows "🎯 …" while a dart flies |
+| B01 bar purchase toast covers part of the Gelato row on a sideways iPhone | yes | 1 | not fixed (grade 1, toast placement is shared UI) |
+| B03 open Calendar keeps the sun after snow starts | yes | 1 | not fixed (grade 1; reopening refreshes) |
+| B04 you can walk through Santa | yes | 1 | not fixed (grade 1; Christmas tree/lights are owner's job 4g) |
+| B05 friends see a zip-line rider upright, no handle | yes | 1 | not fixed (grade 1, needs a new presence field) |
+| C03 pizza timer runs while you look up the flat number | yes (~6 s of 75) | 1 | not fixed (grade 1) |
+| A01 Christmas scenery ~20k triangles at Flower Corner | yes (counts) | 1 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 VIP pizza name-tag textures not freed | yes (counts) | 1 | NOT FIXED: lag job |
+
+## Round 8 (handled 5 Dec, stamp 2026120508)
+Round 7 rechecks by Codex (on 4b49b80): all four fixed (club seat, 31 Dec Calendar, darts label, dark-mode gift name).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 Mafia table at night, no seat: broken panel, TypeError | yes: `mfUiDraw` night hint read `me.r` with no seat | 2 | FIXED: someone without a seat gets "A game is on. You can watch…" |
+| C07 Mafia panel for a watcher: no close, covers the hallway button | yes: no action button for someone without a seat | 2 | FIXED: "👀 Close" button for a watcher during a game |
+| C02 Clothes Shop sells a colour you own again | yes: `ACT.clobuy` had no owned check | 2 | FIXED: "✔ You have it" (no buy) on an owned colour; the buy refuses it too |
+| C03 host at the home mirror puts the guest outside | yes: `visTick` counted loc `studio` as away | 2 | FIXED: host in the studio after being home counts as home |
+| C04 party arrow stays after the host goes offline | yes: `hpTick` cleared only with the host online | 2 | FIXED: host gone = arrow cleared, toast "The party is off" |
+| C05 two disco floors: only the first in the save offers Dance! | yes: `dnFloor` took the first | 2 | FIXED: the floor on your storey first (home and visit) |
+| C06 guest sits on the host's occupied sofa | yes: no taken check in homes | 1→2 (same as round 7 C01: both vanish) | FIXED: `homeSeatBy` checks friends sitting there (host and guests), "Taken by <name>" |
+| B01 Just me dance shows a second lane | yes | 1 | not fixed (grade 1, layout) |
+| A01 mirror preview geometries not freed | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 temporary dancer geometry not freed | yes (counts) | 1 | NOT FIXED: lag job |
+
+## Round 9 (handled 5 Dec, stamp 2026120509)
+Round 8 rechecks by Codex (on a3638d8): all seven fixed (Mafia watcher, Close, owned colour, mirror visit, party arrow, disco storey, home seat).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 reload during Move drops a placed client piece | yes: `saveJSON` saved the client room without the piece held in Move | 2 | FIXED: the held piece is saved where it stood (`_from`), active room |
+| C02 dog from the front yard never reaches the agility course | yes: `gearStep` ended when YOU were 16 m from the pet, also while it walked over | 2 | FIXED: the 16 m check is you to the gear |
+| C03 New in! at the Flower Shop gives no quest credit or XP | yes: `ACT.nbuy` had no flower credit | 2 | FIXED: same `flower` quest event and 1 garden XP as the shelves |
+| C04 fern, bonsai, lavender don't count for Flower house | yes: `FLOWER_TYPES` missed them | 2 | FIXED: all Flower Shop plants count (and give garden XP) |
+| C05 open timetable still says the bus is here after it left | yes | 2 | FIXED: the open card's top line follows the bus (`busHere`, 4 times a second) |
+| B01 painted board says 20 coins on your first (free) ride | yes | 1 | not fixed (grade 1) |
+| B02 pet card shows steak/tennis but uses fish/yarn | yes | 1 | not fixed (grade 1) |
+| B03 Friends Lane hedge bright green in winter | yes | 1 | not fixed (grade 1, winter looks) |
+| A01 selection marker geometry not freed | yes (counts) | 1 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 client reviewer meshes not freed | yes (counts) | 1 | NOT FIXED: lag job |
+
+## Round 10 (handled 5 Dec, stamp 2026120510)
+Round 9 rechecks by Codex (on 17638f5): C01-C04 fixed; C05 partly (headline follows the bus, the Today row did not).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r9 C05 open timetable's Today row stays as before the bus left | yes: only the headline was refreshed | 2 | FIXED: the rows refresh too (`busTabRows`, same 4-times-a-second tick) |
+| C01 reload on the photo result card: booking stuck, no new photo jobs | yes: the booking stayed in `done` state with nobody to end it | 3 | FIXED: `ptTick` ends a `done` booking that has no shoot on (as with Bye); old saves recover the same way |
+| C02 vet slot list left open: the tapped time books the next slot | yes: the button carried a list index, the list moved on | 2 | FIXED: the button carries day and hour; a time that has gone says so and redraws the list |
+| C05 open Messages list does not show a new message | yes: `addMsg` redrew only an open chat | 2 | FIXED: an open chat list redraws, keeps its scroll |
+| B01 riding guide covers the school message | yes: the message did not keep clear of `#lessonGuide` | 2 | FIXED: `#lessonGuide` in `keepClear` (like the Tree Park guide) |
+| C03 reload during homework restarts the lesson | yes | 1 (nothing lost but time; pay still comes) | not fixed (needs a new saved checkpoint) |
+| C04 after the riding licence the paddock horse has Ride, no Feed | yes | 1 (hand-feeding is a little extra; one action per horse) | not fixed (design: one button per horse) |
+| C06 reload mid-haircut brings a new client | yes | 1 | not fixed (grade 1) |
+| B02 dance audio delay number dark on dark | yes: hard-coded dark text | 1 (unreadable) | FIXED: the number takes the row's text colour (one-word change) |
+| A01 scold sprite textures not freed | yes (counts) | 1 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 salon wish portrait geometry not freed | yes (counts) | 1 | NOT FIXED: lag job |
+
+## Round 11 (handled 5 Dec, stamp 2026120511)
+Round 10 rechecks by Codex (on 6ce83dc): C01, C02, C05, B01, B02 and round 9 C05 all fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 a wardrobe in the new stair opening after buying the second floor | yes: `ACT.bighouse` kept pieces standing on the new landing | 3 | FIXED: on the first floor purchase, ground-floor pieces on the landing go to 📦 My stuff (the toast says how many) |
+| C02 first reload after the upgrade shifts furniture, sends pieces to My stuff | yes: a new big house had no `shrunk` flag, so the old-save shrink ran on it | 3 | FIXED: a bought big house is marked current (`shrunk`, `shrinkTold`); old big-house saves still shrink once (N34 PASS) |
+| C03 Quest card stays on yesterday after midnight; old signup vanishes | yes: `qNewDay` did not redraw an open card; `ACT.qsign` took any key | 2 | FIXED: an open Quest card redraws on the new day; a signup for a quest not in today's list just redraws |
+| C04 auto update reloads while on the swing | yes: `updCalm` did not check `P.ride` | 2 | FIXED: the update waits until you get off |
+| B01 sideways iPhone: Shop offscreen with a piece selected | yes: 7 buttons in one column, 428 px | 2 | FIXED: short sideways screens show the bar in two columns (measured: all 7 between y 176 and 376 of 390; iPad/PC unchanged) |
+| C05 school Fun Facts counts for Bookworm (library quest) | yes | 1 | not fixed (grade 1) |
+| B02 two overlapping rugs flicker | yes | 1 (looks only, only when rugs overlap) | not fixed (grade 1) |
+| A01 litter geometry/sparkles not freed | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
+| A02 sold/moved furniture geometry not freed | yes (counts) | 1 | NOT FIXED: lag job |
+| A03 old decorate grid not freed on a new floor | yes (counts) | 1 | NOT FIXED: lag job |

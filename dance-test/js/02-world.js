@@ -863,19 +863,21 @@ function busBoardDraw(B){const day=S?S.day:1,x=B.c.getContext('2d'),Wd=512,Ht=30
     const L=(today?'⭐ ':'')+wdName(d),R=B.bch?(busWB(d)?'🎉 until '+busHM(S.wb[2]):busHM(busArr(d)+2*BUS_W))+' · 21:00':busWB(d)?'🎉 '+busHM(S.wb[1])+'–'+busHM(S.wb[2]):busHM(busArr(d));   /* 🏖️ the board at the beach: when the buses home leave (the same times as its card and the pill) */
     x.fillStyle='#3d2c5e';x.font=`800 32px ${FONT}`;const lw=x.measureText(L).width;x.textAlign='left';x.fillText(L,28,y);x.textAlign='right';
     x.font=`800 ${Math.max(20,Math.min(32,Math.floor(32*(Wd-80-lw)/x.measureText(R).width)))}px ${FONT}`;x.fillText(R,Wd-28,y);});
-  x.fillStyle='#3d2c5e';x.textAlign='center';const ft=B.bch?`🌅 Every morning 9:30 to town · ${BUS_FARE} 🪙`:`🏖️ Bus home 21:00 · a ride is ${BUS_FARE} 🪙`;x.font=`700 25px ${FONT}`;x.font=`700 ${Math.min(25,Math.floor(25*(Wd-24)/x.measureText(ft).width))}px ${FONT}`;x.fillText(ft,Wd/2,Ht-26);B.t.needsUpdate=true;}
+  x.fillStyle='#3d2c5e';x.textAlign='center';const ft=B.bch?`🌅 No trip that day? 9:30 to town · ${BUS_FARE} 🪙`:`🏖️ Bus home 21:00 · a ride is ${BUS_FARE} 🪙`;x.font=`700 25px ${FONT}`;x.font=`700 ${Math.min(25,Math.floor(25*(Wd-24)/x.measureText(ft).width))}px ${FONT}`;x.fillText(ft,Wd/2,Ht-26);B.t.needsUpdate=true;}
 /* ---- the timetable card ---- */
 function busDays(from,n){const out=[];for(let d=from;out.length<n&&d<from+15;d++)if(busArr(d)!==undefined||busWB(d))out.push(d);return out;}
-function openBusTable(){const beach=CUR.id==='beach',w=Math.floor((S.day-1)/7);SFX.tap();
+function busTabRows(beach){const w=Math.floor((S.day-1)/7);   /* (hunt 10, C05: the rows of an open timetable follow the bus too) */
   const row=d=>{const a=busArr(d),today=d===S.day,wb=busWB(d);let gone=d<S.day||(today&&S.time>=(wb?S.wb[2]:a+BUS_W)),tm=wb?'🎉 '+busHM(S.wb[1])+'–'+busHM(S.wb[2])+' (free!)':'🚌 '+busHM(a);
     if(beach){let L=busSess(d).filter(s=>s.p==='beach'&&s.go==='town').sort((x,y)=>x.l-y.l);const left=today?L.filter(s=>s.l>S.time):L;gone=d<S.day||!left.length;if(left.length)L=left;   /* at the beach: when the buses home leave (today only the ones still to come; 💛 Driver Dot's free bus too) */
       tm=(L.some(s=>s.dd)?'':'🏘️ ')+L.map(s=>s.dd?'💛 '+busHM(s.l)+' (free!)':s.wb?'until '+busHM(s.l):busHM(s.l)).join(' and ');}
     return`<div class="ph-row"${today?' style="background:#fff1b8"':''}><span>${today?'⭐ Today':wdName(d)}${gone?' ✔':''}</span><span>${tm}</span></div>`;};
   const wk=k=>busDays(k*7+1,3).filter(d=>d<=k*7+7),left=wk(w).filter(d=>d>S.day||(d===S.day&&S.time<21)).length;
-  const c=busCur(beach?'beach':'park'),here=c&&c.u===0&&c.s.go?`🚌 The bus is here! It leaves at ${busHM(c.s.l)}.`:beach?'🏘️ Next bus home: '+busWhen(busNext('beach','town'),1)+'.':'🏖️ Next bus to the beach: '+busWhen(busNext('park','beach'))+'.';
-  openPanel(`<div class="hd"><h2>🚌 Beach Bus</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="line" style="margin-top:2px">${here}</p>
-    <div class="sec">This week</div>${wk(w).map(row).join('')}${left<2?`<div class="sec">Next week</div>${wk(w+1).map(row).join('')}`:''}
-    <p class="note" style="margin-top:12px">🚏 The bus waits about a minute at each stop, so be on time!<br>${busR1()?`🪙 A ride is ${BUS_FARE} coins.`:`🎟️ Your first ride is free! After that, a ride is ${BUS_FARE} coins.`}<br>🏖️ On bus days the bus home leaves the beach at 21:00.<br>🌅 Every morning a bus home waits at the beach from 8:00 to 9:30.<br>⛺ Missed it? Camp at the beach. The next bus takes you home!</p>`,{cls:'bustab'});}   /* (bustab: its ⬇️ "more below" sits in the middle, between the days and the times) */
+  return`<div class="sec">This week</div>${wk(w).map(row).join('')}${left<2?`<div class="sec">Next week</div>${wk(w+1).map(row).join('')}`:''}`;}
+function openBusTable(){const beach=CUR.id==='beach';SFX.tap();
+  openPanel(`<div class="hd"><h2>🚌 Beach Bus</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="line" style="margin-top:2px">${busHere(beach)}</p>
+    <div class="busrows">${busTabRows(beach)}</div>
+    <p class="note" style="margin-top:12px">🚏 The bus waits about a minute at each stop, so be on time!<br>${busR1()?`🪙 A ride is ${BUS_FARE} coins.`:`🎟️ Your first ride is free! After that, a ride is ${BUS_FARE} coins.`}<br>🏖️ On bus days the bus home leaves the beach at 21:00.<br>🌅 On a day with no trip, a bus home waits at the beach from 8:00 to 9:30.<br>⛺ Missed it? Camp at the beach. The next bus takes you home!</p>`,{cls:'bustab'});}   /* (bustab: its ⬇️ "more below" sits in the middle, between the days and the times) */
+function busHere(beach){const c=busCur(beach?'beach':'park');return c&&c.u===0&&c.s.go?`🚌 The bus is here! It leaves at ${busHM(c.s.l)}.`:beach?'🏘️ Next bus home: '+busWhen(busNext('beach','town'),1)+'.':'🏖️ Next bus to the beach: '+busWhen(busNext('park','beach'))+'.';}
 /* ---- riding ---- */
 function busInfo(p){const c=busCur(p);SFX.pop();
   if(c&&c.u===0&&c.s.go&&busThere(p)&&!BUS.ride){toast('🚌 The bus is here! Walk to its door to get on 🚪 It leaves at '+busHM(c.s.l)+'.',4);return;}
@@ -1025,7 +1027,7 @@ function busTick(dt,p){const R=BUS.ride,t=S.time;
   if(p==='park'&&!busR1()&&S.beach&&S.beach.bus&&calm&&!busy&&!BUS.ride&&!BUS.told[S.day+':r1']&&busNearStop('park')){const c=busCur('park');   /* 🎟️ at the bus stop: your first ride is free (the Welcome Bus has its own words) */
     if(!(c&&c.s.wb)){BUS.told[S.day+':r1']=1;rosieBus('🎟️ Your first ride to the beach is free! '+(busReady('park')?'Hop on! 🚌':'The bus comes '+busWhen(busNext('park','beach'))+' 🚌'));}}
   if(p&&!BUS.ride&&calm)busNews(p,t,busy);
-  BUS.tipT-=dt;if(BUS.tipT<=0){BUS.tipT=.25;busTipUpd(p);}}
+  BUS.tipT-=dt;if(BUS.tipT<=0){BUS.tipT=.25;busTipUpd(p);const bl=UI.open&&document.querySelector('#card.bustab p.line');if(bl){const bh=CUR.id==='beach',h=busHere(bh);if(bl.textContent!==h)bl.textContent=h;const br=document.querySelector('#card.bustab .busrows'),rh=br&&busTabRows(bh);if(br&&br._h!==rh){br.innerHTML=rh;br._h=rh;}}}}   /* (hunt 9, C05) an open timetable follows the bus leaving */
 /* 📱 bus news comes as a text from Rosie (27 Nov, owner): no big banner over the view, the phone button shows a new message */
 function rosieBus(t){addMsg('ro','ro',t);}
 function busNews(p,t,busy){const d=S.day,say=(k,txt,w,snd)=>{const key=d+':'+k;if(BUS.told[key]||(busy&&t<w))return;BUS.told[key]=1;if(snd)snd();rosieBus(txt);};
@@ -1551,12 +1553,12 @@ function yardHop(a,b){const mv=(x,z)=>{const q=lotBack(a,x,z);return inYardR(q[0
    then along the pavement into town, never through fences or houses (spots are your-yard numbers, turned onto the lot) */
 function laneOut(x,z){const s=z<0?-1:1,out=[];let ex=x;
   for(const p of LANE_PLOTS){const [tx,tz]=lotBack(p.j,x,z);if(tx<-23.6||tx>-10.4||tz<-36||tz>-6.8)continue;
-    const W=(a,b)=>{const q=lotPt(p.j,a,b);out.push(q);ex=q[0];};
+    const W=(a,b)=>{const q=lotPt(p.j,a,b);out.push(q);ex=q[0];},me=p.j===LANE.mine,lq=(LOC.city&&LOC.city.lane&&LOC.city.lane[p.j])||{},gl=me?yLv('garden'):lq.yg||1,back=yardBack(gl,me?yLv('pet'):lq.yp||1);   /* (the yard's levels: hunt round 4 C02) */
     if(tz>-8.2)W(tx,-6.4);   /* in front of the fence: onto the pavement (not along the mailboxes) */
     else if(tx>-21.6&&tx<-12.4&&tz>-11.4){W(-17,-9.2);W(-17,-7.3);}   /* the front yard: out by its gate */
-    else if(tx>-23&&tx<-10.5&&tz<-18.5&&tz>-24.6){if(tx<-14.6){const a=tz>-20.28?-19.45:tz>-22.38?-21.95:-24.1;W(tx,a);W(-14.3,a);W(-14.3,-19.45);}W(-11.45,-19.45);W(-11.45,-7.3);}
-      /* the garden: between the flower beds, to its gate, and out on the stepping stones */
-    else if(tz<-24.6||tx<-23||(tx<-21.6&&tz>-18.6)){const a=tx<-17?-23.3:-10.1;if(tz<-24.6)W(a,tz);W(a,-7.3);}   /* behind the garden, or beside it: along the side */
+    else if(tx>-23&&tx<-10.5&&tz<-18.5&&tz>(tx<-14.6?Math.max(back,-29):-24.6)){if(tx<-14.6){const a=tz>-20.28?-19.45:tz>-22.38?-21.95:tz>-24.85?-24.1:gl>=3?(tz>-27.65?-26.62:-28.62):-26.9;W(tx,a);W(-14.3,a);W(-14.3,-19.45);}W(-11.45,-19.45);W(-11.45,-7.3);}
+      /* the garden: between the flower beds (and the back beds of garden levels 2 and 3), to its gate, and out on the stepping stones */
+    else if(tz<back||tx<-23||(tx<-21.6&&tz>-18.6)){const a=tx<-17?-23.3:-10.1;if(tz<back)W(a,tz);W(a,-7.3);}   /* behind the yard, or beside it: along the side */
     else W(-11.45,-7.3);   /* beside the house: on the stepping stones */
     break;}
   out.push([ex,s*5.5],[-83.5,s*5.5]);return out;}
@@ -1637,6 +1639,8 @@ function buildFlowerShop(){
   for(const [x,z] of [[-3.6,-2.9],[0,-2.9],[3.6,-2.9]])inter(L,{x,z,r:2,icon:'🌷',label:'Buy flowers',act:()=>openShop('flowers')});
   return L;
 }
+/* board prices = the shop's checkout price (hunt round 4 B01) */
+const fpr=k=>String(FOODS[k].p);
 function menuBoard(w,h,title,rows){const H=512,W=Math.round(H*w/h),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#3e5a4a';x.fillRect(0,0,W,H);x.strokeStyle='#c98f5e';x.lineWidth=28;x.strokeRect(14,14,W-28,H-28);
   x.fillStyle='#ffffff';x.textAlign='center';x.font=`800 84px ${FONT}`;x.fillText(title,W/2,118);
@@ -1655,7 +1659,7 @@ function buildCafe(){
   box(pr,3,.9,.6,'#c98f5e',-2.4,0,-4.15);box(pr,.6,.62,.45,'#c8cde0',-1.6,.9,-4.15);box(pr,.2,.1,.2,'#3d2c5e',-1.6,1.05,-3.95,{ol:.01});
   for(let i=0;i<3;i++)cyl(pr,.05,.045,.1,'#ffffff',-3.2+i*.25,.9,-4.1,{seg:10,ol:.01});
   col(L,-6,-4.5,1.05,-2.75);
-  const mb=menuBoard(2.6,1.6,'Café menu',[['☕ Hot cocoa','4'],['🍪 Cookie','2'],['🧁 Muffin','5'],['🍩 Donut','5'],['🍰 Cake','10']]);mb.position.set(-2,2.3,-4.44);L.g.add(mb);
+  const mb=menuBoard(2.6,1.6,'Café menu',[['☕ Hot cocoa',fpr('cocoa')],['🍪 Cookie',fpr('cookie')],['🧁 Muffin',fpr('muffin')],['🍩 Donut',fpr('donut')],['🍰 Cake',fpr('cake')]]);mb.position.set(-2,2.3,-4.44);L.g.add(mb);
   // tables and chairs you can sit on
   const seat=(x,z,rot,c)=>{const ch=buildFurn('chair',c);ch.position.set(x,0,z);ch.rotation.y=rot;pr.add(ch);colC(L,x,z,.3);
     inter(L,{x,z,r:1.4,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');qEvent('cafesit');}});};
@@ -1764,14 +1768,14 @@ function buildBakery(){const {L,sh,pr}=room('bakery',1100,'#fff1d6','wood');
     else{sph(pr,.07,'#ffd6a8',bx,.92,-3.4,{ws:8,hs:6,ol:.01});sph(pr,.05,'#ffffff',bx,.98,-3.4,{s:[1,.5,1],ws:8,hs:6,ol:false});}}
   box(pr,1.6,1.8,1.0,'#c96b4f',4.6,0,-3.9);box(pr,.9,.6,.02,'#2e2347',4.6,.4,-3.39,{ol:false});box(pr,.7,.15,.02,'#ff8a2b',4.6,.45,-3.38,{ol:false});col(L,3.75,-4.5,5.45,-3.35);
   box(pr,.5,1.6,2.4,'#c98f5e',-5.7,0,-1.0);for(let i=0;i<3;i++)for(let j=0;j<4;j++)sph(pr,.09,'#d99a52',-5.6,.3+i*.5,-1.9+j*.6,{s:[.8,.7,1.6],ws:8,hs:6,ol:.01});col(L,-6,-2.25,-5.4,.25);
-  const mb=menuBoard(2.6,1.4,'Fresh today',[['🥐 Croissant','4'],['🥯 Bagel','4'],['🥨 Pretzel','4'],['🥧 Apple pie','9'],['🍰 Cake','10']]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
+  const mb=menuBoard(2.6,1.4,'Fresh today',[['🥐 Croissant',fpr('croissant')],['🥯 Bagel',fpr('bagel')],['🥨 Pretzel',fpr('pretzel')],['🥧 Apple pie',fpr('pie')],['🍰 Cake',fpr('cake')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.3,'#ffffff'],[-3.2,1.6,'#ff9ec4']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);seatAt(L,pr,tx-1.05,tz,Math.PI/2,WOOD);seatAt(L,pr,tx+1.05,tz,-Math.PI/2,WOOD);}
   bake(sh,false);bake(pr,true);return L;}
 function buildIceCream(){const {L,sh,pr}=room('icecream',1200,'#ffe8f6','pink');
   glassCase(pr,0,-3.4,5,'#ffffff');box(pr,1.1,.2,.6,'#e6e6ef',2.1,0,-4.2);col(L,-2.6,-4.5,2.6,-2.95);
   ['#ff9ec4','#8c5a3c','#ffe27a','#9fe8c8','#c7a6ff','#ffffff','#ffb36b','#a9dcff'].forEach((c,i)=>{const bx=-2.1+i*.6;cyl(pr,.14,.14,.12,'#e6e6ef',bx,.8,-3.4,{seg:12,ol:false});sph(pr,.13,c,bx,.92,-3.4,{s:[1,.5,1],ws:10,hs:6,ol:false});});
   cyl(pr,.3,.36,.12,'#ffffff',-5.0,0,-3.6,{seg:16});cone(pr,.42,1.3,'#d99a52',-5.0,.1,-3.6,{rx:Math.PI,seg:14});sph(pr,.42,'#ff9ec4',-5.0,1.72,-3.6,{ws:14,hs:10});sph(pr,.36,'#9fe8c8',-5.0,2.2,-3.6,{ws:14,hs:10});sph(pr,.3,'#ffe27a',-5.0,2.6,-3.6,{ws:14,hs:10});sph(pr,.08,'#ff4d4d',-5.0,2.94,-3.6,{ws:8,hs:6});   /* 🍦 the big cone stands on its tip in a little stand (it used to float upside down) */colC(L,-5.0,-3.6,.55);
-  const mb=menuBoard(2.6,1.4,'Scoops!',[['🍦 Ice cream','8'],['🍨 Sundae','9'],['🍧 Ice pop','4'],['🥤 Milkshake','7'],['🍰 Ice cream cake','12']]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
+  const mb=menuBoard(2.6,1.4,'Scoops!',[['🍦 Ice cream',fpr('icecream')],['🍨 Sundae',fpr('sundae')],['🍧 Ice pop',fpr('popsicle')],['🥤 Milkshake',fpr('milkshake')],['🍰 Ice cream cake',fpr('icecake')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.2,'#ffffff'],[-3.2,1.5,'#9fe8c8']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);seatAt(L,pr,tx-1.05,tz,Math.PI/2,'#ff9ec4');seatAt(L,pr,tx+1.05,tz,-Math.PI/2,'#ff9ec4');}
   bake(sh,false);bake(pr,true);return L;}
 function buildLibrary(){const {L,sh,pr}=room('library',1300,'#e8f0ff','dark');
@@ -1907,7 +1911,7 @@ function buildPizzeria(){const {L,sh,pr}=room('pizza',1600,'#fff0e0','pizza');
   // pizza boxes waiting to be delivered
   box(pr,1.4,.8,1.0,'#c98f5e',-4.8,0,-3.6);for(let i=0;i<7;i++)pizzaBox(pr,-4.8+(i%2?.04:-.03),.8+i*.095,-3.6);col(L,-5.55,-4.15,-4.05,-3.05);
   const ds=signPlane('🛵 Delivery',1.6,.42,'#ff6b6b','#ffffff');ds.position.set(-4.8,2.2,-4.44);L.g.add(ds);
-  const mb=menuBoard(2.6,1.4,'Pizza!',[['🍕 Pizza','12'],['🍕 Pizza slice','5'],['🥖 Garlic bread','4']]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
+  const mb=menuBoard(2.6,1.4,'Pizza!',[['🍕 Pizza',fpr('pizza')],['🍕 Pizza slice',fpr('slice')],['🥖 Garlic bread',fpr('garlic')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.3,'#ffffff'],[-3.2,1.6,'#ff6b6b']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);pizzaModel(pr,tx,.78,tz,tx>0?2:0);
     seatAt(L,pr,tx-1.05,tz,Math.PI/2,WOOD);seatAt(L,pr,tx+1.05,tz,-Math.PI/2,WOOD);}
   bake(sh,false);bake(pr,true);return L;}

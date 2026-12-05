@@ -51,7 +51,7 @@ function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
   let body;if(CLO.sel){const C=CLOTHES[CLO.sel],have=variants(CLO.sel).map(v=>v.c);
     body=`<div class="it" style="cursor:default;max-width:240px;margin:8px auto 0"><span class="em">${C.i}</span><span>${C.n}</span><span class="pr">${C.p} 🪙</span></div>
       <p class="note" style="text-align:center">Pick a color${have.length?' (✔ = you have it)':''}</p><div class="swrow" style="justify-content:center">${C.cols.map(c=>`<button class="sw ${c===CLO.col?'on':''}" style="background:${c}" data-a="clocol:${c}" aria-label="Color">${have.includes(c)?'✔':''}</button>`).join('')}</div>
-      <div class="row" style="justify-content:center"><button class="btn mint" data-a="clobuy" ${S.coins<C.p?'disabled':''}>Buy it</button><button class="btn white" data-a="cloback">Back</button></div>${S.coins<C.p?'<p class="note" style="text-align:center">Not enough coins yet.</p>':''}`;}
+      <div class="row" style="justify-content:center">${have.includes(CLO.col)?'<button class="btn mint" disabled>✔ You have it</button>':`<button class="btn mint" data-a="clobuy" ${S.coins<C.p?'disabled':''}>Buy it</button>`}<button class="btn white" data-a="cloback">Back</button></div>${S.coins<C.p&&!have.includes(CLO.col)?'<p class="note" style="text-align:center">Not enough coins yet.</p>':''}`;}
   else body=newInHTML('clothes')+`<div class="sec">All clothes</div><p class="note">Hats and glasses come in lots of colors. Try them on at the 🪞 mirror.</p>
     ${HOL.cur==='halloween'?'<p class="note">🎃 Costumes are here for October! Wear one over your clothes at the 🪞 mirror.</p>':''}<div class="grid" style="margin-top:10px">${Object.entries(CLOTHES).filter(([k,c])=>(!c.oct||HOL.cur==='halloween'||owns(k))&&(!c.gift||owns(k))).sort((a,b)=>HOL.cur==='halloween'?(b[1].oct?1:0)-(a[1].oct?1:0):0).map(([k,c])=>{const n=(c.hat||c.gl)?variants(k).length:0,mine=!(c.hat||c.gl)&&owns(k);
       return`<button class="it" data-a="cloth:${k}"><span class="em">${c.i}</span><span>${c.n}</span><span class="pr">${mine?'✔ Yours':c.p+' 🪙'}</span>${n?`<span class="have">You have ${n}</span>`:''}</button>`;}).join('')}</div>`;
@@ -92,7 +92,10 @@ function safeSpot(loc){const L=LOC[loc];if(!L||loc==='studio')return null;const 
   if((L.type==='in'||loc==='beach')&&DOORS[loc]){const d=DOORS[loc].inside;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];}else{P.x=-17;P.z=-4.6;P.yaw=0;}}return loc;}
 /* 🚌 sitting in the bus before it leaves: the fare is only lent. A game saved now (closing the app, an update, 📦 Move my game) starts again
    standing at the bus stop, so it keeps your coins as if you got off */
-function saveJSON(){snap();const R=BUS.ride,f=R&&R.fare&&P.sit&&P.sit.bus?R.fare:0;if(!f)return JSON.stringify(S);S.coins+=f;try{return JSON.stringify(S);}finally{S.coins-=f;}}
+function saveJSON(){snap();const R=BUS.ride,f=R&&R.fare&&P.sit&&P.sit.bus?R.fare:0;
+  const hp=DECO.placing&&DX()===HOMEX?Object.assign({},DECO.placing):null;if(hp)delete hp.f;   /* (hunt 2, C01) a thing held in the placing preview at home is saved in 📦 My stuff, so a reload never loses it */
+  const cp=DECO.placing&&DECO.placing._from&&DX()===CLX?Object.assign({},DECO.placing,DECO.placing._from):null,cL=cp?dsItems():null;if(cp){delete cp._from;delete cp.mv;}   /* (hunt 9, C01) a client piece held during Move is saved where it stood */
+  if(!f&&!hp&&!cp)return JSON.stringify(S);S.coins+=f;if(hp)S.home.store.push(hp);if(cp)cL.push(cp);try{return JSON.stringify(S);}finally{S.coins-=f;if(hp)S.home.store.pop();if(cp)cL.pop();}}
 function saveLocal(){if(!S||!PLAYING||SAVEOFF)return;try{localStorage.setItem(LS,saveJSON());}catch(e){}}
 const CSAVE={ref:null,pending:true,remote:null,dirty:false,writing:false,tm:0};
 async function cloudInit(){
@@ -139,6 +142,7 @@ function updSky(){
   const C=(k)=>_c1.set(a[k]).lerp(_c2.set(b[k]),t);
   skyU.top.value.copy(C(1));skyU.bot.value.copy(C(2));FOG.color.copy(skyU.bot.value);
   const nf=nightF(h),out=!CUR||CUR.type==='out';
+  {const k=nf*(out?.85:.55);OL.color.set(INK).lerp(_c3.set('#0d0a12'),k);OLP.color.copy(OL.color);}   /* (5 Dec, owner: 'outlines aren't seen by day, why at night?') the ink darkens with the night: unlit, it stayed violet against the dark */
   if(CURTAIN){CURTAIN.color.set(nf>.5?'#7d86d6':'#d6f2ff');JET.color.copy(CURTAIN.color);}
   WIN.emissive.set(nf>.5?'#ffc66b':'#5ab4e8');WIN.emissiveIntensity=nf>.5?nf*.9:.22*(1-nf);const shut=!!S&&!isDaytime();SWIN.emissive.copy(WIN.emissive);SWIN.emissiveIntensity=WIN.emissiveIntensity*(shut&&nf>.5?.4:1);if(CLOSED){CLOSED.visible=shut;CLOSED_L.visible=!!S&&!longOpen();}LAMP.emissiveIntensity=nf*1.2;WATER.emissiveIntensity=.3*(1-.85*nf);   /* (water glows less at night, like the grass round it darkens; run 4, stage 3: the pond stayed daytime blue) */
   if(NGLOW){NGLOW.uniforms.op.value=nf;NGLOW.visible=out&&nf>.01;}
@@ -431,7 +435,7 @@ const QUESTS={
   slide:{i:'🛝',t:'Slide champion',d:'Go down the slide 3 times',n:3,r:15},
   parkday:{i:'🎡',t:'Park day',d:'Have fun at the park!',r:35,steps:[{d:'Go on the swings',ev:'swing',n:1},{d:'Go down the slide',ev:'slide',n:1},{d:'Make a wish at the fountain',ev:'wish',n:1}]},
   party:{i:'🎂',t:'Party time',d:'Throw a little party!',r:50,steps:[{d:'Buy a cake',ev:'buy:cake',n:1},{d:'Invite a friend to your house',ev:'visit',n:1},{d:'Give a present to a friend',ev:'gift',n:1}]},
-  chef:{i:'🥪',t:'Little chef',d:'Make a yummy sandwich.',r:45,steps:[{d:'Buy bread at the Market',ev:'buy:bread',n:1},{d:'Buy cheese at the Market',ev:'buy:cheese',n:1},{d:'Cook a sandwich on your stove',ev:'cook',n:1}]},
+  chef:{i:'🥪',t:'Little chef',d:'Make a yummy sandwich.',r:45,steps:[{d:'Buy bread at the Market',ev:'buy:bread',n:1},{d:'Buy cheese at the Market',ev:'buy:cheese',n:1},{d:'Cook a sandwich on your stove',ev:'cook:sandwich',n:1}]},
   spa:{i:'🛁',t:'Pet spa day',d:'Spoil your pet!',r:45,need:()=>S.pets.length>0,steps:[{d:'Buy meat, fish or fruit & veggies for your pet',ev:'buy:food',n:1},{d:'Feed your pet',ev:'feed',n:1},{d:'Play ball with your pet',ev:'play',n:1}]},
   garden:{i:'🌷',t:'Flower house',d:'Make your house bloom.',r:80,steps:[{d:'Buy 2 things at the Flower Shop',ev:'flower',n:2},{d:'Put 2 flowers or plants in your house',ev:'placeflower',n:2}]},
   cafedate:{i:'☕',t:'Café friends',d:'Take a friend out for a treat.',r:50,steps:[{d:'Hang out with a friend',ev:'hang',n:1},{d:'Take your friend to the Café',ev:'cafevisit',n:1},{d:'Sit down at a Café table',ev:'cafesit',n:1}]},
@@ -439,7 +443,7 @@ const QUESTS={
   lucky:{i:'💌',t:'Lucky day',d:'A day full of surprises.',r:35,steps:[{d:'Check your mailbox',ev:'mail',n:1},{d:'Make a wish at the fountain',ev:'wish',n:1},{d:'Buy a cookie at the Café',ev:'buy:cookie',n:1}]},
   parkfun:{i:'🌳',t:'Park fun',d:'Play like a champion.',r:35,steps:[{d:'Run 200 meters',ev:'run',n:200},{d:'Jump 10 times',ev:'jump',n:10},{d:'Chat with a friend',ev:'chat',n:1}]},
 };
-const FLOWER_TYPES=['flowers','tulips','rosebush','sunflower','plant','cactus','christmasrose','snowdrops'];
+const FLOWER_TYPES=['flowers','tulips','rosebush','sunflower','lavender','fern','bonsai','plant','cactus','christmasrose','snowdrops'];   /* (hunt 9, C04: every Flower Shop plant counts) */
 const HARD={
   bff:{i:'💗',t:'Best friends',d:'Make a friend and get 3 hearts',n:3,r:100,prog:()=>Math.max(0,...FRIENDS.map(f=>heartsOf(f.id))),
     tiers:[{d:'Get 5 hearts with a friend',n:5,r:150},{d:'Get 3 hearts with 2 friends',n:2,r:150,prog:()=>FRIENDS.filter(f=>heartsOf(f.id)>=3).length},
@@ -515,7 +519,9 @@ const qCheap=k=>{const p=k.split(':'),a=p[1];if(p[0]==='eat'&&RAWF.includes(a)||
 function questCandidates(r,old){const ok=k=>{const Q=getQ(k);return !!Q&&(!Q.need||Q.need())&&(old||qCheap(k));};
   const seeds=seasonSeeds(gardenWinter());
   const foods=[...new Set([...SHOPS.market.items,...SHOPS.cafe.items,...SHOPS.bakery.items,...SHOPS.icecream.items,...SHOPS.truck.items])];
-  const simple=[...Object.keys(QUESTS).filter(k=>!QUESTS[k].steps),...foods.map(f=>'buy:'+f),...foods.map(f=>'eat:'+f),...RECIPES.map(x=>'cook:'+x.id),
+  const shopIt=new Set(Object.values(SHOPS).flatMap(s=>s.items||[])),grow=new Set(seeds.map(s=>SEEDS[s]&&SEEDS[s].yield&&SEEDS[s].yield[0])),
+    canCook=x=>Object.keys(x.need).every(it=>shopIt.has(it)||grow.has(it));   /* only recipes whose food a shop sells or this season grows (hunt round 4 C05: no pumpkin soup in winter) */
+  const simple=[...Object.keys(QUESTS).filter(k=>!QUESTS[k].steps),...foods.map(f=>'buy:'+f),...foods.map(f=>'eat:'+f),...RECIPES.filter(canCook).map(x=>'cook:'+x.id),
     ...FRIENDS.map(f=>'chat:'+f.id),...FRIENDS.map(f=>'gift:'+f.id),...PLACES.filter(pl=>!pl.nq).map(pl=>'find:'+pl.id),...['market','cafe','pets','flowers','clothes','toys','bakery','icecream','library','school','fire'].map(x=>'enter:'+x),
     ...BUY_FURN.filter(t=>t!=='shellshelf').map(t=>'place:'+t),...seeds.map(s=>'plant:'+s),...seeds.map(s=>'harvest:'+s),...SHOPS.toys.furn.map(t=>'buy:'+t),
     ...SHOPS.pets.items.map(t=>'buy:'+t),...Object.keys(CLOTHES).map(c=>'wear:'+c),'hi:3','hi:5'].filter(ok);
@@ -532,7 +538,7 @@ function qNewDay(old){let paid=0;if(S.q&&S.q.st)for(const k in S.q.st){const Q=g
   const fresh=a=>{const f=a.filter(k=>!hist.has(k));return f.length>=3?f:a;};
   const simple=sh(fresh(C.simple)),multi=sh(fresh(C.tricky));
   const list=[multi[0],simple[0],simple[1],multi[1],simple[2]].filter(Boolean);
-  S.q={day:S.day,list,st:{},used:list.slice()};qHist(list);if(paid){S.coins+=paid;setTimeout(()=>toast('📱 You got '+paid+' 🪙 from yesterday\'s quests!',4),4300);}updPhoneBadge();}
+  S.q={day:S.day,list,st:{},used:list.slice()};qHist(list);if(paid){S.coins+=paid;setTimeout(()=>toast('📱 You got '+paid+' 🪙 from yesterday\'s quests!',4),4300);}updPhoneBadge();if(PH.app==='quest'&&!$('panel').hidden)renderPhone();}   /* an open Quest card shows the new day (hunt 11 C03) */
 function qReady(Q,st){st.s='ready';SFX.yay();toast('📱 Quest done: '+Q.t+'! Open your phone to get '+Q.r+' 🪙',4);updPhoneBadge();change();}
 function qEvent(type,amt=1,key){hardEvent(type,amt);if(!S||!S.q)return;let dirty=false;
   for(const k of S.q.list){const Q=getQ(k),st=S.q.st[k];if(!Q||!st||st.s!=='on')continue;
@@ -852,7 +858,8 @@ function gearUse(k){const q=YARD.gear[k];if(!q||!q.o)return;const G=GEAR[q.id];i
   q.o.userData.m.updateWorldMatrix(true,false);const plan=GEAR_PLAY[q.id];e.gp={q,plan:[{m:'pet.walk',wa:[e.x,e.z],b:plan[0].a,v:2.4}].concat(plan),i:0,t:0,run:0};e.gy=0;e.sm=null;e.moving=false;SFX[PET_TYPES[petKind(e.d)].snd]();}
 /* where a plan point is in the world (the gear's own frame, scale and turn) */
 const gpAt=(q,p,v)=>q.o.userData.m.localToWorld(v.set(p[0],p[1],p[2]));
-function gearStep(e,dt){const g=e.gp,q=g.q;if(CUR.id!=='city'||!q.o||!q.o.parent||Math.hypot(P.x-e.x,P.z-e.z)>16){gearEnd(e,false);return;}
+function gearStep(e,dt){const g=e.gp,q=g.q;if(CUR.id!=='city'||!q.o||!q.o.parent){gearEnd(e,false);return;}
+  {const w=q.o.getWorldPosition(GPV[2]);if(Math.hypot(P.x-w.x,P.z-w.z)>16){gearEnd(e,false);return;}}   /* (hunt 9, C02) you walking away from the gear ends it, not a pet from the far end of the yard walking over */
   q.o.userData.m.updateWorldMatrix(true,false);   /* (the yard may have just been rebuilt or moved) */
   const sg=g.plan[g.i],A=sg.wa?GPV[0].set(sg.wa[0],0,sg.wa[1]):gpAt(q,sg.a,GPV[0]),B=sg.b?gpAt(q,sg.b,GPV[1]):GPV[1].copy(A),dx=B.x-A.x,dz=B.z-A.z,len=Math.hypot(dx,dz),
     dur=sg.t||Math.max(.3,len/(sg.v||1.5)),u=Math.min(1,Math.max(0,(g.t-(sg.d0||0))/(dur-(sg.d0||0))));
@@ -897,8 +904,9 @@ const vetSick=()=>S.pets.filter(d=>d.sick);
 function vetSlots(){const now=gameMs(),c=clockNow(),out=[];for(let day=c.day;day<=c.day+1;day++)for(let h=VET.open;h<VET.close;h+=2)if(msAt(day,h+2)>now&&out.length<8)out.push([day,h]);return out;}
 const vetTaken=(day,h)=>[...MP.peers.values()].some(a=>Array.isArray(a.vb)&&a.vb[0]===day&&a.vb[1]===h);
 const vetWhen=(day,h)=>(day===S.day?'':wdName(day).slice(0,3)+' ')+clockStr(h)+'-'+clockStr(h+2);
-function vetTick(){const b=S.vet&&S.vet.bk;if(!b)return;const now=gameMs();
-  if(now>msAt(b.d,b.h+2)){S.vet.bk=null;change();if(PLAYING)toast("🩺 You missed your vet time. Let's book a new one! No coins lost.",4);return;}
+function vetTick(){const b=S.vet&&S.vet.bk;   /* hunt r6 C03: an exam that started in time keeps its booking until it ends */
+if(!b)return;const now=gameMs();
+  if(now>msAt(b.d,b.h+2)&&!VX){S.vet.bk=null;change();if(PLAYING)toast("🩺 You missed your vet time. Let's book a new one! No coins lost.",4);return;}
   if(!b.rm&&now>=msAt(b.d,b.h)-(msAt(b.d,b.h)-msAt(b.d,b.h-1))){b.rm=1;change();const nm=S.pets.filter(d=>b.ids.includes(d.id)).map(d=>d.name).join(', ')||'your pets';
     if(PLAYING)showNote('🩺 Vet time soon!',`Bring ${nm} to the vet station between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`,false,'🩺');}}
 function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;let h=`<p class="ph-sub">🩺 Dr. Rūta, open ${clockStr(VET.open)}-${clockStr(VET.close)}. ${VET.price} 🪙 a pet, paid at the vet. Free if you can't pay.</p>`;
@@ -906,10 +914,11 @@ function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;let h=`<p class="ph-s
     <div class="row"><button class="btn white" data-a="vetx">✕ Cancel</button></div></div>`;}
   if(!sick.length)return h+'<p class="ph-sub vetok">💚 All your pets are well</p>';
   return h+`<p class="ph-sub">To bring: ${sick.map(d=>PET_TYPES[petKind(d)].icon+' '+esc(d.name)).join(', ')}. Pick a time:</p><div class="vetslots">${vetSlots().map(([day,hh],i)=>vetTaken(day,hh)?
-    `<button class="btn white" disabled>${vetWhen(day,hh)} · taken</button>`:`<button class="btn mint" data-a="vetbk:${i}">${vetWhen(day,hh)}</button>`).join('')}</div>`;}
+    `<button class="btn white" disabled>${vetWhen(day,hh)} · taken</button>`:`<button class="btn mint" data-a="vetbk:${day},${hh}">${vetWhen(day,hh)}</button>`).join('')}</div>`;}
 function openVetBook(){PH.app='vet';PH.chat=null;PH.jobs=false;renderPhone();}   /* (Nurse Penny's desk opens the same screen: stage 4) */
 /* at the vet (stage 4 calls this): every sick pet with you is cured, mood normal; pay per pet, free if you can't pay. Gives the coins paid */
-function vetCure(list){const n=list.length,cost=S.coins>=VET.price*n?VET.price*n:0;S.coins-=cost;for(const d of list){d.sick=0;d.sad=0;d.happy=40;}S.vet.bk=null;change();return cost;}
+function vetCure(list){const n=list.length,cost=S.coins>=VET.price*n?VET.price*n:0;S.coins-=cost;for(const d of list){d.sick=0;d.sad=0;d.happy=40;}
+  const b=S.vet.bk;if(b){b.ids=b.ids.filter(id=>S.pets.some(d=>d.id===id&&d.sick));if(!b.ids.length)S.vet.bk=null;}change();return cost;}   /* (hunt 2, C02) a booked pet that stayed home keeps the booking */
 /* 🩺 the visit (stage 4, rules-vet-visit, story-vet-nurse, moves-vet-exam): Nurse Penny books at her desk (the phone's screen) and gives a free tip; upstairs
    Dr. Rūta checks every sick pet that came with you, one by one on the exam table (bear and seal on the big-pet platform): ears, teeth, a little cold; then
    Vet nurse Leo gives a treat and the pet is well (vetCure: normal mood, 50 coins a pet, free if you can't pay). Your own time, or nobody's time now: walk in.
@@ -1710,7 +1719,7 @@ function cleanLook(l){const o=Object.assign({},DEFAULT_LOOK);if(!l||typeof l!=='
   for(const k of['style','eyes','mouth'])if(LOOK_OPTS[k].some(([v])=>v===l[k]))o[k]=l[k];o.outfit=l.outfit==='dress'?'dress':'sweater';
   o.hat=CLOTHES[l.hat]&&CLOTHES[l.hat].hat?l.hat:'none';o.hatc=HEX.test(l.hatc)?l.hatc:null;o.glasses=CLOTHES[l.glasses]&&CLOTHES[l.glasses].gl?l.glasses:'none';o.glc=HEX.test(l.glc)?l.glc:null;o.co=COSTUMES[l.co]?l.co:null;return o;}
 function packLook(){const l=Object.assign({},DEFAULT_LOOK,S.look||{});const o={};for(const k of['skin','hair','style','eyes','mouth','top','bottom','shoes','outfit','hat','hatc','glasses','glc','co'])if(typeof l[k]==='string')o[k]=l[k];return o;}   /* co: a costume (run 4; old versions ignore it and show the clothes) */
-function mpUI(){if(PH.app==='mp'&&UI.open)renderPhone();}
+function mpUI(){if(PH.app==='mp'&&UI.open){const q=document.querySelector('#card .ph-screen'),y=q?q.scrollTop:0;renderPhone();const r=document.querySelector('#card .ph-screen');if(r&&y)r.scrollTop=y;}}   /* hunt r6 C02: a presence update keeps the Friends list where you scrolled it */
 async function mpConnect(){if(MP.grp||MP.state==='connecting')return;MP.state='connecting';mpUI();let r=null;
   try{const use=window.claude&&typeof window.claude.use==='function'?window.claude.use.bind(window.claude):null;r=await(MP.tries===0&&EARLY.room?EARLY.room:use?use('room'):(window.WEBROOM?window.WEBROOM():null));}catch(e){r=null;}
   MP.tries++;if(!r){MP.state='off';mpUI();mpRetryLater();return;}
@@ -1742,7 +1751,7 @@ function mpSay(m,e){if(!MP.grp)return;const say={id:(++MP.said)+'-'+(Date.now()%
   const txt=m!==undefined?QUICK[m]:EMOS[e];floatText(txt,P.x-Math.sin(P.yaw)*1.2,2.0,P.z-Math.cos(P.yaw)*1.2,{h:.5});SFX.pop();if(MP.peers.size)qEvent('mproom');}
 const PLACE_OF={city:'📍 In town',home:'🏠 At home',studio:'👗 Changing clothes',market:'🍎 At the Market',cafe:'☕ At the Café',pets:'🐾 At the Pet Shop',flowers:'🌷 At the Flower Shop',clothes:'👗 At the Clothes Shop',toys:'🧸 At the Toy Store',bakery:'🥐 At the Bakery',icecream:'🍦 At the Ice Cream Shop',library:'📚 At the Library',school:'🏫 At School',fire:'🚒 At the Fire Station',treepark:'🌲 At the Tree Park'};
 /* ===================== 🏡 Friends Lane: everyone gets a house, and you can visit if they let you in ===================== */
-PLACE_OF.beach='🏖️ At the Beach';
+PLACE_OF.beach='🏖️ At the Beach';PLACE_OF.mafia='🎩 At the Velvet Room';PLACE_OF.salon='✂ At the Hair Salon';PLACE_OF.vet='🩺 At the Vet Station';   /* hunt C04 5 Dec: these showed "In town" */
 const LANE={own:[],slotOf:new Map(),mine:null,t:9,free:null};   /* mine: your lot (always there, also when you play alone) */
 const VIS={host:null,nm:'',id:'',st:'',t:0,hm:'',seenHome:false,away:0};
 const HOST={seen:new Set(),queue:[],cur:null,an:null,until:0,ct:0};
@@ -1796,6 +1805,7 @@ function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children])lp.g
     buildPlotCrop(cg,seed,+sg,frost==='1'&&!K.winter,i);hg.add(cg);
   }
   /* 🏡 a friend's yard at their levels, with their training gear, from their presence yd (stage 3; old versions send none: their lot looks as before) */
+  {const ok=o.k!==laneMe()&&/^[1-3][1-3]/.test(o.yd||'');lp.yg=ok?+o.yd[0]:1;lp.yp=ok?+o.yd[1]:1;}   /* their yard levels, for the way out of it (laneOut) */
   if(o.k!==laneMe()&&/^[1-3][1-3][a-o]{0,15}[TPD]{0,3}$/.test(o.yd||'')){const T=(x,z)=>lotPt(lp.j,x,z),pl=+o.yd[1],ry=lp.s<0?0:Math.PI;yardShell(hg,{cols:lp.yc,ox:0,oz:0},+o.yd[0],pl,T);
     if(pl>=3)for(const c of o.yd.replace(/[^TPD]/g,'')){const id=BHOME_IDS[BHOME_L.indexOf(c)],m=bhomeModel(id),[x,z]=T(m.position.x,m.position.z);m.position.set(x,0,z);m.rotation.y+=ry;hg.add(m);}   /* 🏡 their big pet homes (stage 4b) */
     for(const q of gearPlace([...o.yd.slice(2).replace(/[TPD]/g,'')].map(c=>GEAR_IDS[c.charCodeAt(0)-97]),pl))if(q){const m=gearModel(q),[x,z]=T(m.position.x,m.position.z);m.position.set(x,0,z);m.rotation.y+=ry;hg.add(m);}}
@@ -1855,7 +1865,7 @@ function visTick(dt){if(!VIS.st)return;const now=performance.now(),a=MP.peers.ge
   if(VIS.st==='in'){if(CUR.id!=='visit'){if(!fading)visReset();return;}
     if(!a){VIS.away+=dt;if(VIS.away>2)visLeave('👋 '+VIS.nm+' left the game, so you head outside.');return;}
     if(a.hm){const k=JSON.stringify(a.hm);if(k!==VIS.hm){VIS.hm=k;visFill(a.hm);}}
-    if(a.loc==='home'){VIS.seenHome=true;VIS.away=0;}else{VIS.away+=dt;if((VIS.seenHome&&VIS.away>2.5)||VIS.away>15)visLeave('🏠 '+a.nm+' left the house, so you head outside too.');}}}
+    if(a.loc==='home'||a.loc==='studio'&&VIS.seenHome){VIS.seenHome=true;VIS.away=0;}   /* (hunt 8 C03) the host at their home mirror is still at home */else{VIS.away+=dt;if((VIS.seenHome&&VIS.away>2.5)||VIS.away>15)visLeave('🏠 '+a.nm+' left the house, so you head outside too.');}}}
 function visEnter(a){if(fading||CUT){VIS.t=performance.now();return;}
   VIS.st='in';VIS.hm=JSON.stringify(a.hm);VIS.seenHome=a.loc==='home';VIS.away=0;
   if(DECO.on)decoEnd();if(P.ride)stopRide();if(P.sit)standUp();closePanel();SFX.door();
@@ -1882,7 +1892,10 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
     if(F.use==='lamp')setLamp({g,it:{on:on==='1'}});
     const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat)L.dcols.push(rect);
     if(F.use==='sit'){const yaw=r*Math.PI/2+Math.PI;L.inter.push({x:ox+x,z:oz+z,r:1.7,rect,icon:'🪑',label:'Sit down',
-      act:()=>{P.sit={x:ox+x,z:oz+z,yaw};P.x=P.sit.x;P.z=P.sit.z;P.yaw=yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}}}
+      act:()=>{const tk=homeSeatBy(ox+x-VOX+LOC.home.ox,oz+z,false);if(tk){SFX.no();toast('🪑 Taken by '+dnNm(tk)+'!',2.4);return;}P.sit={x:ox+x,z:oz+z,yaw};P.x=P.sit.x;P.z=P.sit.z;P.yaw=yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}}}
+/* 🪑 (hunt 8 C06) a friend already sitting there (home coordinates; home=true: my guests, else the host and the other guests) */
+function homeSeatBy(x,z,home){for(const [k,a] of MP.peers){if(!a.st)continue;const there=home?a.loc==='visit'&&a.ho===MP.me:(k===VIS.host&&a.loc==='home')||(a.loc==='visit'&&a.ho===VIS.host);
+    if(there&&Math.hypot(a.rx-x,a.rz-z)<.4)return a.nm||'a friend';}return'';}
 function hostSeeKnock(a){const kn=a.kn;if(!kn||!MP.me||kn.to!==MP.me||typeof kn.id!=='string')return;const key=a.peer+'|'+kn.id;if(HOST.seen.has(key))return;HOST.seen.add(key);
   HOST.queue.push({peer:a.peer,id:kn.id,nm:a.nm});hostCard();}
 function hostCard(){if(HOST.cur||!HOST.queue.length)return;const q=HOST.queue.shift();if(!MP.peers.has(q.peer)){hostCard();return;}HOST.cur=q;
@@ -2219,7 +2232,7 @@ let tvT=0,tvLast=-1;
 function useFurn(rec,fx,fz){const F=FURN[furnOf(rec.it)];
   switch(F.use){
     case 'sleep':return sleep(rec,fx,fz);
-    case 'sit':P.sit={x:rec.g.position.x+fx*.1,z:rec.g.position.z+fz*.1,yaw:rec.it.r*Math.PI/2+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.05;SFX.pop();toast('Comfy! Move to stand up.');return;
+    case 'sit':{const tk=homeSeatBy(rec.g.position.x,rec.g.position.z,true);if(tk){SFX.no();toast('🪑 Taken by '+dnNm(tk)+'!',2.4);return;}}P.sit={x:rec.g.position.x+fx*.1,z:rec.g.position.z+fz*.1,yaw:rec.it.r*Math.PI/2+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.05;SFX.pop();toast('Comfy! Move to stand up.');return;
     case 'tv':rec.on=!rec.on;SFX.tap();if(rec.on){rec.t0=tvT;toast(pick(['A dancing cat! 🐱','The funny cat show! 😹','Kitty is dancing! 🎶','Meow meow dance party! 🐾']));}return;
     case 'lamp':rec.it.on=rec.it.on?0:1;setLamp(rec);SFX.tap();change();return;
     case 'piano':if(cool('piano',2.5))addXP('music',3);playTune();floatText('🎵',rec.g.position.x,1.6,rec.g.position.z,{h:.6});toast('🎶 La la la!');return;
@@ -2470,7 +2483,7 @@ async function updCheck(){const now=performance.now();if(!UPD.on||UPD.busy||UPD.
 /* ✨ run 4, job 2 (item 27): a newer file found while playing is taken by itself at the next calm moment: never during a card, a scene (a client's visit, a class, the Pet Show,
    the claw machine), the bus, a photo shoot, a dance round, a scare on the spooky path, typing, in bed, decorating, on the stairs or in the character maker. A short
    "✨ Updating Cozy Town…" note shows first (1.4 s), then the game saves and reloads. At most once per new version per session (updTried: the loop guard); after that the button shows */
-function updCalm(){return!!(S&&S.intro)&&!UI.open&&!CUT&&!CR&&!TUT&&!DTUT&&!BUS.ride&&!fading&&!CLIMB&&!DECO.on&&!zzIn()&&!kbTyping()&&!$('hud').hidden&&!!CUR&&CUR.id!=='client'&&CUR.id!=='studio'
+function updCalm(){return!!(S&&S.intro)&&!UI.open&&!CUT&&!CR&&!TUT&&!DTUT&&!BUS.ride&&!P.ride&&!fading&&!CLIMB&&!DECO.on&&!zzIn()&&!kbTyping()&&!$('hud').hidden&&!!CUR&&CUR.id!=='client'&&CUR.id!=='studio'
   &&!(typeof SPOOK!=='undefined'&&(SPOOK.cur||(SPOOK.on&&SPOOK.near&&SPOOK.near())))&&!(typeof PHO!=='undefined'&&PHO&&PHO.on)&&!(typeof DANCE!=='undefined'&&DANCE&&DANCE.on)&&!(typeof TN!=='undefined'&&TN.on)
   &&!(typeof HS!=='undefined'&&HS.cust)&&!(typeof dlCarrying==='function'&&dlCarrying())&&!(typeof KC!=='undefined'&&KC.on);}
 function updAct(){if(UPD.go)return;const f=UPD.newer;
@@ -2743,6 +2756,7 @@ function decoUpdate(){
     DECO.ghost.position.set(L.ox+x,0,L.oz+z);DECO.ghost.rotation.y=DECO.r*Math.PI/2;
     const R=fpRect(it.t,x,z,DECO.r);let ok=true;
     if(F.hang&&!kitOnWall(it.t,x,z,DECO.r,W,D))ok=false;   /* a wall cupboard hangs on a wall */
+    if(F.hang&&ok)for(const o of X.list()){if(!FURN[o.t].hang||(X.on&&!X.on(o))||furnH(o.t)<furnLo(it.t)+.02||furnLo(o.t)>furnH(it.t)-.02)continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}   /* two wall things can't hang inside each other (one above the other is fine) */
     if(F.ceil)for(const o of X.list()){if(FURN[o.t].flat||FURN[o.t].ceil||(X.on&&!X.on(o))||furnH(furnOf(o))<furnLo(it.t)-.05)continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}   /* 💡 a ceiling lamp hangs over beds, sofas and tables, not into anything that reaches up to it */
     if(!F.flat&&!F.hang){for(const o of X.list()){if(FURN[o.t].flat||FURN[o.t].hang||(X.on&&!X.on(o)))continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}
       const px=P.x-L.ox,pz=P.z-L.oz;if(px>R.x1-.32&&px<R.x2+.32&&pz>R.z1-.32&&pz<R.z2+.32)ok=false;
@@ -2761,7 +2775,7 @@ const sellPrice=it=>sellLocked(it)?0:Math.floor(FURN[furnOf(it)].p/2);
 function sellBtn(it,act,attr='data-a',arg=''){const n=sellPrice(it);if(!n)return sellLocked(it)?'<span class="sellb lock" aria-label="Can\'t be sold">🔒</span>':'';const on=SELL.u===it.u&&performance.now()-SELL.t<3000;
   return`<button class="btn ${on?'coral':'white'} sellb" ${attr}="${act}${arg}">${on?'✓ ':'💰 '}${n}<span class="off50">-50%</span></button>`;}
 function sellTap(it,from){if(!it)return;const n=sellPrice(it);if(!n)return;
-  if(!(SELL.u===it.u&&performance.now()-SELL.t<3000)){SELL.u=it.u;SELL.t=performance.now();SFX.tap();setTimeout(()=>{if(SELL.u===it.u&&performance.now()-SELL.t>=3000){SELL.u=null;from==='room'?renderBar():(UI.open&&renderCatalog());}},3100);from==='room'?renderBar():renderCatalog();return;}
+  if(!(SELL.u===it.u&&performance.now()-SELL.t<3000)){SELL.u=it.u;SELL.t=performance.now();SFX.tap();setTimeout(()=>{if(SELL.u===it.u&&performance.now()-SELL.t>=3000){SELL.u=null;from==='room'?renderBar():(UI.open&&$('card').classList.contains('shopCard')&&renderCatalog());}},3100);   /* hunt r6 C01: the sale timer redraws only the Home shop, never another card */from==='room'?renderBar():renderCatalog();return;}
   SELL.u=null;if(from==='room'){const X=DX();if(X!==HOMEX)return;const L=X.list();const i=L.indexOf(it);if(i<0)return;L.splice(i,1);X.rm(it.u);selMark(null);}
   else{const i=S.home.store.indexOf(it);if(i<0)return;S.home.store.splice(i,1);}
   S.coins+=n;SFX.coin();floatText('+'+n+' 🪙',P.x-Math.sin(P.yaw)*1.5,1.6,P.z-Math.cos(P.yaw)*1.5,{h:.6});change();from==='room'?renderBar():renderCatalog();}
@@ -3093,7 +3107,7 @@ function farmGuide(dt){const L=FARM.lesson,on=!!L&&CUR&&CUR.id==='city'&&PLAYING
   if(!T){LGD.el.hidden=true;LGD.g.visible=false;return;}
   const t=performance.now()/1000;LGD.g.visible=true;LGD.g.position.set(T.x,0,T.z);LGD.col.color.set(T.c);LGD.ring.scale.setScalar(T.r/1.6*(1+.06*Math.sin(t*4)));LGD.arw.position.y=3.4+.35*Math.sin(t*3);
   const d=Math.hypot(T.x-P.x,T.z-P.z),el=LGD.el;el.hidden=false;
-  const near=L.step===3&&d<7&&P.horse;el.querySelector('.lgl').textContent='🤠 '+(near?(TOUCHY?'Tap ⬆️ Jump now!':'Press Space to jump now!'):LESSON_SAY[L.step]);el.classList.toggle('now',!!near);
+  const near=L.step===3&&d<7&&P.horse&&P.horse.sp>=1;el.querySelector('.lgl').textContent='🤠 '+(near?(TOUCHY?'Tap ⬆️ Jump now!':'Press Space to jump now!'):L.step===3&&d<7&&P.horse?'Ride at it, then jump!':LESSON_SAY[L.step]);el.classList.toggle('now',!!near);   /* (hunt 2, C03) a horse standing still can't jump (farmJump), so no 'jump now' then */
   el.querySelector('.lgd').textContent=T.n+' · '+Math.round(d/1.23)+' m';
   /* edge arrow: points from the screen middle toward the target when it is off screen or behind */
   camera.updateMatrixWorld();const v=new THREE.Vector3(T.x,1.5,T.z).applyMatrix4(camera.matrixWorldInverse),a=el.querySelector('.lga'),vis=v.z<0&&Math.abs(v.x/-v.z)<.9;
@@ -3102,7 +3116,7 @@ function farmGuide(dt){const L=FARM.lesson,on=!!L&&CUR&&CUR.id==='city'&&PLAYING
 function farmSay(who,l){toast((who==='Stan'?'🤠 Stan':who==='Ieva'?'🐴 Ieva':who)+`: “${l}”`,3.2);}
 function farmLine(k,L){let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===FARM.ln[k])i=(i+1)%L.length;FARM.ln[k]=i;return L[i];}   /* (never the same line twice in a row) */
 function farmIeva(){const p=FARM.ppl.find(q=>q.who==='ieva');if(p)p.mvT={mv:'coach.directTo',t0:gameMs()/1000,t1:gameMs()/1000+4,o:{target:[-8,0,4]}};
-  if(!S.ride.met){S.ride.met=1;change();farmSay('Ieva',"Hi! I'm Ieva. These horses are my best friends.");setTimeout(()=>{if(!P.horse)farmSay('Ieva',S.ride.lesson?'Stan says you did great! Pick a horse.':'Want a ride? First a lesson. Stan is at the jump field!');},2600);return;}   /* (picture pass 3: not over your ride, and no 'first a lesson' once it is done) */
+  if(!S.ride.met){S.ride.met=1;change();farmSay('Ieva',"Hi! I'm Ieva. These horses are my best friends.");setTimeout(()=>{if(!P.horse)farmSay('Ieva',S.ride.lesson?(farmOpen()?'Stan says you did great! Pick a horse.':'Stan says you did great! The stable is open from 7:00 to 21:00.'):'Want a ride? First a lesson. Stan is at the jump field!');},2600);return;}   /* (picture pass 3: not over your ride, and no 'first a lesson' once it is done) */
   if(!S.ride.lesson){farmSay('Ieva','Stan is waiting at the jump field!');return;}
   if(!farmOpen()){farmSay('Ieva','The stable is open from 7:00 to 21:00. See you then!');return;}
   if(!FARM.hs.some(h=>h.kind!=='lesson'&&farmHorseFree(h))){farmSay('Ieva','Every horse is out. Come back soon!');return;}

@@ -453,7 +453,7 @@ function renderPhone(){if(PH.app==='map'){openMap();return;}if(MAPV.on)mapOff();
     <button class="app" data-a="phapp:pets"><span class="ic" style="background:#7fdcb5">🐾</span>Pets</button>
     <button class="app" data-a="phapp:map"><span class="ic" style="background:#7cc8ff">🗺️</span>Map</button>
     <button class="app" data-a="phapp:mp"><span class="ic" style="background:#ff9ec4">👫</span>Friends${socAskN()?`<span class="badge">${socAskN()}</span>`:''}</button>
-    <button class="app" data-a="phapp:job"><span class="ic" style="background:#ffb36b">💼</span>Job${hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)?'<span class="badge">!</span>':''}</button>
+    <button class="app" data-a="phapp:job"><span class="ic" style="background:#ffb36b">💼</span>Job${hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)||(S.job==='photo'&&S.pt&&S.pt.o)?'<span class="badge">!</span>':''}</button>
     <button class="app" data-a="phapp:furn"><span class="ic" style="background:#ff9ec4">🛋️</span>Furniture</button>
     <button class="app" data-a="phapp:cal"><span class="ic calic" aria-hidden="true"><b>${wdName().slice(0,3).toUpperCase()}</b><i class="tm">${clockStr(S.time)}</i></span>Calendar${psLeft()?'<span class="badge">!</span>':''}</button></div>`;}
   else{const hd=(t)=>`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:" aria-label="Back to home screen">‹</button><h3>${t}</h3><span class="ph-coins">🪙 ${S.coins}</span></div>`;
@@ -486,7 +486,7 @@ ACT.hsign=k=>{S.hard[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+hq(k).t+'! �
 ACT.hget=k=>{const st=S.hard[k],H=hq(k);if(!st||st.s!=='ready'||!H)return;S.coins+=H.r;SFX.coin();SFX.yay();
   const lv=(st.lv|0)+1,N=hq(k,lv);if(N){S.hard[k]={s:'on',n:0,lv};setTimeout(()=>{SFX.pop();toast('🔥 New challenge: '+N.t+'! '+N.d,4.2);},800);}else st.s='done';
   updPhoneBadge();change();renderPhone();hardCheck();};
-ACT.qsign=k=>{const Q=getQ(k);if(!Q)return;S.q.st[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+Q.t+'! '+Q.i,2.6);change();renderPhone();};
+ACT.qsign=k=>{const Q=getQ(k);if(!Q||!S.q.list.includes(k)){renderPhone();return;}   /* a card from yesterday: redraw today's list (hunt 11 C03) */S.q.st[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+Q.t+'! '+Q.i,2.6);change();renderPhone();};
 ACT.qget=k=>{const st=S.q.st[k],Q=getQ(k);if(!st||st.s!=='ready'||!Q)return;st.s='done';S.coins+=Q.r;SFX.coin();SFX.yay();
   const idx=S.q.list.indexOf(k),C=questCandidates(Math.random),hist=new Set(S.qhist||[]),base=(Q.steps?C.tricky:C.simple).filter(q=>!S.q.used.includes(q));
   const pool=base.filter(q=>!hist.has(q)).length?base.filter(q=>!hist.has(q)):base;
@@ -511,7 +511,7 @@ function openSettings(){const fromTitle=!PLAYING;
     <div class="opt"><span>Sound</span><button class="btn ${SET.sound?'mint':'white'}" data-a="ssound">${SET.sound?'🔊 On':'🔇 Off'}</button></div>
     <div class="opt"><label for="danceLatency">Dance audio delay</label>
       <span class="row" style="margin:0;align-items:center;justify-content:flex-end"><input id="danceLatency" type="range" aria-description="Positive values help when speakers play the beat late" min="-200" max="200" step="5" value="${dnLatency()}" style="width:min(160px,37vw);height:44px;accent-color:#9b53bc">
-      <output id="danceLatencyValue" for="danceLatency" style="min-width:65px;text-align:right;color:#3d2c5e">${dnLatency()} ms</output></span>
+      <output id="danceLatencyValue" for="danceLatency" style="min-width:65px;text-align:right;color:inherit">${dnLatency()} ms</output></span>
     </div>
     <div class="opt"><span>Dance arrow travel</span><span class="row" style="margin:0"><button class="btn ${!SET.danceUp?'butter':'white'}" data-a="dnopt:down" aria-pressed="${!SET.danceUp}">Down ↓</button><button class="btn ${SET.danceUp?'butter':'white'}" data-a="dnopt:up" aria-pressed="${!!SET.danceUp}">Up ↑</button></span></div>
     <div class="opt"><span>Dance arrow size</span><span class="row" style="margin:0"><button class="btn ${SET.danceSmall?'butter':'white'}" data-a="dnopt:standard" aria-pressed="${!!SET.danceSmall}">Standard</button><button class="btn ${!SET.danceSmall?'butter':'white'}" data-a="dnopt:large" aria-pressed="${!SET.danceSmall}">Large</button></span></div>
@@ -522,7 +522,7 @@ function openSettings(){const fromTitle=!PLAYING;
     <div class="opt"><span>✂️ Hairstylist job</span><button class="btn white" data-a="hstutgo">📖 Show me the tips</button></div>
     <div class="opt"><span>📸 Photographer job</span><button class="btn white" data-a="pttutgo">📖 Show me the tips</button></div>
     <!-- (27 Nov 2026, owner: the notepad is gone, so its switch is too; the pages stay in the save) -->
-    ${PLAYING&&S&&S.pets.length?`<div class="opt"><span>🐾 Pets</span><span class="row" style="margin:0"><button class="btn mint" data-a="fetchpets">🐾 Bring my pets to me</button>${S.pets.length>1?'<button class="btn sky" data-a="mypets">🐾 My pets</button>':''}</span></div>`:''}
+    ${PLAYING&&S&&S.pets.length?`<div class="opt"><span>🐾 Pets</span><span class="row" style="margin:0"><button class="btn mint" data-a="fetchpets">🐾 Bring my pets to me</button><button class="btn sky" data-a="mypets">🐾 My pets</button></span></div>`:''}
     ${PLAYING?'<div class="opt"><span>Stuck somewhere?</span><button class="btn mint" data-a="gohome">🏠 Take me home</button></div>':''}
     ${socOn()?`<div class="opt"><span>🌍 World chat</span><button class="btn ${SET.wchat!==false?'mint':'white'}" data-a="swchat" aria-pressed="${SET.wchat!==false}">${SET.wchat!==false?'💬 On':'Off'}</button></div>`:''}
     ${MV.on?'<div class="opt"><span>📱 Another iPad or phone</span><button class="btn sky" data-a="mvopen">📦 Move my game</button></div>':''}

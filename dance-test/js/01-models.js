@@ -15,11 +15,11 @@ function hairFor(h,L){
   if(L.swoop){box(h,.34,.1,.07,c,-.09,.3,.215,{rz:-.2,ol:false});box(h,.24,.08,.07,c,.14,.34,.215,{rz:.12,ol:false});}
   else box(h,.52,.08,.07,c,0,.32,.215,{ol:false});
   if(hood){}   /* (under a costume's hood the hair at the sides is tucked in: it stuck out through the hood) */
-  else if(s==='bob'){box(h,.08,.28,.46,c2,-.27,.12,-.02);box(h,.08,.28,.46,c2,.27,.12,-.02);box(h,.56,.1,.29,c2,0,.1,-.125,{ol:false});}   /* the bob's hem wraps round the back only, never over the face; the side panels sit a hair behind the face so they don't flicker on it */
+  else if(s==='bob'){const sh=len==='short';box(h,.08,sh?.2:.28,.46,c2,-.27,sh?.2:.12,-.02);box(h,.08,sh?.2:.28,.46,c2,.27,sh?.2:.12,-.02);box(h,.56,.1,.29,c2,0,.1,-.125,{ol:false});}   /* the bob's hem wraps round the back only, never over the face; the side panels sit a hair behind the face so they don't flicker on it; hunt r6 B01: a short bob is shorter, a long bob gets the long back (the salon grades length) */
   else if(s==='short'||s==='curly'||len==='short'){box(h,.06,.2,.42,c2,-.27,.22,-.02);box(h,.06,.2,.42,c2,.27,.22,-.02);}
   else{box(h,.08,.34,.46,c2,-.27,.06,-.02);box(h,.08,.34,.46,c2,.27,.06,-.02);}
   box(h,.54,.4,.08,c2,0,.08,-.25);
-  if(s==='long'||(len==='long'&&s!=='bun'&&s!=='short'&&s!=='bob'&&s!=='long')){box(h,.56,.42,.1,c2,0,-.3,-.25);if(!hood){box(h,.1,.36,.26,c2,-.27,-.28,-.08);box(h,.1,.36,.26,c2,.27,-.28,-.08);}}
+  if(s==='long'||(len==='long'&&s!=='bun'&&s!=='short'&&s!=='long')){box(h,.56,.42,.1,c2,0,-.3,-.25);if(!hood){box(h,.1,.36,.26,c2,-.27,-.28,-.08);box(h,.1,.36,.26,c2,.27,-.28,-.08);}}
   if(s==='ponytail'&&!hood){sph(h,.07,'#ff7aa8',0,.36,-.31,{ol:.015});box(h,.15,.38,.13,c,0,-.04,-.36,{rx:.22});}
   if(s==='bun'&&!hood){const top=bunTop(L);sph(h,top?.15:.12,c,0,top?.58:.3,top?-.05:-.33);}   /* (with most hats the bun sits low at the nape, clear of the hat) */
   if(s==='pigtails'&&!hood){const y=L.hat==='headphones'?-.02:.2;sph(h,.13,c,-.35,y,-.05);sph(h,.13,c,.35,y,-.05);sph(h,.05,'#ffd45c',-.29,y+.09,.02,{ol:.012});sph(h,.05,'#ffd45c',.29,y+.09,.02,{ol:.012});}   /* (under headphones the pigtails sit below the ear cups) */

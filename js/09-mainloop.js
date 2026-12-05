@@ -137,7 +137,7 @@ function hpDisco(){return !!(S&&S.home&&S.home.items.some(it=>it.t==='discofloor
 /* 📬 the mailbox: mail, or a party */
 function hpMailMenu(){SFX.tap();const h=S.hp,soon=hpSoon(h),on=hpOn(h),yes=h?Object.values(S.rsvpIn||{}).filter(Boolean).length:0;
   openPanel(`<div class="hd"><h2>📬 Mailbox</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
-    ${h&&soon?`<p class="note">🎉 Your party is ${on?'on right now!':hpWhen(h)+'.'} ${yes?yes+(yes===1?' friend has':' friends have')+' said yes. ':''}${hpDisco()?'🪩 You have a disco floor and ball: a dance party!':'Tip: a 🪩 disco floor and ball make it a dance party!'}</p>`:''}
+    ${h&&soon?`<p class="note">🎉 Your party is ${on?'on right now!':hpWhen(h)+'.'} ${yes?yes+(yes===1?' friend has':' friends have')+' said yes. ':''}${hpDisco()?'🪩 You have a disco floor: a dance party!':'Tip: a 🪩 disco floor makes it a dance party!'}</p>`:''}
     <div class="row wrap hpbtns"><button class="btn butter" data-a="hpmail">📬 Check mail</button>${h&&soon?`<button class="btn white" data-a="hpcancel">❌ Cancel the party</button>`:`<button class="btn mint" data-a="hpplan">🎉 Host a party</button>`}</div>`,{bottom:true,cls:'hpcard'});}
 ACT.hpmail=()=>{closePanel();checkMail();};
 ACT.hpplan=()=>{SFX.tap();const n=clockNow(),opts=[];for(let h=Math.max(8,Math.floor(n.time)+1);h<=21&&opts.length<4;h++)opts.push([n.day,h]);if(opts.length<2)for(const h of[9,10,11,12])opts.push([n.day+1,h]);
@@ -150,15 +150,18 @@ ACT.hpcancel=()=>{S.hp=null;S.rsvpIn=null;change();closePanel();toast('The party
 function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;st.dp=DN_PITCH?1:null;mfStamp(st);}
 function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);a.dp=pr.dp===1;mfFields(a,pr);}
 /* 💌 the invitation card, like the knock card */
-function hpCard(){if(HPT.cur||!HPT.queue.length)return;const q=HPT.queue.shift();if(!MP.peers.has(q.peer)){hpCard();return;}HPT.cur=q;const when=hpWhen({at:q.at,h:q.h});
+function hpCard(){if(HPT.cur||!HPT.queue.length)return;const q=HPT.queue.shift();if(!hpLive(q)){hpCard();return;}HPT.cur=q;const when=hpWhen({at:q.at,h:q.h});
   SFX.ding();   /* (run 4, stage 3: the card says it all; the note that used to show behind it is gone) */
   let el=$('hpCard');if(!el){el=document.createElement('div');el.id='hpCard';document.body.appendChild(el);}
   el.innerHTML=`<div class="kc-t">🎉 A party!</div><div class="kc-m"><b>${esc(q.nm)}</b> is hosting a party ${esc(when)}!<br>Go check it out?</div><div class="kc-b"><button class="btn mint" id="hpYes">✅ I'll come!</button><button class="btn" id="hpNo">🙅 Not this time</button></div>`;
   el.hidden=false;$('hpYes').onclick=()=>hpAnswer(true);$('hpNo').onclick=()=>hpAnswer(false);clearTimeout(HPT.ct);HPT.ct=setTimeout(()=>{if(HPT.cur===q)hpAnswer(false,true);},40000);}
-function hpAnswer(ok,quiet){const q=HPT.cur;if(!q)return;HPT.cur=null;const el=$('hpCard');if(el)el.hidden=true;clearTimeout(HPT.ct);S.rsvp=S.rsvp||{};S.rsvp[q.id]=ok?'yes':'no';HPT.ans={id:q.id,ok:ok?1:0};change();
+/* is this invitation's party still on at the host's? (hunt round 4 C01: a card left open after the host called it off) */
+function hpLive(q){const a=MP.peers.get(q.peer),py=a&&a.py;return!!(py&&py.id===q.id&&gameMs()<q.at+HP_LEN);}
+function hpDrop(){HPT.cur=null;const el=$('hpCard');if(el)el.hidden=true;clearTimeout(HPT.ct);setTimeout(hpCard,600);}
+function hpAnswer(ok,quiet){const q=HPT.cur;if(!q)return;if(!hpLive(q)){hpDrop();if(!quiet)toast('💛 That party was called off.',2.6);return;}HPT.cur=null;const el=$('hpCard');if(el)el.hidden=true;clearTimeout(HPT.ct);S.rsvp=S.rsvp||{};S.rsvp[q.id]=ok?'yes':'no';HPT.ans={id:q.id,ok:ok?1:0};change();
   const a=MP.peers.get(q.peer);if(ok){SFX.yay();if(gameMs()>=q.at){HPT.noted[q.id]=1;if(a&&hpNav(a))HPT.rem[q.id]=1;}else if(!quiet)toast('🎉 Yay! I will tell you when '+q.nm+"'s party starts.",3.4);}else if(!quiet)toast('💛 Okay, maybe next time.',2.4);setTimeout(hpCard,600);}
 function hpNav(a,quiet){const j=LANE.slotOf.get(a.peer),ln=LOC.city.lane;if(j==null||!ln||!ln[j]){if(!quiet)toast('🏠 '+a.nm+"'s house is not on Friends Lane right now.",3);return false;}const d=ln[j].door;
-  setNavTo({id:'party',n:a.nm+"'s party",i:'🎉',x:d[0],z:d[1],w:4,d:4,door:[d[0],d[1]],flat:1,nq:1},true);toast('🎉 Follow the arrow to '+a.nm+"'s house!",3.2);return true;}
+  setNavTo({id:'party',n:a.nm+"'s party",i:'🎉',x:d[0],z:d[1],w:4,d:4,door:[d[0],d[1]],flat:1,nq:1,peer:a.peer,pid:a.py&&a.py.id},true);toast('🎉 Follow the arrow to '+a.nm+"'s house!",3.2);return true;}
 /* 🪩 the disco floor flashes and the ball spins at a party, or while a round is on */
 function hpLights(dt){const L=CUR&&(CUR.id==='home'||CUR.id==='visit')?CUR:null;let on=false;
   if(DANCE.spots&&DANCE.spots.userData.funky&&DANCE.spots.userData.funky.room===L)return;
@@ -187,6 +190,8 @@ function hpTick(dt){if(!S)return;
       if(r==='yes'&&gameMs()>=py.at){if(!HPT.noted[py.id]){HPT.noted[py.id]=1;SFX.ding();showNote('🎉 Party time!',a.nm+"'s party is starting! Follow the arrow to their house.",true,'🎉');}
         if(!HPT.rem[py.id]&&CUR&&CUR.id==='city'&&hpNav(a,true))HPT.rem[py.id]=1;}}   /* (the way is set as soon as the host's house is on Friends Lane) */
     if(S.hp&&a.pa&&a.pa.id===S.hp.id){S.rsvpIn=S.rsvpIn||{};if(S.rsvpIn[a.peer]!==a.pa.ok){S.rsvpIn[a.peer]=a.pa.ok;if(a.pa.ok&&PLAYING)toast('💌 '+a.nm+' is coming to your party!',3);}}}
+  if(HPT.cur&&!hpLive(HPT.cur))hpDrop();   /* the party on the open card is over or called off */
+  if(NAV&&NAV.id==='party'&&NAV.pid){const a=MP.peers.get(NAV.peer),py=a&&a.py;if(!a){clearNav();if(PLAYING)toast('🎉 The party is off: your friend left the game.',3);}else if(!py||py.id!==NAV.pid||gameMs()>=py.at+HP_LEN){clearNav();if(PLAYING)toast('🎉 '+a.nm+"'s party is over.",3);}}   /* (hunt 8 C04) the host went offline: no arrow to an empty house */   /* (hunt round 4 C06: no way to a party that has ended) */
   if(!HPT.cur&&HPT.queue.length&&PLAYING&&!CUT&&!fading&&!DANCE.on)hpCard();
   hpLights(dt);dnTick(dt);
   if(!DN_TEST&&DANCE.bot&&(DANCE.on||DANCE.res)){animPerson(DANCE.bot.av,dt,false,1);dnPeer(DANCE.bot,dt);}}   /* 🎵 3 Dec: practice with the Dance Buddy in the game */
@@ -744,8 +749,8 @@ function dnCountSound(){
 function dnHere(){const out=[];if(!MP.grp||!CUR)return out;for(const a of MP.peers.values()){if(!a.av)continue;if(CUR.id==='home'&&a.loc==='visit'&&a.ho===MP.me)out.push(a);else if(CUR.id==='visit'&&VIS.st==='in'&&((a.loc==='home'&&a.peer===VIS.host)||(a.loc==='visit'&&a.ho===VIS.host&&a.peer!==MP.me)))out.push(a);}return out;}
 /* the disco floor of this house (world x,z and its floor), only with a disco ball in the house too */
 function dnFloor(){if(!CUR||!S)return null;
-  if(CUR.id==='home'){const f=S.home.items.find(it=>it.t==='discofloor');if(!f)return null;const L=LOC.home;return{x:L.ox+f.x,z:L.oz+UPZ*(f.f|0)+f.z,fl:f.f|0,L,item:HOME_ITEMS.get(f.u)?.g};}
-  if(CUR.id==='visit'&&LOC.visit&&LOC.visit.items){let f=null;for(const g of LOC.visit.items.children){const r=g.userData.row;if(!r)continue;if(r.t==='discofloor'&&!f)f=g;}if(!f)return null;return{x:f.position.x,z:f.position.z,fl:f.userData.fl|0,L:LOC.visit,item:f};}
+  if(CUR.id==='home'){const mf=dnMyFloor(),fs=S.home.items.filter(it=>it.t==='discofloor'),f=fs.find(it=>(it.f|0)===mf)||fs[0];   /* (hunt 8 C05) the disco floor on your storey */if(!f)return null;const L=LOC.home;return{x:L.ox+f.x,z:L.oz+UPZ*(f.f|0)+f.z,fl:f.f|0,L,item:HOME_ITEMS.get(f.u)?.g};}
+  if(CUR.id==='visit'&&LOC.visit&&LOC.visit.items){let f=null;for(const g of LOC.visit.items.children){const r=g.userData.row;if(!r)continue;if(r.t==='discofloor'&&(!f||(f.userData.fl|0)!==dnMyFloor()&&(g.userData.fl|0)===dnMyFloor()))f=g;}if(!f)return null;return{x:f.position.x,z:f.position.z,fl:f.userData.fl|0,L:LOC.visit,item:f};}
   return null;}
 function dnMyFloor(){const L=CUR;return L?Math.round((P.z-L.oz)/UPZ):0;}
 function dnCan(){if(DANCE.on||DANCE.ask||DANCE.mine||DANCE.res||P.ride||CUT)return false;const f=dnFloor();return !!f&&f.fl===dnMyFloor();}   /* 🎵 3 Dec (owner): practice with the Dance Buddy is always possible, friends or not */
@@ -756,7 +761,7 @@ const DN_SPIN_MS=4500;
 function dnPickOf(){if(!DN_PICK.set){DN_PICK.hard=!SET.danceEasy;DN_PICK.set=true;}return {k:DN_SONG_KEYS.includes(DN_PICK.k)?DN_PICK.k:'c',hard:DN_PICK.hard};}
 function dnAsk(){const here=dnHere();
   if(!here.length){dnSongScreen('solo',null);return;}
-  openPanel(`<div class="hd"><h2>🕺 Dance!</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><div class="row wrap dnWho"><button class="btn butter" data-a="dnwho:">🤖 Practice with Dance Buddy</button>${here.map(a=>`<button class="btn mint" data-a="dnwho:${esc(a.peer)}">💃 ${esc(a.nm)}</button>`).join('')}</div><p class="dnSongNote">Practice gives no coins.</p>`,{bottom:true});}
+  openPanel(`<div class="hd"><h2>🕺 Dance!</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><div class="row wrap dnWho"><button class="btn butter" data-a="dnwho:">🐾 Practice (just me or my pet)</button>${here.map(a=>`<button class="btn mint" data-a="dnwho:${esc(a.peer)}">💃 ${esc(a.nm)}</button>`).join('')}</div><p class="dnSongNote">Practice gives no coins.</p>`,{bottom:true});}
 ACT.dnwho=p=>{closePanel();if(!p){dnSongScreen('solo',null);return;}const a=MP.peers.get(p);if(a&&dnHere().includes(a))dnSongScreen('host',p);else toast('💛 They are not here anymore.',2.4);};
 ACT.dnask=ACT.dnwho;
 function dnSongLen(song){return fmtClock(song.loop.duration);}
@@ -2784,7 +2789,7 @@ function tpGuide(){const T=TP;if(!T.el){const d=document.createElement('div');d.
   if(show){const best=k=>{const v=S.tp&&S.tp.best&&S.tp.best[k];return v>0?'Best '+tpTime(v):'No best time yet';};
     if(R){const PA=TP_PATHS[R.k];if(!R.go){a=PA.e+' '+PA.n+': ready!';b='Jump off the pad to start the timer · '+best(R.k);}else{a=PA.e+' '+PA.n+' · ⏱ '+tpTime(R.t);b='🚩 Checkpoint '+R.cpn+' of '+R.n+' · '+best(R.k);}}
     else{const PA=TP_PATHS[D.k];a='🏁 '+PA.n+': '+tpTime(D.t);b=D.nb&&D.old>0?'🏆 A new best time!':D.nb?'🏆 Your first best time!':best(D.k);now=true;}}
-  const key=show?a+'|'+b+'|'+now:'';if(key===T.gk)return;T.gk=key;T.el.hidden=!show;if(!show)return;T.el.querySelector('.lgl').textContent=a;T.el.querySelector('.lgd').textContent=b;T.el.classList.toggle('now',now);}
+  const key=show?a+'|'+b+'|'+now:'';if(key===T.gk)return;T.gk=key;const was=T.el.hidden;T.el.hidden=!show;if(!show)return;T.el.querySelector('.lgl').textContent=a;T.el.querySelector('.lgd').textContent=b;T.el.classList.toggle('now',now);if(was)notePlace();}   /* (hunt 2, B02) an open message moves off the guide */
 /* ===== 📸 run 4, job 15 (item 9): the Photographer job. Rosie offers it like the others. A booking arrives as a text message (a family, a wedding, a birthday, pets with their owners) with the
    place; the map shows the way. At the spot: pick the background (2 or 3 per spot: one button cycles them, the group walks over), tap a person (or walk up and use the action button) for pose
    buttons, then frame, zoom and snap. Pay by how good the photo is (stars 1 to 5, pay 15/35/60/90/120 like the hairstylist): everyone inside the dashed frame and nobody cut off, faces towards
@@ -2837,9 +2842,10 @@ function ptPoseCard(i){const m=PHO.group[i];if(!m||m.kind!=='person')return;SFX.
 /* 📸 on an upright phone a pose card fills the bottom: the camera steps back to where the whole group fits in the frame above it (run 4, stage 3: next to the person only their chin showed above the card) */
 function ptPoseView(){if(innerWidth>=innerHeight)return;const Sp=ptSpotOf(pt().o),B=Sp&&Sp.bgs.find(b=>b.id===PHO.bg);if(B)ptCamGo(B);}
 ACT.ptposes=()=>{if(!PHO.on)return;SFX.tap();toastOff();ptPoseView();openPanel(`<div class="hd"><h2>🧍 Poses</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">A pose for everyone</p>${PHO.group.filter(m=>m.kind==='person').map(m=>{const i=PHO.group.indexOf(m);return`<div class="ptrow"><b>${esc(m.nm)}</b><div class="ptp">${PT_POSES.map(([k,ic,n])=>`<button class="btn ${m.pose===k?'mint':'white'} sq" data-a="ptpose:${i}:${k}" aria-label="${n}">${ic}</button>`).join('')}</div></div>`;}).join('')}`,{bottom:true});};
-ACT.ptpose=v=>{const [i,k]=v.split(':'),m=PHO.group[+i];if(!m)return;m.pose=k;SFX.pop();const all=PHO.group.every(q=>q.pose);
+ACT.ptpose=v=>{const [i,k]=v.split(':'),m=PHO.group[+i];if(!m)return;m.pose=k;SFX.pop();ptRefit();const all=PHO.group.every(q=>q.pose);
   if(document.querySelector('#card .ptrow')){ACT.ptposes();if(all)toast('📸 Everyone is posed! Frame them and\u00a0Snap!',3);return;}
   closePanel();toast(PT_POSES.find(q=>q[0]===k)[1]+' '+m.nm+' will '+PT_POSES.find(q=>q[0]===k)[2].toLowerCase()+'!',2);if(all)setTimeout(()=>toast('📸 Everyone is posed! Frame them and\u00a0Snap!',3),900);};
+function ptRefit(){ptAnim(0);if(ptFits(ptFrame()))return;const Sp=ptSpotOf(pt().o),B=Sp&&Sp.bgs.find(b=>b.id===PHO.bg);if(B)ptCamGo(B);}   /* 📸 a new pose that no longer fits the frame (hunt round 3 C02: Sit dropped a client under the frame the camera had picked for them standing, 3 stars) steps the camera back the same way as at the start */
 /* the poses, every frame while the shoot is on */
 function ptAnim(dt){for(const m of PHO.group){m.t+=dt;if(m.kind==='pet'){animPet(m.p,dt,false);continue;}const p=m.p,k=m.pose;animPerson(p,dt,false,.6);p.root.position.y=m.y||0;
     if(k==='wave'){p.arms[1].rotation.z=2.8+Math.sin(m.t*9)*.22;p.arms[1].rotation.x=.6;}   /* (run 4 finish: a little forward, in front of the hair: straight up the arm went through Mia's pigtail) */   /* (run 4 finish: a higher wave; the arm swung out into the next person's hair) */else if(k==='peace'){p.arms[1].rotation.z=2.9;p.arms[1].rotation.x=.6;p.head.rotation.z=.12;}
@@ -2891,7 +2897,7 @@ function ptScore(){const o=pt().o,v=new THREE.Vector3(),F=ptFrame();let cut=0,ba
   return {st,cut,hid,back,unposed,fill,bgOk,w:+w.toFixed(2),h:+hh.toFixed(2)};}
 function ptFlash(){let f=PHO.flash;if(!f){f=document.createElement('div');f.className='ptflash';document.body.appendChild(f);PHO.flash=f;}f.classList.remove('on');void f.offsetWidth;f.classList.add('on');}
 ACT.ptsnap=()=>{if(!PHO.on||CUT||fading)return;const d=pt(),o=d.o;if(!o)return;const sc=ptScore(),pay=PT_PAY[sc.st];
-  let pic='',big='';try{const a=camera.aspect||1.6,w=a>=1?960:Math.round(960*a),h=clamp(Math.round(w/a),150,1800);offShot(scene,camera,w,h,0x9fd8ff);const vf=boxOf($('ptvf'));let sx=0,sy=0,sw=w,sh=h;if(vf){sx=clamp(vf.left/innerWidth*w,0,w-8);sy=clamp(vf.top/innerHeight*h,0,h-8);sw=Math.min(w-sx,vf.width/innerWidth*w);sh=Math.min(h-sy,vf.height/innerHeight*h);}
+  let pic='',big='';for(const q of PHO.group)if(q.lab)q.lab.visible=false;   /* (hunt round 3 B02: the name badges were in the photo) */try{const a=camera.aspect||1.6,w=a>=1?960:Math.round(960*a),h=clamp(Math.round(w/a),150,1800);offShot(scene,camera,w,h,0x9fd8ff);const vf=boxOf($('ptvf'));let sx=0,sy=0,sw=w,sh=h;if(vf){sx=clamp(vf.left/innerWidth*w,0,w-8);sy=clamp(vf.top/innerHeight*h,0,h-8);sw=Math.min(w-sx,vf.width/innerWidth*w);sh=Math.min(h-sy,vf.height/innerHeight*h);}
     const cut=(mw,mh,q)=>{const k=Math.min(1,mw/sw,mh/sh),cv=document.createElement('canvas');cv.width=Math.max(8,Math.round(sw*k));cv.height=Math.max(8,Math.round(sh*k));cv.getContext('2d').drawImage(THR.cv,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',q);};
     pic=cut(320,400,.7);big=cut(760,900,.86);}catch(e){}   /* (run 4 finish: the card shows a sharp copy, the phone keeps the small one: the photo was 400 px across for the whole screen, then blown up about four times on the card) */   /* the picture is what the dashed frame shows (run 4, stage 3: it was the whole screen) */
   S.ptPics=(S.ptPics||[]).filter(p=>p&&p.id);S.ptPics.push({id:o.id,u:pic});if(pic){PT_DEC=new Image();PT_DEC.src=pic;}   /* (run 4 finish: the phone's copy decoded now, ready when the phone opens: the card shows the sharp one) */while(S.ptPics.length>4)S.ptPics.shift();
@@ -2930,6 +2936,7 @@ function ptLeaveTick(dt){for(let i=PT_LEAVE.length-1;i>=0;i--){const m=PT_LEAVE[
   const f=m.face||0,dx=Math.cos(f),dz=-Math.sin(f),q=collideXZ(m.x+dx*1.3*dt,m.z+dz*1.3*dt,.3,LOC.city);m.x=q[0];m.z=q[1];m.y=groundY(m.x,m.z);
   m.root.position.set(m.x,m.y,m.z);m.root.rotation.y=f+Math.PI/2;if(m.kind==='pet')animPet(p,dt,true);else animPerson(p,dt,true,1);}}
 function ptTick(dt){const d=pt();ptInters();ptMarks();ptLeaveTick(dt);if(PHO.on&&PHO.res&&!(UI.open&&document.querySelector('#card [data-a="ptbye"]'))){ACT.ptbye();return;}   /* 📸 the result card went another way (the phone or the bag opened over it): the shoot ends as with Bye (run 4 finish: it stayed on, the map and the notepad hidden) */if(S.job!=='photo'){if(PHO.on||PHO.group.length)ptClear();return;}
+  if(d.o&&d.o.st==='done'&&!PHO.on){d.o=null;d.wait=rand(18,40);change();jobHud(true);}   /* (hunt 10, C01) a photo already taken and paid (a reload on the result card): the booking ends as with Bye, so new bookings come */
   if(!d.o&&d.done<PT_MAX&&!CUT&&isDaytime()&&CUR&&CUR.id==='city'){d.wait-=dt;if(d.wait<=0)ptNew();}
   if(PHO.on){if(CUR.id!=='city'){ptClear();if(d.o)d.o.st='go';}else{ptAnim(dt);tagsApart(PHO.group.filter(m=>m.lab&&m.lab.visible).map(m=>({tag:m.lab})));}}
   else if(d.o&&d.o.st==='go'&&CUR.id==='city'){if(!PHO.group.length){ptGroup(d.o);ptLine(d.o.bg);}ptWaitAnim(dt);}else if(PHO.group.length)ptClear();   /* 📸 the clients wait at the place (they go when you leave town, and come back with you) */   /* (the family's name tags step apart on screen) */
@@ -4364,10 +4371,11 @@ function mfThrow(){if(!MFD.on||MFD.n>=3||MFD.fly.length)return;const L=LOC.mafia
     if(sc>=50)SFX.yay();else if(sc>0)SFX.coin();else SFX.no();popText(sc>0?'+'+sc:'miss',sc>=50?'coin':'');
     if(MFD.round.length>=3){const tot=MFD.round.reduce((a,b)=>a+b,0);MFD.rounds.push(tot);if(tot>MFD.best){MFD.best=tot;if(tot>0)toast('⭐ '+tot+'!',2);}}mfDartDraw();}});}
 const MF_LEAVE_T={icon:'👋',label:'Leave the table',act:()=>{mfLeaveGame();P.sit=null;}};   /* (Codex 04) at the Mafia table the action button leaves, it doesn't 'stand up' and sit you back down */
-const MFD_T={icon:'🎯',label:()=>MFD.n<3?'Throw 🎯 '+(3-MFD.n):MFD.fly.length?'🎯 …':'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
-function mfSeatTaken(sp){return(MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3);}
+const MFD_T={icon:'🎯',label:()=>MFD.fly.length?'🎯 …':MFD.n<3?'Throw 🎯 '+(3-MFD.n):'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
+function mfSeatTaken(sp){if((MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3))return'a regular';const L=LOC.mafia;
+  for(const a of MP.peers.values())if(a.loc==='mafia'&&a.st&&Math.hypot(a.rx-(L.ox+sp.x),a.rz-(L.oz+sp.z))<.3)return a.nm;return'';}   /* (hunt 7 C01) a friend sitting there takes the seat too */
 function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry),bar=sp.grp==='bar';
-    inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?.95:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>mfSeatTaken(sp)?'Taken by a regular':'Sit down',act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
+    inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?.95:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>{const w=mfSeatTaken(sp);return w?'Taken by '+w:'Sit down';},act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
       const bk=sp.via&&sp.via.length?sp.via[0]:[sp.x+fx*.6,sp.z+fz*.6];P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined,bk:[L.ox+bk[0],L.oz+bk[1],sp.ry+Math.PI]};   /* (Codex N01) standing up puts you back in the aisle, never inside the counter */P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
       if(sp.grp==='bar'){toast('🍹 "What\'ll it be, kid?"',2.4);setTimeout(()=>{if(P.sit&&mfIn())mfMenu();},700);}else toast('Comfy! Move to stand up.',2);}});}
   inter(L,{x:12.5,z:0,r:2.8,y:1.7,icon:'🍹',label:'Order at the bar',act:()=>mfMenu()});
@@ -4436,7 +4444,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
   if(ph==='gather')hint='Grab a seat: tap the table! The regulars are coming over…';
   else if(ph==='lobby')hint=host?`${v.seats.length} at the table. Tap <b>🎩 Start the game</b>: the regulars walk over and fill the empty seats.`:`Waiting for ${esc(dnNm(v.hostNm))} to start…`;
   else if(ph==='roles')hint=R?`You are <b style="color:${R.c}">${R.i} ${R.n}</b>. ${R.t}${mafia?' Your partner: '+v.seats.filter(s=>s.r==='m'&&s.k!==mfMe()).map(s=>esc(dnNm(s.nm))).join(', '):''}`:'';
-  else if(ph==='night')hint=(MF.act.np&&!iAmGhost?`✔ You picked <b>${esc(dnNm((v.seats.find(s=>s.k===MF.act.np)||{}).nm||''))}</b>. `:'')+(iAmGhost?'👻 You watch from the shadows.':me.r==='t'?'Close your eyes… 😴 The town sleeps.':me.r==='m'?'🎩 Pick someone to catch (your partner sees your pick).':me.r==='d'?'🩺 Pick someone to protect.':'🔍 Pick someone to check.');
+  else if(ph==='night')hint=(MF.act.np&&!iAmGhost?`✔ You picked <b>${esc(dnNm((v.seats.find(s=>s.k===MF.act.np)||{}).nm||''))}</b>. `:'')+(!me?'👀 A game is on. You can watch, and join the next one.':iAmGhost?'👻 You watch from the shadows.':me.r==='t'?'Close your eyes… 😴 The town sleeps.':me.r==='m'?'🎩 Pick someone to catch (your partner sees your pick).':me.r==='d'?'🩺 Pick someone to protect.':'🔍 Pick someone to check.');
   else if(ph==='dawn'||ph==='verdict'||ph==='end')hint=esc(v.ev);
   else if(ph==='day')hint=(v.ev?esc(v.ev)+' ':'')+(me&&!me.al?'👻 Watch the talk.':'Talk, then tap <b>Ready to vote</b>.');
   else if(ph==='vote')hint='Tap who you think is Mafia (or Skip).';
@@ -4456,6 +4464,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
   else if(ph==='day'&&me&&me.al)actions=MF.act.rd?`<span class="mfWait">✅ Ready. Waiting for the others…</span>`:`<button class="btn butter" data-mf="rd:1">🗳️ Ready to vote</button>`;
   else if(ph==='vote'&&me&&me.al)actions=`<button class="btn white${MF.act.vt==='skip'?' picked':''}" data-mf="vt:skip">🙅 Skip</button>`;
   else if(ph==='end')actions=`${host?'<button class="btn mint" data-mf="again">🔁 Back to the table</button>':''}<button class="btn white" data-mf="leave">👋 Leave the table</button>`;
+  if(!me&&!['lobby','gather','end'].includes(ph))actions+=`<button class="btn white" data-mf="close">👀 Close</button>`;   /* (hunt 8 C07) someone watching without a seat can close the panel */
   /* the phrases */
   if(host&&!['lobby','gather','end'].includes(ph))actions+=`<button class="btn white mfEnd" data-mf="end">🛑 End game</button>`;   /* the host can stop a game, so others can join again */
   let chat='';if(me&&ph!=='lobby'&&ph!=='roles'&&ph!=='end'&&!(ph==='night'&&me.al)){

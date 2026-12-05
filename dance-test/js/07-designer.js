@@ -473,7 +473,7 @@ function psCut(dt){psTags();const C=CUT,p=C.p,t=(C.t+=dt),u=t-C.st,sm=k=>k*k*(3-
   if(C.stage==='mv'){const s=trSpot(petKind(C.d),C.tr[C.round][0]),k=clamp(u/PS_MV,0,1);C.spot=[s.x,s.z];showCam();psHop(p.g,m,C.pos,[s.x,s.y,s.z],k,dt,s.ry);p.x=p.g.position.x;p.z=p.g.position.z;
     if(u>=PS_MV){psGo('aim');psAim();}return;}
   if(C.stage==='aim'||C.stage==='trick'){showCam();const kind=petKind(C.d),[id]=C.tr[C.round],s=trSpot(kind,id);
-    if(C.stage==='aim'){psPetPose(p,s.x,s.y,s.z,s.ry);animPet(m,dt,false);const el=$('psMark');if(el)el.style.left=(psPos()*100).toFixed(1)+'%';
+    if(C.stage==='aim'){psPetPose(p,s.x,s.y,s.z,s.ry);animPet(m,dt,false);const el=$('psMark');C.vis=psPos();C.visT=C.t;if(el)el.style.left=(C.vis*100).toFixed(1)+'%';
       if(C.ts!=null&&u>=PS_AIM)psTapped(0);   /* in a shared show the time to aim runs out (the others are waiting): an oopsie */
       return;}
     psTrick(p.g,m,kind,id,C.res[C.round],u,C,C);p.x=s.x;p.z=s.z;
@@ -553,7 +553,8 @@ function psAim(){const C=CUT,[,nm]=C.tr[C.round],gw=psGoldW(C);C.t0=performance.
     <p class="note">🎩 Tap <b>⭐ NOW!</b> when the paw is in the <b>gold</b> spot!${gw>.08?' <b>Practised trick: a bigger gold spot!</b>':''}</p>
     <div class="psbar"><div class="psgood"></div><div class="psgold" style="left:${50-gw*100}%;right:${50-gw*100}%"></div><div id="psMark" class="psm">🐾</div></div>
     <div class="row"><button class="btn butter psnow" data-a="pstap">⭐ NOW!</button></div>`,{bottom:true,lock:true,cls:'psc aim'});}
-ACT.pstap=()=>{const C=CUT;if(!C||!C.show||C.stage!=='aim'||C.t-C.st<.25)return;const pos=psPos(),d=Math.abs(pos-.5),g=d<=psGoldW(C)?2:d<=.22?1:0;psTapped(g,pos);};
+ACT.pstap=()=>{const C=CUT;if(!C||!C.show||C.stage!=='aim'||C.t-C.st<.25)return;const pos=C.vis!=null&&C.visT===C.t?C.vis:psPos(),   /* score where the paw was drawn (a slow frame must not move it) */
+  d=Math.abs(pos-.5),g=d<=psGoldW(C)?2:d<=.22?1:0;psTapped(g,pos);};
 function psTapped(g,pos){const C=CUT;C.res[C.round]=g;C.pts+=g;if(PSM.g&&C.ts!=null)PSM.g.gr=(PSM.g.gr||'')+g;C.stage='trick';C.st=C.t;const el=$('psMark');if(el&&pos!=null){el.style.left=(pos*100).toFixed(1)+'%';el.classList.add('hit');}
   const b=document.querySelector('.psnow');if(b)b.disabled=true;const sp=C.spot;
   if(g===2){SFX.whee();setTimeout(()=>SFX.yay(),250);popText('PERFECT! 🌟');for(let i=0;i<4;i++)setTimeout(()=>{if(CUT&&CUT.show)floatText('⭐',sp[0]+rand(-.6,.6),rand(1.1,1.7),sp[1]+rand(-.6,.6),{h:.42});},i*120);}
@@ -777,7 +778,8 @@ function tcPlanes(dt){for(const pl of CUT.planes){pl.t+=dt;const k=clamp((pl.t-p
   const x=lerp(pl.a[0],pl.b[0],k),z=lerp(pl.a[2],pl.b[2],k),y=lerp(pl.a[1],pl.b[1],k)+Math.sin(Math.PI*k)*.9;if(k<1)pl.g.rotation.set(0,Math.atan2(pl.b[0]-pl.a[0],pl.b[2]-pl.a[2]),Math.sin(pl.t*6)*.3);pl.g.position.set(x,y,z);}}
 function tcTap(cx,cy){const C=CUT;if(!C||C.stage!=='lesson')return;const r=renderer.domElement.getBoundingClientRect(),v=new THREE.Vector3();let best=null,bd=1e9,bg=null,bgd=1e9;
   for(const k of C.kids){v.set(0,1.0,0);k.p.root.localToWorld(v);v.project(camera);const sx=r.left+(v.x+1)/2*r.width,sy=r.top+(1-v.y)/2*r.height,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=k;}if(k.goof&&d<bgd){bgd=d;bg=k;}}
-  if(bg&&bgd<Math.max(80,r.width*.11)*1.2)tcScold(bg);else if(best&&bd<Math.max(80,r.width*.11))tcScold(best);}
+  const R=Math.max(80,r.width*.11);if(best&&best!==bg&&bd<R*.5&&bgd>bd*1.5)tcScold(best);   /* a tap right on a child picks that child (a goofing child nearby no longer steals it) */
+  else if(bg&&bgd<R*1.2)tcScold(bg);else if(best&&bd<R)tcScold(best);}
 function tcScold(k){const C=CUT;if(!k.goof){SFX.tap();toast(`😇 ${k.nm} is listening nicely!`,2);return;}
   C.caught++;k.warn=Math.min(3,k.warn+1);tcStop(k);SFX.no();popText(`✋ Stop goofing off, ${k.nm}!`);
   const b=label('😳',.34);b.position.y=2.0;k.p.root.add(b);setTimeout(()=>k.p.root.remove(b),1300);
@@ -862,12 +864,12 @@ function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;for(const k of C.k
   CUT=null;document.body.classList.remove('cut','tch');tcBar(null);if(UI.open)closePanel();resize();P.cy=0;P.x=L.ox;P.z=L.oz-1.8;P.yaw=Math.PI;P.pitch=0;change();jobHud(true);
   const d=tc();setTimeout(()=>toast(d.done>=TC_MAX?'🌟 All your classes are done today! More tomorrow.':'📚 Great job! Mrs. Maple will message you about your next class.',3.6),500);}
 function calHolidayLine(){const d=realDate();let t='';   /* 🎉 the month's holiday, in a line a child understands (run 4, stage 3) */
-  if(nyeParty(d))t='🎉 Happy New Year! Party hats and confetti for everyone today!';else if(schoolParty(d))t='🎈 School party day! Balloons at the school: talk to a teacher for a little globe.';
-  else if(HOL.cur==='halloween')t='🎃 Halloween month! Costumes at the Clothes Shop, little ghosts in town, and the spooky path at the Flower Corner after 18:00.';
+  const day=nyeParty(d)?'🎉 Happy New Year! Party hats and confetti for everyone today!':schoolParty(d)?'🎈 School party day! Balloons at the school: talk to a teacher for a little globe.':'';   /* (hunt 7 B02) the day's party comes first, the month's holiday (Santa, fireworks) stays */
+  if(HOL.cur==='halloween')t='🎃 Halloween month! Costumes at the Clothes Shop, little ghosts in town, and the spooky path at the Flower Corner after 18:00.';
   else if(HOL.cur==='valentine')t="💝 Valentine's month! The heart fountain and pink petals are at the Flower Corner.";
   else if(HOL.cur==='easter')t=`🐰 Easter month! The bunny hid 25 eggs around town. You found ${eggState().f.length} of 25.`;
   else if(HOL.cur==='xmas')t='🎄 Christmas month! The big tree and Santa are at the Flower Corner. Santa has coins for you once a day!'+(nyeFireworks(d)?' 🎆 Fireworks tonight from 19:00!':'');
-  return t?`<p class="ph-sub hol">${t}</p>`:'';}
+  t=[day,t].filter(Boolean).join(' ');return t?`<p class="ph-sub hol">${t}</p>`:'';}
 function skyIc(){const n=nightF(S.time)>.5;return WX.rain>.55?'🌧️':WX.snow>.55?'🌨️':WX.sky>.5?'☁️':n?'🌙':'☀️';}   /* the sky as the clock chip shows it (the calendar's today too) */
 function calBody(){const i0=wdIdx(),n=daysToShow();   /* 🕰️ the week: weekday names only, no day numbers (run 4) */
   let h=`<p class="ph-sub"><b>Today is ${wdName()}!</b> ${isShowDay()?(showDone()?'You did the 🏆 Pet Show today. The next one is next Saturday!':S.time>=PS_OFF?'Today\'s 🏆 Pet Show is over. The next one is next Saturday!':`🏆 It's Pet Show day! Bring your pet to the park from ${clockStr(PS_ON)} to ${clockStr(PS_OFF)}!`):`🏆 Pet Show in ${n} day${n>1?'s':''}: on Saturday, ${clockStr(PS_ON)} to ${clockStr(PS_OFF)}, in the park.`}</p>`;   /* ("Today is…" comes first, above the week: on a short screen it was below the fold; run 4, stage 3) */
@@ -1003,6 +1005,10 @@ function jobPhone(){let h;
     if(o){const S0=SUBJ[o.subj];h+=`<div class="qcard"><div class="qtop"><span class="qi">${S0.i}</span><div><div class="qt">Teach the ${S0.n} class</div><div class="qd">Go to <b>Cozy Town School</b>. In the hallway, it's ${tcDoor(S0)}.</div></div></div></div>`;}
     else h+=`<p class="ph-sub">${d.done>=TC_MAX?'🌟 All classes done today! More tomorrow.':!isDaytime()?workAt()+' Classes are from 8:00 to 20:00.':'📱 Mrs. Maple will message you when a class needs you.'}</p>`;
     h+=`<div class="row"><button class="btn butter" data-a="nav:school">📍 Show me the school</button><button class="btn sky" data-a="phchat:dr">💬 Messages</button></div>`;}
+  if(S.job==='photo'){const d=pt(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${PT_MAX}</b> photos<br>💰 <b>${PT_PAY[1]}–${PT_PAY[5]} 🪙</b> a photo: more ⭐ = more coins!</p>`;   /* 📸 the booking in the Job app too (hunt round 4 C04) */
+    if(o){const K=PT_KINDS[o.kind],Sp=ptSpotOf(o),W=WHO[o.who[0]];h+=`<div class="qcard"><div class="qtop"><span class="qi">${K.i}</span><div><div class="qt">${esc(W?W.nm:'')}: ${esc(K.n)}</div><div class="qd">At <b>${esc(Sp.n)}</b>. Follow the dot on your map!</div></div></div></div>`;}
+    else h+=`<p class="ph-sub">${d.done>=PT_MAX?`🌟 All ${PT_MAX} photos done today! More bookings tomorrow.`:!isDaytime()?workAt():'📸 A booking will come in a message soon!'}</p>`;
+    h+=`<div class="row"><button class="btn white" data-a="pttutgo">📖 Tips</button></div>`;}
   if(S.job==='hair'){const d=hs();h+=`<p class="ph-sub">Today: <b>${d.done} / ${HS_MAX}</b> customers<br>💰 <b>${HS_PAY[1]}–${HS_PAY[5]} 🪙</b> a customer: more ⭐ = more coins!</p>
     <p class="ph-sub">${d.done>=HS_MAX?'🌟 All customers done today! More tomorrow.':!isDaytime()?workAt()+' The salon is open from 8:00 to 20:00.':'✂️ Go to the Hair Salon on the west road. Customers come in and sit in your chair!'}</p>
     <div class="row"><button class="btn butter" data-a="nav:salon">📍 Show me the salon</button><button class="btn white" data-a="hstutgo">📖 Tips</button></div>`;}
