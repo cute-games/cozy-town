@@ -1437,7 +1437,8 @@ function dnPeer(a,dt){
   const side=funky&&ours?dnDancerSide(1):(a.dnLd?-1:1)*(funky?.83:.75);
   a.av.root.position.set(f.x+c.dz*side,0,f.z-c.dx*side);
   a.av.root.rotation.y=Math.atan2(c.dx,c.dz);a.av.root.visible=true;
-  if(a.pets)for(const q of a.pets)q.g.visible=false;
+  if(a.pets)for(const q of a.pets){const pp=dn&&Array.isArray(dn.pp)&&q.kind===dn.pp[0]&&q.col===dn.pp[1];q.g.visible=!!pp;   /* the pet they practise with dances beside them; their other pets wait */
+    if(pp){const hop=Math.abs(Math.sin(performance.now()/260));q.x=f.x-c.dz*side;q.z=f.z+c.dx*side;q.g.position.set(q.x,(q.g.userData.baseY||0)+.25*hop,q.z);q.g.rotation.y=a.av.root.rotation.y;}}
   if(funky){
     if(dn&&a.dnR!==dn.r){a.dnR=dn.r;a.dnChart=D.r===dn.r?D.pat:dnChart(dn.r);a.dnProfile=dnProfile(dn.r);}
     const start=dn&&dn.s>0?dn.s:res?D.s:0;
@@ -2569,7 +2570,7 @@ function dnTestRound(f,pick){   /* 🎵 3 Dec: also practice in the game (pick =
   if(!DN_TEST){scene.remove(bot.av.root);const pet=DN_PICK.pet&&dnPets().find(p=>p.d.id===DN_PICK.pet);bot.pet=pet||null;bot.nm=pet?pet.d.name:'';bot.perfect=!!pet;bot.alone=!pet;}   /* 🐾 the partner is your pet (seen) or nobody */
   DANCE.bot=bot;
   const s=realMs()+4000;
-  DANCE.mine={r,w:bot.peer,st:'go',s,sc:0,mv:-1,ld:1,k:0};
+  DANCE.mine={r,w:bot.peer,st:'go',s,sc:0,mv:-1,ld:1,k:0};if(bot.pet)DANCE.mine.pp=[bot.pet.d.kind||bot.pet.d.type,bot.pet.d.col];   /* 🐾 (5 Dec) friends watching see which pet dances with you */
   dnBegin(s,bot,1);
   bot.next=0;bot.dn.s=s;bot.events=bot.alone?[]:bot.perfect?DANCE.pat.map((n,i)=>({i,d:n.d,t:n.t,grade:0})):dnBotPlan(r,DANCE.pat);
   document.body.classList.toggle('dnPractice',dnPractice());
