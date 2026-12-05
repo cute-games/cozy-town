@@ -170,3 +170,66 @@ Round 10 rechecks by Codex (on 6ce83dc): C01, C02, C05, B01, B02 and round 9 C05
 | A01 litter geometry/sparkles not freed | yes (counts) | 2 | NOT FIXED: owner's job 2 "lag + light" |
 | A02 sold/moved furniture geometry not freed | yes (counts) | 1 | NOT FIXED: lag job |
 | A03 old decorate grid not freed on a new floor | yes (counts) | 1 | NOT FIXED: lag job |
+
+## Rounds 12-15 (handled 5 Dec 15:xx, stamp 2026120513)
+Round 11 C01 (wardrobe on the new stairs) came back in rounds 14-15: the full check had taken the fix out (kit N12 "the upgrade moves nothing": the old test also used the doorways' rule, so a lamp by the garden door moved).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r11 C01 wardrobe blocks the new stairs | yes | 3 | FIXED again: only a piece on the stairs' landing goes to My stuff; N12's bed, sofa and lamp stay put (probe) |
+| r12 C01 reload on the first free ride costs the free ticket | yes: `busGo` used it up at departure | 2 | FIXED: used up on arrival (`busArrive`) |
+| r12 C02 guest lands at Flower Corner when the host goes offline | yes: `laneHostDoor` lost the host's slot | 2 | FIXED: the host's door is remembered on entering (`VIS.door`) |
+| r12 B01 open shop card keeps the old open/closed note | yes | 2 | NEXT PASS |
+| r12 B02 other players see a pet that waits outside in the shop | yes | 2 | NEXT PASS (multiplayer: max effort) |
+| r12 A01 crop change rebuilds the house shell without freeing it | yes (counts) | 2 | NEXT PASS (lag) |
+| r12 B03-B06, A02 | yes | 1 | not fixed (grade 1) |
+| r13 C01 Mafia: tapping a head does nothing on touch | yes: the tap lands on `#touch`, the code only took `#c` | 2 | FIXED |
+| r13 C02 Mafia: 🙅 Skip ignored by the host | yes: the host took only seat keys | 2 | FIXED: 'skip' counts as an answer |
+| r13 C03 Mafia: the Doctor cannot pick themself | yes: no tag for your own seat | 2 | FIXED: a 🛡️ button for the Doctor at night |
+| r13 C04 song previews play with Sound off | yes | 2 | FIXED: a toast says sound is off |
+| r13 C05 no way out of the photo viewfinder | yes | 2 | FIXED: ✖ Later button (and Escape): the clients wait, the booking stays |
+| r13 B01 Photos chat loses older pictures after four | yes (only 4 kept, by design to keep the save small) | 2 | NEXT PASS (save size choice) |
+| r13 A01 dance floor dim tile materials not freed | yes | 1 | FIXED (one line, lag cleanup) |
+| r13 A02 Tree Park view of town ~918k triangles | yes | 2 | NEXT PASS (lag job: town batches by sector) |
+| r13 C06, B02, B03 | yes | 1 | not fixed (grade 1) |
+| r14 C01 Take me home while riding: stuck | yes | 2 | FIXED: off the horse first (`farmOff`) |
+| r14 C02 horse walks home through houses from east of Tree Park | yes | 2 | NEXT PASS |
+| r14 C03 steady rain ignores the Sound switch | yes: only a change in rain reached `wxSound` | 2 | FIXED |
+| r14 C04 job tips on the title do nothing | yes | 2 | FIXED: they say "Press Play first" |
+| r14 C05 horse stuck when its rider disconnects | yes | 2 | NEXT PASS (multiplayer) |
+| r14 C06, B01-B05, A01 | yes | 1 | not fixed (grade 1) |
+| r15 C01 duet cut short before a note pays 15 coins and a round | yes | 2 | FIXED: no pay, no round when nobody scored |
+| r15 A01 Duck Dock view of town ~914k triangles | yes | 2 | NEXT PASS (lag job, same as r13 A02) |
+| r15 B01, C02-C04 | yes | 1 | not fixed (grade 1) |
+
+## Round 16 (handled 5 Dec 16:xx, stamp 2026120514)
+Rechecks: 12 of 13 pass. 13 C01 (Mafia head tap) picked the next seat: fixed again below.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r13 C01 again: Mafia head tap picks the next seat | yes: `mfTapScene` measured to the name tag + 40 px, but tags are held under the top pill | 2 | FIXED: measures to the seated person (head to seat, projected) |
+| r16 C01 guest's Play reaches another pet after the owner's pets change | yes: only the place in the list was sent | 2 | FIXED: the pet's name goes too; older friends still send the place |
+| r16 C02 vet check-up stops when you walk to the bear's side | yes: `vetStep` kept you within 7 m of Room 1 | 2 | FIXED: anywhere on the upper floor; a toast says why when you leave |
+| r16 A01 Nurse Penny drawn from upstairs (2.7k tris, 15 draws) | yes | 1 | FIXED (lag): staff on another floor are hidden (`floorVis`) |
+| r16 C03 classes after hours | yes | 1 | not fixed (grade 1, rule choice) |
+| r16 B01-B03 | yes | 1 | not fixed (grade 1) |
+
+## Round 17 (handled 5 Dec 17:xx, stamp 2026120515)
+Rechecks: r13 C01, r16 C01 (distinct names), r16 C02, r16 A01 all pass.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r17 C01 Pet Show picker left open past 20:00 / into Sunday still starts a show and pays | yes: `ACT.psgo` never checked the hours again | 2 | FIXED: picking checks hours, today's result and sickness again; if not ok, the normal Pet Show message shows |
+| r17 C02 two pets with the same name: a guest's Pet/Play reaches the wrong one | yes: the owner matched by name only | 2 | FIXED: the guest also sends the pet's kind and colour; older friends work as before |
+| r17 A01 three ripe kale beds ~33.7k triangles | yes | 2 | FIXED (lag): fewer segments on kale leaves, one ripe bed 16,864 -> 13,312 triangles (tools/hunt/LAG.md) |
+| r17 B01 stale guest pet card says success | yes | 1 | not fixed (grade 1) |
+| r17 A02, A03, B02, B03 | yes | 1 | not fixed (grade 1) |
+
+## Round 18 (handled 5 Dec 18:xx, stamp 2026120516)
+Rechecks: r17 C01 and A01 pass; r17 C02 passes for different kinds, not for two same-coat dogs (C01 below).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r18 C01 two same-name, same-coat dogs: a guest's Pet/Play reaches the other one | yes: name + kind + colour can't tell them apart | 2 | FIXED: the owner sends each walking pet's own id (`st.pti`); the guest sends it back; the owner matches by id (a pet that is gone gets nothing). Older friends: as before |
+| r18 C02 open Job card doesn't follow a new class or the pizza clock | yes: the card was drawn once | 2 | FIXED: `jobPhoneLive` redraws only the card's body every half second when it changed (scroll stays) |
+| r18 A01 furniture preview: 6 geometries + 6 materials kept per Cancel | yes: `scene.remove` only | 2 | FIXED: `decoGhostOff` frees the preview's geometries, its cloned materials and the footprint |
+| r18 A02 the 3D scene drawn under the opaque bus picture (~539k tris) | yes | 1 | FIXED (lag): no 3D draw while the picture fully covers the screen (0.32 s to the arrival); drawing starts again before it fades |
+| r18 B01 two ceiling lamps at one spot | yes | 1 | not fixed (grade 1) |
+| r18 B02 guest stays seated when the host puts the sofa away | yes | 1 | not fixed (grade 1) |
+| r18 B03 lamb walks through the combine | yes | 1 | not fixed (grade 1) |

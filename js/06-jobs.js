@@ -95,7 +95,8 @@ function msgPhone(){const m=msgs(),c=PH.chat;
   return h;}
 ACT.chat=c=>{PH.chat=c||null;PH.jobs=false;if(c){msgs().u[c]=0;updPhoneBadge();change();}if(c!=='ro')SFX.tap();renderPhone();};
 ACT.phchat=c=>{openPhone('msg',c);};
-ACT.tutgo=()=>{closePanel();setTimeout(tutStart,250);};
+/* (hunt 14 C04: on the title the tips said nothing and the card closed; the four tip buttons say to press Play first) */
+ACT.tutgo=()=>{if(!PLAYING){toast('▶ Press Play first: the tips open in the game.',3);return;}closePanel();setTimeout(tutStart,250);};
 const rosieLater=(t,ms)=>setTimeout(()=>{addMsg('ro','ro',t);},ms||800);   /* (no sound: Rosie is quiet) */
 ACT.rjob=()=>{addMsg('ro','me','I want a new job! 💼');JOBCTX='msg';addMsg('ro','ro','Yay! 🎉 Which job do you want? Pick one!');PH.jobs=true;renderPhone();};   /* her question comes with the cards, so nothing jumps under your finger (night 3) */
 ACT.rhi=()=>{addMsg('ro','me','Just saying hi! 👋');PH.jobs=false;renderPhone();
