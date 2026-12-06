@@ -1717,7 +1717,7 @@ function buildCafe(){
     const v=buildFurn('flowers',pick(['#ff7aa8','#ffd45c','#b79cff']));v.position.set(tx,.77,tz);v.scale.setScalar(.6);pr.add(v);
     cyl(pr,.015,.015,.6,'#3d2c5e',tx,2.7,tz,{seg:5,ol:false});cone(pr,.3,.28,'#ff8a6b',tx,2.45,tz,{seg:14,ol:.015});sph(pr,.1,null,tx,2.45,tz,{mat:GLOW,ol:false,ws:10,hs:8});}
   for(const [x,z] of [[5.3,3.7],[-5.3,3.7],[5.3,-3.9]]){const p=new THREE.Group();p.position.set(x,0,z);p.scale.setScalar(1.6);pr.add(p);FURN.plant.b(p);colC(L,x,z,.4);}
-  bake(sh,false);bake(pr,true);
+  bake(sh,false);bake(pr,true,0,null,1);
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('cafe')});
   for(const [x,z] of [[-3.3,-2.3],[-.6,-2.3]])inter(L,{x,z,r:1.8,icon:'☕',label:'Order food',act:()=>openShop('cafe')});
   return L;
@@ -1823,14 +1823,14 @@ function buildBakery(){const {L,sh,pr}=room('bakery',1100,'#fff1d6','wood');
   box(pr,.08,1.6,2.4,'#c98f5e',-5.91,0,-1.0);for(let i=0;i<3;i++){box(pr,.5,.06,2.4,'#c98f5e',-5.7,.177+i*.5,-1.0);for(let j=0;j<4;j++)sph(pr,.09,'#d99a52',-5.6,.3+i*.5,-1.9+j*.6,{s:[.8,.7,1.6],ws:8,hs:6,ol:.01});}col(L,-6,-2.25,-5.4,.25);
   const mb=menuBoard(2.6,1.4,'Fresh today',[['🥐 Croissant',fpr('croissant')],['🥯 Bagel',fpr('bagel')],['🥨 Pretzel',fpr('pretzel')],['🥧 Apple pie',fpr('pie')],['🍰 Cake',fpr('cake')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.3,'#ffffff'],[-3.2,1.6,'#ff9ec4']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);seatAt(L,pr,tx-1.05,tz,Math.PI/2,WOOD);seatAt(L,pr,tx+1.05,tz,-Math.PI/2,WOOD);}
-  bake(sh,false);bake(pr,true);return L;}
+  bake(sh,false);bake(pr,true,0,null,1);return L;}
 function buildIceCream(){const {L,sh,pr}=room('icecream',1200,'#ffe8f6','pink');
   glassCase(pr,0,-3.4,5,'#ffffff');box(pr,1.1,.2,.6,'#e6e6ef',2.1,0,-4.2);col(L,-2.6,-4.5,2.6,-2.95);
   ['#ff9ec4','#8c5a3c','#ffe27a','#9fe8c8','#c7a6ff','#ffffff','#ffb36b','#a9dcff'].forEach((c,i)=>{const bx=-2.1+i*.6;cyl(pr,.14,.14,.12,'#e6e6ef',bx,.8,-3.4,{seg:12,ol:false});sph(pr,.13,c,bx,.92,-3.4,{s:[1,.5,1],ws:10,hs:6,ol:false});});
   cyl(pr,.3,.36,.12,'#ffffff',-5.0,0,-3.6,{seg:16});cone(pr,.42,1.3,'#d99a52',-5.0,.1,-3.6,{rx:Math.PI,seg:14});sph(pr,.42,'#ff9ec4',-5.0,1.72,-3.6,{ws:14,hs:10});sph(pr,.36,'#9fe8c8',-5.0,2.2,-3.6,{ws:14,hs:10});sph(pr,.3,'#ffe27a',-5.0,2.6,-3.6,{ws:14,hs:10});sph(pr,.08,'#ff4d4d',-5.0,2.94,-3.6,{ws:8,hs:6});   /* 🍦 the big cone stands on its tip in a little stand (it used to float upside down) */colC(L,-5.0,-3.6,.55);
   const mb=menuBoard(2.6,1.4,'Scoops!',[['🍦 Ice cream',fpr('icecream')],['🍨 Sundae',fpr('sundae')],['🍧 Ice pop',fpr('popsicle')],['🥤 Milkshake',fpr('milkshake')],['🍰 Ice cream cake',fpr('icecake')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.2,'#ffffff'],[-3.2,1.5,'#9fe8c8']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);seatAt(L,pr,tx-1.05,tz,Math.PI/2,'#ff9ec4');seatAt(L,pr,tx+1.05,tz,-Math.PI/2,'#ff9ec4');}
-  bake(sh,false);bake(pr,true);return L;}
+  bake(sh,false);bake(pr,true,0,null,1);return L;}
 function buildLibrary(){const {L,sh,pr}=room('library',1300,'#e8f0ff','dark');
   for(const x of[-3.6,-1.2,1.2,3.6])bookcase(pr,x,-4.22,0);col(L,-5,-4.5,5.1,-3.95);   /* (run 4, stage 3: the four bookcases touch, no slit of wall between the middle two) */
   for(const z of[-1.5,1.2]){bookcase(pr,-5.75,z,Math.PI/2);bookcase(pr,5.75,z,-Math.PI/2);}col(L,-6,-2.75,-5.5,2.45);col(L,5.5,-2.75,6,2.45);
