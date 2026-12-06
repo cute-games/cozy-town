@@ -368,7 +368,7 @@ function plotRefresh(rec){const st=S.garden[rec.pl.i],K=plotSeed(st),frozen=plot
   const sg=plotStage(st),key=sg+':'+(K?st.seed:'')+':'+frozen;
   if(key!==rec.key){rec.key=key;while(rec.grp.children.length){const c=rec.grp.children[0];rec.grp.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose();});}if(sg>=0){buildPlotCrop(rec.grp,st.seed,sg,frozen,rec.pl.i);bake(rec.grp,!frozen&&!K.winter);}}   /* one piece per bed (few draw calls: the garden is in view all down Friends Lane) */
   const lk=!open,need=lk||!K?'':frozen?'🌿':st.g>=1?'✨':st.w!==S.day?'💧':'';   /* (stage 3: a spot that is not open yet is not shown at all, so it has no lock plate) */
-  if(need!==rec.iconK){rec.iconK=need;if(rec.icon){YARD.gin.remove(rec.icon);rec.icon=null;}if(need){const s=label(need,.34);s.position.set(rec.pl.x,rec.pl.pot?.82:rec.grp.position.y+.83,rec.pl.z);YARD.gin.add(s);rec.icon=s;}   /* (the 💧 in a small bubble right over the spot) */}
+  if(need!==rec.iconK){rec.iconK=need;if(rec.icon){YARD.gin.remove(rec.icon);mpFreeAv(rec.icon);rec.icon=null;}if(need){const s=label(need,.34);s.position.set(rec.pl.x,rec.pl.pot?.82:rec.grp.position.y+.83,rec.pl.z);YARD.gin.add(s);rec.icon=s;}   /* (the 💧 in a small bubble right over the spot) */}
   rec.target.icon=lk?'🔒':!K?'🌱':frozen?'🌿':st.g>=1?'🧺':st.w!==S.day?'💧':'🌿';}
 function usePlot(rec){freezeGarden(realDate());const st=S.garden[rec.pl.i],K=plotSeed(st);
   if(!plotOpen(rec.pl.i)){SFX.no();toast('🔒 This pot opens at gardening level '+plotGate(rec.pl.i)+'. Plant, water and pick to level up! 🌱',3.2);return;}
