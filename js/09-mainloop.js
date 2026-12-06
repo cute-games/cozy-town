@@ -4392,11 +4392,11 @@ function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;cons
   inter(L,{x:10.6,z:-5.2,r:1.1,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+10.55,z:L.oz-5.15,yaw:-Math.PI*.75+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.1;SFX.pop();toast('Comfy! Move to stand up.',2);}});   /* the darts room armchair */}   /* look at the barman to order, at a stool to sit */
 const MF_MENU=[['soda','🥤','Fizzy Soda','Cherry, lime or grape',4,8],['lemonade','🍋','Lemonade','Fresh squeezed, lots of ice',5,12],['cocoa','☕','Hot Cocoa','With whipped cream',6,14],
   ['cannoli','🥐','Cannoli','Crispy shell, sweet filling',8,16],['gelato','🍨','Gelato','Pistachio & strawberry',9,18],['meatballs','🍝','Spaghetti & Meatballs','Nonna Rosa\'s recipe',14,32]];
-function mfMenu(){SFX.tap();openPanel(`<div class="mfMenu"><div class="mfMenuTop"><span class="mfMenuNeon">🎷 The Back Bar</span><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
+function mfMenu(msg=''){SFX.tap();openPanel(`<div class="mfMenu"><div class="mfMenuTop"><span class="mfMenuNeon">🎷 The Back Bar</span><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
   <p class="mfMenuSay">Tony the barman wipes a glass: <i>"What'll it be, kid?"</i></p><div class="mfMenuList">${MF_MENU.map(([k,i,n,d,p,f])=>{const poor=S.coins<p;return`<button class="mfMenuIt${poor?' poor':''}" data-a="mfbuy:${k}"><span class="mfMenuI">${i}</span><span class="mfMenuN"><b>${n}</b><small>${d}</small></span><span class="mfMenuDots"></span><span class="mfMenuP">${p} 🪙</span></button>`;}).join('')}</div>
-  <p class="mfMenuFoot">🍽️ Eat it right here · fills you up · you have ${S.coins} 🪙</p></div>`,{cls:'mfMenuCard'});}
+  <p class="mfMenuFoot" role="status">${msg||'🍽️ Eat it right here · fills you up'} · you have ${S.coins} 🪙</p></div>`,{cls:'mfMenuCard'});}
 ACT.mfbuy=k=>{const it=MF_MENU.find(m=>m[0]===k);if(!it)return;const [,i,n,,p,f]=it;if(S.coins<p){SFX.no();toast('Not enough coins for '+n+' 🪙',2.4);return;}if(S.hunger>=99){toast("You're full! Maybe later. 😊",2.4);return;}
-  S.coins-=p;S.hunger=Math.min(100,S.hunger+f);SFX.eat();toast('Yum! '+i+' '+n,2.4);change();MF.served=performance.now();mfMenu();};
+  S.coins-=p;S.hunger=Math.min(100,S.hunger+f);SFX.eat();change();MF.served=performance.now();mfMenu('Yum! '+i+' '+n);$('card').scrollTop=$('card').scrollHeight;};
 /* the new rooms' signs (pictures stay out of the piece merge) */
 function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.keep=1;sh.add(m);return m;};
   /* 🎷 Back Bar: a big neon over the bottles, fancy soda bottles, bar stools, paintings */
