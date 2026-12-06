@@ -1900,7 +1900,7 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
   L.dcols.length=0;L.inter=L.inter.filter(i=>i.vdoor);L.vf=-1;L.danceFurniture=(L.danceFurniture||0)+1;
   for(const [i,[row,fl]] of rows.entries()){const [t,c,xs,zs,rs,on,sn]=row,shl=t==='shelf'&&/^s\d+$/.test(sn||''),F=FURN[t];if(!F)continue;const x=+xs,z=+zs,r=(+rs||0)&3,ox=L.ox,oz=L.oz+UPZ*fl;
     if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>L.W||Math.abs(z)>L.D)continue;
-    const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling);g.position.set(ox+x,0,oz+z);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}});g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
+    const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling);g.position.set(ox+x,t.startsWith('rug')?(i+1)*.0004:0,oz+z);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}});g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
     if(shl)shelfShow(g,+sn.slice(1));   /* 🐚 their shells, not yours */
     if(F.use==='lamp'){L.visLamps.push([i,g]);setLamp({g,it:{on:on==='1'}});}
     const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat)L.dcols.push(rect);
@@ -2146,7 +2146,7 @@ function wish(){if(S.coins<1){SFX.no();toast('You need 1 🪙 to make a wish.');
 /* ---- home furniture ---- */
 function fpRect(t,x,z,r){const F=FURN[t],sw=(r%2)?F.d:F.w,sd=(r%2)?F.w:F.d;return{x1:x-sw/2,x2:x+sw/2,z1:z-sd/2,z2:z+sd/2};}
 function addHomeItem(it){
-  const L=LOC.home,F=FURN[furnOf(it)],up=clamp(it.f|0,0,(L.fls?L.fls.length:1)-1),ox=L.ox,oz=L.oz+UPZ*up;const g=buildFurn(furnOf(it),it.c,L.ceiling);g.position.set(ox+it.x,0,oz+it.z);g.rotation.y=it.r*Math.PI/2;
+  const L=LOC.home,F=FURN[furnOf(it)],up=clamp(it.f|0,0,(L.fls?L.fls.length:1)-1),ox=L.ox,oz=L.oz+UPZ*up;const g=buildFurn(furnOf(it),it.c,L.ceiling);g.position.set(ox+it.x,it.t.startsWith('rug')?(S.home.items.indexOf(it)+1)*.0004:0,oz+it.z);g.rotation.y=it.r*Math.PI/2;
   g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}});g.userData.u=it.u;g.userData.fl=up;L.items.add(g);L.vf=-1;
   const rec={it,g,col:null,inter:null};
   if(!F.flat&&!F.hang){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};L.dcols.push(rec.col);}
