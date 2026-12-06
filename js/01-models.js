@@ -972,7 +972,7 @@ function windowIn(g,x,y,z,ry,cur='#ff9ec4'){const p=new THREE.Group();p.position
   cyl(p,.025,.025,2.3,'#c98f5e',0,1.5,.15,{rz:Math.PI/2,center:true,seg:6,ol:.012});}
 function shelfUnit(g,x,z,ry,w,items,c='#ffffff',step=.32){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);   /* step: how close the things stand (the Pet Shop uses .5: lighter shelves, run 4 stage 2 end) */
   box(p,w,2.0,.1,c,0,0,-.35);box(p,.1,2.0,.8,c,-w/2+.05,0,0);box(p,.1,2.0,.8,c,w/2-.05,0,0);
-  for(const y of[.1,.75,1.4])box(p,w,.06,.8,c,0,y,0,{ol:.015});box(p,w,.1,.8,c,0,1.95,0);
+  for(const y of[.1,.75,1.4])box(p,w-.18,.06,.8,c,0,y,0,{ol:.015});box(p,w,.1,.8,c,0,1.95,0);
   let k=0;for(const y of[.16,.81,1.46]){const it=items[k++%items.length];const n=Math.floor((w-.3)/step);for(let i=0;i<n;i++){foodModel(p,it,-w/2+step+i*step,y,.05);if(step>=.5&&i<n-1)box(p,.2,.24,.18,['#ffd6e0','#dff2ea','#fff1b8','#e6dbff','#cfe8ff','#ffe3c2'][(i+k)%6],-w/2+step+i*step+step/2,y+.12,.05,{ol:false});}}}   /* 📦 between the things on a light shelf, a little pastel box (12 triangles): full shelves within the Pet Shop's drawing limit (run 4, stage 3) */
 
 /* 🪑 sit on every bench (night 3, job 5): every bench in town, the park, the football field, the lake, the bus stops, the beach and your yard has
