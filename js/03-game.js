@@ -2011,7 +2011,7 @@ function mpTrail(a,s,o){const T=a.trl;let x=a.x,z=a.z,dx=Math.sin(a.ry),dz=Math.
   if(s>0){x+=dx*s;z+=dz*s;}return[x-dz*o,z+dx*o];}
 /* 🐾 their pets trot along the way they walked (so round corners and through doors, like they did), stop when they stop, never block you */
 function mpPetsTick(a,dt,vis){const L=a.pets;if(!L)return;
-  if(!vis){for(const q of L)q.g.visible=false;a.trl=null;return;}
+  if(!vis||a.tc){for(const q of L)q.g.visible=false;a.trl=null;return;}
   const fresh=!a.trl;if(fresh)a.trl=[];const T=a.trl,n=T.length,m=n?Math.hypot(a.x-T[n-1][0],a.z-T[n-1][1]):1e9;
   if(n&&m>8)T.length=0;if(!T.length||m>=.35){T.push([a.x,a.z]);if(T.length>40)T.shift();}   /* popped somewhere else: a new trail */
   const near=Math.hypot(a.x-P.x,a.z-P.z)<24;
@@ -2373,14 +2373,29 @@ function knockFlat(f,d){const num=f*10+d,sp=FLAT_SPOT[num];if(!sp||CUT||CLIMB)re
 /* going up or down the stairs: a little climbing walk, then you're on the next floor */
 let CLIMB=null,TUT=null;
 function climb(f,dir){if(CLIMB||CUT||!LOC['apt'+(f+dir)])return;const L=LOC['apt'+f];P.sit=null;SFX.tap();
-  CLIMB={t:0,L,dir,x0:P.x,z0:P.z,y0:P.yaw,p0:P.pitch,x1:L.ox+8.7,z1:L.oz+(dir>0?-1.475:1.475),ya:-Math.PI/2,h:2.7,st:0,fd:false,end:()=>{
+  CLIMB={t:0,L,dir,x0:P.x,z0:P.z,y0:P.yaw,p0:P.pitch,x1:L.ox+(dir>0?9.34:8.7),z1:L.oz+(dir>0?-1.475:1.475),ya:-Math.PI/2,h:dir>0?3:2.7,st:0,fd:false,
+    landing:dir>0?()=>({room:LOC['apt'+(f+1)].g,parent:scene,x:L.ox+15.75,y:3,z:L.oz,edge:L.ox+10.15,side:1}):null,end:()=>{
     const nf=f+dir,L=LOC['apt'+nf];setLoc('apt'+nf);P.x=L.ox+5;P.z=L.oz+(dir>0?1.4:-1.4);P.yaw=Math.PI/2;P.pitch=0;bringFollowers();saveLocal();
     toast(`🏢 Floor ${nf} · flats ${nf}1–${nf}5`,2.6);}};}
 /* the climb (flats and the big house): walk onto the stairs, step by step up (or down), then the next floor. Stops if something else moved you away */
-function climbUpdate(dt){const C=CLIMB;if(CUR!==C.L){CLIMB=null;P.cy=0;return;}C.t+=dt;const T=1.6,k=clamp(C.t/T,0,1),e=k*k*(3-2*k),a=clamp(C.t/.45,0,1);
-  P.yaw=angLerp(C.y0,C.ya,a);P.pitch=lerp(C.p0,C.dir>0?.3:-.45,a);P.x=lerp(C.x0,C.x1,e);P.z=lerp(C.z0,C.z1,clamp(e*2.2,0,1));
+function climbUpdate(dt){const C=CLIMB;if(CUR!==C.L){stairViewOff(C);CLIMB=null;P.cy=0;return;}C.t+=dt;const T=1.6,k=clamp(C.t/T,0,1),e=k*k*(3-2*k),a=clamp(C.t/.45,0,1);
+  P.yaw=angLerp(C.y0,C.ya,a);P.pitch=lerp(C.p0,C.dir>0?lerp(.3,.02,clamp((k-.45)*2,0,1)):-.45,a);P.x=lerp(C.x0,C.x1,e);P.z=lerp(C.z0,C.z1,clamp(e*2.2,0,1));
   P.cy=C.dir*C.h*clamp((e-.12)/.88,0,1);P.moving=false;C.st-=dt;if(C.st<=0&&k<1){C.st=.2;SFX.step();}
-  if(k>=1&&!C.fd){C.fd=true;fade(()=>{if(CLIMB!==C)return;CLIMB=null;C.end();});}}
+  if(k>=1&&!C.fd){C.fd=true;fade(()=>{if(CLIMB!==C)return;stairViewOff(C);CLIMB=null;C.end();});}}
+function stairViewOff(C){if(C.view)for(const m of C.view.mats.values())m.dispose();}
+/* Line up the real next floor with the open upper landing for this draw only. */
+function stairDraw(){const C=CLIMB;if(!C?.landing||C.L!==CUR){renderer.render(scene,camera);return;}
+  const V=C.view||(C.view={mats:new Map(),plane:new THREE.Plane()}),q=C.landing(),g=q.room,p=g.parent,pos=g.position.clone(),ry=g.rotation.y,shown=g.visible,local=renderer.localClippingEnabled;
+  const items=q.items,ip=items?.position.clone(),ir=items?.quaternion.clone(),isz=items?.scale.clone(),show=[],mesh=[];g.updateMatrix();q.parent.updateWorldMatrix(true,false);
+  const old=new THREE.Matrix4().multiplyMatrices(q.parent.matrixWorld,g.matrix).invert();
+  V.plane.setComponents(q.side,0,0,-q.side*q.edge);
+  const clip=o=>{if(!o.isMesh||Array.isArray(o.material))return;const m=o.material;let c=V.mats.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.clippingPlanes=[V.plane];c.clipShadows=true;V.mats.set(m,c);}mesh.push([o,m]);o.material=c;};
+  if(!p)q.parent.add(g);const at=q.parent.worldToLocal(new THREE.Vector3(q.x,q.y,q.z));g.position.copy(at);g.rotation.y=Math.PI;g.visible=true;g.updateWorldMatrix(false,false);g.traverse(clip);
+  if(items){for(const o of items.children){show.push([o,o.visible]);o.visible=(o.userData.fl|0)===q.fl;if(o.visible)o.traverse(clip);}items.applyMatrix4(new THREE.Matrix4().multiplyMatrices(g.matrixWorld,old));}
+  renderer.localClippingEnabled=true;
+  try{renderer.render(scene,camera);}finally{renderer.localClippingEnabled=local;for(const [o,m] of mesh)o.material=m;for(const [o,v] of show)o.visible=v;
+    if(items){items.position.copy(ip);items.quaternion.copy(ir);items.scale.copy(isz);}g.position.copy(pos);g.rotation.y=ry;g.visible=shown;if(!p)q.parent.remove(g);}}
+
 /* ✏️ notepad: draw notes. Tap it 2× = new page, 3× = go back, 4× = delete (Settings can bring the last one back) */
 const PADK='cozytown-notes-1';
 const PAD=(()=>{try{const o=JSON.parse(localStorage.getItem(PADK));if(o&&Array.isArray(o.pages)&&o.pages.length)return{pages:o.pages,i:clamp(o.i|0,0,o.pages.length-1),del:o.del||null};}catch(e){}return{pages:[[]],i:0,del:null};})();
