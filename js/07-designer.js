@@ -523,7 +523,7 @@ function psOnPod(a,v,dt){const C=CUT,x=a.x,[bx,bz,h]=PS.pod[a.i],top=h+.02,k=cla
   if(x.you){psPetPose(C.p,px,py,pz,ry);animPet(C.p.m,dt,k<1);}else{psPose(x.r.m.root,x.r.m,px,py,pz,ry);animPet(x.r.m,dt,k<1);}}
 function psRow(x,med){const me=!!x.you;
   return`<div class="psrow on${me?' me':''}"><span class="pji">${med}</span><div><b>${PET_TYPES[x.kind].icon} ${esc(psNm(x))}</b><i>${psOwner(x)}</i></div><span class="pjs">${x.out?'Out':x.tot+' ⭐'}</span></div>`;}
-function psPay(){const C=CUT,med=['🥇','🥈','🥉','4️⃣'],rows=C.placed.map((x,i)=>psRow(x,med[i]||'')).join('')+C.order.filter(x=>x.out).map(x=>psRow(x,'😴')).join('');
+function psPay(){const C=CUT,med=['🥇','🥈','🥉','4️⃣'],rows=C.placed.map((x,i)=>psRow(x,med[i]||'')).join('')+C.order.filter(x=>x.out).map(x=>psRow(x,x.flop==='butterfly'?'🦋':'😴')).join('');
   if(!me0(C)){openPanel(`<div class="hd"><h2>🏆 ${esc(psNm(C.placed[0]))} wins!</h2></div>${rows}<p class="note">${C.plan&&PSM.g&&PSM.g.mine>(PSM.g.gi|0)?'⏭️ Your show is next!':'The next Pet Show is next Saturday! 📅'}</p>
     <div class="row"><button class="btn mint" data-a="psbye">👍 OK!</button></div>`,{bottom:true,lock:true,cls:'psc'});return;}
   const d=C.d,me=C.order[C.me],place=C.place,tot=me.tot;
