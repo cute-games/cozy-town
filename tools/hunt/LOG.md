@@ -1,6 +1,6 @@
 # Hunt loop log (newest first)
 
-## Sun 6 Dec, 14:30 Vilnius
+## Sun 6 Dec, 14:10 Vilnius
 - Codex: round 34 still working (left alone). Fix worker: batch 10 done and taken (26 of 27); batch 11 not sent yet (next pass).
 - Fixed: the 3 full-check fails the main chat found (riding test, cows to the trough, save round trip) all PASS again. Two earlier fixes caused them and were undone: "Ride or feed" card, bowl for a pet staying inside (your call, see below).
 - Triangles saved: none (Codex's Flower Shop cut, 119k -> 86k, adds pieces past the kit limit: needs your OK).
