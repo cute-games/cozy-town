@@ -792,7 +792,7 @@ function tcTap(cx,cy){const C=CUT;if(!C||C.stage!=='lesson')return;const r=rende
   else if(bg&&bgd<R*1.2)tcScold(bg);else if(best&&bd<R)tcScold(best);}
 function tcScold(k){const C=CUT;if(!k.goof){SFX.tap();toast(`😇 ${k.nm} is listening nicely!`,2);return;}
   C.caught++;k.warn=Math.min(3,k.warn+1);tcStop(k);SFX.no();popText(`✋ Stop goofing off, ${k.nm}!`);
-  const b=label('😳',.34);b.position.y=2.0;k.p.root.add(b);setTimeout(()=>k.p.root.remove(b),1300);
+  const b=label('😳',.34);b.position.y=2.0;k.p.root.add(b);setTimeout(()=>{if(k.p.root.parent)mpFreeAv(b);k.p.root.remove(b);},1300);
   if(k.warn===3)setTimeout(()=>{if(CUT&&CUT.tch)toast(`📕 ${k.nm} goofed off 3 times! You can give an F on the homework.`,3.8);},700);}
 /* homework time: everyone stands up, walks to your desk, puts the paper down and goes home */
 function tcHwPlan(){const C=CUT;C.kids.forEach((k,i)=>{const side=k.x<0?-1:k.x>0?1:(i%2?1:-1),ax=k.x+side*.66,sx=side*2.5;
