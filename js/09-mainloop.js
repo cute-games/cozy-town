@@ -2653,7 +2653,7 @@ const TP_COURSE={easy:[['p',94,-38.2,2.4,2.4,0.35],
   ['s',98.5,-52.7,1.0,1.0,0.75],['s',102.5,-54.1,1.0,1.0,1.1],['d',106.7,-53.5,1.6,1.6,1.55,'c'],['l',112.0,-53.5,2.6,0.5,1.85],['s',117.05,-52.6,0.9,0.9,2.05],
   ['m',121.2,-53.5,1.4,1.4,2.35,'',['z',1.4,5]],['d',125.3,-53.3,1.6,1.6,2.65,'c'],['s',128.2,-54.3,1.1,1.1,3.05,'t'],['s',130.62,-57.63,1.1,1.1,3.45,'t'],
   ['d',134.53,-56.36,1.1,1.1,3.85,'t'],['s',134.53,-52.24,1.1,1.1,4.25,'ct'],['s',130.62,-50.97,1.1,1.1,4.65,'t'],['d',129.95,-54.3,2.0,2.0,5.1,'ft']]};
-const TP_LAND={easy:[139.5,-36.6,.9,0],medium:[139.5,-44.6,.9,0],hard:[121.6,-49.3,-.45,.65]},TP_TOWER=[131.7,-54.3];   /* each finish's zip line: where it lands (a low pad), where it starts (from the finish deck's middle); the tower's trunk */
+const TP_LAND={easy:[139.5,-36.6,.9,.85],medium:[139.5,-44.6,.9,.85],hard:[121.6,-49.3,-.45,.65]},TP_TOWER=[131.7,-54.3];   /* each finish's zip line: where it lands (a low pad), where it starts (from the finish deck's middle); the tower's trunk */
 const TP_MATS={};function tpCrown(c){return TP_MATS[c]||(TP_MATS[c]=toon({color:c,emissive:new THREE.Color(c),emissiveIntensity:.28}));}   /* 🌳 the park's crowns keep their colour on the shady side too (run 4, stage 3) */
 function tpTallTree(g,x,z,hh,c,k=1){cyl(g,.42*k,.52*k,hh,'#8f6244',x,0,z,{seg:8,ol:.03});const m=tpCrown(c);sph(g,2.1*k,c,x,hh+.7*k,z,{ws:9,hs:6,mat:m});sph(g,1.5*k,c,x+1.4*k,hh+.1*k,z+.3*k,{ws:8,hs:5,mat:m});sph(g,1.4*k,c,x-1.3*k,hh+.2*k,z-.5*k,{ws:8,hs:5,mat:m});}
 function tpIn(x,z){return(x>79.6&&x<=92&&z>-42&&z<-31)||(x>92&&x<144&&z>-60&&z<-31);}   /* in the park (the trail from the gate, then the clearing) */
