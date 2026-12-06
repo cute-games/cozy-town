@@ -1781,7 +1781,7 @@ function laneAssign(){const me=laneMe(),list=[{k:me,nm:cleanName(S.name||'Friend
 function laneRefresh(force){const C=LOC.city;if(!C||!C.lane||typeof S==='undefined'||!S)return;const r=laneAssign();LANE.slotOf=r.slot;
   const m=r.slot.get(laneMe());while(C.lane.length<r.own.length&&laneGrow(m>=C.lane.length));   /* more players than lots: more lots appear */
   LANE.own=C.lane.map(lp=>r.own[lp.j]||null);
-  for(const lp of C.lane){const o=LANE.own[lp.j];const key=o?[o.k===laneMe()?'ME':o.k,o.nm,o.big?1:0,o.k===laneMe()?'':o.gd||'',o.col||'',o.fl||1,o.yd||''].join('|'):'';if(key!==lp.key||force){lp.key=key;laneHouse(lp,o);}}
+  for(const lp of C.lane){const o=LANE.own[lp.j];const key=o?[o.k===laneMe()?'ME':o.k,o.nm,o.big?1:0,o.col||'',o.fl||1,o.yd||''].join('|'):'';if(key!==lp.key||force){lp.key=key;laneHouse(lp,o);}else if(o&&o.k!==laneMe()&&(o.gd||'')!==lp.gdKey)laneCrops(lp,o);}
   if(m!=null&&m!==LANE.mine){LANE.mine=m;yardPlace();}}
 function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children]){lp.g.remove(c);if(LANE.free&&c.geometry===LANE.free.geometry)continue;if(c.userData.sign){c.material.map.dispose();c.material.dispose();}mpFreeAv(c);}
   const ci=C.cols.indexOf(lp.col);if(ci>=0)C.cols.splice(ci,1);for(const c of lp.yc||[]){const i=C.cols.indexOf(c);if(i>=0)C.cols.splice(i,1);}lp.yc=[];
@@ -1793,25 +1793,9 @@ function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children]){lp.
   if(big)opt.floors=fl;building(hg,opt);for(const bx of[-19.8,-14.2]){const [x,z]=lotPt(lp.j,bx,-10.6);flowerBed(hg,x,z,3,.9);}
   // The optional fourth value carries the saved frost flag. Older games skip the turned-soil row.
   const peer=o.k!==laneMe(),gl=/^[1-3]/.test(o.yd||'')?+o.yd[0]:1;
-  lp.gdKey=peer?(o.gd||''):'';
   if(peer)for(const [i,x0,z0] of YARD_PLOTS.concat(YARD_BEDS2)){
     if(i>=36&&gl<(i<39?2:3))continue;
     const [x,z]=lotPt(lp.j,x0,z0);bedLook(hg,x,z,gl);
-  }
-  if(lp.gdKey)for(const row of lp.gdKey.split(';').slice(0,YARD_ALL.length)){
-    const crop=/^(\d{1,2}),([a-z]+),([0-3])(?:,(1))?$/.exec(row);
-    if(!crop)continue;
-    const [,id,seed,sg,frost]=crop,i=+id,pl=YARD_ALL[i],K=SEEDS[seed];
-    if(!pl||(!K?.h&&seed!=='turned'))continue;
-    const [x,z]=lotPt(lp.j,pl[1],pl[2]),pot=i>=6&&i<36;
-    if(pot)cyl(hg,.26,.2,.3,'#c9805a',x,0,z,{seg:10,ol:.015});
-    if(seed==='turned'){
-      const soil=new THREE.Mesh(plotSoilGeometry(pot),mat(TURNED_SOIL));
-      soil.position.set(x,pot?.32:BED_TOP[gl-1]-.01,z);hg.add(soil);continue;
-    }
-    const cg=new THREE.Group();cg.position.set(x,pot?.34:BED_TOP[gl-1]+.015,z);
-    cg.rotation.y=lp.s<0?0:Math.PI;if(pot)cg.scale.setScalar(.55);
-    buildPlotCrop(cg,seed,+sg,frost==='1'&&!K.winter,i);hg.add(cg);
   }
   /* 🏡 a friend's yard at their levels, with their training gear, from their presence yd (stage 3; old versions send none: their lot looks as before) */
   {const ok=o.k!==laneMe()&&/^[1-3][1-3]/.test(o.yd||'');lp.yg=ok?+o.yd[0]:1;lp.yp=ok?+o.yd[1]:1;}   /* their yard levels, for the way out of it (laneOut) */
@@ -1819,7 +1803,26 @@ function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children]){lp.
     if(pl>=3)for(const c of o.yd.replace(/[^TPD]/g,'')){const id=BHOME_IDS[BHOME_L.indexOf(c)],m=bhomeModel(id),[x,z]=T(m.position.x,m.position.z);m.position.set(x,0,z);m.rotation.y+=ry;hg.add(m);}   /* 🏡 their big pet homes (stage 4b) */
     for(const q of gearPlace([...o.yd.slice(2).replace(/[TPD]/g,'')].map(c=>GEAR_IDS[c.charCodeAt(0)-97]),pl))if(q){const m=gearModel(q),[x,z]=T(m.position.x,m.position.z);m.position.set(x,0,z);m.rotation.y+=ry;hg.add(m);}}
   bake(hg,true);lp.g.add(hg);C.cols.push(lp.col,...lp.yc);
-  const tg=label('🏠 '+o.nm,.9+.16*(fl-1));tg.position.set(lp.hx,big?opt.h+3.9:7.9,lp.hz+(big?opt.face*(opt.d/2+.35):0));   /* (a taller house has a bigger name sign; run 4, stage 3: in front of its pointed front roof, which hid it from the lane) */tg.onBeforeRender=laneTagR;lp.g.add(tg);}
+  const tg=label('🏠 '+o.nm,.9+.16*(fl-1));tg.position.set(lp.hx,big?opt.h+3.9:7.9,lp.hz+(big?opt.face*(opt.d/2+.35):0));   /* (a taller house has a bigger name sign; run 4, stage 3: in front of its pointed front roof, which hid it from the lane) */tg.onBeforeRender=laneTagR;lp.g.add(tg);laneCrops(lp,o);}
+/* 🌱 (hunt r30 A02) a friend's crops in their own group: planting or picking rebuilds only the crops, not the whole house */
+function laneCrops(lp,o){if(lp.cg){lp.g.remove(lp.cg);mpFreeAv(lp.cg);}const G=lp.cg=new THREE.Group(),gl=/^[1-3]/.test(o.yd||'')?+o.yd[0]:1;
+  lp.gdKey=o.k!==laneMe()?(o.gd||''):'';
+  if(lp.gdKey)for(const row of lp.gdKey.split(';').slice(0,YARD_ALL.length)){
+    const crop=/^(\d{1,2}),([a-z]+),([0-3])(?:,(1))?$/.exec(row);
+    if(!crop)continue;
+    const [,id,seed,sg,frost]=crop,i=+id,pl=YARD_ALL[i],K=SEEDS[seed];
+    if(!pl||(!K?.h&&seed!=='turned'))continue;
+    const [x,z]=lotPt(lp.j,pl[1],pl[2]),pot=i>=6&&i<36;
+    if(pot)cyl(G,.26,.2,.3,'#c9805a',x,0,z,{seg:10,ol:.015});
+    if(seed==='turned'){
+      const soil=new THREE.Mesh(plotSoilGeometry(pot),mat(TURNED_SOIL));
+      soil.position.set(x,pot?.32:BED_TOP[gl-1]-.01,z);G.add(soil);continue;
+    }
+    const cg=new THREE.Group();cg.position.set(x,pot?.34:BED_TOP[gl-1]+.015,z);
+    cg.rotation.y=lp.s<0?0:Math.PI;if(pot)cg.scale.setScalar(.55);
+    buildPlotCrop(cg,seed,+sg,frost==='1'&&!K.winter,i);G.add(cg);
+  }
+  bake(G,true);lp.g.add(G);}
 function laneTick(dt){LANE.t+=dt;if(LANE.t>=1){LANE.t=0;laneRefresh();}visTick(dt);}
 function laneIcon(j){const o=LANE.own[j];return o&&o.k===laneMe()?'🏠':'🔔';}
 function laneLabel(j){const o=LANE.own[j];if(!o)return'';if(o.k===laneMe())return'Go inside your house';

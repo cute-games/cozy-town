@@ -1742,7 +1742,7 @@ function mpTwin(pr){try{return!!S&&cleanName(pr.nm)===cleanName(S.name)&&JSON.st
 function mpUpsert(p){const pr=p.presence||{};if(!pr.nm)return;let a=MP.peers.get(p.peer);const nm=cleanName(pr.nm),fresh=!a;
   if(!a){a={peer:p.peer,nm,lk:'',x:0,z:0,tx:0,tz:0,ry:0,rx:0,rz:0,rry:0,mv:false,loc:'city',av:null,bub:null,bubT:0,sayId:pr.say&&pr.say.id,twin:mpTwin(pr)};MP.peers.set(p.peer,a);
     if(MP.ready){SFX.yay();toast(a.twin?'📱 Your game is open on your other iPad or phone too!':'👋 '+nm+' is here! Open 👫 Friends to go to them.',3.4);}}
-  a.loc=(typeof pr.loc==='string'&&LOC[pr.loc])?pr.loc:'city';const ok=v=>Number.isFinite(v)&&Math.abs(v)<20000;   /* (4 Dec) the salon, vet and club sit past x 2000: friends there were never drawn */if(ok(pr.x))a.rx=pr.x;if(ok(pr.z))a.rz=pr.z;if(ok(pr.ry))a.rry=pr.ry;a.mv=!!pr.mv;a.ab=typeof pr.ab==='string'&&isApt(pr.ab)?pr.ab:'';laneFields(a,pr,fresh);
+  a.loc=(typeof pr.loc==='string'&&LOC[pr.loc])?pr.loc:'city';const ok=v=>Number.isFinite(v)&&Math.abs(v)<20000;   /* (4 Dec) the salon, vet and club sit past x 2000: friends there were never drawn */if(ok(pr.x))a.rx=pr.x;if(ok(pr.z))a.rz=pr.z;if(ok(pr.ry))a.rry=pr.ry;a.mv=!!pr.mv;a.zp=pr.zp===1;a.rn=pr.rn===1;a.ab=typeof pr.ab==='string'&&isApt(pr.ab)?pr.ab:'';laneFields(a,pr,fresh);
   const lk=JSON.stringify(pr.lk||{}),old=!(Number.isFinite(pr.v)&&pr.v>=COZY_BUILD);a.v=Number.isFinite(pr.v)?pr.v:0;if(lk!==a.lk||nm!==a.nm||!a.av||old!==a.old){a.lk=lk;a.nm=nm;a.old=old;mpBuildAv(a,cleanLook(pr.lk));if(fresh){const sp=peerSpot(a)||[a.rx,a.rz,a.rry];a.x=a.tx=sp[0];a.z=a.tz=sp[1];a.ry=sp[2];}}
   const s=pr.say;if(s&&typeof s==='object'&&s.id!==a.sayId){a.sayId=s.id;const txt=Number.isInteger(s.m)&&QUICK[s.m]?QUICK[s.m]:Number.isInteger(s.e)&&EMOS[s.e]?EMOS[s.e]:null;if(txt&&!fresh)mpBubble(a,txt);}
   const bk=JSON.stringify(pr.bl||null);if(bk!==a.bk){a.bk=bk;if(pr.bl)ballFrom(a,pr.bl);else if(!BS.mine&&BS.own===a.peer)ballOwnerGone();}
@@ -1781,7 +1781,7 @@ function laneAssign(){const me=laneMe(),list=[{k:me,nm:cleanName(S.name||'Friend
 function laneRefresh(force){const C=LOC.city;if(!C||!C.lane||typeof S==='undefined'||!S)return;const r=laneAssign();LANE.slotOf=r.slot;
   const m=r.slot.get(laneMe());while(C.lane.length<r.own.length&&laneGrow(m>=C.lane.length));   /* more players than lots: more lots appear */
   LANE.own=C.lane.map(lp=>r.own[lp.j]||null);
-  for(const lp of C.lane){const o=LANE.own[lp.j];const key=o?[o.k===laneMe()?'ME':o.k,o.nm,o.big?1:0,o.k===laneMe()?'':o.gd||'',o.col||'',o.fl||1,o.yd||''].join('|'):'';if(key!==lp.key||force){lp.key=key;laneHouse(lp,o);}}
+  for(const lp of C.lane){const o=LANE.own[lp.j];const key=o?[o.k===laneMe()?'ME':o.k,o.nm,o.big?1:0,o.col||'',o.fl||1,o.yd||''].join('|'):'';if(key!==lp.key||force){lp.key=key;laneHouse(lp,o);}else if(o&&o.k!==laneMe()&&(o.gd||'')!==lp.gdKey)laneCrops(lp,o);}
   if(m!=null&&m!==LANE.mine){LANE.mine=m;yardPlace();}}
 function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children]){lp.g.remove(c);if(LANE.free&&c.geometry===LANE.free.geometry)continue;if(c.userData.sign){c.material.map.dispose();c.material.dispose();}mpFreeAv(c);}
   const ci=C.cols.indexOf(lp.col);if(ci>=0)C.cols.splice(ci,1);for(const c of lp.yc||[]){const i=C.cols.indexOf(c);if(i>=0)C.cols.splice(i,1);}lp.yc=[];
@@ -1793,25 +1793,9 @@ function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children]){lp.
   if(big)opt.floors=fl;building(hg,opt);for(const bx of[-19.8,-14.2]){const [x,z]=lotPt(lp.j,bx,-10.6);flowerBed(hg,x,z,3,.9);}
   // The optional fourth value carries the saved frost flag. Older games skip the turned-soil row.
   const peer=o.k!==laneMe(),gl=/^[1-3]/.test(o.yd||'')?+o.yd[0]:1;
-  lp.gdKey=peer?(o.gd||''):'';
   if(peer)for(const [i,x0,z0] of YARD_PLOTS.concat(YARD_BEDS2)){
     if(i>=36&&gl<(i<39?2:3))continue;
     const [x,z]=lotPt(lp.j,x0,z0);bedLook(hg,x,z,gl);
-  }
-  if(lp.gdKey)for(const row of lp.gdKey.split(';').slice(0,YARD_ALL.length)){
-    const crop=/^(\d{1,2}),([a-z]+),([0-3])(?:,(1))?$/.exec(row);
-    if(!crop)continue;
-    const [,id,seed,sg,frost]=crop,i=+id,pl=YARD_ALL[i],K=SEEDS[seed];
-    if(!pl||(!K?.h&&seed!=='turned'))continue;
-    const [x,z]=lotPt(lp.j,pl[1],pl[2]),pot=i>=6&&i<36;
-    if(pot)cyl(hg,.26,.2,.3,'#c9805a',x,0,z,{seg:10,ol:.015});
-    if(seed==='turned'){
-      const soil=new THREE.Mesh(plotSoilGeometry(pot),mat(TURNED_SOIL));
-      soil.position.set(x,pot?.32:BED_TOP[gl-1]-.01,z);hg.add(soil);continue;
-    }
-    const cg=new THREE.Group();cg.position.set(x,pot?.34:BED_TOP[gl-1]+.015,z);
-    cg.rotation.y=lp.s<0?0:Math.PI;if(pot)cg.scale.setScalar(.55);
-    buildPlotCrop(cg,seed,+sg,frost==='1'&&!K.winter,i);hg.add(cg);
   }
   /* 🏡 a friend's yard at their levels, with their training gear, from their presence yd (stage 3; old versions send none: their lot looks as before) */
   {const ok=o.k!==laneMe()&&/^[1-3][1-3]/.test(o.yd||'');lp.yg=ok?+o.yd[0]:1;lp.yp=ok?+o.yd[1]:1;}   /* their yard levels, for the way out of it (laneOut) */
@@ -1819,7 +1803,26 @@ function laneHouse(lp,o){const C=LOC.city;for(const c of [...lp.g.children]){lp.
     if(pl>=3)for(const c of o.yd.replace(/[^TPD]/g,'')){const id=BHOME_IDS[BHOME_L.indexOf(c)],m=bhomeModel(id),[x,z]=T(m.position.x,m.position.z);m.position.set(x,0,z);m.rotation.y+=ry;hg.add(m);}   /* 🏡 their big pet homes (stage 4b) */
     for(const q of gearPlace([...o.yd.slice(2).replace(/[TPD]/g,'')].map(c=>GEAR_IDS[c.charCodeAt(0)-97]),pl))if(q){const m=gearModel(q),[x,z]=T(m.position.x,m.position.z);m.position.set(x,0,z);m.rotation.y+=ry;hg.add(m);}}
   bake(hg,true);lp.g.add(hg);C.cols.push(lp.col,...lp.yc);
-  const tg=label('🏠 '+o.nm,.9+.16*(fl-1));tg.position.set(lp.hx,big?opt.h+3.9:7.9,lp.hz+(big?opt.face*(opt.d/2+.35):0));   /* (a taller house has a bigger name sign; run 4, stage 3: in front of its pointed front roof, which hid it from the lane) */tg.onBeforeRender=laneTagR;lp.g.add(tg);}
+  const tg=label('🏠 '+o.nm,.9+.16*(fl-1));tg.position.set(lp.hx,big?opt.h+3.9:7.9,lp.hz+(big?opt.face*(opt.d/2+.35):0));   /* (a taller house has a bigger name sign; run 4, stage 3: in front of its pointed front roof, which hid it from the lane) */tg.onBeforeRender=laneTagR;lp.g.add(tg);laneCrops(lp,o);}
+/* 🌱 (hunt r30 A02) a friend's crops in their own group: planting or picking rebuilds only the crops, not the whole house */
+function laneCrops(lp,o){if(lp.cg){lp.g.remove(lp.cg);mpFreeAv(lp.cg);}const G=lp.cg=new THREE.Group(),gl=/^[1-3]/.test(o.yd||'')?+o.yd[0]:1;
+  lp.gdKey=o.k!==laneMe()?(o.gd||''):'';
+  if(lp.gdKey)for(const row of lp.gdKey.split(';').slice(0,YARD_ALL.length)){
+    const crop=/^(\d{1,2}),([a-z]+),([0-3])(?:,(1))?$/.exec(row);
+    if(!crop)continue;
+    const [,id,seed,sg,frost]=crop,i=+id,pl=YARD_ALL[i],K=SEEDS[seed];
+    if(!pl||(!K?.h&&seed!=='turned'))continue;
+    const [x,z]=lotPt(lp.j,pl[1],pl[2]),pot=i>=6&&i<36;
+    if(pot)cyl(G,.26,.2,.3,'#c9805a',x,0,z,{seg:10,ol:.015});
+    if(seed==='turned'){
+      const soil=new THREE.Mesh(plotSoilGeometry(pot),mat(TURNED_SOIL));
+      soil.position.set(x,pot?.32:BED_TOP[gl-1]-.01,z);G.add(soil);continue;
+    }
+    const cg=new THREE.Group();cg.position.set(x,pot?.34:BED_TOP[gl-1]+.015,z);
+    cg.rotation.y=lp.s<0?0:Math.PI;if(pot)cg.scale.setScalar(.55);
+    buildPlotCrop(cg,seed,+sg,frost==='1'&&!K.winter,i);G.add(cg);
+  }
+  bake(G,true);lp.g.add(G);}
 function laneTick(dt){LANE.t+=dt;if(LANE.t>=1){LANE.t=0;laneRefresh();}visTick(dt);}
 function laneIcon(j){const o=LANE.own[j];return o&&o.k===laneMe()?'🏠':'🔔';}
 function laneLabel(j){const o=LANE.own[j];if(!o)return'';if(o.k===laneMe())return'Go inside your house';
@@ -1900,7 +1903,7 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
   L.dcols.length=0;L.inter=L.inter.filter(i=>i.vdoor);L.vf=-1;L.danceFurniture=(L.danceFurniture||0)+1;
   for(const [i,[row,fl]] of rows.entries()){const [t,c,xs,zs,rs,on,sn]=row,shl=t==='shelf'&&/^s\d+$/.test(sn||''),F=FURN[t];if(!F)continue;const x=+xs,z=+zs,r=(+rs||0)&3,ox=L.ox,oz=L.oz+UPZ*fl;
     if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>L.W||Math.abs(z)>L.D)continue;
-    const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling);g.position.set(ox+x,0,oz+z);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}});g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
+    const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling);g.position.set(ox+x,t.startsWith('rug')?(i+1)*.0004:0,oz+z);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}});g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
     if(shl)shelfShow(g,+sn.slice(1));   /* 🐚 their shells, not yours */
     if(F.use==='lamp'){L.visLamps.push([i,g]);setLamp({g,it:{on:on==='1'}});}
     const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat)L.dcols.push(rect);
@@ -1928,14 +1931,14 @@ function hostAnswer(ok,quiet){const q=HOST.cur;if(!q)return;HOST.cur=null;const 
 function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
   MP.t+=dt;if(MP.t>=.15){MP.t=0;const st={nm:S.name||'Friend',lk:packLook(),loc,x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,ry:Math.round((P.sit&&P.sit.bus?P.sit.yaw:P.yaw)*100)/100,mv:P.moving?1:0,v:COZY_BUILD};if(loc.startsWith('apt'))st.ab=APT.b;   /* (hunt r21 C01) which apartment building: floors of all buildings share one room id */   /* v: my version stamp (run 4, job 2): a friend with none or a smaller one shows ⏳ older version */   /* (on the bus your body faces forward on the seat, wherever you look) */
     {const b=LOC.city.ball,m=S.match||{l:0,r:0,v:0},r2=v=>Math.round(v*100)/100;st.sc=[m.l|0,m.r|0,m.v|0];st.bl=BS.mine&&b?[r2(b.x),r2(b.z),r2(b.vx),r2(b.vz),BS.k,Math.round((b.reset||0)*10)/10]:null;}
-    st.zz=zzIn()?1:null;st.ob=nsMine()?1:null;st.aw=AW.on?1:null;st.cp=loc==='beach'&&S.beach&&S.beach.camp?1:null;   /* ⛺ (hunt r24 C01) my campsite stands: friends on the beach see it too */   /* 🌙 ob: in my own bed at home (the night skip) */
+    st.zp=P.ride?.kind==='zip'?1:null;st.rn=P.moving&&P.run?1:null;st.zz=zzIn()?1:null;st.ob=nsMine()?1:null;st.aw=AW.on?1:null;st.cp=loc==='beach'&&S.beach&&S.beach.camp?1:null;   /* ⛺ (hunt r24 C01) my campsite stands: friends on the beach see it too */   /* 🌙 ob: in my own bed at home (the night skip) */
     st.st=P.sit&&!P.sit.bed&&!P.sit.bus?1:null;st.cy=(P.cy||0)>.02&&!P.horse?Math.round(P.cy*100)/100:null;   /* 🪜 how high I stand (Pet Shop floors, stairs, climbs; 24 Nov: friends saw you on the ground floor) */   /* 🪑 sitting on a bench or a chair; 😴 zz: in bed (optional; null clears them: presence merges) */
     mpStamp(st);socStamp(st);   /* 🦘 jumps, 🐾 pets with me (optional); 💌 so: my key for friend requests (25 Nov) */
     laneStamp(st);hpStamp(st);const key=JSON.stringify(st);if(key!==MP.lastKey){MP.lastKey=key;MP.grp.presence(st).catch(()=>{});}}
   if(loc==='city')for(let i=0;i<LOC.city.swings.length;i++)if(P.ride?.kind!=='swing'||P.ride.i!==i){const s=LOC.city.swings[i];s.rotation.x=lerp(s.rotation.x,0,Math.min(1,dt*8));}
   for(const a of MP.peers.values()){if(!a.av)continue;let sp=peerSpot(a);const vis=!!sp,lie=vis&&!!a.zz;a.av.root.visible=vis;if(lie)sp=mpBedSpot(a,sp);if(sp){a.tx=sp[0];a.tz=sp[1];a.ry=sp[2];}
     const d=Math.hypot(a.tx-a.x,a.tz-a.z);if(d>8||lie!==!!a.lie){a.x=a.tx;a.z=a.tz;}else{const k=Math.min(1,dt*8);a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;}
-    mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);hsPeer(a,vis);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&!(DANCE.res&&a.peer===DANCE.partner)&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
+    mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);hsPeer(a,vis,dt);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&!(DANCE.res&&a.peer===DANCE.partner)&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
     if(a.bub){a.bubT-=dt;if(a.bubT<=0){a.av.root.remove(a.bub);a.bub=null;}}}clawWatch(dt);}
 /* 🦘🐾🛏️💤 more of a friend shows up (optional presence fields: old versions ignore them, and friends on old versions just don't send them):
    jp = how many times they jumped (a new number = a hop), pt = the pets walking with them (at most 3: [kind, colour, name, outfit]).
@@ -1946,7 +1949,7 @@ function mpStamp(st){const df=DUCK_FEED.mine;st.df=CUR.id==='city'&&df&&gameMs()
     if(petKind(d)!==d.type||!PBR.old)row.push(petKind(d));if(!PBR.old&&e)row.push(petCode(e));if(e?.wo&&e.loc!==CUR.id)pw|=1<<pt.length;pt.push(row);pi.push(String(d.id||'').slice(0,16));}   /* 🐾 [5]: hearts, sick look, ribbon, move (stage 2; left out while an older version is online: its pets would be rebuilt at every change) */
   const e=VX&&VX.L[VX.i];st.ve=CUR.id==='vet'&&e?.ps?[pi.indexOf(String(e.d.id||'').slice(0,16)),e.g.position.y]:null;
   const r=P.ride;st.pg=CUR.id!=='city'?null:r?.kind==='swing'?[r.i,Math.round(LOC.city.swings[r.i].rotation.x*100)/100]:r?.kind==='slide'?[-1,Math.round((camera.position.y-1.5)*100)/100,r.seg]:null;
-  const c=HS.cust;st.scut=CUR.id==='salon'&&c?.sat&&!c.leaving?hsLookOf(c,c.hair):null;
+  const c=HS.cust;st.scut=CUR.id==='salon'&&(c?.sat||c?.leaving)?hsLookOf(c,c.hair):null;st.sx=c?.leaving?Math.round(c.x*100)/100:null;
   st.ay=CLIMB?.L===CUR&&/^apt[1-3]$/.test(CUR.id)?Math.round(P.cy*100)/100:null;
   st.cm=clawWire();st.pz=dlCarrying()?1:null;st.tc=CUT?.tch&&CUR.id.startsWith('cl_')?1:null;st.pw=pw||null;st.pt=pt.length?pt:null;st.pti=pt.length?pi:null;psStampMine(st);   /* 🐾 pti: each walking pet's own id, so a friend's Pet/Play reaches that very pet (hunt 18 C01) */   /* 🏆 ps: my place in a shared Pet Show (stage 5) */
   st.pc=PBR.pc&&performance.now()-PBR.pcT<6000?PBR.pc:null;const b=S.vet&&S.vet.bk;st.vb=b?[b.d,b.h]:null;farmStamp(st);}   /* 💗 I petted or played with a friend's pet; 🩺 my vet time (one list for the room) */
@@ -1957,7 +1960,7 @@ function mpExtra(a,pr,fresh){const df=pr.df;if(a.loc==='city'&&Array.isArray(df)
   a.pw=pr.pw|0;const ve=pr.ve;a.ve=a.loc==='vet'&&Array.isArray(ve)&&Number.isInteger(ve[0])&&ve[0]>=0&&ve[0]<3&&(ve[1]===.99||ve[1]===.54)?ve:null;
   const pg=pr.pg;a.pg=a.loc==='city'&&Array.isArray(pg)&&Number.isInteger(pg[0])&&pg[0]>=-1&&pg[0]<LOC.city.swings.length&&Number.isFinite(pg[1])&&Math.abs(pg[1])<=2&&
     (pg[0]>=0||Number.isInteger(pg[2])&&pg[2]>=0&&pg[2]<=4)?pg:null;
-  a.scut=a.loc==='salon'&&pr.scut&&typeof pr.scut==='object'?pr.scut:null;a.ay=/^apt[1-3]$/.test(a.loc)&&Number.isFinite(pr.ay)&&Math.abs(pr.ay)<=2.7?pr.ay:null;a.cm=a.loc==='toys'?pr.cm:null;a.pz=pr.pz===1;a.tc=pr.tc===1&&a.loc.startsWith('cl_');a.vb=Array.isArray(pr.vb)&&pr.vb.length===2&&pr.vb.every(Number.isInteger)?pr.vb:null;psExtra(a,pr);farmExtra(a,pr);
+  a.sx=Number.isFinite(pr.sx)?clamp(pr.sx,-2.4,0):null;a.scut=a.loc==='salon'&&pr.scut&&typeof pr.scut==='object'?pr.scut:null;a.ay=/^apt[1-3]$/.test(a.loc)&&Number.isFinite(pr.ay)&&Math.abs(pr.ay)<=2.7?pr.ay:null;a.cm=a.loc==='toys'?pr.cm:null;a.pz=pr.pz===1;a.tc=pr.tc===1&&a.loc.startsWith('cl_');a.vb=Array.isArray(pr.vb)&&pr.vb.length===2&&pr.vb.every(Number.isInteger)?pr.vb:null;psExtra(a,pr);farmExtra(a,pr);
   const pc=pr.pc;if(pc&&typeof pc==='object'&&MP.me&&pc.to===MP.me&&Number.isFinite(pc.n)){const last=PBR.pcSeen[a.peer];PBR.pcSeen[a.peer]=pc.n;if(!fresh&&last!==pc.n)petByFriend(a,pc);}
   {const c=Number(pr.cy);a.tcy=Number.isFinite(c)&&c>0&&c<60?c:0;}
   a.bed=a.zz?mpBed(a):null;}
@@ -1978,9 +1981,10 @@ function mpPose(a,dt,vis,lie,d){const p=a.av,R=p.root;
       const b=a.bed,bunk=!!b&&b[3]==='bunkbed';p.duv=new THREE.Group();box(p.duv,bunk?.96:1.2,.2,1.2,b?b[4]:'#ff9ec4');p.duv.position.set(0,-.12,.96);R.add(p.duv);p.bunk=bunk;}}
   if(a.jy>0||a.jv>0){a.jv-=18*dt;a.jy+=a.jv*dt;if(a.jy<=0)a.jy=a.jv=0;}
   const y=a.ay??a.tcy??0;a.cy=Math.abs(y-(a.cy||0))>4?y:lerp(a.cy||0,y,Math.min(1,dt*8));R.position.set(a.x,lie?0.62:a.tc?-.07:(a.jy||0)+(a.cy||0)+brAt(CUR.id,a.x,a.z)+(a.st&&!a.mv?-.07:0),a.z);R.rotation.y=lie?a.ry+Math.PI:angLerp(R.rotation.y,a.ry+Math.PI,Math.min(1,dt*8));
-  if(vis&&!lie){animPerson(p,dt,(a.mv||a.ay!=null)&&d>.02&&!a.st);if(a.jy>0){p.legs[0].rotation.x=.55;p.legs[1].rotation.x=-.25;}if(a.tc||a.st&&!a.mv){sitPose(p);p.b.position.y=0;}}   /* 🪑 sitting: legs forward, a little lower */
+  if(vis&&!lie){animPerson(p,dt,(a.mv||a.ay!=null)&&d>.02&&!a.st,a.rn?1.5:1);const side=a.mv&&Math.abs(Math.sin(Math.atan2(a.tx-a.x,a.tz-a.z)-a.ry))>.7;for(const l of p.legs){l.rotation.z=side?l.rotation.x:0;if(side)l.rotation.x=0;}if(a.jy>0){p.legs[0].rotation.x=.55;p.legs[1].rotation.x=-.25;}if(a.tc||a.st&&!a.mv){sitPose(p);p.b.position.y=0;}}   /* 🪑 sitting: legs forward, a little lower */
   if(vis&&CUR.id==='city'&&a.pg){const [i,v,seg]=a.pg;if(i>=0){const s=LOC.city.swings[i],an=P.ride?.kind==='swing'&&P.ride.i===i?s.rotation.x:v;s.rotation.x=an;R.position.set(s.position.x,s.position.y-2.01*Math.cos(an),s.position.z-2.01*Math.sin(an));R.rotation.y=Math.PI;sitPose(p);}
     else{R.position.y=v;animPerson(p,dt,seg<=1);if(seg===2||seg===3)sitPose(p);}}
+  const zip=vis&&a.zp;if(zip){p.zh??=box(p.b,.58,.04,.04,'#8f6244',0,1.53,0);for(const l of p.arms)l.rotation.set(-3.1,0,0);}if(p.zh)p.zh.visible=zip;
   const pizza=vis&&!lie&&a.pz;if(pizza&&!p.pizza){p.pizza=pizzaBox();p.pizza.position.set(0,.9,.4);p.b.add(p.pizza);}if(p.pizza)p.pizza.visible=pizza;
   if(pizza)for(const [i,arm] of p.arms.entries())arm.rotation.set(-1.1,0,i?-.19:.19);
   const zz=vis&&(lie||!!a.aw);if(zz&&!a.zzs){a.zzs=label('💤',.42,{bg:null,bw:0,pad:8,stroke:'#ffffff',strokeW:10});R.add(a.zzs);}
@@ -2146,7 +2150,7 @@ function wish(){if(S.coins<1){SFX.no();toast('You need 1 🪙 to make a wish.');
 /* ---- home furniture ---- */
 function fpRect(t,x,z,r){const F=FURN[t],sw=(r%2)?F.d:F.w,sd=(r%2)?F.w:F.d;return{x1:x-sw/2,x2:x+sw/2,z1:z-sd/2,z2:z+sd/2};}
 function addHomeItem(it){
-  const L=LOC.home,F=FURN[furnOf(it)],up=clamp(it.f|0,0,(L.fls?L.fls.length:1)-1),ox=L.ox,oz=L.oz+UPZ*up;const g=buildFurn(furnOf(it),it.c,L.ceiling);g.position.set(ox+it.x,0,oz+it.z);g.rotation.y=it.r*Math.PI/2;
+  const L=LOC.home,F=FURN[furnOf(it)],up=clamp(it.f|0,0,(L.fls?L.fls.length:1)-1),ox=L.ox,oz=L.oz+UPZ*up;const g=buildFurn(furnOf(it),it.c,L.ceiling);g.position.set(ox+it.x,it.t.startsWith('rug')?(S.home.items.indexOf(it)+1)*.0004:0,oz+it.z);g.rotation.y=it.r*Math.PI/2;
   g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}});g.userData.u=it.u;g.userData.fl=up;L.items.add(g);L.vf=-1;
   const rec={it,g,col:null,inter:null};
   if(!F.flat&&!F.hang){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};L.dcols.push(rec.col);}

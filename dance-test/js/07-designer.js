@@ -752,7 +752,7 @@ function tcSpawn(id){const L=LOC['cl_'+id];if(L.kids)return;const names=TC_NAMES
     const k={p,nm:names[i],i,x,z,warn:0,goof:null,bad:bad.has(i),acc:bad.has(i)?rand(.45,.7):rand(.72,.95),t:Math.random()*9,tag:null,bub:null};tcTag(k);return k;});}
 function tcFov(){const a=innerWidth/innerHeight;return a<1?clamp(2*Math.atan(Math.tan(27*Math.PI/180)/a)*180/Math.PI,78,100):70;}
 function tcBar(h){let e=$('tchBar');if(!h){if(e)e.remove();return;}if(!e){e=document.createElement('div');e.id='tchBar';document.body.appendChild(e);}if(e._h!==h){e.innerHTML=h;e._h=h;}}
-function tcDesk(id){if(!tcHere(id)){SFX.tap();toast(S.job==='teacher'?"This isn't your class today! Check your messages. 📱":"This is the teacher's desk. Want to be a teacher? Ask Rosie for a job! 📚",3.4);return;}
+function tcDesk(id){if(tcHere(id)&&!isDaytime()){toast('School is closed. Come back at 8:00.');return;}if(!tcHere(id)){SFX.tap();toast(S.job==='teacher'?"This isn't your class today! Check your messages. 📱":"This is the teacher's desk. Want to be a teacher? Ask Rosie for a job! 📚",3.4);return;}
   const L=CUR;if(!L.kids)tcSpawn(id);if(P.ride)stopRide();P.sit=null;closePanel();document.body.classList.add('cut','tch');$('note').hidden=true;
   BASEFOV=tcFov();camera.fov=BASEFOV;camera.updateProjectionMatrix();
   CUT={tch:1,t:0,st:0,shake:0,stage:'sit',id,L,kids:L.kids,next:2.5,caught:0,missed:0,oops:0,pile:[],planes:[]};toastOff();
@@ -847,7 +847,7 @@ function tcPaper(){const C=CUT,k=C.kids[C.pi],mk=k.mk,all=mk.every(Boolean);
     <div class="paper">${rows}</div>${foot}`,{lock:true,cls:'tpaper'});}
 const tcOn=()=>{const C=CUT;return!!(C&&C.tch&&C.stage==='grade');};
 ACT.tmk=(i,v)=>{if(typeof i==='string'&&i.includes(':')){const p=i.split(':');i=p[0];v=p[1];}if(!tcOn())return;const C=CUT,k=C.kids[C.pi],q=k.hw[+i];if(!q||k.mk[+i])return;const right=q.ans===q.a;
-  if((v==='ok')!==right){C.oops++;SFX.no();k.hint[+i]=true;tcPaper();return;}
+  if((v==='ok')!==right){if(!k.hint[+i])C.oops++;SFX.no();k.hint[+i]=true;tcPaper();return;}
   k.mk[+i]=v;if(v==='ok')SFX.pop();else SFX.tap();tcPaper();};
 ACT.tkey=()=>{if(!tcOn())return;CUT.key=!CUT.key;SFX.tap();tcPaper();};
 ACT.tgm=()=>{if(!tcOn())return;const k=CUT.kids[CUT.pi];k.minus=!k.minus;SFX.tap();tcPaper();};

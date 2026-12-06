@@ -355,3 +355,11 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r29 A01 shared show stage pets' name textures not freed | yes: `psEnd` disposed geometry only | 1 | FIXED: `mpFreeAv` |
 | r29 B01 Tree Park round logs: footing 12-32 cm above the log near its sides | yes (code: flat top in `tpInside`/`tpTick`) | 1 | FIXLIST, Codex batch 7 |
 | Kit B1 after batch 6: fixture save with a pet staying at home: yard.bw 420 -> 419.2 after load | yes: r3 C01 now drains the bowl for a pet staying inside (the intended fix: the pet uses the bowl) | - | kept; listed in the PR (B1 already fails on main: Rosie's msg.ro) |
+
+## Pass 6 Dec ~09:20 Vilnius (stamp 2026120611)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| Codex batch 7 (a8d392f) | reviewed diff by diff | 1 | TAKEN (10): r29 B01 log footing, r16 C03 class waits for school hours, r19 B02 Hard flag raised, r5 B02 one wrong mark counts once, r11 B02 rug heights, r23 B05/B06 sidestep and sprint for watchers (`zp`/`rn` optional presence), r28 B02 salon customer walks out (`sx`), r7 B05 zip-line handle for watchers, r1 B02 shelf boards inset. Skipped by Codex: r10 C06 (bytes) |
+| r30 C01 Mafia body tap on someone who can't be picked locks in another person | likely (Codex: `mfTapScene` falls back to nearest pickable) | 2 | main chat (claude/mafia-v3): FIXLIST |
+| r30 A02 a friend's crop change rebuilds their whole house | yes: `gd` is part of the house key in `laneRefresh` | 2 | FIXED: crops in their own baked group (`laneCrops`); a crop change rebuilds only that group |
+| r30 B01, B02, B03, B04, A01 | real per report (code paths named) | 1 | FIXLIST |
