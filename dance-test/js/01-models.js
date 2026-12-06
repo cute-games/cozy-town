@@ -167,7 +167,10 @@ const ACCS={bow:{n:'Pink bow',i:'🎀',s:'head'},hat:{n:'Party hat',i:'🥳',s:'
   cape:{n:'Super cape',i:'🦸',s:'back'},wings:{n:'Fairy wings',i:'🧚',s:'back'},bpack:{n:'Tiny backpack',i:'🎒',s:'back'}};
 const PSLOTS=[['head','🎩','Head'],['neck','🧣','Neck'],['face','👓','Face'],['back','🦸','Back']];
 function petOutfit(d){if(!d)return{};if(!d.outfit||typeof d.outfit!=='object'){d.outfit={};if(d.acc&&ACCS[d.acc])d.outfit[ACCS[d.acc].s]=d.acc;}d.acc=null;for(const k in d.outfit)if(!ACCS[d.outfit[k]])delete d.outfit[k];return d.outfit;}
-function addOutfit(m,d){const o=petOutfit(d);for(const [sl] of PSLOTS)if(o[sl])addAcc(m,o[sl]);}
+function addOutfit(m,d){const o=petOutfit(d),slots=m.outfit||(m.outfit={});for(const [sl] of PSLOTS){const k=o[sl],old=slots[sl];if(old?.k===k)continue;
+  if(old){for(const g of old.parts){if(g.parent)g.parent.remove(g);mpFreeAv(g);}delete slots[sl];}if(!k||!m.head)continue;
+  const parents=[...new Set([m.head,m.b,...(m.segs||[])])],n=parents.map(g=>g.children.length);addAcc(m,k);
+  slots[sl]={k,parts:parents.flatMap((g,i)=>g.children.slice(n[i]))};}}
 function addAcc(p,acc){if(!acc||!p.head)return;const h=p.head,t=PET_FIT[p.type]||p.type,top={dog:.25,cat:.22,bunny:.15,hamster:.1}[t]||.2;
   if(acc==='bow'){const g=new THREE.Group();g.position.set(.075,top+.02,.02);g.rotation.set(0,.25,-.3);h.add(g);bowShape(g,.6,'#ff7aa8',{ol:.008});bake(g,false);}
   else if(acc==='hat'){const g=new THREE.Group();g.position.set(0,top,0);g.rotation.z=.15;h.add(g);cone(g,.09,.22,'#b79cff',0,0,0,{seg:14,ol:.012});

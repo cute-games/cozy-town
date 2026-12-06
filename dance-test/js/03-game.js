@@ -195,12 +195,12 @@ function shopOpen(id){return!SHUT[id]||(LONG_SHOP[id]?longOpen():isDaytime());}
 function opensAt(id){return LONG_SHOP[id]?LONG_ON:DAY_ON;}
 function workAt(){return`🌙 Work starts at ${DAY_ON}:00 ☀️`;}
 /* a closed shop: the door says so and you stay outside; inside you can still look, but buying waits for the morning */
-function shutNote(id){return shopOpen(id)?'':`<p class="note">🌙 <b>Closed now.</b> You can look, but buying starts again at ${opensAt(id)}:00 ☀️</p>`;}
+function shutNote(id){return !SHUT[id]?'':`<p class="note" data-shop-hours="${id}"${shopOpen(id)?' hidden':''}>🌙 <b>Closed now.</b> You can look, but buying starts again at ${opensAt(id)}:00 ☀️</p>`;}
 function shutBuy(id){if(shopOpen(id))return false;const s=SHUT[id],K=KEEPERS.find(k=>k.name===s[1]);if(K)K.p.wave=1.2;SFX.no();toast(`🌙 ${s[1]}: “Sorry, we're closed! Come back at ${opensAt(id)}:00 ☀️”`,3.4);return true;}
 function shutDoors(){for(const id in SHUT){const t=LOC.city.inter.find(t=>t.label==='Go into the '+SHUT[id][0]);if(!t||t.shut)continue;const a=t.act,ic=t.icon;t.shut=1;
   t.icon=()=>shopOpen(id)?ic:'🌙';t.say=()=>shopOpen(id)?'':`🌙 Closed · opens at ${opensAt(id)}:00`;t.act=()=>{if(shopOpen(id)){a();return;}SFX.no();toast(`🌙 The ${SHUT[id][0]} is closed now. It opens at ${opensAt(id)}:00 ☀️`,3.6);};}}
 let DAYW=null,DAYQ=null;
-function dayTick(){const d=isDaytime()+':'+longOpen();if(DAYW===null){DAYW=d;shutDoors();return;}if(d!==DAYW){DAYW=d;DAYQ=CUR&&SHUT[CUR.id]&&!shopOpen(CUR.id)?CUR.id:null;const sell=UI.open&&$('card').querySelector('[data-a=fsell]');if(sell)sell.disabled=!shopOpen('market');}   /* (a shop's own closing time: 20:00, or 23:00 for the long-hours six) */
+function dayTick(){const d=isDaytime()+':'+longOpen();if(DAYW===null){DAYW=d;shutDoors();return;}if(d!==DAYW){DAYW=d;DAYQ=CUR&&SHUT[CUR.id]&&!shopOpen(CUR.id)?CUR.id:null;const sell=UI.open&&$('card').querySelector('[data-a=fsell]');if(sell)sell.disabled=!shopOpen('market');const note=UI.open&&$('card').querySelector('[data-shop-hours]');if(note)note.hidden=shopOpen(note.dataset.shopHours);}   /* (a shop's own closing time: 20:00, or 23:00 for the long-hours six) */
   if(DAYQ&&(fading||$('toast').classList.contains('show')))return;const q=DAYQ;DAYQ=null;   /* closing time waits for a fade or a message on screen */
   if(q&&CUR&&CUR.id===q&&!shopOpen(q)){const s=SHUT[CUR.id],K=KEEPERS.find(k=>k.name===s[1]);if(K)K.p.wave=1.2;SFX.talk();toast(`🌙 ${s[1]}: “It's closing time! Buying stops now. See you at ${opensAt(q)}:00 ☀️”`,4.2);}}
 /* 🏆 the Pet Show is on Saturdays from 8:00 to 20:00, like the shops (a show that already started always finishes) */
@@ -750,7 +750,6 @@ function snakeTankPose(m,e,now){const T=TANKP||(TANKP=COZY_MOVES.tankPath()),u=n
   else COZY_MOVES.play(m,'snake.path',u-38,Object.assign(o,{s:T.in[0]+(T.in[1]-T.in[0])*Math.min(1,(u-38)/5)}));}
 const HOME_NAP={bear:'bear.denNap',seal:'seal.nap'};
 function addPetActor(d){const p=new Pet(d);PET_ACTORS.push(p);return p;}
-function rebuildPet(p){const pos=p.g.position.clone(),rot=p.g.rotation.y;scene.remove(p.g);p.m=makePet(petKind(p.d),p.d.col);addOutfit(p.m,p.d);p.g=p.m.root;p.g.add(p.tag);p.g.position.copy(pos);p.g.rotation.y=rot;scene.add(p.g);p.target.obj=p.g;p.rb=undefined;}
 /* 🐾 the pet brain (pets and farm update, stage 2; the owner's rules, 30-31 Oct). ONE need: happiness (rules-dec-one-need). Moods follow the hearts
    (happiness / 20): 5 very very happy, 3-4 happy, 2 normal, 0-1 sad. Happiness only drops while you play (away or in bed = paused): about an hour of
    play from full to sad (pet decision 19); pets at home with a full bowl and a toy box or cat tree in your house lose it at half speed. Food, petting,
@@ -906,6 +905,8 @@ const vetTaken=(day,h)=>[...MP.peers.values()].some(a=>Array.isArray(a.vb)&&a.vb
 const vetWhen=(day,h)=>(day===S.day?'':wdName(day).slice(0,3)+' ')+clockStr(h)+'-'+clockStr(h+2);
 function vetTick(){const b=S.vet&&S.vet.bk;   /* hunt r6 C03: an exam that started in time keeps its booking until it ends */
 if(!b)return;const now=gameMs();
+  const tw=!VX&&MP.me?[...MP.peers.values()].find(a=>Array.isArray(a.vb)&&a.vb[0]===b.d&&a.vb[1]===b.h&&a.peer<MP.me):null;   /* (hunt r27 C01) two friends booked the same time at once: the smaller player id keeps it on both screens, the other picks again */
+  if(tw){S.vet.bk=null;change();if(PLAYING)toast(`🩺 Nurse Penny: “Oh! ${tw.nm||'A friend'} just took that time. Please pick another one!”`,4.5);if(PH.app==='vet'&&phoneOpen())renderPhone();return;}
   if(now>msAt(b.d,b.h+2)&&!VX){S.vet.bk=null;change();if(PLAYING)toast("🩺 You missed your vet time. Let's book a new one! No coins lost.",4);return;}
   if(!b.rm&&now>=msAt(b.d,b.h)-(msAt(b.d,b.h)-msAt(b.d,b.h-1))){b.rm=1;change();const nm=S.pets.filter(d=>b.ids.includes(d.id)).map(d=>d.name).join(', ')||'your pets';
     if(PLAYING)showNote('🩺 Vet time soon!',`Bring ${nm} to the vet station between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`,false,'🩺');}}
@@ -1891,13 +1892,16 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
   visitShell(L,visFloors(hm),wide);
   L.wallM.color.set(HEX.test(hm.w)?hm.w:'#ffd6e0');const fk=FLOORS[hm.f]?hm.f:'wood';
   if(L.fk!==fk){L.fk=fk;if(L.floorM.map)L.floorM.map.dispose();L.floorM.map=floorTex(fk);L.floorM.needsUpdate=true;}L.floorM.map.repeat.set(L.W/2,L.D/2);
-  for(const c of [...L.items.children])L.items.remove(c);L.dcols.length=0;L.inter=L.inter.filter(i=>i.vdoor);
-  const rows=[];L.vf=-1;L.danceFurniture=(L.danceFurniture||0)+1;for(let fl=0;fl<(L.fls?L.fls.length:1);fl++){const v=hm[fl===0?'i':fl===1?'u':'u'+fl];if(typeof v==='string'&&v)for(const row of v.split(';').slice(0,160))rows.push([row,fl]);}
-  for(const [row,fl] of rows){const [t,c,xs,zs,rs,on,sn]=row.split(','),shl=t==='shelf'&&/^s\d+$/.test(sn||''),F=FURN[t];if(!F)continue;const x=+xs,z=+zs,r=(+rs||0)&3,ox=L.ox,oz=L.oz+UPZ*fl;
+  const rows=[];for(let fl=0;fl<(L.fls?L.fls.length:1);fl++){const v=hm[fl===0?'i':fl===1?'u':'u'+fl];if(typeof v==='string'&&v)for(const row of v.split(';').slice(0,160))rows.push([row.split(','),fl]);}
+  const key=JSON.stringify([L.W,L.D,L.nfl,rows.map(([v,fl])=>[fl,...v.map((s,i)=>i===5&&FURN[v[0]]?.use==='lamp'?'':s)])]);
+  if(key===L.visItems){for(const [i,g] of L.visLamps)setLamp({g,it:{on:rows[i][0][5]==='1'}});return;}
+  L.visItems=key;L.visLamps=[];for(const c of [...L.items.children]){L.items.remove(c);const h=c.userData.halo;if(h){c.remove(h);h.material.dispose();c.userData.pool.material.dispose();}mpFreeAv(c);}
+  L.dcols.length=0;L.inter=L.inter.filter(i=>i.vdoor);L.vf=-1;L.danceFurniture=(L.danceFurniture||0)+1;
+  for(const [i,[row,fl]] of rows.entries()){const [t,c,xs,zs,rs,on,sn]=row,shl=t==='shelf'&&/^s\d+$/.test(sn||''),F=FURN[t];if(!F)continue;const x=+xs,z=+zs,r=(+rs||0)&3,ox=L.ox,oz=L.oz+UPZ*fl;
     if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>L.W||Math.abs(z)>L.D)continue;
     const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling);g.position.set(ox+x,0,oz+z);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}});g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
     if(shl)shelfShow(g,+sn.slice(1));   /* 🐚 their shells, not yours */
-    if(F.use==='lamp')setLamp({g,it:{on:on==='1'}});
+    if(F.use==='lamp'){L.visLamps.push([i,g]);setLamp({g,it:{on:on==='1'}});}
     const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat)L.dcols.push(rect);
     if(F.use==='sit'){const yaw=r*Math.PI/2+Math.PI;L.inter.push({x:ox+x,z:oz+z,r:1.7,rect,icon:'🪑',label:'Sit down',
       act:()=>{const tk=homeSeatBy(ox+x-VOX+LOC.home.ox,oz+z,false);if(tk){SFX.no();toast('🪑 Taken by '+dnNm(tk)+'!',2.4);return;}P.sit={x:ox+x,z:oz+z,yaw};P.x=P.sit.x;P.z=P.sit.z;P.yaw=yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}}}
@@ -2813,7 +2817,7 @@ function recolOpen(it,from){if(!canRecol(it))return;const F=FURN[furnOf(it)];REC
 const RECOL={it:null,from:null};
 
 const FURN_H={},FURN_L={};function furnBox(t){if(FURN_H[t]==null){const b=new THREE.Box3().setFromObject(buildFurn(t));FURN_H[t]=b.max.y;FURN_L[t]=b.min.y;}}function furnH(t){furnBox(t);return FURN_H[t];}function furnLo(t){furnBox(t);return FURN_L[t];}   /* how tall a thing stands (for ceiling lamps) */
-function selMark(it){DECO.sel=it;if(DECO.mark){scene.remove(DECO.mark);DECO.mark=null;}
+function selMark(it){DECO.sel=it;if(DECO.mark){scene.remove(DECO.mark);DECO.mark.geometry.dispose();DECO.mark.material.dispose();DECO.mark=null;}
   if(it){const L=DX().L(),R=fpRect(it.t,it.x,it.z,it.r);const m=new THREE.Mesh(new THREE.PlaneGeometry(R.x2-R.x1+.3,R.z2-R.z1+.3),new THREE.MeshBasicMaterial({color:'#ffd45c',transparent:true,opacity:.55,depthWrite:false}));
     m.rotation.x=-Math.PI/2;m.position.set(L.ox+it.x,.035,L.oz+it.z);scene.add(m);DECO.mark=m;}}
 function decoTurn(){if(!DECO.placing)return;DECO.r=(DECO.r+1)%4;SFX.tap();}

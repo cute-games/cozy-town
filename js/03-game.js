@@ -905,6 +905,8 @@ const vetTaken=(day,h)=>[...MP.peers.values()].some(a=>Array.isArray(a.vb)&&a.vb
 const vetWhen=(day,h)=>(day===S.day?'':wdName(day).slice(0,3)+' ')+clockStr(h)+'-'+clockStr(h+2);
 function vetTick(){const b=S.vet&&S.vet.bk;   /* hunt r6 C03: an exam that started in time keeps its booking until it ends */
 if(!b)return;const now=gameMs();
+  const tw=!VX&&MP.me?[...MP.peers.values()].find(a=>Array.isArray(a.vb)&&a.vb[0]===b.d&&a.vb[1]===b.h&&a.peer<MP.me):null;   /* (hunt r27 C01) two friends booked the same time at once: the smaller player id keeps it on both screens, the other picks again */
+  if(tw){S.vet.bk=null;change();if(PLAYING)toast(`🩺 Nurse Penny: “Oh! ${tw.nm||'A friend'} just took that time. Please pick another one!”`,4.5);if(PH.app==='vet'&&phoneOpen())renderPhone();return;}
   if(now>msAt(b.d,b.h+2)&&!VX){S.vet.bk=null;change();if(PLAYING)toast("🩺 You missed your vet time. Let's book a new one! No coins lost.",4);return;}
   if(!b.rm&&now>=msAt(b.d,b.h)-(msAt(b.d,b.h)-msAt(b.d,b.h-1))){b.rm=1;change();const nm=S.pets.filter(d=>b.ids.includes(d.id)).map(d=>d.name).join(', ')||'your pets';
     if(PLAYING)showNote('🩺 Vet time soon!',`Bring ${nm} to the vet station between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`,false,'🩺');}}

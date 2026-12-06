@@ -7,3 +7,6 @@
 - Batch 2 result (316f6bb): all 13 taken (stamp 2026120606).
 - Batch 3 (sent 6 Dec ~04:25 Vilnius): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01, r5 A02, r5 A03, r6 A01, r8 A01, r12 B01, r13 B01.
 - Hunt round 27 sent 6 Dec ~04:20 (vet and pet care, farm yard and animals, library and cafe row, visiting a friend's house). Note: a sent message can show "Delivery unconfirmed": press Retry, then Send again.
+- Batch 3 result (86b6546): 11 taken (stamp 2026120607); r13 B01 not taken (save size: up to 40 photos in the save).
+- Batch 4 (sent 6 Dec ~05:20 Vilnius, on top of 86b6546): r27 B01 + r18 B02, r27 B02, r2 A02, r3 A05, r4 A01, r7 A02, r8 A02, r9 A01, r9 A02, r10 A01, r10 A02, r11 A01.
+- Hunt round 27 done (ba73444: 5 finds). Round 28 sent 6 Dec ~05:18 (VERIFY batch 3 + r27; Clothes Shop and Salon, Market and Market Street, toy train and Castle hill, Photographer job; lag at the pet yard tub and stables yard).
