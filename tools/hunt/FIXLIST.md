@@ -52,7 +52,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r7 B04 you can walk through Santa | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): Santa solid |
 | r7 B05 friends see a zip-line rider upright, no handle | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
 | r7 C03 pizza timer runs while you look up the flat number | 1 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
-| r7 A01 Christmas scenery ~20k triangles at Flower Corner | 1 | lag/leak | hunt loop | SENT Codex fix worker batch 14 |
+| r7 A01 Christmas scenery ~20k triangles at Flower Corner | 1 | lag/leak | hunt loop | DONE 2026120622 (batch 14) |
 | r7 A02 VIP pizza name-tag textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r8 B01 Just me dance shows a second lane | 1 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
 | r8 A01 mirror preview geometries not freed | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
@@ -109,7 +109,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r23 A02 town distant scenery 73k tris mostly off-screen | 1 (lag) | bug | hunt loop | OPEN |
 | r23 B04 Christmas Square gifts walk-through | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): presents solid |
 | r23 B05 sidestep seen by friends as a forward walk; B06 sprint seen with walk step rate | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
-| r24 A01 shoreline 20k tris mostly off-screen at the camp, r24 A02 Pet Shop shell 33.9k off-screen | 1 (lag) | bug | hunt loop | r24 A02 DONE 2026120619 (batch 12); r24 A01 SENT batch 14 |
+| r24 A01 shoreline 20k tris mostly off-screen at the camp, r24 A02 Pet Shop shell 33.9k off-screen | 1 (lag) | bug | hunt loop | r24 A02 DONE 2026120619 (batch 12); r24 A01 DONE 2026120622 (batch 14) |
 | r23 A01 Market, r23 A02 far scenery | 1 (lag) | bug | hunt loop | OPEN |
 | r23 B04 gifts, B05 sidestep, B06 sprint (watcher view) | 1 | bug | hunt loop | B04 DONE 2026120618 (batch 11: friends kept outside the Christmas gifts); B05/B06 DONE (batch 12 recheck: already fixed) |
 | r25 C01 bus timetable misses a 4th (Welcome Bus) day | 2 | bug | hunt loop | DONE 2026120605 (whole week listed) |
@@ -207,9 +207,11 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 
 | r36 B01 sideways iPhone claw: the aim card covers all 14 capsules at Stop and Drop | 2 | bug | hunt loop | DONE 2026120619+ (6 Dec ~17:30): compact aim card (`psc aim`, like the Pet Show) and the camera looks lower on short sideways screens; measured 14/14 under the card -> 0/14 (card top 233 px, capsules 184-210 px); iPad unchanged; round 37 VERIFY |
 | r36 B02 a friend in the Toy Store aisle hides the claw tray | 2 | bug | hunt loop | DONE 2026120619+: `clawCut` hides friends in the Toy Store and their pets from your claw view (like the classroom); round 37 VERIFY |
-| r36 C01 claw: no way out once a paid try starts | 1 | bug | hunt loop | SENT Codex fix worker batch 14 |
-| r36 B03 fire engine front tyre outline breaks | 1 | bug | hunt loop | SENT batch 14 |
-| r36 B04 friend sees the rider's thighs inside the horse | 1 | bug | hunt loop | SENT batch 14 |
-| r36 A01 Fire Station 2.7k / Pizzeria 3.8k prop triangles off-screen | 1 (lag) | lag | hunt loop | SENT batch 14 (clip, no new pieces) |
+| r36 C01 claw: no way out once a paid try starts | 1 | bug | hunt loop | DONE 2026120622 (batch 14) |
+| r36 B03 fire engine front tyre outline breaks | 1 | bug | hunt loop | DONE 2026120622 (batch 14) |
+| r36 B04 friend sees the rider's thighs inside the horse | 1 | bug | hunt loop | DONE 2026120622 (batch 14) |
+| r36 A01 Fire Station 2.7k / Pizzeria 3.8k prop triangles off-screen | 1 (lag) | lag | hunt loop | DONE 2026120622 (batch 14) |
 | Batch 13 stair view: possible hitch on each climb | - | lag | hunt loop | DROPPED: batch 13 stairs undone (main chat builds the stairs) |
-| Stamp: the hunt stays at 2026120619 (the main chat uses 20+; 19 is still bigger than main's 15, so players update when #97 is merged) | - | process | hunt loop | NOTE |
+| Stamp: the hunt stays at 2026120619 (the main chat uses 20+; 19 is still bigger than main's 15, so players update when #97 is merged) | - | process | hunt loop | NOTE || r37 C03 pizza shift-end call (`dlAfter` -> `dlShut`) covers the darts aim; next tap stays in the sway phase | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r37 B01 obby pet mid-air for watchers, r37 B02 Easy sign across the view, r34 A01 farm bounds, r18 A02, r23 A02 | 1 | bug/lag | Codex batch 15 | OPEN |
+| Codex batch 14 stairs commit 7cb235d6 (landing clip materials reused) | - | stairs | main chat (claude/play-3) | NOT TAKEN: main chat owns stairs |

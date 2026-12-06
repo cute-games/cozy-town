@@ -1931,6 +1931,7 @@ function hostAnswer(ok,quiet){const q=HOST.cur;if(!q)return;HOST.cur=null;const 
   setTimeout(hostCard,700);}
 function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
   MP.t+=dt;if(MP.t>=.15){MP.t=0;if(P.sit&&P.sit.tent&&MP.me&&[...MP.peers.values()].some(a=>a.loc==='beach'&&a.zz&&a.peer<MP.me&&Math.hypot(a.rx-P.x,a.rz-P.z)<.3)){standUp();tentSleep();}   /* ⛺ (hunt r33 C02) two campers took one berth at once: the bigger id moves over (or hears the tent is full) */
+  if(P.ride?.kind==='swing'&&MP.me){const a=swingBy(P.ride.i);if(a&&a.peer<MP.me){stopRide();toast('🎠 Taken by '+a.nm+'!',2.4);}}   /* (r37 C01) two at once: the smaller id keeps the swing */
   if(P.sit&&!P.sit.bus&&MP.me)for(const a of MP.peers.values()){const q=a.st&&a.peer<MP.me&&peerSpot(a);if(q&&Math.hypot(q[0]-P.x,q[1]-P.z)<.3){standUp();toast('🪑 Taken by '+a.nm+'!',2.4);break;}}const st={nm:S.name||'Friend',lk:packLook(),loc,x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,ry:Math.round((P.sit&&P.sit.bus?P.sit.yaw:P.yaw)*100)/100,mv:P.moving?1:0,v:COZY_BUILD};if(loc.startsWith('apt'))st.ab=APT.b;   /* (hunt r21 C01) which apartment building: floors of all buildings share one room id */   /* v: my version stamp (run 4, job 2): a friend with none or a smaller one shows ⏳ older version */   /* (on the bus your body faces forward on the seat, wherever you look) */
     {const b=LOC.city.ball,m=S.match||{l:0,r:0,v:0},r2=v=>Math.round(v*100)/100;st.sc=[m.l|0,m.r|0,m.v|0];st.bl=BS.mine&&b?[r2(b.x),r2(b.z),r2(b.vx),r2(b.vz),BS.k,Math.round((b.reset||0)*10)/10]:null;}
     st.zp=P.ride?.kind==='zip'?1:null;st.zi=st.zp?TP.zips.indexOf(P.ride.Z):null;st.rn=P.moving&&P.run?1:null;st.zz=zzIn()?1:null;st.ob=nsMine()?1:null;st.aw=AW.on?1:null;st.cp=loc==='beach'&&S.beach&&S.beach.camp?1:null;   /* ⛺ (hunt r24 C01) my campsite stands: friends on the beach see it too */   /* 🌙 ob: in my own bed at home (the night skip) */
@@ -2611,10 +2612,10 @@ function setupInput(){
   addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||document.body.classList.contains('away'))return;IN.keys[e.code]=true;
     if(DANCE.on&&DN_KEYS[e.code]!==undefined){e.preventDefault();if(!e.repeat||!DANCE.style)dnPress(DN_KEYS[e.code]);return;}   /* 🕺 the dance-off takes the arrows (run 4, job 17) */   /* away title: keys only press Play */
     if(DN_TEST)return;
-    if(e.code==='Escape'){if(UI.open&&!UI.lock)closePanel();else if(DECO.placing)decoCancel();else if(PHO.on)ACT.ptlater();return;}
+    if(e.code==='Escape'){if(clawAiming())ACT.clawgiveup();else if(UI.open&&!UI.lock)closePanel();else if(DECO.placing)decoCancel();else if(PHO.on)ACT.ptlater();return;}
     if(MAPV.on&&UI.open&&mapKeys(e))return;   /* 🗺️ + − zoom, arrows move the map, M closes it */
     if(CUT&&CUT.show&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){e.preventDefault();ACT.pstap();return;}
-    if(CUT&&CUT.claw&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){e.preventDefault();ACT.clawtap();return;}
+    if(CUT&&CUT.claw&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){if(e.code!=='KeyE'&&e.target?.dataset?.a==='clawgiveup')return;e.preventDefault();ACT.clawtap();return;}
     if(!PLAYING||UI.open)return;
     if(DT.on&&(e.code==='Space'||e.code==='KeyE'||e.code==='Enter')){e.preventDefault();if(!e.repeat)dtTap();return;}   /* 🎯 Darts 2 */
     if(e.code==='Space'){e.preventDefault();if(PHO.on)ACT.ptsnap();else jump();}if(PHO.on&&(e.code==='Equal'||e.code==='NumpadAdd'))ACT.ptzoom('+');if(PHO.on&&(e.code==='Minus'||e.code==='NumpadSubtract'))ACT.ptzoom('-');if(PHO.on&&e.code==='KeyN')ptNextBg();   /* 📸 Space snaps, + and - zoom, N the next background (run 4, job 15) */
@@ -2667,7 +2668,8 @@ function pumpSwing(){const r=P.ride;if(!r||r.kind!=='swing')return;audioInit();
   if(r.pumps%5===0)SFX.whee();else SFX.tap();const b=$('bJump');b.classList.remove('pump');void b.offsetWidth;b.classList.add('pump');}
 function swingUI(){const on=!!(P.ride&&P.ride.kind==='swing'&&PLAYING);if(on!==swOn){swOn=on;document.body.classList.toggle('swinging',on);$('swMeter').hidden=!on;if(!on){swFull=false;$('swMeter').classList.remove('full');}}
   if(on){const f=Math.max(0,Math.min(1,(P.ride.amp-.18)/(SW_MAX-.18)));$('swFill').style.height=(f*100).toFixed(1)+'%';const full=P.ride.amp>=1.33;if(full!==swFull){swFull=full;$('swMeter').classList.toggle('full',full);}}}
-function startSwing(i){if(P.ride||!PLAYING)return;P.ride={kind:'swing',i,t:0,amp:.18,base:.18,boost:0,pumps:0};P.sit=null;P.jy=0;P.vy=0;P.yaw=0;P.pitch=.05;SFX.pop();SFX.whee();toast(TOUCHY?'Wheee! Tap ⬆️ to go higher! Move to get off.':'Wheee! Press Space to go higher! Move to get off.',3);addXP('sport',3);qEvent('swing');swingUI();}
+const swingBy=i=>{for(const a of MP.peers.values())if(a.pg&&a.pg[0]===i)return a;};   /* hunt r37 C01: a friend's swing (presence pg) is taken */
+function startSwing(i){if(P.ride||!PLAYING)return;{const a=swingBy(i);if(a){toast('🎠 Taken by '+a.nm+'!',2.4);return;}}P.ride={kind:'swing',i,t:0,amp:.18,base:.18,boost:0,pumps:0};P.sit=null;P.jy=0;P.vy=0;P.yaw=0;P.pitch=.05;SFX.pop();SFX.whee();toast(TOUCHY?'Wheee! Tap ⬆️ to go higher! Move to get off.':'Wheee! Press Space to go higher! Move to get off.',3);addXP('sport',3);qEvent('swing');swingUI();}
 function startSlide(){if(P.ride||!PLAYING)return;
   const k=[[P.x,1.5,P.z,P.yaw,P.pitch],[-39.0,1.5,30.75,Math.PI,.15],[-39.0,3.3,31.55,Math.PI,.3],[-39.0,2.65,32.5,Math.PI,-.45],[-39.0,.9,35.2,Math.PI,-.25],[-39.0,1.5,36.45,Math.PI,0]];   /* (stage 5: the slide moved 1.8 m west, 2 m back) */
   P.ride={kind:'slide',k,d:[.45,1.0,.45,.95,.45],seg:0,t:0};P.sit=null;P.jy=0;P.vy=0;SFX.pop();addXP('sport',4);qEvent('slide');}
@@ -2834,7 +2836,7 @@ function selMark(it){DECO.sel=it;if(DECO.mark){scene.remove(DECO.mark);DECO.mark
 function decoTurn(){if(!DECO.placing)return;DECO.r=(DECO.r+1)%4;SFX.tap();}
 function decoPlace(){if(!DECO.placing||!DECO.valid)return;const X=DX(),it=DECO.placing;it.x=DECO.x;it.z=DECO.z;it.r=DECO.r;delete it._from;delete it.mv;if(X.put)X.put(it);X.list().push(it);X.add(it);
   decoGhostOff();DECO.placing=null;DECO.valid=false;SFX.pop();
-  if(X===HOMEX){doneTask('decor');qEvent('decor');qEvent('place:'+furnOf(it));if(FLOWER_TYPES.includes(it.t)){qEvent('placeflower');addXP('garden',4);}else addXP('decor',3);}
+  if(X===HOMEX){doneTask('decor');qEvent('decor');qEvent('place:'+furnOf(it));if(FLOWER_TYPES.includes(it.t)){if(!it.pq){it.pq=1;qEvent('placeflower');addXP('garden',4);}}else addXP('decor',3);}   /* hunt r37 C02: a plant counts (and gives garden XP) the first time it is put in the house, not again on a move */
   else{addXP('decor',2);dcardUpd();jobHud(true);}change();renderBar();}
 function decoCancel(){if(!DECO.placing)return;const X=DX(),it=DECO.placing;
   if(X===HOMEX){delete it.f;S.home.store.push(it);}else if(it._from){Object.assign(it,it._from);delete it._from;X.list().push(it);X.add(it);}
@@ -2994,12 +2996,11 @@ function farmExtra(a,pr){if(a.loc==='city'&&Array.isArray(pr.ff))for(const f of 
 function farmPeer(a,dt,vis){const on=!!(a.rd&&vis&&CUR&&CUR.id==='city');if(on&&(!a.fh||a.fhc!==a.rd[0]%4)){if(a.fh){scene.remove(a.fh.root);mpFreeAv(a.fh.root);}a.fhc=a.rd[0]%4;a.fh=farmModel('fa.horse.adult.'+a.fhc);scene.add(a.fh.root);}
   if(a.fh)a.fh.root.visible=on;const H=a.rd?FARM.hs[a.rd[0]]:null;
   if(on)farmLiveAll();
-  if(!on){if(a.fhOn&&!a.rd){a.fhOn=false;const B=FARM.hs[a.rdi];if(B&&B.st==='peer'){B.x=a.x;B.z=a.z;if(!hnAdd([B.i,Math.round(a.x*100)/100,Math.round(a.z*100)/100,Math.round(gameMs())]))B.st='back';B.m.root.visible=true;}}return;}   /* (a friend on an older version sends no rh: their horse walks home from where they got off) */a.fhOn=true;a.rdi=a.rd[0];if(H&&H.st!=='me'){H.st='peer';H.m.root.visible=false;if(H.far)H.far.visible=false;}
+  if(!on){if(a.fhOn)for(const [i,l] of a.av.legs.entries())l.position.x=i?.105:-.105;if(a.fhOn&&!a.rd){a.fhOn=false;const B=FARM.hs[a.rdi];if(B&&B.st==='peer'){B.x=a.x;B.z=a.z;if(!hnAdd([B.i,Math.round(a.x*100)/100,Math.round(a.z*100)/100,Math.round(gameMs())]))B.st='back';B.m.root.visible=true;}}return;}   /* (a friend on an older version sends no rh: their horse walks home from where they got off) */a.fhOn=true;a.rdi=a.rd[0];if(H&&H.st!=='me'){H.st='peer';H.m.root.visible=false;if(H.far)H.far.visible=false;}
   const now=gameMs()/1000,R=a.av.root,g={i:'idle',w:'walk',t:'trot',g:'gallop',j:'jump'}[a.rd[1]]||'idle';a.fhd=(a.fhd||0)+Math.hypot(a.x-(a.fhx??a.x),a.z-(a.fhz??a.z));a.fhx=a.x;a.fhz=a.z;
   a.fh.root.position.set(a.x,0,a.z);a.fh.root.rotation.y=a.rd[2];if(g==='jump'&&a.fjt==null)a.fjt=now;if(g!=='jump')a.fjt=null;
   const pl=COZY_MOVES.play(a.fh,g==='idle'?'horse.idle':'horse.'+g,g==='jump'?now-a.fjt:now,{dist:a.fhd,fast:true});
-  R.position.y+=FARM_SEAT-.62+((pl&&pl.lift)||0);R.rotation.y=a.rd[2];for(const [i,l] of a.av.legs.entries()){const s2=i?1:-1;l.rotation.set(RIDE_POSE_X,0,s2*.2);}}
-const RIDE_POSE_X=-.3;
+  R.position.y+=FARM_SEAT-.62+((pl&&pl.lift)||0);R.rotation.y=a.rd[2];for(const [i,l] of a.av.legs.entries()){const s2=i?1:-1;l.position.x=s2*.18;l.rotation.set(-.42,0,s2*.86);}}
 /* 🐴 horses in town (24 Nov 2026, the owner: "ride the horse around the town; when we hop off, the horses walk at normal walking speed, on the pavements and
    zebra crossings, back to the farm; more horses merge into pairs or more, like a gang of horses going home"; it replaces his 30 Oct rule "near town the horse
    refuses"). One walking map, made once in small slices after the town is built (0.5 m squares over the town and the farm): pavements, zebra crossings, the park's

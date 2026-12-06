@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 20:25 Vilnius
+- Codex: round 37 done (5 finds, all rechecks pass); round 38 sent. Fix worker: batch 14 taken (6 of 7; its stairs part left to the main chat); batch 15 sent.
+- Fixed: two players can no longer sit on one swing; moving a plant no longer counts as a second plant for Flower house (or gives garden XP again); claw has a Give up button; rider legs outside the horse; fire engine tyre outline.
+- Triangles saved: beach camp 35.5k -> 19k, Fire Station exit 3.3k -> 0.6k, Pizzeria exit 4.4k -> 0.6k, Christmas square ~5k less.
+- Open: obby dog floats for watchers, Tree Park sign in view (batch 15); stairs -> main chat; darts: pizza call covers the aim, two players one board; Mafia rows -> main chat. Fix list: 47 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120622; quick kit: same fails as main; split check PASS)
+
 ## Sun 6 Dec, 18:30 Vilnius
 - Codex: round 36 done (6 finds, all rechecks PASS); round 37 sent. Fix worker: batch 13 taken (9 of 10: its stairs fix undone, the main chat owns stairs); batch 14 sent.
 - Fixed: on a sideways iPhone the claw machine card no longer hides the capsules; a friend in the Toy Store aisle no longer blocks your claw view. Main (stamp 20) merged in.

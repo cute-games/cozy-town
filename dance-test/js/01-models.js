@@ -891,7 +891,8 @@ function bldAt(g,x,z,rot,o){const p=new THREE.Group();p.position.set(x,0,z);p.ro
 function fireTruck(g,x,z,ry){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);
   box(p,2.0,1.1,5.2,'#ff4d4d',0,.45,0);box(p,1.9,1.0,1.6,'#ff4d4d',0,1.4,1.6);box(p,1.92,.5,1.2,'#a9dcff',0,1.75,1.75,{ol:false});box(p,1.65,.5,.07,'#a9dcff',0,1.75,2.42,{ol:false});
   box(p,1.6,.12,3.2,'#d8dcea',0,1.6,-.9);for(let i=0;i<6;i++)box(p,1.4,.06,.08,'#ffffff',0,1.72,-2.3+i*.5,{ol:false});
-  for(const sx of[-.95,.95])for(const sz of[-1.7,1.6])cyl(p,.42,.42,.3,'#3d3550',sx,.42,sz,{rz:Math.PI/2,center:true,seg:14});
+  for(const sx of[-.95,.95])for(const sz of[-1.7,1.6]){const tire=cyl(p,.42,.42,.3,'#3d3550',sx,.42,sz,{rz:Math.PI/2,center:true,seg:14,ol:false});   /* the rim sits on the exposed face, clear of the chassis */
+    const rim=new THREE.RingGeometry(.413,.445,14);rim.rotateY(sx>0?-Math.PI/2:Math.PI/2);const ink=new THREE.Mesh(rim,OL);ink.position.copy(tire.position);ink.position.x+=Math.sign(sx)*.151;p.add(ink);}
   sph(p,.14,'#7cc8ff',-.5,2.45,1.6,{ws:8,hs:6,ol:.012});sph(p,.14,'#ff4d4d',.5,2.45,1.6,{ws:8,hs:6,ol:.012});box(p,1.7,.25,.05,'#ffffff',0,.75,2.62,{ol:false});}
 function hedge(g,x1,z1,x2,z2,L){box(g,Math.abs(x2-x1),1.05,Math.abs(z2-z1),'#5fbf74',(x1+x2)/2,0,(z1+z2)/2,{ol:.04,cap:.14,capDrop:.095});if(L)col(L,x1,z1,x2,z2);}
 /* a block standing on the grass whose ink shell (t thick) starts 1.5 cm above the ground: the shell's underside can't flicker through the grass */

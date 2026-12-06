@@ -436,3 +436,14 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | Codex batch 13 (b795af7c): r35 B02 teacher's pets (`a.tc`), r35 B03 papers, r4 A02 Map hold, r3 A03/A04, r13 A02, r15 A01, r6 A02, r25 A03 culls | read every diff; Map: the town picture is held while the Map is open | 1-2 | TAKEN by merge |
 | Codex batch 13 stairs (a2204fbe) | the main chat builds the stairs fix on claude/play-3 (owner 14:46: "Main chat fixed the flats/house/vet ones"), same lines (`stairEnd`, `hclimb`) | 2 | taken, then UNDONE (462a77dd) so the two fixes don't clash; stairs reports go to the main chat |
 | Owner 14:46 scuff checklist (unlit glowing ceilings, askew plates, stairs into walls) | noted | - | added to the round 38 message (round 37 was already sent) |
+
+
+## Pass 6 Dec ~19:20 Vilnius (stamp 2026120622)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r37 rechecks (build 2026120621) | r36 B01/B02 claw, batch 13 classrooms, batch 13 culling (96 views, 0 pixels changed), Map hold all PASS; stairs still face a wall (main chat owns stairs) | - | noted |
+| r37 C01 two players on one swing | yes: `startSwing` had no check; presence `pg` carries the swing index | 2 | FIXED: a swing a friend sits on says "Taken by ..."; two at once: the smaller id keeps it (`swingBy`, `mpTick`) |
+| r37 C02 Flower house: moving one plant counts as a second plant (+ garden XP again) | yes: `decoPlace` sent `placeflower` on every placement, a move included | 2 | FIXED: a plant counts and gives garden XP only the first time it is put in the house (`it.pq`) |
+| r37 B01 watcher sees the dog in mid-air on the obby, B02 Easy sign in the view | likely | 1 | Codex fix worker batch 15 |
+| r37 C03 pizza shift-end call covers the darts aim | yes (`dlAfter` guard has no darts) | 1 | main chat (darts) - FIXLIST |
+| Codex batch 14 (d4ca04cb): r36 C01 claw Give up, r36 A01/r7 A01/r24 A01 culls, r36 B04 rider legs, r36 B03 tyre outline | read every diff | 1 | TAKEN (cherry-pick); 7cb235d6 stairs NOT taken (main chat owns stairs) |

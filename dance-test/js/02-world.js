@@ -596,7 +596,7 @@ function buildBeach(){
   bench(st,3,-7,Math.PI/2);colC(L,3,-7,.75);   /* (2 seats, like every bench) */
   busStopBeach(L,st);   /* 🚌 the bus stop by the gate and a ⛺ camp spot */
   buildCourt(L,st);
-  bake(st,true,32);
+  bake(st,true,32,null,4);
   /* the sand castle: every tap adds a part */
   {const C=new THREE.Group();C.position.set(-2,0,3);L.g.add(C);const SD='#e9c88f',SD2='#dcb878',parts=[];for(let i=0;i<6;i++){const p=new THREE.Group();C.add(p);parts.push(p);}
    disc(parts[0],1.7,'#efd29c',0,.01,0,{seg:24});cyl(parts[0],.2,.15,.3,'#ff6b6b',1.75,0,.9,{seg:10,ol:.015});box(parts[0],.06,.36,.04,'#7cc8ff',1.95,0,.45,{rz:.4,ol:.01});box(parts[0],.16,.16,.03,'#7cc8ff',2.03,0,.45,{ol:.01});
@@ -1903,7 +1903,7 @@ function buildFireStation(){const {L,sh,pr}=room('fire',1500,'#f6dcd6','concrete
   cyl(pr,.32,.32,.7,'#ff4d4d',5.6,1.2,-3.6,{rz:Math.PI/2,center:true,seg:16});col(L,5.2,-4.0,6,-3.2);
   box(pr,.62,.62,.05,'#d3262f',1.7,2.3,-4.45,{ol:.012});cyl(pr,.07,.07,.2,'#8f6244',1.7,2.3,-4.38,{rx:Math.PI/2,center:true,seg:6,ol:false});sph(pr,.28,'#ffd45c',1.7,2.3,-4.28,{s:[1,1,.6],ws:12,hs:8});inter(L,{x:1.7,z:-3.5,r:1.7,icon:'🔔',label:'Ring the bell',act:()=>{SFX.honk();floatText('🔔',L.ox+1.7,2.6,L.oz-4.1,{h:.6});toast('DING DING DING! 🔔',2.4);}});
   const b1=signPlane('🚒 Fire Station',4.8,.55,'#ffffff','#d94b4b');b1.position.set(-1.5,2.8,-4.42);L.g.add(b1);
-  bake(sh,false);bake(pr,true);return L;}
+  bake(sh,false);bake(pr,true,0,null,1);return L;}
 function pizzaModel(g,x,y,z,k){cyl(g,.3,.3,.05,'#e8a85c',x,y,z,{seg:18,ol:.012});cyl(g,.25,.25,.02,k===2?'#ffe9a8':'#ffd45c',x,y+.05,z,{seg:18,ol:false});
   for(let i=0;i<6;i++){const a=i/6*TAU+.3,r=i%2?.15:.09;cyl(g,.042,.042,.015,k===1?'#5fbf74':'#d9483b',x+Math.cos(a)*r,y+.07,z+Math.sin(a)*r,{seg:8,ol:false});}}
 function pizzaBox(g,x,y,z){box(g,.62,.09,.62,'#ffffff',x,y,z,{ol:.012});box(g,.3,.004,.3,'#ff6b6b',x,y+.09,z,{ol:false});}
@@ -1974,7 +1974,7 @@ function buildPizzeria(){const {L,sh,pr}=room('pizza',1600,'#fff0e0','pizza');
   const mb=menuBoard(2.6,1.4,'Pizza!',[['🍕 Pizza',fpr('pizza')],['🍕 Pizza slice',fpr('slice')],['🥖 Garlic bread',fpr('garlic')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.3,'#ffffff'],[-3.2,1.6,'#ff6b6b']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);pizzaModel(pr,tx,.78,tz,tx>0?2:0);
     seatAt(L,pr,tx-1.05,tz,Math.PI/2,WOOD);seatAt(L,pr,tx+1.05,tz,-Math.PI/2,WOOD);}
-  bake(sh,false);bake(pr,true);return L;}
+  bake(sh,false);bake(pr,true,0,null,1);return L;}
 function buildStudio(){BENCH_L=null;const L=makeLoc('studio','in',700,0,[-4,-4,4,4]);const g=new THREE.Group();L.g.add(g);
   cyl(g,1.25,1.25,.08,'#ffd6ec',0,0,0,{seg:40,ol:.03});cyl(g,.9,.9,.09,'#ffe9f4',0,0,0,{seg:40,ol:false});
   const r=seeded(11),C=['#ff7aa8','#ffd45c','#5fd4b0','#7cc8ff','#b79cff'];
