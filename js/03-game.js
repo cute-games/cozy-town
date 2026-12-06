@@ -2055,7 +2055,7 @@ function segFree(L,a,b){const len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,M
 class Shopper{
   constructor(id,cfg){this.L=LOC[id];this.cfg=cfg;this.p=bakePerson(makePerson(randomLook()));this.g=this.p.root;scene.add(this.g);const fr=cfg.spots.map((s,j)=>j).filter(j=>!SHOPPERS.some(o=>o.L===this.L&&o.i===j));this.i=fr.length?pick(fr):Math.floor(Math.random()*cfg.spots.length);
     const s=cfg.spots[this.i];this.x=this.L.ox+s[0];this.z=this.L.oz+s[1];this.face=s[2]||0;this.next=-1;this.wait=rand(0,5);this.moving=false;
-    this.target={x:0,z:0,r:2,icon:'👋',label:'Say hi',obj:this.g,act:()=>{this.p.wave=1.2;SFX.talk();toast('“'+pick(['I love this shop!','Shopping is so fun!','This is my favorite store!','Have you tried the new stuff?','Hi! Nice to see you here!'])+'”',2.6);}};}
+    this.target={x:0,z:0,r:2,icon:'👋',label:'Say hi',obj:this.g,act:()=>{this.p.wave=1.2;SFX.talk();toast('“'+pick(id==='library'?['I love reading here!','Have you found a good book?','I wonder what I should read next.']:['I love this shop!','Shopping is so fun!','This is my favorite store!','Have you tried the new stuff?','Hi! Nice to see you here!'])+'”',2.6);}};}
   update(dt){const open=S.time>=8&&S.time<20,here=CUR===this.L;this.g.visible=open&&here;if(!open)return;
     if(this.wait>0){this.wait-=dt;this.moving=false;}
     else{if(this.next<0){const nb=this.cfg.adj[this.i].filter(j=>!SHOPPERS.some(o=>o!==this&&o.L===this.L&&(o.i===j||o.next===j)));this.next=nb.length?pick(nb):this.i;}   /* 🛍️ never two shoppers on one spot (one hid the other's 👋 Say hi) */
