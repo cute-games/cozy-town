@@ -2319,9 +2319,9 @@ function dnLaneDraw(now=performance.now()/1000){
   F.projector.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   dnProjectBody(F,F.sides[0],D.me);
   dnProjectBody(F,F.sides[1],(dnSolo()?D.bot:MP.peers.get(D.partner))?.av);
-  for(let side=1;side>=0;side--)dnLaneLabel(g,F,F.sides[side],side,now,calm);
+  for(let side=D.bot?.alone?0:1;side>=0;side--)dnLaneLabel(g,F,F.sides[side],side,now,calm);
   g.save();g.beginPath();g.rect(0,F.bandTop,F.width,Math.max(1,F.bandBottom-F.bandTop));g.clip();
-  dnLaneSide(g,F,F.sides[1],1,t,now,calm);dnLaneSide(g,F,F.sides[0],0,t,now,calm);
+  if(!D.bot?.alone)dnLaneSide(g,F,F.sides[1],1,t,now,calm);dnLaneSide(g,F,F.sides[0],0,t,now,calm);
   g.restore();
   for(let side=1;side>=0;side--){
     const L=F.sides[side];
