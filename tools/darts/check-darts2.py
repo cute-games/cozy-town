@@ -28,6 +28,9 @@ async def throw(P,g,frames,how,shots=None,tag=''):
         got=await g.ev("()=>({ph:DT.ph,h:DT.h,y:DT.y,p:DT.p})")
         lock=got['h'] if ph=='h' else got['y'] if ph=='v' else got['p']
         good=abs(lock-v0)<1e-9 and got['ph']!=ph; ok=ok and good; vals.append((ph,round(v0,3),round(lock,3),got['ph']))
+    if shots and 'f' in shots:
+        await g.step(5); await g.shot(f'{tag}-own-dart-flying',both=False)
+        await g.step(5); await g.shot(f'{tag}-hit-bubble',both=False)
     await g.step(4)
     l1=await g.ev("()=>[DT.h,DT.y,DT.p]")
     ok=ok and l1==[*l1]
@@ -65,7 +68,7 @@ async def main():
         await A.shot('A-start',both=True)
         # A round 1 while B and C watch
         plan=[(7,3,9),(4,6,5),(10,8,8),(3,3,7),(6,5,9),(12,2,6),(5,7,8),(8,4,9),(2,9,7)]
-        ok,v=await throw(P,A,plan[0],'tap',shots='hvp',tag='A1'); note(ok,'A: each meter stops on the tap (iPad touch) and stays put',v)
+        ok,v=await throw(P,A,plan[0],'tap',shots='hvpf',tag='A1'); note(ok,'A: each meter stops on the tap (iPad touch) and stays put',v)
         # watch the flick from the side
         for i in range(10):
             await both(P,1,.03)
@@ -89,7 +92,7 @@ async def main():
             ai=3+i if 3+i<9 else None
             if ai is not None:
                 ok,_=await throw(P,A,plan[ai],'tap'); k+=0 if ok else 1
-            ok,_=await throw(P,B,bplan[i],'tap',shots=('hvp' if i==0 else None),tag='B1'); k+=0 if ok else 1
+            ok,_=await throw(P,B,bplan[i],'tap',shots=('hvpf' if i==0 else None),tag='B1'); k+=0 if ok else 1
             if i in (1,6):
                 await both(P,3,.05); await C.shot('C-watch-both-playing-'+str(i),both=(i==1))
             if i==4:
@@ -118,7 +121,7 @@ async def main():
         note(rb['open'] and rb['cards']==2,'B: the end score screen shows both',rb)
         sides=[await g.ev("()=>{const a=document.querySelector('#card .dtRC.me .nm'),b=document.querySelector('#card .dtRC.you .nm');return [a&&a.textContent,b&&b.textContent,[...document.querySelectorAll('#card .ribbon')].map(r=>r.textContent)]}") for g in (A,B)]
         note('DON' in sides[0][0] and 'DON' in sides[1][0] and 'ROSE' in sides[0][1] and 'ROSE' in sides[1][1],'same player on the same side on both screens (board 1 left)',sides)
-        note((tie and sides[0][2]==['DRAW','DRAW']) or (not tie and sides[0][2]==['WINNER']),'ribbon: WINNER, or DRAW on both cards for a tie',sides[0][2])
+        note((tie and sides[0][2]==[] and 'Draw' in ra['txt']) or (not tie and sides[0][2]==['WINNER']),'WINNER ribbon, or a tie says Draw once (no ribbons)',sides[0][2])
         await A.shot('A-result',both=True); await B.shot('B-result',both=True); await C.shot('C-end-watch',both=False)
         top=await C.ev("()=>dtTop()")
         names=[e['n'] for e in top]
