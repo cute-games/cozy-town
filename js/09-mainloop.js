@@ -3001,7 +3001,7 @@ function santaBuild(L,G,XT){
   bake(p.b,false);for(const joint of joints)bake(joint,false);bake(coin,false);
 
   const x=XT[0]+2.95,z=XT[1]-.5;
-  p.root.position.set(x,0,z);p.root.rotation.y=.06;G.add(p.root);HOL.santa=p;HOL.santaXZ=[L.ox+x,L.oz+z];holPiece('santa',x,z,0);HOL.n++;
+  p.root.position.set(x,0,z);p.root.rotation.y=.06;G.add(p.root);HOL.santa=p;HOL.santaXZ=[L.ox+x,L.oz+z];holPiece('santa',x,z,0);colC(L,x,z,.49);HOL.cols.push(L.cols[L.cols.length-1]);HOL.n++;
   inter(L,{x,z,r:2.2,icon:'🎅',label:'Talk to Santa',act:santaTalk,obj:p.root,hol:1});
 }
 function santaWave(p,t){
