@@ -1130,3 +1130,8 @@ body.mfGame #mfBanner,body.mfGame #mfBanner.show{white-space:normal;text-overflo
 #mfTags .mfTag i.rx{font-size:60px;animation-name:mfRx2}
 @keyframes mfRx2{0%{transform:scale(.3);opacity:0}12%{transform:scale(1.3) rotate(-10deg);opacity:1}20%{transform:scale(1) rotate(10deg)}28%{transform:rotate(-6deg)}36%{transform:rotate(0)}85%{opacity:1}100%{opacity:0}}
 @media (max-height:500px) and (orientation:landscape){#mfRev .rc u{bottom:auto;top:-14px;font-size:10px}#mfTags .mfTag i.rx{font-size:38px}}
+#mfHud .mfStamp.t small{color:#1f5a3a}#mfHud .mfStamp.m small{color:#fff}
+#mfHud .mfStamp small{font-size:26px;font-weight:900}
+@media (max-height:500px) and (orientation:landscape){#mfHud .mfStamp{font-size:20px;top:72%;padding:4px 14px;border-width:4px;transform:translate(-50%,-50%) rotate(-3deg)}#mfHud .mfStamp small{font-size:12px}
+@keyframes mfStampC{from{transform:translate(-50%,-50%) rotate(-3deg) scale(1.8)}to{transform:translate(-50%,-50%) rotate(-3deg) scale(1)}}}
+#mfLids .aw u{animation:none}
