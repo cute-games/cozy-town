@@ -345,3 +345,13 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | --- | --- | ---: | --- |
 | Codex batch 5 (9650d2d) | reviewed diff by diff (house shell key without my own garden: my lot never drew `gd`; `pw` optional presence bit per walking pet; horse returned on rider disconnect; Back Bar note in the card; shop header sticky; note/result/socWait layout; pizza clock paused in the pizza chat; Just me one lane) | 1-2 | TAKEN (12): r12 A01, r11 A02, r11 A03, r14 C05, r12 B02, r1 B01, r1 B03, r2 B03, r6 B04, r7 B01, r7 C03, r8 B01 |
 | Kit N18 after batch 5 (Friends Lane lots not the same on two screens) | yes: r12 A01 dropped my own garden (`gd`) from `laneAssign`, so my lot's data differed from what friends see | 2 | FIXED: `gd` kept in the data; only my own lot's rebuild key leaves it out (my lot never draws `gd`). Quick kit rerun: N18 PASS |
+
+## Pass 6 Dec ~08:20 Vilnius (stamp 2026120610)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| Codex batch 6 (016a63a) | reviewed diff by diff | 1-2 | TAKEN (9): r3 C01 (`petHomeCare`), r14 C02 (horse grid W 628 -> 744), r2 B04, r2 B05, r17 B01, r18 B01, r28 C02, r28 B03, r26 C01 rest. Skipped by Codex: r4 C05, r11 C04 already fixed; r10 C04 design choice (FIXLIST, owner) |
+| r29 C01 two friends boarding in one presence moment share a bus seat, both pay | yes: `busSeat` reads only peers already seated | 2 | FIXED: while waiting at the stop, a seated peer with a smaller id on my seat moves me to a free seat (`busTick`) |
+| r29 C02 two friends picking pets ~3 s apart start two separate Pet Shows | yes: `ACT.psgo` hosts without looking for an open gather | 2 | FIXED: a host who sees an earlier open host show switches to its t0 (`psmTick`); jt stays, so the earlier host is first |
+| r29 A01 shared show stage pets' name textures not freed | yes: `psEnd` disposed geometry only | 1 | FIXED: `mpFreeAv` |
+| r29 B01 Tree Park round logs: footing 12-32 cm above the log near its sides | yes (code: flat top in `tpInside`/`tpTick`) | 1 | FIXLIST, Codex batch 7 |
+| Kit B1 after batch 6: fixture save with a pet staying at home: yard.bw 420 -> 419.2 after load | yes: r3 C01 now drains the bowl for a pet staying inside (the intended fix: the pet uses the bowl) | - | kept; listed in the PR (B1 already fails on main: Rosie's msg.ro) |

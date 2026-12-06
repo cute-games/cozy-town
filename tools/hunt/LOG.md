@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 08:40 Vilnius
+- Codex: round 29 done (4 finds); round 30 sent (school, farm and stables, home garden and decorating, Christmas square). Fix worker: batch 6 done, 9 taken; batch 7 sent (11 small ones).
+- Fixed: two friends getting on the bus at once no longer share one seat; two friends entering the Pet Show seconds apart now end up in the same show; show pets' name tags freed; plus batch 6 (pet staying inside gets bowl/toy help, horse way home from Tree Park, zip-line posts, Buy label, ceiling lamps, party hat in photos, pizza hands, Calendar badge).
+- Triangles saved: none this pass. Fix list: 2 new grade 2 fixed, 12 rows done this pass.
+- For the main chat: Mafia ghost "Vote time!", tied night picks, felt vote, stop icon, darts midair.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (quick kit: no new failing lines vs main; B1 shows one new expected change: the bowl empties for a pet staying inside)
+
 ## Sun 6 Dec, 08:10 Vilnius
 - Codex: round 28 was done; round 29 sent (Pet Shop and Pet Show, Tree Park and Duck Dock, bus to the beach, inside the park apartments). Fix worker: batch 5 done, all 12 taken; batch 6 sent (12).
 - Fixed: shop Close stays on screen on a phone; smaller notes and school result on a sideways phone; "Slow down" shows inside the phone; Back Bar note under the menu; pizza clock waits while you read the flat number; Just me shows one lane; a horse comes back when its rider leaves; friends don't see a pet that waits outside; 3 memory leaks. Also fixed a kit fail it caused (Friends Lane lots).

@@ -16,3 +16,6 @@
 - Batch 5 result (9650d2d): all 12 taken (stamp 2026120609). Joined size 2,996,997 bytes (~3 KB left).
 - Hunt round 29 sent 6 Dec ~07:20 Vilnius (VERIFY batch 4/5 + r28 C01 + r27 B01/B02; Pet Shop and Pet Show, Tree Park and Duck Dock, bus ride to the beach, inside the Apartments by the park).
 - Batch 6 (sent 6 Dec ~07:25 Vilnius, on top of 9650d2d, under 200 bytes each): r3 C01, r14 C02, r4 C05, r11 C04, r2 B04, r2 B05, r10 C04, r17 B01, r18 B01, r28 C02, r28 B03, r26 C01 rest.
+- Batch 6 result (016a63a): 9 taken (stamp 2026120610); r4 C05, r11 C04 already fixed; r10 C04 skipped (design choice).
+- Hunt round 29 done (4e94877: 4 finds). Round 30 sent 6 Dec ~08:20 Vilnius (VERIFY batch 6 + r29 C01/C02/A01; school, farm and stables with riding, home garden and decorating, Christmas square).
+- Batch 7 (sent 6 Dec ~08:20 Vilnius, on top of 46b3476, net <= +1,000 bytes): r29 B01, r16 C03, r19 B02, r5 B02, r11 B02, r10 C06, r23 B05, r23 B06, r28 B02, r7 B05, r1 B02.

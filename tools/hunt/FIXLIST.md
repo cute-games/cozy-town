@@ -19,16 +19,16 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r2 A02 homework paper geometry not freed | 1 | lag/leak | hunt loop | DONE (Codex batch 3, checked again in batch 4) |
 | r2 A03 Tree Park one big batch | 1 | lag/leak | hunt loop | OPEN |
 | r2 B03 school result cut on sideways phone | 1 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
-| r2 B04 zip-line post in the finish view | 1 | bug | hunt loop | OPEN |
-| r2 B05 "Buy & place it" away from home | 1 | bug | hunt loop | OPEN |
-| r3 C01 Pet told "Stay here" inside the house gets no bowl/toy help | 2 | lag/leak | hunt loop | OPEN |
+| r2 B04 zip-line post in the finish view | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r2 B05 "Buy & place it" away from home | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r3 C01 Pet told "Stay here" inside the house gets no bowl/toy help | 2 | lag/leak | hunt loop | DONE 2026120610 (Codex batch 6) |
 | r3 B01 Dress up card covers the pet's head on a sideways phone | 2 | bug | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
 | r3 A01 hat swap rebuilds the pet, geometry grows | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
 | r3 A02 guest lamp toggle rebuilds furniture | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
 | r3 A03/A04 photo view and bus cabin submit 300-600k triangles | 2 | lag/leak | hunt loop | OPEN |
 | r3 A05 photo client label textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r3 B03 bus travel card sunny while it snows | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): snowy bus card |
-| r4 C05 winter daily quest "Cook pumpkin soup" with no way to get a pumpkin | 2 | bug | hunt loop | OPEN |
+| r4 C05 winter daily quest "Cook pumpkin soup" with no way to get a pumpkin | 2 | bug | hunt loop | DONE 2026120610 (already fixed (Codex batch 6 check)) |
 | r4 C03 Market buys eggs/milk after closing | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): Market sale shut after closing |
 | r4 A01 garden badge textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r4 A02 full Map still draws the whole town behind it | 2 | lag/leak | hunt loop | OPEN |
@@ -60,7 +60,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r10 C06 reload mid-haircut brings a new client | 1 | bug | hunt loop | OPEN |
 | r10 A01 scold sprite textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r10 A02 salon wish portrait geometry not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
-| r11 C04 auto update reloads while on the swing | 2 | bug | hunt loop | OPEN |
+| r11 C04 auto update reloads while on the swing | 2 | bug | hunt loop | DONE 2026120610 (already fixed (Codex batch 6 check)) |
 | r11 C05 school Fun Facts counts for Bookworm (library quest) | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): Fun Facts no longer count for Bookworm |
 | r11 B02 two overlapping rugs flicker | 1 (looks only, only when rugs overlap) | bug | hunt loop | OPEN |
 | r11 A01 litter geometry/sparkles not freed | 2 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
@@ -73,16 +73,16 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r13 B01 Photos chat loses older pictures after four | 2 | bug | hunt loop | OPEN: Codex fix (keep every photo of the 40 kept messages) NOT taken: up to 40 photos (~1 MB+) in the save; keeping 4 is a save-size limit. Owner's choice: keep more photos (bigger save) or keep 4 |
 | r13 A02 Tree Park view of town ~918k triangles | 2 | lag/leak | hunt loop | OPEN |
 | r13 C06, B02, B03 | 1 | bug | hunt loop | OPEN |
-| r14 C02 horse walks home through houses from east of Tree Park | 2 | bug | hunt loop | OPEN |
+| r14 C02 horse walks home through houses from east of Tree Park | 2 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
 | r14 C05 horse stuck when its rider disconnects | 2 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
 | r14 C06, B01-B05, A01 | 1 | bug | hunt loop | OPEN |
 | r15 A01 Duck Dock view of town ~914k triangles | 2 | lag/leak | hunt loop | OPEN |
 | r15 B01, C02-C04 | 1 | bug | hunt loop | OPEN |
 | r16 C03 classes after hours | 1 | bug | hunt loop | OPEN |
 | r16 B01-B03 | 1 | bug | hunt loop | OPEN |
-| r17 B01 stale guest pet card says success | 1 | bug | hunt loop | OPEN |
+| r17 B01 stale guest pet card says success | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
 | r17 A02, A03, B02, B03 | 1 | bug | hunt loop | OPEN |
-| r18 B01 two ceiling lamps at one spot | 1 | bug | hunt loop | OPEN |
+| r18 B01 two ceiling lamps at one spot | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
 | r18 B02 guest stays seated when the host puts the sofa away | 1 | bug | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r18 B03 lamb walks through the combine | 1 | bug | hunt loop | DONE 2026120606: r18 B03 redo on the shared clock (Codex batch 2) |
 | r20 C01 tapping bare Mafia table felt casts a vote | 2 | bug | main chat (Mafia/darts branch) | OPEN |
@@ -120,7 +120,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r26 A01 two 168 m town batches ~20.6k tris off-screen (Market Street, Friends Lane) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
 | r26 C01, B01, B02, B03 + r24 B01 + Codex batch 2: picture verify | - | verify | Codex | DONE: round 27 rechecks pass, except r26 C01 iPad Calendar badge (row below) |
 | Codex batch 3 (sent 6 Dec ~04:30): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01-A03, r6 A01, r8 A01, r12 B01, r13 B01 | - | fix | Codex fix worker | DONE: 11 of 12 taken (stamp 2026120607), r13 B01 not taken (save size) |
-| r26 C01 (rest) iPad Calendar home-tile badge stays when the grid opened just before 20:00 and the Pet Show closes | 1 | bug | hunt loop | OPEN |
+| r26 C01 (rest) iPad Calendar home-tile badge stays when the grid opened just before 20:00 and the Pet Show closes | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
 | r27 C01 two friends book the same vet time at once | 2 | bug | hunt loop | DONE (stamp 2026120607): the smaller player id keeps it on both screens, the other is told and picks again |
 | r27 B01 guest stays seated in midair when the host moves the sofa | 1 | bug | Codex fix worker | DONE 2026120608 (Codex batch 4) |
 | r27 B02 friends do not see the cow/hen/pig feeding | 1 | bug | Codex fix worker | DONE 2026120608 (Codex batch 4: cows, pigs, hens on the shared clock) |
@@ -130,13 +130,19 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | Codex batch 4 (sent 6 Dec ~05:20 Vilnius): r27 B01+r18 B02, r27 B02, r2 A02, r3 A05, r4 A01, r7 A02, r8 A02, r9 A01, r9 A02, r10 A01, r10 A02, r11 A01 | - | fix | Codex fix worker | DONE 2026120608: 9 commits taken (r2 A02, r9 A01, r9 A02 were already done in batch 3) |
 | Codex batch 3 + r27 C01: picture verify | - | verify | Codex | OPEN (round 28 VERIFY) |
 | Codex batch 5 (sent 6 Dec ~06:25 Vilnius, on top of 5f1c5ac): r12 A01, r11 A02, r11 A03, r14 C05, r12 B02, r1 B01, r1 B03, r2 B03, r6 B04, r7 B01, r7 C03, r8 B01 | - | fix | Codex fix worker | DONE 2026120609 (9650d2d, all 12 taken) |
-| Codex batch 6 (sent 6 Dec ~07:25 Vilnius, on top of 9650d2d): r3 C01, r14 C02, r4 C05, r11 C04, r2 B04, r2 B05, r10 C04, r17 B01, r18 B01, r28 C02, r28 B03, r26 C01 rest | - | fix | Codex fix worker | OPEN (working) |
+| Codex batch 6 (sent 6 Dec ~07:25 Vilnius, on top of 9650d2d): r3 C01, r14 C02, r4 C05, r11 C04, r2 B04, r2 B05, r10 C04, r17 B01, r18 B01, r28 C02, r28 B03, r26 C01 rest | - | fix | Codex fix worker | DONE 2026120610: 9 taken; r4 C05, r11 C04 already fixed; r10 C04 design choice (one action per horse), stays OPEN for the owner |
 | Codex batch 4+5 + r28 C01: picture verify | - | verify | Codex | OPEN (round 29 VERIFY) |
 | r28 C01 a friend walking in front hides a photo client, still 5 stars; friend's badge in the photo | 2 | bug | hunt loop | DONE 2026120608 (verify in round 29) |
-| r28 C02 party hat tip cut at the top of a Jump, still 5 stars | 1 | bug | hunt loop | OPEN |
-| r28 B03 watchers see the pizza box float in front of the chest, hands below it | 1 | bug | hunt loop | OPEN |
+| r28 C02 party hat tip cut at the top of a Jump, still 5 stars | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r28 B03 watchers see the pizza box float in front of the chest, hands below it | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
 | r28 B02 watchers lose the salon customer as soon as she stands (no walk out) | 1 | bug | hunt loop | OPEN |
 | r28 B01 beach sandcastle stages not shared (friend walks through it) | 1 | bug | hunt loop | OPEN |
 | r28 A01 Toy Store 16.1k / Salon 3.6k fixture triangles off-screen facing the exit | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
 | r28 A02 salon wish portrait not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (= r10 A02, Codex batch 4; round 28 played the build before it) |
 | r26 C01 (rest) iPad Calendar tile badge, r3 B01 (rest) Dress up card still clips the pet head close up (round 28 recheck) | 1 | bug | hunt loop | OPEN |
+| Codex batch 6 + r29 C01/C02/A01: picture verify | - | verify | Codex | OPEN (round 30 VERIFY) |
+| r29 C01 two friends boarding at once get the same bus seat | 2 | bug | hunt loop | DONE 2026120610 (bigger id moves to a free seat, `busTick`) |
+| r29 C02 two friends picking pets a few seconds apart get two separate Pet Shows | 2 | bug | hunt loop | DONE 2026120610 (later host joins the earlier show, `psmTick`) |
+| r29 A01 shared Pet Show stage pets: name textures not freed | 1 | leak | hunt loop | DONE 2026120610 (`mpFreeAv` in `psEnd`) |
+| r29 B01 Tree Park logs: player stands 12-32 cm above the round log near its sides | 1 | bug | hunt loop | OPEN (Codex batch 7) |
+| Codex batch 7 (sent 6 Dec ~08:20 Vilnius): r29 B01, r16 C03, r19 B02, r5 B02, r11 B02, r10 C06, r23 B05, r23 B06, r28 B02, r7 B05, r1 B02 | - | fix | Codex fix worker | OPEN (working) |

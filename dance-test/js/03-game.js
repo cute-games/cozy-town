@@ -767,6 +767,7 @@ const SM_LEN={},SM_CODE={},SM_OF={};for(const [c,n,l] of SMS){SM_LEN[n]=l;SM_COD
 /* 🥏 the big-needs pets play with their favourite toy (stage 4b, moves-pet-toy-play): only on your screen (no code online: old versions read codes a-j) */
 const TOY_MV={monkey:'monkey.frisbee',seal:'seal.toyBall',bear:'bear.squeaky',snake:'snake.mouse'};for(const k in TOY_MV)SM_LEN[TOY_MV[k]]=5;
 const homeHas=(...ts)=>!!(S&&S.home&&S.home.items.some(it=>ts.includes(furnOf(it))));
+const petHomeCare=d=>d.stay&&(d.loc==='home'||petAtHome(d));
 const homeCare=()=>(S.yard&&S.yard.bw>0)&&(homeHas('toybox','cattree')||!!(S.yard.gear&&S.yard.gear.length));   /* 🥣 a full bowl and a toy at home (a toy box or cat tree in the house, or training gear in the yard: stage 3) */
 const petWeek=()=>(((S&&S.day)||1)-1)/7|0;
 const petRib=()=>!!(S&&S.hw&&S.hw.rb===petWeek()+1&&wdIdx()>=5);   /* 🎀 the healthy-week ribbon: worn on Saturday and Sunday */
@@ -775,7 +776,7 @@ function petMove(e,n,now,next){if(!e)return;e.sm=n;e.sm0=now==null?gameMs()/1000
 /* happiness (and the way to sickness) for one of your pets, every frame */
 function petNeed(e,dt){const d=e.d;if(AW.on)return;   /* away = paused */
   if(zzIn()){if(e.nap)d.happy=Math.min(100,d.happy+dt/HOUR*3);return;}   /* 😴 nights never hurt your pets: the ones with you nap */
-  d.happy=Math.max(0,d.happy-dt*PBR.RATE*(PBR.hc&&petAtHome(d)?.5:1));
+  d.happy=Math.max(0,d.happy-dt*PBR.RATE*(PBR.hc&&petHomeCare(d)?.5:1));
   if(PBR.sick&&!d.sick){if(petHearts(d)<=1){d.sad=(d.sad||0)+dt/60;if(d.sad>=60){d.sick=1;d.sad=0;change();}}else if(d.sad)d.sad=0;}}
 /* what your pet does when it stands about (its body language), now and then */
 function petBrain(e,dt,now){const d=e.d,h=petHearts(d);if(e.gp||e.wo||e.fw)return;   /* (on its yard gear: gearStep picks the moves) */
@@ -824,7 +825,7 @@ function petRibbon(m,on){if(m.rib){m.b.remove(m.rib);m.rib=null;}if(!on)return;c
   R.position.copy(k[0]);R.quaternion.copy(k[1]);b.position.copy(k[2]);b.quaternion.copy(k[3]);b.scale.copy(k[4]);
   m.rib=rosette(b,bb.max.x+.01,(bb.min.y+bb.max.y)/2,(bb.min.z+bb.max.z)/2+.04,.42,'#3fbf6b');m.rib.rotation.y=Math.PI/2;m.rib.traverse(o=>{if(o.isMesh)o.userData.noGround=1;});}
 /* once a frame for all your pets: the bowl empties with play, the healthy week, the vet booking */
-function petTick(dt){if(!S)return;vetStep(dt);PBR.hc=homeCare();if(S.yard&&S.yard.bw>0&&!AW.on&&!zzIn()&&S.pets.some(petAtHome))S.yard.bw=Math.max(0,S.yard.bw-dt);
+function petTick(dt){if(!S)return;vetStep(dt);PBR.hc=homeCare();if(S.yard&&S.yard.bw>0&&!AW.on&&!zzIn()&&S.pets.some(petHomeCare))S.yard.bw=Math.max(0,S.yard.bw-dt);
   if((PBR.t-=dt)>0)return;PBR.t=1;hwTick();vetTick();PBR.old=[...MP.peers.values()].some(a=>!(a.v>=PBR.V));}
 /* 🏋️ pets play on their yard gear (stage 3, moves-pet-yard-gear). Tap a piece of gear in your yard and a pet of its kind (one with you, or one
    waiting at home) runs over and plays: the dog gallops over the bars, the bunny hops the hurdles, the cat swats the feather wand, the hamster runs
@@ -1980,8 +1981,8 @@ function mpPose(a,dt,vis,lie,d){const p=a.av,R=p.root;
   if(vis&&!lie){animPerson(p,dt,(a.mv||a.ay!=null)&&d>.02&&!a.st);if(a.jy>0){p.legs[0].rotation.x=.55;p.legs[1].rotation.x=-.25;}if(a.tc||a.st&&!a.mv){sitPose(p);p.b.position.y=0;}}   /* 🪑 sitting: legs forward, a little lower */
   if(vis&&CUR.id==='city'&&a.pg){const [i,v,seg]=a.pg;if(i>=0){const s=LOC.city.swings[i],an=P.ride?.kind==='swing'&&P.ride.i===i?s.rotation.x:v;s.rotation.x=an;R.position.set(s.position.x,s.position.y-2.01*Math.cos(an),s.position.z-2.01*Math.sin(an));R.rotation.y=Math.PI;sitPose(p);}
     else{R.position.y=v;animPerson(p,dt,seg<=1);if(seg===2||seg===3)sitPose(p);}}
-  const pizza=vis&&!lie&&a.pz;if(pizza&&!p.pizza){p.pizza=pizzaBox();p.pizza.position.set(0,.92,.43);R.add(p.pizza);}if(p.pizza)p.pizza.visible=pizza;
-  if(pizza)for(const arm of p.arms)arm.rotation.x=-1.05;
+  const pizza=vis&&!lie&&a.pz;if(pizza&&!p.pizza){p.pizza=pizzaBox();p.pizza.position.set(0,.9,.4);p.b.add(p.pizza);}if(p.pizza)p.pizza.visible=pizza;
+  if(pizza)for(const [i,arm] of p.arms.entries())arm.rotation.set(-1.1,0,i?-.19:.19);
   const zz=vis&&(lie||!!a.aw);if(zz&&!a.zzs){a.zzs=label('💤',.42,{bg:null,bw:0,pad:8,stroke:'#ffffff',strokeW:10});R.add(a.zzs);}
   if(a.zzs){a.zzs.visible=zz;if(zz){a.zzT=(a.zzT||0)+dt;const b=Math.sin(a.zzT*2.4)*.07;if(lie)a.zzs.position.set(p.bunk?.72:0,(p.bunk?.42:.7)+b,-.1);else a.zzs.position.set(0,(a.bub?2.95:2.5)+b,0);}}
   mpPetsTick(a,dt,vis);}
@@ -2787,7 +2788,7 @@ function decoUpdate(){
     const R=fpRect(it.t,x,z,DECO.r);let ok=true;
     if(F.hang&&!kitOnWall(it.t,x,z,DECO.r,W,D))ok=false;   /* a wall cupboard hangs on a wall */
     if(F.hang&&ok)for(const o of X.list()){if(!FURN[o.t].hang||(X.on&&!X.on(o))||furnH(o.t)<furnLo(it.t)+.02||furnLo(o.t)>furnH(it.t)-.02)continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}   /* two wall things can't hang inside each other (one above the other is fine) */
-    if(F.ceil)for(const o of X.list()){if(FURN[o.t].flat||FURN[o.t].ceil||(X.on&&!X.on(o))||furnH(furnOf(o))<furnLo(it.t)-.05)continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}   /* 💡 a ceiling lamp hangs over beds, sofas and tables, not into anything that reaches up to it */
+    if(F.ceil)for(const o of X.list()){if(FURN[o.t].flat&&!FURN[o.t].ceil||(X.on&&!X.on(o))||furnH(furnOf(o))<furnLo(it.t)-.05)continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}   /* 💡 a ceiling lamp hangs over beds, sofas and tables, not into anything that reaches up to it */
     if(!F.flat&&!F.hang){for(const o of X.list()){if(FURN[o.t].flat||FURN[o.t].hang||(X.on&&!X.on(o)))continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}
       const px=P.x-L.ox,pz=P.z-L.oz;if(px>R.x1-.32&&px<R.x2+.32&&pz>R.z1-.32&&pz<R.z2+.32)ok=false;
       if(X.blocked(R))ok=false;}
@@ -2998,7 +2999,7 @@ const RIDE_POSE_X=-.3;
    (the record [horse, x, z, time], sent online with the player's presence): every player works out the same walk, step by step (0.1 s of the one clock), with
    the same sums (no random, no sin/cos), so friends see the same horses on the same pavements. Horses near each other walk home as a group: side by side (2 at
    most) on a pavement, one behind the other over a zebra crossing and where the pavement is narrow, at the slowest one's pace */
-const HN={C:.5,x0:-228,z0:-198,W:628,H:568,g:null,cost:null,D:null,it:null,done:false,root:-1,home:{},recs:new Map(),wk:[],ts:0,mine:[],ms:0};
+const HN={C:.5,x0:-228,z0:-198,W:744,H:568,g:null,cost:null,D:null,it:null,done:false,root:-1,home:{},recs:new Map(),wk:[],ts:0,mine:[],ms:0};
 const HN_COST=[Infinity,1,2.2,1,1.5,6,4];   /* 0 shut, 1 way, 2 a way's edge, 3 zebra, 4 farm yard, 5 grass, 6 the farm's fields and woods */
 const HN_DT=100,HN_GAP=3.8,HN_SIDE=.75,HN_NEAR=25,HN_ROOT=[-112,-103],HN_KEEP=20*60000;
 const hnI=(x,z)=>{const i=Math.floor((x-HN.x0)/HN.C),j=Math.floor((z-HN.z0)/HN.C);return i<0||j<0||i>=HN.W||j>=HN.H?-1:j*HN.W+i;};
