@@ -236,3 +236,8 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r40 B01 two bus riders step off onto one spot (park and beach) | 1 | scuff | hunt loop | DONE 2026120626 (`busArrive`: each seat has its own spot, `BUS.ride.k`) |
 | r40 B02 Market freezer scoops sunk in the blue top | 1 | scuff | hunt loop | DONE 2026120626 (scoops at 1.07, on the top) |
 | r40 A01 a friend moving one item rebuilds all the guest's furniture (`visFill`) | 1 (lag) | lag | hunt loop | OPEN (keep unchanged pieces by row key; needs a two-player test of seats, lamps and collisions) |
+| r41 C01 two pupils mount the one lesson horse; Stan charges a pupil while the horse is taken | 2 | bug | hunt loop | DONE 2026120627 (`farmTargets`: no Get on while a friend rides it; `farmActLesson`: no charge then; `farmExtra`: two at once, the bigger id gets off with a lesson message, the paid lesson stays free) |
+| r41 B01 café cake case dark outline band | 1 | scuff | hunt loop | DONE 2026120627 (`buildCafe` glass `ol:false`, like `glassCase`) |
+| r41 B03 Clothes Shop green mannequin inside Ms. Stitch | 1 | scuff | hunt loop | DONE 2026120627 (mannequin moved (3.2,0.9) -> (2.0,-0.7)) |
+| r41 B02 a friend does not see the horse eat from your hand (`farmHandFeed` sets a local `h.act` only) | 1 | scuff | hunt loop | OPEN (needs a new presence field like `ff`; two-player test) |
+| r41 lag: buildSky far trees + hills batch 25k tris in park views; also farm static instances (189 x 52 tris) | 1 (lag) | lag | hunt loop | hills DONE 2026120627 (-9,072); far trees OPEN |

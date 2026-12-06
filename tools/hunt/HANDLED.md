@@ -488,3 +488,16 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r40 A01 guest rebuilds all furniture on one move | yes (`visFill` clears `L.items`) | 1 | OPEN - FIXLIST |
 | r40 Mafia (2 games) | no new finds; r39 C02 swipe vote still with the main chat | - | main chat |
 | r40 stairs table | still wall-facing tops (home, vet, flats) | - | main chat |
+
+
+## Pass 7 Dec ~00:20 Vilnius (stamp 2026120627)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r41 rechecks (build 2026120626) | r40 C01 knock, B01 bus spots, B02 scoops: PASS | - | noted |
+| r41 C01 two pupils on one lesson horse; later pupil charged with no horse | yes: `farmTargets` offered the lesson horse without `farmPeerOn`, `farmExtra` skipped lesson mounts, `farmActLesson` charged first | 2 | FIXED (see FIXLIST) |
+| r41 B01 café cake case dark band | yes: `buildCafe` glass `ol:.015` | 1 | FIXED (`ol:false`) |
+| r41 B02 friend does not see hand-feeding | yes: local `h.act` only | 1 | FIXLIST (new presence field) |
+| r41 B03 mannequin inside Ms. Stitch | yes: 0.53 m apart | 1 | FIXED (moved to (2.0,-0.7)) |
+| r41 Mafia (2 games) | no new finds | - | main chat |
+| r41 stairs table | still wall-facing tops (home, vet, flats, friend's house) | - | main chat |
+| r41 lag | far hills lower halves under the grass | - | CUT (-9,072 tris, LAG.md) |

@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 00:47 Vilnius
+- Codex: round 41 done (4 finds, all rechecks pass); round 42 sent (School, Toy Store and Salon, Fire Station and Pizzeria, apartment homes).
+- Fixed: only one pupil at a time on the lesson horse (and no charge while it is taken); no dark band in the café cake case; Clothes Shop mannequin no longer inside Ms. Stitch.
+- Triangles saved: 9,072 in every town view (far hills built without their buried bottom half; no pixel changed).
+- Open: friend doesn't see hand-feeding (fix list); stairs tops -> main chat; your call: shop ceilings bright at night, friend sees empty classroom. Fix list: 51 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120627; quick kit: same 9 fails as main; split check PASS)
+
 ## Sun 6 Dec, 23:41 Vilnius
 - Codex: round 40 done (4 finds, rechecks pass); round 41 sent (farm and stables, Library and café row, Clothes Shop, Duck Pond and Cozy Park).
 - Fixed: a knock is cancelled when the visitor walks away or goes home (no more being pulled into a friend's house later); two bus riders no longer step off on one spot; Market freezer ice cream sits on top.
