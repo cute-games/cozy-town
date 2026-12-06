@@ -1490,7 +1490,6 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card.shopUI .shOne .sw.on{box-shadow:0 0 0 1.5px var(--line),0 0 0 6px var(--ink)!important}
 #card.shopUI .shHd,#card.shopUI .shTabs2{position:relative;z-index:3}
 #card.shopUI .shFly{position:absolute;z-index:2;background:var(--paper);color:var(--ink);border:2px solid var(--shc);border-radius:999px;padding:2px 10px;font:900 16px/1.2 var(--font);white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 var(--soft);transform:translate(-50%,-50%)}
-body:has(#panel:not([hidden]) #card.shopUI) #toast{visibility:hidden!important}   /* (game messages wait while a shop is open, as in the furniture magazine) */
 @media (max-height:500px){#card.shopUI .shBody:not(.det) .shT{padding:6px 6px 7px 4px}#card.shopUI .shBody:not(.det) .shPic{flex:none;margin-top:0;height:100%;width:50px}
   #card.shopUI .shPic .em{width:44px;height:44px;font-size:28px}#card.shopUI .shPic img{max-width:50px;max-height:50px}
   #card.shopUI .shTabs2.none{flex-basis:28px;height:28px}#card.shopUI .shT .pr{font-size:15px}

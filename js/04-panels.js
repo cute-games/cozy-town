@@ -278,6 +278,7 @@ function shopFrame(k,title,G,o={}){const keep=SHUI.k===k&&shopOn();if(!SHUI.rs&&
     <div class="shWrap"><div class="shBody${o.detail?' det':''}"></div></div>
     <div class="shFoot"><div class="shFL"><button class="btn white shBack" data-a="${o.back||'close'}">Back</button></div><div class="shPgr"><button class="btn white shArr" data-a="shpg:-1" aria-label="Page back">‹</button><span class="shDots"></span><button class="btn white shArr" data-a="shpg:1" aria-label="Next page">›</button></div><div class="shFR">${rt?`<span data-tab="${G.findIndex(g=>g[0]===rt.tab)}">${rt.html}</span>`:R}</div></div>`,
     {cls:'shopUI shop-'+k+(shut?' shut':''),onClose:o.onClose});
+  shopHoldSync();
   const c=$('card'),body=c.querySelector('.shBody');c.style.setProperty('--shc',SHOPUI_LOOK[k]||'#7d5ce0');SHUI.k=k;
   const sm=matchMedia('(max-height:500px)').matches,tw=sm?146:118,th=sm?94:128,gp=sm?8:12;body.style.cssText=`--tw:${tw}px;--th:${th}px;--gp:${gp}px`;
   if(o.detail){body.innerHTML=`<div class="shPage shOne">${o.detail}</div>`;SHUI.n=1;c.querySelector('.shPgr').classList.add('off');return;}   /* (an item's own view: Back and Buy only) */
@@ -318,6 +319,14 @@ function shopRcpt(t,n){const c=$('card'),ch=$('pc')&&$('pc').closest('.chip');if
   setTimeout(()=>{f.remove();ch.classList.remove('shCoin');void ch.offsetWidth;ch.classList.add('shCoin');},800);}   /* a buy: a coin with the price flies from the tile into the coin pill (it passes behind the tab row) */
 function shopFloat(n){const ch=$('pc')&&$('pc').closest('.chip'),c=$('card');if(!ch||!c)return;const r=ch.getBoundingClientRect(),q=c.getBoundingClientRect(),f=document.createElement('span');
   f.className='shFloat';f.textContent='+'+n+' 🪙';f.style.right=(q.right-r.right)+'px';f.style.top=(r.bottom-q.top+2)+'px';c.appendChild(f);setTimeout(()=>f.remove(),1300);ch.classList.remove('shCoin');void ch.offsetWidth;ch.classList.add('shCoin');}   /* (right under the coin pill, then into it; 🪙 is drawn with the game's coin font) */
+/* 📬 news that comes while a shop is open waits and shows right after the shop closes, in order (nothing is lost; the same words once; the last
+   3 if many came). One shared hold with reasons: the away/offline box (awBox, reason 'aw') and the shop ('shop'); another card can add its own */
+const TH_WHO=new Set(),toastHold0=toastHold;
+toastHold=function(on,who){who=who||'aw';if(on)TH_WHO.add(who);else TH_WHO.delete(who);const h=TH_WHO.size>0;
+  if(h&&!TQ.hold&&TQ.cur&&$('toast').classList.contains('show')&&!TQ.q.some(m=>m.m===TQ.cur.m))TQ.q.unshift(TQ.cur);   /* (the one on screen waits too) */
+  if(TQ.q.length>3)TQ.q.splice(0,TQ.q.length-3);toastHold0(h);};
+function shopHoldSync(){const on=shopOn();if(on!==TH_WHO.has('shop'))toastHold(on,'shop');}
+new MutationObserver(shopHoldSync).observe($('panel'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(shopHoldSync).observe($('card'),{attributes:true,attributeFilter:['class']});
 function shopWrapActs(){for(const a of['buy','nbuy','gear','bhome','fsell','fsell1','cloth','clobuy']){const f=ACT[a];if(!f||f.shop)continue;
   ACT[a]=function(x,b){if(!shopOn())return f.apply(this,arguments);const t0=window.toast,cap=[],c0=S.coins,da=b&&b.dataset&&b.dataset.a;window.toast=(...m)=>{cap.push(m);};
     try{f.apply(this,arguments);}finally{window.toast=t0;}const ok=S.coins!==c0,on=shopOn(),c=on&&$('card'),t=c&&da&&c.querySelector(`[data-a="${da}"]`),ch=c&&$('pc')&&$('pc').closest('.chip');
