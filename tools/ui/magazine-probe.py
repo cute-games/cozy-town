@@ -20,7 +20,7 @@ async def main():
             if nm not in ONLY: continue
             g=await begin(run,NEW,prof,nm,sv('ZZTEST-MAG'+nm),th)
             r={}
-            await g.ev("()=>{__goto('home');__run(6);const n=$('note');if(n)n.hidden=true;}")
+            await g.ev("()=>{__goto('home');__run(6);const n=$('note');if(n)n.hidden=true;S.newin=S.newin||{};S.newin.home=['cubeshelf','towelrack','bathmat'].map(k=>({kind:'furn',k,c:FURN[k].cols?FURN[k].cols[0]:'#ffb3a7',n:FURN[k].n,i:FURN[k].i,p:FURN[k].p}));}")   # the same New in on every device
             await g.ev("()=>{const L=LOC.home;P.x=L.ox-1.6;P.z=L.oz+HOMED-2.0;P.yaw=Math.PI;P.pitch=-.05;}")
             await g.ev("()=>toastOff()"); await g.step(6); r['target']=await g.ev("()=>{const t=findTarget();return t&&t.label}")
             await shot(g,'room-magazine')
@@ -32,10 +32,14 @@ async def main():
             for k,pg in enumerate([1,2,3,4,5,8,12,14,21]):
                 await g.ev(f"()=>magGo({pg})"); await shot(g,'mag-spread-%d'%pg)
                 r['size'].append(await g.ev("()=>{const b=$('mag').getBoundingClientRect();const c=$('card');return [Math.round(b.width),Math.round(b.height),c.scrollHeight>c.clientHeight+2,[...document.querySelectorAll('#mag .mgPg:not([hidden])')].map(p=>p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2)]}"))
-            await g.ev("()=>{ACT.csel('sofa');ACT.mdream('sofa');}"); await shot(g,'mag-detail-sofa')
-            r['dream']=await g.ev("()=>({d:S.home.dream,saved:JSON.parse(saveJSON()).home.dream,top:magTop()})")
+            await g.ev("()=>{ACT.csel('sofa');}"); await shot(g,'mag-detail-sofa')
+            r['top']=await g.ev("()=>magTop()")
             await g.ev("()=>ACT.cback()")
-            await g.ev("()=>ACT.csel('armchair')"); await shot(g,'mag-detail-armchair')
+            await g.ev("()=>{ACT.csel('armchair');ACT.mdream('armchair');}"); await shot(g,'mag-detail-armchair-dream')
+            r['dream']=await g.ev("()=>({d:S.home.dream,saved:JSON.parse(saveJSON()).home.dream,note:!!document.querySelector('#mag .mgNote')})")
+            await g.ev("()=>{ACT.cback();}"); await shot(g,'mag-dream-card-on-spread')
+            r['pen']=await g.ev("()=>!!document.querySelector('#mag .mgPg:not([hidden]) [data-a=\"csel:armchair\"] .mgPen')")
+            await g.ev("()=>ACT.csel('armchair')")
             r['dims']=await g.ev(r'''()=>{const out={};const m=$('mag').getBoundingClientRect();out.book=[Math.round(m.width),Math.round(m.height),Math.round(100*m.width/innerWidth)+'%'];
               const minFont=()=>{let mn=99,who='';for(const el of document.querySelectorAll('#mag *')){if(!el.offsetParent&&el.tagName!=='svg')continue;const t=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!t)continue;const r=el.getBoundingClientRect();if(!r.width)continue;const f=parseFloat(getComputedStyle(el).fontSize);if(f<mn){mn=f;who=el.className+':'+el.textContent.trim().slice(0,14);}}return [mn,who];};
               out.detail=minFont();ACT.cback();magGo(2);out.spread=minFont();magGo(20);out.walls=minFont();const c=$('mag').querySelector('.mgCoins').getBoundingClientRect();out.coin=[Math.round(c.left),Math.round(c.top),Math.round(c.right),Math.round(c.bottom),document.elementFromPoint(c.left+c.width/2,c.top+c.height/2)?.closest('.mgCoins')?'visible':'covered'];return out;}''')
