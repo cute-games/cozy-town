@@ -2378,18 +2378,20 @@ function climb(f,dir){if(CLIMB||CUT||!LOC['apt'+(f+dir)])return;const L=LOC['apt
     const nf=f+dir,L=LOC['apt'+nf];setLoc('apt'+nf);P.x=L.ox+5;P.z=L.oz+(dir>0?1.4:-1.4);P.yaw=Math.PI/2;P.pitch=0;bringFollowers();saveLocal();
     toast(`🏢 Floor ${nf} · flats ${nf}1–${nf}5`,2.6);}};}
 /* the climb (flats and the big house): walk onto the stairs, step by step up (or down), then the next floor. Stops if something else moved you away */
-function climbUpdate(dt){const C=CLIMB;if(CUR!==C.L){stairViewOff(C);CLIMB=null;P.cy=0;return;}C.t+=dt;const T=1.6,k=clamp(C.t/T,0,1),e=k*k*(3-2*k),a=clamp(C.t/.45,0,1);
+function climbUpdate(dt){const C=CLIMB;if(CUR!==C.L){CLIMB=null;P.cy=0;return;}C.t+=dt;const T=1.6,k=clamp(C.t/T,0,1),e=k*k*(3-2*k),a=clamp(C.t/.45,0,1);
   P.yaw=angLerp(C.y0,C.ya,a);P.pitch=lerp(C.p0,C.dir>0?lerp(.3,.02,clamp((k-.45)*2,0,1)):-.45,a);P.x=lerp(C.x0,C.x1,e);P.z=lerp(C.z0,C.z1,clamp(e*2.2,0,1));
   P.cy=C.dir*C.h*clamp((e-.12)/.88,0,1);P.moving=false;C.st-=dt;if(C.st<=0&&k<1){C.st=.2;SFX.step();}
-  if(k>=1&&!C.fd){C.fd=true;fade(()=>{if(CLIMB!==C)return;stairViewOff(C);CLIMB=null;C.end();});}}
-function stairViewOff(C){if(C.view)for(const m of C.view.mats.values())m.dispose();}
+  if(k>=1&&!C.fd){C.fd=true;fade(()=>{if(CLIMB!==C)return;CLIMB=null;C.end();});}}
+const STAIR_MATS=new WeakMap(),STAIR_PLANE=new THREE.Plane();
+function stairMat(m){let v=STAIR_MATS.get(m);if(!v){v={c:m.clone(),version:m.version};STAIR_MATS.set(m,v);const free=()=>{m.removeEventListener('dispose',free);v.c.dispose();STAIR_MATS.delete(m);};m.addEventListener('dispose',free);}
+  const c=v.c;c.copy(m);if(v.version!==m.version){v.version=m.version;c.needsUpdate=true;}c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.clippingPlanes=[STAIR_PLANE];c.clipShadows=true;return c;}
 /* Line up the real next floor with the open upper landing for this draw only. */
 function stairDraw(){const C=CLIMB;if(!C?.landing||C.L!==CUR){renderer.render(scene,camera);return;}
-  const V=C.view||(C.view={mats:new Map(),plane:new THREE.Plane()}),q=C.landing(),g=q.room,p=g.parent,pos=g.position.clone(),ry=g.rotation.y,shown=g.visible,local=renderer.localClippingEnabled;
+  const mats=C.view||(C.view=new Map()),q=C.landing(),g=q.room,p=g.parent,pos=g.position.clone(),ry=g.rotation.y,shown=g.visible,local=renderer.localClippingEnabled;
   const items=q.items,ip=items?.position.clone(),ir=items?.quaternion.clone(),isz=items?.scale.clone(),show=[],mesh=[];g.updateMatrix();q.parent.updateWorldMatrix(true,false);
   const old=new THREE.Matrix4().multiplyMatrices(q.parent.matrixWorld,g.matrix).invert();
-  V.plane.setComponents(q.side,0,0,-q.side*q.edge);
-  const clip=o=>{if(!o.isMesh||Array.isArray(o.material))return;const m=o.material;let c=V.mats.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.clippingPlanes=[V.plane];c.clipShadows=true;V.mats.set(m,c);}mesh.push([o,m]);o.material=c;};
+  STAIR_PLANE.setComponents(q.side,0,0,-q.side*q.edge);
+  const clip=o=>{if(!o.isMesh||Array.isArray(o.material))return;const m=o.material;let c=mats.get(m);if(!c){c=stairMat(m);mats.set(m,c);}mesh.push([o,m]);o.material=c;};
   if(!p)q.parent.add(g);const at=q.parent.worldToLocal(new THREE.Vector3(q.x,q.y,q.z));g.position.copy(at);g.rotation.y=Math.PI;g.visible=true;g.updateWorldMatrix(false,false);g.traverse(clip);
   if(items){for(const o of items.children){show.push([o,o.visible]);o.visible=(o.userData.fl|0)===q.fl;if(o.visible)o.traverse(clip);}items.applyMatrix4(new THREE.Matrix4().multiplyMatrices(g.matrixWorld,old));}
   renderer.localClippingEnabled=true;
