@@ -249,7 +249,7 @@ function miniSpr(e,R){const key=e+'|'+R;let c=MINI.spr.get(key);if(c)return c;co
 const MINI_DK=Object.assign({},MAP_PAL.dark,{road:'#6d69a6',roadE:'#17132c',gr:'#2e4b3f',park:'#4a7d5b'}),MINI_SKIP=new Set(['fountain','pond','lake','fc']),MINI_FAR=new Set(['market','pets','toys','beach']);   /* the corner map leaves out the spots you only look at (the big map keeps them); zoomed out (96 m) only 4 big places a kid goes to (and the one you are looking for) */
 const MM={x:NaN,z:NaN,yaw:NaN,t:0},MINI_BADGES=false;
 function miniTick(dt){if($('job').hidden||$('mmBtn').hidden)return;MM.t+=dt;if(P.x===MM.x&&P.z===MM.z&&P.yaw===MM.yaw&&MM.t<.07)return;MM.t=0;MM.x=P.x;MM.z=P.z;MM.yaw=P.yaw;MM.n=(MM.n|0)+1;drawMini();}   /* 🧭 the arrow turns the very frame you turn; the pulsing dots still beat 14 times a second */
-function drawMini(){const cv=$('mm');if(!cv||$('job').hidden||$('mmBtn').hidden)return;
+function drawMini(){const cv=$('mm');if(!cv||!cv.offsetWidth||$('job').hidden||$('mmBtn').hidden)return;
   const want=Math.max(120,Math.round(cv.clientWidth*Math.min(2.5,devicePixelRatio||1)));if(want&&cv.width!==want){cv.width=cv.height=want;MINI.spr.clear();}
   const t0=performance.now(),Bc=miniBase(),{B,k}=MINI.cur,x=cv.getContext('2d'),N=cv.width,s=N/(2*MINI_R),me=mapMe(),P2=MINI.dark?MAP_PAL.dark:MAP_PAL.light,
     S2=(wx,wz)=>[(wx-me.x)*s+N/2,(wz-me.z)*s+N/2],ed=m=>([a,b])=>[clamp(a,m,N-m),clamp(b,m,N-m)],ph=(performance.now()/1000%1.4)/1.4;
