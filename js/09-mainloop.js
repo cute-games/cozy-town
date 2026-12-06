@@ -4404,20 +4404,22 @@ function dtFields(a,pr){const d=pr.dt;a.dt=d&&typeof d==='object'&&(d.l===0||d.l
   h:Array.isArray(d.h)?d.h.slice(0,3).filter(x=>Array.isArray(x)&&x.length===3&&x.every(Number.isFinite)):[],rs:Array.isArray(d.rs)?d.rs.slice(0,3).map(x=>+x||0):[],ph:typeof d.ph==='string'?d.ph.slice(0,1):'',e:d.e===1}:null;}
 /* --- the room: two boards, two throw lines, the two "Play darts" spots --- */
 const DT_W={icon:'👀',label:'Stop watching',act:()=>{P.sit=null;}};
-function dtPip(){let p=$('dtPip');const h=$('dtHud');if(!h)return;if(!p){p=document.createElement('div');p.id='dtPip';p.innerHTML='<div><canvas width="200" height="200"></canvas><b></b></div><div><canvas width="200" height="200"></canvas><b></b></div>';h.appendChild(p);}
+function dtPip(){let p=$('dtPip');const h=$('dtHud');if(!h)return;if(!p){p=document.createElement('div');p.id='dtPip';p.innerHTML='<div><canvas width="220" height="200"></canvas><b></b></div><div><canvas width="220" height="200"></canvas><b></b></div>';h.appendChild(p);}
   const L=dtLanes(),key=JSON.stringify(L.map(o=>o&&[o.nm,o.h]));p.hidden=!document.body.classList.contains('dtWatch');if(p.hidden||key===DT.pk)return;DT.pk=key;
   [...p.children].forEach((el,l)=>{const o=L[l],x=el.querySelector('canvas').getContext('2d'),C=100,R=96,r=k=>k/256*R*1.28;el.hidden=!o;if(!o)return;el.querySelector('b').textContent=dnNm(o.nm);el.className='l'+l;
-    x.clearRect(0,0,200,200);x.fillStyle='#141414';x.beginPath();x.arc(C,C,R,0,7);x.fill();
+    x.clearRect(0,0,220,200);x.fillStyle='#141414';x.beginPath();x.arc(C,C,R,0,7);x.fill();
     for(const [r1,r2,a,b2] of[[170,200,'#c0392b','#2f8f5a'],[110,170,'#1c1c26','#f1e4c8'],[95,110,'#c0392b','#2f8f5a'],[22,95,'#1c1c26','#f1e4c8']])for(let i=0;i<20;i++){const a0=(i-.5)/20*Math.PI*2-Math.PI/2,a1=(i+.5)/20*Math.PI*2-Math.PI/2;x.fillStyle=i%2?b2:a;x.beginPath();x.arc(C,C,r(r2),a0,a1);x.arc(C,C,r(r1),a1,a0,true);x.fill();}
     x.fillStyle='#2f8f5a';x.beginPath();x.arc(C,C,r(22),0,7);x.fill();x.fillStyle='#c0392b';x.beginPath();x.arc(C,C,r(10),0,7);x.fill();
-    (o.h||[]).forEach((d,i)=>{const px=C+d[0]/.25*256/256*R*1.28,py=C-d[1]/.25*256/256*R*1.28;x.fillStyle=DT_COLS[i%3];x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(px,py,9,0,7);x.fill();x.stroke();});});}   /* 👀 close-ups of both boards for watchers: each player's darts this round */
+    (o.h||[]).forEach((d,i)=>{const px=C+d[0]/.25*R*1.28,py=C-d[1]/.25*R*1.28,last=i===o.h.length-1;x.strokeStyle='#c9c9d0';x.lineWidth=5;x.beginPath();x.moveTo(px,py);x.lineTo(px+16,py-16);x.stroke();
+      x.fillStyle=DT_COLS[i%3];x.strokeStyle='#3d2c5e';x.lineWidth=2;x.beginPath();x.moveTo(px+14,py-14);x.lineTo(px+30,py-20);x.lineTo(px+26,py-26);x.lineTo(px+20,py-30);x.closePath();x.fill();x.stroke();x.fillStyle='#3d2c5e';x.beginPath();x.arc(px,py,3.5,0,7);x.fill();
+      if(last){x.strokeStyle='#ffd45c';x.lineWidth=4;x.beginPath();x.arc(px,py,14,0,7);x.stroke();const tx='+'+d[2];x.font='900 26px "Baloo 2",sans-serif';x.lineWidth=6;x.strokeStyle='#3d2c5e';x.fillStyle='#ffd45c';const qx=Math.min(170,px+40);x.strokeText(tx,qx,py+8);x.fillText(tx,qx,py+8);}});});}   /* 👀 close-ups of both boards: the darts stuck in, the last one ringed with its points */
 function dtWatchEnd(){const L=dtLanes(),on=L.filter(Boolean);if(!on.length||!on.every(o=>o.e)){DT.wk='';return;}const key=JSON.stringify(on);if(key===DT.wk||UI.open)return;DT.wk=key;
   const sc=o=>dtSum(o.rs),best=Math.max(...on.map(sc)),win=on.filter(o=>sc(o)===best),draw=on.length>1&&win.length>1;
   const title=on.length<2?'🎯 '+esc(dnNm(on[0].nm))+': '+best:draw?'🤝 Draw!':'🏆 '+esc(dnNm(win[0].nm))+' wins!';
   const card=(o,l)=>o?`<div class="dnRC dtRC ${l?'you':'me'}${!draw&&on.length>1&&sc(o)===best?' win':''}">${!draw&&on.length>1&&sc(o)===best?'<span class="crown">👑</span><span class="ribbon">WINNER</span>':''}<div class="nm">${esc(dnNm(o.nm))}</div><div class="sc">${sc(o)}</div><div class="dtRs">${[0,1,2].map(i=>`<span><b>${o.rs[i]!=null?o.rs[i]:'·'}</b>R${i+1}</span>`).join('')}</div></div>`:'';
   openPanel(`<div class="dnResultHeader dnRB ${draw?'tie':'win'}"><div><div class="who">${title}<small class="dnSub">👀 You watched the game</small></div></div>${dnCalm()?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(24)+'</i>'}<div class="row dnResultActions"><button class="btn white" data-a="close">👋 Close</button></div></div>${card(L[0],0)}${card(L[1],1)}`,{bottom:true,cls:'dnres dtres'});SFX.yay();}   /* 👀 watchers get the same score screen (read only) */
 function dtWatch(){if(!dtLanes().some(Boolean)){SFX.no();toast('🎯 Nobody is playing darts right now.',2.2);return;}const L=LOC.mafia;
-  P.sit={x:L.ox+8.8,z:L.oz-5.75,yaw:0,h:2.3,tg:DT_W,stand:1};P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=-.2;SFX.pop();toast('👀 Watching the darts!',1.6);}   /* a camera up high by the door: both players and both boards */
+  P.sit={x:L.ox+8.8,z:L.oz-6.4,yaw:0,h:2.05,tg:DT_W,stand:1};P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=-.05;SFX.pop();toast('👀 Watching the darts!',1.6);}   /* a camera up high by the door: both players and both boards */
 function dtSpots(L){inter(L,{x:8.8,z:-5.3,r:1.0,icon:'👀',label:()=>dtLanes().some(Boolean)?'Watch darts':'Darts: nobody playing',act:dtWatch});for(const l of[0,1])inter(L,{x:DT_LX[l],z:-7.0,r:.95,icon:'🎯',label:()=>{const w=dtTaken(l);return w?'Taken by '+w:'Play darts';},act:()=>dtStart(l)});}
 /* --- start, tap, throw, leave --- */
 function dtStart(l){const L=LOC.mafia,w=dtTaken(l);if(w){SFX.no();toast('🎯 '+w+' is playing on this board!',2.4);return;}
@@ -4430,13 +4432,14 @@ function dtTap(){if(!DT.on||UI.open)return;const v=dtVal();
   if(DT.ph==='h'||DT.ph==='v'){if(DT.ph==='h')DT.h=v;else DT.y=v;const g=Math.abs(v)<DT_GREEN;if(g)SFX.coin();else SFX.tap();dtYay(g?'Yay! 🎉':'');
     DT.ph=DT.ph==='h'?'v':'p';DT.mt=0;dtHudDraw(true);return;}
   if(DT.ph==='p'){DT.p=v;const ok=v>=.65&&v<=.8;if(ok)SFX.coin();else SFX.tap();dtYay(ok?'💪 Perfect!':'');dtThrow();}}
-const DT_DS=3.2;   /* a stuck dart's size: big enough to see from the doorway */
-function dtLabel(dx,dy,sc){const px=Math.hypot(dx,dy)/.25*256;if(!sc)return px<=276?'Oops! So close!':'Missed!';if(sc===50)return'BULL!';if(sc===25)return'Outer bull';return px>=170?'Double '+sc/2:px>=95&&px<=110?'Triple '+sc/3:String(sc);}
-let DT_TG=null,DT_TM=null;
-function dtTrail(m){if(!DT_TG){DT_TG=new THREE.SphereGeometry(.04,6,4);DT_TM=new THREE.MeshBasicMaterial({color:'#fff3a0',transparent:true,opacity:.9,depthWrite:false});}
-  m.userData.tr=[0,1,2,3,4,5,6,7,8,9].map(()=>{const s=new THREE.Mesh(DT_TG,DT_TM);s.visible=false;scene.add(s);return s;});m.userData.th=[];}   /* a short white trail behind a flying dart (shared shape and colour) */
-function dtTrailTick(m,end){const T=m.userData.tr;if(!T)return;if(end){for(const s of T)scene.remove(s);m.userData.tr=null;return;}const H=m.userData.th;H.push(m.position.clone());if(H.length>16)H.shift();
-  const g=Math.min(1,H.length/6);T.forEach((s,i)=>{const q=H[H.length-1-(i+1)];s.visible=!!q;if(q){s.position.copy(q);s.scale.setScalar((1.3-i*.11)*(.5+.5*g));}});}   /* a bright trail that grows as the dart flies */
+const DT_DS=4;   /* a stuck dart's size: big enough to see from the doorway */
+function dtLabel(dx,dy,sc){const px=Math.hypot(dx,dy)/.25*256;if(!sc)return px<=276?'Oops! So close!':'Missed!';if(sc===50)return'BULL!';if(sc===25)return'Outer bull';return px>=170?'Double '+sc/2:px>=95&&px<=110?'Triple '+sc/3:'Single '+sc;}
+let DT_TG=null;
+function dtTrail(m){if(!DT_TG){DT_TG=new THREE.CylinderGeometry(1,1,1,8,1,true);DT_TG.translate(0,.5,0);}
+  const s=new THREE.Mesh(DT_TG,new THREE.MeshBasicMaterial({color:'#fff6b8',transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));s.visible=false;scene.add(s);m.userData.tr=s;m.userData.th=[];}   /* a thin glowing streak behind a flying dart */
+function dtTrailTick(m,end){const s=m.userData.tr;if(!s)return;if(end){scene.remove(s);s.material.dispose();m.userData.tr=null;dtSpark(m.position);return;}const H=m.userData.th;H.push(m.position.clone());if(H.length>5)H.shift();
+  const a=H[0],b=m.position,d=b.clone().sub(a),L=d.length();s.visible=L>.02;if(!s.visible)return;s.position.copy(a);s.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());s.scale.set(.007,L,.007);}
+function dtSpark(p){const r=new THREE.Mesh(new THREE.RingGeometry(.03,.05,20),new THREE.MeshBasicMaterial({color:'#ffe680',transparent:true,opacity:.95,depthWrite:false}));r.position.copy(p);r.position.z+=.03;scene.add(r);(DT.fx=DT.fx||[]).push({m:r,t:0});}   /* a ring of sparks where the dart goes in */
 function dtYay(s){const e=$('dtYay');if(!e)return;e.textContent=s;e.hidden=!s;e.style.animation='none';void e.offsetWidth;e.style.animation='';}
 function dtThrow(){const dx=dtAx(DT.h),dy=dtAx(DT.y)+dtDrop(DT.p);DT.ph='f';DT.k++;DT.f=[DT.k,Math.round(dx*1000)/1000,Math.round(dy*1000)/1000];DT.ht=0;dtHudDraw(true);
   const sc=mfDartScore(dx,dy),c=DT_COLS[DT.cur.length%3];
@@ -4462,20 +4465,21 @@ ACT.dtbye=()=>{closePanel();if(P.sit&&P.sit.tg===DT_T){P.sit=null;P.z+=.35;}dtLe
 /* --- your hand: a dart held at the bottom right of your view; it pulls back, then flies --- */
 function dtHandPos(){camera.updateMatrixWorld();const t=DT.ph==='f'?Math.min(1,DT.ht/.16):0,up={h:0,v:.5,p:1,f:1}[DT.ph]||0;DT.hy=lerp(DT.hy||0,up,.2);const v=DT.ph==='h'||DT.ph==='v'?dtVal():0;
   return new THREE.Vector3(.08+(DT.ph==='h'?.03*v:0),-.17+.09*DT.hy+(DT.ph==='v'?.025*v:0)+.05*t,-.55+.1*t).applyMatrix4(camera.matrixWorld);}   /* the hand comes up step by step and leans with the slider */
-function dtHandTick(dt){if(!DT.hand){const g=new THREE.Group(),d=mfDartMesh('#ff5d6c');d.scale.setScalar(.9);g.add(d);g.userData.d=d;const lk=Object.assign({},DEFAULT_LOOK,S.look||{}),Y=new THREE.Vector3(0,1,0);
-    for(const [r,len,c,o] of[[.016,.2,lk.skin||'#f2c7a5',.05],[.03,.3,lk.top||'#5fd4b0',.26]]){const v=new THREE.Vector3(.07,-.13,.32).normalize(),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.15,len,12),mat(c));
-      m.quaternion.setFromUnitVectors(Y,v);m.position.copy(v.clone().multiplyScalar(o+len/2)).add(new THREE.Vector3(0,-.012,.05));g.add(m);}
-    const fist=new THREE.Mesh(new THREE.SphereGeometry(.022,12,10),mat(lk.skin||'#f2c7a5'));fist.scale.set(1,.9,1.3);fist.position.set(.004,-.016,.065);g.add(fist);scene.add(g);DT.hand=g;}   /* fingers round the barrel, the forearm and sleeve down to the corner */   /* a hand: palm under the barrel, thumb at the side, fingers over the top */
+function dtHandTick(dt){if(!DT.hand){const g=new THREE.Group(),d=mfDartMesh('#ff5d6c');d.scale.setScalar(.9);g.add(d);g.userData.d=d;const sk=mat(Object.assign({},DEFAULT_LOOK,S.look||{}).skin||'#f2c7a5');
+    const palm=new THREE.Mesh(new THREE.SphereGeometry(.03,14,10),sk);palm.scale.set(1.1,.8,1.25);palm.position.set(.012,-.03,.1);g.add(palm);
+    for(const [x,y,z,rz,l] of[[-.01,-.006,.07,1.2,.034],[.002,.0,.068,.2,.036],[.016,-.004,.072,-.3,.03],[.028,-.014,.078,-.5,.026]]){const f=new THREE.Mesh(new THREE.CylinderGeometry(.0075,.0075,l,8),sk);f.position.set(x,y,z);f.rotation.set(Math.PI/2.4,0,rz);g.add(f);}
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.034,.036,.07,14),mat('#4a3d6b'));cuff.rotation.x=Math.PI/2.2;cuff.position.set(.018,-.05,.16);g.add(cuff);scene.add(g);DT.hand=g;}   /* a small toon hand pinching the barrel, a short sleeve cuff */
   const H=DT.hand,show=DT.on&&(DT.ph==='h'||DT.ph==='v'||DT.ph==='p'||(DT.ph==='f'&&!DT.fly.length&&DT.ht<.16));H.visible=show;if(!show)return;
   DT.ht+=dt;const c=DT_COLS[DT.cur.length%3];if(H.userData.c!==c){H.userData.c=c;H.userData.d.traverse(o=>{if(o.isMesh&&o.material&&o.material.side===THREE.DoubleSide)o.material.color.set(c);});}
-  H.position.copy(dtHandPos());H.quaternion.copy(camera.quaternion);H.rotateY(.3);H.rotateX(.18);if(DT.ph==='f')H.rotateX(.7*Math.min(1,DT.ht/.16));}
+  H.position.copy(dtHandPos());H.quaternion.copy(camera.quaternion);H.rotateY(.55);H.rotateX(.25);if(DT.ph==='f')H.rotateX(.7*Math.min(1,DT.ht/.16));}
 /* --- every frame (from the main loop, after the friends are posed) --- */
 function dtTick(dt){if(!LOC.mafia)return;dtPeers(dt);if(mfIn()&&!DTOP.tried)dtTopInit();
-  const w=!!(P.sit&&P.sit.tg===DT_W&&mfIn());if(w){P.yaw=0;P.pitch=-.2;}if(w!==!!DT.wt){DT.wt=w;DT.pk='';if(!DT.on)dtHud(w);}if(w&&!DT.on){dtWatchEnd();dtPip();if(DT.hit){DT.hit.t-=dt;if(DT.hit.t<=0)DT.hit=null;}dtHudDraw(false);}document.body.classList.toggle('dtWatch',w);document.body.classList.toggle('dtAiming',DT.on&&'hvp'.includes(DT.ph||'x'));
+  const w=!!(P.sit&&P.sit.tg===DT_W&&mfIn());if(w){P.yaw=0;P.pitch=-.05;}if(w!==!!DT.wt){DT.wt=w;DT.pk='';if(!DT.on)dtHud(w);}if(w&&!DT.on){dtWatchEnd();dtPip();if(DT.hit){DT.hit.t-=dt;if(DT.hit.t<=0)DT.hit=null;}dtHudDraw(false);}document.body.classList.toggle('dtWatch',w);document.body.classList.toggle('dtAiming',DT.on&&'hvp'.includes(DT.ph||'x'));
   if(DT.on&&(!mfIn()||!(P.sit&&P.sit.tg===DT_T)))dtLeave();
   for(let k=DT.fly.length-1;k>=0;k--){const f=DT.fly[k];f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);
     f.m.scale.setScalar(f.s0+(DT_DS-f.s0)*u);f.m.rotation.set(f.rx*u+(1-u)*.15,f.ry*u,0);dtTrailTick(f.m,u>=1);if(u>=1){DT.fly.splice(k,1);f.done&&f.done();}}
   if(DT.hit){DT.hit.t-=dt;if(DT.hit.t<=0)DT.hit=null;}
+  if(DT.fx)for(let k=DT.fx.length-1;k>=0;k--){const f=DT.fx[k];f.t+=dt/.35;f.m.scale.setScalar(1+3*f.t);f.m.material.opacity=Math.max(0,.95*(1-f.t));if(f.t>=1){dtFree(f.m);f.m.material.dispose();DT.fx.splice(k,1);}}
   if(DT.on){P.yaw=0;P.pitch=DT_PITCH-(innerHeight<500?.07:0);const sp=DT_SPD[Math.min(2,DT.rs.length)];
     if(DT.ph==='h'||DT.ph==='v')DT.mt+=dt*sp[0];else if(DT.ph==='p')DT.mt+=dt*sp[1];
     if(DT.wait>0){DT.wait-=dt;if(DT.wait<=0){DT.wait=0;const f=DT.after;DT.after=null;if(f)f();}}
@@ -4491,7 +4495,7 @@ function dtPeers(dt){const seen=new Set();
     let ax=null;if(q.ft>=0){q.ft+=dt;const t=q.ft;ax=t<.16?lerp(-2.5,-3.05,t/.16):t<.28?lerp(-3.05,-1.0,(t-.16)/.12):t<.75?lerp(-1.0,-2.0,(t-.28)/.47):null;
       if(t>=.24&&!q.fly&&q.tgt){q.hand.visible=false;const s=q.hand.getWorldPosition(new THREE.Vector3()),m=mfDartMesh(DT_COLS[Math.min(2,(d.h||[]).length)]);m.scale.setScalar(1.6);m.position.copy(s);scene.add(m);dtTrail(m);q.fly={m,t:0,a:s,b:dtHit(d.l,q.tgt[0],q.tgt[1])};}
       if(t>=.7)q.ft=-1;}
-    if(q.fly){const f=q.fly;f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);f.m.scale.setScalar(1.6+(DT_DS-1.6)*u);f.m.rotation.set(-.3*u,0,0);dtTrailTick(f.m,u>=1);if(u>=1){dtFree(f.m);q.fly=null;q.hk='';if(!DT.on){const s=mfDartScore(q.tgt[0],q.tgt[1]);DT.hit={p:f.b.clone(),t:1.3,txt:dtLabel(q.tgt[0],q.tgt[1],s),sc:s};}}}
+    if(q.fly){const f=q.fly;f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);f.m.scale.setScalar(1.6+(DT_DS-1.6)*u);f.m.rotation.set(-.3*u,0,0);dtTrailTick(f.m,u>=1);if(u>=1){dtFree(f.m);q.fly=null;q.hk='';if(!DT.on){const s=mfDartScore(q.tgt[0],q.tgt[1]);DT.hit={p:f.b.clone(),t:1.8,txt:dtLabel(q.tgt[0],q.tgt[1],s),sc:s};}}}
     if(ax==null&&aim)ax=-2.5;
     if(ax!=null&&!a.mv){p.arms[0].rotation.x=ax;p.arms[0].rotation.z=-.12;p.arms[1].rotation.x=-.35;p.arms[1].rotation.z=.25;p.legs[0].rotation.x=-.18;p.legs[1].rotation.x=.12;p.head.rotation.z=0;}
     q.hand.visible=aim&&q.ft<0&&!a.mv;if(q.hand.visible)q.hand.rotation.set(-p.arms[0].rotation.x-.15,Math.PI,0);
@@ -4520,13 +4524,13 @@ function dtHudDraw(force){const h=$('dtHud');if(!h||h.hidden)return;const v=dtVa
   const k=JSON.stringify([ph,DT.rs,DT.cur.length,lanes,DT.on&&dtRoomFriend(),innerWidth,innerHeight]);
   if(force||k!==DT.hk){DT.hk=k;
     for(let l=0;l<2;l++){const f=h.querySelector('.dtFace.l'+l),o=lanes[l];f.classList.toggle('mine',l===DT.l);f.classList.toggle('empty',!o);const fw=!o&&DT.on&&l!==DT.l?dtRoomFriend():null;f.hidden=!o&&!fw&&!(DT.on&&l===DT.l);
-      f.querySelector('.nm').textContent=o?dnNm(o.nm):fw?dnNm(fw):'Board '+(l+1);f.querySelector('.sc').textContent=o?dtSum(o.rs)+(o.rs.length<3?o.cur:0)+(o.e?' ✔':''):fw?'👀':'free';}
+      f.querySelector('.nm').textContent=o?dnNm(o.nm):fw?dnNm(fw):'Board '+(l+1);f.querySelector('.sc').textContent=o?dtSum(o.rs)+(o.rs.length<3?o.cur:0)+(o.e?' ✔':''):fw?'—':'free';}
     const sm=innerHeight<500,rn=Math.min(3,DT.rs.length+1),dn=Math.min(3,DT.cur.length+(ph==='d'?0:1));h.querySelector('.rd').textContent=!DT.on?(lanes.some(o=>o&&!o.e)?'👀 Watching':'Final'):ph==='e'?'Final':sm?'R'+rn+'/3 · 🎯'+dn+'/3':'Round '+rn+'/3 · dart '+dn+' of 3';h.querySelector('.ds').innerHTML=[0,1,2].map(i=>`<u class="${i<DT.cur.length?'used':''}" style="--c:${DT_COLS[i]}"></u>`).join('');
     const S2=DT_STEP[ph],cd=$('dtsCard');cd.hidden=!S2;if(S2){cd.querySelector('.n').textContent=S2[0];cd.querySelector('.lb').textContent=S2[1];cd.querySelector('.tp').textContent=S2[2];$('dtsM').className=S2[3];cd.className=ph==='v'?'side':'hz';}
     const tip=$('dtTip');tip.textContent=ph==='d'?'Round '+(DT.rs.length+1)+': '+dtSum(DT.cur.map(d=>d[2]))+' points':'';tip.hidden=!tip.textContent;}
   const cd=$('dtsCard');if(!cd.hidden){
     const b=cd.querySelector('.dtsBar b');b.style.left=ph==='h'?(v+1)/2*100+'%':'';b.style.top=ph==='v'?(1-v)/2*100+'%':'';b.style.width=ph==='p'?v*100+'%':'';
-    if(ph==='v'){const e=dtScr(dtBoard(DT.l).add(new THREE.Vector3(.27*MF_DBS+.08,0,0)));cd.style.left=Math.min(innerWidth-cd.offsetWidth-8,e[0]+10)+'px';cd.style.top=e[1]+'px';}else{cd.style.left='';cd.style.top='';}cd.classList.toggle('in',ph==='p'?v>=.65&&v<=.8:Math.abs(v)<DT_GREEN);}
+    if(ph==='v'){const sd=DT.l?1:-1,e=dtScr(dtBoard(DT.l).add(new THREE.Vector3(sd*(.27*MF_DBS+.08),0,0)));cd.style.left=(sd>0?Math.min(innerWidth-cd.offsetWidth-8,e[0]+10):Math.max(8,e[0]-10-cd.offsetWidth))+'px';cd.style.top=e[1]+'px';}else{cd.style.left='';cd.style.top='';}cd.classList.toggle('in',ph==='p'?v>=.65&&v<=.8:Math.abs(v)<DT_GREEN);}
   const aim=$('dtAim');if(ph==='h'||ph==='v'||ph==='p'){const ax=dtAx(ph==='h'?v:DT.h),ay=ph==='h'?0:dtAx(ph==='v'?v:DT.y)+(ph==='p'?dtDrop(v):0);
     const p=dtBoard(DT.l);p.x+=ax*MF_DBS;p.y+=ay*MF_DBS;const s=dtScr(p);aim.style.left=s[0]+'px';aim.style.top=s[1]+'px';aim.hidden=false;}else aim.hidden=true;
   const hb=$('dtHitB');if(DT.hit&&ph!=='d'){const s=dtScr(DT.hit.p.clone());hb.hidden=false;hb.className=DT.hit.sc>=50?'bull':DT.hit.sc>=25?'gold':DT.hit.sc?'':'miss';hb.innerHTML=esc(DT.hit.txt)+(DT.hit.sc?'<b>+'+DT.hit.sc+'</b>':'');hb.style.left=(s[0]+22)+'px';hb.style.top=s[1]+'px';}else hb.hidden=true;}
@@ -4541,7 +4545,7 @@ function dtResult(fresh){const fr=dtFriend(),d=fr&&fr.dt,mine=dtSum(DT.rs),th=d?
   const rib=w=>w?'WINNER':'';
   const cs=[card(esc(dnNm(S.name||'You'))+' <small>(you)</small>',mine,DT.rs,rib(res===1),DT.l,false)];if(d)cs.push(card(nm,th,d.rs,rib(res===-1),d.l,!d.e));
   const html=`<div class="dnResultHeader dnRB ${res===1?'win':res===-1?'lose':'tie'}"><div><div class="who${res===1&&!dnCalm()?' dnResultsWin':''}" style="--c:${res===-1?'#ffb7d6':'#ffe08a'}">${title}<small class="dnSub">${note}</small></div>${top}</div>
-    ${dnCalm()||!(res===1||res===2||!d||DT.place)?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(36)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dtagain">↻ Again</button><button class="btn white" data-a="dtbye">👋 Done</button></div></div>${cs.join('')}`;
+    ${dnCalm()||!(res===1||res===2||!d||DT.place)?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(48)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dtagain">↻ Again</button><button class="btn white" data-a="dtbye">👋 Done</button></div></div>${cs.join('')}`;
   if(fresh){SFX.yay();openPanel(html,{bottom:true,lock:true,cls:'dnres dtres'});}else $('card').innerHTML=html;}
 /* ===== end of DARTS 2 ===== */
 const MF_LEAVE_T={icon:'👋',label:'Leave the table',act:()=>{mfLeaveGame();P.sit=null;}};   /* (Codex 04) at the Mafia table the action button leaves, it doesn't 'stand up' and sit you back down */
