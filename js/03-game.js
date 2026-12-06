@@ -1744,7 +1744,7 @@ function mpUpsert(p){const pr=p.presence||{};if(!pr.nm)return;let a=MP.peers.get
   a.zz=pr.zz===1?1:0;a.ob=pr.ob===1?1:0;a.cp=pr.cp===1?1:0;a.aw=pr.aw===1?1:0;a.st=pr.st===1?1:0;mpExtra(a,pr,fresh);socPeer(a,pr);}
 /* 🕰️ run 4, job 1: there is one clock for everyone (clockNow), so nobody takes a friend's clock any more and presence carries no ck */
 function mpBuildAv(a,look){mpDropAv(a);const p=makePerson(lookToPerson(look));bakePerson(p);const txt='⭐ '+a.nm+(a.old?' · ⏳ older version':''),tg=label(txt,.3);tg.userData.txt=txt;tg.position.y=2.0;p.root.add(tg);p.tag=tg;scene.add(p.root);a.av=p;a.av.root.position.set(a.x,0,a.z);}
-function mpDropAv(a){if(a.av){scene.remove(a.av.root);mpFreeAv(a.av.root);a.av=null;}a.bub=null;a.lie=false;a.lieK='';if(a.zzs){a.zzs.material.map.dispose();a.zzs.material.dispose();a.zzs=null;}mpPetsDrop(a);}
+function mpDropAv(a){if(a.hcp){scene.remove(a.hcp.root);mpFreeAv(a.hcp.root);a.hcp=null;a.hck='';}if(a.av){scene.remove(a.av.root);mpFreeAv(a.av.root);a.av=null;}a.bub=null;a.lie=false;a.lieK='';if(a.zzs){a.zzs.material.map.dispose();a.zzs.material.dispose();a.zzs=null;}mpPetsDrop(a);}
 /* (hunt r21 A01) a friend's old body is freed when it is rebuilt (new clothes) or they leave: its baked shapes, name tag and bubble pictures
    (sprites share one three.js plane: only their own picture and material go) */
 function mpFreeAv(r){r.traverse(o=>{if(o.isSprite){if(o.material.map)o.material.map.dispose();o.material.dispose();}else if(o.isMesh&&o.geometry)o.geometry.dispose();});}
@@ -1925,7 +1925,7 @@ function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
   if(loc==='city')for(let i=0;i<LOC.city.swings.length;i++)if(P.ride?.kind!=='swing'||P.ride.i!==i){const s=LOC.city.swings[i];s.rotation.x=lerp(s.rotation.x,0,Math.min(1,dt*8));}
   for(const a of MP.peers.values()){if(!a.av)continue;let sp=peerSpot(a);const vis=!!sp,lie=vis&&!!a.zz;a.av.root.visible=vis;if(lie)sp=mpBedSpot(a,sp);if(sp){a.tx=sp[0];a.tz=sp[1];a.ry=sp[2];}
     const d=Math.hypot(a.tx-a.x,a.tz-a.z);if(d>8||lie!==!!a.lie){a.x=a.tx;a.z=a.tz;}else{const k=Math.min(1,dt*8);a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;}
-    mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&!(DANCE.res&&a.peer===DANCE.partner)&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
+    mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);hsPeer(a,vis);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&!(DANCE.res&&a.peer===DANCE.partner)&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
     if(a.bub){a.bubT-=dt;if(a.bubT<=0){a.av.root.remove(a.bub);a.bub=null;}}}}
 /* 🦘🐾🛏️💤 more of a friend shows up (optional presence fields: old versions ignore them, and friends on old versions just don't send them):
    jp = how many times they jumped (a new number = a hop), pt = the pets walking with them (at most 3: [kind, colour, name, outfit]).
@@ -1936,6 +1936,7 @@ function mpStamp(st){if(P.jn)st.jp=P.jn;const pt=[],pi=[];
     if(petKind(d)!==d.type||!PBR.old)row.push(petKind(d));if(!PBR.old&&e)row.push(petCode(e));pt.push(row);pi.push(String(d.id||'').slice(0,16));}   /* 🐾 [5]: hearts, sick look, ribbon, move (stage 2; left out while an older version is online: its pets would be rebuilt at every change) */
   const e=VX&&VX.L[VX.i];st.ve=CUR.id==='vet'&&e?.ps?[pi.indexOf(String(e.d.id||'').slice(0,16)),e.g.position.y]:null;
   const r=P.ride;st.pg=CUR.id!=='city'?null:r?.kind==='swing'?[r.i,Math.round(LOC.city.swings[r.i].rotation.x*100)/100]:r?.kind==='slide'?[-1,Math.round((camera.position.y-1.5)*100)/100,r.seg]:null;
+  const c=HS.cust;st.scut=CUR.id==='salon'&&c?.sat&&!c.leaving?hsLookOf(c,c.hair):null;
   st.pz=dlCarrying()?1:null;st.tc=CUT?.tch&&CUR.id.startsWith('cl_')?1:null;st.pt=pt.length?pt:null;st.pti=pt.length?pi:null;psStampMine(st);   /* 🐾 pti: each walking pet's own id, so a friend's Pet/Play reaches that very pet (hunt 18 C01) */   /* 🏆 ps: my place in a shared Pet Show (stage 5) */
   st.pc=PBR.pc&&performance.now()-PBR.pcT<6000?PBR.pc:null;const b=S.vet&&S.vet.bk;st.vb=b?[b.d,b.h]:null;farmStamp(st);}   /* 💗 I petted or played with a friend's pet; 🩺 my vet time (one list for the room) */
 function mpExtra(a,pr,fresh){const jp=Number.isInteger(pr.jp)?pr.jp:null;if(!fresh&&jp!==null&&jp!==a.jp)mpHop(a);a.jp=jp;
@@ -1944,7 +1945,7 @@ function mpExtra(a,pr,fresh){const jp=Number.isInteger(pr.jp)?pr.jp:null;if(!fre
   const ve=pr.ve;a.ve=a.loc==='vet'&&Array.isArray(ve)&&Number.isInteger(ve[0])&&ve[0]>=0&&ve[0]<3&&(ve[1]===.99||ve[1]===.54)?ve:null;
   const pg=pr.pg;a.pg=a.loc==='city'&&Array.isArray(pg)&&Number.isInteger(pg[0])&&pg[0]>=-1&&pg[0]<LOC.city.swings.length&&Number.isFinite(pg[1])&&Math.abs(pg[1])<=2&&
     (pg[0]>=0||Number.isInteger(pg[2])&&pg[2]>=0&&pg[2]<=4)?pg:null;
-  a.pz=pr.pz===1;a.tc=pr.tc===1&&a.loc.startsWith('cl_');a.vb=Array.isArray(pr.vb)&&pr.vb.length===2&&pr.vb.every(Number.isInteger)?pr.vb:null;psExtra(a,pr);farmExtra(a,pr);
+  a.scut=a.loc==='salon'&&pr.scut&&typeof pr.scut==='object'?pr.scut:null;a.pz=pr.pz===1;a.tc=pr.tc===1&&a.loc.startsWith('cl_');a.vb=Array.isArray(pr.vb)&&pr.vb.length===2&&pr.vb.every(Number.isInteger)?pr.vb:null;psExtra(a,pr);farmExtra(a,pr);
   const pc=pr.pc;if(pc&&typeof pc==='object'&&MP.me&&pc.to===MP.me&&Number.isFinite(pc.n)){const last=PBR.pcSeen[a.peer];PBR.pcSeen[a.peer]=pc.n;if(!fresh&&last!==pc.n)petByFriend(a,pc);}
   {const c=Number(pr.cy);a.tcy=Number.isFinite(c)&&c>0&&c<60?c:0;}
   a.bed=a.zz?mpBed(a):null;}
