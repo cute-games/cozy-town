@@ -96,7 +96,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r21 B01 swing/slide riders stand still for watchers, B02 salon customer invisible for watchers, B03 floating on apartment stairs for watchers | 1 | bug | hunt loop | OPEN |
 | r22 C04 tied Mafia night picks favour the earlier seat, no explanation | 1 | bug | main chat (Mafia/darts branch) | OPEN |
 | r22 C01 claw Play button on at the daily cap (no coins taken, toast says empty) | 1 | bug | hunt loop | OPEN |
-| r22 C02 Pet a friend's pet through the Pet Shop floors | 1 | bug | hunt loop | OPEN |
+| r22 C02 Pet a friend's pet through the Pet Shop floors | 1 | bug | hunt loop | DONE 2026120604 (same storey only) |
 | r22 B01 claw idle for watchers, B04 ducks feed only for the feeder, B03 shoes in the Duck Dock deck for watchers | 1 | bug | hunt loop | OPEN |
 | r18 A02 fade edges still draw while opaque | 1 | lag/leak | hunt loop | OPEN |
 | r23 A01 Market draws all 31.8k shelf triangles facing the door | 1 (lag) | bug | hunt loop | OPEN |
