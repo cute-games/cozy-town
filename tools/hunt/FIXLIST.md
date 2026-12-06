@@ -194,7 +194,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r34 C01 vet picker stale after a friend books; r34 C02 cancel during a check-up | 2 | bug | hunt loop | DONE 2026120617 |
 | r34 A01 Tree Park: 33.4k farm instance triangles off-screen (9 draws) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
 | r34 B01 Clothes Shop pink folded item hidden by the west wall; r34 B02 library visitors greet with shop lines | 1 | bug | Codex fix worker | DONE 2026120618 (batch 11) |
-| r34 owner's stairs item: home, vet, apartment stair tops still face a wall before the next floor shows (Pet Shop OK) | 2 | bug | hunt loop | DONE 2026120619+ (Codex batch 13, taken 6 Dec ~17:40 Vilnius): every flight (home 2-6, vet 2, apartments 2-3, friend's house 2-3) opens onto the real next room while you climb (`stairDraw`); round 37 VERIFY; climb hitch measured in batch 14 |
+| r34 owner's stairs item: home, vet, apartment stair tops still face a wall before the next floor shows (Pet Shop OK) | 2 | bug | hunt loop | MAIN CHAT (claude/play-3, owner 14:46: stairs, flats/house/vet): Codex batch 13's own stairs fix was taken, then UNDONE the same pass so the two fixes do not clash; the hunt only reports stairs now |
 | Lag cut 6 Dec ~14:20 pass: none (the only big costs left need more pieces: owner's OK) | - | lag | hunt loop | OPEN |
 | Codex batch 12 (sent 6 Dec ~15:20 Vilnius): the bake clip draw-range trick (no new pieces) on the lag rows that waited for more pieces (Market, Café/Bakery/Ice Cream, vet, Toy Store/Salon, club darts lane, Pet Shop shell, town batches) + r23 B05/B06 + r26 C01 rest | - | fix | Codex fix worker | OPEN (batch 12) |
 | Codex batch 11 pictures (lens shift on Dress up, clip draw range in library/classrooms): verify in a hunt round | - | verify | Codex | OPEN (round 36 VERIFY) |
@@ -211,5 +211,5 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r36 B03 fire engine front tyre outline breaks | 1 | bug | hunt loop | SENT batch 14 |
 | r36 B04 friend sees the rider's thighs inside the horse | 1 | bug | hunt loop | SENT batch 14 |
 | r36 A01 Fire Station 2.7k / Pizzeria 3.8k prop triangles off-screen | 1 (lag) | lag | hunt loop | SENT batch 14 (clip, no new pieces) |
-| Batch 13 stair view: possible hitch on each climb (clipping material clones disposed after every climb) | 1 | lag | hunt loop | SENT batch 14 (measure; keep clones if > 50 ms) |
+| Batch 13 stair view: possible hitch on each climb | - | lag | hunt loop | DROPPED: batch 13 stairs undone (main chat builds the stairs) |
 | Stamp: the hunt stays at 2026120619 (the main chat uses 20+; 19 is still bigger than main's 15, so players update when #97 is merged) | - | process | hunt loop | NOTE |
