@@ -514,7 +514,7 @@ function buildCity(){
   {const g=new THREE.Group();g.position.set(14.2,0,-77.2);g.rotation.y=-Math.PI/2;st.add(g);vetClinic(g);   /* 🩺 the vet station (stage 4; Map x 14.2, z -77.2, door to the west) */
     for(let i=L.cols.length;i--;)if(L.cols[i].vd)L.cols.splice(i,1);   /* (the walls of the things not drawn there go too: they stood only so the rest are made in the same places) */
     col(L,9.6,-83.3,18.8,-71.1);col(L,8.4,-80.3,9.4,-79.3);col(L,8.4,-75.1,9.4,-74.1);inter(L,{x:8.6,z:-77.2,r:2.4,icon:'🩺',label:'Go into the Vet Station',act:()=>enter('vet')});}
-  bake(st,true,32);
+  bake(st,true,32,null,6);
   L.g.add(glowMesh(glowGeo(LAMPXZ.flatMap(([x,z])=>[[x,3.21,z,.8,[.5,.38,.18]],[x,.1,z,4.4,4.4,[.3,.23,.11]]]))));
   buildFlies(L);   /* ✨ fireflies in the park at night */
   // doors and things to use
