@@ -4220,7 +4220,7 @@ function mfSheepTick(dt){const L=$('mfLids');if(!L)return;const on=document.body
   if(!on){if(SH.on){SH.on=false;for(const q of SH.live)q.el.remove();SH.live=[];}return;}if(!SH.on){SH.on=true;SH.t=0;SH.next=.6;const gid=(mfView()||{}).id;if(SH.gid!==gid){SH.gid=gid;MF.sheep=0;}mfSheepCnt();}
   SH.t+=dt;const fld=L.querySelector('.fld');if(!fld)return;const W=fld.clientWidth,H=fld.clientHeight,ph=innerHeight<500;
   if(SH.t>=SH.next&&SH.live.length<3){const k=SH.n++,el=document.createElement('button');el.className='sh';el.type='button';el.textContent='🐑';fld.appendChild(el);
-    SH.live.push({el,u:0,T:Math.max(2.4,4.4-k*.06)*(1+((k*7)%5-2)*.06),k,hit:false});SH.next=SH.t+1.0+((k*37)%10)/10*1.4;}   /* the next one comes a little sooner or later */
+    SH.live.push({el,u:0,T:Math.max(2.4,4.4-k*.06)*(1+((k*7)%5-2)*.06),k,hit:false});SH.next=SH.t+.7+((k*37)%10)/10*1.0;}   /* the next one comes a little sooner or later */
   for(let i=SH.live.length-1;i>=0;i--){const q=SH.live[i];q.u+=dt/q.T;const x=-.12+q.u*1.24,a=(x-.4)/.2,jh=(ph?.9:1.1)*H,y=a>0&&a<1?Math.sin(a*Math.PI)*jh:Math.abs(Math.sin(q.u*40))*(ph?3:5);q.air=a>.12&&a<.88;
     q.el.style.transform=`translate(${Math.round(x*W)}px,${-Math.round(y)}px) rotate(${a>0&&a<1?(-18+a*36):0}deg)`;q.el.classList.toggle('air',q.air&&!q.hit);if(q.u>=1){q.el.remove();SH.live.splice(i,1);}}}
 function mfSheepTap(e){const b=e.target.closest('.sh');if(!b)return;e.preventDefault();const q=SH.live.find(o=>o.el===b);if(!q||q.hit)return;const L=$('mfLids'),pf=document.createElement('span');pf.className='pf';pf.style.left=e.clientX+'px';pf.style.top=e.clientY+'px';
@@ -4479,7 +4479,7 @@ function dtThrow(){const A=dtAim(),dx=A[0],dy=A[1];DT.ph='f';DT.k++;DT.f=[DT.k,M
 function dtBehind(){const fr=dtFriend(),d=fr&&fr.dt;return!!d&&!d.e&&d.rs.length<DT.rs.length;}   /* (owner 6 Dec) 2 players go round by round: wait until your friend has finished this round too */
 function dtNextRound(){DT.ph='h';DT.mt=0;dtYay('Round '+(DT.rs.length+1)+' · faster! 🔥');dtHudDraw(true);}
 function dtHit(l,dx,dy){const L=LOC.mafia,c=dtBoard(l),p=c.clone();p.x+=dx*MF_DBS;p.y+=dy*MF_DBS;
-  if(Math.hypot(dx,dy)>.27){p.x=clamp(p.x,L.ox+6.45,L.ox+11.15);p.y=clamp(p.y,.1,2.6);p.z=L.oz+DT_BZ+.012;}return p;}
+  if(Math.hypot(dx,dy)>.27){p.x=clamp(p.x,L.ox+6.45,L.ox+11.15);p.y=.05;p.z=L.oz+DT_BZ+.3;}return p;}
 function dtFree(m){if(!m)return;m.parent&&m.parent.remove(m);m.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material&&o.material.side===THREE.DoubleSide)o.material.dispose();}});}
 function dtClear(){for(const d of DT.stuck)dtFree(d);for(const f of DT.fly){dtTrailTick(f.m,true);dtFree(f.m);}DT.hit=null;DT.stuck=[];DT.fly=[];}
 function dtLeave(){DT.on=false;DT.ph='';DT.e=0;dtClear();if(DT.hand)DT.hand.visible=false;document.body.classList.remove('dtOn');dtHud(false);
@@ -4498,7 +4498,7 @@ function dtHandTick(dt){if(!DT.hand){const g=new THREE.Group(),d=mfDartMesh('#ff
     const th=new THREE.Mesh(new THREE.SphereGeometry(.01,10,8),sk);th.scale.set(1,1,1.8);th.position.set(-.014,-.006,.084);g.add(th);scene.add(g);DT.hand=g;}   /* a small fist under the barrel, the thumb on the side; the dart points at the board */   /* a small toon hand pinching the barrel, a short sleeve cuff */
   const H=DT.hand,show=DT.on&&(DT.ph==='h'||DT.ph==='v'||DT.ph==='p'||(DT.ph==='f'&&!DT.fly.length&&DT.ht<.16));H.visible=show;if(!show)return;
   DT.ht+=dt;const c=DT_COLS[DT.cur.length%3];if(H.userData.c!==c){H.userData.c=c;H.userData.d.traverse(o=>{if(o.isMesh&&o.material&&o.material.side===THREE.DoubleSide)o.material.color.set(c);});}
-  H.scale.setScalar(innerHeight<500?.6:.8);H.position.copy(dtHandPos());H.quaternion.copy(camera.quaternion);H.rotateY(.42);H.rotateX(.22);if(DT.ph==='f')H.rotateX(.7*Math.min(1,DT.ht/.16));}
+  H.scale.setScalar(innerHeight<500?.45:.6);H.position.copy(dtHandPos());H.quaternion.copy(camera.quaternion);H.rotateY(.42);H.rotateX(.22);if(DT.ph==='f')H.rotateX(.7*Math.min(1,DT.ht/.16));}
 /* --- every frame (from the main loop, after the friends are posed) --- */
 function dtTick(dt){if(!LOC.mafia)return;dtPeers(dt);if(mfIn()&&!DTOP.tried)dtTopInit();
   const w=!!(P.sit&&P.sit.tg===DT_W&&mfIn());if(w){P.yaw=.68;P.pitch=-.34;}dtAside(w||DT.on);if(w!==!!DT.wt){DT.wt=w;DT.pk='';if(!DT.on)dtHud(w);}if(w&&!DT.on){dtWatchEnd();dtPip();if(DT.hit){DT.hit.t-=dt;if(DT.hit.t<=0)DT.hit=null;}dtHudDraw(false);}document.body.classList.toggle('dtWatch',w);document.body.classList.toggle('dtBusy',mfIn()&&dtLanes().some(o=>o&&!o.e));document.body.classList.toggle('dtAiming',DT.on&&'hvp'.includes(DT.ph||'x'));document.body.classList.toggle('dtPullOn',DT.on&&(DT.ph==='v'||DT.ph==='p'));document.body.classList.toggle('dtSway',DT.on&&DT.ph==='h');if(MFD.chalk)MFD.chalk.visible=!DT.on;

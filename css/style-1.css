@@ -1345,3 +1345,8 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #mfLids .cnt{font-size:36px}
 @media (max-height:500px) and (orientation:landscape){#mfLids .shTip{bottom:calc(4% + 80px)}#mfLids .cnt{font-size:20px}}
 #mfHud .mfNote .dif{display:block;font-size:.85em;opacity:.85;margin-top:2px}
+#dtPull::after{display:none}#dtPull b{background:#ff5d9a;border-top:5px solid #ff2e7e}#dtPull i{box-shadow:inset 0 0 0 3px #fff,0 0 12px #19c37d}
+@media (max-height:500px){#dtPull{width:36px}}
+#mfLids .ms{left:50%;right:auto;top:26%;transform:translateX(-50%);font-size:40px}
+#mfLids .sh{width:96px;height:96px;margin-left:-48px;font-size:80px;line-height:96px}
+@media (max-height:500px) and (orientation:landscape){#mfLids .ms{top:24%;font-size:24px}#mfLids .sh{width:64px;height:64px;margin-left:-32px;font-size:52px;line-height:64px}}
