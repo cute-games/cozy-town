@@ -259,6 +259,27 @@
               ".validate": false
             }
           }
+        },
+        "darts": {
+          "top": {
+            ".read": true,
+            "$pid": {
+              ".write": "newData.exists() && (!data.exists() || newData.child('s').val() > data.child('s').val())",
+              ".validate": "$pid.length <= 30 && newData.hasChildren(['n','s','d'])",
+              "n": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+              },
+              "s": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 540"
+              },
+              "d": {
+                ".validate": "newData.isString() && newData.val().length == 10"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
         }
       }
     }

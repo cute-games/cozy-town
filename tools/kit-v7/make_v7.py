@@ -73,6 +73,7 @@ def fix_readme(s):
                 'until the vet clinic; new: switched on with the vet station in, the switch still proven both ways). Fixture save-pfu4-stage4.json,\n'
                 'P17 reference pfu-trees-stage3.json. B1 rewritten (old: a pet\'s sickness timer "sad" compared exactly; new: like happiness, only\n'
                 'as still there, because it moves while you play now that sickness is on).\n'
+                'Changed 6 Dec 2026 (owner\'s OK 6 Dec 01:28 "raise the limit to 5mb, but there should be lag limit"): N14/N40 size limit old -> new: the joined game up to 3.0 MB -> up to 5.0 MB; the lag limits P19 (30+ fps) and P25 (not slower than live) stay as they are.\n'
                 'Added 1 Nov 2026 (stage 4b, owner\'s OK 1 Nov): size limit N14/N40 old -> new: index.html under 1.8 MB -> the joined game up to 3.0 MB, with the speed\n'
                 'guard P19 (30+ fps on an iPad-sized view with 2 players, first load measured). P20 big-needs pets, P21 their homes and the snake tank, P22 waiting\n'
                 'outside and the big-pet platform, P23 the new 3-floor Pet Shop, P24 today\'s pets redrawn. Rewritten (old -> new): B1 (sad only still there -> still\n'
@@ -189,11 +190,11 @@ N9_OLD = [("        shut = await g.ev(\"\"\"()=>{__setClock(null,21);", "       
 def fix_size(s):
     # N14 (1 Nov 2026, the owner's OK, Pets and Farm Update stage 4b): the size limit. Old: index.html (the joined game) under 1.8 MB. New: the joined game
     # up to 3.0 MB (3,000,000 bytes); the speed guard that goes with it is the new line P19 (30+ fps on an iPad-sized view with 2 players, first load measured).
-    s = rep(s, "    if size >= 1.8e6: probs.append('index.html is 1.8 MB or more')\n", "    if size > 3.0e6: probs.append('the joined game is over 3.0 MB (limit since 1 Nov: 3.0 MB, owner\\'s OK; speed guard: P19)')\n")
-    return rep(s, "a new area at most the beach\\'s size), measured against the starting file; index.html under 1.8 MB',", "a new area at most the beach\\'s size), measured against the starting file; the joined game up to 3.0 MB (owner\\'s OK 1 Nov; was under 1.8 MB; speed guard P19)',")
+    s = rep(s, "    if size >= 1.8e6: probs.append('index.html is 1.8 MB or more')\n", "    if size > 5.0e6: probs.append('the joined game is over 5.0 MB (limit since 6 Dec: 5.0 MB, owner\\'s OK; was 3.0 MB; speed guard: P19, P25)')\n")
+    return rep(s, "a new area at most the beach\\'s size), measured against the starting file; index.html under 1.8 MB',", "a new area at most the beach\\'s size), measured against the starting file; the joined game up to 5.0 MB (owner\\'s OK 6 Dec; 3.0 MB from 1 Nov; was under 1.8 MB; speed guard P19, P25)',")
 def fix_n40(s):
     # N40 (1 Nov 2026, as N14): old: index.html under 1.8 MB; new: the joined game up to 3.0 MB (it runs N14's own code)
-    return rep(s, "others 10%); index.html under 1.8 MB'", "others 10%); the joined game up to 3.0 MB (owner\\'s OK 1 Nov; was under 1.8 MB; speed guard P19)'")
+    return rep(s, "others 10%); index.html under 1.8 MB'", "others 10%); the joined game up to 5.0 MB (owner\\'s OK 6 Dec; 3.0 MB from 1 Nov; was under 1.8 MB; speed guard P19, P25)'")
 def fix_n28(s):
     # N28 (1 Nov 2026, Pets and Farm Update stage 4b, the owner's approved new Pet Shop: one room, 3 open floors, a cozy spot per kind, no pens).
     # Old: 2 floors, 7 fenced areas upstairs, each kind in its own area, shelves downstairs, the stairs (a fade), adopting a pug. New: tools/kit-v7/n28_new.py.
