@@ -2659,7 +2659,7 @@ function tpTallTree(g,x,z,hh,c,k=1){cyl(g,.42*k,.52*k,hh,'#8f6244',x,0,z,{seg:8,
 function tpIn(x,z){return(x>79.6&&x<=92&&z>-42&&z<-31)||(x>92&&x<144&&z>-60&&z<-31);}   /* in the park (the trail from the gate, then the clearing) */
 function tpInside(p,x,z){return p.r?Math.hypot(x-p.x,z-p.z)<=p.r:Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2;}
 function tpNext(p){return p&&p.i>=0?TP.pl.find(q=>q.k===p.k&&q.i===p.i+1)||null:null;}
-const tpTime=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+const tpTime=t=>{const n=Math.round(t*10);return Math.floor(n/600)+':'+((n%600)/10).toFixed(1).padStart(4,'0');};
 /* a rope bridge between two decks in a row along x (the plank strip is a platform you walk on) */
 function tpBridge(st,a,b){const h=a.h,x0=a.x+a.w/2,x1=b.x-b.w/2,gap=x1-x0,mx=(x0+x1)/2,z=a.z;box(st,gap,.1,.9,'#c99a66',mx,h-.1,z,{ol:.02});
   for(let k=0;k<Math.floor(gap/.5);k++)box(st,.03,.012,.8,'#8f6244',x0+(k+.5)*.5,h,z,{ol:false});
