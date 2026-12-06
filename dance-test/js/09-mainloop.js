@@ -147,8 +147,8 @@ ACT.hpset=v=>{const [d,h]=v.split(':').map(Number);if(!Number.isFinite(d)||!Numb
   toast(`🎉 Party ${d===clockNow().day?'today':'tomorrow'} at ${clockStr(h)}! Everyone playing hears about it. ${hpDisco()?'🪩 It will be a dance party!':'A 🪩 disco floor would make it a dance party!'}`,5);};
 ACT.hpcancel=()=>{S.hp=null;S.rsvpIn=null;change();closePanel();toast('The party is called off. Maybe another day! 💛',3);};
 /* what I send: my party, my answer, my dance round (optional fields: old versions ignore them) */
-function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;st.dp=DN_PITCH?1:null;mfStamp(st);}
-function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);a.dp=pr.dp===1;mfFields(a,pr);}
+function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;st.dp=DN_PITCH?1:null;mfStamp(st);dtStamp(st);}   /* 🎯 dtStamp: Darts 2 */
+function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);a.dp=pr.dp===1;mfFields(a,pr);dtFields(a,pr);}
 /* 💌 the invitation card, like the knock card */
 function hpCard(){if(HPT.cur||!HPT.queue.length)return;const q=HPT.queue.shift();if(!hpLive(q)){hpCard();return;}HPT.cur=q;const when=hpWhen({at:q.at,h:q.h});
   SFX.ding();   /* (run 4, stage 3: the card says it all; the note that used to show behind it is gone) */
@@ -3285,7 +3285,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     hardT+=dt;if(hardT>1){hardT=0;hardCheck();}
     navT+=dt;if(navT>.15){navT=0;updNav();}if(BEACON&&BEACON.visible&&BEACON.pin)BEACON.pin.position.y=3.4+Math.sin(performance.now()/300)*.25;
     if(MAPV.on){mapT+=dt;if(mapT>=.1){mapT=0;mapTick();}}   /* 🗺️ the open map: your arrow, the dotted way and friends move */
-    awTick(dt);netTick(dt);mfTick(dt);
+    awTick(dt);netTick(dt);mfTick(dt);dtTick(dt);   /* 🎯 Darts 2 */
   }else{titleT+=dt*.05;
     if(CUR&&CUR.id==='city'){wkStat();for(const w of WALKERS)w.update(dt);walkersApart(dt);updateCars(dt);}
     if(!S||!CUR||CUR.id==='city'){const cx=FTN?FTN.fx:0,cz=FTN?FTN.fz:0;camera.position.set(cx+Math.cos(titleT)*30,14,cz+Math.sin(titleT)*30);camera.lookAt(cx,1,cz);}}
@@ -4154,7 +4154,8 @@ function mfBotPlan(G,ph){const plan=[];let n=0;
     if(ph==='day'){const lines=1+Math.floor(r('n')*3);for(let i=0;i<lines;i++)plan.push({at:G.t-MF_T.day*1000+3000+r('t',i)*(MF_T.day-8)*1000,k:s.k,kind:'say',i});}}
   return plan.sort((a,b)=>a.at-b.at);}
 function mfSuspect(G,s,salt){const al=G.seats.filter(x=>x.al&&x.k!==s.k);if(!al.length)return null;
-  if(s.r==='m'){const t=al.filter(x=>x.r!=='m');return(t.length?t:al)[Math.floor(mfRand(G.rid||G.id,G.d,salt,s.k)*(t.length?t:al).length)].k;}
+  if(s.r==='m'){const t0=al.filter(x=>x.r!=='m'),bots=t0.filter(x=>x.b),t=G.d<=1&&bots.length?bots:t0.length?t0:al;   /* (owner 5 Dec: 'why am I always killed first') the Mafia bots never catch a real player on the first night, and pick real players less after */
+    const w=t.map(x=>x.b?1:.45),sum=w.reduce((a,b)=>a+b,0);let r=mfRand(G.rid||G.id,G.d,salt,s.k)*sum;for(let i=0;i<t.length;i++){r-=w[i];if(r<0)return t[i].k;}return t[t.length-1].k;}
   if(s.r==='c'){const hit=G.ck.find(c=>c[0]===s.k&&c[2]&&mfSeat(G,c[1])&&mfSeat(G,c[1]).al);if(hit)return hit[1];}
   /* townsfolk: whoever was accused most today, else someone random (not the ones the detective cleared) */
   const acc={};for(const b of G.bc)if(b[3]&&(b[4]==='acc'||b[4]==='acc3'))acc[b[3]]=(acc[b[3]]||0)+(b[4]==='acc3'?3:1);for(const b of G.bc)if(b[3]&&b[4]==='clr')acc[b[3]]=(acc[b[3]]||0)-3;for(const [d,t,w] of MF.hacc)if(d===G.d)acc[t]=(acc[t]||0)+w;let best=null,bv=0;for(const x of al)if((acc[x.k]||0)>bv){bv=acc[x.k];best=x.k;}
@@ -4170,7 +4171,7 @@ function mfBotTick(G,now){if(!MF.botPlan)return;
       const hit=s.r==='c'&&G.ck.find(c=>c[0]===s.k&&mfSeat(G,c[1])&&mfSeat(G,c[1]).al);
       if(hit&&p.i===0&&r<.75){G.bc.push([++G.bn,s.k,hit[2]?12:13,hit[1],hit[2]?'acc3':'clr']);if(G.bc.length>10)G.bc.shift();continue;}   /* the detective speaks up (and the town listens) */
       let cat,kind='';if(p.i===0&&G.out&&r<.4){cat=6;}else if(r<.55){cat=0;kind='acc';}else if(r<.7){cat=1;}else if(r<.85){cat=3;}else{cat=4;}
-      const list=MF_PH[cat][1],pi=Math.floor(mfRand(G.rid||G.id,G.d,s.k,'pi',p.i)*list.length);
+      const list=MF_PH[cat][1];let pi=Math.floor(mfRand(G.rid||G.id,G.d,s.k,'pi',p.i)*list.length);if(cat===0&&(pi===12||pi===13)&&s.r!=='m')pi-=4;   /* only the real Detective (or a bluffing Mafia) says "I checked" */
       G.bc.push([++G.bn,s.k,cat*100+pi,list[pi].includes('{p}')?tgt:null,kind]);if(G.bc.length>10)G.bc.shift();}}
   if(G.ph==='vote'){for(const s of G.seats)if(s.b&&s.al&&!G.vt[s.k]&&now>G.t-MF_T.vote*1000+2500+mfRand(G.rid||G.id,G.d,s.k,'vw')*9000)G.vt[s.k]=mfSuspect(G,s,'vote');}}
 /* --- what I send online --- */
@@ -4204,9 +4205,10 @@ function mfTick(dt){if(!LOC.mafia)return;
   if(v&&v.ph!==MF.lastPh){mfPhaseFx(v,MF.lastPh);MF.lastPh=v.ph;if(v.ph==='night'||v.ph==='vote'||v.ph==='day'){MF.act={};}}
   const seated=v&&MF.left!==v.id&&v.seats.some(s=>s.k===mfMe());
   if(seated&&!$('mfUi'))mfUiShow(true);
-  if(seated){const i=v.seats.findIndex(s=>s.k===mfMe()),s=LOC.mafia.seats[i];const L=LOC.mafia,gm=mfGameOn(v),bk=gm?.7:.2,bx=s&&s.x+(s.x-L.ox)*bk,bz=s&&s.z+(s.z-L.oz)*bk;   /* in a game the eye sits further back and higher: all six others in view */   /* the eye sits a little back and up from the chair, so the whole table and the faces round it fit beside the panel */
-    if(s&&gm){P.yaw=s.yaw+Math.PI;P.pitch=-.62;}   /* (owner 4 Dec) during a game the view is locked on the table */
-    if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01||Math.abs(P.sit.z-bz)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:gm?2.6:1.42,tg:MF_LEAVE_T};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
+  if(seated){const i=v.seats.findIndex(s=>s.k===mfMe()),s=LOC.mafia.seats[i];const L=LOC.mafia,gm=mfGameOn(v),bk=gm?-.04:.2,bx=s&&s.x+(s.x-L.ox)*bk,bz=s&&s.z+(s.z-L.oz)*bk;   /* (owner 5 Dec) in a game you see from your own eyes, in your chair */   /* the eye sits a little back and up from the chair, so the whole table and the faces round it fit beside the panel */
+    if(s&&gm){P.yaw=s.yaw+Math.PI;P.pitch=-.24;}
+    if(s&&v.ph==='end'&&MF.endCam!==v.id+':'+v.d){MF.endCam=v.id+':'+v.d;P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;}   /* the result: back to the table view beside the panel */
+    if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01||Math.abs(P.sit.z-bz)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:gm?1.38:1.42,tg:MF_LEAVE_T};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
   mfNpcs(v,dt);mfChat(v);mfBubbles(dt);if($('mfUi'))mfUiDraw(false);mfPlay(v);}
 /* 🎬 a big banner for every new phase, so a kid always knows what just happened (4 Dec, owner: "needs to be much better") */
 function mfBanner(icon,big,small,cls){let b=$('mfBanner');if(!b){b=document.createElement('div');b.id='mfBanner';document.body.appendChild(b);}
@@ -4216,9 +4218,9 @@ function mfPhaseFx(v,was){const me=v.seats.find(s=>s.k===mfMe());if(!me)return;M
     if(v.ph==='roles'&&R)mfBanner(R.i,'You are the '+R.n+'!',R.t,'role');
     else if(v.ph==='night')mfBanner('🌙','Night falls…',!me.al?'You watch from the shadows 👻':me.r==='t'?'Close your eyes. Shh!':me.r==='m'?'Mafia, pick who to catch!':me.r==='d'?'Doctor, who will you protect?':'Detective, who will you check?','night');
     else if(v.ph==='dawn')mfBanner(v.out?'👻':v.sv?'🩺':'🌅','Good morning!',esc(v.ev),'dawn');
-    else if(v.ph==='vote')mfBanner('🗳️','Vote time!','Who is the Mafia?','vote');
+    else if(v.ph==='vote')mfBanner('🗳️','Vote time!',!me.al?'You watch from the shadows 👻':me.r==='m'?'Vote someone out. Don\'t get caught! 🤫':'Who is the Mafia? Tap them!','vote');
     else if(v.ph==='verdict')mfBanner(v.out?(/MAFIA/.test(v.ev)?'🎩':'😬'):'🤷','The town decides…',esc(v.ev),'verdict');
-    else if(v.ph==='end')mfBanner(v.win==='town'?'🏮':'🎩',v.win==='town'?'The town wins!':'The Mafia wins!',(me.r==='m')===(v.win==='mafia')?'You won! 🎉':'Better luck next time!','end');}
+    else if(v.ph==='end'){const b=$('mfBanner');if(b)b.className='';}if(v.ph==='end'&&(me.r==='m')===(v.win==='mafia'))mfConfetti();}
   if(v.ph==='roles'){SFX.yay();}
   if(v.ph==='gather'){SFX.ding();}
   if(v.ph==='night'){SFX.door();}
@@ -4240,7 +4242,7 @@ const MF_SPOTS=[
   [11.1,-1.8,Math.PI/2,'s',.3,[[10.35,-1.8]],'bar'],[11.1,-.6,Math.PI/2,'s',.3,[[10.35,-.6]],'bar'],[11.1,.6,Math.PI/2,'s',.3,[[10.35,.6]],'bar'],[11.1,1.8,Math.PI/2,'s',.3,[[10.35,1.8]],'bar'],
   [7.6,3.25,Math.PI/2,'s',0,[[7.6,2.35]],'booth1'],[8.8,3.25,-Math.PI/2,'s',0,[[8.8,2.35]],'booth1'],[10.0,3.25,Math.PI/2,'s',0,[[10.0,2.35]],'booth2'],[11.15,3.25,-Math.PI/2,'s',0,[[10.45,2.4],[11.15,2.4]],'booth2'],
   [6.0,2.35,0,'t',0,null,'juke'],[6.85,2.3,0,'t',0,null,'juke'],[8.0,-1.2,0,'t',0,null,'trio'],[8.85,-1.75,0,'t',0,null,'trio'],[8.95,-.75,0,'t',0,null,'trio'],
-  [7.4,-6.5,0,'t',0,[[8.7,-5.4]],'dart'],[10.2,-6.4,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
+  [6.85,-5.3,0,'t',0,[[8.7,-5.4]],'dart'],[11.0,-6.5,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
     if(pose==='t'&&grp){const c=MF_GRP[grp];ry=mfFace(x,z,c[0],c[1]);}return{x,z,ry,pose,h,room:mfRoomOf(x,z),ra:Math.atan2(x,z),via:via||[],grp};});
 const mfRing=a=>[Math.sin(a)*MF_RING,Math.cos(a)*MF_RING];
 function mfArc(pts,a1,a2){let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const n=Math.ceil(Math.abs(d)/.4);for(let i=1;i<n;i++)pts.push(mfRing(a1+d*i/n));}
@@ -4284,7 +4286,7 @@ function mfNpcs(v,dt){const L=LOC.mafia,now=realMs();if(!L.npc){L.npc=[];MF_BOTS
   L.npc.forEach((p,i)=>{const st=mfNpcState(i,now,v);if(st.game)inGame.add(i);
     if(MF.wasIn&&MF.wasIn.has(i)&&!st.game){const q=MF.npcPos[i]||st;MF.rel[i]={from:{x:q.x,z:q.z,room:mfRoomOf(q.x,q.z),ra:Math.atan2(q.x,q.z)},t:now};}   /* got up from the table: walks back */
     const seat=st.game&&st.done&&v?v.seats.find(s=>s.b&&s.nm===MF_BOTS[i][0]):null,ghost=!!(seat&&!seat.al);
-    if(p.ghost!==ghost){p.ghost=ghost;p.root.traverse(o=>{if(o.isMesh&&o.material){if(!o.material.userData.mfOwn){o.material=o.material.clone();o.material.userData.mfOwn=1;}o.material.transparent=ghost;o.material.opacity=ghost?.5:1;}});}
+    if(p.ghost!==ghost){p.ghost=ghost;p.root.traverse(o=>{if(o.isMesh&&o.material){if(!o.material.userData.mfOwn){o.material=o.material.clone();o.material.userData.mfOwn=1;}if(o.material.color){if(!o.material.userData.mfC)o.material.userData.mfC=o.material.color.clone();o.material.color.copy(o.material.userData.mfC);if(ghost)o.material.color.lerp(_mfGhostC,.9);}o.material.transparent=ghost;o.material.opacity=ghost?.72:1;o.material.depthWrite=true;}});}
     p.root.visible=Math.hypot(L.ox+st.x-P.x,L.oz+st.z-P.z)>(document.body.classList.contains('mfGame')?2.2:.75);   /* a regular walking through you is not drawn in your face */
     const sit=st.pose==='s',walk=st.pose==='w';p.root.position.set(st.x,(sit?-.07+st.h:0)+(ghost?.15+.05*Math.sin(performance.now()/500+i):0),st.z);
     p.root.rotation.y=walk?st.ry:lerpAngle(p.root.rotation.y,st.ry,.2);animPerson(p,dt,walk,1);if(sit){sitPose(p);p.b.position.y=0;}
@@ -4340,7 +4342,7 @@ function mfBuildRooms(L,sh,H){const flat=(w,d,x,z,c,y,down)=>{const p=new THREE.
   {const s=buildFurn('shelf',null);s.position.set(6.6,0,-9.2);s.rotation.y=Math.PI/2;sh.add(s);col(L,6.3,-9.8,7.0,-8.6);}
   {const a=buildFurn('armchair','#7a1f2e');if(a){a.position.set(10.6,0,-5.2);a.rotation.y=-Math.PI*.75;sh.add(a);col(L,10.1,-5.7,11.1,-4.7);}}
   {const f=buildFurn('plant',null);f.position.set(10.8,0,-10.0);sh.add(f);}
-  box(sh,1.6,.012,.08,'#ffd45c',8.8,0,-7.34,{ol:false});   /* 🎯 the throw line, 2.9 m from the board */
+  for(const x of DT_LX)box(sh,1.1,.012,.08,'#ffd45c',x,0,-7.34,{ol:false});   /* 🎯 Darts 2: a throw line for each board */
 }
 /* 💡 4 Dec (owner: "lights and lamps like we do in the game, with real lighting"): the game's own lamps (the Decorate shop's), switched on.
    lampTick lights them like at home: a soft pool of light in the lamp's colour, a glow round the shade, and the 4 nearest give real light (you, people, furniture, shadows). */
@@ -4350,32 +4352,167 @@ function mfSconceLamps(L){const list=[];L.g.traverse(o=>{if(o.userData.sconce)li
   for(const o of list){L.items.attach(o);o.userData.fl=0;lampPool(o,true,'#ffcf80');if(o.userData.pool)o.userData.pool.visible=false;}}
 /* 🪑 sit anywhere: the sofa, the bar stools, the booths, the card table (a seat a regular sits on says "Taken");
    🍹 order at the bar: the barman's menu card (4 Dec, owner: "why can't I buy anything or sit on chairs") */
-/* 🎯 darts (4 Dec, owner): stand on the line, aim with your view, throw 3 darts; the chalkboard keeps the score (only on your screen) */
-const MF_DBS=2.4,MF_DBY=1.78,MFD={on:false,n:0,round:[],rounds:[],best:0,board:null,chalk:null,fly:[],stuck:[]};
+/* ===== 🎯 DARTS 2 (5 Dec, owner): two boards, play together; 3 taps a dart (↔, ↕, 💪 power), 3 rounds x 3 darts, faster each round.
+   You stand (P.sit.stand). Online st.dt {l,g,k,f,h,rs,ph,e}; friends see you aim, throw and score. No Math.random. ===== */
+const MF_DBS=2.1,MF_DBY=1.75,DT_LX=[7.55,10.05],DT_BZ=-10.29,DT_SZ=-7.12,DT_PITCH=Math.atan2(MF_DBY-1.5,DT_SZ-DT_BZ-.06);
+const DT_SPD=[[1.35,1.0],[1.8,1.3],[2.4,1.65]],DT_GREEN=.14,DT_COLS=['#ff5d6c','#5fd4b0','#ffd45c'];
+const MFD={board:[],chalk:null,top:null};
+const DT={on:false,l:-1,ph:'',mt:0,h:0,y:0,p:0,cur:[],rs:[],k:0,g:0,e:0,f:null,best:0,wait:0,after:null,fly:[],stuck:[],hand:null,ht:0,pv:{},ck:'',hk:'',ckT:0,rk:'',tk:'',top:0};
 const MF_DN=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 function mfDartScore(dx,dy){const px=Math.hypot(dx,dy)/.25*256;if(px>200)return 0;if(px<=10)return 50;if(px<=22)return 25;
   const a=Math.atan2(-dy,dx),i=((Math.round((a+Math.PI/2)/(Math.PI*2/20))%20)+20)%20,n=MF_DN[i];return px>=170?n*2:px>=95&&px<=110?n*3:n;}
-function mfDartDraw(){const c=MFD.chalk;if(!c)return;const cv=c.userData.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#1f3b2c';x.fillRect(0,0,W,H);
-  x.fillStyle='#f6f1e4';x.textAlign='center';x.textBaseline='middle';x.font='900 46px "Baloo 2",sans-serif';x.fillText('🎯',W/2,40);
-  for(let k=0;k<3;k++){const v=MFD.round[k];x.strokeStyle='rgba(246,241,228,.7)';x.lineWidth=5;x.beginPath();x.arc(W*(.22+k*.28),125,48,0,7);x.stroke();if(v!=null){x.fillStyle=v===50?'#ffd45c':'#f6f1e4';x.font='900 44px "Baloo 2",sans-serif';x.fillText(String(v),W*(.22+k*.28),128);}}
-  const tot=MFD.round.reduce((a,b)=>a+b,0);x.fillStyle='#f6f1e4';x.font='900 64px "Baloo 2",sans-serif';x.fillText('= '+tot,W/2,225);
-  x.font='800 34px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';x.fillText(MFD.rounds.slice(-4).join('  ·  ')||' ',W/2,295);
-  x.fillStyle='#ffd45c';x.font='900 40px "Baloo 2",sans-serif';x.fillText('⭐ '+MFD.best,W/2,350);c.userData.tex.needsUpdate=true;}
-function mfDartStart(L){if(MFD.fly.length)return;MFD.round=[];for(const d of MFD.stuck)d.parent&&d.parent.remove(d);MFD.stuck=[];MFD.on=true;MFD.n=0;
-  P.sit={x:L.ox+8.8,z:L.oz-7.2,yaw:0,h:1.5,tg:MFD_T};document.body.classList.add('mfDarts');P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=.02;SFX.pop();mfDartDraw();toast('🎯',1.2);
-  if(!MFD.ani){MFD.ani=1;MFM.anim.push(dt=>{for(let k=MFD.fly.length-1;k>=0;k--){const f=MFD.fly[k];f.t+=dt/.32;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.25*Math.sin(u*Math.PI);if(u>=1){MFD.fly.splice(k,1);f.done();}}
-    if(MFD.on&&!(P.sit&&P.sit.tg===MFD_T)){MFD.on=false;document.body.classList.remove('mfDarts');}});}}
-function mfThrow(){if(!MFD.on||MFD.n>=3||MFD.fly.length)return;const L=LOC.mafia,c=camera.getWorldPosition(new THREE.Vector3()),dir=new THREE.Vector3();camera.getWorldDirection(dir);
-  const zf=L.oz-10.29+.027*MF_DBS;if(dir.z>-.3){SFX.no();toast('🎯 ⬆️',1.2);return;}const k=(zf-c.z)/dir.z,hit=c.clone().addScaledVector(dir,k);
-  const wob=()=>(Math.random()+Math.random()-1)*.06,ts=performance.now()/1000;hit.x+=wob()+.03*Math.sin(ts*1.7);hit.y+=wob()+.03*Math.sin(ts*2.3);   /* a little wobble: your own game, so plain random is fine */
-  const dx=(hit.x-(L.ox+8.8))/MF_DBS,dy=(hit.y-MF_DBY)/MF_DBS,onBoard=Math.hypot(dx,dy)<=.27,sc=mfDartScore(dx,dy);
-  const m=mfDartMesh(['#ff5d6c','#5fd4b0','#ffd45c'][MFD.n%3]);m.rotation.set(-.5,.25*(MFD.n-1),0);scene.add(m);   /* tilted, so you see the shaft and the flights */MFD.n++;SFX.tap();
-  const end=onBoard?hit.clone():new THREE.Vector3(clamp(hit.x,L.ox+6.45,L.ox+11.15),clamp(hit.y,.05,2.6),L.oz-10.29+.012);
-  MFD.fly.push({m,t:0,a:c.clone().add(new THREE.Vector3(.12,-.15,0)),b:end,done:()=>{MFD.stuck.push(m);MFD.round.push(sc);
-    if(sc>=50)SFX.yay();else if(sc>0)SFX.coin();else SFX.no();popText(sc>0?'+'+sc:'miss',sc>=50?'coin':'');
-    if(MFD.round.length>=3){const tot=MFD.round.reduce((a,b)=>a+b,0);MFD.rounds.push(tot);if(tot>MFD.best){MFD.best=tot;if(tot>0)toast('⭐ '+tot+'!',2);}}mfDartDraw();}});}
+const dtTri=m=>{const u=((m%4)+4)%4;return u<2?u-1:3-u;},dtPow=m=>{const u=((m%2)+2)%2;return u<1?u:2-u;};
+const dtAx=v=>Math.sign(v)*Math.pow(Math.abs(v),1.4)*.2;
+const dtDrop=p=>p<.65?-(.65-p)*.4:p>.8?(p-.8)*.4:0;
+function dtVal(){return DT.ph==='p'?dtPow(DT.mt):dtTri(DT.mt);}
+function dtSum(a){return(a||[]).reduce((s,x)=>s+(+x||0),0);}
+function dtMineSc(){return dtSum(DT.rs)+dtSum(DT.cur.map(d=>d[2]));}
+function dtPeerSc(d){return dtSum(d.rs)+dtSum((d.h||[]).map(x=>x[2]));}
+function dtBoard(l){const L=LOC.mafia;return new THREE.Vector3(L.ox+DT_LX[l],MF_DBY,L.oz+DT_BZ+.027*MF_DBS);}
+function dtPeerOn(a){const d=a&&a.dt;return a&&a.loc==='mafia'&&d&&(d.l===0||d.l===1)?d:null;}
+function dtTaken(l){if(!MP.peers)return'';for(const a of MP.peers.values()){const d=dtPeerOn(a);if(d&&d.l===l)return a.nm||'a friend';}return'';}
+function dtFriend(){if(!MP.peers||!mfIn()||!DT.on)return null;for(const a of MP.peers.values()){const d=dtPeerOn(a);if(d&&d.l!==DT.l)return a;}return null;}
+function dtLanes(){const c=[null,null];if(MP.peers&&mfIn())for(const a of MP.peers.values()){const d=dtPeerOn(a);if(d&&!c[d.l])c[d.l]={nm:a.nm||'Friend',rs:d.rs,cur:dtSum((d.h||[]).map(x=>x[2])),e:d.e};}
+  if(DT.on)c[DT.l]={nm:S.name||'You',rs:DT.rs,cur:dtSum(DT.cur.map(d=>d[2])),e:DT.e};return c;}
+/* 🏆 the Top 10 of all time, shared online (like the Ideas Board: only where the game has its shared database; offline and inside Claude: your own best only).
+   One entry per player (S.pid): {n name, s score, d day}; it only ever goes up. Firebase rules for worlds/cozy-town/darts: tools/social/firebase-rules.json */
+const DTOP={on:false,ref:null,list:{},tried:false,PATH:'worlds/cozy-town/darts/top'};
+async function dtTopInit(){if(DTOP.tried||!(window.WEBNET&&WEBNET.on)||typeof window.WEBROOM!=='function')return;DTOP.tried=true;
+  try{await WEBROOM();DTOP.ref=window.firebase.database().ref(DTOP.PATH);DTOP.ref.on('value',s=>{DTOP.list=(s&&s.val())||{};DTOP.on=true;DT.tk='';},()=>{DTOP.on=false;});}catch(e){DTOP.on=false;}}
+function dtTop(){const L=[];for(const [k,v] of Object.entries(DTOP.list||{}))if(v&&typeof v==='object'&&Number.isFinite(v.s)&&v.s>0)L.push({k,n:String(v.n||'?').slice(0,24),s:v.s|0,d:typeof v.d==='string'?v.d.slice(0,10):''});
+  return L.sort((a,b)=>b.s-a.s||(a.d<b.d?-1:1)).slice(0,10);}
+function dtTopSave(s){if(!DTOP.on||!DTOP.ref||!(s>0))return 0;const me=bdMe(),old=DTOP.list[me];if(old&&old.s>=s)return 0;const d=realDate(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const v={n:String(S.name||'Player').slice(0,24),s,d:day};DTOP.list=Object.assign({},DTOP.list,{[me]:v});try{DTOP.ref.child(me).set(v).catch(()=>{});}catch(e){}DT.tk='';
+  const i=dtTop().findIndex(e=>e.k===me);return i>=0?i+1:0;}
+function dtTopDraw(){const c=MFD.top;if(!c)return;const L=dtTop(),key=JSON.stringify([DTOP.on,L,DT.best]);if(key===DT.tk)return;DT.tk=key;
+  const cv=c.userData.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#1f3b2c';x.fillRect(0,0,W,H);x.textBaseline='middle';
+  x.textAlign='center';x.fillStyle='#ffd45c';x.font='900 44px "Baloo 2",sans-serif';x.fillText('🏆 Top 10',W/2,40);
+  if(!DTOP.on){x.fillStyle='#f6f1e4';x.font='800 32px "Baloo 2",sans-serif';x.fillText('Your best',W/2,180);x.font='900 72px "Baloo 2",sans-serif';x.fillText('⭐ '+DT.best,W/2,260);c.userData.tex.needsUpdate=true;return;}
+  const me=S&&S.pid;for(let i=0;i<10;i++){const e=L[i],y=96+i*41;x.font='800 28px "Baloo 2",sans-serif';x.fillStyle=e&&e.k===me?'#ffd45c':i<3?'#ffe9a8':'#f6f1e4';
+    x.textAlign='left';x.fillText((i+1)+'.',18,y);if(!e){x.fillStyle='rgba(246,241,228,.35)';x.fillText('· · ·',70,y);continue;}
+    let n=e.n;while(x.measureText(n).width>230&&n.length>3)n=n.slice(0,-2)+'…';x.fillText(n,70,y);x.textAlign='right';x.font='900 30px "Baloo 2",sans-serif';x.fillText(String(e.s),W-18,y);}
+  c.userData.tex.needsUpdate=true;}
+function dtMTop(){const g=new THREE.Group();box(g,1.0,1.36,.05,'#6b3f22',0,-.68,0,{ol:.01});const cv=document.createElement('canvas');cv.width=400;cv.height=520;const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.17),new THREE.MeshBasicMaterial({map:t}));p.position.z=.03;g.add(p);g.userData.cv=cv;g.userData.tex=t;return g;}
+function dtStamp(st){st.dt=DT.on&&mfIn()?{l:DT.l,g:DT.g,k:DT.k,f:DT.f,h:DT.cur.map(d=>[Math.round(d[0]*1000)/1000,Math.round(d[1]*1000)/1000,d[2]]),rs:DT.rs.slice(),ph:DT.ph,e:DT.e?1:null}:null;}
+function dtFields(a,pr){const d=pr.dt;a.dt=d&&typeof d==='object'&&(d.l===0||d.l===1)&&Number.isFinite(d.k)?{l:d.l,g:d.g|0,k:d.k|0,f:Array.isArray(d.f)&&d.f.length===3&&d.f.every(Number.isFinite)?d.f:null,
+  h:Array.isArray(d.h)?d.h.slice(0,3).filter(x=>Array.isArray(x)&&x.length===3&&x.every(Number.isFinite)):[],rs:Array.isArray(d.rs)?d.rs.slice(0,3).map(x=>+x||0):[],ph:typeof d.ph==='string'?d.ph.slice(0,1):'',e:d.e===1}:null;}
+/* --- the room: two boards, two throw lines, the two "Play darts" spots --- */
+function dtSpots(L){for(const l of[0,1])inter(L,{x:DT_LX[l],z:-7.0,r:.95,icon:'🎯',label:()=>{const w=dtTaken(l);return w?'Taken by '+w:'Play darts';},act:()=>dtStart(l)});}
+/* --- start, tap, throw, leave --- */
+function dtStart(l){const L=LOC.mafia,w=dtTaken(l);if(w){SFX.no();toast('🎯 '+w+' is playing on this board!',2.4);return;}
+  if(UI.open&&$('card').classList.contains('dtres'))closePanel();dtClear();
+  Object.assign(DT,{place:0,all:[],on:true,l,ph:'h',mt:0,h:0,y:0,p:0,cur:[],rs:[],e:0,f:null,wait:0,after:null,ht:0});DT.g++;
+  P.sit={x:L.ox+DT_LX[l],z:L.oz+DT_SZ,yaw:0,h:1.5,tg:DT_T,stand:1};P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=DT_PITCH;
+  try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}
+  document.body.classList.add('dtOn');dtHud(true);SFX.pop();toast('🎯 Tap when the line is on green!',2.4);}
+function dtTap(){if(!DT.on||UI.open)return;const v=dtVal();
+  if(DT.ph==='h'||DT.ph==='v'){if(DT.ph==='h')DT.h=v;else DT.y=v;const g=Math.abs(v)<DT_GREEN;if(g)SFX.coin();else SFX.tap();dtYay(g?'Yay! 🎉':'');
+    DT.ph=DT.ph==='h'?'v':'p';DT.mt=0;dtHudDraw(true);return;}
+  if(DT.ph==='p'){DT.p=v;const ok=v>=.65&&v<=.8;if(ok)SFX.coin();else SFX.tap();dtYay(ok?'💪 Perfect!':'');dtThrow();}}
+function dtYay(s){const e=$('dtYay');if(!e)return;e.textContent=s;e.hidden=!s;e.style.animation='none';void e.offsetWidth;e.style.animation='';}
+function dtThrow(){const dx=dtAx(DT.h),dy=dtAx(DT.y)+dtDrop(DT.p);DT.ph='f';DT.k++;DT.f=[DT.k,Math.round(dx*1000)/1000,Math.round(dy*1000)/1000];DT.ht=0;dtHudDraw(true);
+  const sc=mfDartScore(dx,dy),c=DT_COLS[DT.cur.length%3];
+  DT.wait=.16;DT.after=()=>{const a=dtHandPos(),b=dtHit(DT.l,dx,dy),m=mfDartMesh(c);m.scale.setScalar(1.4);m.position.copy(a);scene.add(m);if(DT.hand)DT.hand.visible=false;SFX.swish();
+    DT.fly.push({m,t:0,a,b,s0:1.4,rx:-.3-.08*DT.cur.length,ry:.2*(DT.cur.length-1),done:()=>{DT.stuck.push(m);DT.cur.push([dx,dy,sc]);DT.all.push([dx,dy,sc]);
+      if(sc>=50){SFX.yay();popText('BULL! 50','coin');}else if(sc>0){SFX.hit();popText('+'+sc,sc>=25?'coin':'');}else{SFX.no();popText('Miss!','');}
+      if(DT.cur.length<3){DT.wait=.55;DT.after=()=>{DT.ph='h';DT.mt=0;dtHudDraw(true);};return;}
+      const tot=dtSum(DT.cur.map(d=>d[2]));DT.wait=1.3;DT.ph='d';dtHudDraw(true);
+      DT.after=()=>{DT.rs.push(tot);DT.cur=[];for(const d of DT.stuck)dtFree(d);DT.stuck=[];
+        if(DT.rs.length>=3){DT.ph='e';DT.e=1;const s=dtSum(DT.rs);if(s>DT.best)DT.best=s;DT.place=dtTopSave(s);dtHudDraw(true);dtResult(true);}
+        else{DT.ph='h';DT.mt=0;toast('🎯 Round '+(DT.rs.length+1)+' · faster!',1.8);dtHudDraw(true);}};
+}});};}
+function dtHit(l,dx,dy){const L=LOC.mafia,c=dtBoard(l),p=c.clone();p.x+=dx*MF_DBS;p.y+=dy*MF_DBS;
+  if(Math.hypot(dx,dy)>.27){p.x=clamp(p.x,L.ox+6.45,L.ox+11.15);p.y=clamp(p.y,.1,2.6);p.z=L.oz+DT_BZ+.012;}return p;}
+function dtFree(m){if(!m)return;m.parent&&m.parent.remove(m);m.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material&&o.material.side===THREE.DoubleSide)o.material.dispose();}});}
+function dtClear(){for(const d of DT.stuck)dtFree(d);for(const f of DT.fly)dtFree(f.m);DT.stuck=[];DT.fly=[];}
+function dtLeave(){DT.on=false;DT.ph='';DT.e=0;dtClear();if(DT.hand)DT.hand.visible=false;document.body.classList.remove('dtOn');dtHud(false);
+  if(UI.open&&$('card').classList.contains('dtres'))closePanel();}
+function dtDown(e){if(!DT.on||!PLAYING||UI.open)return false;if(e.pointerType==='mouse'&&e.button!==0)return false;e.preventDefault();dtTap();return true;}
+const DT_T={icon:'🎯',label:()=>DT.ph==='h'?'Stop ↔':DT.ph==='v'?'Stop ↕':DT.ph==='p'?'Throw 💪':'🎯 …',act:()=>dtTap()};
+ACT.dtagain=()=>{if(DT.l>=0)dtStart(DT.l);};
+ACT.dtbye=()=>{closePanel();if(P.sit&&P.sit.tg===DT_T){P.sit=null;P.z+=.35;}dtLeave();};
+/* --- your hand: a dart held at the bottom right of your view; it pulls back, then flies --- */
+function dtHandPos(){camera.updateMatrixWorld();const t=DT.ph==='f'?Math.min(1,DT.ht/.16):0;return new THREE.Vector3(.16,-.12+.05*t,-.6+.1*t).applyMatrix4(camera.matrixWorld);}
+function dtHandTick(dt){if(!DT.hand){const g=new THREE.Group(),d=mfDartMesh('#ff5d6c');d.scale.setScalar(1.1);g.add(d);g.userData.d=d;scene.add(g);DT.hand=g;}
+  const H=DT.hand,show=DT.on&&(DT.ph==='h'||DT.ph==='v'||DT.ph==='p'||(DT.ph==='f'&&!DT.fly.length&&DT.ht<.16));H.visible=show;if(!show)return;
+  DT.ht+=dt;const c=DT_COLS[DT.cur.length%3];if(H.userData.c!==c){H.userData.c=c;H.userData.d.traverse(o=>{if(o.isMesh&&o.material&&o.material.side===THREE.DoubleSide)o.material.color.set(c);});}
+  H.position.copy(dtHandPos());H.quaternion.copy(camera.quaternion);H.rotateY(.45);H.rotateX(.3);if(DT.ph==='f')H.rotateX(.35*Math.min(1,DT.ht/.16));}
+/* --- every frame (from the main loop, after the friends are posed) --- */
+function dtTick(dt){if(!LOC.mafia)return;dtPeers(dt);if(mfIn()&&!DTOP.tried)dtTopInit();
+  if(DT.on&&(!mfIn()||!(P.sit&&P.sit.tg===DT_T)))dtLeave();
+  for(let k=DT.fly.length-1;k>=0;k--){const f=DT.fly[k];f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);
+    f.m.scale.setScalar(f.s0+(3.2-f.s0)*u);f.m.rotation.set(f.rx*u+(1-u)*.15,f.ry*u,0);if(u>=1){DT.fly.splice(k,1);f.done&&f.done();}}
+  if(DT.on){P.yaw=0;P.pitch=DT_PITCH;const sp=DT_SPD[Math.min(2,DT.rs.length)];
+    if(DT.ph==='h'||DT.ph==='v')DT.mt+=dt*sp[0];else if(DT.ph==='p')DT.mt+=dt*sp[1];
+    if(DT.wait>0){DT.wait-=dt;if(DT.wait<=0){DT.wait=0;const f=DT.after;DT.after=null;if(f)f();}}
+    dtHandTick(dt);dtHudDraw(false);}
+  else if(DT.hand)DT.hand.visible=false;
+  DT.ckT-=dt;if(DT.ckT<=0&&mfIn()){DT.ckT=.3;dtChalk();if(DT.e&&UI.open&&$('card').classList.contains('dtres'))dtResult(false);}}
+/* --- friends on the other board: stand, aim (arm up, a dart in the hand), flick, the dart flies and sticks --- */
+function dtPeers(dt){const seen=new Set();
+  if(MP.peers)for(const a of MP.peers.values()){const d=mfIn()?dtPeerOn(a):null;if(!d||!a.av)continue;seen.add(a.peer);let q=DT.pv[a.peer];
+    if(!q||q.av!==a.av){if(q)dtPeerDrop(q);q=DT.pv[a.peer]={av:a.av,k:d.k,g:d.g,ft:-1,fly:null,stuck:[],hk:''};const hd=mfDartMesh('#ff5d6c');hd.scale.setScalar(1.4);hd.position.set(0,-.58,.05);a.av.arms[0].add(hd);q.hand=hd;}
+    const p=a.av,aim=d.ph==='h'||d.ph==='v'||d.ph==='p';
+    if(d.k!==q.k){const nw=d.k>q.k&&d.g===q.g&&d.f&&d.f[0]===d.k;q.k=d.k;q.g=d.g;if(nw){q.ft=0;q.tgt=[d.f[1],d.f[2]];}}
+    let ax=null;if(q.ft>=0){q.ft+=dt;const t=q.ft;ax=t<.14?lerp(-2.35,-2.8,t/.14):t<.26?lerp(-2.8,-1.25,(t-.14)/.12):t<.7?lerp(-1.25,-2.0,(t-.26)/.44):null;
+      if(t>=.24&&!q.fly&&q.tgt){q.hand.visible=false;const s=q.hand.getWorldPosition(new THREE.Vector3()),m=mfDartMesh(DT_COLS[Math.min(2,(d.h||[]).length)]);m.scale.setScalar(1.6);m.position.copy(s);scene.add(m);q.fly={m,t:0,a:s,b:dtHit(d.l,q.tgt[0],q.tgt[1])};}
+      if(t>=.7)q.ft=-1;}
+    if(q.fly){const f=q.fly;f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);f.m.scale.setScalar(1.6+1.6*u);f.m.rotation.set(-.3*u,0,0);if(u>=1){dtFree(f.m);q.fly=null;q.hk='';}}
+    if(ax==null&&aim)ax=-2.35;
+    if(ax!=null&&!a.mv){p.arms[0].rotation.x=ax;p.arms[0].rotation.z=-.12;p.arms[1].rotation.x=-.35;p.arms[1].rotation.z=.25;p.legs[0].rotation.x=-.18;p.legs[1].rotation.x=.12;p.head.rotation.z=0;}
+    q.hand.visible=aim&&q.ft<0&&!a.mv;if(q.hand.visible)q.hand.rotation.set(-p.arms[0].rotation.x-.15,Math.PI,0);
+    const hk=JSON.stringify([d.l,d.g,d.h]);if(hk!==q.hk&&!q.fly){q.hk=hk;for(const m of q.stuck)dtFree(m);q.stuck=(d.h||[]).map((x,i)=>{const m=mfDartMesh(DT_COLS[i%3]);m.position.copy(dtHit(d.l,x[0],x[1]));m.rotation.set(-.3-.08*i,.2*(i-1),0);scene.add(m);return m;});}}
+  for(const k of Object.keys(DT.pv))if(!seen.has(k)){dtPeerDrop(DT.pv[k]);delete DT.pv[k];}}
+function dtPeerDrop(q){for(const m of q.stuck)dtFree(m);if(q.fly)dtFree(q.fly.m);dtFree(q.hand);}
+/* --- the chalk scoreboard on the wall: both lanes --- */
+function dtChalk(){dtTopDraw();const c=MFD.chalk;if(!c)return;const cols=dtLanes();const key=JSON.stringify([cols,DT.best]);if(key===DT.ck)return;DT.ck=key;
+  const cv=c.userData.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#1f3b2c';x.fillRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
+  x.strokeStyle='rgba(246,241,228,.5)';x.lineWidth=3;x.beginPath();x.moveTo(W/2+30,20);x.lineTo(W/2+30,H-20);x.moveTo(20,92);x.lineTo(W-20,92);x.stroke();
+  x.font='800 30px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';['R1','R2','R3'].forEach((r,i)=>{x.textAlign='left';x.fillText(r,24,128+i*54);});x.fillText('=',30,302);x.textAlign='center';
+  for(let l=0;l<2;l++){const o=cols[l],cx=l?W*.79:W*.4;x.fillStyle=l?'#ffb3cf':'#8ff0d0';x.font='900 34px "Baloo 2",sans-serif';
+    let nm=o?String(o.nm):'🎯 '+(l+1);while(x.measureText(nm).width>190&&nm.length>3)nm=nm.slice(0,-2)+'…';x.fillText(o?nm:'🎯 '+(l+1),cx,52);
+    for(let i=0;i<3;i++){const v=o?(o.rs[i]!=null?o.rs[i]:i===o.rs.length?o.cur:null):null;x.fillStyle=i===(o?o.rs.length:-1)?'#ffd45c':'#f6f1e4';x.font='800 38px "Baloo 2",sans-serif';x.fillText(v==null?'·':String(v),cx,128+i*54);}
+    x.fillStyle='#f6f1e4';x.font='900 52px "Baloo 2",sans-serif';x.fillText(o?String(dtSum(o.rs)+(o.rs.length<3?o.cur:0)):'—',cx,302);}
+  x.fillStyle='#ffd45c';x.font='900 30px "Baloo 2",sans-serif';x.fillText('⭐ '+DT.best,W/2,360);c.userData.tex.needsUpdate=true;}
+function mfDartDraw(){DT.ck='';dtChalk();}
+/* --- the screen: a score bar like the dance-off's, the three meters, an aim ring on the board, Leave --- */
+function dtHud(on){let h=$('dtHud');if(!h&&on){h=document.createElement('div');h.id='dtHud';h.hidden=true;
+    h.innerHTML=`<div id="dtTop"><div class="dtFace me"><b class="nm"></b><i class="sc">0</i></div><div class="dtMid"><span class="rd"></span><span class="ds"></span></div><div class="dtFace you"><b class="nm"></b><i class="sc">—</i></div></div>
+      <div id="dtH" class="dtM"><i class="g"></i><s></s><b></b><em>↔</em></div><div id="dtV" class="dtM"><i class="g"></i><s></s><b></b><em>↕</em></div><div id="dtP" class="dtM"><i class="g"></i><s></s><b></b><em>💪</em></div>
+      <div id="dtTip"></div><div id="dtYay" hidden></div><div id="dtAim"></div><button class="btn white" id="dtBye">👋 Leave</button>`;document.body.appendChild(h);h.querySelector('#dtBye').onclick=()=>ACT.dtbye();}
+  if(h)h.hidden=!on;DT.hk='';}
+function dtHudDraw(force){const h=$('dtHud');if(!h||h.hidden)return;const v=dtVal(),ph=DT.ph,fr=dtFriend();
+  const k=JSON.stringify([ph,DT.rs,DT.cur.length,dtMineSc(),fr?[fr.nm,dtPeerSc(fr.dt),fr.dt.e]:0,innerWidth,innerHeight]);
+  if(force||k!==DT.hk){DT.hk=k;const me=h.querySelector('.dtFace.me'),yo=h.querySelector('.dtFace.you');me.querySelector('.nm').textContent=dnNm(S.name||'You');me.querySelector('.sc').textContent=dtMineSc();
+    yo.hidden=!fr;if(fr){yo.querySelector('.nm').textContent=dnNm(fr.nm||'Friend');yo.querySelector('.sc').textContent=dtPeerSc(fr.dt)+(fr.dt.e?' ✔':'');}
+    h.querySelector('.rd').textContent='Round '+Math.min(3,DT.rs.length+(ph==='e'?0:1))+' / 3';h.querySelector('.ds').innerHTML=[0,1,2].map(i=>`<u class="${i<DT.cur.length?'used':''}" style="--c:${DT_COLS[i]}"></u>`).join('');
+    for(const [id,p] of[['dtH','h'],['dtV','v'],['dtP','p']]){const m=$(id),ord='hvp'.indexOf(p),cur='hvp'.indexOf(ph);m.classList.toggle('on',ph===p);m.classList.toggle('done',cur>ord||ph==='f'||ph==='d');m.hidden=ph==='e';}
+    const tip=$('dtTip');tip.textContent=ph==='h'?'Tap on green! ↔':ph==='v'?'Tap on green! ↕':ph==='p'?'Power! Tap in the green 💪':ph==='d'?'Round '+(DT.rs.length+1)+': '+dtSum(DT.cur.map(d=>d[2])):'';tip.hidden=!tip.textContent;}
+  const pos=(m,val,vert)=>{const b=m.querySelector('b');if(vert)b.style.top=((1-val)/2*100)+'%';else b.style.left=((val+1)/2*100)+'%';};
+  const pw=(m,val)=>{m.querySelector('b').style.top=((1-val)*100)+'%';};
+  const H=$('dtH'),V=$('dtV'),Pw=$('dtP');
+  if(ph==='h')pos(H,v,0);else{pos(H,DT.h,0);H.querySelector('s').style.left=((DT.h+1)/2*100)+'%';}
+  if(ph==='v')pos(V,v,1);else if(ph!=='h'){pos(V,DT.y,1);V.querySelector('s').style.top=((1-DT.y)/2*100)+'%';}else pos(V,-1,1);
+  if(ph==='p')pw(Pw,v);else if(ph==='f'||ph==='d')pw(Pw,DT.p);else pw(Pw,0);
+  H.querySelector('s').hidden=ph==='h';V.querySelector('s').hidden=ph==='h'||ph==='v';
+  /* the aim ring: where the dart would land now */
+  const aim=$('dtAim');if(ph==='h'||ph==='v'||ph==='p'){const ax=dtAx(ph==='h'?v:DT.h),ay=ph==='h'?0:dtAx(ph==='v'?v:DT.y)+(ph==='p'?dtDrop(v):0);
+    const p=dtBoard(DT.l);p.x+=ax*MF_DBS;p.y+=ay*MF_DBS;camera.updateMatrixWorld();p.project(camera);aim.style.left=((p.x*.5+.5)*innerWidth)+'px';aim.style.top=((-p.y*.5+.5)*innerHeight)+'px';aim.hidden=false;aim.className=ph;}else aim.hidden=true;}
+/* --- the end: a score screen in the dance-off style (you / your friend, the winner gets the ribbon) --- */
+function dtResult(fresh){const fr=dtFriend(),d=fr&&fr.dt,mine=dtSum(DT.rs),th=d?dtPeerSc(d):0,both=!!d&&d.e,res=!both?0:mine>th?1:mine<th?-1:2;
+  const key=JSON.stringify([mine,d?[fr.nm,th,d.e,d.rs]:0]);if(!fresh&&key===DT.rk)return;DT.rk=key;
+  const nm=d?esc(dnNm(fr.nm||'Friend')):'';
+  const title=!d?'🎯 '+mine+' points!':!both?'🎯 You: '+mine:res===1?'<span class="dnWinCrown" aria-hidden="true">👑</span> You win!':res===-1?'🏆 '+nm+' wins!':'🤝 A tie!';
+  const note=(DT.place?'🏆 New high score! #'+DT.place+' in the Top 10. ':'')+(!d?(mine>=DT.best&&mine>0?'⭐ Your best yet!':'⭐ Best: '+DT.best):!both?nm+' is still throwing… 🎯':res===-1?'💛 Nice try!':'Great throwing!');
+  const card=(who,sc,rs,win,side,wait)=>`<div class="dnRC dtRC ${side}${win?' win':''}">${win?'<span class="ribbon">WINNER</span>':''}<div class="nm">${who}</div><div class="sc">${sc}</div>
+    <div class="cb">${wait?'🎯 throwing…':'⭐ Best round <b>'+Math.max(0,...rs.map(x=>+x||0))+'</b>'}</div><div class="dtRs">${[0,1,2].map(i=>`<span><b>${rs[i]!=null?rs[i]:'·'}</b>R${i+1}</span>`).join('')}</div></div>`;
+  const cards=card('You',mine,DT.rs,res===1,'me',false)+(d?card(nm,th,d.rs,res===-1,'you',!d.e):'');
+  const html=`<div class="dnResultHeader dnRB ${res===1?'win':res===-1?'lose':'tie'}"><div><div class="who${res===1&&!dnCalm()?' dnResultsWin':''}" style="--c:${res===-1?'#ffb7d6':'#ffe08a'}">${title}<small class="dnSub">${note}</small></div></div>
+    ${dnCalm()||!(res===1||!d)?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(18)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dtagain">↻ Again</button><button class="btn white" data-a="dtbye">👋 Done</button></div></div>${cards}`;
+  if(fresh){SFX.yay();openPanel(html,{bottom:true,lock:true,cls:'dnres dtres'});}else $('card').innerHTML=html;}
+/* ===== end of DARTS 2 ===== */
 const MF_LEAVE_T={icon:'👋',label:'Leave the table',act:()=>{mfLeaveGame();P.sit=null;}};   /* (Codex 04) at the Mafia table the action button leaves, it doesn't 'stand up' and sit you back down */
-const MFD_T={icon:'🎯',label:()=>MFD.fly.length?'🎯 …':MFD.n<3?'Throw 🎯 '+(3-MFD.n):'Again 🔁',act:()=>{if(MFD.n>=3)mfDartStart(LOC.mafia);else mfThrow();}};
 function mfSeatTaken(sp){if((MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.x,q.z-sp.z)<.3))return'a regular';const L=LOC.mafia;
   for(const a of MP.peers.values())if(a.loc==='mafia'&&a.st&&Math.hypot(a.rx-(L.ox+sp.x),a.rz-(L.oz+sp.z))<.3)return a.nm;return'';}   /* (hunt 7 C01) a friend sitting there takes the seat too */
 function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry),bar=sp.grp==='bar';
@@ -4383,7 +4520,7 @@ function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;cons
       const bk=sp.via&&sp.via.length?sp.via[0]:[sp.x+fx*.6,sp.z+fz*.6];P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined,bk:[L.ox+bk[0],L.oz+bk[1],sp.ry+Math.PI]};   /* (Codex N01) standing up puts you back in the aisle, never inside the counter */P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
       if(sp.grp==='bar'){toast('🍹 "What\'ll it be, kid?"',2.4);setTimeout(()=>{if(P.sit&&mfIn())mfMenu();},700);}else toast('Comfy! Move to stand up.',2);}});}
   inter(L,{x:12.5,z:0,r:2.8,y:1.7,icon:'🍹',label:'Order at the bar',act:()=>mfMenu()});
-  inter(L,{x:8.8,z:-7.1,r:1.3,icon:'🎯',label:'Play darts',act:()=>mfDartStart(L)});
+  dtSpots(L);   /* 🎯 Darts 2: two boards */
   for(const z of[-1.8,-.6,.6,1.8])col(L,10.88,z-.2,11.3,z+.2);   /* you can't walk through the bar stools */
   inter(L,{x:10.6,z:-5.2,r:1.1,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+10.55,z:L.oz-5.15,yaw:-Math.PI*.75+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.1;SFX.pop();toast('Comfy! Move to stand up.',2);}});   /* the darts room armchair */}   /* look at the barman to order, at a stool to sit */
 const MF_MENU=[['soda','🥤','Fizzy Soda','Cherry, lime or grape',4,8],['lemonade','🍋','Lemonade','Fresh squeezed, lots of ice',5,12],['cocoa','☕','Hot Cocoa','With whipped cream',6,14],
@@ -4403,8 +4540,8 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
   
   for(const [x,z,ry] of[[13.29,-3.0,-Math.PI/2],[5.31,-3.0,Math.PI/2],[7.0,3.99,Math.PI],[11.6,3.99,Math.PI]])own(mfMSconce(),x,0,z,ry);
   /* 🃏 Card Room: a real dartboard, cards on the table, paintings */
-  {const d=own(mfMDart(),8.8,MF_DBY,-10.29,0);d.scale.setScalar(MF_DBS);MFD.board=d;}   /* a big dartboard (owner) */
-  MFD.chalk=own(mfMChalk(),6.31,1.55,-6.3,Math.PI/2);mfDartDraw();
+  for(const x of DT_LX){const d=own(mfMDart(),x,MF_DBY,DT_BZ,0);d.scale.setScalar(MF_DBS);MFD.board.push(d);}   /* 🎯 Darts 2: two boards side by side (owner 5 Dec) */
+  MFD.chalk=own(mfMChalk(),6.31,1.55,-6.3,Math.PI/2);MFD.top=own(dtMTop(),8.8,1.6,DT_BZ+.03,0);mfDartDraw();   /* 🏆 Darts 2: the Top 10 board between the two dartboards */
   own(mfMPainting('ronner-kittens',1.2,.74),11.29,1.65,-7.0,-Math.PI/2);own(mfMPainting('trophy',.6,.5),11.29,1.6,-8.9,-Math.PI/2);
   for(const [x,z,ry] of[[11.29,-5.3,-Math.PI/2],[6.31,-7.65,Math.PI/2]])own(mfMSconce(),x,0,z,ry);}
 
@@ -4413,6 +4550,7 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
 function mfPhrase(pi,tgt,v){const cat=MF_PH[Math.floor(pi/100)],t=cat&&cat[1][pi%100];if(!t)return'';const s=tgt&&v.seats.find(x=>x.k===tgt);return t.replace('{p}',s?dnNm(s.nm):'someone');}
 function mfChat(v){if(!v)return;const add=(who,n,pi,tgt)=>{const key=who+'|'+n;if(MF.seen.has(key))return;MF.seen.add(key);const s=v.seats.find(x=>x.k===who);if(!s)return;
     const txt=mfPhrase(pi,tgt,v);if(!txt)return;MF.log.push({who:s.nm,txt,ghost:!s.al,t:performance.now()});if(MF.log.length>40)MF.log.shift();
+    if(tgt){const c=Math.floor(pi/100);if(c<=1)MF.react={k:tgt,t:performance.now(),e:c===0?['😱','😳','🙀'][pi%3]:['😊','🥹','😌'][pi%3]};}   /* the accused gasps, the defended smiles */
     if(!s.b&&tgt&&Math.floor(pi/100)===0)MF.hacc.push([v.d,tgt,pi%100===12?3:pi%100===13?-3:1]);   /* the regulars listen to real players too */
     const i=v.seats.indexOf(s);MF.bubbles=MF.bubbles.filter(b=>b.i!==i);MF.bubbles.push({i,txt,t:performance.now()});if(MF.bubbles.length>3)MF.bubbles.shift();   /* one bubble per seat, 3 at most */if(who!==mfMe())SFX.talk();};
   for(const b of v.bc)add(b[1],'b'+b[0],b[2],b[3]);
@@ -4422,7 +4560,8 @@ function mfBubbles(){let host=$('mfBub');if(!host){host=document.createElement('
   MF.bubbles=MF.bubbles.filter(b=>now-b.t<5200);
   const phoneGame=innerHeight<500&&document.body.classList.contains('mfGame');   /* a sideways phone in a game: only the newest 2 bubbles, so they don't pile up */
   host.innerHTML=(phoneGame?MF.bubbles.slice(-2):MF.bubbles).map(b=>{const q=b.n!=null?MF.npcPos&&MF.npcPos[b.n]:null,s=q?{x:L.ox+q.x,z:L.oz+q.z}:L.seats[b.i];if(!s)return'';v3.set(s.x,q&&!q.sit?2.05:(document.body.classList.contains('mfGame')?2.3:1.75),s.z).project(camera);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1)return'';
-    const ui=$('mfUi'),r=ui&&ui.offsetParent&&ui.getBoundingClientRect(),maxX=r&&r.left>innerWidth*.3?r.left-110:innerWidth-110,maxY=r&&r.left<=innerWidth*.3?r.top-10:innerHeight-10;let x=clamp((v3.x*.5+.5)*innerWidth,110,maxX),y=clamp((-v3.y*.5+.5)*innerHeight,96,maxY);const tg=b.n==null&&document.body.classList.contains('mfGame')&&document.querySelector(`#mfTags [data-i="${b.i}"]`);if(tg&&tg.style.display!=='none'){const r=tg.getBoundingClientRect();x=clamp(r.left+r.width/2,110,innerWidth-110);y=Math.max(r.top-2,innerHeight<500?92:112);}   /* in a game a bubble sits right on its speaker's name tag */   /* bubbles stay off the top bar and the panel */const k=MF.bubbles.indexOf(b),yy=y+(MF.bubbles.slice(0,k).filter(o=>Math.abs((o._x||0)-x)<200&&Math.abs((o._y||0)-y)<40).length)*(tg?-34:40);b._x=x;b._y=y;return`<div class="mfB" style="left:${Math.round(x)}px;top:${Math.round(yy)}px;opacity:${Math.min(1,(5200-(now-b.t))/600)}">${esc(b.txt)}</div>`;}).join('');}
+    const ui=$('mfUi'),r=ui&&ui.offsetParent&&ui.getBoundingClientRect(),maxX=r&&r.left>innerWidth*.3?r.left-110:innerWidth-110,maxY=r&&r.left<=innerWidth*.3?r.top-10:innerHeight-10;let x=clamp((v3.x*.5+.5)*innerWidth,110,maxX),y=clamp((-v3.y*.5+.5)*innerHeight,96,maxY);const tg=b.n==null&&document.body.classList.contains('mfGame')&&document.querySelector(`#mfTags [data-i="${b.i}"]`);if(tg&&tg.style.display!=='none'){const r=tg.getBoundingClientRect();x=clamp(r.left+r.width/2,innerHeight<500?100:135,innerWidth-(innerHeight<500?100:135));y=tg.classList.contains('edge')?r.top-2:Math.max(r.bottom,innerHeight<500?150:170);b._tg=tg;}   /* in a game a bubble sits right on its speaker's name tag */   /* bubbles stay off the top bar and the panel */const k=MF.bubbles.indexOf(b),yy=y+(MF.bubbles.slice(0,k).filter(o=>Math.abs((o._x||0)-x)<200&&Math.abs((o._y||0)-y)<40).length)*(tg?-34:40);b._x=x;b._y=y;const vv=b._tg&&mfView(),sn=vv&&vv.seats[b.i];return`<div class="mfB${b._tg?' nm':''}" style="left:${Math.round(x)}px;top:${Math.round(yy)}px;opacity:${Math.min(1,(5200-(now-b.t))/600)}">${sn?`<b>${esc(dnNm(sn.nm).split(' ')[0])}</b>`:''}${esc(b.txt)}</div>`;}).join('');
+  if(document.body.classList.contains('mfGame')){const on=new Set(MF.bubbles.filter(b=>b._tg).map(b=>String(b.i)));for(const t of document.querySelectorAll('#mfTags .mfTag'))t.classList.toggle('talk',on.has(t.dataset.i));}}
 /* --- the panel --- */
 function mfUiShow(on){let el=$('mfUi');if(!on){if(el)el.remove();const b=$('mfBub');if(b)b.innerHTML='';document.body.classList.remove('mfNight','mfOn','mfPlaying','mfGame','mfSleep');mfPlayOff();return;}
   if(!el){el=document.createElement('div');el.id='mfUi';document.body.appendChild(el);el.addEventListener('click',mfUiClick);}document.body.classList.add('mfOn');mfUiDraw(true);}
@@ -4477,7 +4616,8 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
     else chat=`<div class="mfCats">${cats.map(i=>`<button class="mfTab${i===MF.ui.cat?' on':''}" data-mf="cat:${i}">${MF_PH[i][0]}</button>`).join('')}</div><div class="mfPh">${MF_PH[MF.ui.cat][1].map((t,j)=>`<button class="mfChip" data-mf="ph:${MF.ui.cat*100+j}">${esc(t.replace('{p}','…'))}</button>`).join('')}</div>`;}
   const log=MF.log.slice(-8).map(l=>`<div class="mfL${l.ghost?' ghost':''}"><b>${esc(dnNm(l.who))}:</b> ${esc(l.txt)}</div>`).join('');
   el.className=(ph==='roles'?'roles ':ph==='end'?'end ':'')+'ph-'+ph;
-  el.innerHTML=`<div class="mfTop"><div><b>${title}</b>${left&&ph!=='lobby'&&ph!=='end'&&ph!=='gather'?`<span class="mfTime">${left}s</span>`:''}</div><div class="mfHint">${hint}</div></div>
+  const wme=ph==='end'&&v.win&&v.seats.find(s=>s.k===mfMe()),won=wme&&(wme.r==='m')===(v.win==='mafia');
+  el.innerHTML=`${wme?`<div class="mfWinHd ${won?'win':'lose'}"><i>${v.win==='town'?'🏮':'🎩'}</i><div><b>${won?'You win! 🎉':'Good game! 💪 Next time!'}</b><span>${v.win==='town'?'The town wins!':'The Mafia wins!'}</span></div></div>`:''}<div class="mfTop"><div><b>${title}</b>${left&&ph!=='lobby'&&ph!=='end'&&ph!=='gather'?`<span class="mfTime">${left}s</span>`:''}</div><div class="mfHint">${hint}</div></div>
     <div class="mfMid"><div class="mfSeats">${seats}</div><div class="mfLog">${log||'<div class="mfL dim">The room is quiet…</div>'}</div></div>
     ${chat?`<div class="mfChat">${chat}</div>`:''}<div class="mfBtns">${actions}</div>`;}
 /* --- the room's light: one warm lamp over the table, darker at night in the game --- */
@@ -4494,20 +4634,22 @@ function mfCanPick(v,s){const me=v.seats.find(x=>x.k===mfMe());if(!me||!me.al||!
   if(MF.ui.need!=null)return v.ph==='day'&&!mine;
   if(v.ph==='night')return me.r!=='t'&&(me.r==='d'||!mine)&&!(me.r==='m'&&s.r==='m')&&!MF.act.np;
   if(v.ph==='vote')return !mine&&!MF.act.vt;return false;}
+function mfConfetti(){const old=$('mfConf');if(old)old.remove();const d=document.createElement('div');d.id='mfConf';d.innerHTML=Array.from({length:44},(_,j)=>`<i style="left:${(j*23%100)}%;background:${['#ffd45c','#ff5d6c','#5fd0ff','#7ee08a','#c58cff'][j%5]};animation-delay:${(j%11)*.12}s;animation-duration:${2.2+(j%5)*.3}s"></i>`).join('');document.body.appendChild(d);setTimeout(()=>d.remove(),4500);}
+const _mfV=new THREE.Vector3(),_mfGhostC=new THREE.Color('#9fd0ff');
 function mfPick(k){const v=mfView();if(!v)return false;const s=v.seats.find(x=>x.k===k);if(!mfCanPick(v,s))return false;
-  if(MF.ui.need!=null){const pi=MF.ui.need;MF.ui.need=null;mfSay(pi,k);}else mfAct(v.ph==='night'?'np':'vt',k);SFX.pop();MF.hudSig='';return true;}
+  if(MF.ui.need!=null){const pi=MF.ui.need;MF.ui.need=null;mfSay(pi,k);mfBanner('👉','You accused '+esc(dnNm(s.nm))+'!','','say');}else{mfAct(v.ph==='night'?'np':'vt',k);mfBanner('✅',(v.ph==='night'?'Your pick: ':'You voted: ')+esc(dnNm(s.nm).split(' ')[0]),'','say');}SFX.pop();MF.hudSig='';return true;}
 function mfEmo(c){const v=mfView();if(!v)return;const me=v.seats.find(s=>s.k===mfMe());if(!me)return;const ghost=!me.al;if(ghost)c=MF_GHOST_CAT;
   const L=MF_PH[c][1],want=c===0,js=L.map((t,j)=>t.includes('{p}')===want?j:-1).filter(j=>j>=0),j=js[(MF.n+v.d)%js.length];   /* a different line each time, same kind */
   if(want){MF.ui.need=c*100+j;SFX.tap();}else{MF.ui.need=null;mfSay(c*100+j);}MF.hudSig='';}
-function mfPlayOff(){for(const id of['mfHud','mfTags','mfLids']){const e=$(id);if(e)e.remove();}mfShutEyes(null);}
+function mfPlayOff(){for(const id of['mfHud','mfTags','mfLids','mfFly']){const e=$(id);if(e)e.remove();}mfShutEyes(null);const L=LOC.mafia;if(L&&L.mfRing)for(const m of L.mfRing)m.visible=false;if(L&&L.mfSpot)L.mfSpot.visible=false;}
 function mfPlayClick(e){const b=e.target.closest('[data-mfp]');if(!b)return;e.preventDefault();e.stopPropagation();const [k,a]=b.dataset.mfp.split(':');const v=mfView();
-  if(k==='pick')mfPick(a);else if(k==='emo')mfEmo(+a);else if(k==='rd')mfAct('rd',1);else if(k==='skip')mfAct('vt','skip');else if(k==='end'){if(MF.g)mfEndGame();}else if(k==='x'){MF.ui.need=null;}
+  if(k==='pick')mfPick(a);else if(k==='emo')mfEmo(+a);else if(k==='rd')mfAct('rd',1);else if(k==='skip')mfAct('vt','skip');else if(k==='end'){if(!MF.g);else if(MF.endSure&&performance.now()-MF.endSure<3000){MF.endSure=0;mfEndGame();}else{MF.endSure=performance.now();MF.hudSig='';setTimeout(()=>{MF.hudSig='';},3100);}}   /* End game asks once: tap again within 3 s */else if(k==='leave'){mfLeaveGame();P.sit=null;}else if(k==='x'){MF.ui.need=null;}
   MF.hudSig='';}
-function mfTapScene(e){if(!document.body.classList.contains('mfGame')||(e.target.id!=='c'&&e.target.id!=='touch'))return;   /* on touch screens the tap lands on the touch layer (hunt 13 C01) */const t=$('mfTags');if(!t)return;let best=null,bd=95;   /* a tap on a person in the room picks them (the nearest head within reach) */
-  const L=LOC.mafia,v=new THREE.Vector3(),sp=y=>{v.y=y;v.project(camera);return[(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight,v.z];};   /* hunt 16 (13 C01 again): measure to the seated person itself (head to seat), not to the name tag, which is held under the top pill */
-  for(const b of t.children){const st=L&&L.seats[+b.dataset.i];if(!st||!b.classList.contains('can'))continue;v.set(st.x,0,st.z);const A=sp(1.35);v.set(st.x,0,st.z);const B=sp(.7);if(A[2]>=1)continue;
-    const dx=B[0]-A[0],dy=B[1]-A[1],q=Math.max(0,Math.min(1,((e.clientX-A[0])*dx+(e.clientY-A[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(A[0]+q*dx-e.clientX,A[1]+q*dy-e.clientY);if(d<bd){bd=d;best=b;}}
-  if(best){e.preventDefault();e.stopPropagation();mfPick(best.dataset.mfp.split(':')[1]);}}
+function mfTapScene(e){if(!document.body.classList.contains('mfGame')||(e.target.id!=='c'&&e.target.id!=='touch'))return;const v=mfView(),L=LOC.mafia;if(!v||!L)return;   /* (owner 5 Dec) tap the PERSON: a ray from your eye to whoever you touched */
+  const objs=[],key=new Map();v.seats.forEach(s=>{if(s.k===mfMe())return;let root=null;if(s.b){const i=MF_BOTS.findIndex(b=>b[0]===s.nm);root=L.npc&&L.npc[i]&&L.npc[i].root;}else{const a=MP.peers.get(s.k);root=a&&a.av&&a.av.root;}if(root&&root.visible){objs.push(root);key.set(root,s.k);}});
+  const r=new THREE.Raycaster(),c=renderer.domElement.getBoundingClientRect();r.setFromCamera({x:(e.clientX-c.left)/c.width*2-1,y:-(e.clientY-c.top)/c.height*2+1},camera);
+  let k=null;for(const h of r.intersectObjects(objs,true)){let o=h.object;while(o&&!key.has(o))o=o.parent;if(o){k=key.get(o);break;}}
+  if(k){const s=v.seats.find(x=>x.k===k);if(mfCanPick(v,s)){e.preventDefault();e.stopPropagation();mfPick(k);}}}
 addEventListener('pointerdown',mfTapScene,true);
 function mfShutEyes(keys){const L=LOC.mafia;if(!L)return;const want=new Set(keys||[]);   /* awake at night (Mafia, Doctor, Detective): everyone else sleeps with eyes shut */
   const lid=(p,on)=>{if(!p||!p.head)return;let g=p.head.userData.mfLid;if(!g&&on){g=new THREE.Group();const sk=p.skin||'#f2c4a0';for(const x of[-.11,.11]){const b=new THREE.Mesh(new THREE.BoxGeometry(.11,.135,.016),mat(sk));b.position.set(x,.23,.238);g.add(b);const l=new THREE.Mesh(new THREE.BoxGeometry(.085,.016,.01),mat('#1d1622'));l.position.set(x,.212,.249);g.add(l);}p.head.add(g);p.head.userData.mfLid=g;}if(g)g.visible=on;};
@@ -4515,14 +4657,14 @@ function mfShutEyes(keys){const L=LOC.mafia;if(!L)return;const want=new Set(keys
   for(const a of MP.peers.values())if(a.av)lid(a.av,want.has(a.peer));}
 function mfPlay(v){const on=mfGameOn(v);document.body.classList.toggle('mfGame',on);
   for(const q of PET_ACTORS)if(q.g){if(on&&q.loc==='mafia'){q.g.visible=false;q.mfHid=1;}else if(q.mfHid){q.g.visible=true;q.mfHid=0;}}   /* your pets wait out of view while you play */
-  for(const a of MP.peers.values())if(a.av)a.av.root.children.forEach(c=>{if(c.userData&&c.userData.txt!=null)c.visible=!(on&&a.loc==='mafia');});   /* a friend's floating name: the game shows its own tag */
+  for(const a of MP.peers.values()){if(a.av)a.av.root.children.forEach(c=>{if(c.userData&&c.userData.txt!=null)c.visible=!(on&&a.loc==='mafia');});if(on&&a.loc==='mafia'&&a.pets)for(const q of a.pets)if(q.g)q.g.visible=false;}   /* a friend's floating name and pets: out of the way while you play */   /* a friend's floating name: the game shows its own tag */
   if(!on){if($('mfHud')||$('mfTags'))mfPlayOff();document.body.classList.remove('mfSleep');return;}
   if(document.pointerLockElement)document.exitPointerLock();   /* the mouse is for tapping people now */
   const me=v.seats.find(s=>s.k===mfMe()),ph=v.ph,L=LOC.mafia,now=realMs(),left=Math.max(0,Math.ceil((v.t-now)/1000)),R=me.r&&MF_ROLES[me.r],ghost=!me.al;
-  const sleep=ph==='night'&&me.al&&me.r==='t';document.body.classList.toggle('mfSleep',sleep);
-  {let lids=$('mfLids');if(!lids){lids=document.createElement('div');lids.id='mfLids';lids.innerHTML='<i></i><i></i><b>😴</b>';document.body.appendChild(lids);}}
+  const sleep=ph==='night'&&me.al&&me.r==='t';document.body.classList.toggle('mfSleep',sleep);document.body.classList.toggle('mfVote',ph==='vote');
+  {let lids=$('mfLids');if(!lids){lids=document.createElement('div');lids.id='mfLids';lids.innerHTML='<i></i><i></i><div class="sky">'+Array.from({length:28},(_,j)=>`<s style="left:${(j*37%100)}%;top:${(j*53%46)+3}%;animation-delay:${(j%7)*.4}s;font-size:${10+j%4*5}px">✦</s>`).join('')+'<s class="shoot">☄️</s></div><span class="mn">🌙</span><b>😴</b><em>Zzz… the Mafia is choosing.<br>Wait for morning!</em><span class="st">✦ ✧ ✦ ✧ ✦</span><button class="sheep" aria-label="sheep">🐑</button><div class="cnt">Tap the sheep! 🐑 × <b>0</b></div>';lids.addEventListener('pointerdown',e=>{if(!e.target.closest('.sheep'))return;e.preventDefault();MF.sheep=(MF.sheep||0)+1;const c=lids.querySelector('.cnt b');if(c)c.textContent=MF.sheep;SFX.pop();const sp=document.createElement('span');sp.className='pf';sp.textContent=['✨','💤','⭐','💫'][MF.sheep%4];sp.style.left=e.clientX+'px';sp.style.top=e.clientY+'px';lids.appendChild(sp);setTimeout(()=>sp.remove(),900);});document.body.appendChild(lids);}}
   mfShutEyes(ph==='night'&&me.al&&me.r!=='t'?v.seats.filter(s=>s.k!==mfMe()).map(s=>s.b?'b'+MF_BOTS.findIndex(b=>b[0]===s.nm):s.k):null);
-  let hud=$('mfHud'),tags=$('mfTags');
+  let hud=$('mfHud'),tags=$('mfTags');if(!$('mfFly')){const f=document.createElement('div');f.id='mfFly';f.innerHTML=Array.from({length:14},(_,j)=>`<i style="left:${(j*29%92)+4}%;top:${(j*41%60)+18}%;animation-delay:${(j%5)*.7}s;animation-duration:${5+j%4}s"></i>`).join('');document.body.appendChild(f);}
   if(!hud){hud=document.createElement('div');hud.id='mfHud';document.body.appendChild(hud);hud.addEventListener('pointerdown',mfPlayClick);}
   if(!tags){tags=document.createElement('div');tags.id='mfTags';document.body.appendChild(tags);tags.addEventListener('pointerdown',mfPlayClick);}
   const tally={};for(const [a,t] of v.vt){const s=v.seats.find(x=>x.k===a);if(s&&s.al)(tally[t]=tally[t]||[]).push(dnNm(s.nm).slice(0,1).toUpperCase());}
@@ -4530,23 +4672,31 @@ function mfPlay(v){const on=mfGameOn(v);document.body.classList.toggle('mfGame',
   const sig=[v.id,ph,left,me.al,JSON.stringify(MF.act),MF.ui.need,v.vt.join(),v.mp.join(),v.seats.map(s=>s.k+s.al).join()].join('|');
   if(sig!==MF.hudSig){MF.hudSig=sig;
     const icon={roles:'🃏',night:'🌙',dawn:'🌅',day:'☀️',vote:'🗳️',verdict:'⚖️'}[ph];
-    let tip='';if(ph==='roles'&&R)tip=`<span style="color:${R.c}">${R.i} ${R.n}</span>`;
-    else if(ph==='night')tip=ghost?'👻':me.r==='t'?'😴':MF.act.np?'✅':me.r==='m'?'🎯 👆':me.r==='d'?'🩺 👆':'🔍 👆';
-    else if(ph==='day')tip=MF.ui.need!=null?'👆 Who?':ghost?'👻':MF.act.rd?'✅':'';
-    else if(ph==='vote')tip=ghost?'👻':MF.act.vt?'✅':'👆';
+    let tip='';
+    if(ph==='night')tip=ghost?'👻 Ghost: watch':me.r==='t'?'😴 Eyes closed':MF.act.np?'✅ Done':me.r==='m'?'👆 Tap who to catch':me.r==='d'?'👆 Tap who to protect':'👆 Tap who to check';
+    else if(ph==='day')tip=MF.ui.need!=null?'👆 Tap who to accuse':ghost?'👻 You\'re out: say Boo!':MF.act.rd?'✅ Waiting…':'Talk!';
+    else if(ph==='roles')tip='🃏 Your secret role';
+    else if(ph==='vote')tip=ghost?'👻 Ghost: watch':MF.act.vt?'✅ Voted':'👆 Tap who to vote out';
+    if(R)tip=`<span class="mfRole" style="color:${R.c}">${R.i} ${R.n}</span>`+(tip?' · '+tip:'');   /* your role always shows in the pill */
     let btns='';
-    if(ph==='day'&&!ghost){btns=MF.ui.need!=null?`<button class="mfE x" data-mfp="x">✕</button>`:MF_EMO.map(([c,e])=>`<button class="mfE" data-mfp="emo:${c}">${e}</button>`).join('');btns+=MF.act.rd?'':`<button class="mfE go" data-mfp="rd">🗳️</button>`;}
-    else if(ph==='day'&&ghost)btns=`<button class="mfE" data-mfp="emo:${MF_GHOST_CAT}">👻</button>`;
-    else if(ph==='vote'&&!ghost&&!MF.act.vt)btns=`<button class="mfE" data-mfp="skip">🙅</button>`;
-    else if(ph==='night'&&!ghost&&me.r==='d'&&!MF.act.np)btns=`<button class="mfE" data-mfp="pick:${esc(mfMe())}">🛡️</button>`;   /* the Doctor can protect themself, as the role card says (hunt 13 C03) */
-    if(MF.g)btns+=`<button class="mfE end" data-mfp="end">🛑</button>`;
-    hud.innerHTML=`<div class="mfPill">${icon}${left>0?`<b>${left}</b>`:''}${tip?`<i>${tip}</i>`:''}</div>${(ph==='dawn'||ph==='verdict')&&v.ev?`<div class="mfNews">${esc(v.ev)}</div>`:''}${btns?`<div class="mfBar">${btns}</div>`:''}`;
+    if(ph==='day'&&!ghost){btns=MF.ui.need!=null?`<button class="mfE x" data-mfp="x">✕<small>Back</small></button>`:MF_EMO.map(([c,e])=>`<button class="mfE" data-mfp="emo:${c}">${e}<small>${['Accuse','Defend','Agree','Hmm…'][c]}</small></button>`).join('');btns+=MF.act.rd?'':`<button class="mfE go" data-mfp="rd">✅<small>Ready</small></button>`;}
+    else if(ph==='day'&&ghost)btns=`<button class="mfE" data-mfp="emo:${MF_GHOST_CAT}">👻<small>Boo</small></button>`;
+    else if(ph==='vote'&&!ghost&&!MF.act.vt)btns=`<button class="mfE" data-mfp="skip">🙅<small>Skip</small></button>`;
+    else if(ph==='night'&&!ghost&&me.r==='d'&&!MF.act.np)btns=`<button class="mfE" data-mfp="pick:${esc(mfMe())}">🛡️<small>Me</small></button>`;   /* the Doctor can protect themself, as the role card says (hunt 13 C03) */
+    const endB=`<div class="mfTop">${MF.g?`<button class="mfE end" data-mfp="end">🛑 ${MF.endSure&&performance.now()-MF.endSure<3000?'Sure? Tap again':'End game'}</button>`:''}<button class="mfE end" data-mfp="leave">👋 Leave</button></div>`;
+    hud.innerHTML=`<div class="mfPill">${icon}${left>0?`<b>⏱ ${left}s</b>`:''}${tip?`<i>${tip}</i>`:''}</div>${mafia&&ph==='night'&&v.mp.length?`<div class="mfNote team"><b>🤫 Mafia team</b>${v.mp.map(x=>{const a=v.seats.find(q=>q.k===x[0]),b=v.seats.find(q=>q.k===x[1]);return a&&b?`<span>${x[0]===mfMe()?'Your pick':esc(dnNm(a.nm).split(' ')[0])+' picks'}: 🎯 ${esc(dnNm(b.nm).split(' ')[0])}</span>`:'';}).join('')}</div>`:''}${myCk.length&&ph!=='roles'?`<div class="mfNote"><b>🔍 My notes</b>${myCk.map(c=>{const t=v.seats.find(x=>x.k===c[1]);return t?`<span class="${c[2]?'bad':'ok'}">${esc(dnNm(t.nm).split(' ')[0])}: ${c[2]?'🎩 Mafia!':'✅ not Mafia'}</span>`:'';}).join('')}</div>`:''}${(ph==='dawn'||ph==='verdict')&&v.ev?`<div class="mfNews">${esc(v.ev)}</div>`:''}${btns?`<div class="mfBar">${btns}</div>`:''}${ph==='roles'&&R?`<div class="mfCard" style="--rc:${R.c};animation-delay:-${Math.max(0,Math.round(realMs()-v.t))}ms,${3600-Math.max(0,Math.round(realMs()-v.t))}ms"><div class="ci">${R.i}</div><div class="cy">You are the</div><div class="cn">${R.n}</div><div class="ct">${R.t}</div>${mafia?`<div class="cp">🤫 Your partner: ${v.seats.filter(s=>s.r==='m'&&s.k!==mfMe()).map(s=>esc(dnNm(s.nm))).join(', ')||'none'}</div>`:''}<div class="cs">🤐 Keep it secret!</div></div>`:''}${endB}`;
     tags.innerHTML=v.seats.map((s,i)=>{if(s.k===mfMe())return'';const picked=ph==='night'&&MF.act.np===s.k||ph==='vote'&&MF.act.vt===s.k,can=mfCanPick(v,s);
       const ck=myCk.find(c=>c[1]===s.k),mp=mafia&&ph==='night'?v.mp.filter(x=>x[1]===s.k&&x[0]!==mfMe()).length:0,mate=mafia&&s.r==='m';
-      const toks=(ph==='vote'||ph==='verdict')&&tally[s.k]?`<span class="mfToks">${tally[s.k].map(t=>`<u>${esc(t)}</u>`).join('')}</span>`:'';
-      return`<button class="mfTag${picked?' on':''}${can?' can':''}${s.al?'':' ghost'}" data-mfp="pick:${esc(s.k)}" data-i="${i}">${toks}<span>${s.al?'':'👻'}${mate?'🎩':''}${ck?(ck[2]?'🎩':'✅'):''}${mp?'🎯'.repeat(mp):''}${picked?'🎯':''}</span><em>${esc(dnNm(s.nm).split(' ')[0])}</em></button>`;}).join('');}
-  const v3=new THREE.Vector3();for(const b of tags.children){const st=L.seats[+b.dataset.i];if(!st)continue;v3.set(st.x,1.9,st.z).project(camera);const vis=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;b.style.display=vis?'':'none';
-    if(vis){b.style.left=Math.round((v3.x*.5+.5)*innerWidth)+'px';b.style.top=Math.max(innerHeight<500?100:118,Math.round((-v3.y*.5+.5)*innerHeight))+'px';}}}   /* never under the top pill */
+      const toks=(ph==='vote'||ph==='verdict')&&tally[s.k]?`<span class="mfToks"><b>🗳️ ${tally[s.k].length}</b></span>`:'';
+      const rx=MF.react&&MF.react.k===s.k&&performance.now()-MF.react.t<2600?`<i class="rx" style="animation-delay:-${Math.round(performance.now()-MF.react.t)}ms">${MF.react.e}</i>`:'';const stp=ph==='verdict'&&v.out===s.k?`<i class="stamp ${/MAFIA!/.test(v.ev||'')?'m':'t'}" style="animation-delay:-${Math.max(0,Math.round(realMs()-v.t))}ms">${/MAFIA!/.test(v.ev||'')?'🎩 MAFIA!':'😇 Not Mafia'}</i>`:'';const talk=ph!=="vote"&&MF.bubbles.some(b=>b.n==null&&b.i===i&&performance.now()-b.t<5200);return`<button class="mfTag${talk?' talk':''}${picked?' on':''}${can?' can':''}${s.al?'':' ghost'}" data-mfp="pick:${esc(s.k)}" data-i="${i}">${toks}${rx}${stp}<span>${picked?`<i class="pk">${ph==='night'?({d:'🛡️',c:'🔍',m:'🤫'}[me.r]||''):''}</i>`:''}${mate?'🎩':''}${ck?(ck[2]?'🎩':'✅'):''}${mp?'👉'.repeat(mp):''}</span>${picked?'<i class="mine">'+(ph==='vote'?'Your vote':ph==='night'?'Your pick':'')+'</i>':''}<em>${s.al?'':'👻 '}${esc(dnNm(s.nm).split(' ')[0])}${s.al?'':' (out)'}</em></button>`;}).join('');}
+  {if(!L.mfSpot){const g=new THREE.Group(),c=new THREE.Mesh(new THREE.ConeGeometry(.75,2.6,24,1,true),new THREE.MeshBasicMaterial({color:'#fff3b0',transparent:true,opacity:.14,depthWrite:false,side:THREE.FrontSide,blending:THREE.AdditiveBlending}));c.position.y=1.3;g.add(c);g.visible=false;scene.add(g);L.mfSpot=g;}   /* the spotlight on whoever has the most votes */
+   const tl={};if(ph==='vote'||ph==='verdict')for(const [a2,t] of v.vt){const vs=v.seats.find(x=>x.k===a2);if(vs&&vs.al&&t!=='skip')tl[t]=(tl[t]||0)+1;}
+   let top=null,tn=0,tie=false;for(const [k2,n] of Object.entries(tl)){if(n>tn){top=k2;tn=n;tie=false;}else if(n===tn)tie=true;}
+   const ti=top&&!tie?v.seats.findIndex(x=>x.k===top):-1;L.mfSpot.visible=ti>=0&&!!L.seats[ti];if(L.mfSpot.visible){L.mfSpot.position.set(L.seats[ti].x,.2,L.seats[ti].z);L.mfSpot.children[0].material.opacity=.11+.04*Math.sin(performance.now()/300);}}
+  {if(!L.mfRing){L.mfRing=[];for(let i=0;i<L.seats.length;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(.46,.06,8,40),new THREE.MeshBasicMaterial({color:'#ffd45c',transparent:true,opacity:.8,depthWrite:false,depthTest:false}));m.position.set(L.seats[i].x,.82,L.seats[i].z);m.scale.setScalar(.8);m.visible=false;m.renderOrder=3;scene.add(m);L.mfRing.push(m);}}
+   const pulse=.55+.35*Math.sin(performance.now()/220);v.seats.forEach((s,i)=>{const m=L.mfRing[i];if(!m)return;const picked=ph==='night'&&MF.act.np===s.k||ph==='vote'&&MF.act.vt===s.k,can=s.k!==mfMe()&&mfCanPick(v,s),faint=false;m.visible=picked||can||faint;m.quaternion.copy(camera.quaternion);if(m.visible){_mfV.copy(m.position).project(camera);if(Math.abs(_mfV.x)>.74)m.visible=false;else m.userData.d=m.position.distanceTo(camera.position);}m.material.color.set(picked?'#ff3d52':'#ffe14d');m.material.opacity=picked?1:faint?.28:.7+.3*Math.sin(performance.now()/220);m.scale.setScalar(Math.min(1,(m.userData.d||2.6)/2.6)*(picked?1:1+.06*Math.sin(performance.now()/220)));   /* the same size on screen, near or far */});}
+  const v3=new THREE.Vector3();for(const b of tags.children){const st=L.seats[+b.dataset.i];if(!st)continue;v3.set(st.x,1.9,st.z).project(camera);const edge=v3.z<1&&Math.abs(v3.x)>=.8,vis=v3.z<1&&Math.abs(v3.y)<1.05;b.style.display=vis?'':'none';b.classList.toggle('edge',edge);b.classList.toggle('el',edge&&v3.x<0);if(edge)v3.x=Math.sign(v3.x)*.84;
+    if(vis){b.style.left=Math.round((v3.x*.5+.5)*innerWidth)+'px';b.style.top=Math.max(innerHeight<500?150:176,Math.round((-v3.y*.5+.5)*innerHeight))+'px';}}}   /* never under the top pill */
 async function boot(){
   if(!DN_TEST)capsEarly();
   try{
