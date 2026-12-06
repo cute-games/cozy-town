@@ -1873,7 +1873,7 @@ function buildClassrooms(){const glass=toon({color:'#9fd4f2',emissive:new THREE.
   {const ch=buildFurn('chair','#7cc8ff');ch.position.set(0,0,-3.65);pr.add(ch);}
   col(L,-.9,-3.3,.9,-2.4);col(L,-.35,-4.05,.35,-3.35);
   SEATS.forEach(([x,z],i)=>{const c=['#ffd45c','#7fdcb5','#ff9ec4','#b79cff','#7cc8ff','#ffb36b'][i];box(pr,.84,.66,.52,c,x,0,z);box(pr,.9,.04,.58,'#ffffff',x,.66,z,{ol:.01});
-    const ch=buildFurn('chair',c);ch.position.set(x,0,z+.55);ch.rotation.y=Math.PI;pr.add(ch);col(L,x-.46,z-.3,x+.46,z+.82);box(pr,.22,.012,.3,'#ffffff',x+.14,.68,z,{ry:.2,ol:false});});
+    const ch=buildFurn('chair',c);ch.position.set(x,0,z+.55);ch.rotation.y=Math.PI;pr.add(ch);col(L,x-.46,z-.3,x+.46,z+.82);box(pr,.22,.012,.3,'#ffffff',x+.14,.701,z,{ry:.2,ol:false});});
   if(id==='math'){const a=signPlane('1  2  3  4  5  6  7  8  9  10',3.6,.5,'#ffffff','#5fa8ff');a.position.set(-5.95,2.2,0);a.rotation.y=Math.PI/2;L.g.add(a);
     const b=signPlane('△  □  ○  ☆',1.9,.55,'#fff6c8','#ff4d8d');b.position.set(-5.95,1.4,-2.4);b.rotation.y=Math.PI/2;L.g.add(b);
     box(pr,.05,.08,3.2,'#ffd45c',-5.95,1.0,1.4,{ol:.01});for(let k=0;k<17;k++)box(pr,.06,.04,.012,'#3d2c5e',-5.93,1.04,-.2+k*.2,{ol:false});
