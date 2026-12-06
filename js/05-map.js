@@ -264,7 +264,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
   const cw=cv.clientWidth,ch=cv.clientHeight;if(cw<40||ch<40)return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cw*dpr),H=Math.round(ch*dpr);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
   if(cw!==MAPV.W||ch!==MAPV.H||dpr!==MAPV.dpr){const first=!MAPV.W;MAPV.W=cw;MAPV.H=ch;MAPV.dpr=dpr;MAPV.bv=null;if(first){mapHome(true);mapShow();}mapClampV();mapZui();}   /* opened: centred on you (and the way, if it is long) */
-  if(force)MAPV.lay=null;const x=cv.getContext('2d'),dark=mapDark(),key=dark+'|'+mapKey(),s=MAPV.s,k=s*dpr,v=[MAPV.cx-cw/2/s,MAPV.cz-ch/2/s,MAPV.cx+cw/2/s,MAPV.cz+ch/2/s];let b=MAPV.bv;
+  if(force)MAPV.lay=null;const x=cv.getContext('2d'),dark=mapDark(),key=dark+'|'+mapKey()+'|'+HOL.cur,s=MAPV.s,k=s*dpr,v=[MAPV.cx-cw/2/s,MAPV.cz-ch/2/s,MAPV.cx+cw/2/s,MAPV.cz+ch/2/s];let b=MAPV.bv;
   const pz=MAPV.g&&MAPV.g.n===2&&b&&s/b.s>.7&&s/b.s<1.45;   /* while pinching, the cache picture is stretched a little and painted again when the fingers let go */
   if(force||!b||b.key!==key||(b.s!==s&&!pz)||v[0]<b.x1||v[1]<b.z1||v[2]>b.x2||v[3]>b.z2){const m=MAP_M/s,B=MAPV.base||(MAPV.base=document.createElement('canvas')),bw=Math.round((cw+2*MAP_M)*dpr),bh=Math.round((ch+2*MAP_M)*dpr);
     b={x1:v[0]-m,z1:v[1]-m,x2:v[2]+m,z2:v[3]+m,s,key};if(B.width!==bw||B.height!==bh){B.width=bw;B.height=bh;}try{mapPaint(B.getContext('2d'),b.x1,b.z1,k,bw,bh,{dark,u:dpr});}catch(e){console.warn('map',e);}MAPV.bv=b;}   /* a slip in one layer never leaves the map one flat colour (run 4, item 10) */
