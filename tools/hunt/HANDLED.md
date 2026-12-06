@@ -371,3 +371,14 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r31 C01 two friends sit on one Back Bar stool at the same moment | yes: `mfSeatTaken` only checks before sitting; both saw it free | 2 | FIXED: every 0.15 s, if a friend with a smaller id sits on my spot (<0.3 m, `peerSpot`), I stand up with "Taken by" (any seat, not the bus) |
 | r31 B01 host's overlapping rugs flicker | yes: rug height = (index+1)*0.0004 set only when added; putting an earlier item away shifts indexes, so a new rug lands on a kept rug's height | 2 | FIXED: `removeHomeItem` re-sets every rug's height from its index (same as the guest's) |
 | r31 A01, B02-B06 | real per report | 1 | FIXLIST (no bytes left under 3.0 MB) |
+
+## Pass 6 Dec ~11:20 Vilnius (stamp 2026120614)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r32 rechecks of r31 C01/B01 | tested on Codex's fallback 766db148, which did not have my r31 fixes (they are in 2026120612+) | - | re-check in round 33 |
+| r32 C02 guest's tent vanishes when the builder leaves while the guest sleeps | yes: `campOn` only looks at my own camp, a peer's `cp`, or a peer asleep there | 2 | FIXED: `campOn` also true while I sleep in the tent (`P.sit.tent`) |
+| r32 C03 a third camper lies in the same berth | yes: `tentSleep` checked only side +1, then took -1 without checking it | 2 | FIXED: both sides checked (`took`); both taken -> "The tent is full!" |
+| r32 C04 door 31: a pizza for another address blocks the club | yes: `mfDoor` false whenever `dlCarrying()` | 2 | FIXED: only a pizza for flat 31 of this building turns the door into Knock and deliver |
+| r32 C01 fire pole message, nothing moves | yes per report | 1 | FIXLIST, Codex batch 9 |
+| r32 B01 fire engine cab no windshield | yes per report | 1 | FIXLIST, Codex batch 9 |
+| r32 A01 Toy Store 16.1k tris off-screen facing the door | yes (same as r28 A01) | 1 (lag) | FIXLIST (splitting adds pieces: E1/N40, owner's OK) |

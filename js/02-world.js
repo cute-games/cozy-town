@@ -972,14 +972,16 @@ function busLoad(){const b=S.beach;if(b&&Array.isArray(b.dd)){const [d,a]=b.dd;i
   setTimeout(()=>{if(!PLAYING||CUR.id!=='beach'||BUS.ride)return;if(first&&!busHomeLeft()){busStranded('old');return;}const n=busNext('beach','town');
     toast(n&&n.s.dd?'🚌 Driver Dot is waiting for you! 💛 Her free bus home leaves the “To town” gate at '+busHM(n.s.l)+'.':(first?'🚌 New: a Beach Bus takes you home! It leaves ':'🚌 The bus home leaves ')+busWhen(n,1)+' from the “To town” gate 🏘️',5,1);},3800);}
 /* ---- ⛺ the campsite ---- */
-function campOn(){if(!S||!CUR||CUR.id!=='beach')return false;if(S.beach&&S.beach.camp)return true;const L=LOC.beach;   /* yours, or a friend's who is asleep in it */
+function campOn(){if(!S||!CUR||CUR.id!=='beach')return false;if(S.beach&&S.beach.camp||P.sit&&P.sit.tent)return true;   /* (hunt r32 C02) the tent stays while you sleep in it, even if its builder left */
+  const L=LOC.beach;   /* yours, or a friend's who is asleep in it */
   for(const a of MP.peers.values())if(a.loc==='beach'&&(a.cp||a.zz&&Math.hypot(a.rx-L.ox-CAMP.x,a.rz-L.oz-CAMP.z)<2.6))return true;return false;}   /* (hunt r24 C01) a friend's built campsite (cp), not only while they sleep in it */
 function campOK(){const t=S.time;if(t>=21||t<7)return true;for(const s of busSess(S.day))if(s.p==='beach'&&s.go==='town'&&s.l>t)return false;return true;}   /* only when no bus home comes today */
 function campTap(){if(campOn()){tentSleep();return;}
   if(!campOK()){SFX.pop();toast('⛺ A cozy camping spot! 🚌 The bus home leaves '+busWhen(busNext('beach','town'),1)+'. If you miss it, you can camp here.',4.4);return;}
   bch().camp=1;BUS.camp.scale.setScalar(.05);SFX.yay();toast('⛺ You built a cozy campsite! 🔥 Sleep in the tent when it gets dark 🌙',4);change();}
 function tentSleep(){if(S.time>=7&&S.time<21){toast('Not sleepy yet, beds work from 21:00 🌙',3);return;}   /* the same rule as every bed */
-  const L=LOC.beach,sx=L.ox+CAMP.x-.35;let side=1;for(const a of MP.peers.values())if(a.loc==='beach'&&a.zz&&Math.hypot(a.rx-sx,a.rz-L.oz-CAMP.z-.47)<.5)side=-1;   /* a friend has that side: take the other */
+  const L=LOC.beach,sx=L.ox+CAMP.x-.35,took=k=>[...MP.peers.values()].some(a=>a.loc==='beach'&&a.zz&&Math.hypot(a.rx-sx,a.rz-L.oz-CAMP.z-k*.47)<.5);let side=took(1)?-1:1;   /* a friend has that side: take the other */
+  if(took(side)){SFX.tap();toast('⛺ The tent is full! Two campers fit inside 💤',3);return;}   /* (hunt r32 C03) both sides taken */
   P.sit={x:sx,z:L.oz+CAMP.z+side*.47,yaw:-Math.PI/2,h:.48,bed:1,tent:1,bk:[P.x,P.z,P.yaw]};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=.03;ZZ.t=0;BUS.tent=1;
   SFX.pop();floatText('💤',L.ox+CAMP.x,1.7,L.oz+CAMP.z,{h:.4});toast('💤 Good night! ⛺',2);}
 function campFire(){if(!cool('mallow',1)){SFX.tap();return;}SFX.pop();S.hunger=Math.min(100,S.hunger+4);const L=LOC.beach;floatText('🍡',L.ox+CAMP.fx,1.2,L.oz+CAMP.fz,{h:.5});
@@ -1949,7 +1951,7 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
   else{windowAt(sh,-hx+.02,1.0,0,Math.PI/2,'#ffffff',1,1.25,{view:1});const pl=buildFurn('plant');pl.position.set(-8.9,0,1.6);sh.add(pl);}
 }
 /* 🎩 flat 31 in the apartments by the park is the Velvet Room, the Mafia club (4 Dec, owner); a delivery or decorating job there still wins */
-function mfDoor(f,d){return APT.b==='ap3'&&f===3&&d===1&&!dlCarrying()&&!dsFlat(31);}
+function mfDoor(f,d){return APT.b==='ap3'&&f===3&&d===1&&!(dlCarrying()&&S.dl.o.h===APT.b&&S.dl.o.flat===31)&&!dsFlat(31);}   /* (hunt r32 C04) a pizza for another address still lets you into the club */
 function buildApts(){for(let f=1;f<=3;f++){PANE_LV=f-1;buildAptFloor(f);}PANE_LV=0;}
 function buildPizzeria(){const {L,sh,pr}=room('pizza',1600,'#fff0e0','pizza');
   // the counter where you pick up pizzas

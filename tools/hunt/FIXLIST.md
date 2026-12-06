@@ -57,7 +57,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r9 A02 client reviewer meshes not freed | 1 | lag/leak | hunt loop | DONE (Codex batch 3, checked again in batch 4) |
 | r10 C03 reload during homework restarts the lesson | 1 (nothing lost but time; pay still comes) | bug | hunt loop | OPEN |
 | r10 C04 after the riding licence the paddock horse has Ride, no Feed | 1 (hand-feeding is a little extra; one action per horse) | bug | hunt loop | DONE 2026120612 (Codex batch 8: Ride or feed) |
-| r10 C06 reload mid-haircut brings a new client | 1 | bug | hunt loop | OPEN (batch 7 skipped it: needs a save checkpoint, no bytes left under 3.0 MB) |
+| r10 C06 reload mid-haircut brings a new client | 1 | bug | hunt loop | OPEN (batch 9: limit now 5.0 MB) |
 | r10 A01 scold sprite textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r10 A02 salon wish portrait geometry not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r11 C04 auto update reloads while on the swing | 2 | bug | hunt loop | DONE 2026120610 (already fixed (Codex batch 6 check)) |
@@ -165,3 +165,12 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r31 B05 friend sinks into the high bar stool | 1 | bug | hunt loop | OPEN (batch 9) |
 | r31 B06 beach surf: foam stripe detached from the water | 1 | bug | hunt loop | OPEN (batch 9) |
 | r31 Mafia ghost sees "Vote time!" (r26 B04 again) | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r32 C02 camp tent gone for a sleeping guest when the builder leaves | 2 | bug | hunt loop | DONE 2026120614 |
+| r32 C03 third camper in the same berth | 2 | bug | hunt loop | DONE 2026120614 |
+| r32 C04 door 31 blocked for a pizza carrier going elsewhere | 2 | bug | hunt loop | DONE 2026120614 |
+| r32 C01 fire pole: success message, nothing moves | 1 | bug | hunt loop | OPEN (batch 9) |
+| r32 B01 fire engine cab: no front windshield | 1 | bug | hunt loop | OPEN (batch 9) |
+| r32 A01 Toy Store 16.1k triangles off-screen facing the door (= r28 A01) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
+| r31 C01/B01 fixes: picture verify on 2026120612+ (round 32 tested an older build) | - | verify | Codex | OPEN (round 33 VERIFY) |
+| r32 C02/C03/C04 fixes: verify | - | verify | Codex | OPEN (round 33 VERIFY) |
+| Lag cut this pass: none (time went to the 3 grade-2 fixes and the merged kit run) | - | lag | hunt loop | OPEN |
