@@ -1027,6 +1027,10 @@ body.dtWatch #dtBye{display:none}
 #card.dtres .dnRB .who{font-size:clamp(40px,5.6vw,80px)!important}
 @media (max-height:500px){#dtTop{width:min(300px,38vw);top:calc(env(safe-area-inset-top,0px) + 4px)}#dtsCard,#dtsCard.vt{height:66px;width:min(420px,52vw);padding:4px 10px}#dtsCard .st .n{width:30px;height:30px;font-size:17px}#dtsCard .st{font-size:12px;min-width:44px}#dtsM.pw .dtsBar,#dtsM.hz.pw .dtsBar{height:40px}
   #card.dtres .dtRC{width:clamp(120px,18vw,160px)!important}#card.dtres .dtRC .sc{font-size:30px}}
+/* Darts 2, critic round 4 (6 Dec): a bigger slider card */
+#dtsCard,#dtsCard.vt{height:112px;width:min(560px,62vw)}#dtsCard .st{font-size:20px;min-width:76px}#dtsCard .st .n{width:50px;height:50px;font-size:28px}#dtsM.hz .dtsBar,#dtsM.pw .dtsBar,#dtsM.hz.pw .dtsBar{height:70px}
+@media (max-height:500px){#dtsCard,#dtsCard.vt{height:72px;width:min(430px,52vw)}#dtsCard .st{font-size:14px;min-width:50px}#dtsCard .st .n{width:32px;height:32px;font-size:18px}#dtsM.hz .dtsBar,#dtsM.pw .dtsBar,#dtsM.hz.pw .dtsBar{height:46px}.dtMid{white-space:nowrap}}
+#dtHitB{transform:translate(0,-50%);font-size:22px}#dtHitB b{font-size:26px}
 #mfTags .mfTag i.rx{position:absolute;left:50%;bottom:100%;font-style:normal;font-size:44px;transform:translateX(-50%);animation:mfRx 2.6s ease-out forwards;pointer-events:none}
 @keyframes mfRx{0%{transform:translate(-50%,10px) scale(.3);opacity:0}15%{transform:translate(-50%,-8px) scale(1.25);opacity:1}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}
 @media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:58px;height:58px;font-size:22px}#mfHud .mfE small{font-size:11px}#mfHud .mfPill{font-size:18px}#mfHud .mfPill i{font-size:14px}#mfTags .mfToks b{height:34px;font-size:20px}}

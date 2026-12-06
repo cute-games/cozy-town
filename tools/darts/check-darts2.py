@@ -87,7 +87,7 @@ async def main():
         await B.ev("()=>{TARGET=findTarget();useTarget();}"); await both(P,4,.3)
         note(await B.ev("()=>DT.on&&DT.l===1"),'B plays on board 2')
         await to_phase(P,A,['h'],80)
-        k=0; bplan=[(5,5,8),(9,3,9),(3,8,7),(6,6,8),(4,4,9),(8,8,7),(7,2,8),(2,6,9),(5,9,8)]
+        k=0; bplan=[(4,5,8),(5,5,9),(3,8,7),(6,6,8),(4,4,9),(8,8,7),(7,2,8),(2,6,9),(5,9,8)]
         for i in range(9):
             ai=3+i if 3+i<9 else None
             if ai is not None:
@@ -122,11 +122,14 @@ async def main():
         sides=[await g.ev("()=>{const a=document.querySelector('#card .dtRC.me .nm'),b=document.querySelector('#card .dtRC.you .nm');return [a&&a.textContent,b&&b.textContent,[...document.querySelectorAll('#card .ribbon')].map(r=>r.textContent)]}") for g in (A,B)]
         note('DON' in sides[0][0] and 'DON' in sides[1][0] and 'ROSE' in sides[0][1] and 'ROSE' in sides[1][1],'same player on the same side on both screens (board 1 left)',sides)
         note((tie and sides[0][2]==[] and 'Draw' in ra['txt']) or (not tie and sides[0][2]==['WINNER']),'WINNER ribbon, or a tie says Draw once (no ribbons)',sides[0][2])
-        await A.shot('A-result',both=True); await B.shot('B-result',both=True); await C.shot('C-end-watch',both=False)
+        await A.shot('A-result',both=True); await B.shot('B-result',both=True)
+        wr=await C.ev("()=>({open:UI.open&&$('card').classList.contains('dtres'),cards:document.querySelectorAll('#card .dtRC').length,txt:$('card').innerText.slice(0,80)})")
+        note(wr['open'] and wr['cards']==2,'C (watcher) gets the score screen with both players',wr)
+        await C.shot('C-end-watch-result',both=True); await C.ev("()=>closePanel()")
         top=await C.ev("()=>dtTop()")
         names=[e['n'] for e in top]
         note('ZZTEST-DON' in names and 'ZZTEST-ROSE' in names and top==sorted(top,key=lambda e:-e['s']),'Top 10 (shared): both scores, sorted, seen by the watcher',top)
-        note('New high score' in ra['txt'] or 'you share #1' in ra['txt'],'A: New high score (or a shared place in a draw) on the end screen',ra['txt'][:120])
+        note(('New high score' in ra['txt'] or 'you share #1' in ra['txt']) and ('#1' in ra['txt'])==(a['tot']>=b['tot']),'A: New high score (or a shared place in a draw) on the end screen',ra['txt'][:120])
         await C.ev(at(9.0,-8.9,-1.5708,.05)); await both(P,4,.2); await C.shot('C-top10-board',both=True)
         # again / leave
         await A.ev("()=>ACT.dtagain()"); await both(P,4,.2)
