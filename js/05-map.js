@@ -502,14 +502,14 @@ ACT.qget=k=>{const st=S.q.st[k],Q=getQ(k);if(!st||st.s!=='ready'||!Q)return;st.s
 
 /* recipe book */
 function recipeInfo(r){const F=FOODS[r.id];return{n:r.n||F.n,i:r.i||F.i,out:r.makes?r.makes:[r.id,1]};}
-function openRecipes(){S.cooked=S.cooked||{};
+function openRecipes(note){S.cooked=S.cooked||{};
   const winter=gardenWinter(),rows=RECIPES.map(r=>{const R=recipeInfo(r),can=Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n),O=FOODS[R.out[0]];
     return`<div class="rc"><div class="qtop"><span class="qi">${R.i}</span><div style="flex:1"><div class="qt">${esc(R.n)}${S.cooked[r.id]?' ✔':''}</div><div>${Object.entries(r.need).map(([k,n])=>{const it=itemInfo(k),ok=(S.bag[k]||0)>=n;return`<span class="ing ${ok?'ok':''}">${it.i} ${n>1?n+' ':''}${esc(it.n)}${k==='strawberry'&&!ok&&winter?' · grows outside winter':''}</span>`;}).join('')}</div></div></div>
       <div class="qfoot"><span class="qr">Makes ${R.out[1]>1?R.out[1]+' ':''}${O.i}</span><button class="btn ${can?'mint':'white'} qbtn" data-a="cookr:${r.id}" ${can?'':'disabled'}>Cook</button></div></div>`;}).join('');
-  openPanel(`<div class="hd"><h2>📖 Recipes</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">Buy ingredients at the market, or grow them in your garden!</p>${rows}`);}
+  openPanel(`<div class="hd"><h2>📖 Recipes</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">Buy ingredients at the market, or grow them in your garden!</p>${note?`<p class="note" role="status">${esc(note)}</p>`:''}${rows}`);}
 ACT.cookr=id=>{const r=RECIPES.find(x=>x.id===id);if(!r)return;if(!Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n))return;
   for(const [k,n] of Object.entries(r.need))S.bag[k]-=n;const R=recipeInfo(r);S.bag[R.out[0]]=(S.bag[R.out[0]]||0)+R.out[1];S.cooked=S.cooked||{};S.cooked[id]=1;
-  SFX.pop();SFX.yay();toast('You made '+R.n.toLowerCase()+'! '+R.i+' It\'s in your bag 🎒',3.2);addXP('cook',6);qEvent('cook');qEvent('cook:'+id);change();openRecipes();};
+  SFX.pop();SFX.yay();const note='You made '+R.n.toLowerCase()+'! '+R.i+' It\'s in your bag 🎒';addXP('cook',6);qEvent('cook');qEvent('cook:'+id);change();openRecipes(note);};
 
 /* settings */
 function openSettings(){const fromTitle=!PLAYING;
