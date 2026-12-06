@@ -324,8 +324,8 @@ function mapCard(){const el=$('mpCard');if(!el)return;let h;
   if(NAV){const me=mapMe(),G=NAV.goal||NAV.door,d=Math.round(Math.hypot(G[0]-me.x,G[1]-me.z)),
       sub=CUR.id==='beach'?'Take the bus home first 🚌':MAPV.beach&&NAV.id==='bus'?d+' m away · the Beach Bus leaves from here 🏖️':NAV.actor?d+' m away · walking around':(CUR.id!=='city'?'Go outside first · ':'')+d+' m away';
     h=`<span class="mpc-i">${NAV.i}</span><span class="mpc-t"><b>${esc(NAV.n)}</b><span>${sub}</span></span><button class="btn mint mpgo" data-a="mapgo">🚶 Let's go!</button><button class="btn x" data-a="mapclr" aria-label="Stop showing the way">✕</button>`;}
-  else h=MAPV.hint==='me'?`<span class="mpc-i">📍</span><span class="mpc-t"><span>That's you! The pink arrow points where you look.</span></span>`:`<span class="mpc-i">👆</span><span class="mpc-t"><span>Tap a place to see the way there!</span></span>`;
-  if(h!==MAPV.ch){MAPV.ch=h;el.innerHTML=h;el.classList.toggle('go',!!NAV);el.classList.remove('tipgone');clearTimeout(MAPV.tipT);if(!NAV)MAPV.tipT=setTimeout(()=>{if(!NAV&&$('mpCard'))$('mpCard').classList.add('tipgone');},4000);}   /* (run 4, stage 3: the tip fades after a moment: it sat on the map's bottom row) */
+  else h='';   /* (UI PHONE, 6 Dec: no tip lines on the map) */
+  if(h!==MAPV.ch){MAPV.ch=h;el.innerHTML=h;el.classList.toggle('go',!!NAV);el.classList.toggle('tipgone',!NAV);clearTimeout(MAPV.tipT);if(!NAV)MAPV.tipT=setTimeout(()=>{if(!NAV&&$('mpCard'))$('mpCard').classList.add('tipgone');},4000);}   /* (run 4, stage 3: the tip fades after a moment: it sat on the map's bottom row) */
   for(const b of document.querySelectorAll('#card .place')){const on=!!NAV&&b.dataset.a==='mapsel:'+(MAPV.beach&&NAV.id==='bus'?'beach':NAV.id);if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}}}
 function mapBounce(sel){const b=document.querySelector(sel);if(!b)return;MAPV.hop^=1;b.classList.remove('hop','hop2');b.classList.add(MAPV.hop?'hop':'hop2');}
 /* tap on the map: your arrow, a badge or a name, a building, a lot on Friends Lane */
@@ -388,7 +388,7 @@ function openMap(){const narrow=window.matchMedia&&matchMedia(MAP_NARROW).matche
     <div class="mp-card" id="mpCard" role="status"></div></div></div></div>`,{cls:'mapcard',onClose:()=>{mapOff();PH.app=null;PH.chat=null;PH.jobs=false;}});
   mapCtlPlace();mapEv($('mapc'));mapCard();mapDraw();setTimeout(()=>{if(MAPV.on)mapDraw(true);},0);const ml=document.querySelector('#card .mp-list');if(ml)ml.addEventListener('scroll',mapListMore,{passive:true});}
 function mapOff(){MAPV.on=false;MAPV.ptr.clear();MAPV.g=null;MAPV.bv=null;MAPV.lay=null;if(MAPV.base){MAPV.base.width=MAPV.base.height=0;MAPV.base=null;}}
-function mapCtlPlace(){const c=document.querySelector('.mp-ctl'),h=document.querySelector('.mp-hd');if(!c||!h)return;if(innerWidth>innerHeight&&innerHeight<520||innerWidth>=900){c.classList.add('inhd');h.insertBefore(c,h.querySelector('[data-a="close"]'));}}   /* 📍 on a phone held sideways the Me and zoom buttons move up into the title row, off the map's labels (run 4, stage 3) */
+function mapCtlPlace(){const c=document.querySelector('.mp-ctl'),h=document.querySelector('.mp-hd');if(!c||!h||document.querySelector('#card .uishop'))return;if(innerWidth>innerHeight&&innerHeight<520||innerWidth>=900){c.classList.add('inhd');h.insertBefore(c,h.querySelector('[data-a="close"]'));}}   /* 📍 on a phone held sideways the Me and zoom buttons move up into the title row, off the map's labels (run 4, stage 3) */
 function mapTick(){if(!$('mapc')){mapOff();return;}mapCard();mapDraw();mapListMore();}
 /* 🧹 glitch fixes, pass 2 (the map on small phones): held upright, the card's buttons go under its words (the words had ~150 px: 5 lines);
    held sideways, the list of places has 5 narrower columns, so every place fits; a list that still scrolls shows a little bouncing ⬇️ */
@@ -397,7 +397,7 @@ function mapTick(){if(!$('mapc')){mapOff();return;}mapCard();mapDraw();mapListMo
   +'.mp-list.more::after{content:"⬇️";position:sticky;bottom:0;z-index:3;display:block;height:46px;margin:-46px 0 0;padding-top:20px;box-sizing:border-box;background:linear-gradient(to bottom,transparent,var(--paper) 62%);font-size:19px;line-height:22px;text-align:center;pointer-events:none}body:has(#panel:not([hidden]) #card .mp) #left{visibility:hidden}';
  document.head.appendChild(st);}
 function mapListMore(){const l=document.querySelector('#card .mp-list');if(l)l.classList.toggle('more',!!MAPV.list&&l.scrollHeight-l.clientHeight-l.scrollTop>12);}
-ACT.mapsel=id=>{const pl=mapPlace(id);if(!pl)return;if(MAPV.list&&window.matchMedia&&matchMedia(MAP_NARROW).matches)ACT.maplist();mapPick({pl},true);};   /* from the list: show you and the place */
+ACT.mapsel=id=>{const pl=mapPlace(id);if(!pl)return;if(MAPV.list&&window.matchMedia&&matchMedia(MAP_NARROW).matches&&!document.querySelector('#card .uimap'))ACT.maplist();mapPick({pl},true);};   /* from the list: show you and the place */
 ACT.mapgo=()=>{const n=NAV;closePanel();if(!n)return;SFX.pop();toast(CUR.id==='beach'?'🚌 Take the bus home first, then follow the arrow to '+theN(n)+'!':MAPV.beach&&n.id==='bus'?'🏖️ The beach bus leaves from the 🚌 bus stop at the park. Follow the arrow!':'📍 Follow the arrow to '+theN(n)+'!',3);};
 ACT.mapclr=()=>{clearNav();MAPV.beach=false;MAPV.hint='';mapCard();mapDraw();};
 ACT.mapme=()=>{mapHome(false);MAPV.you=performance.now()/1000;MAPV.hint='me';mapBounce('#card [data-a="mapme"]');mapCard();mapZui();mapDraw();};
@@ -445,8 +445,8 @@ function openPhone(app,chat){PH.app=app||null;PH.chat=chat||null;PH.jobs=false;i
 const phDate=()=>`${wdName()}${psLeft()?' · 🏆 Pet Show today!':''}`;
 /* 🕐 an open phone keeps its clock right: refreshed with the HUD clock */
 function phClock(){const ph=UI.open&&$('card').querySelector('.phone');if(!ph)return;const c=clockStr(S.time),set=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v;};
-  set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);set(ph.querySelector('.uicoins'),'🪙 '+S.coins);set(ph.querySelector('.ph-date'),phDate());}
-function renderPhone(){if(PH.app==='map'){openMap();return;}if(PH.app==='me'){PH.app=null;ACT.mylook();return;}if(MAPV.on)mapOff();hardCheck();PH.shopIn=null;const a=PH.app==='furn'&&!dsHere()?'shop':PH.app,q=S.q;let body='';PH.app=a;   /* 📱 UI PHONE (6 Dec): the home screen and every app's header (uiphHome, uiphHd: no coins pill, the status bar has them) */
+  set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);{const e=ph.querySelector('.uicoins');if(e&&e.dataset.c!==String(S.coins)){e.dataset.c=S.coins;e.innerHTML=uiphCoin(S.coins);}const b=ph.querySelector('.uibar'),bh=uiphBar();if(b&&b.dataset.h!==bh){b.dataset.h=bh;b.innerHTML=bh;}}set(ph.querySelector('.ph-date'),phDate());}
+function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();return;}if(MAPV.on)mapOff();hardCheck();PH.shopIn=null;const a=PH.app==='furn'&&!dsHere()?'shop':PH.app,q=S.q;let body='';PH.app=a;   /* 📱 UI PHONE (6 Dec): the home screen and every app's header (uiphHome, uiphHd: no coins pill, the status bar has them) */
   if(!a){body=uiphHome();}
   else{const hd=uiphHd;
     if(a==='quest'){const tab=PH.tab;
@@ -456,6 +456,7 @@ function renderPhone(){if(PH.app==='map'){openMap();return;}if(PH.app==='me'){PH
     else if(a==='mp'){body=hd('Contacts')+mpPhone();}
     else if(a==='pp'){body=uiphPerson();}
     else if(a==='bank'){body=uiphBank();}
+    else if(a==='me'){body=uiphMe();}
     else if(a==='shop'){body=uiphShop();}
     else if(SOCAPP[a]){body=SOCAPP[a]();}   /* 💌 a friend's thread, the world chat, a friend's card, the blocked list (25 Nov, js/08-hud.js) */
     else if(a==='job'){const j=jobPhone();body=uiphQTabs('job')+`<div class="ph-job" style="display:contents">${j}</div>`;PH.jobH=j;}
@@ -464,9 +465,10 @@ function renderPhone(){if(PH.app==='map'){openMap();return;}if(PH.app==='me'){PH
     else if(a==='cal'){body=hd('Calendar')+uiphCal();}
     else if(a==='skills'){body=uiphQTabs('skills')+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
       return`<div class="qcard"><div class="qtop">${uiphTile(K.n,UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length])}<div style="flex:1"><div class="qt">${K.n}</div></div><div class="sklv">Level<b>${s.lv}</b></div></div><div class="qfoot"><span class="qprog" style="max-width:none"><i style="width:${pct}%"></i></span><span class="qn">${s.lv>=MAXLV?'Max!':s.xp+'/'+need}</span></div></div>`;}).join('');}
-    else if(a==='vet'){body=hd('Vet','pets')+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
+    else if(a==='vet'){body=hd('Vet')+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
     else{PH.app='pets';body=uiphPets();}}
-  openPanel(`<div class="phone uiph" role="dialog" aria-label="Phone"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uicoins">🪙 ${S.coins}</span></div><div class="ph-screen${PH.app?'':' uihs'}">${body}</div><button class="ph-home" data-a="uihome" aria-label="${PH.app?'Home screen':'Close phone'}"></button></div></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;}});if(SOCAPP[PH.app])socAfter();uiphFit();{const ph=document.querySelector('#card .uiph');if(ph)uiphSwipe(ph);}
+  const bo=(PH.app||'')!==(PH.lastA||'');PH.lastA=PH.app||'';const fr=!phoneOpen()?' uifresh':'';   /* 🫧 a little bounce when an app opens (UI PHONE, 6 Dec) */
+  openPanel(`<div class="phone uiph${fr}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span><span class="uicoins">${uiphCoin(S.coins)}</span></span></div><div class="ph-screen${PH.app?'':' uihs'}${bo?' uibo':''}">${body}</div><button class="ph-home" data-a="uihome" aria-label="${PH.app?'Home screen':'Close phone'}"></button></div></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;}});if(SOCAPP[PH.app])socAfter();uiphFit();{const ph=document.querySelector('#card .uiph');if(ph)uiphSwipe(ph);}
   if(PH.app==='msg'&&PH.chat){const sc=document.querySelector('#card .ph-screen');if(sc){sc.scrollTop=sc.scrollHeight;const q=PH.jobs&&[...sc.querySelectorAll('.bub.them')].pop(),hd=sc.querySelector('.ph-hd');const l=q||[...sc.querySelectorAll('.bub')].pop();if(l){const t=l.getBoundingClientRect().top-sc.getBoundingClientRect().top-(hd?hd.offsetHeight:0)-6;if(q||t<0)sc.scrollTop+=t;}}}}   /* (run 4 finish: a newest message taller than the screen opens at its top: the thank-you photo's top was under the header on a sideways phone) */   /* (the job cards: from Rosie's question down, so on a short screen the first jobs are in view; run 4, stage 3) */
 function jobPhoneLive(){if(PH.app!=='job'||!phoneOpen())return;const b=document.querySelector('#card .ph-job');if(!b)return;const j=jobPhone();if(j!==PH.jobH){PH.jobH=j;b.innerHTML=j;}}   /* an open Job card follows a new booking and the pizza clock; the screen keeps its scroll (hunt r18 C02) */
 ACT.phapp=a=>{PH.app=a||null;PH.chat=null;PH.jobs=false;renderPhone();};

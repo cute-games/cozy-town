@@ -911,7 +911,7 @@ if(!b)return;const now=gameMs();
     if(PLAYING)showNote('🩺 Vet time soon!',`Bring ${nm} to the vet station between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`,false,'🩺');}}
 function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;   /* (UI PHONE, 6 Dec: chips, the pets as rows, no hint lines) */
   let h=`<div class="uichips"><span class="uichip">${VET.price} 🪙</span><span class="uichip">${clockStr(VET.open)}–${clockStr(VET.close)}</span></div>`
-    +S.pets.map(d=>`<div class="uirow uipet">${uiphPetAv(d)}<span class="uirow-t"><b>${esc(d.name)}</b><small>${uiphKind(d)}</small></span><span class="uist${d.sick?' sick':''}">${d.sick?'Sick':'Well'}</span></div>`).join('');
+    +S.pets.map(d=>`<div class="uirow uipet">${uiphPetAv(d)}<span class="uirow-t"><b>${esc(d.name)}</b><small>${uiphKind(d)}</small></span><span class="uist${d.sick?' sick':''}" aria-label="${d.sick?'Sick':'Well'}">${d.sick?'!':'✓'}</span></div>`).join('');
   if(b){const L=S.pets.filter(d=>b.ids.includes(d.id));return h+`<div class="qcard vetbk"><div class="qt">${vetWhen(b.d,b.h)}</div><div class="qd">${L.map(d=>esc(d.name)).join(', ')}</div>
     <div class="row"><button class="btn white" data-a="vetx">Cancel</button></div></div>`;}
   if(!sick.length)return h+'<p class="ph-sub vetok">💚 All your pets are well</p>';

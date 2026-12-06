@@ -425,13 +425,13 @@ const SOCAPP={
   blk(){const b=socOn()?S.soc.bl:{},L=Object.keys(b);return socHd('mp','Back to contacts','Blocked')
     +(L.map(k=>socRowH('🚫 '+esc(b[k]),'',`<button class="btn white sm" data-a="funb:${k}">Unblock</button>`)).join('')||`<p class="ph-sub">Nobody is blocked. 💛</p>`);}};
 /* after a thread or the world chat is drawn: newest at the bottom, Enter sends, and the keyboard stays up when you tap ➤ */
-function socAfter(){const i=$('socIn'),sc=document.querySelector('#card .ph-screen');if(sc&&i)sc.classList.add('socsc');if(sc&&$('socBubs'))sc.scrollTop=sc.scrollHeight;
+function socAfter(){const i=$('socIn'),sc=document.querySelector('#card .ph-screen');if(sc&&i)sc.classList.add('socsc');if(sc&&$('socBubs')){sc.scrollTop=sc.scrollHeight;$('socBubs').scrollTop=$('socBubs').scrollHeight;}   /* (in the phone the lines scroll on their own above the typing bar) */
   if(i){i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();socSendUI();}else if(e.key==='Escape')i.blur();});
     i.addEventListener('focus',()=>{$('card').classList.add('typing');setTimeout(()=>{if(sc)sc.scrollTop=sc.scrollHeight;},350);});i.addEventListener('blur',()=>$('card').classList.remove('typing'));   /* ⌨️ typing: the phone fits above the keyboard (kbFit sets the card's height) */
     const b=i.nextElementSibling;if(b)b.addEventListener('pointerdown',e=>e.preventDefault());}
   if(PH.app==='sms')socRead(PH.fc);else if(PH.app==='gc')SOC.gseen=SOC.gtop;}
 function socFill(){const b=$('socBubs');if(!b||!phoneOpen()||(PH.app!=='sms'&&PH.app!=='gc'))return;const sc=b.closest('.ph-screen'),end=!sc||sc.scrollHeight-sc.clientHeight-sc.scrollTop<80;
-  b.innerHTML=socBubs();if(sc&&end)sc.scrollTop=sc.scrollHeight;if(PH.app==='sms')socRead(PH.fc);else SOC.gseen=SOC.gtop;try{cardMore();}catch(e){}}   /* (only the lines are drawn again: what you are typing stays) */
+  const bend=b.scrollHeight-b.clientHeight-b.scrollTop<80;b.innerHTML=socBubs();if(sc&&end)sc.scrollTop=sc.scrollHeight;if(bend)b.scrollTop=b.scrollHeight;if(PH.app==='sms')socRead(PH.fc);else SOC.gseen=SOC.gtop;try{cardMore();}catch(e){}}   /* (only the lines are drawn again: what you are typing stays) */
 async function socSendUI(){const i=$('socIn'),w=PH.app==='gc';if(!i)return;const v=i.value;if(!socClean(v,9)){SFX.no();toast('✏️ Write something first!',2);return;}
   if(await(w?socSay(v):socSend(PH.fc,v))){if($('socIn')===i&&i.value===v)i.value='';SFX.pop();}}
 ACT.fadd=i=>{const a=MP.list[+i];if(a&&a.so)socAsk(a.so,a.nm);};
@@ -474,22 +474,35 @@ const UIPH_G={ct:'<circle cx="12" cy="8.6" r="4.2"/><path d="M3.6 20.5c.4-4.4 4-
   yes:'<path d="M9.4 17.6 3.8 12l1.8-1.8 3.8 3.8 9-9 1.8 1.8z"/>',
   find:'<path d="M12 2.2a7.2 7.2 0 0 0-7.2 7.2c0 5.2 7.2 12.4 7.2 12.4s7.2-7.2 7.2-12.4A7.2 7.2 0 0 0 12 2.2zm0 10a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/>',
   vet:'<path d="M9.8 3h4.4v6.8H21v4.4h-6.8V21H9.8v-6.8H3V9.8h6.8z"/>',
-  plus:'<path d="M10.6 4h2.8v6.6H20v2.8h-6.6V20h-2.8v-6.6H4v-2.8h6.6z"/>'};
+  plus:'<path d="M10.6 4h2.8v6.6H20v2.8h-6.6V20h-2.8v-6.6H4v-2.8h6.6z"/>',
+  job:'<path d="M9 3.5h6a1.5 1.5 0 0 1 1.5 1.5v1.5H20A1.5 1.5 0 0 1 21.5 8v4H2.5V8A1.5 1.5 0 0 1 4 6.5h3.5V5A1.5 1.5 0 0 1 9 3.5zm.5 2v1h5v-1zM2.5 13.5h7.5v1.5h4v-1.5h7.5V19a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19z"/>',
+  trophy:'<path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.4A5.5 5.5 0 0 1 13 15.2V18h3v3H8v-3h3v-2.8A5.5 5.5 0 0 1 7.4 12H7a4 4 0 0 1-4-4V5h3zm12 4v3a2 2 0 0 0 1-1.7V7zM6 7H5v1.3A2 2 0 0 0 6 10z"/>',
+  tree:'<path d="M12 2l5 6h-2.5l4 5h-2.5l4 5H13v4h-2v-4H4l4-5H5.5l4-5H7z"/>',
+  heart:'<path d="M12 20.5 4.2 13A5 5 0 0 1 12 6.7 5 5 0 0 1 19.8 13z"/>',
+  egg:'<path d="M12 2.5c3.6 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3.4-11 7-11z"/>',
+  pumpkin:'<path d="M12 6c1-2.6 2.6-3 4-3-1.3.8-2 2-2.2 3.4C19 6.6 21.5 9.4 21.5 13S18.5 20 15 20c-1.2 0-2.2-.4-3-.9-.8.5-1.8.9-3 .9-3.5 0-6.5-3.4-6.5-7S5 6.6 10 6.4C10.6 6.1 11.3 6 12 6z"/>',
+  burst:'<path d="M12 2l1.8 5.4L19 5l-2.4 5.2L22 12l-5.4 1.8L19 19l-5.2-2.4L12 22l-1.8-5.4L5 19l2.4-5.2L2 12l5.4-1.8L5 5l5.2 2.4z"/>',
+  ribbon:'<path d="M12 2a6 6 0 0 1 3.5 10.9L18 22l-6-3-6 3 2.5-9.1A6 6 0 0 1 12 2z"/>'};
 const UIPH_C=['#ff8fab','#7cc8ff','#ffb36b','#7fdcb5','#b79cff','#ffd45c','#ff7a7a','#5fd4b0'];
 const uiphAv=(n,on)=>`<span class="uiav" style="background:${UIPH_C[hashStr(String(n))%UIPH_C.length]}">${esc(String(n||'?').trim().charAt(0).toUpperCase()||'?')}${on===1?'<i class="uidot on"></i>':on===0?'<i class="uidot"></i>':''}</span>`;
+/* 🔋 the status bar's battery and signal: the battery runs down through the game day (full again at 7:00), the signal is full while you are online */
+function uiphBar(){const b=clamp(Math.round(100-((S.time-7+24)%24)/16*85),10,100),on=MP.state==='on',k=on?4:1;
+  return`<span class="uisig" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=k?'on':''}" style="height:${3+i*2}px"></i>`).join('')}</span><span class="uibat${b<25?' low':''}" aria-label="Battery ${b}%"><i style="width:${b}%"></i></span>`;}
+const uiphCoin=n=>`<span class="uicoin"></span>${n}`;
+const uiphCase=()=>{const c=S&&S.look&&HEX.test(S.look.top)?S.look.top:'#3d2c5e';return`--uiCase:#${new THREE.Color(c).lerp(new THREE.Color('#1f1830'),.62).getHexString()}`;};   /* the phone case in your sweater's colour, darker */
 const uiphHd=(t,back,more)=>`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:${back||''}" aria-label="Back">‹</button><h3>${t}</h3>${more||''}</div>`;
 function uiphApp(k,act,n,bg,badge,ic){return`<button class="app uiapp" data-a="${act}"><span class="ic" style="background:${bg}">${ic||uiphSvg(UIPH_G[k])}</span><span class="uiapp-n">${n}</span>${badge?`<span class="badge">${badge}</span>`:''}</button>`;}
 function uiphHome(){const d=realDate(),q=readyCount(),
     job=hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)||(S.job==='photo'&&S.pt&&S.pt.o),sick=typeof vetSick==='function'?vetSick().length:0;
   const cal=`<span class="uical"><b>${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]}</b><i>${d.getDate()}</i></span>`;
   return`<div class="uiwid"><div class="ph-clock">${clockStr(S.time)}</div><div class="ph-date">${phDate()}</div></div>
-    <div class="apps uiapps">${uiphApp('bank','phapp:bank','Bank','linear-gradient(150deg,#4f8cff,#2c5bd6)')}${uiphApp('shop','phapp:shop','Shop','linear-gradient(150deg,#ffb36b,#ff7f50)')}
-    ${uiphApp('pets','phapp:pets','Pets','linear-gradient(150deg,#6fdcb0,#2fb88a)',sick||'')}${uiphApp('quest','phapp:quest','Quests','linear-gradient(150deg,#ffd45c,#ffab2e)',q||(job?'!':''))}
-    ${uiphApp('cal','phapp:cal','Calendar','#ffffff',psLeft()?'!':'',cal)}${uiphApp('me','mylook','Me','linear-gradient(150deg,#ff9ec4,#e45f9b)')}</div>
+    <div class="apps uiapps">${uiphApp('bank','phapp:bank','Bank','linear-gradient(150deg,#4f8cff,#2c5bd6)')}${uiphApp('shop','phapp:shop','Shop','linear-gradient(150deg,#ffb36b,#ff7f50)')}${uiphApp('cal','phapp:cal','Calendar','#ffffff',psLeft()?'!':'',cal)}
+    ${uiphApp('pets','phapp:pets','Pets','linear-gradient(150deg,#6fdcb0,#2fb88a)')}${uiphApp('vet','phapp:vet','Vet','linear-gradient(150deg,#ff8f8f,#e8475f)',sick||'')}${uiphApp('me','phapp:me','Me','linear-gradient(150deg,#ff9ec4,#e45f9b)')}
+    ${uiphApp('quest','phapp:quest','Quests','linear-gradient(150deg,#ffd45c,#ffab2e)',q||'')}${uiphApp('job','phapp:job','Job','linear-gradient(150deg,#a98bff,#7a4fd6)',job?'!':'')}</div>
     <div class="uidock">${uiphApp('ct','phapp:mp','Contacts','linear-gradient(150deg,#a9b4c8,#76819a)',socAskN()||'')}${uiphApp('msg','phapp:msg','Messages','linear-gradient(150deg,#5fe08a,#25b858)',(msgUnread()+(SET.wchat===false||!socOn()?0:socNewLines()))||'')}${uiphApp('map','phapp:map','Map','linear-gradient(150deg,#8fd6ff,#3fa3e8)')}</div>`;}
 /* the phone keeps one shape: 300 x 620 design pixels, zoomed to fit the screen (never more than 1.3x) */
 /* (critic 6 Dec: on a sideways iPhone the text was 7-8 px) never below 0.92: a short screen gets a phone as tall as the screen, a bit shorter in itself, same layout */
-function uiphFit(){const el=document.querySelector('#card .uiph,#card .uibag');if(!el)return;const vv=window.visualViewport,H=(vv?vv.height:innerHeight),W=(vv?vv.width:innerWidth),bag=el.classList.contains('uibag'),DH=bag?470:UIPH_H,DW=bag?380:UIPH_W;
+function uiphFit(){const el=document.querySelector('#card .uiph,#card .uibag');if(!el)return;$('panel').scrollTop=0;$('card').scrollTop=0;const vv=window.visualViewport,H=(vv?vv.height:innerHeight),W=(vv?vv.width:innerWidth),bag=el.classList.contains('uibag'),DH=bag?470:UIPH_H,DW=bag?380:UIPH_W;
   const z=Math.min(1.3,(W-10)/DW,Math.max(.92,(H-14)/DH)),h=Math.min(DH,(H-8)/z);el.style.setProperty('--z',z.toFixed(3));el.style.setProperty('--ph',Math.floor(h)+'px');el.classList.toggle('uishort',h<560);try{toastPlace();}catch(e){}}   /* (a message moves off the phone once it has its size) */
 addEventListener('resize',()=>setTimeout(uiphFit,30));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(uiphFit,30));
 /* a swipe to the right goes back (like the arrow top-left) */
@@ -511,7 +524,7 @@ function uiphContacts(L){let h='';if(SOC.st==='soon')setTimeout(socProbe,0);
     const nb=Object.keys(S.soc.bl).length;if(nb)h+=`<div class="uisec"></div><button class="uilink" data-a="phapp:blk">Blocked (${nb})</button>`;}
   return`<div class="uict">${h}${uiphNpcs()}</div>`;}
 ACT.uipp=k=>{PH.app='pp';PH.pp=k;PH.ask='';renderPhone();};
-const uiphAct=(act,g,t)=>act?`<button class="uiact" data-a="${act}"><span>${uiphSvg(UIPH_G[g])}</span>${t}</button>`:`<button class="uiact" disabled><span>${uiphSvg(UIPH_G[g])}</span>${t}</button>`;
+const uiphAct=(act,g,t)=>act?`<button class="uiact" data-a="${act}"><span>${uiphSvg(UIPH_G[g])}</span>${t}</button>`:'';   /* (critic 6 Dec: hide what can't be used) */
 /* a person's page (critic 6 Dec): always the same row of four round buttons (Message, Call, Go to, Visit; greyed when not possible), Add / Added as a chip under the name */
 function uiphPerson(){const k=PH.pp||'',t=k[0],id=k.slice(1),back=()=>uiphHd('Contacts','mp')+uiphContacts([...MP.peers.values()]);let nm='',sub='',av='',chip='',ex='',m=null,c=null,g=null,v=null;
   const fchip=(r,addAct)=>{const f=r&&r.f;if(!r||r.bl)return'';if(!f)return addAct?`<button class="uichip pk" data-a="${addAct}">+ Add</button>`:'';
@@ -523,14 +536,14 @@ function uiphPerson(){const k=PH.pp||'',t=k[0],id=k.slice(1),back=()=>uiphHd('Co
   else{const F=FRIENDS.find(x=>x.id===id);if(!F)return back();nm=F.name;av=uiphAv(nm);ex=`<div class="hearts uibigh">${hearts(heartsOf(id))}</div>`;
     if(id==='rosie')m='phchat:ro';c='uicall:'+id;g='uifind:'+id;}
   return uiphHd('','mp')+`<div class="uipp">${av.replace('class="uiav"','class="uiav uibig"')}<h4>${esc(nm)}</h4>${sub?`<small>${sub}</small>`:''}${ex}${chip?`<div class="uichips">${chip}</div>`:''}
-    <div class="uiacts">${uiphAct(m,'msg','Message')}${uiphAct(c,'call','Call')}${uiphAct(g,'go','Go to')}${uiphAct(v,'home','Visit')}</div></div>`;}
+    <div class="uiacts" style="--n:${[m,c,g,v].filter(Boolean).length}">${uiphAct(m,'msg','Message')}${uiphAct(c,'call','Call')}${uiphAct(g,'go','Go to')}${uiphAct(v,'home','Visit')}</div></div>`;}
 ACT.uicall=id=>{const F=FRIENDS.find(x=>x.id===id),f=FRIEND_ACTORS.find(a=>a.d.id===id);if(!F)return;SFX.ding();
   toast(f&&f.mode==='away'?'📞 '+F.name+' is sleeping. 😴':'📞 '+F.name+': “'+pick(F.lines)+'”',4);};   /* 📞 the town's kids pick up and say one of their lines (only on your screen) */
 /* 🏦 Bank: your coins on a bank card */
 ACT.uifind=id=>{const f=FRIEND_ACTORS.find(a=>a.d.id===id),F=FRIENDS.find(x=>x.id===id);if(!f||!F||f.mode==='away'){SFX.no();toast('😴 '+(F?F.name:'')+' is sleeping now.',3.2);return;}setNavTo({id,n:F.name,i:'📍',nt:1,door:[f.x,f.z],actor:f});};
 function uiphBank(){const L=(Array.isArray(S.bank)?S.bank:[]).slice(-14).reverse();
-  return uiphHd('Bank')+`<div class="uicard"><span class="uicard-l">Cozy Bank</span><b class="uicard-b">🪙 ${S.coins.toLocaleString('en')}</b><span class="uicard-n">${esc(S.name||'')}</span></div>`
-    +(L.length?'<div class="uisec"></div>'+L.map(e=>`<div class="uibk"><span><b>${esc(e.w||'Cozy Town')}</b><small>${e.d===S.day?'':wdName(e.d).slice(0,3)+' '}${clockStr(e.h)}</small></span><b class="${e.v>0?'in':'out'}">${e.v>0?'+':'−'}${Math.abs(e.v)} 🪙</b></div>`).join(''):'');}
+  return uiphHd('Bank')+`<div class="uicard"><span class="uicard-l">Cozy Bank</span><b class="uicard-b">${uiphCoin(S.coins.toLocaleString('en'))}</b><span class="uicard-n">${esc(S.name||'')}</span></div>`
+    +(L.length?'<div class="uisec"></div>'+L.map(e=>`<div class="uibk"><span><b>${esc(e.w||'Cozy Town')}</b><small>${e.d===S.day?'':wdName(e.d).slice(0,3)+' '}${clockStr(e.h)}</small></span><b class="${e.v>0?'in':'out'}">${e.v>0?'+':'−'}${uiphCoin(Math.abs(e.v))}</b></div>`).join(''):'');}
 /* 🏦 every change of your coins goes in the bank's list (S.bank: new, optional; old saves start an empty list). Looked at with the HUD, so many small changes in one place at one time are one line */
 let UIPH_LC=null;
 function uiphLedger(){if(!S||!PLAYING)return;if(!UIPH_LC||UIPH_LC.s!==S){UIPH_LC={s:S,c:S.coins};return;}const d=S.coins-UIPH_LC.c;if(!d||!Number.isFinite(d))return;UIPH_LC.c=S.coins;
@@ -538,15 +551,17 @@ function uiphLedger(){if(!S||!PLAYING)return;if(!UIPH_LC||UIPH_LC.s!==S){UIPH_LC
   if(e&&e.w===w&&e.d===S.day&&Math.abs(e.h-S.time)<.25&&Math.sign(e.v)===Math.sign(d))e.v+=d;else L.push({v:d,d:S.day,h:+S.time.toFixed(2),w});if(L.length>30)L.splice(0,L.length-30);}
 /* 🛍️ Shop: order from the town's shops; each opens its own screen inside the phone (the furniture shop keeps its own big page) */
 const UIPH_SHOPS=[['market','#5fc46a'],['bakery','#e8a25c'],['cafe','#a4785a'],['icecream','#ff8fb8'],['pizza','#ff7a4f'],['pets','#2fb88a'],['flowers','#e45f9b'],['toys','#4f8cff'],['clothes','#b56bff'],['home','#ffab2e']];
-const uiphShopN=k=>k==='home'?'Furniture':k==='clothes'?'Clothes Shop':SHOPS[k]?SHOPS[k].title:k;
+const uiphShopN=k=>k==='map'?'Map':k==='home'?'Furniture':k==='clothes'?'Clothes Shop':SHOPS[k]?SHOPS[k].title:k;
 const uiphTile=(n,c)=>`<span class="uiav sq" style="background:${c}">${esc(String(n).charAt(0))}</span>`;
 function uiphShop(){return uiphHd('Shop')+(typeof dsHere==='function'&&dsHere()?uiphRow(uiphTile(dsWho(S.ds.o).nm,'#b79cff'),esc(dsWho(S.ds.o).nm),'Free','','phapp:furn'):'')
   +UIPH_SHOPS.map(([k,c])=>uiphRow(uiphTile(uiphShopN(k),c),esc(uiphShopN(k)),'','','uishop:'+k)).join('');}
 ACT.uishop=k=>{if(k==='home'){PH.shopIn=null;PH.app=null;closePanel();openCatalog('buy');return;}if(k!=='clothes'&&!SHOPS[k])return;PH.shopIn=k;if(k==='clothes')openClothes();else openShop(k);};
-ACT.uishopx=()=>{PH.shopIn=null;PH.app='shop';renderPhone();};
+ACT.uishopx=()=>{const k=PH.shopIn;PH.shopIn=null;if(k==='map')mapOff();PH.app=k==='map'?null:'shop';renderPhone();};
+function uiphMapIn(){if(!MAPV.list&&document.querySelector('#card .uishop .mp'))ACT.maplist();uiphFit();setTimeout(()=>{if(MAPV.on)mapDraw(true);},0);}
 /* a shop's card drawn inside the phone frame (openPanel calls this while PH.shopIn is set) */
 function uiphWrap(html,o){const k=PH.shopIn,oc=o.onClose;
-  return[`<div class="phone uiph uishop" role="dialog" aria-label="Phone"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uicoins">🪙 ${S.coins}</span></div><div class="ph-screen">`
+  html=html.replace(/<p class="note">Furniture and decorations go to[^<]*(<[^p][^>]*>[^<]*)*<\/p>/,'').replace(/<small class="nisub">[^<]*<\/small>/,'');   /* (no hint lines in the phone; the shops' own cards are another builder's) */
+  return[`<div class="phone uiph uishop${k==='map'?' uimap':''}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span><span class="uicoins">${uiphCoin(S.coins)}</span></span></div><div class="ph-screen">`
     +`<div class="ph-hd"><button class="btn ph-back" data-a="uishopx" aria-label="Back">‹</button><h3>${esc(uiphShopN(k))}</h3></div>${html}</div><button class="ph-home" data-a="uihome" aria-label="Home"></button></div></div>`,
     Object.assign({},o,{cls:'phonecard'+(o.cls?' '+o.cls:''),onClose:()=>{PH.shopIn=null;PH.app=null;PH.chat=null;if(oc)oc();}})];}
 /* 📋 Quests: Daily · Hard · Job · Skills */
@@ -568,14 +583,15 @@ const uiphEmpty=()=>`<div class="uiempty">${uiphSvg(UIPH_G.msg)}</div>`;
 function uiphCal(){const i0=wdIdx(),d=realDate(),n=daysToShow();let h='<div class="cal uiweek">';
   for(let i=0;i<7;i++)h+=`<div class="cd${i===i0?' today':''}${i===5?' show':''}"><b>${WDAYS[i].slice(0,3)}</b><i class="uidd${i===5?' ev':''}"></i></div>`;h+='</div>';
   const ev=(c,ic,nm,sub,act)=>uiphRow(`<span class="uiav sq" style="background:${c}">${uiphSvg(UIPH_G[ic])}</span>`,nm,sub,'',act||'');
-  const ps=isShowDay()?(showDone()?'✓ Today':S.time>=PS_OFF?'Next Saturday':'Today · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF)):(n===1?'Tomorrow':'Saturday')+' · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF);
-  h+=ev('#ffab2e','quest','Pet Show',ps,'nav:park');
-  if(nyeParty(d))h+=ev('#ff7aa8','quest','New Year party','Today');else if(schoolParty(d))h+=ev('#4f8cff','quest','School party','Today','nav:school');
-  if(HOL.cur==='halloween')h+=ev('#ff7f50','quest','Halloween','Flower Corner · 18:00');else if(HOL.cur==='valentine')h+=ev('#e45f9b','quest',"Valentine's",'Flower Corner');
-  else if(HOL.cur==='easter')h+=ev('#5fc46a','quest','Easter eggs',eggState().f.length+' / 25');else if(HOL.cur==='xmas'){h+=ev('#2fb88a','quest','Santa','Flower Corner');if(nyeFireworks(d))h+=ev('#7a4fd6','quest','Fireworks','19:00');}
-  if(S.showWins)h+=ev('#ffd45c','quest','Pet Show wins',String(S.showWins));if(S.showLast)h+=ev('#b79cff','quest','Last show',esc(S.showLast));
+  const ps=isShowDay()?(showDone()?'Today · done':S.time>=PS_OFF?'Next Saturday · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF):'Today · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF)):(n===1?'Tomorrow':'Saturday')+' · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF);
+  const mon=['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()];
+  h+=ev('#ffab2e','trophy','Pet Show',ps,'nav:park');
+  if(nyeParty(d))h+=ev('#ff7aa8','burst','New Year party','Today · all day');else if(schoolParty(d))h+=ev('#4f8cff','burst','School party','Today · all day','nav:school');
+  if(HOL.cur==='halloween')h+=ev('#ff7f50','pumpkin','Halloween',mon+' · from 18:00');else if(HOL.cur==='valentine')h+=ev('#e45f9b','heart',"Valentine's",mon+' · all month');
+  else if(HOL.cur==='easter')h+=ev('#5fc46a','egg','Easter eggs',mon+' · '+eggState().f.length+' of 25');else if(HOL.cur==='xmas'){h+=ev('#2fb88a','tree','Santa',mon+' · every day');if(nyeFireworks(d))h+=ev('#7a4fd6','burst','Fireworks','Tonight · 19:00');}
+  if(S.showWins)h+=ev('#ffd45c','trophy','Pet Show',S.showWins+' win'+(S.showWins>1?'s':''));if(S.showLast)h+=ev('#b79cff','ribbon','Last show',esc(S.showLast));
   return h;}
-ACT.uitray=()=>{PH.tray=!PH.tray;const t=document.querySelector('#card .uitray');if(t)t.classList.toggle('open',!!PH.tray);const sc=document.querySelector('#card .ph-screen');if(sc)sc.scrollTop=sc.scrollHeight;};
+ACT.uitray=()=>{PH.tray=!PH.tray;const t=document.querySelector('#card .uitray');if(t)t.classList.toggle('open',!!PH.tray);const b=$('socBubs');if(b)b.scrollTop=b.scrollHeight;};
 /* 📱 others see you on the phone: presence field ph (old versions ignore it); their phone in hand, head down, a little 📱 over the name */
 function uiphStamp(st){st.ph=(phoneOpen()||MAPV.on)&&!CR?1:null;}
 function uiphPeer(a,pr){a.ph=pr.ph===1?1:0;}
@@ -583,10 +599,27 @@ let UIPH_SIGN=null;
 /* the little phone over the name: drawn on a canvas (no emoji font needed), sized like a name tag */
 function uiphSign(){const c=document.createElement('canvas');c.width=120;c.height=120;const x=c.getContext('2d');
   x.fillStyle='#3d2c5e';rr(x,2,2,116,116,34);x.fill();x.fillStyle='#ff7aa8';rr(x,8,8,104,104,30);x.fill();x.fillStyle='#ffffff';rr(x,38,18,44,84,11);x.fill();x.fillStyle='#3d2c5e';rr(x,43,26,34,62,5);x.fill();x.fillStyle='#8fd6ff';rr(x,46,29,28,56,3);x.fill();x.fillStyle='#3d2c5e';rr(x,53,92,14,4,2);x.fill();
-  const s=spriteOf(c,.4);s.material.depthTest=false;s.userData.w0=s.scale.x;s.userData.h0=.4;s.onBeforeRender=tagFit;return s;}
+  const s=spriteOf(c,.22);s.center.set(.5,0);s.material.depthTest=false;s.userData.w0=s.scale.x;s.userData.h0=.22;s.onBeforeRender=tagFit;return s;}
 function uiphPose(a,dt,vis){const p=a.av;if(!p)return;const on=vis&&!!a.ph;
   if(on&&!p.uiPh){const g=new THREE.Group();box(g,.17,.27,.035,'#2e2347',0,-.135,0,{ol:.01});box(g,.14,.22,.004,'#eafcff',0,-.12,.02,{ol:false});g.position.set(-.13,-.56,.07);g.rotation.set(1.35,0,0);p.arms[1].add(g);p.uiPh=g;
     if(!UIPH_SIGN)UIPH_SIGN=uiphSign();p.uiPs=UIPH_SIGN.clone();p.root.add(p.uiPs);}
-  if(p.uiPh){p.uiPh.visible=on;p.uiPs.visible=on;p.uiPs.position.y=a.bub?2.95:2.5;}
+  if(p.uiPh){p.uiPh.visible=on;p.uiPs.visible=on;p.uiPs.position.y=a.bub?2.62:2.2;}
   p.uiK=(p.uiK||0)+((on?1:0)-(p.uiK||0))*Math.min(1,dt*8);const K=p.uiK;if(K<.005&&!on){p.uiK=0;return;}   /* (animPerson eases the arms down every frame: blend from its pose) */
   const mix=(o,ax,v)=>{o.rotation[ax]+=(v-o.rotation[ax])*K;};mix(p.arms[1],'x',-1.5);mix(p.arms[1],'z',-.36);mix(p.arms[0],'x',-1.45);mix(p.arms[0],'z',.48);p.head.rotation.x=.55*K;}
+
+/* 👗 Me (critic 6 Dec): your look in a little picture on top, then each part of your look as a row; tap a row for its choices. The mirror at home keeps the big editor (name, costumes too) */
+const UIPH_ME=[['style','Hair'],['hair','Hair colour'],['skin','Skin'],['eyes','Eyes'],['mouth','Mouth'],['top','Sweater'],['bottom','Pants'],['shoes','Shoes']];
+const UIPH_LK=new Map();
+function uiphLookPic(L){const k=JSON.stringify(L);if(UIPH_LK.has(k))return UIPH_LK.get(k);let url='';
+  try{const sc=shotScene(),p=makePerson(lookToPerson(L));sc.add(p.root);const cam=new THREE.PerspectiveCamera(30,1,.05,40);cam.position.set(0,1.05,4.6);cam.lookAt(0,1.0,0);url=offShot(sc,cam,200,200);p.root.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}catch(e){console.warn(e);}
+  if(UIPH_LK.size>24)UIPH_LK.clear();UIPH_LK.set(k,url);return url;}
+function uiphMe(){const L=Object.assign({},DEFAULT_LOOK,S.look||{}),open=PH.me||'';
+  const ch=k=>{const o=LOOK_OPTS[k];if(Array.isArray(o)&&Array.isArray(o[0]))return`<div class="uiopts">${o.map(([v,n])=>`<button class="uisay${L[k]===v?' on':''}" data-a="uime:${k}:${v}">${esc(n)}</button>`).join('')}</div>`;
+    return`<div class="uiopts uiswr">${lookOpts(k).map(c=>`<button class="uisw${L[k]===c?' on':''}" style="background:${c}" data-a="uime:${k}:${c}" aria-label="Colour"></button>`).join('')}</div>`;};
+  const val=k=>{const o=LOOK_OPTS[k];if(Array.isArray(o)&&Array.isArray(o[0])){const f=o.find(x=>x[0]===L[k]);return f?esc(f[1]):'';}return`<i class="uiswv" style="background:${HEX.test(L[k])?L[k]:'#ccc'}"></i>`;};
+  return uiphHd('Me')+`<div class="uime"><img class="uimepic" src="${uiphLookPic(L)}" alt=""><b>${esc(S.name||'')}</b></div>`
+    +UIPH_ME.map(([k,n])=>`<div class="uirow uimer${open===k?' open':''}"><button class="uirow-m" data-a="uimeo:${k}"><span class="uirow-t"><b>${n}</b></span><span class="uimev">${val(k)}</span></button></div>${open===k?ch(k):''}`).join('');}
+ACT.uimeo=k=>{PH.me=PH.me===k?'':k;renderPhone();};
+ACT.uime=a=>{const i=a.indexOf(':'),k=a.slice(0,i),v=a.slice(i+1);if(!UIPH_ME.some(x=>x[0]===k))return;const L=Object.assign({},DEFAULT_LOOK,S.look||{});
+  const ok=Array.isArray(LOOK_OPTS[k][0])?LOOK_OPTS[k].some(x=>x[0]===v):lookOpts(k).includes(v);if(!ok||L[k]===v)return;L[k]=v;S.look=L;SFX.pop();buildPlayerBody();change();
+  const sc=document.querySelector('#card .ph-screen'),y=sc?sc.scrollTop:0;renderPhone();const s2=document.querySelector('#card .ph-screen');if(s2)s2.scrollTop=y;};

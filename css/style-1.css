@@ -1508,7 +1508,7 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uiph .uiweek .cd{padding:8px 0 6px;gap:5px;border-width:0}#card .uiph .uiweek .cd.today{box-shadow:inset 0 0 0 2px #3d2c5e}
 #card .uiph .uidd{display:block;width:7px;height:7px;border-radius:50%;background:transparent;min-height:0}#card .uiph .uidd.ev{background:#ffab2e}#card .uiph .cd.today .uidd{background:#3d2c5e}
 #card .uiph .uibk{display:flex;align-items:center;justify-content:space-between;background:var(--uiR);border-radius:14px;padding:8px 12px;margin-bottom:5px}
-#card .uiph .uibk span{display:flex;flex-direction:column}#card .uiph .uibk small{font-size:12px;color:var(--uiM)}#card .uiph .uibk .in{color:#1f9e5a}#card .uiph .uibk .out{color:#d0344e}
+#card .uiph .uibk>span{display:flex;flex-direction:column}#card .uiph .uibk small{font-size:12px;color:var(--uiM)}#card .uiph .uibk .in{color:#1f9e5a}#card .uiph .uibk .out{color:#d0344e}
 #card .uiph .uijob{background:var(--uiR);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
 #card .uiph .uijob.none{background:transparent;align-items:stretch;padding-top:40px}
 #card .uiph .uijob-t{display:flex;align-items:center;gap:10px;font-size:18px}#card .uiph .uijob-i{font-size:30px}
@@ -1523,3 +1523,56 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #mlHint{display:none!important}   /* (UI PHONE, 6 Dec, owner: no hint texts) */
 #card .uiph .socbar{position:static;margin:8px -12px -30px}
 #card .uiph.uishort .uipp{min-height:0;justify-content:flex-start;padding-bottom:6px}#card .uiph.uishort .uiav.uibig{width:64px;height:64px;font-size:30px;margin:0 auto 4px}#card .uiph.uishort .uiacts{margin-top:10px}
+/* UI PHONE round 3 (critic 6 Dec) */
+#panel:has(#card.phonecard),#panel:has(#card.bagcard){align-items:center!important;justify-content:center!important;padding:0!important}
+#card .phone.uiph{background:var(--uiCase,#1f1830)}
+#card .uiph .uistat{display:flex;align-items:center;gap:6px}
+#card .uiph .uibar{display:flex;align-items:center;gap:5px}
+#card .uiph .uisig{display:flex;align-items:flex-end;gap:1.5px;height:11px}#card .uiph .uisig i{width:3px;border-radius:1px;background:var(--uiT);opacity:.25}#card .uiph .uisig i.on{opacity:1}
+#card .uiph .uibat{position:relative;width:22px;height:11px;border:1.5px solid var(--uiT);border-radius:3px;padding:1px;box-sizing:border-box;opacity:.9}#card .uiph .uibat::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:4px;border-radius:0 1px 1px 0;background:var(--uiT)}
+#card .uiph .uibat i{display:block;height:100%;border-radius:1px;background:var(--uiT)}#card .uiph .uibat.low i{background:#ff4d6d}
+.uicoin{display:inline-block;width:.85em;height:.85em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffc83d 55%,#e09a12);box-shadow:inset 0 0 0 1.5px #c98a0c;vertical-align:-.1em;margin-right:3px}
+#card .uiph .ph-screen.uibo>*{animation:uibo .28s cubic-bezier(.2,1.4,.5,1)}@keyframes uibo{from{transform:scale(.94);opacity:.3}}@media (prefers-reduced-motion:reduce){#card .uiph .ph-screen.uibo>*{animation:none}}
+#card .uiph .uiapps{gap:14px 6px;margin-top:18px}
+#card .uiph.uishort .uiwid{display:none}#card .uiph.uishort .uiapps{margin-top:8px;gap:6px 6px}#card .uiph.uishort .uiapp .ic{width:56px;height:56px}#card .uiph.uishort .uiapp{gap:3px}
+#card .uiph .uiacts{grid-template-columns:repeat(var(--n,4),minmax(0,74px));justify-content:center}
+#card .uiph .uist{width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:50%;background:#2fd16b;color:#fff;font-size:15px}#card .uiph .uist.sick{background:#ff4d6d;color:#fff}
+/* the Town chat: the lines scroll above the phrases and the typing bar, which stay at the bottom */
+#card .uiph .ph-screen.socsc{overflow:hidden;display:flex;flex-direction:column;padding-bottom:10px}
+#card .uiph .ph-screen.socsc>.bubs{flex:1 1 0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+#card .uiph .ph-screen.socsc>.socbar{position:static;margin:6px -12px 0;padding:6px 10px 0;border-top:0}
+#card .uiph .ph-screen.socsc>.uitray{flex:none;margin:6px 0 0}
+/* the Map in the phone */
+#card .uiph.uimap .ph-screen{display:flex;flex-direction:column;overflow:hidden;padding-bottom:8px}
+#card .uiph.uimap .mp{flex:1;min-height:0;gap:6px}#card .uiph.uimap .mp-hd{display:none}
+#card .uiph.uimap .mp-body{flex-direction:column;gap:8px}
+#card .uiph.uimap .mp-wrap{flex:1 1 55%;border:0;border-radius:18px}
+#card .uiph.uimap .mp-list{display:block;flex:0 0 38%;padding:0}#card .uiph.uimap .mp-list .places{grid-template-columns:1fr 1fr;gap:5px}
+#card .uiph.uimap .place{background:var(--uiR);color:var(--uiT);border:0;border-radius:12px;font-size:13px;min-height:44px;padding:4px 8px}#card .uiph.uimap .place.on{background:#ffd45c;color:#3d2c5e}
+#card .uiph.uimap .mp-list.more::after{content:none}
+#card .uiph.uimap .mp-ctl{top:8px;right:8px;gap:6px}#card .uiph.uimap .mpb{width:44px;height:44px;font-size:22px;border-width:0;box-shadow:0 2px 6px rgba(0,0,0,.2)}#card .uiph.uimap .mpb.me{font-size:14px}
+#card .uiph.uimap .mp-card{left:6px;right:6px;bottom:6px;border-width:0;border-radius:16px;background:var(--uiR);color:var(--uiT);min-height:50px;padding:4px 6px 4px 10px;font-size:14px}#card .uiph.uimap .mpc-t b{font-size:15px}#card .uiph.uimap .mpc-t{font-size:12px}#card .uiph.uimap .mpgo{min-height:44px;font-size:14px;padding:4px 10px}
+/* Me */
+#card .uiph .uime{display:flex;flex-direction:column;align-items:center;margin:0 0 8px}#card .uiph .uimepic{width:150px;height:150px;border-radius:50%;background:var(--uiR);object-fit:cover}#card .uiph .uime b{margin-top:4px;font-size:16px}
+#card .uiph .uimer{margin-bottom:5px}#card .uiph .uimer .uirow-t{flex:1}#card .uiph .uimev{font-size:13px;color:var(--uiM);font-weight:800;display:flex;align-items:center}
+#card .uiph .uiswv{display:inline-block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+#card .uiph .uiopts{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 4px 10px}#card .uiph .uiopts.uiswr{display:flex;flex-wrap:wrap;gap:10px;padding:6px 8px 12px}
+#card .uiph .uisay.on{background:#ffd45c;color:#3d2c5e}#card .uiph .uisw{width:44px;height:44px;border-radius:50%;border:3px solid var(--uiR);box-shadow:0 0 0 2px var(--uiL);cursor:pointer}#card .uiph .uisw.on{box-shadow:0 0 0 3px #7a4fd6}
+/* the backpack in the phone's card style */
+#card .uibag{background:var(--uiCase,#1f1830);padding:9px;border-radius:36px}
+#card .uibag-in{border-radius:28px;overflow:hidden;background:linear-gradient(170deg,#ffe6f2,#eee8ff 55%,#dcf5ec);color:#3d2c5e}
+:root[data-theme="dark"] #card .uibag-in{background:linear-gradient(170deg,#3a2d5e,#2d2550 55%,#22304a);color:#fff1f8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uibag-in{background:linear-gradient(170deg,#3a2d5e,#2d2550 55%,#22304a);color:#fff1f8}}
+#card .uibag-hd{color:inherit;padding:12px 10px 4px 18px}
+#card .uibag-x{width:44px;height:44px;border:0;border-radius:50%;background:rgba(61,44,94,.1);display:grid;place-items:center;cursor:pointer}#card .uibag-x svg{width:20px;height:20px;fill:currentColor}
+:root[data-theme="dark"] #card .uibag-x{background:rgba(255,255,255,.12);color:#fff1f8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uibag-x{background:rgba(255,255,255,.12);color:#fff1f8}}
+#card .uibag-grid{background:transparent;border-radius:0;padding:6px 12px 14px;gap:8px}
+#card .uislot{aspect-ratio:auto;min-height:84px;border-radius:16px;justify-content:flex-start;padding:8px 3px 6px;gap:3px;box-shadow:none}
+#card .uislot-n{white-space:normal;overflow:visible;text-overflow:clip;font-size:11px;line-height:1.1;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#panel:has(#card.phonecard){overflow:hidden!important}#card.phonecard{overflow:hidden!important}
+#card .uiph.uimap .mp-wrap{order:0;flex:1 1 auto;min-height:130px}
+#card .uiph.uimap .mp-list{order:1;position:static;inset:auto;z-index:auto;flex:0 0 38%;background:transparent;border:0;border-radius:0;padding:0;overflow:auto}
+#card .uiph.uimap .mp-list .places{grid-template-columns:1fr 1fr}
+#card .uiph.uimap .mp-card:empty{display:none}
+#card .uiph .uibk>b{white-space:nowrap}
+#card .phone.uiph:not(.uifresh){animation:none}   /* (the phone slides up only when it opens, not on every page) */
+#card.phonecard.mapcard{height:auto;width:auto;padding:0}
