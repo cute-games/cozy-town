@@ -2882,10 +2882,22 @@ function farmTick(dt){if(!FARM.L)return;const inCity=CUR&&CUR.id==='city',near=i
     const d=Math.hypot(a.x-cx,a.z-cz),vis=d<70,lo=d>22&&!a.act;a.lo=lo;if(a.m.root.visible!==(vis&&!lo))a.m.root.visible=vis&&!lo;if(a.far&&a.far.visible!==(vis&&lo))a.far.visible=vis&&lo;if(!vis)continue;
     a.fr+=dt;if(lo&&(FARM.tick+n)%3)continue;const ddt=a.fr;a.fr=0;farmAnimal(a,ddt,ms,now);if(lo&&a.far){a.far.position.set(a.x,0,a.z);a.far.rotation.y=a.ry;}}
   for(const p of FARM.ppl){const d=Math.hypot(p.x-cx,p.z-cz);p.m.root.visible=d<80;if(d>45&&FARM.tick%3)continue;farmPerson(p,now);}}
+/* sheep by the trough follow fixed routes from the shared clock, even after a late join */
+function farmSheepIdle(a,ms){const [x,z]=farmWanderSpot(a,ms),t=((ms/11000+farmHash(a.id)*7)%1+1)%1,k=Math.sin(Math.PI*t)**2;return [lerp(a.hx,x,k),lerp(a.hz,z,k),Math.atan2(x-a.hx,z-a.hz)+(t>.5?Math.PI:0),t>.06&&t<.94];}
+function farmSheepAt(a,ms,t){if(!t||ms<t||ms>=t+29000)return farmSheepIdle(a,ms);
+  const F=FARM.troughs[0],A=FARM.an.filter(q=>q.type==='sheep'&&Math.hypot(q.hx-F.x,q.hz-F.z)<24),ang=(A.indexOf(a)+.5)/A.length*TAU;
+  const goal=[F.x+Math.cos(ang)*1.6,F.z+Math.sin(ang)*1.6],back=ms>=t+14000,via=a.id==='o33'?[[-134.4,-95.6],[-136.8,-101.8]]:[],start=farmSheepIdle(a,t),end=farmSheepIdle(a,t+29000),
+    path=back?[goal,...via.slice().reverse(),end]:[start,...via,goal];
+  let dist=(ms-t-(back?14000:0))/1000*1.35;
+  for(let i=1;i<path.length;i++){const A=path[i-1],B=path[i],dx=B[0]-A[0],dz=B[1]-A[1],d=Math.hypot(dx,dz);if(dist<d){const u=dist/d;return [A[0]+dx*u,A[1]+dz*u,Math.atan2(dx,dz),true];}dist-=d;}
+  return back?end:[goal[0],goal[1],Math.atan2(F.x-goal[0],F.z-goal[1]),false,true];}
 function farmAnimal(a,dt,ms,now){const R=a.m.root,MV=a.lo?{play:()=>null}:COZY_MOVES;let mv=a.mv,t=now-a.mv0;
   if(a.type==='lab'){MV.play(a.m,'farmdog.sleep',now,{fast:true});return;}
   if(a.st==='back'){const dx=a.hx-a.x,dz=a.hz-a.z,dd=Math.hypot(dx,dz);if(dd<.2){a.st='home';a.ry=a.hry0??a.ry;}else{const s=Math.min(dd,1.5*dt);a.x+=dx/dd*s;a.z+=dz/dd*s;a.ry=angLerp(a.ry,Math.atan2(dx,dz),Math.min(1,dt*4));a.dist=(a.dist||0)+s;
       R.position.set(a.x,0,a.z);R.rotation.y=a.ry;MV.play(a.m,'horse.walk',now,{dist:a.dist,fast:true});return;}}
+  const trough=FARM.troughs[0];if(a.type==='sheep'&&trough&&Math.hypot(a.hx-trough.x,a.hz-trough.z)<24){const [x,z,ry,moving,eat]=farmSheepAt(a,ms,FARM.sheepAt);a.x=x;a.z=z;a.ry=ry;R.position.set(x,0,z);R.rotation.y=ry;
+    if(a.act&&now>=a.act.t1)a.act=null;if(!moving&&!eat&&a.act){MV.play(a.m,a.act.mv,now-a.act.t0,{kind:'sheep',fast:true,lamb:a.baby});return;}
+    MV.play(a.m,eat?'farm.troughEat':moving?'farm.walk':'sheep.graze',now,{kind:'sheep',fast:true,lamb:a.baby,h:.55});return;}
   if(a.act&&now<a.act.t1){R.position.set(a.x,0,a.z);R.rotation.y=a.ry=angLerp(a.ry,a.act.f??a.ry,.2);MV.play(a.m,a.act.mv,now-a.act.t0,Object.assign({kind:a.type,fast:true},a.act.o||{}));return;}
   a.act=null;
   if(a.kind==='stall'){R.position.set(a.x,0,a.z);R.rotation.y=a.ry;MV.play(a.m,'horse.overGate',now+a.i*1.3,{fast:true});return;}
@@ -2941,8 +2953,9 @@ function farmRide(dt){const r=P.horse,h=r.h,now=gameMs()/1000;
   {const lf=Math.max(0,(pl&&pl.lift)||0);r.cy=lerp(r.cy||0,r.g==='jump'?lf:0,Math.min(1,dt*(r.g==='jump'?12:5)));const ga={walk:.006,trot:.013,gallop:.033}[r.g]||0;   /* (24 Nov, horse joints: the strides are quicker now (the real rhythm for this speed), so the rocking is a little smaller: the view moves no faster than before) */r.ba=lerp(r.ba||0,ga,Math.min(1,dt*3));P.jy=r.cy+r.ba*(1+Math.sin(TAU*(r.ph||0)))*.5;P.hr=r.g==='gallop'?r.ba*.5*Math.sin(TAU*(r.ph||0)+.8):0;}   /* (24 Nov: a smooth rocking with each stride, like sitting on a real horse: soft at the walk, a big rocking-chair swing at the gallop) */   /* (riding fix 24 Nov: your eyes follow the saddle softly, not every hoof beat) */h.m.b.updateWorldMatrix(true,false);const e=h.m.b.matrixWorld.elements,fl=Math.hypot(e[8],e[9],e[10])||1;r.hp=lerp(r.hp||0,r.g==='jump'?1.6*Math.asin(Math.max(0,Math.min(1,e[9]/fl))):0,Math.min(1,dt*5));P.hp=r.hp;   /* (riding fix: the view tips up and back down gently, never snaps) */   /* (picture pass 3: as the horse takes off your view tips up with it (a bit more than its body: the neck rises too), so its neck stays at the bottom instead of filling the screen (picture pass 4: 1.7 -> 2.3, the neck still filled the lower half); landing nose down, the neck drops out of view by itself) */
   if(r.g!=='idle'&&r.g!=='jump'){r.clop=(r.clop||0)+r.sp*dt;if(r.clop>3.2){r.clop=0;SFX.clop();}}}
 function farmJump(){const r=P.horse;if(!r)return false;const now=gameMs()/1000;if(now-r.j<1.7||r.sp<1)return true;r.j=now;SFX.jump();return true;}
-function farmStamp(st){const r=P.horse;st.rh=HN.mine.length?HN.mine.map(q=>q.slice()):null;st.rd=r?[r.h.i,{idle:'i',walk:'w',trot:'t',gallop:'g',jump:'j'}[r.g]||'i',Math.round(r.ry*100)/100]:null;}   /* 🐴 riding: [horse, gait, its heading] (old versions ignore it) */
-function farmExtra(a,pr){if(Array.isArray(pr.rh))for(const q of pr.rh.slice(0,4))hnAdd(q);   /* 🐴 rh: horses this friend let go, walking home ([horse, x, z, time]; old versions ignore it) */
+function farmStamp(st){const r=P.horse;st.sf=gameMs()-(FARM.sheepMine||0)<29000?FARM.sheepMine:null;st.rh=HN.mine.length?HN.mine.map(q=>q.slice()):null;st.rd=r?[r.h.i,{idle:'i',walk:'w',trot:'t',gallop:'g',jump:'j'}[r.g]||'i',Math.round(r.ry*100)/100]:null;}   /* 🐴 riding: [horse, gait, its heading] (old versions ignore it) */
+function farmExtra(a,pr){const t=pr.sf;if(a.loc==='city'&&Number.isSafeInteger(t)&&t>(FARM.sheepAt||0)&&Math.abs(gameMs()-t)<29000&&t<=gameMs()+500)FARM.sheepAt=t;
+  if(Array.isArray(pr.rh))for(const q of pr.rh.slice(0,4))hnAdd(q);   /* 🐴 rh: horses this friend let go, walking home ([horse, x, z, time]; old versions ignore it) */
   const v=pr.rd;a.rd=Array.isArray(v)&&v.length===3&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<10&&typeof v[1]==='string'&&Number.isFinite(v[2])?v:null;
   if(a.rd&&P.horse&&!P.horse.lesson&&P.horse.h.i===a.rd[0]&&String(a.peer)<String(MP.me))farmOff(true,'🐴 A friend took this horse first. Pick another one!');}
 /* a friend on a horse: their horse under them, their body in the riding pose */
@@ -3151,7 +3164,7 @@ function farmMilk(){S.farm=S.farm||{eggs:0,milk:0};if(S.farm.md===S.day){toast('
   const c=FARM.an.filter(a=>a.type==='cow'&&!a.baby).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0],now=gameMs()/1000;if(c)c.act={mv:'cow.stand',t0:now,t1:now+5};
   toast('🥛 You milked a cow! Sell the milk at the Market for '+FARM_PAY+' 🪙.',3.2);}
 const FEED_MV={cow:'farm.troughEat',sheep:'farm.troughEat',pig:'pig.bucketEat',chicken:'chicken.grainPeck'};
-function farmFeed(x,z,kinds,r,msg){const now=gameMs()/1000;FARM.feed={x,z,kinds,r,t0:now,t1:now+14,mv:FEED_MV,h:.55};
+function farmFeed(x,z,kinds,r,msg){const ms=Math.round(gameMs()),now=ms/1000;if(kinds.includes('sheep')){FARM.sheepMine=ms;FARM.sheepAt=Math.max(FARM.sheepAt||0,ms);}FARM.feed={x,z,kinds,r,t0:now,t1:now+14,mv:FEED_MV,h:.55};
   /* (picture pass 3: each kind spread evenly round the food; the ids' hash put every cow and sheep on one spot, one big brown heap) */
   kinds.forEach((k,j)=>{const A=FARM.an.filter(a=>a.type===k&&Math.hypot(a.hx-x,a.hz-z)<24);A.forEach((a,i)=>{a.fi=(i+j*.5)/A.length*TAU;});});SFX.eat();toast(msg,2.6);}
 function farmPet(a){const now=gameMs()/1000,M={cow:'cow.patLean',sheep:'sheep.patLean',chicken:'chicken.puff'};a.act={mv:M[a.type]||'farm.lookAtYou',t0:now,t1:now+(a.type==='chicken'?1.5:4),f:Math.atan2(P.x-a.x,P.z-a.z),o:{look:0}};
