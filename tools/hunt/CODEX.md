@@ -5,5 +5,5 @@
 - Batch 1 result (2d3ac88): 11 taken (stamp 2026120605); r18 B03 sheep rejected (detour from each screen's own sheep position: players could disagree).
 - Batch 2 (sent 6 Dec ~03:45 Vilnius): r18 B03 redo (clock only), r24 B02 blank friend stars, r25 B01 horse through rails, r25 A02 duplicate rail triangles, r20 B01/B04/B05, r21 B01/B02/B03, r22 B01/B04/B03 (watcher views).
 - Batch 2 result (316f6bb): all 13 taken (stamp 2026120606).
-- Batch 3 (sent 6 Dec ~04:30 Vilnius): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01, r5 A02, r5 A03, r6 A01, r8 A01, r12 B01, r13 B01.
+- Batch 3 (sent 6 Dec ~04:25 Vilnius): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01, r5 A02, r5 A03, r6 A01, r8 A01, r12 B01, r13 B01.
 - Hunt round 27 sent 6 Dec ~04:20 (vet and pet care, farm yard and animals, library and cafe row, visiting a friend's house). Note: a sent message can show "Delivery unconfirmed": press Retry, then Send again.
