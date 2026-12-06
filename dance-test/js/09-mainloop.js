@@ -4142,11 +4142,11 @@ function mfResolveNight(G){const al=G.seats.filter(s=>s.al),maf=al.filter(s=>s.r
   else{G.out=null;G.ev='A quiet night. Nobody was caught.';}}
 function mfResolveVote(G){const tally={};for(const [v,t] of Object.entries(G.vt)){const vs=mfSeat(G,v);if(vs&&vs.al&&t!=='skip')tally[t]=(tally[t]||0)+1;}
   let tgt=null,best=0,tie=false;for(const k in tally){if(tally[k]>best){best=tally[k];tgt=k;tie=false;}else if(tally[k]===best)tie=true;}
-  if(!tgt||tie){G.out=null;G.ev=tie?'A tie! Nobody is voted out.':'Nobody is voted out.';return;}
+  if(!tgt||tie){G.out=null;const tn=Object.keys(tally).filter(k=>tally[k]===best).map(k=>{const q=mfSeat(G,k);return q?dnNm(q.nm).split(' ')[0]:'';}).filter(Boolean);G.ev=tie?'A tie between '+tn.join(' and ')+'! Nobody is voted out.':'Nobody is voted out.';return;}
   const s=mfSeat(G,tgt);s.al=false;s.how='v';(G.hi=G.hi||[]).push('🗳️ Round '+G.d+', vote: '+dnNm(s.nm)+' voted out'+(s.r==='m'?' (Mafia!)':' (not Mafia)'));G.out=tgt;G.ev=dnNm(s.nm)+' is voted out… and was '+(s.r==='m'?'MAFIA! 🎩':'NOT Mafia. 😬');}
 function mfWin(G){const al=G.seats.filter(s=>s.al),m=al.filter(s=>s.r==='m').length,o=al.length-m;
   if(m===0)G.win='town';else if(m>=o)G.win='mafia';else return false;
-  G.ph='end';G.t=realMs();G.ev=G.win==='town'?'The town wins! Every Mafia is caught. 🏮':'The Mafia wins! They run this town now. 🎩';return true;}
+  G.ph='end';G.t=realMs();G.ev=G.win==='town'?'The town wins! Every Mafia is caught. 🏮':'The Mafia wins! '+m+' Mafia, only '+o+' town left. 🎩';return true;}
 /* --- the bots: simple, seeded, a bit sneaky --- */
 function mfBotPlan(G,ph){const plan=[];let n=0;
   for(const s of G.seats){if(!s.b||!s.al)continue;const r=(...k)=>mfRand(G.rid||G.id,G.d,ph,s.k,...k);
@@ -4184,6 +4184,7 @@ function mfFields(a,pr){const m=pr.mf;a.mf=m&&typeof m==='object'&&typeof m.g===
 /* --- my actions (the host acts through MF.act too) --- */
 MF.act={};
 function mfAct(kind,v){const view=mfView();if(!view)return;const me=view.seats.find(s=>s.k===mfMe());if(!me||!me.al){toast('👻 Ghosts can only watch (and say Boo).',2.4);return;}
+  if(kind==='np'||kind==='vt'){const b=$('mfBanner');if(b&&!b.classList.contains('say'))b.className='';}   /* the phase's ask goes once you answered it */
   if(kind==='np'){if(view.ph!=='night'||me.r==='t')return;MF.act.np=v;SFX.tap();}
   else if(kind==='vt'){if(view.ph!=='vote')return;MF.act.vt=v;SFX.tap();}
   else if(kind==='rd'){if(view.ph!=='day')return;MF.act.rd=1;SFX.tap();}
@@ -4213,14 +4214,14 @@ function mfTick(dt){if(!LOC.mafia)return;
 /* 🎬 a big banner for every new phase, so a kid always knows what just happened (4 Dec, owner: "needs to be much better") */
 function mfBanner(icon,big,small,cls){let b=$('mfBanner');if(!b){b=document.createElement('div');b.id='mfBanner';document.body.appendChild(b);}
   b.className='show '+(cls||'');b.innerHTML=`<div class="mfBI">${icon}</div><div class="mfBB">${big}</div>${small?`<div class="mfBS">${small}</div>`:''}`;clearTimeout(MF.banT);MF.banT=setTimeout(()=>{b.className='';},2300);}
-function mfPhaseFx(v,was){const me=v.seats.find(s=>s.k===mfMe());if(!me)return;MF.bubbles=[];MF.ui.need=null;   /* a new phase: old speech bubbles and an open 'Who?' picker go */
+function mfPhaseFx(v,was){const me=v.seats.find(s=>s.k===mfMe());if(!me)return;MF.bubbles=[];MF.ui.need=null;MF.react=null;MF.arrow=null;   /* a new phase: old speech bubbles and an open 'Who?' picker go */
   {const R=me.r&&MF_ROLES[me.r],nm=k=>{const s=v.seats.find(x=>x.k===k);return s?esc(dnNm(s.nm)):'';};
     if(v.ph==='roles'&&R)mfBanner(R.i,'You are the '+R.n+'!',R.t,'role');
     else if(v.ph==='night')mfBanner('🌙','Night falls…',!me.al?'You watch from the shadows 👻':me.r==='t'?'Close your eyes. Shh!':me.r==='m'?'Mafia, pick who to catch!':me.r==='d'?'Doctor, who will you protect?':'Detective, who will you check?','night');
     else if(v.ph==='dawn')mfBanner(v.out?'👻':v.sv?'🩺':'🌅','Good morning!',esc(v.ev),'dawn');
     else if(v.ph==='vote')mfBanner('🗳️','Vote time!',!me.al?'You watch from the shadows 👻':me.r==='m'?'Vote someone out. Don\'t get caught! 🤫':'Who is the Mafia? Tap them!','vote');
-    else if(v.ph==='verdict')mfBanner(v.out?(/MAFIA/.test(v.ev)?'🎩':'😬'):'🤷','The town decides…',esc(v.ev),'verdict');
-    else if(v.ph==='end'){const b=$('mfBanner');if(b)b.className='';}if(v.ph==='end'&&(me.r==='m')===(v.win==='mafia'))mfConfetti();}
+    else if(v.ph==='verdict'&&!v.out)mfBanner('🤷',/tie/i.test(v.ev||'')?'TIE!':'Nobody is out',esc(v.ev),'verdict');   /* a vote-out is told by the big stamp over the person; a tie gets the strip */
+    else if(v.ph==='end'){const b=$('mfBanner');if(b)b.className='';mfReveal(v,me);}if(v.ph==='end'&&(me.r==='m')===(v.win==='mafia'))mfConfetti();}
   if(v.ph==='roles'){SFX.yay();}
   if(v.ph==='gather'){SFX.ding();}
   if(v.ph==='night'){SFX.door();}
@@ -4242,7 +4243,7 @@ const MF_SPOTS=[
   [11.1,-1.8,Math.PI/2,'s',.3,[[10.35,-1.8]],'bar'],[11.1,-.6,Math.PI/2,'s',.3,[[10.35,-.6]],'bar'],[11.1,.6,Math.PI/2,'s',.3,[[10.35,.6]],'bar'],[11.1,1.8,Math.PI/2,'s',.3,[[10.35,1.8]],'bar'],
   [7.6,3.25,Math.PI/2,'s',0,[[7.6,2.35]],'booth1'],[8.8,3.25,-Math.PI/2,'s',0,[[8.8,2.35]],'booth1'],[10.0,3.25,Math.PI/2,'s',0,[[10.0,2.35]],'booth2'],[11.15,3.25,-Math.PI/2,'s',0,[[10.45,2.4],[11.15,2.4]],'booth2'],
   [6.0,2.35,0,'t',0,null,'juke'],[6.85,2.3,0,'t',0,null,'juke'],[8.0,-1.2,0,'t',0,null,'trio'],[8.85,-1.75,0,'t',0,null,'trio'],[8.95,-.75,0,'t',0,null,'trio'],
-  [6.85,-5.3,0,'t',0,[[8.7,-5.4]],'dart'],[11.0,-6.5,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
+  [9.55,-4.95,0,'t',0,[[8.7,-5.4]],'dart'],[11.0,-6.5,0,'t',0,[[8.7,-5.4]],'dart']].map(([x,z,ry,pose,h,via,grp])=>{
     if(pose==='t'&&grp){const c=MF_GRP[grp];ry=mfFace(x,z,c[0],c[1]);}return{x,z,ry,pose,h,room:mfRoomOf(x,z),ra:Math.atan2(x,z),via:via||[],grp};});
 const mfRing=a=>[Math.sin(a)*MF_RING,Math.cos(a)*MF_RING];
 function mfArc(pts,a1,a2){let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const n=Math.ceil(Math.abs(d)/.4);for(let i=1;i<n;i++)pts.push(mfRing(a1+d*i/n));}
@@ -4286,7 +4287,7 @@ function mfNpcs(v,dt){const L=LOC.mafia,now=realMs();if(!L.npc){L.npc=[];MF_BOTS
   L.npc.forEach((p,i)=>{const st=mfNpcState(i,now,v);if(st.game)inGame.add(i);
     if(MF.wasIn&&MF.wasIn.has(i)&&!st.game){const q=MF.npcPos[i]||st;MF.rel[i]={from:{x:q.x,z:q.z,room:mfRoomOf(q.x,q.z),ra:Math.atan2(q.x,q.z)},t:now};}   /* got up from the table: walks back */
     const seat=st.game&&st.done&&v?v.seats.find(s=>s.b&&s.nm===MF_BOTS[i][0]):null,ghost=!!(seat&&!seat.al);
-    if(p.ghost!==ghost){p.ghost=ghost;p.root.traverse(o=>{if(o.isMesh&&o.material){if(!o.material.userData.mfOwn){o.material=o.material.clone();o.material.userData.mfOwn=1;}if(o.material.color){if(!o.material.userData.mfC)o.material.userData.mfC=o.material.color.clone();o.material.color.copy(o.material.userData.mfC);if(ghost)o.material.color.lerp(_mfGhostC,.9);}o.material.transparent=ghost;o.material.opacity=ghost?.72:1;o.material.depthWrite=true;}});}
+    if(p.ghost!==ghost){p.ghost=ghost;p.root.traverse(o=>{if(o.isMesh&&o.material){if(!o.material.userData.mfOwn){o.material=o.material.clone();o.material.userData.mfOwn=1;}if(o.material.color){if(!o.material.userData.mfC)o.material.userData.mfC=o.material.color.clone();o.material.color.copy(o.material.userData.mfC);if(ghost)o.material.color.lerp(_mfGhostC,.9);}o.material.transparent=ghost;o.material.opacity=ghost?.7:1;o.material.depthWrite=true;}});}
     p.root.visible=Math.hypot(L.ox+st.x-P.x,L.oz+st.z-P.z)>(document.body.classList.contains('mfGame')?2.2:.75);   /* a regular walking through you is not drawn in your face */
     const sit=st.pose==='s',walk=st.pose==='w';p.root.position.set(st.x,(sit?-.07+st.h:0)+(ghost?.15+.05*Math.sin(performance.now()/500+i):0),st.z);
     p.root.rotation.y=walk?st.ry:lerpAngle(p.root.rotation.y,st.ry,.2);animPerson(p,dt,walk,1);if(sit){sitPose(p);p.b.position.y=0;}
@@ -4355,15 +4356,15 @@ function mfSconceLamps(L){const list=[];L.g.traverse(o=>{if(o.userData.sconce)li
 /* ===== 🎯 DARTS 2 (5 Dec, owner): two boards, play together; 3 taps a dart (↔, ↕, 💪 power), 3 rounds x 3 darts, faster each round.
    You stand (P.sit.stand). Online st.dt {l,g,k,f,h,rs,ph,e}; friends see you aim, throw and score. No Math.random. ===== */
 const MF_DBS=2.1,MF_DBY=1.75,DT_LX=[7.55,10.05],DT_BZ=-10.29,DT_SZ=-7.12,DT_PITCH=Math.atan2(MF_DBY-1.5,DT_SZ-DT_BZ-.06);
-const DT_SPD=[[1.35,1.0],[1.8,1.3],[2.4,1.65]],DT_GREEN=.14,DT_COLS=['#ff5d6c','#5fd4b0','#ffd45c'];
+const DT_SPD=[[1.35,1.0],[1.8,1.3],[2.4,1.65]],DT_GREEN=.2,DT_COLS=['#ff5d6c','#5fd4b0','#ffd45c'];
 const MFD={board:[],chalk:null,top:null};
 const DT={on:false,l:-1,ph:'',mt:0,h:0,y:0,p:0,cur:[],rs:[],k:0,g:0,e:0,f:null,best:0,wait:0,after:null,fly:[],stuck:[],hand:null,ht:0,pv:{},ck:'',hk:'',ckT:0,rk:'',tk:'',top:0};
 const MF_DN=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 function mfDartScore(dx,dy){const px=Math.hypot(dx,dy)/.25*256;if(px>200)return 0;if(px<=10)return 50;if(px<=22)return 25;
   const a=Math.atan2(-dy,dx),i=((Math.round((a+Math.PI/2)/(Math.PI*2/20))%20)+20)%20,n=MF_DN[i];return px>=170?n*2:px>=95&&px<=110?n*3:n;}
 const dtTri=m=>{const u=((m%4)+4)%4;return u<2?u-1:3-u;},dtPow=m=>{const u=((m%2)+2)%2;return u<1?u:2-u;};
-const dtAx=v=>Math.sign(v)*Math.pow(Math.abs(v),1.4)*.2;
-const dtDrop=p=>p<.65?-(.65-p)*.4:p>.8?(p-.8)*.4:0;
+const dtAx=v=>Math.sign(v)*Math.pow(Math.abs(v),1.5)*.17;
+const dtDrop=p=>p<.65?-(.65-p)*.3:p>.8?(p-.8)*.3:0;
 function dtVal(){return DT.ph==='p'?dtPow(DT.mt):dtTri(DT.mt);}
 function dtSum(a){return(a||[]).reduce((s,x)=>s+(+x||0),0);}
 function dtMineSc(){return dtSum(DT.rs)+dtSum(DT.cur.map(d=>d[2]));}
@@ -4371,9 +4372,10 @@ function dtPeerSc(d){return dtSum(d.rs)+dtSum((d.h||[]).map(x=>x[2]));}
 function dtBoard(l){const L=LOC.mafia;return new THREE.Vector3(L.ox+DT_LX[l],MF_DBY,L.oz+DT_BZ+.027*MF_DBS);}
 function dtPeerOn(a){const d=a&&a.dt;return a&&a.loc==='mafia'&&d&&(d.l===0||d.l===1)?d:null;}
 function dtTaken(l){if(!MP.peers)return'';for(const a of MP.peers.values()){const d=dtPeerOn(a);if(d&&d.l===l)return a.nm||'a friend';}return'';}
+function dtRoomFriend(){if(!MP.peers)return null;for(const a of MP.peers.values())if(a.loc==='mafia'&&!dtPeerOn(a))return a.nm||'Friend';return null;}
 function dtFriend(){if(!MP.peers||!mfIn()||!DT.on)return null;for(const a of MP.peers.values()){const d=dtPeerOn(a);if(d&&d.l!==DT.l)return a;}return null;}
-function dtLanes(){const c=[null,null];if(MP.peers&&mfIn())for(const a of MP.peers.values()){const d=dtPeerOn(a);if(d&&!c[d.l])c[d.l]={nm:a.nm||'Friend',rs:d.rs,cur:dtSum((d.h||[]).map(x=>x[2])),e:d.e};}
-  if(DT.on)c[DT.l]={nm:S.name||'You',rs:DT.rs,cur:dtSum(DT.cur.map(d=>d[2])),e:DT.e};return c;}
+function dtLanes(){const c=[null,null];if(MP.peers&&mfIn())for(const a of MP.peers.values()){const d=dtPeerOn(a);if(d&&!c[d.l])c[d.l]={nm:a.nm||'Friend',rs:d.rs,cur:dtSum((d.h||[]).map(x=>x[2])),e:d.e,h:d.h};}
+  if(DT.on)c[DT.l]={nm:S.name||'You',rs:DT.rs,cur:dtSum(DT.cur.map(d=>d[2])),e:DT.e,h:DT.cur};return c;}
 /* 🏆 the Top 10 of all time, shared online (like the Ideas Board: only where the game has its shared database; offline and inside Claude: your own best only).
    One entry per player (S.pid): {n name, s score, d day}; it only ever goes up. Firebase rules for worlds/cozy-town/darts: tools/social/firebase-rules.json */
 const DTOP={on:false,ref:null,list:{},tried:false,PATH:'worlds/cozy-town/darts/top'};
@@ -4383,49 +4385,78 @@ function dtTop(){const L=[];for(const [k,v] of Object.entries(DTOP.list||{}))if(
   return L.sort((a,b)=>b.s-a.s||(a.d<b.d?-1:1)).slice(0,10);}
 function dtTopSave(s){if(!DTOP.on||!DTOP.ref||!(s>0))return 0;const me=bdMe(),old=DTOP.list[me];if(old&&old.s>=s)return 0;const d=realDate(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const v={n:String(S.name||'Player').slice(0,24),s,d:day};DTOP.list=Object.assign({},DTOP.list,{[me]:v});try{DTOP.ref.child(me).set(v).catch(()=>{});}catch(e){}DT.tk='';
-  const i=dtTop().findIndex(e=>e.k===me);return i>=0?i+1:0;}
+  const L=dtTop();return L.some(e=>e.k===me)?1+L.filter(e=>e.s>s).length:0;}
 function dtTopDraw(){const c=MFD.top;if(!c)return;const L=dtTop(),key=JSON.stringify([DTOP.on,L,DT.best]);if(key===DT.tk)return;DT.tk=key;
   const cv=c.userData.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#1f3b2c';x.fillRect(0,0,W,H);x.textBaseline='middle';
   x.textAlign='center';x.fillStyle='#ffd45c';x.font='900 44px "Baloo 2",sans-serif';x.fillText('🏆 Top 10',W/2,40);
   if(!DTOP.on){x.fillStyle='#f6f1e4';x.font='800 32px "Baloo 2",sans-serif';x.fillText('Your best',W/2,180);x.font='900 72px "Baloo 2",sans-serif';x.fillText('⭐ '+DT.best,W/2,260);c.userData.tex.needsUpdate=true;return;}
-  const me=S&&S.pid;for(let i=0;i<10;i++){const e=L[i],y=96+i*41;x.font='800 28px "Baloo 2",sans-serif';x.fillStyle=e&&e.k===me?'#ffd45c':i<3?'#ffe9a8':'#f6f1e4';
-    x.textAlign='left';x.fillText((i+1)+'.',18,y);if(!e){x.fillStyle='rgba(246,241,228,.35)';x.fillText('· · ·',70,y);continue;}
-    let n=e.n;while(x.measureText(n).width>230&&n.length>3)n=n.slice(0,-2)+'…';x.fillText(n,70,y);x.textAlign='right';x.font='900 30px "Baloo 2",sans-serif';x.fillText(String(e.s),W-18,y);}
+  const me=S&&S.pid;if(!L.length){x.fillStyle='#f6f1e4';x.font='900 40px "Baloo 2",sans-serif';x.fillText('Be the first!',W/2,230);x.font='800 28px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';x.fillText('Play darts 🎯',W/2,290);}
+  for(let i=0;i<L.length;i++){const e=L[i],y=104+i*41;if(e.k===me){x.fillStyle='#ffd45c';x.fillRect(8,y-19,W-16,38);}x.font='800 28px "Baloo 2",sans-serif';x.fillStyle=e.k===me?'#3d2c5e':i<3?'#ffe9a8':'#f6f1e4';
+    const rk=1+L.filter(o=>o.s>e.s).length;if(rk<=3){x.fillStyle=['#ffd700','#e3e7ee','#e08a3c'][rk-1];x.beginPath();x.arc(32,y,19,0,7);x.fill();x.strokeStyle='#3d2c5e';x.lineWidth=3;x.stroke();x.fillStyle='#3d2c5e';}
+    x.font='900 26px "Baloo 2",sans-serif';x.textAlign='center';x.fillText(String(rk),32,y+1);if(rk===1){x.font='22px sans-serif';x.fillText('👑',32,y-24);}x.fillStyle=e.k===me?'#3d2c5e':'#f6f1e4';x.font='900 32px "Baloo 2",sans-serif';x.textAlign='left';
+    let n=e.n;while(x.measureText(n).width>236&&n.length>3)n=n.slice(0,-2)+'…';x.fillText(n,60,y);x.textAlign='right';x.font='900 34px "Baloo 2",sans-serif';x.fillText(String(e.s),W-18,y);}
   c.userData.tex.needsUpdate=true;}
+function dtMSign(){const t=mfCanvasTex(256,96,(x,w,h)=>{x.fillStyle='#1f3b2c';x.fillRect(0,0,w,h);x.strokeStyle='#ffd45c';x.lineWidth=6;x.strokeRect(4,4,w-8,h-8);x.fillStyle='#ffd45c';x.font='900 32px "Baloo 2",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Top 10 →',w/2,h/2+2);});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.56,.21),new THREE.MeshBasicMaterial({map:t}));return m;}   /* a little sign by board 2: the Top 10 is on the right wall */
 function dtMTop(){const g=new THREE.Group();box(g,1.0,1.36,.05,'#6b3f22',0,-.68,0,{ol:.01});const cv=document.createElement('canvas');cv.width=400;cv.height=520;const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;
   const p=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.17),new THREE.MeshBasicMaterial({map:t}));p.position.z=.03;g.add(p);g.userData.cv=cv;g.userData.tex=t;return g;}
 function dtStamp(st){st.dt=DT.on&&mfIn()?{l:DT.l,g:DT.g,k:DT.k,f:DT.f,h:DT.cur.map(d=>[Math.round(d[0]*1000)/1000,Math.round(d[1]*1000)/1000,d[2]]),rs:DT.rs.slice(),ph:DT.ph,e:DT.e?1:null}:null;}
 function dtFields(a,pr){const d=pr.dt;a.dt=d&&typeof d==='object'&&(d.l===0||d.l===1)&&Number.isFinite(d.k)?{l:d.l,g:d.g|0,k:d.k|0,f:Array.isArray(d.f)&&d.f.length===3&&d.f.every(Number.isFinite)?d.f:null,
   h:Array.isArray(d.h)?d.h.slice(0,3).filter(x=>Array.isArray(x)&&x.length===3&&x.every(Number.isFinite)):[],rs:Array.isArray(d.rs)?d.rs.slice(0,3).map(x=>+x||0):[],ph:typeof d.ph==='string'?d.ph.slice(0,1):'',e:d.e===1}:null;}
 /* --- the room: two boards, two throw lines, the two "Play darts" spots --- */
-function dtSpots(L){for(const l of[0,1])inter(L,{x:DT_LX[l],z:-7.0,r:.95,icon:'🎯',label:()=>{const w=dtTaken(l);return w?'Taken by '+w:'Play darts';},act:()=>dtStart(l)});}
+const DT_W={icon:'👀',label:'Stop watching',act:()=>{P.sit=null;}};
+function dtPip(){let p=$('dtPip');const h=$('dtHud');if(!h)return;if(!p){p=document.createElement('div');p.id='dtPip';p.innerHTML='<div><canvas width="220" height="200"></canvas><i></i><b></b></div><div><canvas width="220" height="200"></canvas><i></i><b></b></div>';h.appendChild(p);}
+  const L=dtLanes(),key=JSON.stringify(L.map(o=>o&&[o.nm,o.h]));p.hidden=!document.body.classList.contains('dtWatch');if(p.hidden||key===DT.pk)return;DT.pk=key;
+  [...p.children].forEach((el,l)=>{const o=L[l],x=el.querySelector('canvas').getContext('2d'),C=100,R=96,r=k=>k/256*R*1.28;el.hidden=!o;if(!o)return;el.querySelector('b').textContent=dnNm(o.nm);el.className='l'+l;
+    x.clearRect(0,0,220,200);x.fillStyle='#141414';x.beginPath();x.arc(C,C,R,0,7);x.fill();
+    for(const [r1,r2,a,b2] of[[170,200,'#c0392b','#2f8f5a'],[110,170,'#1c1c26','#f1e4c8'],[95,110,'#c0392b','#2f8f5a'],[22,95,'#1c1c26','#f1e4c8']])for(let i=0;i<20;i++){const a0=(i-.5)/20*Math.PI*2-Math.PI/2,a1=(i+.5)/20*Math.PI*2-Math.PI/2;x.fillStyle=i%2?b2:a;x.beginPath();x.arc(C,C,r(r2),a0,a1);x.arc(C,C,r(r1),a1,a0,true);x.fill();}
+    x.fillStyle='#2f8f5a';x.beginPath();x.arc(C,C,r(22),0,7);x.fill();x.fillStyle='#c0392b';x.beginPath();x.arc(C,C,r(10),0,7);x.fill();
+    DT.plh=DT.plh||[];if(o.h&&o.h.length)DT.plh[l]=o.h;const hs=(o.h&&o.h.length?o.h:DT.plh[l])||[];hs.forEach((d,i)=>{const px=clamp(C+d[0]/.25*R*1.28,16,204),py=clamp(C-d[1]/.25*R*1.28,16,184);x.fillStyle=DT_COLS[i%3];x.strokeStyle='#3d2c5e';x.lineWidth=4;x.beginPath();x.arc(px,py,15,0,7);x.fill();x.stroke();
+      x.fillStyle='#3d2c5e';x.font='900 20px "Baloo 2",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),px,py+1);});
+    el.querySelector('i').textContent=hs.map(d=>'+'+d[2]).join('  ')||' ';});}   /* 👀 close-ups of both boards: numbered darts, their points underneath */
+function dtWatchEnd(){const L=dtLanes(),on=L.filter(Boolean);if(!on.length||!on.every(o=>o.e)){DT.wk='';return;}const key=JSON.stringify(on);if(key===DT.wk||UI.open)return;DT.wk=key;
+  const sc=o=>dtSum(o.rs),best=Math.max(...on.map(sc)),win=on.filter(o=>sc(o)===best),draw=on.length>1&&win.length>1;
+  const title=on.length<2?'🎯 '+esc(dnNm(on[0].nm))+': '+best:draw?'🤝 Draw!':'🏆 '+esc(dnNm(win[0].nm))+' wins!';
+  const card=(o,l)=>o?`<div class="dnRC dtRC ${l?'you':'me'}${!draw&&on.length>1&&sc(o)===best?' win':''}">${!draw&&on.length>1&&sc(o)===best?'<span class="crown">👑</span><span class="ribbon">WINNER</span>':''}<div class="nm">${esc(dnNm(o.nm))}</div><div class="sc">${sc(o)}</div><div class="dtRs">${[0,1,2].map(i=>`<span><b>${o.rs[i]!=null?o.rs[i]:'·'}</b>R${i+1}</span>`).join('')}</div></div>`:'';
+  openPanel(`<div class="dnResultHeader dnRB ${draw?'tie':'win'}"><div><div class="who">${title}<small class="dnSub">👀 You watched the game</small></div></div>${dnCalm()?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(24)+'</i>'}<div class="row dnResultActions"><button class="btn white" data-a="close">👋 Close</button></div></div>${card(L[0],0)}${card(L[1],1)}`,{bottom:true,cls:'dnres dtres'});SFX.yay();}   /* 👀 watchers get the same score screen (read only) */
+function dtWatch(){if(!dtLanes().some(Boolean)){SFX.no();toast('🎯 Nobody is playing darts right now.',2.2);return;}const L=LOC.mafia;
+  P.sit={x:L.ox+11.05,z:L.oz-4.6,yaw:.6,h:2.6,tg:DT_W,stand:1};P.x=P.sit.x;P.z=P.sit.z;P.yaw=.6;P.pitch=-.3;SFX.pop();toast('👀 Watching the darts!',1.6);}   /* a camera up high by the door: both players and both boards */
+function dtSpots(L){inter(L,{x:8.8,z:-5.3,r:1.0,icon:'👀',label:()=>dtLanes().some(Boolean)?'Watch darts':'Darts: nobody playing',act:dtWatch});for(const l of[0,1])inter(L,{x:DT_LX[l],z:-7.0,r:.95,icon:'🎯',label:()=>{const w=dtTaken(l);return w?'Taken by '+w:'Play darts';},act:()=>dtStart(l)});}
 /* --- start, tap, throw, leave --- */
 function dtStart(l){const L=LOC.mafia,w=dtTaken(l);if(w){SFX.no();toast('🎯 '+w+' is playing on this board!',2.4);return;}
   if(UI.open&&$('card').classList.contains('dtres'))closePanel();dtClear();
   Object.assign(DT,{place:0,all:[],on:true,l,ph:'h',mt:0,h:0,y:0,p:0,cur:[],rs:[],e:0,f:null,wait:0,after:null,ht:0});DT.g++;
   P.sit={x:L.ox+DT_LX[l],z:L.oz+DT_SZ,yaw:0,h:1.5,tg:DT_T,stand:1};P.x=P.sit.x;P.z=P.sit.z;P.yaw=0;P.pitch=DT_PITCH;
   try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}
-  document.body.classList.add('dtOn');dtHud(true);SFX.pop();toast('🎯 Tap when the line is on green!',2.4);}
+  document.body.classList.add('dtOn');dtHud(true);SFX.pop();}
 function dtTap(){if(!DT.on||UI.open)return;const v=dtVal();
   if(DT.ph==='h'||DT.ph==='v'){if(DT.ph==='h')DT.h=v;else DT.y=v;const g=Math.abs(v)<DT_GREEN;if(g)SFX.coin();else SFX.tap();dtYay(g?'Yay! 🎉':'');
     DT.ph=DT.ph==='h'?'v':'p';DT.mt=0;dtHudDraw(true);return;}
   if(DT.ph==='p'){DT.p=v;const ok=v>=.65&&v<=.8;if(ok)SFX.coin();else SFX.tap();dtYay(ok?'💪 Perfect!':'');dtThrow();}}
+const DT_DS=5;   /* a stuck dart's size: big enough to see from the doorway */
+function dtLabel(dx,dy,sc){const px=Math.hypot(dx,dy)/.25*256;if(!sc)return px<=276?'Oops! So close!':'Missed!';if(sc===50)return'BULL!';if(sc===25)return'Outer bull';return px>=170?'Double '+sc/2:px>=95&&px<=110?'Triple '+sc/3:'Single '+sc;}
+let DT_TG=null;
+function dtTrail(m){if(!DT_TG){DT_TG=new THREE.CylinderGeometry(1,1,1,8,1,true);DT_TG.translate(0,.5,0);}
+  const s=new THREE.Mesh(DT_TG,new THREE.MeshBasicMaterial({color:'#fff6b8',transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));s.visible=false;scene.add(s);m.userData.tr=s;m.userData.th=[];}   /* a thin glowing streak behind a flying dart */
+function dtTrailTick(m,end){const s=m.userData.tr;if(!s)return;if(end){scene.remove(s);s.material.dispose();m.userData.tr=null;dtSpark(m.position);return;}const H=m.userData.th;H.push(m.position.clone());if(H.length>5)H.shift();
+  const a=H[0],b=m.position,d=b.clone().sub(a),L=d.length();s.visible=L>.02;if(!s.visible)return;s.position.copy(a);s.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());s.scale.set(.012,L,.012);}
+function dtSpark(p){const r=new THREE.Mesh(new THREE.RingGeometry(.03,.05,20),new THREE.MeshBasicMaterial({color:'#ffe680',transparent:true,opacity:.95,depthWrite:false}));r.position.copy(p);r.position.z+=.03;scene.add(r);(DT.fx=DT.fx||[]).push({m:r,t:0});}   /* a ring of sparks where the dart goes in */
 function dtYay(s){const e=$('dtYay');if(!e)return;e.textContent=s;e.hidden=!s;e.style.animation='none';void e.offsetWidth;e.style.animation='';}
 function dtThrow(){const dx=dtAx(DT.h),dy=dtAx(DT.y)+dtDrop(DT.p);DT.ph='f';DT.k++;DT.f=[DT.k,Math.round(dx*1000)/1000,Math.round(dy*1000)/1000];DT.ht=0;dtHudDraw(true);
   const sc=mfDartScore(dx,dy),c=DT_COLS[DT.cur.length%3];
-  DT.wait=.16;DT.after=()=>{const a=dtHandPos(),b=dtHit(DT.l,dx,dy),m=mfDartMesh(c);m.scale.setScalar(1.4);m.position.copy(a);scene.add(m);if(DT.hand)DT.hand.visible=false;SFX.swish();
-    DT.fly.push({m,t:0,a,b,s0:1.4,rx:-.3-.08*DT.cur.length,ry:.2*(DT.cur.length-1),done:()=>{DT.stuck.push(m);DT.cur.push([dx,dy,sc]);DT.all.push([dx,dy,sc]);
-      if(sc>=50){SFX.yay();popText('BULL! 50','coin');}else if(sc>0){SFX.hit();popText('+'+sc,sc>=25?'coin':'');}else{SFX.no();popText('Miss!','');}
+  DT.wait=.16;DT.after=()=>{const a=dtHandPos(),b=dtHit(DT.l,dx,dy),m=mfDartMesh(c);m.scale.setScalar(1.2);m.position.copy(a);scene.add(m);dtTrail(m);if(DT.hand)DT.hand.visible=false;SFX.swish();
+    DT.fly.push({m,t:0,a,b,s0:1.2,rx:-.12,ry:0,done:()=>{m.position.z-=.02;DT.stuck.push(m);DT.cur.push([dx,dy,sc]);DT.all.push([dx,dy,sc]);
+      if(sc>=50)SFX.yay();else if(sc>0)SFX.hit();else SFX.no();DT.hit={p:b.clone(),t:1.3,txt:dtLabel(dx,dy,sc),sc};
       if(DT.cur.length<3){DT.wait=.55;DT.after=()=>{DT.ph='h';DT.mt=0;dtHudDraw(true);};return;}
       const tot=dtSum(DT.cur.map(d=>d[2]));DT.wait=1.3;DT.ph='d';dtHudDraw(true);
       DT.after=()=>{DT.rs.push(tot);DT.cur=[];for(const d of DT.stuck)dtFree(d);DT.stuck=[];
         if(DT.rs.length>=3){DT.ph='e';DT.e=1;const s=dtSum(DT.rs);if(s>DT.best)DT.best=s;DT.place=dtTopSave(s);dtHudDraw(true);dtResult(true);}
-        else{DT.ph='h';DT.mt=0;toast('🎯 Round '+(DT.rs.length+1)+' · faster!',1.8);dtHudDraw(true);}};
+        else{DT.ph='h';DT.mt=0;dtYay('Round '+(DT.rs.length+1)+' · faster! 🔥');dtHudDraw(true);}};
 }});};}
 function dtHit(l,dx,dy){const L=LOC.mafia,c=dtBoard(l),p=c.clone();p.x+=dx*MF_DBS;p.y+=dy*MF_DBS;
   if(Math.hypot(dx,dy)>.27){p.x=clamp(p.x,L.ox+6.45,L.ox+11.15);p.y=clamp(p.y,.1,2.6);p.z=L.oz+DT_BZ+.012;}return p;}
 function dtFree(m){if(!m)return;m.parent&&m.parent.remove(m);m.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material&&o.material.side===THREE.DoubleSide)o.material.dispose();}});}
-function dtClear(){for(const d of DT.stuck)dtFree(d);for(const f of DT.fly)dtFree(f.m);DT.stuck=[];DT.fly=[];}
+function dtClear(){for(const d of DT.stuck)dtFree(d);for(const f of DT.fly){dtTrailTick(f.m,true);dtFree(f.m);}DT.hit=null;DT.stuck=[];DT.fly=[];}
 function dtLeave(){DT.on=false;DT.ph='';DT.e=0;dtClear();if(DT.hand)DT.hand.visible=false;document.body.classList.remove('dtOn');dtHud(false);
   if(UI.open&&$('card').classList.contains('dtres'))closePanel();}
 function dtDown(e){if(!DT.on||!PLAYING||UI.open)return false;if(e.pointerType==='mouse'&&e.button!==0)return false;e.preventDefault();dtTap();return true;}
@@ -4433,17 +4464,23 @@ const DT_T={icon:'🎯',label:()=>DT.ph==='h'?'Stop ↔':DT.ph==='v'?'Stop ↕':
 ACT.dtagain=()=>{if(DT.l>=0)dtStart(DT.l);};
 ACT.dtbye=()=>{closePanel();if(P.sit&&P.sit.tg===DT_T){P.sit=null;P.z+=.35;}dtLeave();};
 /* --- your hand: a dart held at the bottom right of your view; it pulls back, then flies --- */
-function dtHandPos(){camera.updateMatrixWorld();const t=DT.ph==='f'?Math.min(1,DT.ht/.16):0;return new THREE.Vector3(.16,-.12+.05*t,-.6+.1*t).applyMatrix4(camera.matrixWorld);}
-function dtHandTick(dt){if(!DT.hand){const g=new THREE.Group(),d=mfDartMesh('#ff5d6c');d.scale.setScalar(1.1);g.add(d);g.userData.d=d;scene.add(g);DT.hand=g;}
+function dtHandPos(){camera.updateMatrixWorld();const t=DT.ph==='f'?Math.min(1,DT.ht/.16):0,up={h:0,v:.5,p:1,f:1}[DT.ph]||0;DT.hy=lerp(DT.hy||0,up,.2);const v=DT.ph==='h'||DT.ph==='v'?dtVal():0;
+  return new THREE.Vector3(.13+(DT.ph==='h'?.03*v:0),-.09+.06*DT.hy+(DT.ph==='v'?.025*v:0)+.05*t,-.55+.1*t).applyMatrix4(camera.matrixWorld);}   /* the hand comes up step by step and leans with the slider */
+function dtHandTick(dt){if(!DT.hand){const g=new THREE.Group(),d=mfDartMesh('#ff5d6c');d.scale.setScalar(1.2);g.add(d);g.userData.d=d;const sk=mat(Object.assign({},DEFAULT_LOOK,S.look||{}).skin||'#f2c7a5');
+    const fist=new THREE.Mesh(new THREE.SphereGeometry(.024,14,10),sk);fist.scale.set(1,.85,1.2);fist.position.set(.006,-.026,.1);g.add(fist);
+    const th=new THREE.Mesh(new THREE.SphereGeometry(.01,10,8),sk);th.scale.set(1,1,1.8);th.position.set(-.014,-.006,.084);g.add(th);scene.add(g);DT.hand=g;}   /* a small fist under the barrel, the thumb on the side; the dart points at the board */   /* a small toon hand pinching the barrel, a short sleeve cuff */
   const H=DT.hand,show=DT.on&&(DT.ph==='h'||DT.ph==='v'||DT.ph==='p'||(DT.ph==='f'&&!DT.fly.length&&DT.ht<.16));H.visible=show;if(!show)return;
   DT.ht+=dt;const c=DT_COLS[DT.cur.length%3];if(H.userData.c!==c){H.userData.c=c;H.userData.d.traverse(o=>{if(o.isMesh&&o.material&&o.material.side===THREE.DoubleSide)o.material.color.set(c);});}
-  H.position.copy(dtHandPos());H.quaternion.copy(camera.quaternion);H.rotateY(.45);H.rotateX(.3);if(DT.ph==='f')H.rotateX(.35*Math.min(1,DT.ht/.16));}
+  H.position.copy(dtHandPos());H.quaternion.copy(camera.quaternion);H.rotateY(.12);H.rotateX(.08);if(DT.ph==='f')H.rotateX(.7*Math.min(1,DT.ht/.16));}
 /* --- every frame (from the main loop, after the friends are posed) --- */
 function dtTick(dt){if(!LOC.mafia)return;dtPeers(dt);if(mfIn()&&!DTOP.tried)dtTopInit();
+  const w=!!(P.sit&&P.sit.tg===DT_W&&mfIn());if(w){P.yaw=.6;P.pitch=-.3;}if(w!==!!DT.wt){DT.wt=w;DT.pk='';if(!DT.on)dtHud(w);}if(w&&!DT.on){dtWatchEnd();dtPip();if(DT.hit){DT.hit.t-=dt;if(DT.hit.t<=0)DT.hit=null;}dtHudDraw(false);}document.body.classList.toggle('dtWatch',w);document.body.classList.toggle('dtAiming',DT.on&&'hvp'.includes(DT.ph||'x'));
   if(DT.on&&(!mfIn()||!(P.sit&&P.sit.tg===DT_T)))dtLeave();
   for(let k=DT.fly.length-1;k>=0;k--){const f=DT.fly[k];f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);
-    f.m.scale.setScalar(f.s0+(3.2-f.s0)*u);f.m.rotation.set(f.rx*u+(1-u)*.15,f.ry*u,0);if(u>=1){DT.fly.splice(k,1);f.done&&f.done();}}
-  if(DT.on){P.yaw=0;P.pitch=DT_PITCH;const sp=DT_SPD[Math.min(2,DT.rs.length)];
+    f.m.scale.setScalar(f.s0+(DT_DS-f.s0)*u);f.m.rotation.set(f.rx*u+(1-u)*.15,f.ry*u,0);dtTrailTick(f.m,u>=1);if(u>=1){DT.fly.splice(k,1);f.done&&f.done();}}
+  if(DT.hit){DT.hit.t-=dt;if(DT.hit.t<=0)DT.hit=null;}
+  if(DT.fx)for(let k=DT.fx.length-1;k>=0;k--){const f=DT.fx[k];f.t+=dt/.35;f.m.scale.setScalar(1+3*f.t);f.m.material.opacity=Math.max(0,.95*(1-f.t));if(f.t>=1){dtFree(f.m);f.m.material.dispose();DT.fx.splice(k,1);}}
+  if(DT.on){P.yaw=DT.l?.14:-.14;P.pitch=DT_PITCH-(innerHeight<500?.07:0);const sp=DT_SPD[Math.min(2,DT.rs.length)];
     if(DT.ph==='h'||DT.ph==='v')DT.mt+=dt*sp[0];else if(DT.ph==='p')DT.mt+=dt*sp[1];
     if(DT.wait>0){DT.wait-=dt;if(DT.wait<=0){DT.wait=0;const f=DT.after;DT.after=null;if(f)f();}}
     dtHandTick(dt);dtHudDraw(false);}
@@ -4455,61 +4492,60 @@ function dtPeers(dt){const seen=new Set();
     if(!q||q.av!==a.av){if(q)dtPeerDrop(q);q=DT.pv[a.peer]={av:a.av,k:d.k,g:d.g,ft:-1,fly:null,stuck:[],hk:''};const hd=mfDartMesh('#ff5d6c');hd.scale.setScalar(1.4);hd.position.set(0,-.58,.05);a.av.arms[0].add(hd);q.hand=hd;}
     const p=a.av,aim=d.ph==='h'||d.ph==='v'||d.ph==='p';
     if(d.k!==q.k){const nw=d.k>q.k&&d.g===q.g&&d.f&&d.f[0]===d.k;q.k=d.k;q.g=d.g;if(nw){q.ft=0;q.tgt=[d.f[1],d.f[2]];}}
-    let ax=null;if(q.ft>=0){q.ft+=dt;const t=q.ft;ax=t<.14?lerp(-2.35,-2.8,t/.14):t<.26?lerp(-2.8,-1.25,(t-.14)/.12):t<.7?lerp(-1.25,-2.0,(t-.26)/.44):null;
-      if(t>=.24&&!q.fly&&q.tgt){q.hand.visible=false;const s=q.hand.getWorldPosition(new THREE.Vector3()),m=mfDartMesh(DT_COLS[Math.min(2,(d.h||[]).length)]);m.scale.setScalar(1.6);m.position.copy(s);scene.add(m);q.fly={m,t:0,a:s,b:dtHit(d.l,q.tgt[0],q.tgt[1])};}
+    let ax=null;if(q.ft>=0){q.ft+=dt;const t=q.ft;ax=t<.16?lerp(-2.5,-3.05,t/.16):t<.28?lerp(-3.05,-1.0,(t-.16)/.12):t<.75?lerp(-1.0,-2.0,(t-.28)/.47):null;
+      if(t>=.24&&!q.fly&&q.tgt){q.hand.visible=false;const s=q.hand.getWorldPosition(new THREE.Vector3()),m=mfDartMesh(DT_COLS[Math.min(2,(d.h||[]).length)]);m.scale.setScalar(1.6);m.position.copy(s);scene.add(m);dtTrail(m);q.fly={m,t:0,a:s,b:dtHit(d.l,q.tgt[0],q.tgt[1])};}
       if(t>=.7)q.ft=-1;}
-    if(q.fly){const f=q.fly;f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);f.m.scale.setScalar(1.6+1.6*u);f.m.rotation.set(-.3*u,0,0);if(u>=1){dtFree(f.m);q.fly=null;q.hk='';}}
-    if(ax==null&&aim)ax=-2.35;
+    if(q.fly){const f=q.fly;f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);f.m.scale.setScalar(1.6+(DT_DS-1.6)*u);f.m.rotation.set(-.3*u,0,0);dtTrailTick(f.m,u>=1);if(u>=1){dtFree(f.m);q.fly=null;q.hk='';if(!DT.on){const s=mfDartScore(q.tgt[0],q.tgt[1]);DT.hit={p:f.b.clone(),t:2.2,txt:dtLabel(q.tgt[0],q.tgt[1],s),sc:s};}}}
+    if(ax==null&&aim)ax=-2.5;
     if(ax!=null&&!a.mv){p.arms[0].rotation.x=ax;p.arms[0].rotation.z=-.12;p.arms[1].rotation.x=-.35;p.arms[1].rotation.z=.25;p.legs[0].rotation.x=-.18;p.legs[1].rotation.x=.12;p.head.rotation.z=0;}
     q.hand.visible=aim&&q.ft<0&&!a.mv;if(q.hand.visible)q.hand.rotation.set(-p.arms[0].rotation.x-.15,Math.PI,0);
-    const hk=JSON.stringify([d.l,d.g,d.h]);if(hk!==q.hk&&!q.fly){q.hk=hk;for(const m of q.stuck)dtFree(m);q.stuck=(d.h||[]).map((x,i)=>{const m=mfDartMesh(DT_COLS[i%3]);m.position.copy(dtHit(d.l,x[0],x[1]));m.rotation.set(-.3-.08*i,.2*(i-1),0);scene.add(m);return m;});}}
+    const hk=JSON.stringify([d.l,d.g,d.h]);if(hk!==q.hk&&!q.fly){q.hk=hk;for(const m of q.stuck)dtFree(m);q.stuck=(d.h||[]).map((x,i)=>{const m=mfDartMesh(DT_COLS[i%3]);m.scale.setScalar(DT_DS);m.position.copy(dtHit(d.l,x[0],x[1]));m.position.z-=.02;m.rotation.set(-.12,0,0);scene.add(m);return m;});}}
   for(const k of Object.keys(DT.pv))if(!seen.has(k)){dtPeerDrop(DT.pv[k]);delete DT.pv[k];}}
-function dtPeerDrop(q){for(const m of q.stuck)dtFree(m);if(q.fly)dtFree(q.fly.m);dtFree(q.hand);}
+function dtPeerDrop(q){for(const m of q.stuck)dtFree(m);if(q.fly){dtTrailTick(q.fly.m,true);dtFree(q.fly.m);}dtFree(q.hand);}
 /* --- the chalk scoreboard on the wall: both lanes --- */
 function dtChalk(){dtTopDraw();const c=MFD.chalk;if(!c)return;const cols=dtLanes();const key=JSON.stringify([cols,DT.best]);if(key===DT.ck)return;DT.ck=key;
   const cv=c.userData.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#1f3b2c';x.fillRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
   x.strokeStyle='rgba(246,241,228,.5)';x.lineWidth=3;x.beginPath();x.moveTo(W/2+30,20);x.lineTo(W/2+30,H-20);x.moveTo(20,92);x.lineTo(W-20,92);x.stroke();
   x.font='800 30px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';['R1','R2','R3'].forEach((r,i)=>{x.textAlign='left';x.fillText(r,24,128+i*54);});x.fillText('=',30,302);x.textAlign='center';
-  for(let l=0;l<2;l++){const o=cols[l],cx=l?W*.79:W*.4;x.fillStyle=l?'#ffb3cf':'#8ff0d0';x.font='900 34px "Baloo 2",sans-serif';
-    let nm=o?String(o.nm):'🎯 '+(l+1);while(x.measureText(nm).width>190&&nm.length>3)nm=nm.slice(0,-2)+'…';x.fillText(o?nm:'🎯 '+(l+1),cx,52);
-    for(let i=0;i<3;i++){const v=o?(o.rs[i]!=null?o.rs[i]:i===o.rs.length?o.cur:null):null;x.fillStyle=i===(o?o.rs.length:-1)?'#ffd45c':'#f6f1e4';x.font='800 38px "Baloo 2",sans-serif';x.fillText(v==null?'·':String(v),cx,128+i*54);}
-    x.fillStyle='#f6f1e4';x.font='900 52px "Baloo 2",sans-serif';x.fillText(o?String(dtSum(o.rs)+(o.rs.length<3?o.cur:0)):'—',cx,302);}
-  x.fillStyle='#ffd45c';x.font='900 30px "Baloo 2",sans-serif';x.fillText('⭐ '+DT.best,W/2,360);c.userData.tex.needsUpdate=true;}
+  for(let l=0;l<2;l++){const o=cols[l],cx=l?W*.8:W*.42;x.fillStyle=l?'#ffb3cf':'#8ff0d0';let fz=36,nm=o?String(o.nm):'🎯 '+(l+1);do{x.font='900 '+fz+'px "Baloo 2",sans-serif';fz-=2;}while(x.measureText(nm).width>150&&fz>18);while(x.measureText(nm).width>150&&nm.length>3)nm=nm.slice(0,-2)+'…';x.fillText(nm,cx,52);
+    for(let i=0;i<3;i++){const v=o?(o.rs[i]!=null?o.rs[i]:i===o.rs.length?o.cur:null):null;x.fillStyle=i===(o?o.rs.length:-1)?'#ffd45c':'#f6f1e4';x.font='800 38px "Baloo 2",sans-serif';if(v!=null)x.fillText(String(v),cx,128+i*54);}
+    x.fillStyle='#f6f1e4';x.font='900 52px "Baloo 2",sans-serif';x.fillText(o?String(dtSum(o.rs)+(o.rs.length<3?o.cur:0)):'—',cx,302);if(o){x.font='800 24px "Baloo 2",sans-serif';x.fillStyle=o.e?'#ffd45c':'#bfe3cf';x.fillText(o.e?'FINAL':'round '+(o.rs.length+1)+' ▶',cx,346);}}
+  c.userData.tex.needsUpdate=true;}
 function mfDartDraw(){DT.ck='';dtChalk();}
 /* --- the screen: a score bar like the dance-off's, the three meters, an aim ring on the board, Leave --- */
 function dtHud(on){let h=$('dtHud');if(!h&&on){h=document.createElement('div');h.id='dtHud';h.hidden=true;
-    h.innerHTML=`<div id="dtTop"><div class="dtFace me"><b class="nm"></b><i class="sc">0</i></div><div class="dtMid"><span class="rd"></span><span class="ds"></span></div><div class="dtFace you"><b class="nm"></b><i class="sc">—</i></div></div>
-      <div id="dtH" class="dtM"><i class="g"></i><s></s><b></b><em>↔</em></div><div id="dtV" class="dtM"><i class="g"></i><s></s><b></b><em>↕</em></div><div id="dtP" class="dtM"><i class="g"></i><s></s><b></b><em>💪</em></div>
-      <div id="dtTip"></div><div id="dtYay" hidden></div><div id="dtAim"></div><button class="btn white" id="dtBye">👋 Leave</button>`;document.body.appendChild(h);h.querySelector('#dtBye').onclick=()=>ACT.dtbye();}
+    h.innerHTML=`<div id="dtTop"><div class="dtFace l0"><b class="nm"></b><i class="sc"></i><small class="r"></small></div><div class="dtMid"><span class="rd"></span><span class="ds"></span></div><div class="dtFace l1"><b class="nm"></b><i class="sc"></i><small class="r"></small></div></div>
+      <div id="dtsCard"><div class="st"><b class="n"></b><span class="lb"></span></div><div class="tp"></div><div id="dtsM"><div class="dtsBar"><i class="g"></i><b></b></div></div></div>
+      <div id="dtTip"></div><div id="dtYay" hidden></div><div id="dtAim"></div><div id="dtHitB" hidden></div><button class="btn white" id="dtBye">👋 Leave</button>`;document.body.appendChild(h);h.querySelector('#dtBye').onclick=()=>ACT.dtbye();}
   if(h)h.hidden=!on;DT.hk='';}
-function dtHudDraw(force){const h=$('dtHud');if(!h||h.hidden)return;const v=dtVal(),ph=DT.ph,fr=dtFriend();
-  const k=JSON.stringify([ph,DT.rs,DT.cur.length,dtMineSc(),fr?[fr.nm,dtPeerSc(fr.dt),fr.dt.e]:0,innerWidth,innerHeight]);
-  if(force||k!==DT.hk){DT.hk=k;const me=h.querySelector('.dtFace.me'),yo=h.querySelector('.dtFace.you');me.querySelector('.nm').textContent=dnNm(S.name||'You');me.querySelector('.sc').textContent=dtMineSc();
-    yo.hidden=!fr;if(fr){yo.querySelector('.nm').textContent=dnNm(fr.nm||'Friend');yo.querySelector('.sc').textContent=dtPeerSc(fr.dt)+(fr.dt.e?' ✔':'');}
-    h.querySelector('.rd').textContent='Round '+Math.min(3,DT.rs.length+(ph==='e'?0:1))+' / 3';h.querySelector('.ds').innerHTML=[0,1,2].map(i=>`<u class="${i<DT.cur.length?'used':''}" style="--c:${DT_COLS[i]}"></u>`).join('');
-    for(const [id,p] of[['dtH','h'],['dtV','v'],['dtP','p']]){const m=$(id),ord='hvp'.indexOf(p),cur='hvp'.indexOf(ph);m.classList.toggle('on',ph===p);m.classList.toggle('done',cur>ord||ph==='f'||ph==='d');m.hidden=ph==='e';}
-    const tip=$('dtTip');tip.textContent=ph==='h'?'Tap on green! ↔':ph==='v'?'Tap on green! ↕':ph==='p'?'Power! Tap in the green 💪':ph==='d'?'Round '+(DT.rs.length+1)+': '+dtSum(DT.cur.map(d=>d[2])):'';tip.hidden=!tip.textContent;}
-  const pos=(m,val,vert)=>{const b=m.querySelector('b');if(vert)b.style.top=((1-val)/2*100)+'%';else b.style.left=((val+1)/2*100)+'%';};
-  const pw=(m,val)=>{m.querySelector('b').style.top=((1-val)*100)+'%';};
-  const H=$('dtH'),V=$('dtV'),Pw=$('dtP');
-  if(ph==='h')pos(H,v,0);else{pos(H,DT.h,0);H.querySelector('s').style.left=((DT.h+1)/2*100)+'%';}
-  if(ph==='v')pos(V,v,1);else if(ph!=='h'){pos(V,DT.y,1);V.querySelector('s').style.top=((1-DT.y)/2*100)+'%';}else pos(V,-1,1);
-  if(ph==='p')pw(Pw,v);else if(ph==='f'||ph==='d')pw(Pw,DT.p);else pw(Pw,0);
-  H.querySelector('s').hidden=ph==='h';V.querySelector('s').hidden=ph==='h'||ph==='v';
-  /* the aim ring: where the dart would land now */
+const DT_STEP={h:['↔','Side','Tap on green!','hz'],v:['↕','Up','Tap on green!','vt'],p:['💪','Power','Tap in the green!','hz pw']};
+function dtScr(p){camera.updateMatrixWorld();p.project(camera);return[(p.x*.5+.5)*innerWidth,(-p.y*.5+.5)*innerHeight];}
+function dtHudDraw(force){const h=$('dtHud');if(!h||h.hidden)return;const v=dtVal(),ph=DT.ph,lanes=dtLanes();
+  const k=JSON.stringify([ph,DT.rs,DT.cur.length,lanes,DT.on&&dtRoomFriend(),innerWidth,innerHeight]);
+  if(force||k!==DT.hk){DT.hk=k;
+    for(let l=0;l<2;l++){const f=h.querySelector('.dtFace.l'+l),o=lanes[l];f.classList.toggle('mine',l===DT.l);f.classList.toggle('empty',!o);const fw=!o&&DT.on&&l!==DT.l?dtRoomFriend():null;f.hidden=!o&&!fw&&!(DT.on&&l===DT.l);
+      f.querySelector('.nm').textContent=o?dnNm(o.nm):fw?dnNm(fw):'Board '+(l+1);f.querySelector('.sc').textContent=o?dtSum(o.rs)+(o.rs.length<3?o.cur:0):fw?'—':'free';f.querySelector('.r').textContent=o?(o.e?'Final':'R'+(o.rs.length+1)+' · 🎯'+Math.min(3,(o.h||[]).length+1)):'';}
+    const sm=innerHeight<500,rn=Math.min(3,DT.rs.length+1),dn=Math.min(3,DT.cur.length+(ph==='d'?0:1));h.querySelector('.rd').textContent=!DT.on?(lanes.some(o=>o&&!o.e)?'👀 Watching':'Final'):ph==='e'?'Final':sm?'R'+rn+'/3 · 🎯'+dn+'/3':'Round '+rn+'/3 · dart '+dn+' of 3';h.querySelector('.ds').innerHTML=[0,1,2].map(i=>`<u class="${i<DT.cur.length?'used':''}" style="--c:${DT_COLS[i]}"></u>`).join('');
+    const S2=DT_STEP[ph],cd=$('dtsCard');cd.hidden=!S2;if(S2){cd.querySelector('.n').textContent=S2[0];cd.querySelector('.lb').textContent=S2[1];cd.querySelector('.tp').textContent=S2[2];$('dtsM').className=S2[3];cd.className=ph==='v'?'side':'hz';}
+    const tip=$('dtTip');tip.textContent=ph==='d'?'Round '+(DT.rs.length+1)+': '+dtSum(DT.cur.map(d=>d[2]))+' points':'';tip.hidden=!tip.textContent;}
+  const cd=$('dtsCard');if(!cd.hidden){
+    const b=cd.querySelector('.dtsBar b');b.style.left=ph==='h'?(v+1)/2*100+'%':'';b.style.top=ph==='v'?(1-v)/2*100+'%':'';b.style.width=ph==='p'?v*100+'%':'';
+    if(ph==='v'){const sd=DT.l?1:-1,e=dtScr(dtBoard(DT.l).add(new THREE.Vector3(sd*(.27*MF_DBS+.08),0,0)));cd.style.left=(sd>0?Math.min(innerWidth-cd.offsetWidth-8,e[0]+10):Math.max(8,e[0]-10-cd.offsetWidth))+'px';cd.style.top=e[1]+'px';}else{cd.style.left='';cd.style.top='';}cd.classList.toggle('in',ph==='p'?v>=.65&&v<=.8:Math.abs(v)<DT_GREEN);}
   const aim=$('dtAim');if(ph==='h'||ph==='v'||ph==='p'){const ax=dtAx(ph==='h'?v:DT.h),ay=ph==='h'?0:dtAx(ph==='v'?v:DT.y)+(ph==='p'?dtDrop(v):0);
-    const p=dtBoard(DT.l);p.x+=ax*MF_DBS;p.y+=ay*MF_DBS;camera.updateMatrixWorld();p.project(camera);aim.style.left=((p.x*.5+.5)*innerWidth)+'px';aim.style.top=((-p.y*.5+.5)*innerHeight)+'px';aim.hidden=false;aim.className=ph;}else aim.hidden=true;}
-/* --- the end: a score screen in the dance-off style (you / your friend, the winner gets the ribbon) --- */
+    const p=dtBoard(DT.l);p.x+=ax*MF_DBS;p.y+=ay*MF_DBS;const s=dtScr(p);aim.style.left=s[0]+'px';aim.style.top=s[1]+'px';aim.hidden=false;}else aim.hidden=true;
+  const hb=$('dtHitB');if(DT.hit&&ph!=='d'){const s=dtScr(DT.hit.p.clone());hb.hidden=false;hb.className=DT.hit.sc>=50?'bull':DT.hit.sc>=25?'gold':DT.hit.sc?'':'miss';hb.innerHTML=esc(DT.hit.txt)+'<b>+'+DT.hit.sc+'</b>';hb.style.left=(s[0]+22)+'px';hb.style.top=s[1]+'px';}else hb.hidden=true;}
+/* --- the end: a score screen in the dance-off style; board 1 on the left, board 2 on the right on every screen; a draw is a draw --- */
 function dtResult(fresh){const fr=dtFriend(),d=fr&&fr.dt,mine=dtSum(DT.rs),th=d?dtPeerSc(d):0,both=!!d&&d.e,res=!both?0:mine>th?1:mine<th?-1:2;
-  const key=JSON.stringify([mine,d?[fr.nm,th,d.e,d.rs]:0]);if(!fresh&&key===DT.rk)return;DT.rk=key;
-  const nm=d?esc(dnNm(fr.nm||'Friend')):'';
-  const title=!d?'🎯 '+mine+' points!':!both?'🎯 You: '+mine:res===1?'<span class="dnWinCrown" aria-hidden="true">👑</span> You win!':res===-1?'🏆 '+nm+' wins!':'🤝 A tie!';
-  const note=(DT.place?'🏆 New high score! #'+DT.place+' in the Top 10. ':'')+(!d?(mine>=DT.best&&mine>0?'⭐ Your best yet!':'⭐ Best: '+DT.best):!both?nm+' is still throwing… 🎯':res===-1?'💛 Nice try!':'Great throwing!');
-  const card=(who,sc,rs,win,side,wait)=>`<div class="dnRC dtRC ${side}${win?' win':''}">${win?'<span class="ribbon">WINNER</span>':''}<div class="nm">${who}</div><div class="sc">${sc}</div>
+  const key=JSON.stringify([mine,d?[fr.nm,th,d.e,d.rs]:0,DTOP.on&&dtTop()]);if(!fresh&&key===DT.rk)return;DT.rk=key;
+  const TL=dtTop();if(DT.place)DT.place=TL.some(e=>e.k===bdMe())?1+TL.filter(e=>e.s>mine).length:0;const nm=d?esc(dnNm(fr.nm||'Friend')):'',shared=DT.place&&TL.filter(e=>e.s===mine).length>1;   /* my place, live: a friend's higher score can arrive later */
+  const title=!d?'🎯 '+mine+' points!':!both?'🎯 You: '+mine:res===1?'<span class="dnWinCrown" aria-hidden="true">👑</span> You win!':res===-1?'🏆 '+nm+' wins!':'🤝 Draw!';
+  const top0=DT.place;const top=DT.place?'<b class="dtTopLine">🏆 '+(shared?'Top 10: you share #'+DT.place+'!':'New high score! #'+DT.place+' in the Top 10')+'</b>':'';const note=(!d?(mine>=DT.best&&mine>0?'⭐ Your best yet!':'⭐ Best: '+DT.best):!both?nm+' is still throwing… 🎯':res===-1?'💛 Nice try!':res===2?'':'Great throwing!');
+  const card=(who,sc,rs,rib,l,wait)=>`<div class="dnRC dtRC ${l?'you':'me'}${rib==='WINNER'?' win':''}${rib==='DRAW'?' draw':''}">${rib==='WINNER'?'<span class="crown">👑</span>':''}${rib?'<span class="ribbon">'+rib+'</span>':''}<div class="nm">${who}</div><div class="sc">${sc}</div>
     <div class="cb">${wait?'🎯 throwing…':'⭐ Best round <b>'+Math.max(0,...rs.map(x=>+x||0))+'</b>'}</div><div class="dtRs">${[0,1,2].map(i=>`<span><b>${rs[i]!=null?rs[i]:'·'}</b>R${i+1}</span>`).join('')}</div></div>`;
-  const cards=card('You',mine,DT.rs,res===1,'me',false)+(d?card(nm,th,d.rs,res===-1,'you',!d.e):'');
-  const html=`<div class="dnResultHeader dnRB ${res===1?'win':res===-1?'lose':'tie'}"><div><div class="who${res===1&&!dnCalm()?' dnResultsWin':''}" style="--c:${res===-1?'#ffb7d6':'#ffe08a'}">${title}<small class="dnSub">${note}</small></div></div>
-    ${dnCalm()||!(res===1||!d)?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(18)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dtagain">↻ Again</button><button class="btn white" data-a="dtbye">👋 Done</button></div></div>${cards}`;
+  const rib=w=>w?'WINNER':'';
+  const cs=[card(esc(dnNm(S.name||'You'))+' <small>(you)</small>',mine,DT.rs,rib(res===1),DT.l,false)];if(d)cs.push(card(nm,th,d.rs,rib(res===-1),d.l,!d.e));
+  const html=`<div class="dnResultHeader dnRB ${res===1?'win':res===-1?'lose':'tie'}"><div><div class="who${res===1&&!dnCalm()?' dnResultsWin':''}" style="--c:${res===-1?'#ffb7d6':'#ffe08a'}">${title}${top0?'':'<small class="dnSub">'+note+'</small>'}</div>${top}</div>
+    ${dnCalm()||!(res===1||res===2||!d||DT.place)?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(48)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dtagain">↻ Again</button><button class="btn white" data-a="dtbye">👋 Done</button></div></div>${cs.join('')}`;
   if(fresh){SFX.yay();openPanel(html,{bottom:true,lock:true,cls:'dnres dtres'});}else $('card').innerHTML=html;}
 /* ===== end of DARTS 2 ===== */
 const MF_LEAVE_T={icon:'👋',label:'Leave the table',act:()=>{mfLeaveGame();P.sit=null;}};   /* (Codex 04) at the Mafia table the action button leaves, it doesn't 'stand up' and sit you back down */
@@ -4541,8 +4577,8 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
   for(const [x,z,ry] of[[13.29,-3.0,-Math.PI/2],[5.31,-3.0,Math.PI/2],[7.0,3.99,Math.PI],[11.6,3.99,Math.PI]])own(mfMSconce(),x,0,z,ry);
   /* 🃏 Card Room: a real dartboard, cards on the table, paintings */
   for(const x of DT_LX){const d=own(mfMDart(),x,MF_DBY,DT_BZ,0);d.scale.setScalar(MF_DBS);MFD.board.push(d);}   /* 🎯 Darts 2: two boards side by side (owner 5 Dec) */
-  MFD.chalk=own(mfMChalk(),6.31,1.55,-6.3,Math.PI/2);MFD.top=own(dtMTop(),8.8,1.6,DT_BZ+.03,0);mfDartDraw();   /* 🏆 Darts 2: the Top 10 board between the two dartboards */
-  own(mfMPainting('ronner-kittens',1.2,.74),11.29,1.65,-7.0,-Math.PI/2);own(mfMPainting('trophy',.6,.5),11.29,1.6,-8.9,-Math.PI/2);
+  MFD.chalk=own(mfMChalk(),6.31,1.6,-6.3,Math.PI/2);MFD.chalk.scale.setScalar(1.3);MFD.top=own(dtMTop(),11.24,1.7,-8.9,-Math.PI/2);MFD.top.scale.setScalar(1.25);{const s=own(dtMSign(),10.95,2.5,-10.25,0);s.scale.setScalar(1.3);}mfDartDraw();   /* 🏆 Darts 2: the Top 10 board between the two dartboards */
+  own(mfMPainting('ronner-kittens',1.2,.74),11.29,1.65,-7.0,-Math.PI/2);own(mfMPainting('trophy',.6,.5),8.8,1.95,-10.27,0);
   for(const [x,z,ry] of[[11.29,-5.3,-Math.PI/2],[6.31,-7.65,Math.PI/2]])own(mfMSconce(),x,0,z,ry);}
 
 /* --- the bots in the room (everyone draws them from the shared seats) --- */
@@ -4550,16 +4586,17 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
 function mfPhrase(pi,tgt,v){const cat=MF_PH[Math.floor(pi/100)],t=cat&&cat[1][pi%100];if(!t)return'';const s=tgt&&v.seats.find(x=>x.k===tgt);return t.replace('{p}',s?dnNm(s.nm):'someone');}
 function mfChat(v){if(!v)return;const add=(who,n,pi,tgt)=>{const key=who+'|'+n;if(MF.seen.has(key))return;MF.seen.add(key);const s=v.seats.find(x=>x.k===who);if(!s)return;
     const txt=mfPhrase(pi,tgt,v);if(!txt)return;MF.log.push({who:s.nm,txt,ghost:!s.al,t:performance.now()});if(MF.log.length>40)MF.log.shift();
-    if(tgt){const c=Math.floor(pi/100);if(c<=1)MF.react={k:tgt,t:performance.now(),e:c===0?['😱','😳','🙀'][pi%3]:['😊','🥹','😌'][pi%3]};}   /* the accused gasps, the defended smiles */
+    if(tgt&&v.ph==='day'){const c=Math.floor(pi/100);if(c===0)MF.arrow={a:v.seats.indexOf(s),b:v.seats.findIndex(x=>x.k===tgt),t:performance.now()};if(c<=1)MF.react={k:tgt,t:performance.now(),e:c===0?['😱','😱','🙀'][pi%3]:['😊','🥹','😌'][pi%3]};}   /* the accused gasps, the defended smiles */
     if(!s.b&&tgt&&Math.floor(pi/100)===0)MF.hacc.push([v.d,tgt,pi%100===12?3:pi%100===13?-3:1]);   /* the regulars listen to real players too */
+    if(s.b){const bi=MF_BOTS.findIndex(b=>b[0]===s.nm),q=MF.npcPos&&MF.npcPos[bi];if(q&&q.p)q.p.wave=1.2;}   /* a regular waves a hand while talking */
     const i=v.seats.indexOf(s);MF.bubbles=MF.bubbles.filter(b=>b.i!==i);MF.bubbles.push({i,txt,t:performance.now()});if(MF.bubbles.length>3)MF.bubbles.shift();   /* one bubble per seat, 3 at most */if(who!==mfMe())SFX.talk();};
   for(const b of v.bc)add(b[1],'b'+b[0],b[2],b[3]);
   for(const s of v.seats){if(s.b)continue;const c=s.k===mfMe()?MF.mine.c:s.k===v.host?((MP.peers.get(v.host)||{}).mf||{}).c:((MP.peers.get(s.k)||{}).mf||{}).c;if(Array.isArray(c))for(const m of c)if(Array.isArray(m))add(s.k,m[0],m[1],m[2]);}}
 function mfBubbles(){let host=$('mfBub');if(!host){host=document.createElement('div');host.id='mfBub';document.body.appendChild(host);}
   if(!mfIn()){host.innerHTML='';return;}const now=performance.now(),L=LOC.mafia,v3=new THREE.Vector3();
   MF.bubbles=MF.bubbles.filter(b=>now-b.t<5200);
-  const phoneGame=innerHeight<500&&document.body.classList.contains('mfGame');   /* a sideways phone in a game: only the newest 2 bubbles, so they don't pile up */
-  host.innerHTML=(phoneGame?MF.bubbles.slice(-2):MF.bubbles).map(b=>{const q=b.n!=null?MF.npcPos&&MF.npcPos[b.n]:null,s=q?{x:L.ox+q.x,z:L.oz+q.z}:L.seats[b.i];if(!s)return'';v3.set(s.x,q&&!q.sit?2.05:(document.body.classList.contains('mfGame')?2.3:1.75),s.z).project(camera);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1)return'';
+  const phoneGame=innerHeight<500&&document.body.classList.contains("mfGame");   /* a sideways phone in a game: only the newest 2 bubbles, so they don't pile up */
+  host.innerHTML=(phoneGame?MF.bubbles.slice(-1):MF.bubbles).map(b=>{const q=b.n!=null?MF.npcPos&&MF.npcPos[b.n]:null,s=q?{x:L.ox+q.x,z:L.oz+q.z}:L.seats[b.i];if(!s)return'';v3.set(s.x,q&&!q.sit?2.05:(document.body.classList.contains('mfGame')?2.3:1.75),s.z).project(camera);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1)return'';
     const ui=$('mfUi'),r=ui&&ui.offsetParent&&ui.getBoundingClientRect(),maxX=r&&r.left>innerWidth*.3?r.left-110:innerWidth-110,maxY=r&&r.left<=innerWidth*.3?r.top-10:innerHeight-10;let x=clamp((v3.x*.5+.5)*innerWidth,110,maxX),y=clamp((-v3.y*.5+.5)*innerHeight,96,maxY);const tg=b.n==null&&document.body.classList.contains('mfGame')&&document.querySelector(`#mfTags [data-i="${b.i}"]`);if(tg&&tg.style.display!=='none'){const r=tg.getBoundingClientRect();x=clamp(r.left+r.width/2,innerHeight<500?100:135,innerWidth-(innerHeight<500?100:135));y=tg.classList.contains('edge')?r.top-2:Math.max(r.bottom,innerHeight<500?150:170);b._tg=tg;}   /* in a game a bubble sits right on its speaker's name tag */   /* bubbles stay off the top bar and the panel */const k=MF.bubbles.indexOf(b),yy=y+(MF.bubbles.slice(0,k).filter(o=>Math.abs((o._x||0)-x)<200&&Math.abs((o._y||0)-y)<40).length)*(tg?-34:40);b._x=x;b._y=y;const vv=b._tg&&mfView(),sn=vv&&vv.seats[b.i];return`<div class="mfB${b._tg?' nm':''}" style="left:${Math.round(x)}px;top:${Math.round(yy)}px;opacity:${Math.min(1,(5200-(now-b.t))/600)}">${sn?`<b>${esc(dnNm(sn.nm).split(' ')[0])}</b>`:''}${esc(b.txt)}</div>`;}).join('');
   if(document.body.classList.contains('mfGame')){const on=new Set(MF.bubbles.filter(b=>b._tg).map(b=>String(b.i)));for(const t of document.querySelectorAll('#mfTags .mfTag'))t.classList.toggle('talk',on.has(t.dataset.i));}}
 /* --- the panel --- */
@@ -4617,7 +4654,7 @@ function mfUiDraw(force){const el=$('mfUi');if(!el)return;const v=mfView();if(!v
   const log=MF.log.slice(-8).map(l=>`<div class="mfL${l.ghost?' ghost':''}"><b>${esc(dnNm(l.who))}:</b> ${esc(l.txt)}</div>`).join('');
   el.className=(ph==='roles'?'roles ':ph==='end'?'end ':'')+'ph-'+ph;
   const wme=ph==='end'&&v.win&&v.seats.find(s=>s.k===mfMe()),won=wme&&(wme.r==='m')===(v.win==='mafia');
-  el.innerHTML=`${wme?`<div class="mfWinHd ${won?'win':'lose'}"><i>${v.win==='town'?'🏮':'🎩'}</i><div><b>${won?'You win! 🎉':'Good game! 💪 Next time!'}</b><span>${v.win==='town'?'The town wins!':'The Mafia wins!'}</span></div></div>`:''}<div class="mfTop"><div><b>${title}</b>${left&&ph!=='lobby'&&ph!=='end'&&ph!=='gather'?`<span class="mfTime">${left}s</span>`:''}</div><div class="mfHint">${hint}</div></div>
+  el.innerHTML=`${wme?`<div class="mfWinHd ${won?'win':'lose'}"><i>${v.win==='town'?'🏮':'🎩'}</i><div><b>${won?'You win! 🎉':'Good game! 💪'}</b><span>${v.win==='town'?'The town wins!':'The Mafia wins!'}</span></div></div>`:''}<div class="mfTop"><div><b>${title}</b>${left&&ph!=='lobby'&&ph!=='end'&&ph!=='gather'?`<span class="mfTime">${left}s</span>`:''}</div><div class="mfHint">${hint}</div></div>
     <div class="mfMid"><div class="mfSeats">${seats}</div><div class="mfLog">${log||'<div class="mfL dim">The room is quiet…</div>'}</div></div>
     ${chat?`<div class="mfChat">${chat}</div>`:''}<div class="mfBtns">${actions}</div>`;}
 /* --- the room's light: one warm lamp over the table, darker at night in the game --- */
@@ -4634,14 +4671,17 @@ function mfCanPick(v,s){const me=v.seats.find(x=>x.k===mfMe());if(!me||!me.al||!
   if(MF.ui.need!=null)return v.ph==='day'&&!mine;
   if(v.ph==='night')return me.r!=='t'&&(me.r==='d'||!mine)&&!(me.r==='m'&&s.r==='m')&&!MF.act.np;
   if(v.ph==='vote')return !mine&&!MF.act.vt;return false;}
+function mfReveal(v,me){const old=$('mfRev');if(old)old.remove();const won=(me.r==='m')===(v.win==='mafia'),d=document.createElement('div');d.id='mfRev';   /* the big reveal: every secret role flips over, then the result panel slides in */
+  d.innerHTML=`<div class="rh ${won?'win':'lose'}"><i>${v.win==='town'?'🏮':'🎩'}</i><b>${won?'You win! 🎉':'You lose! 🥲'}</b><span>${v.win==='town'?'The town wins!':'The Mafia wins!'}</span></div>${v.ev?`<div class="rw">${esc(v.ev.replace(/^The (town|Mafia) wins! */,''))}</div>`:''}<div class="rr">${v.seats.map((s,j)=>{const R=MF_ROLES[s.r]||{i:'❔',n:'',c:'#fff'};return`<div class="rc${s.r==='m'?' m':''}${s.k===mfMe()?' me':''}${s.al?'':' out'}" style="animation-delay:${.15+j*.07}s;--rc:${R.c}">${s.k===mfMe()?'<u>YOU</u>':''}<i>${R.i}</i>${s.al?'<s class="in">✅ still in</s>':`<s>${s.how==='v'?'🗳️ voted out':'🌙 caught'}</s>`}<b>${esc(dnNm(s.nm).split(' ')[0])}</b><em>${R.n}</em></div>`;}).join('')}</div>`;
+  document.body.appendChild(d);document.body.classList.add('mfRevOn');setTimeout(()=>{d.classList.add('out');document.body.classList.remove('mfRevOn');setTimeout(()=>d.remove(),600);},4200);}
 function mfConfetti(){const old=$('mfConf');if(old)old.remove();const d=document.createElement('div');d.id='mfConf';d.innerHTML=Array.from({length:44},(_,j)=>`<i style="left:${(j*23%100)}%;background:${['#ffd45c','#ff5d6c','#5fd0ff','#7ee08a','#c58cff'][j%5]};animation-delay:${(j%11)*.12}s;animation-duration:${2.2+(j%5)*.3}s"></i>`).join('');document.body.appendChild(d);setTimeout(()=>d.remove(),4500);}
-const _mfV=new THREE.Vector3(),_mfGhostC=new THREE.Color('#9fd0ff');
+MF.hid=new Set();const _mfR=new THREE.Vector3(),_mfV=new THREE.Vector3(),_mfGhostC=new THREE.Color('#9fd0ff');
 function mfPick(k){const v=mfView();if(!v)return false;const s=v.seats.find(x=>x.k===k);if(!mfCanPick(v,s))return false;
   if(MF.ui.need!=null){const pi=MF.ui.need;MF.ui.need=null;mfSay(pi,k);mfBanner('👉','You accused '+esc(dnNm(s.nm))+'!','','say');}else{mfAct(v.ph==='night'?'np':'vt',k);mfBanner('✅',(v.ph==='night'?'Your pick: ':'You voted: ')+esc(dnNm(s.nm).split(' ')[0]),'','say');}SFX.pop();MF.hudSig='';return true;}
 function mfEmo(c){const v=mfView();if(!v)return;const me=v.seats.find(s=>s.k===mfMe());if(!me)return;const ghost=!me.al;if(ghost)c=MF_GHOST_CAT;
   const L=MF_PH[c][1],want=c===0,js=L.map((t,j)=>t.includes('{p}')===want?j:-1).filter(j=>j>=0),j=js[(MF.n+v.d)%js.length];   /* a different line each time, same kind */
   if(want){MF.ui.need=c*100+j;SFX.tap();}else{MF.ui.need=null;mfSay(c*100+j);}MF.hudSig='';}
-function mfPlayOff(){for(const id of['mfHud','mfTags','mfLids','mfFly']){const e=$(id);if(e)e.remove();}mfShutEyes(null);const L=LOC.mafia;if(L&&L.mfRing)for(const m of L.mfRing)m.visible=false;if(L&&L.mfSpot)L.mfSpot.visible=false;}
+function mfPlayOff(){if(MF.hid){for(const r of MF.hid)r.visible=true;MF.hid.clear();}for(const id of['mfHud','mfTags','mfLids','mfFly','mfArr']){const e=$(id);if(e)e.remove();}mfShutEyes(null);const L=LOC.mafia;if(L&&L.mfRing)for(const m of L.mfRing)m.visible=false;if(L&&L.mfSpot)L.mfSpot.visible=false;}
 function mfPlayClick(e){const b=e.target.closest('[data-mfp]');if(!b)return;e.preventDefault();e.stopPropagation();const [k,a]=b.dataset.mfp.split(':');const v=mfView();
   if(k==='pick')mfPick(a);else if(k==='emo')mfEmo(+a);else if(k==='rd')mfAct('rd',1);else if(k==='skip')mfAct('vt','skip');else if(k==='end'){if(!MF.g);else if(MF.endSure&&performance.now()-MF.endSure<3000){MF.endSure=0;mfEndGame();}else{MF.endSure=performance.now();MF.hudSig='';setTimeout(()=>{MF.hudSig='';},3100);}}   /* End game asks once: tap again within 3 s */else if(k==='leave'){mfLeaveGame();P.sit=null;}else if(k==='x'){MF.ui.need=null;}
   MF.hudSig='';}
@@ -4661,8 +4701,8 @@ function mfPlay(v){const on=mfGameOn(v);document.body.classList.toggle('mfGame',
   if(!on){if($('mfHud')||$('mfTags'))mfPlayOff();document.body.classList.remove('mfSleep');return;}
   if(document.pointerLockElement)document.exitPointerLock();   /* the mouse is for tapping people now */
   const me=v.seats.find(s=>s.k===mfMe()),ph=v.ph,L=LOC.mafia,now=realMs(),left=Math.max(0,Math.ceil((v.t-now)/1000)),R=me.r&&MF_ROLES[me.r],ghost=!me.al;
-  const sleep=ph==='night'&&me.al&&me.r==='t';document.body.classList.toggle('mfSleep',sleep);document.body.classList.toggle('mfVote',ph==='vote');
-  {let lids=$('mfLids');if(!lids){lids=document.createElement('div');lids.id='mfLids';lids.innerHTML='<i></i><i></i><div class="sky">'+Array.from({length:28},(_,j)=>`<s style="left:${(j*37%100)}%;top:${(j*53%46)+3}%;animation-delay:${(j%7)*.4}s;font-size:${10+j%4*5}px">✦</s>`).join('')+'<s class="shoot">☄️</s></div><span class="mn">🌙</span><b>😴</b><em>Zzz… the Mafia is choosing.<br>Wait for morning!</em><span class="st">✦ ✧ ✦ ✧ ✦</span><button class="sheep" aria-label="sheep">🐑</button><div class="cnt">Tap the sheep! 🐑 × <b>0</b></div>';lids.addEventListener('pointerdown',e=>{if(!e.target.closest('.sheep'))return;e.preventDefault();MF.sheep=(MF.sheep||0)+1;const c=lids.querySelector('.cnt b');if(c)c.textContent=MF.sheep;SFX.pop();const sp=document.createElement('span');sp.className='pf';sp.textContent=['✨','💤','⭐','💫'][MF.sheep%4];sp.style.left=e.clientX+'px';sp.style.top=e.clientY+'px';lids.appendChild(sp);setTimeout(()=>sp.remove(),900);});document.body.appendChild(lids);}}
+  const sleep=ph==='night'&&me.al&&me.r==='t';document.body.classList.toggle('mfSleep',sleep);document.body.classList.toggle('mfVote',ph==='vote'||ph==='verdict');
+  {let lids=$('mfLids');if(!lids){lids=document.createElement('div');lids.id='mfLids';lids.innerHTML='<i></i><i></i><div class="sky">'+Array.from({length:28},(_,j)=>`<s style="left:${(j*37%100)}%;top:${(j*53%46)+3}%;animation-delay:${(j%7)*.4}s;font-size:${10+j%4*5}px">✦</s>`).join('')+'<s class="shoot">☄️</s></div><span class="mn">🌙</span><b>😴</b><em>Zzz… the Mafia is choosing.<br>Wait for morning!</em><span class="st">✦ ✧ ✦ ✧ ✦</span><button class="sheep" aria-label="sheep">🐑<u class="tp">tap!</u></button><div class="aw">Awake now: <u>🎩 Mafia</u><u>🩺 Doctor</u><u>🔍 Detective</u></div><div class="cnt">🐑 <b>0</b> / 5 → ⭐ <span class="go">0</span></div>';lids.addEventListener('pointerdown',e=>{if(!e.target.closest('.sheep'))return;e.preventDefault();MF.sheep=(MF.sheep||0)+1;const c=lids.querySelector('.cnt b');if(c)c.textContent=MF.sheep%5;const g=lids.querySelector('.cnt .go');if(g)g.textContent=Math.floor(MF.sheep/5);SFX.pop();const sp=document.createElement('span');sp.className='pf';sp.textContent=['✨','💤','⭐','💫'][MF.sheep%4];sp.style.left=e.clientX+'px';sp.style.top=e.clientY+'px';lids.appendChild(sp);setTimeout(()=>sp.remove(),900);if(MF.sheep%5===0){const w=document.createElement('div');w.className='ms';w.textContent='⭐ +1 star!';lids.appendChild(w);SFX.yay();setTimeout(()=>w.remove(),1600);}});document.body.appendChild(lids);}}
   mfShutEyes(ph==='night'&&me.al&&me.r!=='t'?v.seats.filter(s=>s.k!==mfMe()).map(s=>s.b?'b'+MF_BOTS.findIndex(b=>b[0]===s.nm):s.k):null);
   let hud=$('mfHud'),tags=$('mfTags');if(!$('mfFly')){const f=document.createElement('div');f.id='mfFly';f.innerHTML=Array.from({length:14},(_,j)=>`<i style="left:${(j*29%92)+4}%;top:${(j*41%60)+18}%;animation-delay:${(j%5)*.7}s;animation-duration:${5+j%4}s"></i>`).join('');document.body.appendChild(f);}
   if(!hud){hud=document.createElement('div');hud.id='mfHud';document.body.appendChild(hud);hud.addEventListener('pointerdown',mfPlayClick);}
@@ -4675,28 +4715,34 @@ function mfPlay(v){const on=mfGameOn(v);document.body.classList.toggle('mfGame',
     let tip='';
     if(ph==='night')tip=ghost?'👻 Ghost: watch':me.r==='t'?'😴 Eyes closed':MF.act.np?'✅ Done':me.r==='m'?'👆 Tap who to catch':me.r==='d'?'👆 Tap who to protect':'👆 Tap who to check';
     else if(ph==='day')tip=MF.ui.need!=null?'👆 Tap who to accuse':ghost?'👻 You\'re out: say Boo!':MF.act.rd?'✅ Waiting…':'Talk!';
-    else if(ph==='roles')tip='🃏 Your secret role';
     else if(ph==='vote')tip=ghost?'👻 Ghost: watch':MF.act.vt?'✅ Voted':'👆 Tap who to vote out';
-    if(R)tip=`<span class="mfRole" style="color:${R.c}">${R.i} ${R.n}</span>`+(tip?' · '+tip:'');   /* your role always shows in the pill */
+    if(R)tip=`<span class="mfRole" style="color:${R.c}">${ph==='roles'?'Your role: ':''}${R.i} ${R.n}</span>`+(tip?' · '+tip:'');   /* your role always shows in the pill */
     let btns='';
     if(ph==='day'&&!ghost){btns=MF.ui.need!=null?`<button class="mfE x" data-mfp="x">✕<small>Back</small></button>`:MF_EMO.map(([c,e])=>`<button class="mfE" data-mfp="emo:${c}">${e}<small>${['Accuse','Defend','Agree','Hmm…'][c]}</small></button>`).join('');btns+=MF.act.rd?'':`<button class="mfE go" data-mfp="rd">✅<small>Ready</small></button>`;}
     else if(ph==='day'&&ghost)btns=`<button class="mfE" data-mfp="emo:${MF_GHOST_CAT}">👻<small>Boo</small></button>`;
     else if(ph==='vote'&&!ghost&&!MF.act.vt)btns=`<button class="mfE" data-mfp="skip">🙅<small>Skip</small></button>`;
     else if(ph==='night'&&!ghost&&me.r==='d'&&!MF.act.np)btns=`<button class="mfE" data-mfp="pick:${esc(mfMe())}">🛡️<small>Me</small></button>`;   /* the Doctor can protect themself, as the role card says (hunt 13 C03) */
     const endB=`<div class="mfTop">${MF.g?`<button class="mfE end" data-mfp="end">🛑 ${MF.endSure&&performance.now()-MF.endSure<3000?'Sure? Tap again':'End game'}</button>`:''}<button class="mfE end" data-mfp="leave">👋 Leave</button></div>`;
-    hud.innerHTML=`<div class="mfPill">${icon}${left>0?`<b>⏱ ${left}s</b>`:''}${tip?`<i>${tip}</i>`:''}</div>${mafia&&ph==='night'&&v.mp.length?`<div class="mfNote team"><b>🤫 Mafia team</b>${v.mp.map(x=>{const a=v.seats.find(q=>q.k===x[0]),b=v.seats.find(q=>q.k===x[1]);return a&&b?`<span>${x[0]===mfMe()?'Your pick':esc(dnNm(a.nm).split(' ')[0])+' picks'}: 🎯 ${esc(dnNm(b.nm).split(' ')[0])}</span>`:'';}).join('')}</div>`:''}${myCk.length&&ph!=='roles'?`<div class="mfNote"><b>🔍 My notes</b>${myCk.map(c=>{const t=v.seats.find(x=>x.k===c[1]);return t?`<span class="${c[2]?'bad':'ok'}">${esc(dnNm(t.nm).split(' ')[0])}: ${c[2]?'🎩 Mafia!':'✅ not Mafia'}</span>`:'';}).join('')}</div>`:''}${(ph==='dawn'||ph==='verdict')&&v.ev?`<div class="mfNews">${esc(v.ev)}</div>`:''}${btns?`<div class="mfBar">${btns}</div>`:''}${ph==='roles'&&R?`<div class="mfCard" style="--rc:${R.c};animation-delay:-${Math.max(0,Math.round(realMs()-v.t))}ms,${3600-Math.max(0,Math.round(realMs()-v.t))}ms"><div class="ci">${R.i}</div><div class="cy">You are the</div><div class="cn">${R.n}</div><div class="ct">${R.t}</div>${mafia?`<div class="cp">🤫 Your partner: ${v.seats.filter(s=>s.r==='m'&&s.k!==mfMe()).map(s=>esc(dnNm(s.nm))).join(', ')||'none'}</div>`:''}<div class="cs">🤐 Keep it secret!</div></div>`:''}${endB}`;
+    hud.innerHTML=`<div class="mfPill">${icon}${left>0?`<b class="${left<=10&&(ph==='day'||ph==='vote'||ph==='night')?'hurry':''}">⏱ ${left}s</b>`:''}${tip?`<i>${tip}</i>`:''}</div>${mafia&&ph==='night'&&v.mp.length?`<div class="mfNote team"><b>🤫 Mafia team</b>${v.mp.map(x=>{const a=v.seats.find(q=>q.k===x[0]),b=v.seats.find(q=>q.k===x[1]);return a&&b?`<span>${x[0]===mfMe()?'Your pick':esc(dnNm(a.nm).split(' ')[0])+' picks'}: 🎯 ${esc(dnNm(b.nm).split(' ')[0])}</span>`:'';}).join('')}</div>`:''}${myCk.length&&ph!=='roles'?`<div class="mfNote"><b>🔍 My notes</b>${myCk.map(c=>{const t=v.seats.find(x=>x.k===c[1]);return t?`<span class="${c[2]?'bad':'ok'}">${esc(dnNm(t.nm).split(' ')[0])}: ${c[2]?'🎩 Mafia!':'✅ not Mafia'}</span>`:'';}).join('')}</div>`:''}${ph==='verdict'&&v.out?(()=>{const o=v.seats.find(x=>x.k===v.out),mf=/MAFIA!/.test(v.ev||'');return o?`<div class="mfStamp ${mf?'m':'t'}" style="animation-delay:-${Math.max(0,Math.round(realMs()-v.t))}ms"><small>${esc(dnNm(o.nm).split(' ')[0])} is voted out…</small>${mf?'🎩 MAFIA!':'😇 Not Mafia'}</div>`:'';})():''}${ph==='dawn'&&v.ev?`<div class="mfNews">${esc(v.ev)}</div>`:''}${btns?`<div class="mfBar">${btns}</div>`:''}${ph==='roles'&&R?`<div class="mfCard" style="--rc:${R.c};animation-delay:-${Math.max(0,Math.round(realMs()-v.t))}ms,${3600-Math.max(0,Math.round(realMs()-v.t))}ms"><div class="ci">${R.i}</div><div class="cy">You are the</div><div class="cn">${R.n}</div><div class="ct">${R.t}</div>${mafia?`<div class="cp">🤫 Your partner: ${v.seats.filter(s=>s.r==='m'&&s.k!==mfMe()).map(s=>esc(dnNm(s.nm))).join(', ')||'none'}</div>`:''}<div class="cs">🤐 Keep it secret!</div></div>`:''}${endB}`;
     tags.innerHTML=v.seats.map((s,i)=>{if(s.k===mfMe())return'';const picked=ph==='night'&&MF.act.np===s.k||ph==='vote'&&MF.act.vt===s.k,can=mfCanPick(v,s);
       const ck=myCk.find(c=>c[1]===s.k),mp=mafia&&ph==='night'?v.mp.filter(x=>x[1]===s.k&&x[0]!==mfMe()).length:0,mate=mafia&&s.r==='m';
       const toks=(ph==='vote'||ph==='verdict')&&tally[s.k]?`<span class="mfToks"><b>🗳️ ${tally[s.k].length}</b></span>`:'';
-      const rx=MF.react&&MF.react.k===s.k&&performance.now()-MF.react.t<2600?`<i class="rx" style="animation-delay:-${Math.round(performance.now()-MF.react.t)}ms">${MF.react.e}</i>`:'';const stp=ph==='verdict'&&v.out===s.k?`<i class="stamp ${/MAFIA!/.test(v.ev||'')?'m':'t'}" style="animation-delay:-${Math.max(0,Math.round(realMs()-v.t))}ms">${/MAFIA!/.test(v.ev||'')?'🎩 MAFIA!':'😇 Not Mafia'}</i>`:'';const talk=ph!=="vote"&&MF.bubbles.some(b=>b.n==null&&b.i===i&&performance.now()-b.t<5200);return`<button class="mfTag${talk?' talk':''}${picked?' on':''}${can?' can':''}${s.al?'':' ghost'}" data-mfp="pick:${esc(s.k)}" data-i="${i}">${toks}${rx}${stp}<span>${picked?`<i class="pk">${ph==='night'?({d:'🛡️',c:'🔍',m:'🤫'}[me.r]||''):''}</i>`:''}${mate?'🎩':''}${ck?(ck[2]?'🎩':'✅'):''}${mp?'👉'.repeat(mp):''}</span>${picked?'<i class="mine">'+(ph==='vote'?'Your vote':ph==='night'?'Your pick':'')+'</i>':''}<em>${s.al?'':'👻 '}${esc(dnNm(s.nm).split(' ')[0])}${s.al?'':' (out)'}</em></button>`;}).join('');}
+      const rx=MF.react&&MF.react.k===s.k&&performance.now()-MF.react.t<2600?`<i class="rx" style="animation-delay:-${Math.round(performance.now()-MF.react.t)}ms">${MF.react.e}</i>`:'';const stp=false?`<i class="stamp ${/MAFIA!/.test(v.ev||'')?'m':'t'}" style="animation-delay:-${Math.max(0,Math.round(realMs()-v.t))}ms">${/MAFIA!/.test(v.ev||'')?'🎩 MAFIA!':'😇 Not Mafia'}</i>`:'';const talk=ph==="day"&&MF.bubbles.some(b=>b.n==null&&b.i===i&&performance.now()-b.t<5200);return`<button class="mfTag${talk?' talk':''}${picked?' on':''}${can?' can':''}${s.al?'':' ghost'}" data-mfp="pick:${esc(s.k)}" data-i="${i}">${toks}${rx}${stp}<span>${picked?`<i class="pk">${ph==='night'?({d:'🛡️',c:'🔍',m:'🤫'}[me.r]||''):''}</i>`:''}${mate?'🎩':''}${ck?(ck[2]?'🎩':'✅'):''}${mp?'👉'.repeat(mp):''}</span>${picked?'<i class="mine">'+(ph==='vote'?'Your vote':ph==='night'?'Your pick':'')+'</i>':''}<em>${s.al?'':'👻 '}${esc(dnNm(s.nm).split(' ')[0])}${s.al?'':' (out)'}</em></button>`;}).join('');}
   {if(!L.mfSpot){const g=new THREE.Group(),c=new THREE.Mesh(new THREE.ConeGeometry(.75,2.6,24,1,true),new THREE.MeshBasicMaterial({color:'#fff3b0',transparent:true,opacity:.14,depthWrite:false,side:THREE.FrontSide,blending:THREE.AdditiveBlending}));c.position.y=1.3;g.add(c);g.visible=false;scene.add(g);L.mfSpot=g;}   /* the spotlight on whoever has the most votes */
    const tl={};if(ph==='vote'||ph==='verdict')for(const [a2,t] of v.vt){const vs=v.seats.find(x=>x.k===a2);if(vs&&vs.al&&t!=='skip')tl[t]=(tl[t]||0)+1;}
    let top=null,tn=0,tie=false;for(const [k2,n] of Object.entries(tl)){if(n>tn){top=k2;tn=n;tie=false;}else if(n===tn)tie=true;}
    const ti=top&&!tie?v.seats.findIndex(x=>x.k===top):-1;L.mfSpot.visible=ti>=0&&!!L.seats[ti];if(L.mfSpot.visible){L.mfSpot.position.set(L.seats[ti].x,.2,L.seats[ti].z);L.mfSpot.children[0].material.opacity=.11+.04*Math.sin(performance.now()/300);}}
-  {if(!L.mfRing){L.mfRing=[];for(let i=0;i<L.seats.length;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(.46,.06,8,40),new THREE.MeshBasicMaterial({color:'#ffd45c',transparent:true,opacity:.8,depthWrite:false,depthTest:false}));m.position.set(L.seats[i].x,.82,L.seats[i].z);m.scale.setScalar(.8);m.visible=false;m.renderOrder=3;scene.add(m);L.mfRing.push(m);}}
-   const pulse=.55+.35*Math.sin(performance.now()/220);v.seats.forEach((s,i)=>{const m=L.mfRing[i];if(!m)return;const picked=ph==='night'&&MF.act.np===s.k||ph==='vote'&&MF.act.vt===s.k,can=s.k!==mfMe()&&mfCanPick(v,s),faint=false;m.visible=picked||can||faint;m.quaternion.copy(camera.quaternion);if(m.visible){_mfV.copy(m.position).project(camera);if(Math.abs(_mfV.x)>.74)m.visible=false;else m.userData.d=m.position.distanceTo(camera.position);}m.material.color.set(picked?'#ff3d52':'#ffe14d');m.material.opacity=picked?1:faint?.28:.7+.3*Math.sin(performance.now()/220);m.scale.setScalar(Math.min(1,(m.userData.d||2.6)/2.6)*(picked?1:1+.06*Math.sin(performance.now()/220)));   /* the same size on screen, near or far */});}
-  const v3=new THREE.Vector3();for(const b of tags.children){const st=L.seats[+b.dataset.i];if(!st)continue;v3.set(st.x,1.9,st.z).project(camera);const edge=v3.z<1&&Math.abs(v3.x)>=.8,vis=v3.z<1&&Math.abs(v3.y)<1.05;b.style.display=vis?'':'none';b.classList.toggle('edge',edge);b.classList.toggle('el',edge&&v3.x<0);if(edge)v3.x=Math.sign(v3.x)*.84;
-    if(vis){b.style.left=Math.round((v3.x*.5+.5)*innerWidth)+'px';b.style.top=Math.max(innerHeight<500?150:176,Math.round((-v3.y*.5+.5)*innerHeight))+'px';}}}   /* never under the top pill */
+  {if(!L.mfRing){L.mfRing=[];for(let i=0;i<L.seats.length;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(.46,.035,8,40),new THREE.MeshBasicMaterial({color:'#ffd45c',transparent:true,opacity:.8,depthWrite:false,depthTest:false}));m.position.set(L.seats[i].x,.7,L.seats[i].z);m.scale.setScalar(.8);{const o=new THREE.Mesh(new THREE.TorusGeometry(.46,.065,8,40),new THREE.MeshBasicMaterial({color:'#3a1f26',transparent:true,opacity:.55,depthWrite:false,depthTest:false}));o.renderOrder=2;m.add(o);}m.visible=false;m.renderOrder=3;scene.add(m);L.mfRing.push(m);}}
+   const pulse=.55+.35*Math.sin(performance.now()/220);v.seats.forEach((s,i)=>{const m=L.mfRing[i];if(!m)return;const picked=ph==='night'&&MF.act.np===s.k||ph==='vote'&&MF.act.vt===s.k,can=s.k!==mfMe()&&mfCanPick(v,s),faint=false;m.visible=picked||can||faint;m.quaternion.copy(camera.quaternion);if(m.visible){_mfV.copy(m.position).project(camera);if(Math.abs(_mfV.x)>.84)m.visible=false;else m.userData.d=m.position.distanceTo(camera.position);}m.material.color.set(picked?'#ff3d52':'#ffd21f');m.material.opacity=picked?1:faint?.28:.9+.1*Math.sin(performance.now()/220);m.scale.setScalar(.52*(m.userData.d||2.6)/3.2*(picked?1:1+.06*Math.sin(performance.now()/220)));   /* the same size on screen, near or far */});}
+  {const inG=new Set(v.seats.filter(x=>x.b).map(x=>MF_BOTS.findIndex(q=>q[0]===x.nm)));L.npc.forEach((q,i)=>{if(q&&q.root&&!inG.has(i)){q.root.visible=false;MF.hid.add(q.root);}});}   /* (critic 65) regulars who are not playing stay out of sight while the game runs */
+  const v3=new THREE.Vector3(),eN={l:0,r:0};for(const b of tags.children){const st=L.seats[+b.dataset.i];if(!st)continue;v3.set(st.x,1.9,st.z);_mfV.copy(v3).sub(camera.position);_mfR.setFromMatrixColumn(camera.matrixWorld,0);const sx=_mfV.dot(_mfR);v3.project(camera);const behind=v3.z>=1;if(behind){v3.x=Math.sign(sx)||1;v3.y=0;}   /* someone beside or behind you still gets an edge chip */
+  const edge=behind||Math.abs(v3.x)>=.86,vis=edge||Math.abs(v3.y)<1.05;b.style.display=vis?'':'none';b.classList.toggle('edge',edge);b.classList.toggle('el',edge&&v3.x<0);{const sv=v.seats[+b.dataset.i],rt=sv&&(sv.b?(L.npc[MF_BOTS.findIndex(q=>q[0]===sv.nm)]||{}).root:((MP.peers.get(sv.k)||{}).av||{}).root);if(rt){rt.visible=!edge;if(edge)MF.hid.add(rt);}}   /* (critic 57) the people right beside you are only their edge chip: no giant arms or faces at the screen sides */
+    if(edge){v3.x=Math.sign(v3.x)*.84;const sd=v3.x<0?'l':'r';b.style.marginTop=(eN[sd]++*64)+'px';}else b.style.marginTop='';   /* two people on one side: stacked chips */
+    if(vis){b.style.left=Math.round((v3.x*.5+.5)*innerWidth)+'px';b.style.top=Math.max(innerHeight<500?150:176,Math.round((-v3.y*.5+.5)*innerHeight))+'px';}}
+   {let ar=$('mfArr');if(!ar){ar=document.createElementNS('http://www.w3.org/2000/svg','svg');ar.id='mfArr';document.body.appendChild(ar);}   /* an accusing arrow flies from the speaker to the accused */
+    const A=MF.arrow,age=A?performance.now()-A.t:1e9,pos=i=>{if(i===v.seats.findIndex(x=>x.k===mfMe()))return[innerWidth/2,innerHeight-(innerHeight<500?110:170)];const e=tags.querySelector(`[data-i="${i}"]`);if(!e||e.style.display==='none')return null;const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];};
+    const p1=A&&age<3400&&ph==="day"&&pos(A.a),p2=A&&age<3400&&ph==='day'&&pos(A.b);
+    if(p1&&p2){const k=Math.min(1,age/500),mx=(p1[0]+p2[0])/2,my=Math.min(p1[1],p2[1])-70,x2=p1[0]+(p2[0]-p1[0])*k,y2=p1[1]+(p2[1]-p1[1])*k;ar.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);ar.innerHTML=`<path d="M${p1[0]},${p1[1]} Q${mx},${my} ${p2[0]},${p2[1]}" pathLength="1" style="stroke-dashoffset:${1-k}" /><text x="${x2}" y="${y2}">👉</text>`;ar.style.opacity=age>2800?String(1-(age-2800)/600):'1';}else ar.innerHTML='';}}   /* never under the top pill */
 async function boot(){
   if(!DN_TEST)capsEarly();
   try{
