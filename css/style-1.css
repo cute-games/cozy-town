@@ -477,6 +477,7 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 /* 💌 friends, texting, calls and the world chat (25 Nov 2026): rows and the typing bar in the phone, and the call card */
 .socn{min-width:0;overflow-wrap:anywhere}.socb{display:flex;gap:6px;flex:none;margin-left:6px}
 .socbar{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;align-items:center;margin:10px -14px -18px;padding:8px 10px 10px;background:#fff;border-top:3px solid #3d2c5e}
+.socbar:has(#socWait){flex-wrap:wrap}#socWait{flex-basis:100%}
 .socbar .inp{flex:1;min-width:0;min-height:44px;font-size:17px;padding:6px 12px}
 .ph-screen.socsc{display:flex;flex-direction:column;-webkit-mask-image:none;mask-image:none}.ph-screen.socsc>*{flex:none}.ph-screen.socsc>.bubs{flex:1 0 auto}   /* (a short thread: the typing bar still sits at the bottom of the phone) */
 .bub.gcl{min-width:64px;min-height:44px;cursor:pointer}.bubs+.creply,.bubs .creply{margin:4px 0 10px}.bubs .creply .ph-sub{flex:1 1 100%;margin:0}
