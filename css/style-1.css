@@ -1254,3 +1254,9 @@ body.mfGame.mfNight .mfB{display:none}
 #mfRev .rc.m s{background:#fff3dc;color:#3a1f26}#mfRev .rc.m s.in{background:#1f7a49;color:#fff}
 #mfRev .rw{font-size:26px}
 @media (max-height:500px) and (orientation:landscape){#mfRev .rc.w::after{font-size:20px;top:-11px;right:-8px}#mfRev .rw{font-size:15px}}
+/* Mafia round 72: losers dim but readable; side players' chips show they sit at the table */
+#mfRev .rc.l{filter:grayscale(.7) brightness(.72)}
+#mfRev .rc{padding:16px 6px}#mfRev .rh span{font-size:28px}
+#mfTags .mfTag.edge em::before{content:'🪑';margin-right:4px}
+#mfTags .mfTag.edge.ghost em::before{content:''}
+@media (max-height:500px) and (orientation:landscape){#mfRev .rh span{font-size:17px}#mfRev .rc u{font-size:12px}}
