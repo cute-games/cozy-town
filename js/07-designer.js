@@ -733,7 +733,7 @@ function tcTalk(){if(S&&schoolGift())return;   /* 🎈 1 Sep: the teacher's glob
   if(o){const S0=SUBJ[o.subj];toast(`“Your class today is ${S0.n}! ${S0.i} It's ${tcDoor(S0)}. Good luck!”`,3.8);return;}
   if(S&&S.job==='teacher'){toast(tc().done>=TC_MAX?'“You taught all your classes today! Thank you! 🌟”':!isDaytime()?`“No classes at night! 🌙 Work starts at ${DAY_ON}:00. I will message you! ☀️”`:'“No class right now. I will message you when a class needs you! 📱”',3.6);return;}
   toast('“Welcome to Cozy Town School! Want to be a teacher? Ask Rosie for a job! 📚”',3.8);}
-function tcClear(){for(const id in SUBJ){const L=LOC['cl_'+id];if(L&&L.kids){for(const k of L.kids)L.g.remove(k.p.root);L.kids=null;}}}
+function tcClear(room){for(const id in SUBJ){const L=LOC['cl_'+id];if(L&&L.kids&&(!room||room===L)){for(const k of L.kids){L.g.remove(k.p.root);mpFreeAv(k.p.root);}L.kids=null;}}}
 function enterClass(id){const L=LOC['cl_'+id];if(!L||fading)return;SFX.door();
   fade(()=>{setLoc('cl_'+id);P.x=L.ox;P.z=L.oz+3.4;P.yaw=0;P.pitch=0;P.sit=null;if(tcGoing(id))tcSpawn(id);bringFollowers();saveLocal();
     const o=S.job==='teacher'&&S.tc&&S.tc.o;
@@ -853,12 +853,12 @@ ACT.tgm=()=>{if(!tcOn())return;const k=CUT.kids[CUT.pi];k.minus=!k.minus;SFX.tap
 ACT.tgf=()=>{if(!tcOn())return;const k=CUT.kids[CUT.pi];k.giveF=!k.giveF;SFX.tap();tcPaper();};
 ACT.tback=()=>{if(!tcOn()||CUT.pi<=0)return;CUT.pi--;SFX.tap();tcPaper();};
 ACT.tnext=()=>{if(!tcOn())return;const C=CUT,k=C.kids[C.pi];if(!k.mk.every(Boolean))return;k.grade=tcGrade(k);SFX.pop();
-  if(!k.seen){k.seen=true;const pp=C.pile.pop();if(pp)C.L.g.remove(pp);}
+  if(!k.seen){k.seen=true;const pp=C.pile.pop();if(pp){C.L.g.remove(pp);pp.geometry.dispose();}}
   if(C.pi<C.kids.length-1){C.pi++;tcPaper();}else{C.stage='done';C.st=C.t;tcSummary();}};
 ACT.tstop=()=>{if(!tcOn())return;CUT.ask=true;SFX.tap();tcPaper();};
 ACT.tstopn=()=>{if(!tcOn())return;CUT.ask=false;SFX.tap();tcPaper();};
 ACT.tstopy=()=>{if(!tcOn())return;const C=CUT;C.ask=false;for(const k of C.kids){k.hw.forEach((q,i)=>{if(!k.mk[i])k.mk[i]=q.ans===q.a?'ok':'x';});k.grade=tcGrade(k);}
-  for(const pp of C.pile)C.L.g.remove(pp);C.pile=[];C.stage='done';C.st=C.t;SFX.pop();tcSummary();};
+  for(const pp of C.pile){C.L.g.remove(pp);pp.geometry.dispose();}C.pile=[];C.stage='done';C.st=C.t;SFX.pop();tcSummary();};
 
 function tcSummary(){const C=CUT,S0=SUBJ[C.id],eps=C.caught+C.missed,ratio=eps?C.caught/eps:1,stars=clamp(1+(ratio>=.45?1:0)+(ratio>=.8&&C.oops<=2?1:0),1,3),pay=TC_PAY(stars);
   S.coins+=pay;S.tcTotal=(S.tcTotal||0)+1;const d=tc();d.done++;d.o=null;d.wait=rand(25,40);hardEvent('teach',1);qEvent('teach');addXP('read',4);change();saveLocal();
@@ -870,7 +870,7 @@ function tcSummary(){const C=CUT,S0=SUBJ[C.id],eps=C.caught+C.missed,ratio=eps?C
     <p class="note">✋ You stopped ${C.caught} of ${eps} goof-offs.${C.oops?' You fixed '+C.oops+' grading mistake'+(C.oops>1?'s':'')+'.':' Perfect grading! ✏️'}</p>
     <div class="row"><button class="btn butter" data-a="tbye">👍 OK!</button></div>`,{bottom:true,lock:true});}
 ACT.tbye=()=>{const C=CUT;if(!C||!C.tch||C.stage!=='done')return;tcEnd();};
-function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;for(const k of C.kids)L.g.remove(k.p.root);L.kids=null;for(const pl of C.planes)L.g.remove(pl.g);for(const pp of C.pile)L.g.remove(pp);
+function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;tcClear(L);for(const pl of C.planes){L.g.remove(pl.g);mpFreeAv(pl.g);}for(const pp of C.pile){L.g.remove(pp);pp.geometry.dispose();}
   CUT=null;document.body.classList.remove('cut','tch');tcBar(null);if(UI.open)closePanel();resize();P.cy=0;P.x=L.ox;P.z=L.oz-1.8;P.yaw=Math.PI;P.pitch=0;change();jobHud(true);
   const d=tc();setTimeout(()=>toast(d.done>=TC_MAX?'🌟 All your classes are done today! More tomorrow.':'📚 Great job! Mrs. Maple will message you about your next class.',3.6),500);}
 function calHolidayLine(){const d=realDate();let t='';   /* 🎉 the month's holiday, in a line a child understands (run 4, stage 3) */
