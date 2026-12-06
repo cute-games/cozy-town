@@ -2209,7 +2209,7 @@ const HP={pick:null};   /* the colour picked on the card (null = the lane's own)
 function hpCost(){return HP.pick&&HP.pick!==houseCol()?PAINT_PRICE:0;}   /* the lane's own colour is free */
 function hpPay(){const c=HP.pick;if(c===houseCol())return;const cost=hpCost();
   if(S.coins<cost){SFX.no();toast('Not enough coins yet! 🪙 '+earnTip(),3.6);return;}
-  S.coins-=cost;if(cost)SFX.coin();SFX.yay();setHouseCol(c);closePanel();toast('Painted!',2.4);}
+  S.coins-=cost;if(cost)SFX.coin();SFX.yay();setHouseCol(c);closePanel();toast('House painted!',2.4);}
 function laneOwnCol(){return LANE_PAL[hashStr((S.name||'').toLowerCase())%LANE_PAL.length][0];}
 function houseColNow(){return houseCol()||laneOwnCol();}   /* the colour the house shows right now (yours, or the lane's own for your name) */
 function setHouseCol(c){if(c&&!HEX.test(c))return;if(c)S.home.col=c;else delete S.home.col;change();laneRefresh(true);}   /* paints the house and saves it (the card's 🎨 Paint, after paying) */

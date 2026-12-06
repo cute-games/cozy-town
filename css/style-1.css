@@ -1408,7 +1408,7 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 .mgTi .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mgTi .pn{align-self:flex-end;color:var(--hot);font-weight:900;font-size:1.35em;line-height:1}
 .mgSub{flex:0 0 auto;font-weight:900;margin:calc(var(--mh)*.006) 0 calc(var(--mh)*.01);display:flex;align-items:center;gap:6px}
 .mgDot{position:relative;width:clamp(44px,calc(var(--mh)*.09),60px);height:clamp(44px,calc(var(--mh)*.09),60px);border-radius:50%;border:3px solid #3d2c5e;box-shadow:0 3px 0 #3d2c5e;cursor:pointer;padding:0;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
-.mgDot.sm{width:44px;height:44px}.mgDot.on,.mgSwb.on .mgDot{outline:3px solid var(--hot);outline-offset:3px}.mgDot:disabled:not(.on){opacity:.45}.mgNow{width:55%;height:55%}
+.mgDot.sm{width:44px;height:44px}.mgDot.on,.mgSwb.on .mgDot{outline:3px solid var(--hot);outline-offset:3px}.mgDot:disabled:not(.on){opacity:.45}
 .mgSw{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--mh)*.01);justify-items:center}
 .mgSwb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;font:inherit;font-size:max(13px,.9em);color:inherit;cursor:pointer;touch-action:manipulation}.mgSwb .mgDot{width:clamp(44px,calc(var(--mh)*.08),54px);height:clamp(44px,calc(var(--mh)*.08),54px)}
 .mgFl{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--mh)*.01);justify-items:center}.mgSwb .nm{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px}
@@ -1506,4 +1506,12 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 .mgTab{min-width:88px;font-size:14px}
 .mgCoins{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:calc(env(safe-area-inset-left,0px) + 12px);transform:none;height:40px;font-size:16px;padding:0 14px}
 @media (min-height:501px){.mgb i{width:48px;height:48px}.mgb svg{width:26px;height:26px}}
+/* round 11 */
+.mg-outside .mgSwb.cur .mgDot::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 20px/1 var(--font);color:#3d2c5e;text-shadow:0 0 3px #fff}
+.mg-outside .mgOut{flex:1 1 0;align-content:space-evenly}.mgSell{color:var(--ink2);margin-right:auto;padding-left:0}.mgSell.arm{color:#e0245e}
+.mgKick{pointer-events:none}.mgPic .mgPen{inset:3%;width:94%;height:94%}
+@media (max-height:500px){.mag .mgNm,.mag .mgCap .mgPr{font-size:15px}.mag :is(.mgGoes b,.mgGoes .lb,.mgSize span,.mgNo){font-size:13px}.mgPic img{transform:scale(1.18)}
+  #bar.mgBar{padding:3px 8px;gap:4px}.mgb i{width:40px;height:40px}.mgb svg{width:22px;height:22px}.mgb{font-size:12px;min-width:52px}.mgbName{font-size:13px}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mag .mgNo{color:#f3dcc4}:root:not([data-theme="light"]) .mag :is(.mgCard,.mgTi){border-color:#8a779a}}
+:root[data-theme="dark"] .mag .mgNo{color:#f3dcc4}:root[data-theme="dark"] .mag :is(.mgCard,.mgTi){border-color:#8a779a}
 /* ===== end UI MAGAZINE */
