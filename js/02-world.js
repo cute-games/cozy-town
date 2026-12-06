@@ -2127,7 +2127,7 @@ function buildFarm(L){const T0=performance.now();FARM.L=L;L.bounds.x1=Math.min(L
       farmFoot(L,x+cx*Math.cos(ry)+cz*Math.sin(ry),z-cx*Math.sin(ry)+cz*Math.cos(ry),ry,w*.92,d*.92);}
     if(k==='farm.arch')for(const sd of[-1,1])farmCol(L,{cx:x+sd*3.05*Math.cos(ry),cz:z-sd*3.05*Math.sin(ry),cr:.35});
     if(k==='farm.stable')FARM.stables.push({x,z,ry,s});if(k==='farm.trough')FARM.troughs.push({x,z,ry});if(k==='farm.eggs')FARM.eggs={x,z};if(k==='farm.milk')FARM.milk={x,z};
-    if(k.startsWith('course.'))FARM.jumps[id]={x,z,ry};if(k.startsWith('flag.'))FARM.flags[k.slice(5)]={x,z};}
+    if(k.startsWith('course.'))FARM.jumps[id]={x,z,ry,w:(k.startsWith('course.s.')?1.12:1.67)*s,d:(k.startsWith('course.o.')?.66:.12)*s};if(k.startsWith('flag.'))FARM.flags[k.slice(5)]={x,z};}
   /* the free feed bucket (economy-farm-feed) by the cows' trough */
   {const t=FARM.troughs[0],m=packBuild('farm.bucket');m.root.position.set(t.x+.75,0,t.z+1.05);sg.add(m.root);FARM.bucket={x:t.x+.75,z:t.z+1.05};}
   bake(sg,true,160);

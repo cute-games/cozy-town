@@ -2918,7 +2918,8 @@ function farmRide(dt){const r=P.horse,h=r.h,now=gameMs()/1000;
   const jumping=now-r.j<1.6;r.sp=jumping?Math.max(r.sp,3.5):lerp(r.sp,want,Math.min(1,dt*2.5));
   if(r.sp>.05&&m>.06){const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),dx=(-sy*f+cy*s),dz=(-cy*f-sy*s),dl=Math.hypot(dx,dz)||1,nx=P.x+dx/dl*r.sp*dt,nz=P.z+dz/dl*r.sp*dt;
     if(r.lesson?!farmZone(nx,nz):hnDoorStop(nx,nz,r,now)){r.sp=0;if(r.lesson&&(!r.ref||now-r.ref>2.2)){r.ref=now;SFX.snort();if(!r.said){r.said=true;toast("🐴 Lessons stay at the farm. Ride into town after the lesson!",3);}}}   /* (24 Nov, the owner: ride anywhere in town; at a door the horse waits outside) */
-    else{const o=[P.x,P.z];[P.x,P.z]=collideXZ(nx,nz,.7,CUR,solids());r.dist+=Math.hypot(P.x-o[0],P.z-o[1]);r.ry=angLerp(r.ry,Math.atan2(dx,dz),Math.min(1,dt*3.5));}}
+    else{const o=[P.x,P.z],cols=solids();if(!jumping)for(const j of Object.values(FARM.jumps)){if(Math.abs(nx-j.x)>4||Math.abs(nz-j.z)>4)continue;cols.push({ob:1,cx:j.x,cz:j.z,ux:Math.cos(j.ry),uz:-Math.sin(j.ry),hl:j.w,hw:j.d+.48});}
+      [P.x,P.z]=collideXZ(nx,nz,.7,CUR,cols);r.dist+=Math.hypot(P.x-o[0],P.z-o[1]);r.ry=angLerp(r.ry,Math.atan2(dx,dz),Math.min(1,dt*3.5));}}
   else if(r.sp<.3)r.sp=0;
   {const pg=r.g==='jump'||r.g==='idle'?'walk':r.g,up=pg==='walk'?[4,99]:pg==='trot'?[9.5,3.5]:[99,8.5];   /* (24 Nov: horse speeds w 2.4 t 4.8 g 7.6 -> 3 / 6.5 / 13: the gallop was slower than running on foot; riding fix: gaits change with a gap, so the horse doesn't flick between walk and trot at one speed) */
     r.g=jumping?'jump':r.sp<.05?'idle':pg==='walk'?(r.sp>up[0]?'trot':'walk'):pg==='trot'?(r.sp>up[0]?'gallop':r.sp<up[1]?'walk':'trot'):(r.sp<up[1]?'trot':'gallop');}P.moving=r.sp>.05;
