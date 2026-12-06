@@ -911,7 +911,7 @@ if(!b)return;const now=gameMs();
     if(PLAYING)showNote('🩺 Vet time soon!',`Bring ${nm} to the vet station between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`,false,'🩺');}}
 function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;   /* (UI PHONE, 6 Dec: chips, the pets as rows, no hint lines) */
   let h=`<div class="uichips"><span class="uichip">${uiphCoin(VET.price)}</span><span class="uichip">${uiphSvg(UIPH_G.clock)}${clockStr(VET.open)}–${clockStr(VET.close)}</span></div>`
-    +S.pets.map(d=>`<div class="uirow uipet" data-pet="${esc(String(d.id||''))}">${uiphPetAv(d)}<span class="uirow-t"><b>${esc(d.name)}</b><small>${uiphKind(d)}</small></span><span class="uist${d.sick?' sick':''}" aria-label="${d.sick?'Sick':'Well'}">${d.sick?'!':'✓'}</span><span class="uistw${d.sick?' sick':''}">${d.sick?'Sick':'Healthy'}</span>${d.sick&&!b?'<button class="btn mint uivbk" data-a="uivbk">Book</button>':''}</div>`).join('');
+    +S.pets.map(d=>`<div class="uirow uipet${d.sick?' uisickr':''}" data-pet="${esc(String(d.id||''))}">${uiphPetAv(d)}<span class="uirow-t"><b>${esc(d.name)}</b><small><span class="uist${d.sick?' sick':''}" aria-label="${d.sick?'Sick':'Well'}">${d.sick?'!':'✓'}</span><span class="uistw${d.sick?' sick':''}">${d.sick?'Sick':'Healthy'}</span>${d.sick&&!b?'<button class="btn mint uivbk" data-a="uivbk">Book</button>':''}</small></span></div>`).join('');
   if(b){const L=S.pets.filter(d=>b.ids.includes(d.id));return h+`<div class="qcard vetbk"><div class="qt">Your time: ${vetWhen(b.d,b.h)}</div><div class="qd">${L.map(d=>esc(d.name)).join(', ')}</div>
     <div class="row"><button class="btn white" data-a="vetx">Cancel</button></div></div>`;}
   if(!sick.length)return h;   /* (owner 6 Dec: no sentence, every well pet has its green tick) */
@@ -1729,7 +1729,7 @@ async function mpConnect(){if(MP.grp||MP.state==='connecting')return;MP.state='c
   if(!PLAYING){MP.state='idle';try{g.onPeers(()=>{},()=>{})();}catch(e){}mpUI();return;}   /* went to the title meanwhile */
   MP.grp=g;MP.jt=MP.jt||Date.now();MP.ready=false;MP.lastKey='';MP.state='on';MP.tries=1;   /* connected: the next drop retries soon again */
   MP.unsub=g.onPeers(ch=>mpPeers(ch),()=>mpLost());setTimeout(()=>{MP.ready=true;},2500);$('bChat').hidden=false;
-  toast('🟢 You are online! Friends who play will show up here.',3);mpUI();change();}
+  toast('You are online',2);mpUI();change();}
 function mpRetryLater(){clearTimeout(MP.rt);MP.rt=setTimeout(()=>{if(!MP.grp&&PLAYING)mpConnect();},[4,10,20,40,60][Math.min(MP.tries-1,4)]*1000);}
 function mpLost(){ballOwnerGone();if(MP.unsub){try{MP.unsub();}catch(e){}MP.unsub=null;}MP.grp=null;for(const a of MP.peers.values())mpDropAv(a);MP.peers.clear();$('bChat').hidden=true;MP.state='off';mpUI();mpRetryLater();}
 function mpPeers(ch){for(const p of ch.left){const a=MP.peers.get(p.peer);if(HOST.cur&&HOST.cur.peer===p.peer)hostAnswer(false,true);if(a){if(BS.own===p.peer)ballOwnerGone();mpDropAv(a);MP.peers.delete(p.peer);if(MP.ready)toast(a.twin?'📱 Your other iPad or phone closed the game.':'👋 '+a.nm+' left.',2.6);}}
@@ -1737,7 +1737,7 @@ function mpPeers(ch){for(const p of ch.left){const a=MP.peers.get(p.peer);if(HOS
 function mpTwin(pr){try{return!!S&&cleanName(pr.nm)===cleanName(S.name)&&JSON.stringify(cleanLook(pr.lk))===JSON.stringify(cleanLook(packLook()));}catch(e){return false;}}   /* my own name and look: my own game (moved), open on another iPad or phone */
 function mpUpsert(p){const pr=p.presence||{};if(!pr.nm)return;let a=MP.peers.get(p.peer);const nm=cleanName(pr.nm),fresh=!a;
   if(!a){a={peer:p.peer,nm,lk:'',x:0,z:0,tx:0,tz:0,ry:0,rx:0,rz:0,rry:0,mv:false,loc:'city',av:null,bub:null,bubT:0,sayId:pr.say&&pr.say.id,twin:mpTwin(pr)};MP.peers.set(p.peer,a);
-    if(MP.ready){SFX.yay();toast(a.twin?'📱 Your game is open on your other iPad or phone too!':nm+' is here!',3.4);PH.newPeer=1;}}
+    if(MP.ready){SFX.yay();toast(a.twin?'📱 Your game is open on your other iPad or phone too!':nm+' is here!',3.4);PH.newPeer=(PH.newPeer|0)+1;}}
   a.loc=(typeof pr.loc==='string'&&LOC[pr.loc])?pr.loc:'city';const ok=v=>Number.isFinite(v)&&Math.abs(v)<20000;   /* (4 Dec) the salon, vet and club sit past x 2000: friends there were never drawn */if(ok(pr.x))a.rx=pr.x;if(ok(pr.z))a.rz=pr.z;if(ok(pr.ry))a.rry=pr.ry;a.mv=!!pr.mv;laneFields(a,pr,fresh);
   const lk=JSON.stringify(pr.lk||{}),old=!(Number.isFinite(pr.v)&&pr.v>=COZY_BUILD);a.v=Number.isFinite(pr.v)?pr.v:0;if(lk!==a.lk||nm!==a.nm||!a.av||old!==a.old){a.lk=lk;a.nm=nm;a.old=old;mpBuildAv(a,cleanLook(pr.lk));if(fresh){const sp=peerSpot(a)||[a.rx,a.rz,a.rry];a.x=a.tx=sp[0];a.z=a.tz=sp[1];a.ry=sp[2];}}
   const s=pr.say;if(s&&typeof s==='object'&&s.id!==a.sayId){a.sayId=s.id;const txt=Number.isInteger(s.m)&&QUICK[s.m]?QUICK[s.m]:Number.isInteger(s.e)&&EMOS[s.e]?EMOS[s.e]:null;if(txt&&!fresh)mpBubble(a,txt);}

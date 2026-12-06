@@ -312,7 +312,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
   for(const [f,fx,fy,r] of fl){x.beginPath();x.arc(fx,fy,r,0,TAU);x.fillStyle=f.c;x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();   /* online friends: a bigger dot (over your arrow, so it never hides them) */
     x.lineWidth=1.2*dpr;x.strokeStyle=P2.ink;x.beginPath();x.arc(fx,fy,r+1.6*dpr,0,TAU);x.stroke();}
   for(const o of vis)if(o.l&&hit(o.l,fl.map(q=>q[4])))name(o);   /* a place's name a friend's dot lies on is drawn again over the dot (run 4 finish: Rosie's dot hid the S of "Spooky path") */
-  if(big){x.font=`800 ${15*dpr}px ${FONT}`;const tw=x.measureText('You!').width+18*dpr,ov=q=>taken.reduce((a,o)=>a+Math.max(0,Math.min(q[2],o[2])-Math.max(q[0],o[0]))*Math.max(0,Math.min(q[3],o[3])-Math.max(q[1],o[1])),0);let cx=mx,cy=my-34*dpr,bo=Infinity;   /* "You!" above you, or below, right or left: the side that covers the least */
+  if(big&&!document.querySelector('#card .uimap')){x.font=`800 ${15*dpr}px ${FONT}`;const tw=x.measureText('You!').width+18*dpr,ov=q=>taken.reduce((a,o)=>a+Math.max(0,Math.min(q[2],o[2])-Math.max(q[0],o[0]))*Math.max(0,Math.min(q[3],o[3])-Math.max(q[1],o[1])),0);let cx=mx,cy=my-34*dpr,bo=Infinity;   /* "You!" above you, or below, right or left: the side that covers the least */
     for(const [qx,qy] of[[mx,my-34*dpr],[mx,my+34*dpr],[mx+A+6*dpr+tw/2,my],[mx-A-6*dpr-tw/2,my],[mx+A+tw/2,my-30*dpr],[mx-A-tw/2,my-30*dpr],[mx+A+tw/2,my+30*dpr],[mx-A-tw/2,my+30*dpr]]){const q=[qx-tw/2,qy-13*dpr,qx+tw/2,qy+13*dpr],v=inC(q)?ov(q):Infinity;if(v<bo){bo=v;cx=qx;cy=qy;if(!v)break;}}
     taken.push([cx-tw/2,cy-13*dpr,cx+tw/2,cy+13*dpr]);rr(x,cx-tw/2,cy-13*dpr,tw,26*dpr,13*dpr);x.fillStyle='#ff4d8d';x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ffffff';x.fillText('You!',cx,cy+dpr);}
   x.font=`800 ${13*dpr}px ${FONT}`;
@@ -440,7 +440,7 @@ function qCard(Q,st,k,hard){let foot;const p=hard?'h':'q',ne=s=>String(s).replac
   else if(st.s==='on')foot=`<span class="qprog"><i style="width:${Math.round(done/total*100)}%"></i></span><span class="qn">${done}/${total}${steps?' steps':''}</span>`;
   else if(st.s==='ready')foot=`<button class="btn butter qbtn" data-a="${p}get:${k}">Get ${Q.r} 🪙</button>`;
   else foot=`<span class="qdone">✔ Done</span>`;
-  return`<div class="qcard${hard?' hard':''}"><div class="qtop"><span class="qi">${Q.i}</span><div><div class="qt">${esc(Q.t)}${hard?'<span class="qtag">Hard</span>':''}${steps?'<span class="qtag tricky">Tricky</span>':''}</div><div class="qd">${esc(Q.d)}</div></div></div>${list}<div class="qfoot"><span class="qr">${Q.r} 🪙</span>${foot}</div></div>`;}
+  return`<div class="qcard${hard?' hard':''}"><div class="qtop">${document.querySelector('#card .uiph')||PH.app?uiphQIcon(Q,k):`<span class="qi">${Q.i}</span>`}<div><div class="qt">${esc(Q.t)}${hard?'<span class="qtag">Hard</span>':''}${steps?'<span class="qtag tricky">Tricky</span>':''}</div><div class="qd">${esc(Q.d)}</div></div></div>${list}<div class="qfoot"><span class="qr">${Q.r} 🪙</span>${foot}</div></div>`;}
 function openPhone(app,chat){PH.app=app||null;PH.chat=chat||null;PH.jobs=false;if(chat){msgs().u[chat]=0;updPhoneBadge();}SFX.tap();renderPhone();}
 const phDate=()=>`${wdName()}${psLeft()?' · 🏆 Pet Show today!':''}`;
 /* 🕐 an open phone keeps its clock right: refreshed with the HUD clock */

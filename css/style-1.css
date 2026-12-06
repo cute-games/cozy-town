@@ -1768,3 +1768,22 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uibag .uibag-strap{top:-16px;z-index:0}
 #card .uiph .ph-screen{scroll-snap-type:none}
 #card .uiph .uiopts.uiswr{flex-wrap:wrap}#card .uiph .uiopts.uiswr:has(.uiwp){flex-wrap:nowrap}
+/* UI PHONE round 9 */
+#card .uiph .uithumb,#card .uibag .uithumb{position:absolute;width:4px;border-radius:2px;background:#ff7aa8;opacity:.85;pointer-events:none;z-index:4}#card .uithumb[hidden]{display:none}
+#card .uiph .ph-screen,#card .uiph .uipane-l{scrollbar-width:none}#card .uiph .ph-screen::-webkit-scrollbar,#card .uiph .uipane-l::-webkit-scrollbar{width:0}
+#card .uiph .uipane-l{padding-bottom:44px}
+#card .uiph.uiland .uipane-l~.ph-screen>.ph-hd .ph-back{display:none}
+/* vet: the name on its own line, Sick and Book under it; slots as one-line chips */
+#card .uiph .uipet .uirow-t small{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#card .uiph .uipet .uist{width:20px;height:20px;font-size:12px}#card .uiph .uipet .uistw{margin-left:0}
+#card .uiph .uipet .uirow-t b{white-space:normal}#card .uiph .uivbk{min-height:30px;padding:0 12px;margin-left:4px;font-size:12px}
+#card .uiph .vetslots{display:grid;grid-template-columns:1fr 1fr;gap:6px}#card .uiph .vetslots .btn{white-space:nowrap;font-size:13px;min-height:44px;padding:4px 6px;width:auto;margin:0}
+#card .uiph.uiland .ph-screen:has(.vetslots)>.uipet{grid-column:1}#card .uiph.uiland .ph-screen:has(.vetslots)>.uisec{grid-column:2;grid-row:3;margin-top:0}#card .uiph.uiland .ph-screen:has(.vetslots)>.vetslots{grid-column:2;grid-row:4/span 6;align-self:start}
+/* the bag on a short screen: a smaller flap; dark mode = the same canvas, dimmer */
+#card .uibag.uishort{padding-top:44px}#card .uibag.uishort::before{height:38px}#card .uibag.uishort::after{top:24px;height:20px;width:32px;margin-left:-16px}
+:root[data-theme="dark"] #card .uibag .uislot{background:#5e3b26;color:#fff1e6}:root[data-theme="dark"] #card .uibag .uislot.e{background:#3f281b;box-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uibag .uislot{background:#5e3b26;color:#fff1e6}:root:not([data-theme="light"]) #card .uibag .uislot.e{background:#3f281b;box-shadow:none}}
+#card .uiph.uiland .ph-screen:has(.vetslots){grid-auto-flow:row dense}
+#card .uiph.uiland .ph-screen:has(.vetslots)>.uipet{grid-column:1!important;grid-row:auto!important}
+#card .uiph.uiland .ph-screen:has(.vetslots)>.uisec{grid-column:2!important;grid-row:3!important;margin:0}
+#card .uiph.uiland .ph-screen:has(.vetslots)>.vetslots{grid-column:2!important;grid-row:4/span 8!important;align-self:start}
+#card .uiph.uiland .ph-screen:has(.vetslots)>.uichips{grid-column:1/-1!important;grid-row:2!important}
