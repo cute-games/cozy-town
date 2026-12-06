@@ -2167,7 +2167,7 @@ function buildFarm(L){const T0=performance.now();FARM.L=L;L.bounds.x1=Math.min(L
     if(k.startsWith('course.'))FARM.jumps[id]={x,z,ry,w:(k.startsWith('course.s.')?1.12:1.67)*s,d:(k.startsWith('course.o.')?.66:.12)*s};if(k.startsWith('flag.'))FARM.flags[k.slice(5)]={x,z};}
   /* the free feed bucket (economy-farm-feed) by the cows' trough */
   {const t=FARM.troughs[0],m=packBuild('farm.bucket');m.root.position.set(t.x+.75,0,t.z+1.05);sg.add(m.root);FARM.bucket={x:t.x+.75,z:t.z+1.05};}
-  bake(sg,true,160);
+  bake(sg,true,160,null,8);
   /* one draw per kind, with a bounding sphere round its own trees (the camera skips it when it looks away) */
   for(const k in inst){const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),C=new THREE.Color(),up=new THREE.Vector3(0,1,0),protos=farmProto(k);
     for(const side of [0]){const P=inst[k];
