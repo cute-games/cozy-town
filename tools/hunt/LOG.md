@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 09:41 Vilnius
+- Codex: round 30 done (7 finds); round 31 sent (Flower Shop, beach and pier, Zoo, club dance floor and bar). Fix worker: batch 7 done, 10 taken; batch 8 sent (8 rows, must fit ~450 bytes).
+- Fixed: a friend planting or picking crops no longer rebuilds their whole house (only the crops); plus batch 7 (log footing in Tree Park, school class waits for 8:00, Hard flag raised, one wrong homework mark counts once, rugs don't flicker, friends see sidestep/sprint, salon customer walks out, zip-line handle, shelf boards).
+- Triangles saved: none this pass. Fix list: 59 open, 12 done this pass. Game file 2,999,376 bytes: ~600 bytes left under 3.0 MB.
+- For the main chat: Mafia body tap on someone you can't pick picks another person (new, r30 C01); ghost "Vote time!", tied night picks, felt vote, stop icon, darts midair.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (quick kit: no new fails vs main)
+
 ## Sun 6 Dec, 08:40 Vilnius
 - Codex: round 29 done (4 finds); round 30 sent (school, farm and stables, home garden and decorating, Christmas square). Fix worker: batch 6 done, 9 taken; batch 7 sent (11 small ones).
 - Fixed: two friends getting on the bus at once no longer share one seat; two friends entering the Pet Show seconds apart now end up in the same show; show pets' name tags freed; plus batch 6 (pet staying inside gets bowl/toy help, horse way home from Tree Park, zip-line posts, Buy label, ceiling lamps, party hat in photos, pizza hands, Calendar badge).
