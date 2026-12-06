@@ -1113,3 +1113,11 @@ body.mfGame #mfBanner,body.mfGame #mfBanner.show{white-space:normal;text-overflo
 #mfLids .ms{top:auto;bottom:50px;left:auto;right:12px;font-size:20px;animation:mfMsS 1.6s ease-out forwards}
 #mfHud .mfE small{font-size:12px}}
 @keyframes mfMsS{0%{transform:scale(.3)}20%{transform:scale(1.2)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+#mfRev .rc s{display:block;text-decoration:none;font-size:12px;font-weight:800;opacity:.85}
+#mfRev .rc.out{opacity:.8;filter:grayscale(.4)}
+#mfRev .rc{width:116px}#mfRev .rc em{color:#3a1f26;font-size:15px}#mfRev .rc.m em{color:#ff8c96}
+#mfRev .rc s{white-space:nowrap;background:#3a1f26;color:#fff;border-radius:8px;padding:0 6px;margin-top:3px}
+#mfLids .sheep{font-size:96px}
+@keyframes mfSheep{0%{left:-80px;transform:translateY(0)}10%{transform:translateY(-24px)}20%{transform:translateY(0)}30%{transform:translateY(-24px)}40%{transform:translateY(0)}50%{transform:translateY(-24px)}60%{transform:translateY(0)}70%{transform:translateY(-24px)}80%{transform:translateY(0)}90%{transform:translateY(-24px)}100%{left:calc(100% + 20px);transform:translateY(0)}}
+#mfLids .sky{z-index:0}#mfLids .aw,#mfLids em,#mfLids .cnt,#mfLids .sheep,#mfLids .mn{z-index:1}
+@media (max-height:500px) and (orientation:landscape){#mfRev .rr{flex-wrap:nowrap;gap:5px}#mfRev .rc{width:76px;padding:3px}#mfRev .rc b{font-size:11px}#mfRev .rc em{font-size:10px}#mfRev .rc s{font-size:9px}}
