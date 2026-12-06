@@ -653,6 +653,7 @@ const BUS_OFF={icon:'🚪',label:'Get off the bus',act:()=>standUp()};
   +'body.bus #joy,body.bus #moveBtns{visibility:hidden}@media (max-width:600px){#busTip{font-size:15px}}'
   +'#busRide{position:fixed;inset:0;z-index:41;pointer-events:none;opacity:0;transition:opacity .28s;overflow:hidden;background:linear-gradient(#7cc8ff,#c4ecff 58%,#9fe486 58%,#9fe486 66%,#b9bcd6 66%,#b9bcd6 82%,#9fe486 82%)}'
   +'#busRide.night{background:linear-gradient(#1d2356,#463c7d 58%,#4f8a5a 58%,#4f8a5a 66%,#6d6f8f 66%,#6d6f8f 82%,#4f8a5a 82%)}#busRide.on{opacity:1}'
+  +'#busRide.snow{background:linear-gradient(#a6bacf,#e2eaf5 58%,#f6fbff 58%,#f6fbff 66%,#b9bcd6 66%,#b9bcd6 82%,#f6fbff 82%)}#busRide.night.snow{background:linear-gradient(#333b64,#626886 58%,#a4b2cb 58%,#a4b2cb 66%,#6d6f8f 66%,#6d6f8f 82%,#a4b2cb 82%)}'
   +'#busRide .brr{position:absolute;left:0;right:0;top:73.6%;border-top:4px dashed rgba(255,255,255,.85)}'
   +'#busRide .brb{position:absolute;top:calc(74% - .92em);left:0;font-size:clamp(64px,15vmin,140px);line-height:1;white-space:nowrap;animation:brGo 1.75s cubic-bezier(.35,.1,.4,1) both}#busRide .brb span{font-size:.5em}'
   +'@keyframes brGo{from{transform:translateX(100vw)}to{transform:translateX(-35vw)}}'
@@ -911,7 +912,7 @@ function busGo(){const R=BUS.ride;if(!R||R.go)return;R.go=1;BUS.hold=1;const b=b
 let BUS_COVER=false;   /* the Next stop picture covers the whole screen: the 3D scene is not drawn under it (hunt 18 A02) */
 function busRideFx(to,fn){fading=true;let el=$('busRide');
   if(!el){el=document.createElement('div');el.id='busRide';el.setAttribute('aria-hidden','true');el.innerHTML='<div class="brs">☀️</div><div class="brc">☁️</div><div class="brt"></div><div class="brr"></div><div class="brd"></div><div class="brb">🚌<span>💨</span></div>';document.body.appendChild(el);}
-  const nt=nightF(S.time)>.5;el.querySelector('.brt').textContent=to==='beach'?'🏖️ Next stop: the beach!':'🏘️ Next stop: Cozy Town!';el.querySelector('.brd').textContent=to==='beach'?'🌴🏖️🌴':'🏡🌳🏡';el.querySelector('.brs').textContent=nt?'🌙':'☀️';el.classList.toggle('night',nt);
+  const nt=nightF(S.time)>.5,snow=WX.snow>.55;el.querySelector('.brt').textContent=to==='beach'?'🏖️ Next stop: the beach!':'🏘️ Next stop: Cozy Town!';el.querySelector('.brd').textContent=to==='beach'?'🌴🏖️🌴':'🏡🌳🏡';el.querySelector('.brs').textContent=snow?'🌨️':nt?'🌙':'☀️';el.classList.toggle('night',nt);el.classList.toggle('snow',snow);
   const b=el.querySelector('.brb');b.style.animation='none';void b.offsetWidth;b.style.animation='';el.classList.add('on');
   setTimeout(()=>{if(el.classList.contains('on'))BUS_COVER=true;},320);   /* (after its .28 s fade-in) */
   setTimeout(()=>{try{fn();}catch(e){console.error(e);}setTimeout(()=>{BUS_COVER=false;el.classList.remove('on');   /* (hunt r21: r18 A02) no 3D draw through the opaque hold after arrival either: drawing starts with the fade */
