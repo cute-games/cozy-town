@@ -1887,7 +1887,7 @@ function buildClassrooms(){const glass=toon({color:'#9fd4f2',emissive:new THREE.
     const b=signPlane('🏰 Knights & castles',2.0,.5,'#fff6c8','#3d2c5e');b.position.set(-5.95,1.5,-2.5);b.rotation.y=Math.PI/2;L.g.add(b);}
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Back to the hallway',act:()=>leaveClass(id)});
   inter(L,{x:0,z:-1.85,r:1.7,icon:()=>tcHere(id)?'📚':'🪑',label:()=>tcHere(id)?'Sit down and start the lesson!':"The teacher's desk",pri:()=>tcHere(id),act:()=>tcDesk(id)});
-  L.kids=null;bake(sh,false);bake(pr,true);}}
+  L.kids=null;bake(sh,false);bake(pr,true,0,null,1);}}
 function buildFireStation(){const {L,sh,pr}=room('fire',1500,'#f6dcd6','concrete');
   fireTruck(pr,-2.6,-.9,0);col(L,-3.7,-3.6,-1.5,1.85);
   cyl(pr,.07,.07,3.3,'#e6e6ef',3.8,0,-2.6,{seg:10,ol:.012});const ring=new THREE.Mesh(new THREE.TorusGeometry(.4,.06,6,20),mat('#2e2347'));ring.rotation.x=Math.PI/2;ring.position.set(3.8,3.28,-2.6);pr.add(ring);colC(L,3.8,-2.6,.2);

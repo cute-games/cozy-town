@@ -436,7 +436,7 @@ function starOn(g,x,y,z,r,c){for(const ry of[0,Math.PI/2]){const m=new THREE.Mes
 function prism(g,len,base,height,c,x,y,z,o={}){const m=place(g,new THREE.Mesh(prismGeo(len,base,height),o.mat||mat(c)),o,x,y,z);if(o.ol!==false)hull(g,prismGeo(len,base,height,o.ol||OT),m,o);if(o.cap)snowRoof(m,o.cap);return m;}
 
 /* ---- merge all static meshes of a group into one mesh per material (few draw calls on iPad) ---- */
-function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();   /* frame: bake the shapes in that object's frame (the merged piece sits in root, moved back by the frame's offset: 24 Nov, the horse's joints look exactly as before) */
+function bake(root,shadow=true,chunk=0,frame=null,clip=0){const _v=new THREE.Vector3();   /* frame: bake the shapes in that object's frame (the merged piece sits in root, moved back by the frame's offset: 24 Nov, the horse's joints look exactly as before) */
   root.updateMatrixWorld(true);
   const inv=new THREE.Matrix4().copy((frame||root).matrixWorld).invert(),rel=frame?new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(frame.matrixWorld):null;
   const buckets=new Map(),kill=[];
@@ -474,6 +474,9 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
   for(const o of kill){o.parent.remove(o);o.geometry.dispose();}
   const out=[];
   for(let {m,l,vc} of buckets.values()){
+    const spans=[];
+    if(clip){const cells=new Map();for(const g of l){g.computeBoundingBox();const b=g.boundingBox,k=Math.floor((b.min.z+b.max.z)/(2*clip))*100+Math.floor((b.min.x+b.max.x)/(2*clip));if(!cells.has(k))cells.set(k,[]);cells.get(k).push(g);}
+      l=[];let start=0;for(const k of [...cells.keys()].sort((a,b)=>a-b)){const box=new THREE.Box3(),items=cells.get(k);let end=start;for(const g of items){box.union(g.boundingBox);end+=g.attributes.position.count;l.push(g);}spans.push({box,start,end});start=end;}}
     let n=0;for(const g of l)n+=g.attributes.position.count;
     const seasonal=vc&&l.some(g=>g.attributes.snowCoat);
     const coat=seasonal?new Float32Array(n):null,lift=m.userData.snowCap?new Float32Array(n):null,lip=lift?new Float32Array(n):null;
@@ -487,6 +490,8 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
     if(coat)geo.setAttribute('snowCoat',new THREE.BufferAttribute(coat,1));
     if(lift){geo.setAttribute('snowLift',new THREE.BufferAttribute(lift,1));geo.setAttribute('snowLip',new THREE.BufferAttribute(lip,1));geo.boundingSphere.radius+=.25;}
     const mesh=new THREE.Mesh(geo,m);const isOL=m.side===THREE.BackSide;if(rel)rel.decompose(mesh.position,mesh.quaternion,mesh.scale);
+    if(spans.length){const F=new THREE.Frustum(),M=new THREE.Matrix4();mesh.onBeforeRender=(r,s,cam)=>{F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mesh.matrixWorld));let lo=n,hi=0;for(const q of spans)if(F.intersectsBox(q.box)){lo=Math.min(lo,q.start);hi=q.end;}geo.setDrawRange(lo,Math.max(0,hi-lo));};
+      mesh.onAfterRender=()=>geo.setDrawRange(0,Infinity);}   /* skip offscreen spans in the same mesh; shadow passes still see the whole mesh */
     mesh.castShadow=shadow&&!isOL&&!m.transparent&&!m.userData.snowCap;mesh.receiveShadow=!isOL;root.add(mesh);out.push(mesh);
   }
   return out;
