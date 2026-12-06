@@ -307,13 +307,13 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
   x.beginPath();x.arc(mx,my,(big?22+26*ph:15+15*ph)*dpr,0,TAU);x.fillStyle=`rgba(255,77,141,${(big?.45:.3)*(1-ph)})`;x.fill();
   x.save();x.translate(mx,my);x.rotate(-me.yaw);const a=1.25*dpr;x.beginPath();x.moveTo(0,-15*a);x.lineTo(11*a,11*a);x.lineTo(0,5*a);x.lineTo(-11*a,11*a);x.closePath();
   x.lineWidth=7*dpr;x.strokeStyle='#3d2c5e';x.stroke();x.lineWidth=3.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ff4d8d';x.fill();x.restore();
-  const taken=[...rects(),meB,...fl.map(q=>q[4])];
+  const taken=[...rects(),meB,...fl.map(q=>q[4]),...vis.map(o=>[o.bx-o.R,o.by-o.R,o.bx+o.R,o.by+o.R])];   /* ("You!" keeps off the pins too: UI PHONE, 6 Dec) */
   for(const r of MAPV.lay.roofs||[]){const [a,b]=S2(r.box[0],r.box[1]),[c,d]=S2(r.box[2],r.box[3]);taken.push([a,b,c,d]);}   /* (4 Dec, owner: names never over buildings) friends' names and "You!" keep off the roofs too */
   for(const [f,fx,fy,r] of fl){x.beginPath();x.arc(fx,fy,r,0,TAU);x.fillStyle=f.c;x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();   /* online friends: a bigger dot (over your arrow, so it never hides them) */
     x.lineWidth=1.2*dpr;x.strokeStyle=P2.ink;x.beginPath();x.arc(fx,fy,r+1.6*dpr,0,TAU);x.stroke();}
   for(const o of vis)if(o.l&&hit(o.l,fl.map(q=>q[4])))name(o);   /* a place's name a friend's dot lies on is drawn again over the dot (run 4 finish: Rosie's dot hid the S of "Spooky path") */
   if(big){x.font=`800 ${15*dpr}px ${FONT}`;const tw=x.measureText('You!').width+18*dpr,ov=q=>taken.reduce((a,o)=>a+Math.max(0,Math.min(q[2],o[2])-Math.max(q[0],o[0]))*Math.max(0,Math.min(q[3],o[3])-Math.max(q[1],o[1])),0);let cx=mx,cy=my-34*dpr,bo=Infinity;   /* "You!" above you, or below, right or left: the side that covers the least */
-    for(const [qx,qy] of[[mx,my-34*dpr],[mx,my+34*dpr],[mx+A+6*dpr+tw/2,my],[mx-A-6*dpr-tw/2,my]]){const q=[qx-tw/2,qy-13*dpr,qx+tw/2,qy+13*dpr],v=inC(q)?ov(q):Infinity;if(v<bo){bo=v;cx=qx;cy=qy;if(!v)break;}}
+    for(const [qx,qy] of[[mx,my-34*dpr],[mx,my+34*dpr],[mx+A+6*dpr+tw/2,my],[mx-A-6*dpr-tw/2,my],[mx+A+tw/2,my-30*dpr],[mx-A-tw/2,my-30*dpr],[mx+A+tw/2,my+30*dpr],[mx-A-tw/2,my+30*dpr]]){const q=[qx-tw/2,qy-13*dpr,qx+tw/2,qy+13*dpr],v=inC(q)?ov(q):Infinity;if(v<bo){bo=v;cx=qx;cy=qy;if(!v)break;}}
     taken.push([cx-tw/2,cy-13*dpr,cx+tw/2,cy+13*dpr]);rr(x,cx-tw/2,cy-13*dpr,tw,26*dpr,13*dpr);x.fillStyle='#ff4d8d';x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ffffff';x.fillText('You!',cx,cy+dpr);}
   x.font=`800 ${13*dpr}px ${FONT}`;
   for(const [f,fx,fy,r,own] of fl){const tw=x.measureText(f.n).width/2,tk=taken.filter(o=>o!==own);   /* (run 4 finish: not tested against its own dot: with the air round it every side touched the dot, so no friend's name was drawn since stage 3) */   /* a friend's name above the dot, or below, right or left: where it covers nothing (else no name) */
@@ -458,6 +458,7 @@ function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();
     else if(a==='bank'){body=uiphBank();}
     else if(a==='me'){body=uiphMe();}
     else if(a==='call'){body=uiphCall();}
+    else if(a==='nb'){body=uiphNb();}
     else if(a==='shop'){body=uiphShop();}
     else if(SOCAPP[a]){body=SOCAPP[a]();}   /* 💌 a friend's thread, the world chat, a friend's card, the blocked list (25 Nov, js/08-hud.js) */
     else if(a==='job'){const j=jobPhone();body=hd('Job')+`<div class="ph-job" style="display:contents">${j}</div>`;PH.jobH=j;}
@@ -465,7 +466,7 @@ function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();
     else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh">${uiphAv(C.h||C.n.split(' · ')[0]).replace('class="uiav"','class="uiav uism"')}${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
     else if(a==='cal'){body=hd('Calendar')+uiphCal();}
     else if(a==='skills'){body=uiphQTabs('skills')+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
-      return`<div class="qcard"><div class="qtop">${uiphGlyph(UIPH_SKG[k],UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length])}<div style="flex:1"><div class="qt">${K.n}</div></div><div class="sklv">Level<b>${s.lv}</b></div></div><div class="qfoot"><span class="qprog" style="max-width:none"><i style="width:${pct}%"></i></span><span class="qn">${s.lv>=MAXLV?'Max!':s.xp+'/'+need}</span></div></div>`;}).join('');}
+      return`<div class="qcard"><div class="qtop">${uiphGlyph(UIPH_SKG[k],UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length])}<div style="flex:1"><div class="qt">${K.n}</div></div><div class="sklv">Level<b>${s.lv}</b></div></div><div class="uipips" aria-label="${s.lv>=MAXLV?'Top level':pct+'% to level '+(s.lv+1)}">${Array.from({length:10},(_,i)=>`<i class="${s.lv>=MAXLV||i<Math.floor(pct/10)?'on':''}"></i>`).join('')}</div></div>`;}).join('');}
     else if(a==='vet'){body=hd('Vet')+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
     else{PH.app='pets';body=uiphPets();}}
   const bo=(PH.app||'')!==(PH.lastA||'');PH.lastA=PH.app||'';const fr=(!phoneOpen()?' uifresh':'')+(PH.mirror&&PH.app==='me'?' uimir':'');if(PH.mirror&&PH.app!=='me')PH.mirror=0;   /* 🫧 a little bounce when an app opens (UI PHONE, 6 Dec) */

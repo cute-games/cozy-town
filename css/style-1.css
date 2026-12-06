@@ -1638,3 +1638,43 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 :root[data-theme="dark"] #card .uislot.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uislot.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08)}}
 /* the HUD's round buttons with the phone's icons */
 .btn.ib.uihud svg{width:56%;height:56%;fill:currentColor;display:block;margin:auto}.btn.ib.uihud{color:#3d2c5e}
+/* UI PHONE round 6 (critic 6 Dec) */
+#card .uiph .ph-screen::-webkit-scrollbar{width:4px}#card .uiph .ph-screen::-webkit-scrollbar-thumb{background:var(--uiM);border-radius:4px}
+#card .uiph .ph-screen{padding-bottom:44px}
+#card .uiph .ph-screen.more:not(.socsc):not(.uihs)::after{content:"";position:sticky;bottom:6px;display:block;width:34px;height:18px;margin:-18px auto 0;border-radius:10px;background:var(--uiR) no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 9 12 15.5 18.5 9l-1.6-1.6-4.9 4.9-4.9-4.9z' fill='%237a6c99'/%3E%3C/svg%3E");box-shadow:0 2px 6px rgba(30,20,60,.25);pointer-events:none;z-index:3}
+/* home: the last row centred */
+#card .uiph .uiapps{display:flex;flex-wrap:wrap;justify-content:center}#card .uiph .uiapps>.uiapp{width:33.33%}
+/* faces */
+#card .uiph .uiface{overflow:hidden;background:#fff;padding:0}#card .uiph .uiface svg{width:100%;height:100%;display:block;border-radius:50%}#card .uiph .uiface .uidot{z-index:1}
+/* Me: one compact header everywhere (the picture), the name in its row */
+#card .uiph .uime{position:sticky;top:44px;z-index:2;background:var(--uiH);margin:0 -12px 8px;padding:4px 12px 8px;flex-direction:row;justify-content:center}
+#card .uiph .uimepic,#card .uiph.uishort .uimepic{width:88px;height:88px}#card .uiph.uishort .uime{top:34px;padding:2px 12px 4px}#card .uiph.uishort .uimepic{width:60px;height:60px}
+#card .uiph.uimir .uimepic{width:120px;height:120px}#card .uiph.uimir.uishort .uimepic{width:72px;height:72px}
+#card .uiph.uimir .ph-hd,#card .uiph.uimir .uime{background:transparent}#card .uiph.uimir .uiph-in::after{content:none}
+/* skills: ten pips to the next level */
+#card .uiph .uipips{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}#card .uiph .uipips i{height:8px;border-radius:4px;background:var(--uiL)}#card .uiph .uipips i.on{background:#ffab2e}
+/* map: the bar under the map */
+#card .uiph.uimap .uimapbar{order:0;flex:none;display:flex;align-items:center;gap:6px;min-height:44px}
+#card .uiph.uimap .uimapbar .mp-card{position:static;flex:1;min-width:0;right:auto;left:auto;bottom:auto;box-shadow:none}#card .uiph.uimap .uimapbar .mp-card.tipgone,#card .uiph.uimap .uimapbar .mp-card:empty{display:flex;visibility:hidden}
+#card .uiph.uimap .uimapbar .mp-ctl{position:static;flex-direction:row;gap:4px;flex:none}
+#card .uiph.uimap .mp-list{order:1}
+#card .uiph.uimap .mp-list::after{content:"";position:sticky;bottom:0;display:block;height:12px;margin-top:-12px}
+/* the call screen's round buttons */
+#card .uiph .uicall .uiacts{margin-top:14px}#card .uiph .uiact.on span{background:#3d2c5e}#card .uiph .uiact.on svg{fill:#fff}
+/* job without a job: two real buttons */
+#card .uiph .uijob.none{gap:10px}
+/* the backpack: a canvas bag with a zip, a strap tab and pockets */
+#card .uibag{position:relative;--bagC:#d9844b;background:var(--bagC) repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.05) 0 2px,transparent 2px 6px);padding:22px 12px 14px;border-radius:40px 40px 32px 32px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 14px 30px rgba(20,12,40,.45)}
+#card .uibag::before{content:"";position:absolute;left:22px;right:22px;top:9px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#6b4b2c 0 3px,#b88a55 3px 6px)}
+#card .uibag .uibag-strap{position:absolute;left:50%;top:-14px;width:54px;height:26px;margin-left:-27px;border:7px solid #8a5531;border-bottom:0;border-radius:20px 20px 0 0}
+#card .uibag-in{background:#fdf3e6;color:#4a2f1d;border-radius:26px;box-shadow:inset 0 0 0 2px rgba(122,74,40,.25)}
+:root[data-theme="dark"] #card .uibag-in{background:#3a2a24;color:#fff1e6}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uibag-in{background:#3a2a24;color:#fff1e6}}
+#card .uibag .uibag-x{background:rgba(74,47,29,.12);color:#4a2f1d}
+:root[data-theme="dark"] #card .uibag .uibag-x{background:rgba(255,255,255,.12);color:#fff1e6}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uibag .uibag-x{background:rgba(255,255,255,.12);color:#fff1e6}}
+#card .uibag .uislot{background:#fff;color:#4a2f1d}#card .uibag .uislot.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(122,74,40,.14)}
+:root[data-theme="dark"] #card .uibag .uislot{background:#55403a;color:#fff1e6}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uibag .uislot{background:#55403a;color:#fff1e6}}
+#card .uiph .uiapps{column-gap:0}#card .uiph.uishort .uiapps{row-gap:4px}
+#card .uiph .ph-screen.more:not(.socsc):not(.uihs)::after{margin:8px auto 0}
+#card .uiph.uishort .uicall{padding-top:0;gap:2px;min-height:calc(100% - 10px)}#card .uiph.uishort .uicall .uiav.uibig{width:56px;height:56px}#card .uiph.uishort .uicall h4{font-size:18px}#card .uiph.uishort .uicline{margin:4px 0;font-size:12px}#card .uiph.uishort .uicall .uiacts{margin-top:4px}#card .uiph.uishort .uiact span{width:44px;height:44px}#card .uiph.uishort .uiend{width:50px;height:50px;margin-top:6px}
+#card .uiph.uishort .uiapps,#card .uiph .uiapps{column-gap:0}
+#card .uiph.uimap .uimapbar .mp-card{display:flex}#card .uiph.uimap .uimapbar .mp-ctl{display:flex}
