@@ -999,6 +999,21 @@ body:has(#card.dtres) #dtHud{display:none}
 @media (max-height:500px){#dtTop{top:calc(env(safe-area-inset-top,0px) + 6px);width:min(380px,48vw);padding:2px 6px;border-radius:16px}.dtFace{min-width:64px}.dtFace .nm{font-size:11px;max-width:86px;padding:0 6px}.dtFace .sc{font-size:20px}.dtMid{font-size:12px;gap:2px}.dtMid u{width:11px;height:11px;border-width:2px}
   #dtsCard{width:150px;height:62vh;padding:6px 6px 8px;border-radius:18px}#dtsCard .st{font-size:17px}#dtsCard .st .n{width:24px;height:24px;font-size:14px}#dtsCard .tp{font-size:12px}#dtsM.hz .dtsBar{height:44px}#dtsM.vt .dtsBar,#dtsM.pw .dtsBar{width:50px}
   #dtTip{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);font-size:21px}#dtHitB{font-size:14px;padding:2px 8px}#dtHitB b{font-size:17px}#dtBye{font-size:15px;min-height:40px;padding:2px 12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}}
+/* Darts 2, critic round 2 (6 Dec): meters at a free edge, toasts held while aiming, bigger result lines */
+#dtsCard{top:auto;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:min(460px,52vw);height:96px;padding:6px 14px 8px;flex-direction:row;gap:12px;border-radius:22px}
+#dtsCard .st{flex-direction:column;gap:2px;font-size:17px;min-width:70px}#dtsCard .tp{display:none}
+#dtsCard.vt{left:calc(env(safe-area-inset-left,0px) + 12px);top:50%;bottom:auto;transform:translateY(-50%);width:104px;height:min(56vh,360px);flex-direction:column;gap:4px;padding:8px 6px 10px}
+#dtsCard.vt .st{min-width:0}#dtsM.vt .dtsBar,#dtsM.pw .dtsBar{width:56px}
+body.dtAiming #toast{visibility:hidden}
+body.dtWatch #cross{visibility:hidden}
+.dtFace.empty .nm{background:#b9b1c7}.dtFace.empty .sc{font-size:16px;color:#9a92a8}
+#dtHitB{transform:translate(-50%,-210%);animation:dtPop .25s cubic-bezier(.2,1.4,.4,1) both,dtFade .9s ease-in both}
+@keyframes dtFade{0%,60%{opacity:1}100%{opacity:0}}
+#card.dtres .dtTopLine{display:block;margin-top:6px;background:#ffd45c;color:#3d2c5e;border:3px solid #fff;border-radius:999px;padding:4px 18px;font-size:clamp(17px,2vw,24px);font-weight:900;box-shadow:0 0 18px 4px rgba(255,212,92,.8),0 4px 0 #b9852a}
+#card.dtres .dtRC{width:clamp(140px,15vw,200px)!important;padding:8px 10px!important}#card.dtres .dtRC .sc{font-size:clamp(32px,3.6vw,54px)}
+#card.dtres .dtRC .ribbon{font-size:16px;padding:3px 16px;border:2px solid #3d2c5e;letter-spacing:3px}
+#card.dtres .dtRC.draw .ribbon{background:#2f7fd0;color:#fff;border-color:#fff;box-shadow:0 3px 0 #1d4f85}
+@media (max-height:500px){#dtsCard{height:70px;width:min(400px,50vw)}#dtsCard .st{font-size:14px;min-width:56px}#dtsM.hz .dtsBar{height:40px}#dtsCard.vt{width:84px;height:60vh}#dtsM.vt .dtsBar,#dtsM.pw .dtsBar{width:44px}#card.dtres .dtTopLine{font-size:14px;padding:2px 12px}}
 #mfTags .mfTag i.rx{position:absolute;left:50%;bottom:100%;font-style:normal;font-size:44px;transform:translateX(-50%);animation:mfRx 2.6s ease-out forwards;pointer-events:none}
 @keyframes mfRx{0%{transform:translate(-50%,10px) scale(.3);opacity:0}15%{transform:translate(-50%,-8px) scale(1.25);opacity:1}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}
 @media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:58px;height:58px;font-size:22px}#mfHud .mfE small{font-size:11px}#mfHud .mfPill{font-size:18px}#mfHud .mfPill i{font-size:14px}#mfTags .mfToks b{height:34px;font-size:20px}}
