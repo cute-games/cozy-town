@@ -16,3 +16,4 @@ Each hunt pass cuts one or two big triangle costs; proof = triangles before -> a
 
 Candidates (measured by Codex, not cut yet):
 - town batches seen across the lake: Tree Park Hard finish looking west 918,006 tris / 616 draws (away: 133,668 / 27) (round 13 A02); Duck Dock facing town 914k / 650 draws (away: 200k / 46) (round 15 A01).
+- 6 Dec 21:2x Vilnius: no cut this pass. Looked at r38 A01 Clothes Shop mannequin crown (9.2k tris): it is the players' own hat model, fewer petals shows close up (Codex) -> needs a near/far version.

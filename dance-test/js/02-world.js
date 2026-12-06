@@ -1770,7 +1770,7 @@ function toyShelf(g,x,z){const p=new THREE.Group();p.position.set(x,0,z);g.add(p
       else if(kind===1){box(p,.16,.16,.16,c(),tx,y+.04,0,{ol:.01});box(p,.12,.12,.12,c(),tx+.02,y+.2,0,{ol:.01});}
       else if(kind===2){sph(p,.1,'#c98f5e',tx,y+.13,0,{ws:8,hs:6,ol:.01});sph(p,.07,'#c98f5e',tx,y+.29,0,{ws:8,hs:6,ol:.01});sph(p,.03,'#c98f5e',tx-.05,y+.35,0,{ws:6,hs:5,ol:false});sph(p,.03,'#c98f5e',tx+.05,y+.35,0,{ws:6,hs:5,ol:false});}
       else{box(p,.14,.2,.1,'#c8cde0',tx,y+.04,0,{ol:.01});box(p,.1,.08,.08,'#c8cde0',tx,y+.26,0,{ol:.01});sph(p,.02,'#ff4d6d',tx,y+.36,0,{ws:6,hs:5,ol:false});}}}}
-function glassCase(g,x,z,w,base){box(g,w,.85,.8,base||'#ffffff',x,0,z);box(g,w-.1,.5,.7,null,x,.85,z,{mat:toon({color:'#dff4ff',transparent:true,opacity:.3}),ol:.012});}
+function glassCase(g,x,z,w,base){box(g,w,.85,.8,base||'#ffffff',x,0,z);box(g,w-.1,.5,.7,null,x,.85,z,{mat:toon({color:'#dff4ff',transparent:true,opacity:.3}),ol:false});}   /* (hunt r38 B02: no outline on the see-through glass: its back faces drew a dark band behind the food) */
 /* 🕹️ the claw machine (its front faces +x). The cabinet is baked; the claw and the capsules move. */
 function clawAdd(K,x,z,gold,colour){const c=colour||(gold?'#ffcf3f':pick(['#ff7aa8','#7cc8ff','#b79cff','#7fdcb5','#ffb36b'])),g=new THREE.Group();
   g.add(new THREE.Mesh(new THREE.SphereGeometry(.085,12,6,0,TAU,0,Math.PI/2),mat(c)));
@@ -1822,10 +1822,10 @@ function buildToyStore(){const {L,sh,pr}=room('toys',1000,'#dff1ff','mint');
 function buildBakery(){const {L,sh,pr}=room('bakery',1100,'#fff1d6','wood');
   glassCase(pr,0,-3.4,5,'#fff1d6');box(pr,1.1,.2,.6,'#c98f5e',2.0,0,-4.2);col(L,-2.6,-4.5,2.6,-2.95);   /* the case reaches the wall: no walking round behind it */
   for(let i=0;i<13;i++){const bx=-2.25+i*.375,k=i%4;
-    if(k===0){const t=new THREE.Mesh(new THREE.TorusGeometry(.07,.035,6,12),mat(['#ff9ec4','#c98f5e','#ffffff'][i%3]));t.rotation.x=Math.PI/2;t.position.set(bx,.92,-3.4);pr.add(t);}
-    else if(k===1){cyl(pr,.11,.11,.12,'#ffe7a3',bx,.86,-3.4,{seg:12,ol:.01});cyl(pr,.112,.112,.03,'#ff9ec4',bx,.98,-3.4,{seg:12,ol:false});sph(pr,.025,'#ff4d6d',bx,1.03,-3.4,{ws:6,hs:5,ol:false});}
-    else if(k===2)sph(pr,.09,'#d99a52',bx,.93,-3.4,{s:[1.6,.7,.8],ws:10,hs:6,ol:.01});
-    else{sph(pr,.07,'#ffd6a8',bx,.92,-3.4,{ws:8,hs:6,ol:.01});sph(pr,.05,'#ffffff',bx,.98,-3.4,{s:[1,.5,1],ws:8,hs:6,ol:false});}}
+    if(k===0){const t=new THREE.Mesh(new THREE.TorusGeometry(.07,.035,6,12),mat(['#ff9ec4','#c98f5e','#ffffff'][i%3]));t.rotation.x=Math.PI/2;t.position.set(bx,.885,-3.4);pr.add(t);}
+    else if(k===1){cyl(pr,.11,.11,.12,'#ffe7a3',bx,.85,-3.4,{seg:12,ol:.01});cyl(pr,.112,.112,.03,'#ff9ec4',bx,.97,-3.4,{seg:12,ol:false});sph(pr,.025,'#ff4d6d',bx,1.02,-3.4,{ws:6,hs:5,ol:false});}
+    else if(k===2)sph(pr,.09,'#d99a52',bx,.913,-3.4,{s:[1.6,.7,.8],ws:10,hs:6,ol:.01});
+    else{sph(pr,.07,'#ffd6a8',bx,.92,-3.4,{ws:8,hs:6,ol:.01});sph(pr,.05,'#ffffff',bx,.98,-3.4,{s:[1,.5,1],ws:8,hs:6,ol:false});}}   /* (hunt r38 B01: donuts, cupcakes and buns sit on the case floor at y .85, no air under them) */
   box(pr,1.6,1.8,1.0,'#c96b4f',4.6,0,-3.9);box(pr,.9,.6,.02,'#2e2347',4.6,.4,-3.39,{ol:false});box(pr,.7,.15,.02,'#ff8a2b',4.6,.45,-3.38,{ol:false});col(L,3.75,-4.5,5.45,-3.35);
   box(pr,.08,1.6,2.4,'#c98f5e',-5.91,0,-1.0);for(let i=0;i<3;i++){box(pr,.5,.06,2.4,'#c98f5e',-5.7,.177+i*.5,-1.0);for(let j=0;j<4;j++)sph(pr,.09,'#d99a52',-5.6,.3+i*.5,-1.9+j*.6,{s:[.8,.7,1.6],ws:8,hs:6,ol:.01});}col(L,-6,-2.25,-5.4,.25);
   const mb=menuBoard(2.6,1.4,'Fresh today',[['🥐 Croissant',fpr('croissant')],['🥯 Bagel',fpr('bagel')],['🥨 Pretzel',fpr('pretzel')],['🥧 Apple pie',fpr('pie')],['🍰 Cake',fpr('cake')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);

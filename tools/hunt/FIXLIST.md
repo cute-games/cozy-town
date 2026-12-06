@@ -217,10 +217,11 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | Codex batch 14 stairs commit 7cb235d6 (landing clip materials reused) | - | stairs | main chat (claude/play-3) | NOT TAKEN: main chat owns stairs |
 
 | r38 C01 two walk-ins in one vet slot both get an exam and both pay | 2 | bug | hunt loop | DONE 2026120623 (`vetStep`: smaller id keeps Dr. Rūta, the other stops before paying) |
-| r38 C02 Flower house card: a plant placed before does not count (card text does not say so) | 1 | text | hunt loop | OPEN (Codex batch 16 not sent: see LOG) |
-| r38 B01 Bakery pastries hover ~40 mm over the case | 1 | scuff | hunt loop | OPEN (batch 16) |
-| r38 B02 Bakery/Ice Cream glass case: dark ink band from the outline hull | 1 | scuff | hunt loop | OPEN (batch 16) |
-| r38 B03 Vet (both floors) and Salon ceilings unlit, glow white at night (owner checklist item 1) | 1 | scuff | hunt loop | OPEN (batch 16; sweep other interiors too) |
-| r38 A01 Clothes Shop mannequin flower crown 9.2k tris | 1 (lag) | lag | hunt loop | OPEN (batch 16) |
+| r38 C02 Flower house card: a plant placed before does not count (card text does not say so) | 1 | text | hunt loop | DONE 2026120624 (step reads 'Put 2 new flowers or plants in your house') |
+| r38 B01 Bakery pastries hover ~40 mm over the case | 1 | scuff | hunt loop | DONE 2026120624 (donuts y .92 -> .885, buns .93 -> .913, cupcakes 1 cm lower: all touch the case floor at .85) |
+| r38 B02 Bakery/Ice Cream glass case: dark ink band from the outline hull | 1 | scuff | hunt loop | DONE 2026120624 (`glassCase`: no outline on the see-through glass; picture check in round 40 VERIFY) |
+| r38 B03 Vet (both floors) and Salon ceilings unlit, glow white at night (owner checklist item 1) | 1 | scuff | hunt loop | NO CHANGE 2026120624: shop rooms keep their daytime light at night (lights on, `applySky` indoor branch); only homes and rooms with lamps dim, ceiling included. A dark ceiling over a fully lit vet would look wrong. Owner: say if shops should get darker at night |
+| r38 A01 Clothes Shop mannequin flower crown 9.2k tris | 1 (lag) | lag | hunt loop | OPEN: the crown is the players' own hat model; fewer petals shows close up (Codex), so it needs a far/near version (LOD), not a plain cut |
 | r38 B04 Mafia Detective notes repeat the same check line | 1 | bug | main chat (Mafia/darts branch) | OPEN |
 | r38 stairs: home 2-6, vet 2, apartments 2-3, friend's house 2-3 still show a wall at the top (Pet Shop ramps fine) | 2 | stairs | main chat (claude/play-3) | OPEN |
+| r39 (early notes, round still running): Pet Shop ducks clip through the pond bridge; Mafia: a swipe that starts on a body casts a vote (main chat); fade: world drawing resumes a frame before the overlay goes below full | 1-2 | various | hunt loop / main chat | OPEN (wait for round-39.md) |

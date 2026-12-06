@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 21:40 Vilnius
+- Codex: round 39 still working (early notes: vet race fix passes; ducks clip through the Pet Shop pond bridge; Mafia: a swipe that starts on a body casts a vote).
+- Fixed: bakery donuts and buns sit on the glass case (no gap); no dark band behind the bakery and ice cream glass; Flower house step says "new" plants. Vet/Salon ceilings left: shops stay lit at night (your call).
+- Triangles saved: none this pass (the crown is the players' hat; a cut shows close up).
+- Open: stairs tops -> main chat; Mafia notes repeat + swipe vote -> main chat; darts vs pizza call -> main chat. Fix list: 47 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120624; quick kit: same 9 fails as main; split check PASS)
+
 ## Sun 6 Dec, 20:51 Vilnius
 - Codex: round 38 done (7 finds, all rechecks pass); round 39 sent. Fix worker: batch 15 taken (4 of 5; 1 needed no change). Batch 16 NOT sent: my session was not allowed to type in the fix worker chat (your task prompt names only the hunt chat).
 - Fixed: two players walking in to the vet at the same moment no longer both get a check-up and both pay; a friend's dog no longer floats on the obby; the Easy sign no longer blocks the view.

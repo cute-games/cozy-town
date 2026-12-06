@@ -452,3 +452,14 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r38 B01 pastries hover, B02 glass case ink band, B03 unlit vet/salon ceilings, A01 mannequin crown | likely (from Codex's probes) | 1 | FIXLIST (batch 16) |
 | r38 B04 Mafia Detective notes repeat | yes (`mfResolveNight` appends) | 1 | main chat (Mafia) - FIXLIST |
 | Codex batch 15 (cf7dd35a): r37 B01, r37 B02, r34 A01, r18 A02 | read every diff | 1 | TAKEN (cherry-pick, stamp 2026120623); r23 A02 skipped by Codex (already culled) |
+
+
+## Pass 6 Dec ~21:20 Vilnius (stamp 2026120624)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| Round 39 | still working (early notes only) | - | left alone; next pass reads round-39.md |
+| r38 B01 bakery pastries hover | yes: case floor y .85, donut ring bottom .885, buns .867, cupcakes .86 | 1 | FIXED (all sit at .85) |
+| r38 B02 glass case dark band | yes: `glassCase` glass had an outline hull (`ol:.012`), its back faces show through the 30% glass | 1 | FIXED (`ol:false` on the glass only) |
+| r38 B03 vet/salon ceilings at night | the whole shop room keeps day light at night (indoor `applySky` branch is fixed); ceilings dim only in homes/lamp rooms | 1 | NO CHANGE (owner's call if shops should darken at night) |
+| r38 C02 Flower house card text | yes | 1 | FIXED ("Put 2 new flowers or plants") |
+| r38 A01 mannequin crown 9.2k tris | yes, but it is the players' hat model; a plain cut shows close up | 1 | OPEN (needs a near/far version) |
