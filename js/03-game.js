@@ -1903,8 +1903,9 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
     if(shl)shelfShow(g,+sn.slice(1));   /* 🐚 their shells, not yours */
     if(F.use==='lamp'){L.visLamps.push([i,g]);setLamp({g,it:{on:on==='1'}});}
     const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat)L.dcols.push(rect);
-    if(F.use==='sit'){const yaw=r*Math.PI/2+Math.PI;L.inter.push({x:ox+x,z:oz+z,r:1.7,rect,icon:'🪑',label:'Sit down',
-      act:()=>{const tk=homeSeatBy(ox+x-VOX+LOC.home.ox,oz+z,false);if(tk){SFX.no();toast('🪑 Taken by '+dnNm(tk)+'!',2.4);return;}P.sit={x:ox+x,z:oz+z,yaw};P.x=P.sit.x;P.z=P.sit.z;P.yaw=yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}}}
+    if(F.use==='sit'){const yaw=r*Math.PI/2+Math.PI,seat=[t,fl,x,z,r];L.inter.push({x:ox+x,z:oz+z,r:1.7,rect,icon:'🪑',label:'Sit down',
+      act:()=>{const tk=homeSeatBy(ox+x-VOX+LOC.home.ox,oz+z,false);if(tk){SFX.no();toast('🪑 Taken by '+dnNm(tk)+'!',2.4);return;}P.sit={x:ox+x,z:oz+z,yaw,visitSeat:seat};P.x=P.sit.x;P.z=P.sit.z;P.yaw=yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}}
+  const seat=CUR===L&&P.sit?.visitSeat;if(seat&&!L.items.children.some(g=>{const r=g.userData.row;return r&&r.t===seat[0]&&r.fl===seat[1]&&r.x===seat[2]&&r.z===seat[3]&&r.r===seat[4];}))standUp();}
 /* 🪑 (hunt 8 C06) a friend already sitting there (home coordinates; home=true: my guests, else the host and the other guests) */
 function homeSeatBy(x,z,home){for(const [k,a] of MP.peers){if(!a.st)continue;const there=home?a.loc==='visit'&&a.ho===MP.me:(k===VIS.host&&a.loc==='home')||(a.loc==='visit'&&a.ho===VIS.host);
     if(there&&Math.hypot(a.rx-x,a.rz-z)<.4)return a.nm||'a friend';}return'';}
