@@ -25,3 +25,5 @@
 - Batch 8 result (766db148): 7 taken (stamp 2026120612); r23 B04 already done.
 - Hunt round 31 done (d3af42b: 8 finds). Round 32 sent 6 Dec ~10:25 Vilnius (VERIFY batch 8 + r31 C01/B01; Fire Station, Toy Store, Pizzeria and pizza job, beach camp).
 - Batch 9 not sent this pass (one tab per pass; then the 5.0 MB limit arrived with main): send next pass (r31 B02-B06, A01 + older FIXLIST rows, no byte cap now).
+- Hunt round 32 done (4563f57: 6 finds, tested 766db148 without my r31 fixes). Round 33 sent 6 Dec ~11:20 Vilnius (VERIFY r31 C01/B01 + r32 C02/C03/C04 on claude/hunt-fixes 2026120614; Mafia v3 old rows recheck; Café/Bakery/Ice Cream row and jobs, Market and Market Street, toy train and Castle hill, a friend's house on Friends Lane).
+- Batch 9 sent 6 Dec ~11:20 Vilnius (merge newest hunt-fixes first, no byte cap now): r31 B02-B06, r32 B01, r32 C01, r10 C06, r28 B01, r20 B01/B04/B05.
