@@ -1931,6 +1931,7 @@ function hostAnswer(ok,quiet){const q=HOST.cur;if(!q)return;HOST.cur=null;const 
   setTimeout(hostCard,700);}
 function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
   MP.t+=dt;if(MP.t>=.15){MP.t=0;if(P.sit&&P.sit.tent&&MP.me&&[...MP.peers.values()].some(a=>a.loc==='beach'&&a.zz&&a.peer<MP.me&&Math.hypot(a.rx-P.x,a.rz-P.z)<.3)){standUp();tentSleep();}   /* ⛺ (hunt r33 C02) two campers took one berth at once: the bigger id moves over (or hears the tent is full) */
+  if(P.ride?.kind==='swing'&&MP.me){const a=swingBy(P.ride.i);if(a&&a.peer<MP.me){stopRide();toast('🎠 Taken by '+a.nm+'!',2.4);}}   /* (r37 C01) two at once: the smaller id keeps the swing */
   if(P.sit&&!P.sit.bus&&MP.me)for(const a of MP.peers.values()){const q=a.st&&a.peer<MP.me&&peerSpot(a);if(q&&Math.hypot(q[0]-P.x,q[1]-P.z)<.3){standUp();toast('🪑 Taken by '+a.nm+'!',2.4);break;}}const st={nm:S.name||'Friend',lk:packLook(),loc,x:Math.round(P.x*100)/100,z:Math.round(P.z*100)/100,ry:Math.round((P.sit&&P.sit.bus?P.sit.yaw:P.yaw)*100)/100,mv:P.moving?1:0,v:COZY_BUILD};if(loc.startsWith('apt'))st.ab=APT.b;   /* (hunt r21 C01) which apartment building: floors of all buildings share one room id */   /* v: my version stamp (run 4, job 2): a friend with none or a smaller one shows ⏳ older version */   /* (on the bus your body faces forward on the seat, wherever you look) */
     {const b=LOC.city.ball,m=S.match||{l:0,r:0,v:0},r2=v=>Math.round(v*100)/100;st.sc=[m.l|0,m.r|0,m.v|0];st.bl=BS.mine&&b?[r2(b.x),r2(b.z),r2(b.vx),r2(b.vz),BS.k,Math.round((b.reset||0)*10)/10]:null;}
     st.zp=P.ride?.kind==='zip'?1:null;st.zi=st.zp?TP.zips.indexOf(P.ride.Z):null;st.rn=P.moving&&P.run?1:null;st.zz=zzIn()?1:null;st.ob=nsMine()?1:null;st.aw=AW.on?1:null;st.cp=loc==='beach'&&S.beach&&S.beach.camp?1:null;   /* ⛺ (hunt r24 C01) my campsite stands: friends on the beach see it too */   /* 🌙 ob: in my own bed at home (the night skip) */
@@ -2667,7 +2668,8 @@ function pumpSwing(){const r=P.ride;if(!r||r.kind!=='swing')return;audioInit();
   if(r.pumps%5===0)SFX.whee();else SFX.tap();const b=$('bJump');b.classList.remove('pump');void b.offsetWidth;b.classList.add('pump');}
 function swingUI(){const on=!!(P.ride&&P.ride.kind==='swing'&&PLAYING);if(on!==swOn){swOn=on;document.body.classList.toggle('swinging',on);$('swMeter').hidden=!on;if(!on){swFull=false;$('swMeter').classList.remove('full');}}
   if(on){const f=Math.max(0,Math.min(1,(P.ride.amp-.18)/(SW_MAX-.18)));$('swFill').style.height=(f*100).toFixed(1)+'%';const full=P.ride.amp>=1.33;if(full!==swFull){swFull=full;$('swMeter').classList.toggle('full',full);}}}
-function startSwing(i){if(P.ride||!PLAYING)return;P.ride={kind:'swing',i,t:0,amp:.18,base:.18,boost:0,pumps:0};P.sit=null;P.jy=0;P.vy=0;P.yaw=0;P.pitch=.05;SFX.pop();SFX.whee();toast(TOUCHY?'Wheee! Tap ⬆️ to go higher! Move to get off.':'Wheee! Press Space to go higher! Move to get off.',3);addXP('sport',3);qEvent('swing');swingUI();}
+const swingBy=i=>{for(const a of MP.peers.values())if(a.pg&&a.pg[0]===i)return a;};   /* hunt r37 C01: a friend's swing (presence pg) is taken */
+function startSwing(i){if(P.ride||!PLAYING)return;{const a=swingBy(i);if(a){toast('🎠 Taken by '+a.nm+'!',2.4);return;}}P.ride={kind:'swing',i,t:0,amp:.18,base:.18,boost:0,pumps:0};P.sit=null;P.jy=0;P.vy=0;P.yaw=0;P.pitch=.05;SFX.pop();SFX.whee();toast(TOUCHY?'Wheee! Tap ⬆️ to go higher! Move to get off.':'Wheee! Press Space to go higher! Move to get off.',3);addXP('sport',3);qEvent('swing');swingUI();}
 function startSlide(){if(P.ride||!PLAYING)return;
   const k=[[P.x,1.5,P.z,P.yaw,P.pitch],[-39.0,1.5,30.75,Math.PI,.15],[-39.0,3.3,31.55,Math.PI,.3],[-39.0,2.65,32.5,Math.PI,-.45],[-39.0,.9,35.2,Math.PI,-.25],[-39.0,1.5,36.45,Math.PI,0]];   /* (stage 5: the slide moved 1.8 m west, 2 m back) */
   P.ride={kind:'slide',k,d:[.45,1.0,.45,.95,.45],seg:0,t:0};P.sit=null;P.jy=0;P.vy=0;SFX.pop();addXP('sport',4);qEvent('slide');}
@@ -2834,7 +2836,7 @@ function selMark(it){DECO.sel=it;if(DECO.mark){scene.remove(DECO.mark);DECO.mark
 function decoTurn(){if(!DECO.placing)return;DECO.r=(DECO.r+1)%4;SFX.tap();}
 function decoPlace(){if(!DECO.placing||!DECO.valid)return;const X=DX(),it=DECO.placing;it.x=DECO.x;it.z=DECO.z;it.r=DECO.r;delete it._from;delete it.mv;if(X.put)X.put(it);X.list().push(it);X.add(it);
   decoGhostOff();DECO.placing=null;DECO.valid=false;SFX.pop();
-  if(X===HOMEX){doneTask('decor');qEvent('decor');qEvent('place:'+furnOf(it));if(FLOWER_TYPES.includes(it.t)){qEvent('placeflower');addXP('garden',4);}else addXP('decor',3);}
+  if(X===HOMEX){doneTask('decor');qEvent('decor');qEvent('place:'+furnOf(it));if(FLOWER_TYPES.includes(it.t)){if(!it.pq){it.pq=1;qEvent('placeflower');addXP('garden',4);}}else addXP('decor',3);}   /* hunt r37 C02: a plant counts (and gives garden XP) the first time it is put in the house, not again on a move */
   else{addXP('decor',2);dcardUpd();jobHud(true);}change();renderBar();}
 function decoCancel(){if(!DECO.placing)return;const X=DX(),it=DECO.placing;
   if(X===HOMEX){delete it.f;S.home.store.push(it);}else if(it._from){Object.assign(it,it._from);delete it._from;X.list().push(it);X.add(it);}
