@@ -2772,7 +2772,7 @@ function tpLand(p){const T=TP;let R=T.run;
   if(p.cp&&!R.lit.has(p)){R.lit.add(p);R.cp=p;R.cpn=R.lit.size;p.flag.m.material=p.flag.on;SFX.ding();toast('🚩 Checkpoint '+R.cpn+' of '+R.n+'!',1.6);}
   if(p.fin)tpFinish(R);}
 function tpPut(p){const n=tpNext(p);P.x=p.x;P.z=p.z;P.cy=p.h;P.jy=0;P.vy=0;P.pitch=-.05;if(n)P.yaw=Math.atan2(-(n.x-p.x),-(n.z-p.z));TP.pf=p.h;TP.on=p;}
-function tpFall(){const R=TP.run,p=R.cp,s=tp();if(R.last===R.pad&&p===R.pad){TP.run=null;return;}   /* stepped off the start pad: no run yet */
+function tpFall(){const R=TP.run,p=R.cp,s=tp();if(R.last===R.pad&&p===R.pad){TP.run=null;if(R.t>.12)toast('🍃 Missed the first platform. Try again from the start pad!',2);return;}   /* stepped off the start pad: no run yet */
   s.falls=(s.falls||0)+1;R.last=p;SFX.pop();tpPut(p);toast(p===R.pad?'Whoops! 🍃 Back to the start!':'Whoops! 🍃 Back to checkpoint '+R.cpn+'!',1.8);}   /* a fall: straight back to your last checkpoint (no fade) */
 function tpDown(p){if(P.ride)return;SFX.tap();TP.run=null;let at=null;
   for(const [ux,uz] of[[0,1],[0,-1],[-1,0],[1,0]]){const x=p.x+ux*(p.w/2+.7),z=p.z+uz*(p.d/2+.7),q=collideXZ(x,z,.3,CUR);if(Math.hypot(q[0]-x,q[1]-z)<.02&&!TP.pl.some(o=>o.h<2.2&&tpInside(o,x,z))){at=[x,z];break;}}
