@@ -105,7 +105,7 @@ function addClItem(it){const L=LOC.client,F=FURN[it.t];if(!F)return null;const g
   g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}if(o.userData&&o.userData.shade&&o.material)o.material.emissiveIntensity=.6;});g.userData.u=it.u;L.items.add(g);
   const rec={it,g,col:null};if(!F.flat&&!F.hang){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:L.ox+R.x1,z1:L.oz+R.z1,x2:L.ox+R.x2,z2:L.oz+R.z2};L.dcols.push(rec.col);}
   CL_ITEMS.set(it.u,rec);return rec;}
-function removeClItem(u){const L=LOC.client,rec=CL_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);if(rec.col){const i=L.dcols.indexOf(rec.col);if(i>=0)L.dcols.splice(i,1);}CL_ITEMS.delete(u);}
+function removeClItem(u){const L=LOC.client,rec=CL_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);mpFreeAv(rec.g);if(rec.col){const i=L.dcols.indexOf(rec.col);if(i>=0)L.dcols.splice(i,1);}CL_ITEMS.delete(u);}
 function enterClient(){const o=S.ds&&S.ds.o;if(!o||CUT||fading)return;const from=CUR.id.startsWith('apt')?{loc:CUR.id,x:P.x,z:P.z,yaw:P.yaw}:{loc:'city',h:o.h};SFX.door();
   fade(()=>{CLRET=from;setLoc('client');dsRoomSetup();const L=LOC.client;P.x=L.ox;P.z=L.oz+CLD-1.2;P.yaw=0;P.pitch=-.15;P.sit=null;bringFollowers();decoStart();dcardUpd(true);jobHud(true);saveLocal();
 });}
@@ -164,7 +164,7 @@ function revPay(){const C=CUT,d=ds(),R=C.rooms.filter(Boolean),st=R.length>1?Mat
   S.dsTotal=(S.dsTotal||0)+R.length;hardEvent('room',R.length);addMsg('cl','cl',`${st>=2.5?'🌟':st>=1.5?'😊':'🙂'} ${C.W.nm} gave you ${String(st).replace('.5','½')} ⭐ for the ${R.map(q=>q.T.n.toLowerCase()).join(' and the ')}. You got ${pay} 🪙!`,{q:1});
   bumpLevel('decor',R.length,true);change();jobHud(true);dcardUpd(true);SFX.coin();if(st>=2.5)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');}
 ACT.revbye=()=>{const C=CUT;if(!C||!C.rev||C.stage!==2)return;closePanel();C.stage=3;C.t3=C.t;C.p.wave=1.3;$('rvStars').hidden=true;};
-function revEnd(){const C=CUT;if(!C||!C.rev)return;scene.remove(C.p.root);CUT=null;document.body.classList.remove('cut');$('rvStars').hidden=true;if(UI.open)closePanel();
+function revEnd(){const C=CUT;if(!C||!C.rev)return;scene.remove(C.p.root);mpFreeAv(C.p.root);CUT=null;document.body.classList.remove('cut');$('rvStars').hidden=true;if(UI.open)closePanel();
   if(LOC.client)LOC.client.hinge.rotation.y=0;for(const u of[...CL_ITEMS.keys()])removeClItem(u);
   const d=ds();setTimeout(()=>toast(d.done>=DS_MAX?`🌟 That's ${DS_MAX} clients! Great job today! More clients tomorrow.`:'🎨 Nice work! A new client will message you soon.',3.6),500);}
 
@@ -239,7 +239,7 @@ function psRivals(){const r=seeded(S.day*53+7),pk=a=>a[Math.floor(r()*a.length)]
   const mine=new Set((S.pets||[]).map(d=>d.name));for(const o of out)if(mine.has(o.name)){const n=PET_TYPES[o.type].names.find(x=>!mine.has(x)&&!used.has(x));if(n){used.add(n);o.name=n;}}   /* (picture pass 3: a town pet never has the name of one of yours, so 'Splash' on the stage is your seal, not a capybara; no extra draw: the rest of the day's pets stay the same) */
   return out;}
 const psRot=i=>Math.PI/2+(i===0?-.35:i===3?.35:0);
-function psRefresh(){if(CUT&&CUT.show){PSX.dirty=true;return;}PSX.dirty=false;for(const r of PSX.rivals)scene.remove(r.m.root);PSX.rivals=[];if(!S)return;PSX.rv=psRivals();
+function psRefresh(){if(CUT&&CUT.show){PSX.dirty=true;return;}PSX.dirty=false;for(const r of PSX.rivals){scene.remove(r.m.root);mpFreeAv(r.m.root);}PSX.rivals=[];if(!S)return;PSX.rv=psRivals();
   PSX.rv.forEach((R,i)=>{const r=psModel(R);PSX.rivals.push(r);psHome(r,i);});}
 function psModel(R){const m=makePet(R.type,R.col);addOutfit(m,{outfit:Object.assign({},R.outfit)});m.root.visible=false;scene.add(m.root);
   const tg=label(R.name,.2);tg.position.y=petTagY(R.type);m.root.add(tg);return{R,m,tg,busy:false};}
@@ -733,7 +733,7 @@ function tcTalk(){if(S&&schoolGift())return;   /* 🎈 1 Sep: the teacher's glob
   if(o){const S0=SUBJ[o.subj];toast(`“Your class today is ${S0.n}! ${S0.i} It's ${tcDoor(S0)}. Good luck!”`,3.8);return;}
   if(S&&S.job==='teacher'){toast(tc().done>=TC_MAX?'“You taught all your classes today! Thank you! 🌟”':!isDaytime()?`“No classes at night! 🌙 Work starts at ${DAY_ON}:00. I will message you! ☀️”`:'“No class right now. I will message you when a class needs you! 📱”',3.6);return;}
   toast('“Welcome to Cozy Town School! Want to be a teacher? Ask Rosie for a job! 📚”',3.8);}
-function tcClear(){for(const id in SUBJ){const L=LOC['cl_'+id];if(L&&L.kids){for(const k of L.kids)L.g.remove(k.p.root);L.kids=null;}}}
+function tcClear(room){for(const id in SUBJ){const L=LOC['cl_'+id];if(L&&L.kids&&(!room||room===L)){for(const k of L.kids){L.g.remove(k.p.root);mpFreeAv(k.p.root);}L.kids=null;}}}
 function enterClass(id){const L=LOC['cl_'+id];if(!L||fading)return;SFX.door();
   fade(()=>{setLoc('cl_'+id);P.x=L.ox;P.z=L.oz+3.4;P.yaw=0;P.pitch=0;P.sit=null;if(tcGoing(id))tcSpawn(id);bringFollowers();saveLocal();
     const o=S.job==='teacher'&&S.tc&&S.tc.o;
@@ -853,12 +853,12 @@ ACT.tgm=()=>{if(!tcOn())return;const k=CUT.kids[CUT.pi];k.minus=!k.minus;SFX.tap
 ACT.tgf=()=>{if(!tcOn())return;const k=CUT.kids[CUT.pi];k.giveF=!k.giveF;SFX.tap();tcPaper();};
 ACT.tback=()=>{if(!tcOn()||CUT.pi<=0)return;CUT.pi--;SFX.tap();tcPaper();};
 ACT.tnext=()=>{if(!tcOn())return;const C=CUT,k=C.kids[C.pi];if(!k.mk.every(Boolean))return;k.grade=tcGrade(k);SFX.pop();
-  if(!k.seen){k.seen=true;const pp=C.pile.pop();if(pp)C.L.g.remove(pp);}
+  if(!k.seen){k.seen=true;const pp=C.pile.pop();if(pp){C.L.g.remove(pp);pp.geometry.dispose();}}
   if(C.pi<C.kids.length-1){C.pi++;tcPaper();}else{C.stage='done';C.st=C.t;tcSummary();}};
 ACT.tstop=()=>{if(!tcOn())return;CUT.ask=true;SFX.tap();tcPaper();};
 ACT.tstopn=()=>{if(!tcOn())return;CUT.ask=false;SFX.tap();tcPaper();};
 ACT.tstopy=()=>{if(!tcOn())return;const C=CUT;C.ask=false;for(const k of C.kids){k.hw.forEach((q,i)=>{if(!k.mk[i])k.mk[i]=q.ans===q.a?'ok':'x';});k.grade=tcGrade(k);}
-  for(const pp of C.pile)C.L.g.remove(pp);C.pile=[];C.stage='done';C.st=C.t;SFX.pop();tcSummary();};
+  for(const pp of C.pile){C.L.g.remove(pp);pp.geometry.dispose();}C.pile=[];C.stage='done';C.st=C.t;SFX.pop();tcSummary();};
 
 function tcSummary(){const C=CUT,S0=SUBJ[C.id],eps=C.caught+C.missed,ratio=eps?C.caught/eps:1,stars=clamp(1+(ratio>=.45?1:0)+(ratio>=.8&&C.oops<=2?1:0),1,3),pay=TC_PAY(stars);
   S.coins+=pay;S.tcTotal=(S.tcTotal||0)+1;const d=tc();d.done++;d.o=null;d.wait=rand(25,40);hardEvent('teach',1);qEvent('teach');addXP('read',4);change();saveLocal();
@@ -870,7 +870,7 @@ function tcSummary(){const C=CUT,S0=SUBJ[C.id],eps=C.caught+C.missed,ratio=eps?C
     <p class="note">✋ You stopped ${C.caught} of ${eps} goof-offs.${C.oops?' You fixed '+C.oops+' grading mistake'+(C.oops>1?'s':'')+'.':' Perfect grading! ✏️'}</p>
     <div class="row"><button class="btn butter" data-a="tbye">👍 OK!</button></div>`,{bottom:true,lock:true});}
 ACT.tbye=()=>{const C=CUT;if(!C||!C.tch||C.stage!=='done')return;tcEnd();};
-function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;for(const k of C.kids)L.g.remove(k.p.root);L.kids=null;for(const pl of C.planes)L.g.remove(pl.g);for(const pp of C.pile)L.g.remove(pp);
+function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;tcClear(L);for(const pl of C.planes){L.g.remove(pl.g);mpFreeAv(pl.g);}for(const pp of C.pile){L.g.remove(pp);pp.geometry.dispose();}
   CUT=null;document.body.classList.remove('cut','tch');tcBar(null);if(UI.open)closePanel();resize();P.cy=0;P.x=L.ox;P.z=L.oz-1.8;P.yaw=Math.PI;P.pitch=0;change();jobHud(true);
   const d=tc();setTimeout(()=>toast(d.done>=TC_MAX?'🌟 All your classes are done today! More tomorrow.':'📚 Great job! Mrs. Maple will message you about your next class.',3.6),500);}
 function calHolidayLine(){const d=realDate();let t='';   /* 🎉 the month's holiday, in a line a child understands (run 4, stage 3) */
@@ -900,9 +900,9 @@ function offShot(sc,cam,w,h,clear){const R=THR||(THR={rt:null,buf:null,w:0,h:0,c
   renderer.setRenderTarget(R.rt);renderer.setClearColor(clear||0x000000,clear?1:0);renderer.clear();(RENDER0||renderer.render.bind(renderer))(sc,cam);   /* (the real render, even while a test runs frames without drawing) */renderer.readRenderTargetPixels(R.rt,0,0,w,h,R.buf);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);
   const x=R.cv.getContext('2d'),img=x.createImageData(w,h),row=w*4;for(let y=0;y<h;y++)img.data.set(R.buf.subarray((h-1-y)*row,(h-y)*row),y*row);x.putImageData(img,0,0);return R.cv.toDataURL('image/png');}
 function shotScene(){const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#e6d8f0',.55));const d=new THREE.DirectionalLight('#fff3e0',.48);d.position.set(2.5,5,4);sc.add(d);return sc;}
-function thumb(t,c){const k=t+'|'+(c||'');if(THUMBS.has(k))return THUMBS.get(k);let url='';
-  try{const sc=shotScene(),g=buildFurn(t,c||undefined);sc.add(g);g.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>.3){o.material=m.clone();o.material.emissiveIntensity=m.emissiveIntensity*.35;}});   /* (run 4 finish: in the little picture's light a glowing piece's colour came out white, the seafoam neon sign's tubes; the room's own pieces keep theirs) */const b=new THREE.Box3().setFromObject(g),ct=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
-    const cam=new THREE.PerspectiveCamera(32,1,.05,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(.62,.55,1).normalize(),r/Math.sin(16*Math.PI/180)*1.02);cam.lookAt(ct);url=offShot(sc,cam,144,144);}catch(e){console.warn(e);}
+function thumb(t,c){const k=t+'|'+(c||'');if(THUMBS.has(k))return THUMBS.get(k);let url='',g;const clones=[];
+  try{const sc=shotScene();g=buildFurn(t,c||undefined);sc.add(g);g.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>.3){o.material=m.clone();clones.push(o.material);o.material.emissiveIntensity=m.emissiveIntensity*.35;}});   /* (run 4 finish: in the little picture's light a glowing piece's colour came out white, the seafoam neon sign's tubes; the room's own pieces keep theirs) */const b=new THREE.Box3().setFromObject(g),ct=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
+    const cam=new THREE.PerspectiveCamera(32,1,.05,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(.62,.55,1).normalize(),r/Math.sin(16*Math.PI/180)*1.02);cam.lookAt(ct);url=offShot(sc,cam,144,144);}catch(e){console.warn(e);}finally{if(g)mpFreeAv(g);for(const m of clones)m.dispose();}
   THUMBS.set(k,url);return url;}
 function thumbFill(){cancelAnimationFrame(THF);const run=()=>{const im=[...document.querySelectorAll('#card img[data-th]:not([src])')];if(!im.length)return;const t0=performance.now();
   for(const m of im){const [t,c]=m.dataset.th.split('|'),u=thumb(t,c);if(u){m.src=u;m.parentNode.classList.add('ok');}else m.removeAttribute('data-th');if(performance.now()-t0>12)break;}THF=requestAnimationFrame(run);};THF=requestAnimationFrame(run);}

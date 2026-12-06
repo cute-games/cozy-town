@@ -317,3 +317,14 @@ Rechecks: r25 C01-C03 pass; r24 B01 duet note still above the buttons on a sidew
 | r26 B04 a Mafia ghost sees "Vote time!" with nothing to tap | yes | 1 | FOR THE MAIN CHAT (Mafia, claude/mafia-v3) |
 | r26 A01 two 168 m town batches 20.6k tris off-screen at Market Street / Friends Lane | yes | 1 (lag) | FIXLIST: splitting adds pieces (kit E1/N40 limit, like the Market cut) |
 | Codex batch 2 (13 commits, 316f6bb) | reviewed diff by diff | 1 | TAKEN: r25 B02, r25 A02, r25 B01, r20 B01, r20 B04, r20 B05, r21 B01, r21 B02, r21 B03, r22 B03, r18 B03 (sheep on the shared clock), r22 B04, r22 B01 |
+
+## Round 27 (handled 6 Dec 05:xx Vilnius, stamp 2026120607) + Codex fix worker batch 3
+Rechecks: r24 B01 duet note, r24 B02 late stars, r26 B01 Places dark, r26 B02 sea messages, r26 B03 pier height pass; r26 C01 partial (iPad home-tile badge can stay after the Pet Show closes) -> FIXLIST.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r27 C01 two players book the same vet time at once | yes: `ACT.vetbk` only checks presence it already has | 2 | FIXED: `vetTick` sees a friend with the same time; the smaller player id keeps it (same on both screens), the other gets Nurse Penny's "pick another one" and the open Vet app redraws |
+| r27 B01 guest seated in midair after the host moves the sofa | yes | 1 | Codex batch 4 (with r18 B02) |
+| r27 B02 friends don't see cow/hen/pig feeding | yes | 1 | Codex batch 4 |
+| r27 A01 vet, A02 café/bakery/ice cream furniture off-screen | yes | 1 (lag) | FIXLIST: splitting adds pieces (kit E1/N40, owner's OK like the Market) |
+| Codex batch 3 (12 commits, 86b6546) | reviewed diff by diff | 1-2 | TAKEN (11): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01, r5 A02, r5 A03, r6 A01, r8 A01, r12 B01 |
+| Codex batch 3 r13 B01 keep every chat photo | not taken | 2 | the save would carry up to 40 photos (~1 MB+) instead of 4; owner's choice (FIXLIST) |

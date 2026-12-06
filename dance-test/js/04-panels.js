@@ -83,7 +83,7 @@ function openPet(p){PT=p;p.face=Math.atan2(P.x-p.x,P.z-p.z);p.g.rotation.y=p.fac
 function petLook(p){const c=boxOf($('card'));if(!c||P.sit||P.ride||CUT)return;const v=new THREE.Vector3(p.x,.35,p.z).project(camera),W=innerWidth,H=innerHeight,sx=(v.x+1)/2*W,sy=(1-v.y)/2*H;
   if(v.z<1&&sx>W*.1&&sx<W*.9&&sy>H*.12&&sy<c.top-20)return;
   const dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);if(d<.25)return;const f=Math.tan(camera.fov*Math.PI/360),yT=Math.max(H*.22,c.top*.55),a=Math.atan((1-2*yT/H)*f);
-  p.lk0=P.pitch;P.yaw=Math.atan2(-dx,-dz);P.pitch=clamp(Math.atan2(.35-1.5,d)-a,-1.2,.3);}
+  if(p.lk0==null)p.lk0=P.pitch;P.yaw=Math.atan2(-dx,-dz);P.pitch=clamp(Math.atan2(.35-1.5,d)-a,-1.2,.3);}
 function petBye(){if(PT&&PT.lk0!=null){if(!CUT&&!P.sit)P.pitch=PT.lk0;PT.lk0=null;}PT=null;}
 const petFeedItem=fav=>[fav,'treat',...PET_FOODS].find(k=>S.bag[k]>0),petToyItem=fav=>S.bag[fav]?fav:['ball','yarn','squeaky','frisbee','mouse'].find(k=>S.bag[k]);
 function renderPet(msg){const p=PT,d=p.d,h=Math.round(d.happy/20),food=petFood(petKind(d)),toy=PET_TOY[petKind(d)]||PET_TOY[d.type];
@@ -109,12 +109,16 @@ ACT.pdress=msg=>{const p=PT;if(!p)return;const d=p.d,o=petOutfit(d),own=Object.k
     <p class="line">${typeof msg==='string'&&msg?esc(msg):st>=5?esc(d.name)+' looks AMAZING! ✨':'What should '+esc(d.name)+' wear? Fill all 4 spots!'}</p>
     <div class="slots">${slots}</div><p class="pstyle">Style ${starRow(st)}</p>
     ${own.length?`<div class="row">${own.map(k=>`<button class="btn lilac" data-a="pwear:${k}">${ACCS[k].i} ${ACCS[k].n}${S.bag[k]>1?' ×'+S.bag[k]:''}</button>`).join('')}</div>`:'<p class="note">The 🐾 Pet Shop sells hats, crowns, bow ties, glasses, capes and wings!</p>'}
-    <div class="row"><button class="btn white" data-a="pback">Back</button></div>`,{bottom:true,onClose:petBye});};
-ACT.pwear=k=>{const p=PT;if(!p||!S.bag[k]||!ACCS[k])return;const d=p.d,o=petOutfit(d),sl=ACCS[k].s;if(o[sl])S.bag[o[sl]]=(S.bag[o[sl]]||0)+1;S.bag[k]--;o[sl]=k;rebuildPet(p);SFX.pet();floatText('✨',p.x,1.1,p.z,{h:.55});qEvent('dress');
+    <div class="row"><button class="btn white" data-a="pback">Back</button></div>`,{bottom:!pdressSide(),side:pdressSide(),cls:'pdress',onClose:petBye});if(pdressSide())pdressLook(p);};
+const pdressSide=()=>innerHeight<=500&&innerWidth>innerHeight;
+function pdressLook(p){if(P.sit||P.ride||CUT)return;const dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz),c=boxOf($('card'));if(!c||d<.25)return;const v=new THREE.Vector3();if(p.m.head){p.m.head.getWorldPosition(v);v.project(camera);const x=(v.x+1)*innerWidth/2,y=(1-v.y)*innerHeight/2;if(v.z<1&&x>65&&x<c.left-65&&y>65&&y<innerHeight-65)return;}
+  if(p.lk0==null)p.lk0=P.pitch;const f=Math.tan(camera.fov*Math.PI/360);P.yaw=Math.atan2(-dx,-dz)+Math.atan((c.left/innerWidth-1)*camera.aspect*f);
+  P.pitch=clamp(Math.atan2(p.g.position.y+petTagY(petKind(p.d))*.8-camera.position.y,d),-1.2,.3);}
+ACT.pwear=k=>{const p=PT;if(!p||!S.bag[k]||!ACCS[k])return;const d=p.d,o=petOutfit(d),sl=ACCS[k].s;if(o[sl])S.bag[o[sl]]=(S.bag[o[sl]]||0)+1;S.bag[k]--;o[sl]=k;addOutfit(p.m,d);SFX.pet();floatText('✨',p.x,1.1,p.z,{h:.55});qEvent('dress');
   change();ACT.pdress(d.name+' looks so cute in the '+ACCS[k].n.toLowerCase()+'!');};
 ACT.poff=sl=>{const p=PT;if(!p)return;const d=p.d,o=petOutfit(d);const list=sl?[sl]:PSLOTS.map(x=>x[0]);let any=false;for(const x of list)if(o[x]){S.bag[o[x]]=(S.bag[o[x]]||0)+1;delete o[x];any=true;}
-  if(!any)return;rebuildPet(p);SFX.pop();change();ACT.pdress('Taken off!');};
-ACT.pback=()=>renderPet();
+  if(!any)return;addOutfit(p.m,d);SFX.pop();change();ACT.pdress('Taken off!');};
+ACT.pback=()=>{renderPet();petLook(PT);};
 ACT.pstay=()=>{const p=PT,d=p.d;if(d.stay&&petFollowers()>=PET_FOLLOW){SFX.no();renderPet(`${PET_FOLLOW} pets follow you already! Send one home in 🐾 My pets, then ${d.name} can come along.`);return;}d.stay=!d.stay;delete d.home;p.far=0;if(d.stay){[d.sx,d.sz]=toSave(p.loc,p.x,p.z);renderPet(d.name+' will stay here and wait for you.');}else renderPet(d.name+' will follow you!');change();};
 
 /* adopting */
