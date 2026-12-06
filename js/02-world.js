@@ -1810,7 +1810,7 @@ function buildLibrary(){const {L,sh,pr}=room('library',1300,'#e8f0ff','dark');
   {const rg=buildFurn('rug','#c7a6ff');rg.position.set(-3.6,0,2.7);pr.add(rg);seatAt(L,pr,-4.3,2.5,.4,'#ffd45c','beanbag');seatAt(L,pr,-2.9,3.1,-.3,'#7cc8ff','beanbag');}
   box(pr,2.0,.9,.7,'#a8714a',4.4,0,2.0);box(pr,2.1,.06,.8,'#c98f5e',4.4,.9,2.0);col(L,3.35,1.6,5.45,2.4);
   const b1=signPlane('📚 Library: shh, we are reading!',4.6,.5,'#5fa8ff','#ffffff');b1.position.set(0,2.75,-4.42);L.g.add(b1);
-  for(const [x,z] of [[-3.7,-3.4],[-1.2,-3.4],[1.3,-3.4],[3.8,-3.4],[-4.9,-1.5],[4.9,-1.5]])inter(L,{x,z,r:1.6,icon:'📖',label:'Read a book',act:readBook});
+  for(const [x,z] of [[-3.7,-3.4],[-1.2,-3.4],[1.3,-3.4],[3.8,-3.4],[-4.9,-1.5],[4.9,-1.5],[-4.9,1.2],[4.9,1.2]])inter(L,{x,z,r:1.6,icon:'📖',label:'Read a book',act:readBook});
   bake(sh,false);bake(pr,true);return L;}
 /* 🏫 the school: you walk into a hallway with three classrooms (📐 Math, 📖 English, 🏛️ History) */
 const SUBJ={math:{n:'Math',i:'📐',ox:2200,wall:'#e6f3ff',c:'#5fa8ff',x:-3.8,pos:'left',board:'2 + 3 = 5      7 − 4 = 3      3 × 2 = 6'},
