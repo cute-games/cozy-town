@@ -4207,7 +4207,8 @@ function mfTick(dt){if(!LOC.mafia)return;
   const seated=v&&MF.left!==v.id&&v.seats.some(s=>s.k===mfMe());
   if(seated&&!$('mfUi'))mfUiShow(true);
   if(seated){const i=v.seats.findIndex(s=>s.k===mfMe()),s=LOC.mafia.seats[i];const L=LOC.mafia,gm=mfGameOn(v),bk=gm?-.04:.2,bx=s&&s.x+(s.x-L.ox)*bk,bz=s&&s.z+(s.z-L.oz)*bk;   /* (owner 5 Dec) in a game you see from your own eyes, in your chair */   /* the eye sits a little back and up from the chair, so the whole table and the faces round it fit beside the panel */
-    if(s&&gm){const b=s.yaw+Math.PI,k=v.id+':'+i;if(MF.lookK!==k){MF.lookK=k;P.yaw=b;P.pitch=-.24;}let d=P.yaw-b;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw=b+clamp(d,-1.35,1.35);P.pitch=clamp(P.pitch,-.8,.35);}   /* (owner 6 Dec) drag to look around from your chair (the friends beside you too); it starts facing the table */
+    if(s&&gm){const b=s.yaw+Math.PI,k=v.id+':'+i;if(MF.lookK!==k){MF.lookK=k;P.yaw=b;P.pitch=-.24;}let d=P.yaw-b;d=Math.atan2(Math.sin(d),Math.cos(d));if(!TOUCHY&&MF.mx!=null){const dz=u=>Math.sign(u)*Math.max(0,Math.abs(u)-.18)/.32,ty=-dz(MF.mx-.5)*1.3,tp=-.24-dz(MF.my-.5)*.35;d=lerp(d,ty,.08);P.pitch=lerp(P.pitch,tp,.08);}   /* (owner 6 Dec) on a PC the view follows the mouse: move it to a side to look there, the middle keeps the table; no button to hold */
+    P.yaw=b+clamp(d,-1.35,1.35);P.pitch=clamp(P.pitch,-.8,.35);}   /* (owner 6 Dec) drag to look around from your chair (the friends beside you too); it starts facing the table */
     if(s&&v.ph==='end'&&MF.endCam!==v.id+':'+v.d){MF.endCam=v.id+':'+v.d;P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;}   /* the result: back to the table view beside the panel */
     if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01||Math.abs(P.sit.z-bz)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:gm?1.38:1.42,tg:MF_LEAVE_T};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
   mfNpcs(v,dt);mfChat(v);mfBubbles(dt);mfSheepTick(dt);if($('mfUi'))mfUiDraw(false);mfPlay(v);}
@@ -4216,13 +4217,16 @@ function mfTick(dt){if(!LOC.mafia)return;
    Every 5 counted = a star. Gaps and speed change from sheep to sheep; it gets a little quicker. Only you see it (nothing shared). */
 const SH={on:false,t:0,next:.6,n:0,live:[],els:[]};
 function mfSheepCnt(){const L=$('mfLids');if(!L)return;const c=MF.sheep||0;L.querySelector('.cnt b').textContent=c;L.querySelector('.cnt .go').textContent=Math.floor(c/5);L.querySelector('.cnt .pips').innerHTML='<u></u>'.repeat(c%5)+'<s></s>'.repeat(5-c%5);}
-function mfSheepTick(dt){const L=$('mfLids');if(!L)return;const on=document.body.classList.contains('mfSleep');dt=Math.min(.05,dt);
+let SH_RAF=0;function mfSheepRaf(ts){requestAnimationFrame(mfSheepRaf);const t=ts/1000,dt=SH_RAF?t-SH_RAF:0;SH_RAF=t;mfSheepStep(dt);}requestAnimationFrame(mfSheepRaf);   /* (owner 6 Dec: the sheep looked laggy) every screen frame, not the game's step */
+addEventListener('mousemove',e=>{if(TOUCHY)return;MF.mx=e.clientX/innerWidth;MF.my=e.clientY/innerHeight;});
+function mfSheepTick(dt){if(performance.now()/1000-SH_RAF>.25)mfSheepStep(dt);}
+function mfSheepStep(dt){const L=$('mfLids');if(!L)return;const on=document.body.classList.contains('mfSleep');dt=Math.min(.05,dt);
   if(!on){if(SH.on){SH.on=false;for(const q of SH.live)q.el.remove();SH.live=[];}return;}if(!SH.on){SH.on=true;SH.t=0;SH.next=.6;const gid=(mfView()||{}).id;if(SH.gid!==gid){SH.gid=gid;MF.sheep=0;}mfSheepCnt();}
   SH.t+=dt;const fld=L.querySelector('.fld');if(!fld)return;const W=fld.clientWidth,H=fld.clientHeight,ph=innerHeight<500;
   if(SH.t>=SH.next&&SH.live.length<3){const k=SH.n++,el=document.createElement('button');el.className='sh';el.type='button';el.textContent='🐑';fld.appendChild(el);
     SH.live.push({el,u:0,T:Math.max(2.4,4.4-k*.06)*(1+((k*7)%5-2)*.06),k,hit:false});SH.next=SH.t+.7+((k*37)%10)/10*1.0;}   /* the next one comes a little sooner or later */
   for(let i=SH.live.length-1;i>=0;i--){const q=SH.live[i];q.u+=dt/q.T;const x=-.02+q.u*1.1,a=(x-.4)/.2,jh=(ph?.8:.8)*H,y=a>0&&a<1?Math.sin(a*Math.PI)*jh:Math.abs(Math.sin(q.u*40))*(ph?3:5);q.air=a>.12&&a<.88;
-    q.el.style.transform=`translate(${Math.round(x*W)}px,${-Math.round(y)}px) rotate(${a>0&&a<1?(-18+a*36):0}deg)`;q.el.classList.toggle('air',q.air&&!q.hit);if(q.u>=1){q.el.remove();SH.live.splice(i,1);}}}
+    q.el.style.transform=`translate(${(x*W).toFixed(1)}px,${(-y).toFixed(1)}px) rotate(${a>0&&a<1?(-18+a*36):0}deg)`;q.el.classList.toggle('air',q.air&&!q.hit);if(q.u>=1){q.el.remove();SH.live.splice(i,1);}}}
 function mfSheepTap(e){const b=e.target.closest('.sh');if(!b)return;e.preventDefault();const q=SH.live.find(o=>o.el===b);if(!q||q.hit)return;const L=$('mfLids'),pf=document.createElement('span');pf.className='pf';pf.style.left=e.clientX+'px';pf.style.top=e.clientY+'px';
   if(q.air){q.hit=true;b.classList.add('got');L.classList.add('shGot');MF.sheep=(MF.sheep||0)+1;mfSheepCnt();SFX.pop();pf.textContent='+1';pf.classList.add('ok');if(MF.sheep%5===0){const w=document.createElement('div');w.className='ms';w.textContent='⭐ +1 star!';L.appendChild(w);SFX.yay();setTimeout(()=>w.remove(),1600);}}
   else{SFX.tap();pf.textContent=q.u<.5?'Wait for the jump!':'Too late!';pf.classList.add('no');}L.appendChild(pf);setTimeout(()=>pf.remove(),900);}
