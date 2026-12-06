@@ -404,3 +404,13 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | FIXLIST full-kit P1 (save pfu2-stage2 round trip) | yes: batch 6 r3 C01 let the bowl (`yard.bw`) drain for a pet staying inside, so the bowl number changed between load and reload | 3 | FIXED by undoing r3 C01 (it was "care rule, owner's call" in round 3): back to the owner; P1 PASS |
 | Codex round 34 | still working at 13:20 | - | next pass |
 | Codex batch 10 (f08ba213): r33 B01, r19 B01, r10 C03, r12 B03/B05/B06/A02, r13 C06/B02/B03, r14 C06/B01-B05, r15 B01/C02-C04, r16 B01-B03, r17 A02/A03/B02/B03 (27 commits) | read the merged diff: small; saves get `S.hs.work`, `S.tc.o.work`, `S.beach.castle` (cleared when done, P1 PASS); r12 B04 skipped (world rebuild) | 1 | TAKEN (merge), except r17 A03 (flower stands split: kit E1 pieces 10 -> 16, needs the owner's OK): undone |
+
+## Pass 6 Dec ~14:20 Vilnius (stamp 2026120617)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r34 C01 open vet picker still offers a time a friend just booked; tap does nothing | yes: the picker drew once; `ACT.vetbk` returned silently on `vetTaken` | 2 | FIXED: a friend's new time re-draws an open picker (`a.vb` change in presence), a stale tap says "A friend just took that time" and re-draws |
+| r34 C02 Cancel during a check-up frees the time; exam goes on and charges | yes: `ACT.vetx` cleared the booking under a running `VX`; a walk-in exam sent no `vb` at all | 2 | FIXED: no Cancel (button hidden, `vetx` ignored) once the check-up runs; a running check-up sends its time slot in presence, so a friend sees it taken |
+| r34 A01 Tree Park submits 33.4k farm instance triangles off-screen | yes (one bounding sphere per farm kind spans the whole farm) | 1 (lag) | NOT FIXED: splitting the instances adds pieces (kit E1/N40, owner's OK like the Market); FIXLIST |
+| r34 B01 Clothes Shop wall hides a pink folded item | likely | 1 | sent to Codex fix worker batch 11 |
+| r34 B02 library visitors greet with shop lines | likely | 1 | sent to Codex fix worker batch 11 |
+| r34 stairs: home, vet, apartment tops still face a wall (Pet Shop fine) | owner's checklist item, open since r23 | 2 | NOT FIXED this pass; FIXLIST; round 35 asked per staircase |
