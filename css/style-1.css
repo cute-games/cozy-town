@@ -1257,6 +1257,6 @@ body.mfGame.mfNight .mfB{display:none}
 /* Mafia round 72: losers dim but readable; side players' chips show they sit at the table */
 #mfRev .rc.l{filter:grayscale(.7) brightness(.72)}
 #mfRev .rc{padding:16px 6px}#mfRev .rh span{font-size:28px}
-#mfTags .mfTag.edge em::before{content:'🪑';margin-right:4px}
-#mfTags .mfTag.edge.ghost em::before{content:''}
 @media (max-height:500px) and (orientation:landscape){#mfRev .rh span{font-size:17px}#mfRev .rc u{font-size:12px}}
+@media (max-height:500px) and (orientation:landscape){#mfLids .sheep{bottom:4%;font-size:60px}#mfLids .sheep .tp{bottom:auto;top:-10px}}   /* (critic 72) on a phone the sheep runs along the bottom, clear of the sleep text */
+#mfTags .mfTag.edge em{max-width:none;white-space:nowrap}
