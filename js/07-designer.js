@@ -976,7 +976,7 @@ function jobTick(dt){
   if(HELD&&!CUT){HELD.visible=!!(o&&o.st==='carry')&&!DECO.on&&!CR&&CUR.id!=='studio';if(HELD.visible)heldFit();}
 }
 function jobPhone(){   /* 💼 UI PHONE (6 Dec, critic): one job card (today's progress, the current order) and one button; Tips and Change job as small links */
-  if(!S.job)return`<div class="uijob none"><span class="uijob-big">${uiphSvg(UIPH_G.job)}</span><button class="btn mint uijob-b" data-a="phchat:ro">Pick a job</button><button class="btn white uijob-b" data-a="findrosie">Find Rosie</button></div>`;
+  if(!S.job)return uiphJobs()+`<div class="uilinks"><button class="btn white uijob-b" data-a="findrosie">Find Rosie</button></div>`;
   const J=JOBS[S.job],day=isDaytime();let done=0,max=1,line='',x='',btn=null,links='';
   if(S.job==='delivery'){const d=dl(),o=d.o;done=d.done;max=dlMax();x=`${starsH(dlStars())} · ${dlPay()} 🪙 · 12:00–21:00`;btn=['nav:pizza','Pizzeria'];
     if(o){const H=HOUSE(o.h);line=`${o.r?'⭐ ':''}${esc(oWho(o).nm)} · ${o.st==='wait'?'Pizzeria':esc(H.n)+(o.flat?', flat '+o.flat:'')+' · '+(o.left>0?mmss(o.left):'Late')}`;}}

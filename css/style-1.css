@@ -1678,3 +1678,52 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uiph.uishort .uicall{padding-top:0;gap:2px;min-height:calc(100% - 10px)}#card .uiph.uishort .uicall .uiav.uibig{width:56px;height:56px}#card .uiph.uishort .uicall h4{font-size:18px}#card .uiph.uishort .uicline{margin:4px 0;font-size:12px}#card .uiph.uishort .uicall .uiacts{margin-top:4px}#card .uiph.uishort .uiact span{width:44px;height:44px}#card .uiph.uishort .uiend{width:50px;height:50px;margin-top:6px}
 #card .uiph.uishort .uiapps,#card .uiph .uiapps{column-gap:0}
 #card .uiph.uimap .uimapbar .mp-card{display:flex}#card .uiph.uimap .uimapbar .mp-ctl{display:flex}
+/* UI PHONE round 7: the body row, the sideways phone, two panes */
+#card .uiph .uibody{flex:1;min-height:0;display:flex}#card .uiph .uibody>.ph-screen{flex:1;min-width:0}
+#card .uiph .uipane-l{flex:0 0 44%;min-width:0;overflow:auto;padding:0 10px 30px;border-right:1px solid var(--uiL);scrollbar-width:thin}#card .uiph .uipane-l::-webkit-scrollbar{width:4px}#card .uiph .uipane-l::-webkit-scrollbar-thumb{background:var(--uiM);border-radius:4px}
+#card .uiph .uipane-l .ph-hd{margin:0 -10px 6px;padding-left:10px}
+#card .uiph .ph-screen.uipick{background:no-repeat center/56px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.5c-5.2 0-9.3 3.4-9.3 7.6 0 2.4 1.3 4.5 3.4 5.9l-.8 3.6 4-2.1c.9.2 1.8.3 2.7.3 5.2 0 9.3-3.4 9.3-7.7S17.2 3.5 12 3.5z' fill='%23887aa8' fill-opacity='.25'/%3E%3C/svg%3E")}
+#card .phone.uiph.uiland{width:var(--pw,620px);border-radius:44px}#card .uiph.uiland .uinotch{display:none}#card .uiph.uiland .ph-status{height:24px}
+#card .uiph.uiland .ph-home{margin:4px auto 6px}
+/* sideways home: six across, the dock at the bottom */
+#card .uiph.uiland .uiwid{display:block;margin:0}#card .uiph.uiland .uiwd{font-size:15px}
+#card .uiph.uiland .uiapps{margin-top:6px;row-gap:6px}#card .uiph.uiland .uiapps>.uiapp{width:16.66%}#card .uiph.uiland .uiapp .ic{width:52px;height:52px}#card .uiph.uiland .uiapp .ic svg{width:28px;height:28px}
+#card .uiph.uiland .uidock{margin:auto auto 0;width:60%;padding:6px 6px 6px}#card .uiph.uiland .uidock .ic{width:48px;height:48px}
+/* sideways lists: two columns of rows */
+#card .uiph.uiland .ph-screen:not(.uihs):not(.socsc):not(:has(.uime)):not(:has(.uicall)){display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:start}
+#card .uiph.uiland .ph-screen:not(.uihs):not(.socsc):not(:has(.uime)):not(:has(.uicall))>*{grid-column:1/-1}
+#card .uiph.uiland .ph-screen:not(.uihs):not(.socsc):not(:has(.uime)):not(:has(.uicall))>:is(.uirow,.qcard,.uipet,.uibk){grid-column:auto;margin-bottom:6px}
+#card .uiph.uiland.uishop .grid{grid-template-columns:repeat(5,1fr)}
+#card .uiph.uiland .uime{position:static;float:none}
+/* the map sideways: map left, places right */
+#card .uiph.uiland.uimap .mp-body{display:grid;grid-template-columns:1fr 40%;grid-template-rows:1fr auto;gap:6px 8px}
+#card .uiph.uiland.uimap .mp-wrap{grid-column:1;grid-row:1;min-height:0}#card .uiph.uiland.uimap .uimapbar{grid-column:1;grid-row:2}#card .uiph.uiland.uimap .mp-list{grid-column:2;grid-row:1/3;min-height:0;flex:none}
+/* the map: zoom in the title row; the place card alone in its row; the picked place in the phone's accent */
+#card .uiph.uimap .ph-hd .mp-ctl{position:static;display:flex;flex-direction:row;gap:4px;margin-left:auto}#card .uiph.uimap .ph-hd .mpb{width:36px;height:36px;font-size:18px}
+#card .uiph.uimap .uimapbar .mp-card{width:100%}
+#card .uiph.uimap .place.on{background:#7a4fd6;color:#fff}#card .uiph.uimap .place.on::before{background:#fff}
+/* scrolling: a soft fade at the bottom edge and the thin thumb (no round cue) */
+#card .uiph .ph-screen.more:not(.socsc):not(.uihs)::after{content:none}
+#card .uiph .ph-screen.more:not(.socsc):not(.uihs){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),rgba(0,0,0,.25));mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),rgba(0,0,0,.25))}
+/* chat bubbles: one style */
+#card .uiph .bub{border:0;box-shadow:none;border-radius:16px;font-size:13px}#card .uiph .bub.me{background:#7a4fd6;color:#fff;margin-left:auto}#card .uiph .bub.them{background:#ece8f3;color:#3d2c5e}
+:root[data-theme="dark"] #card .uiph .bub.them{background:#4a3f6e;color:#fff1f8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uiph .bub.them{background:#4a3f6e;color:#fff1f8}}
+#card .uiph .bub .tm{color:inherit;opacity:.65}
+/* Me and the mirror: the same width as the phone inside the frame; the wallpaper swatches in one row */
+#card .phone.uiph.uimir{width:var(--pw,340px);padding:20px}
+#card .uiph .uiswr .uiwp{width:40px;height:40px}#card .uiph .uiopts.uiswr{gap:8px;flex-wrap:nowrap}
+#card .uiph .uibigh{display:block;margin-top:4px;font-size:14px;color:var(--uiM);font-weight:800}
+/* the call: tighter */
+#card .uiph .uicall{min-height:0;padding-top:8px;gap:4px}#card .uiph .uicall .uiend{margin-top:12px}
+#card .uiph.uiland .uicall{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;justify-items:center;align-items:center;row-gap:4px;padding-top:14px}
+#card .uiph.uiland .uicall>.uiav{grid-column:1;grid-row:1}#card .uiph.uiland .uicall>h4{grid-column:1;grid-row:2}#card .uiph.uiland .uicall>.uicallt{grid-column:1;grid-row:3}#card .uiph.uiland .uicall>.bub{grid-column:2;grid-row:1/3;margin:0}#card .uiph.uiland .uicall>.uiacts{grid-column:2;grid-row:3;margin:0}#card .uiph.uiland .uicall>.uiend{grid-column:1/-1;grid-row:4;margin-top:6px}
+#card .uiph.uiland .uiapps{margin-top:2px;row-gap:0}#card .uiph.uiland .uiapp{gap:2px;font-size:11px}#card .uiph.uiland .uiapp .ic{width:48px;height:48px}
+#card .uiph.uiland .uidock{padding:4px 6px;border-radius:22px}#card .uiph.uiland .uidock .ic{width:42px;height:42px}#card .uiph.uiland .uidock .ic svg{width:24px;height:24px}
+#card .uiph.uiland .uipane-l{flex-basis:54%}#card .uiph.uiland .uipane-l .uirb{width:36px;height:36px}#card .uiph.uiland .uipane-l .uirb svg{width:17px;height:17px}
+#card .uiph.uiland .uicard{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:0}#card .uiph.uiland .uicard-n{margin-top:0}
+#card .uiph.uiland .ph-screen:has(.uime){display:grid;grid-template-columns:170px 1fr;column-gap:10px;align-content:start}
+#card .uiph.uiland .ph-screen:has(.uime)>*{grid-column:2}#card .uiph.uiland .ph-screen:has(.uime)>.ph-hd{grid-column:1/-1}
+#card .uiph.uiland .ph-screen:has(.uime)>.uime{grid-column:1;grid-row:2/span 40;align-self:start;position:sticky;top:50px;margin:0;background:transparent}#card .uiph.uiland .uime .uimepic{width:140px;height:140px}
+#card .uiph.uimap .ph-hd .mpb.me{font-size:0}
+#card .uiph.uiland .uitray{grid-template-columns:repeat(3,1fr)}#card .uiph.uiland .uisay{min-height:36px}
+#card .uiph .uict .uirb{width:36px;height:36px}#card .uiph .uict .uirb svg{width:17px;height:17px}#card .uiph .uict .uirow-b{gap:3px}

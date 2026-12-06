@@ -525,15 +525,18 @@ function uiphHome(){const d=realDate(),q=readyCount(),
     job=hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)||(S.job==='photo'&&S.pt&&S.pt.o),sick=typeof vetSick==='function'?vetSick().length:0;
   const cal=`<span class="uical"><b>${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]}</b><i>${d.getDate()}</i></span>`;
   return`<div class="uiwid"><div class="uiwd">${psLeft()?'Pet Show today':wdName().slice(0,3)+' '+d.getDate()+' '+MON[d.getMonth()].slice(0,3)}</div></div>
-    <div class="apps uiapps">${uiphApp('bank','phapp:bank','Bank','linear-gradient(150deg,#4f8cff,#2c5bd6)')}${uiphApp('shop','phapp:shop','Shop','linear-gradient(150deg,#ffb36b,#ff7f50)')}${uiphApp('cal','phapp:cal','Calendar','#ffffff',psLeft()?'!':'',cal)}
+    <div class="apps uiapps">${uiphApp('bank','phapp:bank','Bank','linear-gradient(150deg,#4f8cff,#2c5bd6)')}${uiphApp('shop','phapp:shop','Shop','linear-gradient(150deg,#ffb36b,#ff7f50)')}${uiphApp('cal','phapp:cal','Calendar','#ffffff','',cal)}
     ${uiphApp('pets','phapp:pets','Pets','linear-gradient(150deg,#6fdcb0,#2fb88a)')}${uiphApp('vet','phapp:vet','Vet','linear-gradient(150deg,#ff8f8f,#e8475f)',sick||'')}${uiphApp('me','phapp:me','Me','linear-gradient(150deg,#ff9ec4,#e45f9b)')}
     ${uiphApp('quest','phapp:quest','Quests','linear-gradient(150deg,#ffd45c,#ffab2e)',q||'')}${uiphApp('job','phapp:job','Job','linear-gradient(150deg,#a98bff,#7a4fd6)',job?'!':'')}</div>
     <div class="uidock">${uiphApp('ct','phapp:mp','Contacts','linear-gradient(150deg,#a9b4c8,#76819a)',socAskN()||'')}${uiphApp('msg','phapp:msg','Messages','linear-gradient(150deg,#5fe08a,#25b858)',(msgUnread()+(SET.wchat===false||!socOn()?0:socNewLines()))||'')}${uiphApp('map','phapp:map','Map','linear-gradient(150deg,#8fd6ff,#3fa3e8)')}</div>`;}
 /* the phone keeps one shape: 300 x 620 design pixels, zoomed to fit the screen (never more than 1.3x) */
 /* (critic 6 Dec: on a sideways iPhone the text was 7-8 px) never below 0.92: a short screen gets a phone as tall as the screen, a bit shorter in itself, same layout */
-function uiphFit(){const el=document.querySelector('#card .uiph,#card .uibag');if(!el)return;$('panel').scrollTop=0;$('card').scrollTop=0;const vv=window.visualViewport,H=(vv?vv.height:innerHeight),W=(vv?vv.width:innerWidth),bag=el.classList.contains('uibag'),mir=el.classList.contains('uimir'),DH=bag?470:mir?660:UIPH_H,DW=bag?380:mir?380:UIPH_W;
-  const z=Math.min(1.3,(W-10)/DW,Math.max(H<520?.85:.92,(H-14)/DH)),h=Math.min(DH,(H-8)/z);el.style.setProperty('--z',z.toFixed(3));el.style.setProperty('--ph',Math.floor(h)+'px');el.classList.toggle('uishort',h<560);try{toastPlace();}catch(e){}}   /* (a message moves off the phone once it has its size) */
-addEventListener('resize',()=>setTimeout(uiphFit,30));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(uiphFit,30));
+/* 📱↔️ round 7 (coordinator): on a short screen held sideways the phone turns sideways too, like a real phone: the same shell, 620 x 300 */
+const uiphLand=()=>{const vv=window.visualViewport,H=vv?vv.height:innerHeight,W=vv?vv.width:innerWidth;return H<500&&W>H;};
+function uiphFit(){const el=document.querySelector('#card .uiph,#card .uibag');if(!el)return;$('panel').scrollTop=0;$('card').scrollTop=0;const vv=window.visualViewport,H=(vv?vv.height:innerHeight),W=(vv?vv.width:innerWidth),bag=el.classList.contains('uibag'),mir=el.classList.contains('uimir'),land=!bag&&uiphLand();
+  el.classList.toggle('uiland',land);const DH=land?(mir?340:300):bag?470:mir?700:UIPH_H,DW=land?(mir?660:620):bag?380:mir?340:UIPH_W;el.style.setProperty('--pw',DW+'px');
+  const z=Math.min(1.3,(W-10)/DW,land?(H-10)/DH:Math.max(H<520?.85:.92,(H-14)/DH)),h=land?DH:Math.min(DH,(H-8)/z);el.style.setProperty('--z',z.toFixed(3));el.style.setProperty('--ph',Math.floor(h)+'px');el.classList.toggle('uishort',h<560);try{toastPlace();}catch(e){}}   /* (a message moves off the phone once it has its size) */
+addEventListener('resize',()=>setTimeout(()=>{const ph=document.querySelector('#card .uiph');if(ph&&!PH.shopIn&&ph.classList.contains('uiland')!==uiphLand())renderPhone();else uiphFit();},30));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(uiphFit,30));
 /* a swipe to the right goes back (like the arrow top-left) */
 function uiphSwipe(ph){let s=null;ph.addEventListener('pointerdown',e=>{s=[e.clientX,e.clientY,performance.now()];},{passive:true});
   ph.addEventListener('pointerup',e=>{if(!s)return;const dx=e.clientX-s[0],dy=e.clientY-s[1],t=performance.now()-s[2];s=null;if(dx>60&&Math.abs(dy)<dx*.6&&t<700){const b=ph.querySelector('.ph-back');if(b)b.click();}},{passive:true});
@@ -543,13 +546,14 @@ ACT.uihome=()=>{if(PH.shopIn){PH.shopIn=null;}if(PH.app||document.querySelector(
 function uiphRow(av,nm,sub,btns,tap){return`<div class="uirow"><button class="uirow-m" data-a="${tap}">${av}<span class="uirow-t"><b>${nm}</b>${sub?`<small>${sub}</small>`:''}</span></button>${btns?`<span class="uirow-b">${btns}</span>`:''}</div>`;}
 const uiphB=(act,g,lbl,cls)=>`<button class="btn sm uirb${cls?' '+cls:''}" data-a="${act}" aria-label="${lbl}">${uiphSvg(UIPH_G[g])}</button>`;
 function uiphFr(a){if(!socOn()||!a||!a.so||a.so===SOC.me.pk)return null;const sid=socSid(a.so),f=S.soc.fr[sid];if(S.soc.bl[sid]||(f&&f.k!==a.so))return{sid,bl:1};return{sid,f};}
-function uiphNpcs(){const L=FRIENDS.filter(f=>frSt(f.id).met);return L.length?`<div class="uisec">Neighbours</div>`+L.map(f=>uiphRow(uiphFace(f.look),esc(f.name),`<span class="hearts">${hearts(heartsOf(f.id))}</span>`,'','uipp:n'+f.id)).join(''):'';}
+const uiphHeart=id=>{const n=heartsOf(id);return n?`<span class="uiheart">♥</span> ${n}`:'Neighbour';};   /* friendship: one heart and a number, only when there is some */
+function uiphNpcs(){const L=FRIENDS.filter(f=>frSt(f.id).met);return L.length?`<div class="uisec">Neighbours</div>`+L.map(f=>uiphRow(uiphFace(f.look),esc(f.name),uiphHeart(f.id),uiphB(f.id==='rosie'?'phchat:ro':'uinb:'+f.id,'msg','Message '+esc(f.name))+uiphB('uicall:'+f.id,'call','Call '+esc(f.name)),'uipp:n'+f.id)).join(''):'';}
 function uiphContacts(L){let h='';if(SOC.st==='soon')setTimeout(socProbe,0);
   if(socOn()){const fr=S.soc.fr;for(const k of Object.keys(fr).filter(k=>fr[k].s==='in'))h+=uiphRow(uiphAv(fr[k].n),esc(fr[k].n),'',uiphB('fyes:'+k,'yes','Yes, be friends','mint')+`<button class="btn white sm" data-a="fno:${k}">No</button>`,'fc:'+k);}
   if(L.length)h+=`<div class="uisec">Online</div>`+L.map((a,i)=>{const n=esc(a.nm),r=uiphFr(a),f=r&&r.f;return uiphRow(uiphFace(uiphLkOf(a),1),n+(f&&f.s==='ok'?' <span class="uiheart">♥</span>':''),uiphPlace(a)+(a.old?' · older version':''),
-      uiphB('mpgo:'+i,'go','Go to '+n)+uiphB('mpvisit:'+i,'home','Visit '+n+"'s house"),'uipp:p'+a.peer);}).join('');
+      uiphB(f&&f.s==='ok'?'sms:'+r.sid:'phapp:gc','msg','Message '+n)+uiphB(f&&f.s==='ok'?'fcall:'+r.sid:'uiring:'+a.peer,'call','Call '+n)+uiphB('mpvisit:'+i,'home','Visit '+n+"'s house"),'uipp:p'+a.peer);}).join('');
   if(socOn()){const fr=S.soc.fr,K=Object.keys(fr).filter(k=>fr[k].s!=='in'&&!socPeerOf(k)).sort((a,b)=>fr[a].n.localeCompare(fr[b].n));
-    if(K.length)h+=`<div class="uisec">Friends</div>`+K.map(k=>{const f=fr[k],u=socUnreadOf(k);return uiphRow(uiphAv(f.n,0),esc(f.n),f.s==='out'?'⏳':'',u?`<span class="cbadge">${u}</span>`:'','uipp:f'+k);}).join('');
+    if(K.length)h+=`<div class="uisec">Friends</div>`+K.map(k=>{const f=fr[k],u=socUnreadOf(k);return uiphRow(uiphAv(f.n,0),esc(f.n),f.s==='out'?'Asked':'Not here',(u?`<span class="cbadge">${u}</span>`:'')+(f.s==='ok'?uiphB('sms:'+k,'msg','Message '+esc(f.n)):'')+uiphB('uiringf:'+k,'call','Call '+esc(f.n)),'uipp:f'+k);}).join('');
     const nb=Object.keys(S.soc.bl).length;if(nb)h+=`<div class="uisec"></div><button class="uilink" data-a="phapp:blk">Blocked (${nb})</button>`;}
   return`<div class="uict">${h}${uiphNpcs()}</div>`;}
 ACT.uipp=k=>{PH.app='pp';PH.pp=k;PH.ask='';renderPhone();};
@@ -561,7 +565,7 @@ function uiphPerson(){const k=PH.pp||'',t=k[0],id=k.slice(1),back=()=>uiphHd('Co
     const ok=f&&f.s==='ok';m=ok?'sms:'+r.sid:'phapp:gc';c=ok?'fcall:'+r.sid:'uiring:'+a.peer;g='mpgo:'+i;v='mpvisit:'+i;chip=fr(r,'fadd:'+i);}
   else if(t==='f'){const f=socOn()&&S.soc.fr[id];if(!f)return back();const on=socPeerOf(id);if(on)return(PH.pp='p'+on.peer,uiphPerson());
     nm=f.n;av=uiphAv(nm,0).replace('class="uiav"','class="uiav uibig"');if(f.s==='ok')m='sms:'+id;chip=fr({sid:id,f},null);}
-  else{const F=FRIENDS.find(x=>x.id===id);if(!F)return back();nm=F.name;av=uiphFace(F.look,undefined,1);ex=`<div class="hearts uibigh">${hearts(heartsOf(id))}</div>`;
+  else{const F=FRIENDS.find(x=>x.id===id);if(!F)return back();nm=F.name;av=uiphFace(F.look,undefined,1);ex=heartsOf(id)?`<small class="uibigh">${uiphHeart(id)}</small>`:'';
     m=id==='rosie'?'phchat:ro':'uinb:'+id;c='uicall:'+id;g='uifind:'+id;}
   const n=[m,c,g,v,add,more].filter(Boolean).length;
   return uiphHd('','mp')+`<div class="uipp">${av}<h4>${esc(nm)}</h4>${sub?`<small>${sub}</small>`:''}${ex}${chip?`<div class="uichips">${chip}</div>`:''}
@@ -572,6 +576,7 @@ ACT.uinbhi=()=>{const F=FRIENDS.find(x=>x.id===PH.nb);if(!F)return;PH.nbl.push({
 function uiphNb(){const F=FRIENDS.find(x=>x.id===PH.nb);if(!F){PH.app='mp';return uiphHd('Contacts','mp');}
   return`<div class="ph-hd"><button class="btn ph-back" data-a="uipp:n${F.id}" aria-label="Back">‹</button><h3 class="chh">${uiphFace(F.look).replace('class="uiav uiface"','class="uiav uiface uism"')}${esc(F.name)}</h3></div><div class="bubs">${PH.nbl.map(b=>`<div class="bub ${b.f==='m'?'me':'them'}">${esc(b.x)}</div>`).join('')}</div><div class="creply"><button class="btn mint" data-a="uinbhi">Hi!</button></div>`;}
 /* 📞 a player who is not your friend yet: their phone rings as a little "Hi!" over your head for them; the call screen says no answer */
+ACT.uiringf=sid=>{const f=socOn()&&S.soc.fr[sid];if(!f)return;const on=socPeerOf(sid);if(on&&f.s==='ok'){ACT.fcall(sid);return;}PH.call={id:'f'+sid,nm:f.n,lk:{},t0:performance.now(),line:'',ring:1};PH.app='call';SFX.ding();renderPhone();uiphCallLoop();};   /* (a friend who is not playing: it rings, no answer) */
 ACT.uiring=peer=>{const a=MP.peers.get(peer);if(!a)return;mpSay(0);PH.call={id:'p'+peer,nm:a.nm,lk:uiphLkOf(a),t0:performance.now(),line:'',ring:1};PH.app='call';SFX.ding();renderPhone();uiphCallLoop();};
 /* 📞 calling the town's kids: a call screen in the phone (picture, name, the time, the red button); after a moment they say one of their lines (only on your screen) */
 let UIPH_CT=0;
@@ -607,18 +612,18 @@ function uiphShop(){return uiphHd('Shop')+(typeof dsHere==='function'&&dsHere()?
 ACT.uishop=k=>{if(k==='home'){PH.shopIn=null;PH.app=null;closePanel();openCatalog('buy');return;}if(k!=='clothes'&&!SHOPS[k])return;PH.shopIn=k;if(k==='clothes')openClothes();else openShop(k);};
 ACT.uishopx=()=>{const k=PH.shopIn;PH.shopIn=null;if(k==='map')mapOff();PH.app=k==='map'?null:'shop';renderPhone();};
 function uiphMapIn(){if(!MAPV.list&&document.querySelector('#card .uishop .mp'))ACT.maplist();
-  {const w=document.querySelector('#card .uimap .mp-wrap'),c=w&&w.querySelector('.mp-ctl'),cd=w&&w.querySelector('.mp-card');if(w&&c&&cd){const bar=document.createElement('div');bar.className='uimapbar';bar.append(cd,c);w.after(bar);}}   /* the place card and the zoom buttons sit in a bar under the map, never over the route or the pins */uiphFit();setTimeout(()=>{if(MAPV.on)mapDraw(true);},0);}
+  {const w=document.querySelector('#card .uimap .mp-wrap'),c=w&&w.querySelector('.mp-ctl'),cd=w&&w.querySelector('.mp-card'),hd=document.querySelector('#card .uimap .ph-hd');if(w&&c&&cd){const bar=document.createElement('div');bar.className='uimapbar';bar.append(cd);w.after(bar);if(hd)hd.append(c);}}   /* the place card has its own row under the map; zoom and "me" sit in the title row */   /* the place card and the zoom buttons sit in a bar under the map, never over the route or the pins */uiphFit();setTimeout(()=>{if(MAPV.on)mapDraw(true);},0);}
 /* a shop's card drawn inside the phone frame (openPanel calls this while PH.shopIn is set) */
 function uiphWrap(html,o){const k=PH.shopIn,oc=o.onClose;
   html=html.replace(/<p class="note">Furniture and decorations go to[^<]*(<[^p][^>]*>[^<]*)*<\/p>/,'').replace(/<small class="nisub">[^<]*<\/small>/,'').replace('✨ New in!','New in');   /* (no hint lines in the phone; the shops' own cards are another builder's) */
-  return[`<div class="phone uiph uishop${k==='map'?' uimap':''}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span></span></div><div class="ph-screen">`
-    +`<div class="ph-hd"><button class="btn ph-back" data-a="uishopx" aria-label="Back">‹</button><h3>${esc(uiphShopN(k))}</h3></div>${html}</div><button class="ph-home" data-a="uihome" aria-label="Home"></button></div></div>`,
+  return[`<div class="phone uiph uishop${k==='map'?' uimap':''}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span></span></div><div class="uibody"><div class="ph-screen">`
+    +`<div class="ph-hd"><button class="btn ph-back" data-a="uishopx" aria-label="Back">‹</button><h3>${esc(uiphShopN(k))}</h3></div>${html}</div></div><button class="ph-home" data-a="uihome" aria-label="Home"></button></div></div>`,
     Object.assign({},o,{cls:'phonecard'+(o.cls?' '+o.cls:''),onClose:()=>{PH.shopIn=null;PH.app=null;PH.chat=null;if(oc)oc();}})];}
 /* 📋 Quests: Daily · Hard · Job · Skills */
 function uiphQTabs(on){const dr=Object.values(S.q.st).filter(s=>s.s==='ready').length,hr=Object.values(S.hard).filter(s=>s.s==='ready').length,
     job=hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)||(S.job==='photo'&&S.pt&&S.pt.o);
   const b=(k,a,t,n)=>`<button class="uitab${on===k?' on':''}" data-a="${a}" aria-pressed="${on===k}">${t}${n?`<i>${n}</i>`:''}</button>`;
-  return uiphHd('Quests')+`<div class="uitabs">${b('daily','uiq:daily','Daily',dr)}${b('hard','uiq:hard','Hard',hr)}${b('skills','phapp:skills','Skills')}</div>`;}
+  return uiphHd(on==='skills'?'Skills':'Quests')+`<div class="uitabs">${b('daily','uiq:daily','Daily',dr)}${b('hard','uiq:hard','Hard',hr)}${b('skills','phapp:skills','Skills')}</div>`;}
 ACT.uiq=t=>{PH.tab=t;PH.app='quest';renderPhone();};
 /* 🐾 Pets: each pet with its hearts, then the vet */
 const uiphPetAv=d=>`<span class="uiav uipa" style="background:${HEX.test(d.col)?d.col:'#b79cff'}">${uiphSvg(UIPH_G.pets)}${d.sick?'<i class="uidot sick"></i>':''}</span>`;
@@ -627,7 +632,7 @@ function uiphPets(){return uiphHd('Pets')+(S.pets.map(d=>`<div class="uirow uipe
   +(S.pets.length?`<button class="btn vetgo uivet" data-a="phapp:vet"><span class="uiav sq" style="background:#ff7a7a">${uiphSvg(UIPH_G.vet)}</span>Book the vet<i>›</i></button>`:''));}
 /* 💬 the Town chat: the world chat with a tray of quick phrases (they pop up over your head for everyone near you) */
 const UIPH_SAY=[0,1,2,3,10,11];   /* six quick phrases (the whole list and the emojis stay on the 💬 button) */
-function uiphTray(){const on=!!MP.grp;return`<div class="uitray${PH.tray||!socOn()||SET.wchat===false?' open':''}">${on?UIPH_SAY.map(i=>`<button class="uisay" data-a="mpsay:${i}">${esc(QUICK[i].replace(/^\S+\s+/,''))}</button>`).join(''):''}</div>`;}
+function uiphTray(){const on=!!MP.grp;return`<div class="uitray${PH.tray||!socOn()||SET.wchat===false||!socShown().length?' open':''}">${on?UIPH_SAY.map(i=>`<button class="uisay" data-a="mpsay:${i}">${esc(QUICK[i].replace(/^\S+\s+/,''))}</button>`).join(''):''}</div>`;}
 const uiphEmpty=()=>`<div class="uiempty">${uiphSvg(UIPH_G.msg)}</div>`;
 /* 📅 Calendar: the week, then the events as rows (the Pet Show row shows the way to the park) */
 function uiphCal(){const i0=wdIdx(),d=realDate(),n=daysToShow();let h='<div class="cal uiweek">';
@@ -681,7 +686,7 @@ function uiphMe(){const L=Object.assign({},DEFAULT_LOOK,S.look||{}),open=PH.me||
     if(o==='sw')return`<div class="uiopts uiswr">${lookOpts(k).map(c=>`<button class="uisw${cur===c?' on':''}" style="background:${c}" data-a="uime:${k}:${c}" aria-label="Colour"></button>`).join('')}</div>`;
     return`<div class="uiopts">${o.map(([v,lb,c])=>`<button class="uisay${cur===v?' on':''}" data-a="uime:${k}:${v}">${esc(lb)}${c?` <i class="uiswv sm" style="background:${c}"></i>`:''}</button>`).join('')}</div>`;};
   const val=([k,n,o])=>{const cur=uiphMeCur(L,k);if(k==='name')return esc(S.name||'');if(o==='wall')return`<i class="uiswv uiwp" style="--uiWp:${UIPH_WALL[S.phWall|0]||'transparent'}"></i>`;if(o==='sw')return`<i class="uiswv" style="background:${HEX.test(cur)?cur:'#ccc'}"></i>`;const f=o.find(x=>x[0]===cur);return f?esc(f[1]):'';};
-  return uiphHd(PH.mirror?'':'Me',PH.mirror?'x':'')+`<div class="uime"><img class="uimepic" src="${uiphLookPic(L)}" alt=""></div>`
+  return uiphHd('Me',PH.mirror?'x':'')+`<div class="uime"><img class="uimepic" src="${uiphLookPic(L)}" alt=""></div>`
     +P.map(p=>`<div class="uirow uimer${open===p[0]?' open':''}" data-k="${p[0]}"><button class="uirow-m" data-a="uimeo:${p[0]}"><span class="uirow-t"><b>${p[1]}</b></span><span class="uimev">${val(p)}</span><i class="uichev">${uiphSvg(UIPH_G.chev)}</i></button></div>${open===p[0]?ch(p):''}`).join('');}
 ACT.uimeo=k=>{PH.me=PH.me===k?'':k;const sc=document.querySelector('#card .ph-screen'),y=sc?sc.scrollTop:0;renderPhone();const s2=document.querySelector('#card .ph-screen');if(s2)s2.scrollTop=y;
   const op=PH.me&&document.querySelector(`#card .uimer[data-k="${PH.me}"]`);if(op&&s2){const o=op.nextElementSibling,r1=s2.getBoundingClientRect(),r2=(o||op).getBoundingClientRect(),z=r1.height/s2.clientHeight||1;
@@ -701,3 +706,11 @@ const UIPH_KEYP=new Set(['home','market','pets','park','school','toys','bus','pi
 const uiphMapKeep=it=>!document.querySelector('#card .uimap')||MAPV.s>=4||UIPH_KEYP.has(it.k)||it.sel;
 /* the round buttons at the top of the screen: the phone's flat icons instead of emojis */
 (()=>{for(const [id,g] of [['bChat','msg'],['bPhone','phone'],['bBag','bag'],['bDeco','sofa'],['bMenu','gear']]){const b=$(id);if(!b)continue;for(const n of [...b.childNodes])if(n.nodeType===3)n.remove();b.insertAdjacentHTML('afterbegin',uiphSvg(UIPH_G[g]));b.classList.add('uihud');}})();
+
+/* 🧭 the sideways phone: Contacts and Messages show their list on the left and the open person or chat on the right */
+const UIPH_SPLIT={mp:'ct',pp:'ct',fc:'ct',blk:'ct',nb:'ct',msg:'ms',gc:'ms',sms:'ms'};
+function uiphLeft(g){if(g==='ct')return uiphHd('Contacts')+mpPhone();const c=PH.chat;PH.chat=null;const h=uiphHd('Messages')+msgPhone();PH.chat=c;return h;}
+/* 💼 no job yet: the jobs you can pick, with what they pay; a tap asks Rosie for it */
+function uiphJobs(){const pay={delivery:()=>dlPay()+' 🪙',designer:()=>DS_PAY(0)+'–'+DS_PAY(3)+' 🪙',teacher:()=>TC_PAY(1)+'–'+TC_PAY(3)+' 🪙',hair:()=>HS_PAY[1]+'–'+HS_PAY[5]+' 🪙',photo:()=>PT_PAY[1]+'–'+PT_PAY[5]+' 🪙'},G={delivery:'slice',designer:'sofa',teacher:'book',hair:'shirt',photo:'burst'},C={delivery:'#ff7a4f',designer:'#b56bff',teacher:'#4f8cff',hair:'#e45f9b',photo:'#2fb88a'};
+  return Object.keys(JOBS).filter(k=>!JOBS[k].soon).map(k=>{let p='';try{p=pay[k]?pay[k]().replace(' 🪙',''):'';}catch(e){}return uiphRow(uiphGlyph(G[k]||'job',C[k]||'#7a4fd6'),esc(JOBS[k].n),p?`${uiphCoin(p)}`:'','','uijob:'+k);}).join('');}
+ACT.uijob=k=>{if(!JOBS[k]||JOBS[k].soon)return;JOBCTX='msg';ACT.job(k);PH.app='job';renderPhone();};
