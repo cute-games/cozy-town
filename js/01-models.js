@@ -865,8 +865,9 @@ function foodModel(g,k,x,y,z){
 }
 
 /* ---- street props ---- */
-function tree(g,x,z,s=1){TREES.push([x,z,s,g]);const c=pick(TREE_COLS);   /* 🍂 the season's colours (job 11) */
-  cyl(g,.15*s,.2*s,2.3*s,'#9b6b4a',x,0,z,{seg:8});sph(g,1.15*s,c,x,3.05*s,z,{ws:12,hs:9,snow:SNOW_CROWN});sph(g,.75*s,c,x+.7*s,2.75*s,z+.15*s,{ws:10,hs:8,snow:SNOW_CROWN});sph(g,.72*s,c,x-.62*s,2.8*s,z-.3*s,{ws:10,hs:8,snow:SNOW_CROWN});sph(g,.62*s,c,x+.1*s,3.6*s,z+.4*s,{ws:10,hs:8,snow:SNOW_CROWN});}
+function tree(g,x,z,s=1,far){TREES.push([x,z,s,g]);const c=pick(TREE_COLS);   /* 🍂 the season's colours (job 11) */
+  const A=far?8:12,B=far?6:9,a=far?7:10,b=far?6:8;   /* (hunt r24 lag) far: the trees 94-160 m out, a few pixels wide: fewer segments, the same look */
+  cyl(g,.15*s,.2*s,2.3*s,'#9b6b4a',x,0,z,{seg:8});sph(g,1.15*s,c,x,3.05*s,z,{ws:A,hs:B,snow:SNOW_CROWN});sph(g,.75*s,c,x+.7*s,2.75*s,z+.15*s,{ws:a,hs:b,snow:SNOW_CROWN});sph(g,.72*s,c,x-.62*s,2.8*s,z-.3*s,{ws:a,hs:b,snow:SNOW_CROWN});sph(g,.62*s,c,x+.1*s,3.6*s,z+.4*s,{ws:a,hs:b,snow:SNOW_CROWN});}
 function pine(g,x,z,s=1){cyl(g,.14*s,.18*s,.8*s,'#9b6b4a',x,0,z,{seg:8});const c=pick(PINE_COLS);cone(g,1.2*s,1.6*s,c,x,.7*s,z,{seg:9,snow:SNOW_CROWN});cone(g,.92*s,1.4*s,c,x,1.55*s,z,{seg:9,snow:SNOW_CROWN});cone(g,.62*s,1.2*s,c,x,2.35*s,z,{seg:9,snow:SNOW_CROWN});}
 function lampPost(g,x,z){LAMPXZ.push([x,z]);cyl(g,.07,.1,3,'#5a5f8c',x,0,z,{seg:8});cyl(g,.16,.16,.08,'#5a5f8c',x,2.95,z,{seg:10});sph(g,.19,null,x,3.21,z,{mat:LAMP,ol:.02,ws:12,hs:8});cone(g,.27,.24,'#5a5f8c',x,3.33,z,{seg:10,snow:SNOW_DUST});}
 function bench(g,x,z,ry=0){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);box(p,1.6,.08,.5,'#e0905e',0,.42,0,{snow:SNOW_DUST});box(p,1.6,.36,.07,'#e0905e',0,.58,-.22,{snow:SNOW_DUST});for(const sx of[-.7,.7]){box(p,.08,.42,.08,'#5a5f8c',sx,0,.15);box(p,.08,.95,.08,'#5a5f8c',sx,0,-.2);}

@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 02:44 Vilnius
+- Codex: round 24 done (camp, garden, dance-off, stairs); round 25 sent (school, obby/playground, riding trail, bus stops + rechecks).
+- Fixed this pass: a friend's campsite now shows on the beach while they are awake; duet stars the same on both screens; duet note under the buttons.
+- Triangles saved: far trees around town -21.9k (looks the same).
+- Still open: grade 1s (gifts walk-through, friend's sidestep/sprint); Market and Pet Shop cuts need your OK (more pieces). For the main chat: Mafia tied night picks.
+- PR: https://github.com/cute-games/cozy-town/pull/97
+
 ## Sun 6 Dec, 02:20 Vilnius
 - Codex: round 23 done (stairs, side walk, Market, toy castle/train, farm shop, Christmas Square); round 24 sent (Zoo, Camp, home garden, club dance floor).
 - Fixed this pass: your stairs item: every staircase now ends in an open doorway onto a landing with a window; no more black half-view on middle floors.

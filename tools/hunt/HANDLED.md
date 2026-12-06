@@ -279,3 +279,15 @@ Rechecks: r22 C03, r22 A01, r19 C03, r22 B02 fixed; capybara looks the same.
 | r23 A02 town distant scenery 73k tris mostly off-screen | yes | 1 (lag) | next pass candidate |
 | r23 B04 Christmas Square gifts walk-through | yes | 1 | not fixed (grade 1) |
 | r23 B05 sidestep seen by friends as a forward walk; B06 sprint seen with walk step rate | yes (watcher view) | 1 | not fixed (grade 1); owner's "stiff side walk" item: Codex found the forward gait fine |
+
+## Round 24 (handled 6 Dec 02:xx Vilnius, stamp 2026120603)
+Rechecks: r22 C03, r22 A01, r19 C03, r22 B02, capybara pass. Round 23 fixes were not in the tested build (2026120601): re-check in round 25.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r24 C01 a friend on the beach sees no campsite until the builder sleeps; it vanishes when the builder gets up | yes: `campOn` counted a friend's camp only while they lay in it (`zz`) | 2 | FIXED: presence sends `cp` while my campsite stands; friends see tent, fire, collision and the Sleep/marshmallow actions (old versions still via `zz`) |
+| r24 B02 the same dancer gets 1 star on one duet screen and 5 on the other | yes: the friend's card computed stars from partial counts (≥, —) | 2 | FIXED: each dancer sends their own stars (`dn.ss`, `dnStars`); the friend's card shows those, or no stars row if not known |
+| r24 B01 duet "≥ / dash" note in the top-left corner on a sideways iPhone | yes: the note was outside the header its style targets | 1 | FIXED (one-line move): the note sits under the result buttons |
+| r24 lag: far trees (94-160 m) at town quality | yes | 1 (lag) | FIXED (lag): far trees' leaf balls 12x9/10x8 -> 8x6/7x6 segments; garden spot -21.9k tris (tools/hunt/LAG.md) |
+| r24 A01 shoreline 20k tris mostly off-screen at the camp, r24 A02 Pet Shop shell 33.9k off-screen | yes | 1 (lag) | next-pass candidates (splitting adds pieces: kit E1/N40 limit, like the Market cut) |
+| r23 A01 Market, r23 A02 far scenery | yes | 1 (lag) | A02 partly done above (far trees); Market still waits for the owner's OK |
+| r23 B04 gifts, B05 sidestep, B06 sprint (watcher view) | yes | 1 | not fixed (grade 1) |
