@@ -798,3 +798,4 @@ body.mfSleep #mfLids i{height:51%}body.mfSleep #mfLids b{opacity:1}
 body.mfGame #mfBanner{left:50%}
 @media (max-height:500px) and (orientation:landscape){body.mfGame .mfB{font-size:12px;max-width:150px;padding:2px 7px}#mfTags .mfTag em{font-size:11px;padding:0 6px}#mfTags .mfTag{min-width:44px;min-height:40px}#mfTags .mfTag span{font-size:17px}}
 @media (max-width:600px),(max-height:500px){.shopClose>.hd{position:sticky;top:0;z-index:1;background:var(--paper)}}
+@media (orientation:landscape) and (max-height:500px){#note{width:min(340px,50vw);gap:8px;padding:6px 10px}#note .ni{font-size:26px}#note b,#note.rare #noteT{font-size:15px}#note span#noteX{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px}#note small{font-size:11px}}
