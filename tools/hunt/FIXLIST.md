@@ -85,7 +85,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r16 C03 classes after hours | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
 | r16 B01-B03 | 1 | bug | hunt loop | DONE 2026120616 (Codex batch 10) |
 | r17 B01 stale guest pet card says success | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
-| r17 A02, A03, B02, B03 | 1 | bug | hunt loop | DONE 2026120616 (Codex batch 10; A03 Flower Shop window view 118.8k -> 86.4k triangles) |
+| r17 A02, A03, B02, B03 | 1 | bug | hunt loop | A02, B02, B03 DONE 2026120616 (Codex batch 10); A03 OPEN: Codex's split of the flower stands (118.8k -> 86.4k triangles in the window view) adds pieces 10 -> 16 and fails kit E1 (more than +10% needs the owner's OK): undone; owner's call |
 | r18 B01 two ceiling lamps at one spot | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
 | r18 B02 guest stays seated when the host puts the sofa away | 1 | bug | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r18 B03 lamb walks through the combine | 1 | bug | hunt loop | DONE 2026120606: r18 B03 redo on the shared clock (Codex batch 2) |

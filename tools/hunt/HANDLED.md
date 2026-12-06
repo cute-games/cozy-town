@@ -395,3 +395,12 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r33 B01 bakery rolls inside the slab | yes per report | 1 | FIXLIST, Codex batch 10 |
 | r33 A01 shop fixtures off-screen (Market 31.8k) | yes (= r23 A01) | 1 (lag) | FIXLIST (more pieces: owner's OK) |
 | Codex batch 9 (c77aa049): r31 B02-B06, r32 B01, r32 C01, r10 C06, r28 B01 | read the diff: small, shared clock (`gameMs`) for the sandcastle and bar | 1 | TAKEN (merge); r20 B01/B04/B05 already done in batch 2 |
+
+## Pass 6 Dec ~13:20 Vilnius (stamp 2026120616)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| FIXLIST full-kit P32 (`farmRide` with no horse) | yes: batch 8 r10 C04 turned the paddock horse's "Ride" into "Ride or feed" (a card), so the kit's Ride tap started no ride | 3 | FIXED: one-tap "Ride" again (r10 C04 back to OPEN); PFU_ONLY P32 PASS |
+| FIXLIST full-kit P34 (cows stay 17 m from the trough) | yes: since r27 B02 fed animals moved only by the clock; the kit steps time without moving the clock | 3 | FIXED in the game: fed cows/pigs/hens walk by their own time too (`a.fa`), the clock still wins (friends match); P34 PASS (19.4 m -> 1.6 m) |
+| FIXLIST full-kit P1 (save pfu2-stage2 round trip) | yes: batch 6 r3 C01 let the bowl (`yard.bw`) drain for a pet staying inside, so the bowl number changed between load and reload | 3 | FIXED by undoing r3 C01 (it was "care rule, owner's call" in round 3): back to the owner; P1 PASS |
+| Codex round 34 | still working at 13:20 | - | next pass |
+| Codex batch 10 (f08ba213): r33 B01, r19 B01, r10 C03, r12 B03/B05/B06/A02, r13 C06/B02/B03, r14 C06/B01-B05, r15 B01/C02-C04, r16 B01-B03, r17 A02/A03/B02/B03 (27 commits) | read the merged diff: small; saves get `S.hs.work`, `S.tc.o.work`, `S.beach.castle` (cleared when done, P1 PASS); r12 B04 skipped (world rebuild) | 1 | TAKEN (merge), except r17 A03 (flower stands split: kit E1 pieces 10 -> 16, needs the owner's OK): undone |
