@@ -4411,16 +4411,19 @@ function dtPip(){let p=$('dtPip');const h=$('dtHud');if(!h)return;if(!p){p=docum
     x.clearRect(0,0,220,200);x.fillStyle='#141414';x.beginPath();x.arc(C,C,R,0,7);x.fill();
     for(const [r1,r2,a,b2] of[[170,200,'#c0392b','#2f8f5a'],[110,170,'#1c1c26','#f1e4c8'],[95,110,'#c0392b','#2f8f5a'],[22,95,'#1c1c26','#f1e4c8']])for(let i=0;i<20;i++){const a0=(i-.5)/20*Math.PI*2-Math.PI/2,a1=(i+.5)/20*Math.PI*2-Math.PI/2;x.fillStyle=i%2?b2:a;x.beginPath();x.arc(C,C,r(r2),a0,a1);x.arc(C,C,r(r1),a1,a0,true);x.fill();}
     x.fillStyle='#2f8f5a';x.beginPath();x.arc(C,C,r(22),0,7);x.fill();x.fillStyle='#c0392b';x.beginPath();x.arc(C,C,r(10),0,7);x.fill();
-    DT.plh=DT.plh||[];if(o.h&&o.h.length)DT.plh[l]=o.h;const hs=(o.h&&o.h.length?o.h:DT.plh[l])||[];hs.forEach((d,i)=>{const px=clamp(C+d[0]/.25*R*1.28,16,204),py=clamp(C-d[1]/.25*R*1.28,16,184);x.fillStyle=DT_COLS[i%3];x.strokeStyle='#3d2c5e';x.lineWidth=4;x.beginPath();x.arc(px,py,15,0,7);x.fill();x.stroke();
+    DT.plh=DT.plh||[];if(o.h&&o.h.length)DT.plh[l]=o.h;const hs=(o.h&&o.h.length?o.h:DT.plh[l])||[];hs.forEach((d,i)=>{const px=clamp(C+d[0]/.25*R*1.28,20,200),py=clamp(C-d[1]/.25*R*1.28,20,180);x.fillStyle=DT_COLS[i%3];x.strokeStyle='#3d2c5e';x.lineWidth=4;x.beginPath();x.arc(px,py,19,0,7);x.fill();x.stroke();
       x.fillStyle='#3d2c5e';x.font='900 20px "Baloo 2",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),px,py+1);});
-    el.querySelector('i').textContent=hs.map(d=>'+'+d[2]).join('  ')||' ';});}   /* 👀 close-ups of both boards: numbered darts, their points underneath */
+    el.querySelector('i').textContent=hs.map((d,i)=>(i+1)+': +'+d[2]).join('  ')||' ';});}   /* 👀 close-ups of both boards: numbered darts, their points underneath */
 function dtWatchEnd(){const L=dtLanes(),on=L.filter(Boolean);if(!on.length||!on.every(o=>o.e)){DT.wk='';return;}const key=JSON.stringify(on);if(key===DT.wk||UI.open)return;DT.wk=key;
   const sc=o=>dtSum(o.rs),best=Math.max(...on.map(sc)),win=on.filter(o=>sc(o)===best),draw=on.length>1&&win.length>1;
   const title=on.length<2?'🎯 '+esc(dnNm(on[0].nm))+': '+best:draw?'🤝 Draw!':'🏆 '+esc(dnNm(win[0].nm))+' wins!';
   const card=(o,l)=>o?`<div class="dnRC dtRC ${l?'you':'me'}${!draw&&on.length>1&&sc(o)===best?' win':''}">${!draw&&on.length>1&&sc(o)===best?'<span class="crown">👑</span><span class="ribbon">WINNER</span>':''}<div class="nm">${esc(dnNm(o.nm))}</div><div class="sc">${sc(o)}</div><div class="dtRs">${[0,1,2].map(i=>`<span><b>${o.rs[i]!=null?o.rs[i]:'·'}</b>R${i+1}</span>`).join('')}</div></div>`:'';
   openPanel(`<div class="dnResultHeader dnRB ${draw?'tie':'win'}"><div><div class="who">${title}<small class="dnSub">👀 You watched the game</small></div></div>${dnCalm()?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(24)+'</i>'}<div class="row dnResultActions"><button class="btn white" data-a="close">👋 Close</button></div></div>${card(L[0],0)}${card(L[1],1)}`,{bottom:true,cls:'dnres dtres'});SFX.yay();}   /* 👀 watchers get the same score screen (read only) */
+function dtAside(on){on=on&&mfIn();for(const q of PET_ACTORS)if(q.g){if(on&&q.loc==='mafia'){q.g.visible=false;q.dtHid=1;}else if(q.dtHid){q.g.visible=true;q.dtHid=0;}}
+  if(MP.peers)for(const a of MP.peers.values()){if(DT.on&&a.av&&a.loc==='mafia'&&!dtPeerOn(a)&&a.z<LOC.mafia.oz-7.4)a.av.root.visible=false;   /* a watcher standing in front of the boards is not drawn for the players */
+    if(on&&a.loc==='mafia'&&a.pets)for(const q of a.pets)if(q.g)q.g.visible=false;if(a.av)a.av.root.children.forEach(c=>{if(c.userData&&c.userData.txt!=null){if(on&&dtPeerOn(a)){c.visible=false;c.userData.dtHid=1;}else if(c.userData.dtHid){c.visible=true;c.userData.dtHid=0;}}});}}   /* 🐾 pets and the players' floating names step aside while darts are on (like the Mafia table) */
 function dtWatch(){if(!dtLanes().some(Boolean)){SFX.no();toast('🎯 Nobody is playing darts right now.',2.2);return;}const L=LOC.mafia;
-  P.sit={x:L.ox+11.05,z:L.oz-4.6,yaw:.6,h:2.6,tg:DT_W,stand:1};P.x=P.sit.x;P.z=P.sit.z;P.yaw=.6;P.pitch=-.3;SFX.pop();toast('👀 Watching the darts!',1.6);}   /* a camera up high by the door: both players and both boards */
+  P.sit={x:L.ox+8.8,z:L.oz-9.35,yaw:Math.PI,h:2.0,tg:DT_W,stand:1};P.x=P.sit.x;P.z=P.sit.z;P.yaw=Math.PI;P.pitch=-.17;SFX.pop();toast('👀 Watching the darts!',1.6);}   /* a camera up high by the door: both players and both boards */
 function dtSpots(L){inter(L,{x:8.8,z:-5.3,r:1.0,icon:'👀',label:()=>dtLanes().some(Boolean)?'Watch darts':'Darts: nobody playing',act:dtWatch});for(const l of[0,1])inter(L,{x:DT_LX[l],z:-7.0,r:.95,icon:'🎯',label:()=>{const w=dtTaken(l);return w?'Taken by '+w:'Play darts';},act:()=>dtStart(l)});}
 /* --- start, tap, throw, leave --- */
 function dtStart(l){const L=LOC.mafia,w=dtTaken(l);if(w){SFX.no();toast('🎯 '+w+' is playing on this board!',2.4);return;}
@@ -4434,7 +4437,7 @@ function dtTap(){if(!DT.on||UI.open)return;const v=dtVal();
     DT.ph=DT.ph==='h'?'v':'p';DT.mt=0;dtHudDraw(true);return;}
   if(DT.ph==='p'){DT.p=v;const ok=v>=.65&&v<=.8;if(ok)SFX.coin();else SFX.tap();dtYay(ok?'💪 Perfect!':'');dtThrow();}}
 const DT_DS=5;   /* a stuck dart's size: big enough to see from the doorway */
-function dtLabel(dx,dy,sc){const px=Math.hypot(dx,dy)/.25*256;if(!sc)return px<=276?'Oops! So close!':'Missed!';if(sc===50)return'BULL!';if(sc===25)return'Outer bull';return px>=170?'Double '+sc/2:px>=95&&px<=110?'Triple '+sc/3:'Single '+sc;}
+function dtLabel(dx,dy,sc){const px=Math.hypot(dx,dy)/.25*256;if(!sc)return px<=276?'Oops! So close!':'Missed the board!';if(sc===50)return'BULL!';if(sc===25)return'Outer bull';return px>=170?'Double '+sc/2:px>=95&&px<=110?'Triple '+sc/3:'Single '+sc;}
 let DT_TG=null;
 function dtTrail(m){if(!DT_TG){DT_TG=new THREE.CylinderGeometry(1,1,1,8,1,true);DT_TG.translate(0,.5,0);}
   const s=new THREE.Mesh(DT_TG,new THREE.MeshBasicMaterial({color:'#fff6b8',transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));s.visible=false;scene.add(s);m.userData.tr=s;m.userData.th=[];}   /* a thin glowing streak behind a flying dart */
@@ -4465,7 +4468,7 @@ ACT.dtagain=()=>{if(DT.l>=0)dtStart(DT.l);};
 ACT.dtbye=()=>{closePanel();if(P.sit&&P.sit.tg===DT_T){P.sit=null;P.z+=.35;}dtLeave();};
 /* --- your hand: a dart held at the bottom right of your view; it pulls back, then flies --- */
 function dtHandPos(){camera.updateMatrixWorld();const t=DT.ph==='f'?Math.min(1,DT.ht/.16):0,up={h:0,v:.5,p:1,f:1}[DT.ph]||0;DT.hy=lerp(DT.hy||0,up,.2);const v=DT.ph==='h'||DT.ph==='v'?dtVal():0;
-  return new THREE.Vector3(.13+(DT.ph==='h'?.03*v:0),-.09+.06*DT.hy+(DT.ph==='v'?.025*v:0)+.05*t,-.55+.1*t).applyMatrix4(camera.matrixWorld);}   /* the hand comes up step by step and leans with the slider */
+  return new THREE.Vector3(.035+(DT.ph==='h'?.03*v:0),-.085+.08*DT.hy+(DT.ph==='v'?.025*v:0)+.05*t,-.55+.1*t).applyMatrix4(camera.matrixWorld);}   /* the hand comes up step by step and leans with the slider */
 function dtHandTick(dt){if(!DT.hand){const g=new THREE.Group(),d=mfDartMesh('#ff5d6c');d.scale.setScalar(1.2);g.add(d);g.userData.d=d;const sk=mat(Object.assign({},DEFAULT_LOOK,S.look||{}).skin||'#f2c7a5');
     const fist=new THREE.Mesh(new THREE.SphereGeometry(.024,14,10),sk);fist.scale.set(1,.85,1.2);fist.position.set(.006,-.026,.1);g.add(fist);
     const th=new THREE.Mesh(new THREE.SphereGeometry(.01,10,8),sk);th.scale.set(1,1,1.8);th.position.set(-.014,-.006,.084);g.add(th);scene.add(g);DT.hand=g;}   /* a small fist under the barrel, the thumb on the side; the dart points at the board */   /* a small toon hand pinching the barrel, a short sleeve cuff */
@@ -4474,7 +4477,7 @@ function dtHandTick(dt){if(!DT.hand){const g=new THREE.Group(),d=mfDartMesh('#ff
   H.position.copy(dtHandPos());H.quaternion.copy(camera.quaternion);H.rotateY(.12);H.rotateX(.08);if(DT.ph==='f')H.rotateX(.7*Math.min(1,DT.ht/.16));}
 /* --- every frame (from the main loop, after the friends are posed) --- */
 function dtTick(dt){if(!LOC.mafia)return;dtPeers(dt);if(mfIn()&&!DTOP.tried)dtTopInit();
-  const w=!!(P.sit&&P.sit.tg===DT_W&&mfIn());if(w){P.yaw=.6;P.pitch=-.3;}if(w!==!!DT.wt){DT.wt=w;DT.pk='';if(!DT.on)dtHud(w);}if(w&&!DT.on){dtWatchEnd();dtPip();if(DT.hit){DT.hit.t-=dt;if(DT.hit.t<=0)DT.hit=null;}dtHudDraw(false);}document.body.classList.toggle('dtWatch',w);document.body.classList.toggle('dtAiming',DT.on&&'hvp'.includes(DT.ph||'x'));
+  const w=!!(P.sit&&P.sit.tg===DT_W&&mfIn());if(w){P.yaw=Math.PI;P.pitch=-.17;}dtAside(w||DT.on);if(w!==!!DT.wt){DT.wt=w;DT.pk='';if(!DT.on)dtHud(w);}if(w&&!DT.on){dtWatchEnd();dtPip();if(DT.hit){DT.hit.t-=dt;if(DT.hit.t<=0)DT.hit=null;}dtHudDraw(false);}document.body.classList.toggle('dtWatch',w);document.body.classList.toggle('dtAiming',DT.on&&'hvp'.includes(DT.ph||'x'));
   if(DT.on&&(!mfIn()||!(P.sit&&P.sit.tg===DT_T)))dtLeave();
   for(let k=DT.fly.length-1;k>=0;k--){const f=DT.fly[k];f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);
     f.m.scale.setScalar(f.s0+(DT_DS-f.s0)*u);f.m.rotation.set(f.rx*u+(1-u)*.15,f.ry*u,0);dtTrailTick(f.m,u>=1);if(u>=1){DT.fly.splice(k,1);f.done&&f.done();}}
@@ -4495,7 +4498,7 @@ function dtPeers(dt){const seen=new Set();
     let ax=null;if(q.ft>=0){q.ft+=dt;const t=q.ft;ax=t<.16?lerp(-2.5,-3.05,t/.16):t<.28?lerp(-3.05,-1.0,(t-.16)/.12):t<.75?lerp(-1.0,-2.0,(t-.28)/.47):null;
       if(t>=.24&&!q.fly&&q.tgt){q.hand.visible=false;const s=q.hand.getWorldPosition(new THREE.Vector3()),m=mfDartMesh(DT_COLS[Math.min(2,(d.h||[]).length)]);m.scale.setScalar(1.6);m.position.copy(s);scene.add(m);dtTrail(m);q.fly={m,t:0,a:s,b:dtHit(d.l,q.tgt[0],q.tgt[1])};}
       if(t>=.7)q.ft=-1;}
-    if(q.fly){const f=q.fly;f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);f.m.scale.setScalar(1.6+(DT_DS-1.6)*u);f.m.rotation.set(-.3*u,0,0);dtTrailTick(f.m,u>=1);if(u>=1){dtFree(f.m);q.fly=null;q.hk='';if(!DT.on){const s=mfDartScore(q.tgt[0],q.tgt[1]);DT.hit={p:f.b.clone(),t:2.2,txt:dtLabel(q.tgt[0],q.tgt[1],s),sc:s};}}}
+    if(q.fly){const f=q.fly;f.t+=dt/.38;const u=Math.min(1,f.t);f.m.position.lerpVectors(f.a,f.b,u);f.m.position.y+=.22*Math.sin(u*Math.PI);f.m.scale.setScalar(1.6+(DT_DS-1.6)*u);f.m.rotation.set(-.3*u,0,0);dtTrailTick(f.m,u>=1);if(u>=1){dtFree(f.m);q.fly=null;q.hk='';if(!DT.on){const s=mfDartScore(q.tgt[0],q.tgt[1]);DT.hit={l:d.l,p:f.b.clone(),t:2.2,txt:dtLabel(q.tgt[0],q.tgt[1],s),sc:s};}}}
     if(ax==null&&aim)ax=-2.5;
     if(ax!=null&&!a.mv){p.arms[0].rotation.x=ax;p.arms[0].rotation.z=-.12;p.arms[1].rotation.x=-.35;p.arms[1].rotation.z=.25;p.legs[0].rotation.x=-.18;p.legs[1].rotation.x=.12;p.head.rotation.z=0;}
     q.hand.visible=aim&&q.ft<0&&!a.mv;if(q.hand.visible)q.hand.rotation.set(-p.arms[0].rotation.x-.15,Math.PI,0);
@@ -4508,7 +4511,7 @@ function dtChalk(){dtTopDraw();const c=MFD.chalk;if(!c)return;const cols=dtLanes
   x.strokeStyle='rgba(246,241,228,.5)';x.lineWidth=3;x.beginPath();x.moveTo(W/2+30,20);x.lineTo(W/2+30,H-20);x.moveTo(20,92);x.lineTo(W-20,92);x.stroke();
   x.font='800 30px "Baloo 2",sans-serif';x.fillStyle='#bfe3cf';['R1','R2','R3'].forEach((r,i)=>{x.textAlign='left';x.fillText(r,24,128+i*54);});x.fillText('=',30,302);x.textAlign='center';
   for(let l=0;l<2;l++){const o=cols[l],cx=l?W*.8:W*.42;x.fillStyle=l?'#ffb3cf':'#8ff0d0';let fz=36,nm=o?String(o.nm):'🎯 '+(l+1);do{x.font='900 '+fz+'px "Baloo 2",sans-serif';fz-=2;}while(x.measureText(nm).width>150&&fz>18);while(x.measureText(nm).width>150&&nm.length>3)nm=nm.slice(0,-2)+'…';x.fillText(nm,cx,52);
-    for(let i=0;i<3;i++){const v=o?(o.rs[i]!=null?o.rs[i]:i===o.rs.length?o.cur:null):null;x.fillStyle=i===(o?o.rs.length:-1)?'#ffd45c':'#f6f1e4';x.font='800 38px "Baloo 2",sans-serif';if(v!=null)x.fillText(String(v),cx,128+i*54);}
+    for(let i=0;i<3;i++){const v=o?(o.rs[i]!=null?o.rs[i]:i===o.rs.length?o.cur:null):null;x.fillStyle=i===(o?o.rs.length:-1)?'#ffd45c':'#f6f1e4';x.font='900 44px "Baloo 2",sans-serif';if(v!=null)x.fillText(String(v),cx,128+i*54);}
     x.fillStyle='#f6f1e4';x.font='900 52px "Baloo 2",sans-serif';x.fillText(o?String(dtSum(o.rs)+(o.rs.length<3?o.cur:0)):'—',cx,302);if(o){x.font='800 24px "Baloo 2",sans-serif';x.fillStyle=o.e?'#ffd45c':'#bfe3cf';x.fillText(o.e?'FINAL':'round '+(o.rs.length+1)+' ▶',cx,346);}}
   c.userData.tex.needsUpdate=true;}
 function mfDartDraw(){DT.ck='';dtChalk();}
@@ -4530,16 +4533,16 @@ function dtHudDraw(force){const h=$('dtHud');if(!h||h.hidden)return;const v=dtVa
     const tip=$('dtTip');tip.textContent=ph==='d'?'Round '+(DT.rs.length+1)+': '+dtSum(DT.cur.map(d=>d[2]))+' points':'';tip.hidden=!tip.textContent;}
   const cd=$('dtsCard');if(!cd.hidden){
     const b=cd.querySelector('.dtsBar b');b.style.left=ph==='h'?(v+1)/2*100+'%':'';b.style.top=ph==='v'?(1-v)/2*100+'%':'';b.style.width=ph==='p'?v*100+'%':'';
-    if(ph==='v'){const sd=DT.l?1:-1,e=dtScr(dtBoard(DT.l).add(new THREE.Vector3(sd*(.27*MF_DBS+.08),0,0)));cd.style.left=(sd>0?Math.min(innerWidth-cd.offsetWidth-8,e[0]+10):Math.max(8,e[0]-10-cd.offsetWidth))+'px';cd.style.top=e[1]+'px';}else{cd.style.left='';cd.style.top='';}cd.classList.toggle('in',ph==='p'?v>=.65&&v<=.8:Math.abs(v)<DT_GREEN);}
+    cd.classList.toggle('in',ph==='p'?v>=.65&&v<=.8:Math.abs(v)<DT_GREEN);}
   const aim=$('dtAim');if(ph==='h'||ph==='v'||ph==='p'){const ax=dtAx(ph==='h'?v:DT.h),ay=ph==='h'?0:dtAx(ph==='v'?v:DT.y)+(ph==='p'?dtDrop(v):0);
     const p=dtBoard(DT.l);p.x+=ax*MF_DBS;p.y+=ay*MF_DBS;const s=dtScr(p);aim.style.left=s[0]+'px';aim.style.top=s[1]+'px';aim.hidden=false;}else aim.hidden=true;
-  const hb=$('dtHitB');if(DT.hit&&ph!=='d'){const s=dtScr(DT.hit.p.clone());hb.hidden=false;hb.className=DT.hit.sc>=50?'bull':DT.hit.sc>=25?'gold':DT.hit.sc?'':'miss';hb.innerHTML=esc(DT.hit.txt)+'<b>+'+DT.hit.sc+'</b>';hb.style.left=(s[0]+22)+'px';hb.style.top=s[1]+'px';}else hb.hidden=true;}
+  const hb=$('dtHitB');if(DT.hit&&ph!=='d'){const s=dtScr(DT.hit.p.clone());hb.hidden=false;hb.className=DT.hit.sc>=50?'bull':DT.hit.sc>=25?'gold':DT.hit.sc?'':'miss';hb.innerHTML=esc(DT.hit.txt)+'<b>+'+DT.hit.sc+'</b>';let X=s[0]+22,Y=s[1];if(!DT.on){const pc=$('dtPip'),el=pc&&pc.children[DT.hit.l|0];if(el&&!el.hidden){const r=el.getBoundingClientRect();X=r.right+10;Y=r.top+r.height/2;}}hb.style.left=X+'px';hb.style.top=Y+'px';}else hb.hidden=true;}   /* the watcher sees the bubble beside that board's close-up */
 /* --- the end: a score screen in the dance-off style; board 1 on the left, board 2 on the right on every screen; a draw is a draw --- */
 function dtResult(fresh){const fr=dtFriend(),d=fr&&fr.dt,mine=dtSum(DT.rs),th=d?dtPeerSc(d):0,both=!!d&&d.e,res=!both?0:mine>th?1:mine<th?-1:2;
   const key=JSON.stringify([mine,d?[fr.nm,th,d.e,d.rs]:0,DTOP.on&&dtTop()]);if(!fresh&&key===DT.rk)return;DT.rk=key;
   const TL=dtTop();if(DT.place)DT.place=TL.some(e=>e.k===bdMe())?1+TL.filter(e=>e.s>mine).length:0;const nm=d?esc(dnNm(fr.nm||'Friend')):'',shared=DT.place&&TL.filter(e=>e.s===mine).length>1;   /* my place, live: a friend's higher score can arrive later */
   const title=!d?'🎯 '+mine+' points!':!both?'🎯 You: '+mine:res===1?'<span class="dnWinCrown" aria-hidden="true">👑</span> You win!':res===-1?'🏆 '+nm+' wins!':'🤝 Draw!';
-  const top0=DT.place;const top=DT.place?'<b class="dtTopLine">🏆 '+(shared?'Top 10: you share #'+DT.place+'!':'New high score! #'+DT.place+' in the Top 10')+'</b>':'';const note=(!d?(mine>=DT.best&&mine>0?'⭐ Your best yet!':'⭐ Best: '+DT.best):!both?nm+' is still throwing… 🎯':res===-1?'💛 Nice try!':res===2?'':'Great throwing!');
+  const top0=DT.place;const top=DT.place?'<b class="dtTopLine">🏆 '+(shared?'Top 10: you share #'+DT.place+'!':'Your '+mine+' is #'+DT.place+' in the Top 10!')+'</b>':'';const note=(!d?(mine>=DT.best&&mine>0?'⭐ Your best yet!':'⭐ Best: '+DT.best):!both?nm+' is still throwing… 🎯':res===-1?'💛 Nice try!':res===2?'':'Great throwing!');
   const card=(who,sc,rs,rib,l,wait)=>`<div class="dnRC dtRC ${l?'you':'me'}${rib==='WINNER'?' win':''}${rib==='DRAW'?' draw':''}">${rib==='WINNER'?'<span class="crown">👑</span>':''}${rib?'<span class="ribbon">'+rib+'</span>':''}<div class="nm">${who}</div><div class="sc">${sc}</div>
     <div class="cb">${wait?'🎯 throwing…':'⭐ Best round <b>'+Math.max(0,...rs.map(x=>+x||0))+'</b>'}</div><div class="dtRs">${[0,1,2].map(i=>`<span><b>${rs[i]!=null?rs[i]:'·'}</b>R${i+1}</span>`).join('')}</div></div>`;
   const rib=w=>w?'WINNER':'';
