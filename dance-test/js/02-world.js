@@ -2020,7 +2020,7 @@ function buildPetShop(){
   const hill=(x,z)=>{const q=1-(x*x+((z-.3)/.85)**2)/(1.9*1.9);return q>0?.95*Math.sqrt(q):0;};
   L.pens=[{type:'dog',kinds:['dog','pug','pomchi','sausage'],x0:-5.0,x1:-2.9,z0:-3.3,z1:-2.2,fl:0,flat:1},{type:'cat',kinds:['cat','cat'],x0:3.4,x1:5.0,z0:-4.45,z1:-4.45,y:.48,fl:0},
     {type:'bunny',kinds:['bunny','bunny'],x0:-1.5,x1:-.4,z0:-.6,z1:1.3,hill,fl:0},{type:'hamster',kinds:['hamster'],x0:.5,x1:.8,z0:.9,z1:1.2,hill,fl:0},
-    {type:'capybara',kinds:['capybara'],x0:-4.7,x1:-4.7,z0:-3.45,z1:-3.45,y:F[1]+.12,fl:1,swim:1,face:.6},{type:'duck',kinds:['duck','duck'],x0:3.7,x1:5.1,z0:-4.1,z1:-2.9,y:F[1]+.27,fl:1,swim:1},
+    {type:'capybara',kinds:['capybara'],x0:-4.7,x1:-4.7,z0:-3.45,z1:-3.45,y:F[1]+.12,fl:1,swim:1,face:.6},{type:'duck',kinds:['duck','duck'],x0:3.95,x1:4.85,z0:-4.1,z1:-2.9,lanes:[[-4.3,-4.05],[-2.95,-2.7]],y:F[1]+.27,fl:1,swim:1},
     {type:'owl',kinds:['owl'],x0:Math.cos(.3)*.83,x1:Math.cos(.3)*.83,z0:.3+Math.sin(.3)*.83,z1:.3+Math.sin(.3)*.83,y:4.16,fl:1,face:Math.atan2(-Math.cos(.3),-Math.sin(.3))+Math.PI/2},
     {type:'bear',kinds:['bear'],x0:-5.35,x1:-5.35,z0:-2.4,z1:-2.4,y:F[2]+.42,fl:2,mv:'bear.tv',face:Math.PI},{type:'seal',kinds:['seal'],x0:.95,x1:.95,z0:-3.2,z1:-3.2,y:F[2]+.24,fl:2,mv:'seal.swim',face:.8,swim:1},
     {type:'monkey',kinds:['monkey'],x0:-5.85,x1:-5.85,z0:3.4,z1:3.4,y:F[2]+2.62,fl:2,mv:'monkey.happy',face:Math.PI/2}];

@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 22:45 Vilnius
+- Codex: round 39 done (7 finds, all rechecks pass); round 40 sent (Market Street, beach and bus, Christmas square, Friends Lane).
+- Fixed: a walk-in vet check-up no longer stops at 13:00 when a friend booked 13:00; the Pet Shop ducks no longer swim through the bridge.
+- Triangles saved: none this pass (the one lag find needs a floor-by-floor view test).
+- Open: Mafia swipe on a body casts a vote -> main chat; stairs tops -> main chat; your call: shop ceilings bright at night, friend sees an empty classroom. Fix list: 49 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120625; quick kit: same 9 fails as main; split check PASS)
+
 ## Sun 6 Dec, 21:40 Vilnius
 - Codex: round 39 still working (early notes: vet race fix passes; ducks clip through the Pet Shop pond bridge; Mafia: a swipe that starts on a body casts a vote).
 - Fixed: bakery donuts and buns sit on the glass case (no gap); no dark band behind the bakery and ice cream glass; Flower house step says "new" plants. Vet/Salon ceilings left: shops stay lit at night (your call).

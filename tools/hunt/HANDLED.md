@@ -463,3 +463,16 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r38 B03 vet/salon ceilings at night | the whole shop room keeps day light at night (indoor `applySky` branch is fixed); ceilings dim only in homes/lamp rooms | 1 | NO CHANGE (owner's call if shops should darken at night) |
 | r38 C02 Flower house card text | yes | 1 | FIXED ("Put 2 new flowers or plants") |
 | r38 A01 mannequin crown 9.2k tris | yes, but it is the players' hat model; a plain cut shows close up | 1 | OPEN (needs a near/far version) |
+
+
+## Pass 6 Dec ~22:20 Vilnius (stamp 2026120625)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r39 rechecks (build 2026120623) | r38 C01 vet race, batch 15 (obby dog, Easy sign, farm bounds 0 pixels changed, opaque fades), r37 C01/C02 swing and Flower house, batch 14 claw/rider/tyre: all PASS; stairs still face a wall (main chat) | - | noted |
+| r39 C01 walk-in vet check-up stops at 13:00 when a friend (smaller id) booked 13:00 | yes: `vetStep` and the presence stamp `vb` took the slot from the clock every frame | 2 | FIXED: the walk-in keeps the slot it started in (`VX.vd`, `VX.vh` in `vetStart`; used in `vetStep` and `st.vb`) |
+| r39 C02 Mafia swipe from a body votes | yes (`mfTapScene` on pointerdown) | 2 | main chat (Mafia) - FIXLIST |
+| r39 C03 classroom tap 106 px from a pupil counts | by design (wide ring for kids' fingers) | 1 | NO CHANGE - FIXLIST |
+| r39 B01 friend sees empty desks | yes, a new feature to fix | 1 | FIXLIST (owner's call) |
+| r39 B02 Pet Shop top ceiling bright at night | same as r38 B03 | 1 | NO CHANGE (owner's call) - FIXLIST |
+| r39 B03 shop ducks under the bridge deck | yes: the bridge deck (y 4.0-4.06, z -3.85..-3.15) crosses the duck pen (z -4.1..-2.9) | 1 | FIXED: one duck in a lane each side (`lanes` on the pen; 240 samples, 0 under the deck) |
+| r39 A01 lower-floor pen animals behind the storey | yes (2.2-2.6k tris) | 1 | OPEN (line-of-sight per wing) - FIXLIST |

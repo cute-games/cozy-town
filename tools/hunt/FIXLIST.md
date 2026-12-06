@@ -224,4 +224,11 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r38 A01 Clothes Shop mannequin flower crown 9.2k tris | 1 (lag) | lag | hunt loop | OPEN: the crown is the players' own hat model; fewer petals shows close up (Codex), so it needs a far/near version (LOD), not a plain cut |
 | r38 B04 Mafia Detective notes repeat the same check line | 1 | bug | main chat (Mafia/darts branch) | OPEN |
 | r38 stairs: home 2-6, vet 2, apartments 2-3, friend's house 2-3 still show a wall at the top (Pet Shop ramps fine) | 2 | stairs | main chat (claude/play-3) | OPEN |
-| r39 (early notes, round still running): Pet Shop ducks clip through the pond bridge; Mafia: a swipe that starts on a body casts a vote (main chat); fade: world drawing resumes a frame before the overlay goes below full | 1-2 | various | hunt loop / main chat | OPEN (wait for round-39.md) |
+| r39 (early notes) Pet Shop ducks, Mafia swipe, fade frame | 1-2 | various | hunt loop / main chat | DONE: read in round-39.md, rows below |
+| r39 C01 vet walk-in stops at 13:00 when a friend booked 13:00 | 2 | bug | hunt loop | DONE 2026120625 (walk-in keeps the slot it started in: `VX.vd/vh`) |
+| r39 B03 Pet Shop ducks swim through the bridge deck | 1 | scuff | hunt loop | DONE 2026120625 (one duck each side of the bridge: pen `lanes`) |
+| r39 C02 Mafia: a look-around swipe that starts on a body casts a vote at once (`mfTapScene` on pointerdown) | 2 | bug | main chat (Mafia) | OPEN |
+| r39 C03 classroom: a tap ~106 px from a goofing pupil still stops it | 1 | design | hunt loop | NO CHANGE: the wide tap ring is on purpose (small fingers, kids); a tap right on another child already wins (r6 C02) |
+| r39 B01 a friend in the classroom sees the teacher facing empty desks | 1 | new feature | owner's call | OPEN (needs a watcher's copy of the class or a "lesson on" sign: a new feature) |
+| r39 B02 Pet Shop top ceiling stays bright at night (unlit plane) | 1 | scuff | owner's call | NO CHANGE, same as r38 B03: shops keep daytime light at night; say if shops should darken at night |
+| r39 A01 lower-floor pen animals drawn behind the solid storey (2.2-2.6k tris) | 1 (lag) | lag | hunt loop | OPEN (needs a line-of-sight test per floor wing: the atrium shows them) |
