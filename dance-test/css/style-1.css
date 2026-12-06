@@ -1291,3 +1291,56 @@ body.mfGame.mfNight .mfB{display:none}
 #mfLids .sheep{bottom:12%}
 #mfLids .ms{top:auto;bottom:58px;right:14px;font-size:32px}
 @media (max-height:500px) and (orientation:landscape){#mfLids .sheep{bottom:4%}#mfLids .ms{bottom:40px;font-size:20px}}
+/* 🎯 Darts throw like Coolmath (owner 6 Dec): no meters, no aim ring; a pull gauge by your hand */
+#dtsCard,#dtAim{display:none!important}
+#dtPull{position:absolute;width:30px;height:170px;transform:translate(-50%,-50%);background:#efe8f7;border:4px solid #3d2c5e;border-radius:999px;box-shadow:0 4px 0 #3d2c5e;overflow:hidden;pointer-events:none}
+#dtPull i{position:absolute;left:0;right:0;bottom:50%;height:20%;background:#19c37d;box-shadow:inset 0 0 0 3px #fff}
+#dtPull b{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,46,126,.75);border-top:4px solid #ff2e7e}
+#dtPull.in{box-shadow:0 4px 0 #3d2c5e,0 0 18px 4px rgba(25,195,125,.8)}
+body.dtOn.dtPullOn #actWrap{visibility:hidden}
+@media (max-height:500px){#dtPull{height:110px;width:22px;border-width:3px}}
+/* 🐑 counting sheep, round 2 (owner 6 Dec): a fence, sheep hop it one by one; tap a sheep in the air */
+#mfLids .fld{position:absolute;left:4%;right:4%;bottom:9%;height:130px;opacity:0;transition:opacity 1s;z-index:1}
+body.mfSleep #mfLids .fld{opacity:1}
+#mfLids .grass{position:absolute;left:0;right:0;bottom:-6px;height:12px;border-radius:8px;background:linear-gradient(#3f7d4d,#2a5636)}
+#mfLids .fence{position:absolute;left:50%;bottom:0;width:96px;height:62px;transform:translateX(-50%)}
+#mfLids .fence i{position:absolute;bottom:0;width:12px;height:62px;background:#b07a45;border:3px solid #3d2414;border-radius:4px 4px 0 0}
+#mfLids .fence i:nth-child(1){left:0}#mfLids .fence i:nth-child(2){right:0}
+#mfLids .fence i:nth-child(3),#mfLids .fence i:nth-child(4){left:0;right:0;width:auto;height:10px;border-radius:4px}
+#mfLids .fence i:nth-child(3){bottom:38px}#mfLids .fence i:nth-child(4){bottom:14px}
+#mfLids .sh{position:absolute;left:0;bottom:0;margin-left:-40px;width:80px;height:80px;font-size:66px;line-height:80px;text-align:center;background:none;border:0;padding:0;cursor:pointer;pointer-events:auto;transform-origin:50% 80%;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+#mfLids .sh.air{filter:drop-shadow(0 0 14px #ffe27a) drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+#mfLids .sh.got{opacity:.45;filter:none}
+#mfLids .shTip{position:absolute;left:50%;bottom:calc(9% + 150px);transform:translateX(-50%);font-weight:800;font-size:18px;color:#ffe27a;white-space:nowrap;opacity:0;transition:opacity 1s;z-index:1;text-shadow:0 2px 6px #120d26}
+body.mfSleep #mfLids .shTip{opacity:1}
+#mfLids .cnt{left:auto;right:18px;top:78px;bottom:auto;transform:none;font-size:30px;padding:6px 16px;border-radius:22px;background:rgba(255,255,255,.14);z-index:1}
+#mfLids .cnt .sp{opacity:.5;margin:0 4px}
+#mfLids .cnt .pips{display:block;text-align:center;font-style:normal;line-height:1;margin-top:2px}
+#mfLids .cnt .pips u,#mfLids .cnt .pips s{display:inline-block;width:12px;height:12px;margin:0 2px;border-radius:50%;text-decoration:none}
+#mfLids .cnt .pips u{background:#ffd45c}#mfLids .cnt .pips s{background:rgba(255,255,255,.25)}
+#mfLids .ms{left:auto;right:18px;top:150px;bottom:auto;transform:none;font-size:30px;animation:mfMsS 1.6s ease-out forwards}
+#mfLids .pf{font-size:30px;font-weight:900;white-space:nowrap}#mfLids .pf.ok{color:#ffe27a;font-size:40px}#mfLids .pf.no{color:#c9d6ff;font-size:20px}
+@media (max-height:500px) and (orientation:landscape){
+  #mfLids .fld{bottom:4%;height:76px}#mfLids .fence{width:60px;height:38px}#mfLids .fence i{height:38px;width:9px;border-width:2px}#mfLids .fence i:nth-child(3){bottom:22px}#mfLids .fence i:nth-child(4){bottom:8px}#mfLids .fence i:nth-child(3),#mfLids .fence i:nth-child(4){height:7px}
+  #mfLids .sh{width:56px;height:56px;margin-left:-28px;font-size:44px;line-height:56px}
+  #mfLids .shTip{bottom:calc(4% + 84px);font-size:12px}
+  #mfLids .cnt{top:50px;right:10px;font-size:18px;padding:3px 10px}#mfLids .cnt .pips u,#mfLids .cnt .pips s{width:8px;height:8px}
+  #mfLids .ms{top:96px;right:10px;font-size:18px}#mfLids .pf.ok{font-size:28px}#mfLids .pf.no{font-size:14px}}
+#dtPull{left:calc(50% + min(34vh,40vw));top:50%;width:44px;height:42vh;border-width:5px}
+#dtPull::after{content:'';position:absolute;left:-4px;right:-4px;bottom:calc(50% - 2px);height:calc(20% + 4px);border:3px dashed #fff;border-radius:6px;pointer-events:none}
+@media (max-height:500px){#dtPull{width:30px;height:46vh;border-width:3px}}
+#dtPull.lf{left:calc(50% - min(34vh,40vw))}   /* board 1: the bar on the outer side, clear of the scoreboard */
+#dtTip{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+@media (max-height:500px){#dtTip{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}}
+#dtHitB.low{transform:translate(-50%,25%)}
+body.dtOn #moveBtns,body.dtOn #joy,body.dtOn #cross,body.dtOn #runBtn,body.dtOn #jumpBtn{display:none!important}   /* (critic) only the darts buttons while you throw */
+body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
+#mfLids .fld{left:14%;right:4%}
+#mfLids .fence i{background:#e8a860;border-color:#5a3418;box-shadow:0 0 10px rgba(255,214,140,.55)}
+#mfLids .shTip{font-size:22px}
+@media (max-height:500px) and (orientation:landscape){#mfLids .fld{left:16%}#mfLids .shTip{font-size:15px}#mfLids .fence{width:70px;height:44px}#mfLids .fence i{height:44px}}
+#dtPull i{height:24%;bottom:48%}#dtPull::after{bottom:calc(48% - 2px);height:calc(24% + 4px)}
+#mfLids.shGot .shTip{opacity:0!important}   /* the hint goes once you have counted a sheep */
+#mfLids .shTip{bottom:calc(9% + 140px);background:rgba(27,20,56,.7);padding:4px 14px;border-radius:14px}
+#mfLids .cnt{font-size:36px}
+@media (max-height:500px) and (orientation:landscape){#mfLids .shTip{bottom:calc(4% + 80px)}#mfLids .cnt{font-size:20px}}
