@@ -1369,23 +1369,27 @@ function duckLine(i,x0,z0,x1,z1){const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,z
 function duckGo(d,tx,tz){const i=d.pond;if(!duckOk(i,tx,tz))return false;if(duckLine(i,d.x,d.z,tx,tz)){d.tx=tx;d.tz=tz;d.via=null;return true;}
   const p=PONDS[i],w=p.dock&&p.dock[p.dock.length-1];if(!w)return false;const ex=w.ax+w.ux*(w.len+1.6),ez=w.az+w.uz*(w.len+1.6);
   for(const s of[0,1.2,-1.2]){const vx=ex-w.uz*s,vz=ez+w.ux*s;if(duckOk(i,vx,vz)&&duckLine(i,d.x,d.z,vx,vz)&&duckLine(i,vx,vz,tx,tz)){d.via=[vx,vz];d.tx=tx;d.tz=tz;return true;}}return false;}
-function updDucks(dt,tt){for(const d of LOC.city.ducks){if(d.pond===undefined){d.pond=d.cx!==undefined?1:0;const p=PONDS[d.pond];for(let k=0;k<40;k++){d.x=p.x+(Math.random()-.5)*p.r*1.4;d.z=p.z+(Math.random()-.5)*p.r*1.4;if(duckOk(d.pond,d.x,d.z))break;}d.tx=d.x;d.tz=d.z;d.wait=0;d.face=0;d.fed=0;d.via=null;}
-  const pd=PONDS[d.pond];if(d.fed>0)d.fed-=dt;
+function duckInit(d){if(d.pond===undefined){d.pond=d.cx!==undefined?1:0;const p=PONDS[d.pond];for(let k=0;k<40;k++){d.x=p.x+(Math.random()-.5)*p.r*1.4;d.z=p.z+(Math.random()-.5)*p.r*1.4;if(duckOk(d.pond,d.x,d.z))break;}d.tx=d.x;d.tz=d.z;d.wait=0;d.face=0;d.fed=0;d.via=null;}}
+function updDucks(dt,tt){for(const d of LOC.city.ducks){duckInit(d);const pd=PONDS[d.pond];if(d.fed>0)d.fed-=dt;
   if(d.wait>0)d.wait-=dt;else{const gx=d.via?d.via[0]:d.tx,gz=d.via?d.via[1]:d.tz,dx=gx-d.x,dz=gz-d.z,dist=Math.hypot(dx,dz);
-    if(dist<.08){if(d.via)d.via=null;else if(d.fed>0){d.wait=.6;d.face=Math.atan2(P.x-d.x,P.z-d.z);}else{d.wait=rand(.5,3);for(let k=0;k<12;k++){const a=rand(0,TAU),r=Math.sqrt(Math.random())*pd.r;if(duckGo(d,pd.x+Math.cos(a)*r,pd.z+Math.sin(a)*r))break;}}}
+    if(dist<.08){if(d.via)d.via=null;else if(d.fed>0){d.wait=.6;d.face=Math.atan2(d.feedX-d.x,d.feedZ-d.z);}else{d.wait=rand(.5,3);for(let k=0;k<12;k++){const a=rand(0,TAU),r=Math.sqrt(Math.random())*pd.r;if(duckGo(d,pd.x+Math.cos(a)*r,pd.z+Math.sin(a)*r))break;}}}
     else{const sp=Math.min(dist,(d.fed>0?1.0:.35)*dt),nx=d.x+dx/dist*sp,nz=d.z+dz/dist*sp;if(duckOk(d.pond,nx,nz)||!duckOk(d.pond,d.x,d.z)){d.x=nx;d.z=nz;d.face=Math.atan2(dx,dz);}else{d.tx=d.x;d.tz=d.z;d.via=null;}}}   /* (run 4 finish: a duck pushed aside by the other swam on straight at its old goal, across a lily flower: a step into water it may not use ends the swim there) */
   for(const e of LOC.city.ducks)if(e!==d&&e.pond===d.pond&&e.x!==undefined){const sx=d.x-e.x,sz=d.z-e.z,sd=Math.hypot(sx,sz);if(sd<.8&&sd>1e-4){const k=(.8-sd)/2,nx=d.x+sx/sd*k,nz=d.z+sz/sd*k;if(duckOk(d.pond,nx,nz)){d.x=nx;d.z=nz;}else{const ex=e.x-sx/sd*k*2,ez=e.z-sz/sd*k*2;if(duckOk(e.pond,ex,ez)){e.x=ex;e.z=ez;}}}}   /* 🦆 two ducks never swim into each other: 80 cm, a duck with its head (run 4, stage 3; at the pond's edge the other one moves) */
   d.g.position.set(d.x,.02+Math.sin(tt*3+d.x)*.02,d.z);d.g.rotation.y=angLerp(d.g.rotation.y,d.face,Math.min(1,dt*5));}}
 function feedDucks(i){const k=['bread','bagel','croissant','pretzel'].find(b=>S.bag[b]>0);if(!k){SFX.no();toast('The ducks would love some 🍞 bread! Get some at the Market or the Bakery.',3.4);return;}
-  S.bag[k]--;SFX.quack();const pd=PONDS[i],ax=P.x-pd.x,az=P.z-pd.z,al=Math.hypot(ax,az)||1;
-  const tk=[];for(const d of LOC.city.ducks)if(d.pond===i){d.fed=7;d.wait=0;let ok=false;const a0=Math.atan2(pd.z-P.z,pd.x-P.x);
-    for(const rr of[2.2,2.9,1.7]){for(let k=0;k<16&&!ok;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.39,x=P.x+Math.cos(a)*rr+rand(-.25,.25),z=P.z+Math.sin(a)*rr+rand(-.25,.25);if(tk.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.0))continue;ok=duckGo(d,x,z);}if(ok)break;}   /* (run 4 finish: each duck its own spot, a metre apart: two went to the same one and stayed there bill to bill) */
-    if(!ok)duckGo(d,pd.x+ax/al*(pd.r*.85)+rand(-.4,.4),pd.z+az/al*(pd.r*.85)+rand(-.4,.4));tk.push([d.tx,d.tz]);}
-  setTimeout(()=>{SFX.quack();for(const d of LOC.city.ducks)if(d.pond===i)floatText('💗',d.x,.9,d.z,{h:.5});},1500);
+  S.bag[k]--;SFX.quack();const ev=[i,Math.round(P.x*100)/100,Math.round(P.z*100)/100,Math.round(gameMs())];DUCK_FEED.mine=ev;duckFeedAt(ev);
   toast('Quack quack! The ducks love your '+FOODS[k].n.toLowerCase()+'! 🦆',3);addXP('pets',2);qEvent('ducks');change();}
+const DUCK_FEED={mine:null,at:[0,0]};
+function duckFeedAt(ev){const [i,fx,fz,t]=ev,pd=PONDS[i],ax=fx-pd.x,az=fz-pd.z,al=Math.hypot(ax,az)||1,age=(gameMs()-t)/1000;
+  if(age>7||age<-.5||t<=DUCK_FEED.at[i]||al>9)return;DUCK_FEED.at[i]=t;
+  const roll=seeded(t%2147483647),jitter=m=>(roll()*2-1)*m;
+  const tk=[];for(const d of LOC.city.ducks){duckInit(d);if(d.pond!==i)continue;d.fed=7-Math.max(0,age);d.feedX=fx;d.feedZ=fz;d.wait=0;let goal=null;const a0=Math.atan2(-az,-ax);
+    for(const rr of[2.2,2.9,1.7]){for(let k=0;k<16&&!goal;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.39,x=fx+Math.cos(a)*rr+jitter(.25),z=fz+Math.sin(a)*rr+jitter(.25);if(duckOk(i,x,z)&&!tk.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.0))goal=[x,z];}if(goal)break;}   /* (run 4 finish: each duck its own spot, a metre apart: two went to the same one and stayed there bill to bill) */
+    goal=goal||[pd.x+ax/al*(pd.r*.85)+jitter(.4),pd.z+az/al*(pd.r*.85)+jitter(.4)];tk.push(goal);duckGo(d,...goal);}
+  if(age<1.5)setTimeout(()=>{if(CUR?.id!=='city'||DUCK_FEED.at[i]!==t)return;SFX.quack();for(const d of LOC.city.ducks)if(d.pond===i)floatText('💗',d.x,.9,d.z,{h:.5});},Math.max(0,1500-age*1000));}
 /* ---- the little arched bridge over the duck pond went in run 4 (item 3): the pond is solid water all round, the ducks stay; brY stays for the friends' and pets' heights (always 0 now) ---- */
 function brY(x,z){return 0;}
-const brAt=(loc,x,z)=>0;   /* how high someone stands at x,z in that place (nothing to climb in town any more) */
+const brAt=(loc,x,z)=>loc==='city'&&LAKEW.some(w=>{const dx=x-w.ax,dz=z-w.az,t=dx*w.ux+dz*w.uz;return t>=0&&t<=w.len&&Math.abs(dz*w.ux-dx*w.uz)<=w.hw;})?.13:loc==='beach'&&x-BEACH_X>=8.4&&x-BEACH_X<=25&&Math.abs(z+14)<=1.25?.14:0;   /* (hunt r26 B03) the beach pier deck too */   /* how high someone stands at x,z in that place (nothing to climb in town any more) */
 /* walking over it: your view goes up and down with the arch (P.cy, only while you are on it; cut scenes, rides and stairs set it themselves) */
 const BRP={on:false};
 function brTick(dt){if(!PLAYING||CUR.id!=='city'||CUT||CLIMB||P.ride){BRP.on=false;return;}const h=brY(P.x,P.z);if(!h&&!BRP.on)return;
@@ -1744,7 +1748,7 @@ function mpUpsert(p){const pr=p.presence||{};if(!pr.nm)return;let a=MP.peers.get
   a.zz=pr.zz===1?1:0;a.ob=pr.ob===1?1:0;a.cp=pr.cp===1?1:0;a.aw=pr.aw===1?1:0;a.st=pr.st===1?1:0;mpExtra(a,pr,fresh);socPeer(a,pr);}
 /* 🕰️ run 4, job 1: there is one clock for everyone (clockNow), so nobody takes a friend's clock any more and presence carries no ck */
 function mpBuildAv(a,look){mpDropAv(a);const p=makePerson(lookToPerson(look));bakePerson(p);const txt='⭐ '+a.nm+(a.old?' · ⏳ older version':''),tg=label(txt,.3);tg.userData.txt=txt;tg.position.y=2.0;p.root.add(tg);p.tag=tg;scene.add(p.root);a.av=p;a.av.root.position.set(a.x,0,a.z);}
-function mpDropAv(a){if(a.av){scene.remove(a.av.root);mpFreeAv(a.av.root);a.av=null;}a.bub=null;a.lie=false;a.lieK='';if(a.zzs){a.zzs.material.map.dispose();a.zzs.material.dispose();a.zzs=null;}mpPetsDrop(a);}
+function mpDropAv(a){if(a.hcp){scene.remove(a.hcp.root);mpFreeAv(a.hcp.root);a.hcp=null;a.hck='';}if(a.av){scene.remove(a.av.root);mpFreeAv(a.av.root);a.av=null;}a.bub=null;a.lie=false;a.lieK='';if(a.zzs){a.zzs.material.map.dispose();a.zzs.material.dispose();a.zzs=null;}mpPetsDrop(a);}
 /* (hunt r21 A01) a friend's old body is freed when it is rebuilt (new clothes) or they leave: its baked shapes, name tag and bubble pictures
    (sprites share one three.js plane: only their own picture and material go) */
 function mpFreeAv(r){r.traverse(o=>{if(o.isSprite){if(o.material.map)o.material.map.dispose();o.material.dispose();}else if(o.isMesh&&o.geometry)o.geometry.dispose();});}
@@ -1922,23 +1926,32 @@ function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
     st.st=P.sit&&!P.sit.bed&&!P.sit.bus?1:null;st.cy=(P.cy||0)>.02&&!P.horse?Math.round(P.cy*100)/100:null;   /* 🪜 how high I stand (Pet Shop floors, stairs, climbs; 24 Nov: friends saw you on the ground floor) */   /* 🪑 sitting on a bench or a chair; 😴 zz: in bed (optional; null clears them: presence merges) */
     mpStamp(st);socStamp(st);   /* 🦘 jumps, 🐾 pets with me (optional); 💌 so: my key for friend requests (25 Nov) */
     laneStamp(st);hpStamp(st);const key=JSON.stringify(st);if(key!==MP.lastKey){MP.lastKey=key;MP.grp.presence(st).catch(()=>{});}}
+  if(loc==='city')for(let i=0;i<LOC.city.swings.length;i++)if(P.ride?.kind!=='swing'||P.ride.i!==i){const s=LOC.city.swings[i];s.rotation.x=lerp(s.rotation.x,0,Math.min(1,dt*8));}
   for(const a of MP.peers.values()){if(!a.av)continue;let sp=peerSpot(a);const vis=!!sp,lie=vis&&!!a.zz;a.av.root.visible=vis;if(lie)sp=mpBedSpot(a,sp);if(sp){a.tx=sp[0];a.tz=sp[1];a.ry=sp[2];}
     const d=Math.hypot(a.tx-a.x,a.tz-a.z);if(d>8||lie!==!!a.lie){a.x=a.tx;a.z=a.tz;}else{const k=Math.min(1,dt*8);a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;}
-    mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&!(DANCE.res&&a.peer===DANCE.partner)&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
-    if(a.bub){a.bubT-=dt;if(a.bubT<=0){a.av.root.remove(a.bub);a.bub=null;}}}}
+    mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);hsPeer(a,vis);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&!(DANCE.res&&a.peer===DANCE.partner)&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
+    if(a.bub){a.bubT-=dt;if(a.bubT<=0){a.av.root.remove(a.bub);a.bub=null;}}}clawWatch(dt);}
 /* 🦘🐾🛏️💤 more of a friend shows up (optional presence fields: old versions ignore them, and friends on old versions just don't send them):
    jp = how many times they jumped (a new number = a hop), pt = the pets walking with them (at most 3: [kind, colour, name, outfit]).
    In their bed (zz) they lie down on it; away ("Still there?") or asleep, a little 💤 floats over their head */
-function mpStamp(st){if(P.jn)st.jp=P.jn;const pt=[],pi=[];
+function mpStamp(st){const df=DUCK_FEED.mine;st.df=CUR.id==='city'&&df&&gameMs()-df[3]<7000?df:null;if(P.jn)st.jp=P.jn;const pt=[],pi=[];
   for(const d of S.pets){if(d.stay||!PET_TYPES[d.type]||pt.length>=3)continue;const o=d.outfit&&typeof d.outfit==='object'?d.outfit:{};
     const row=[d.type,HEX.test(d.col)?d.col:PET_TYPES[d.type].cols[0],String(d.name||'').slice(0,14),Object.values(o).filter(k=>ACCS[k]).join('.')],e=PET_ACTORS.find(q=>q.d===d);
     if(petKind(d)!==d.type||!PBR.old)row.push(petKind(d));if(!PBR.old&&e)row.push(petCode(e));pt.push(row);pi.push(String(d.id||'').slice(0,16));}   /* 🐾 [5]: hearts, sick look, ribbon, move (stage 2; left out while an older version is online: its pets would be rebuilt at every change) */
-  st.pt=pt.length?pt:null;st.pti=pt.length?pi:null;psStampMine(st);   /* 🐾 pti: each walking pet's own id, so a friend's Pet/Play reaches that very pet (hunt 18 C01) */   /* 🏆 ps: my place in a shared Pet Show (stage 5) */
+  const e=VX&&VX.L[VX.i];st.ve=CUR.id==='vet'&&e?.ps?[pi.indexOf(String(e.d.id||'').slice(0,16)),e.g.position.y]:null;
+  const r=P.ride;st.pg=CUR.id!=='city'?null:r?.kind==='swing'?[r.i,Math.round(LOC.city.swings[r.i].rotation.x*100)/100]:r?.kind==='slide'?[-1,Math.round((camera.position.y-1.5)*100)/100,r.seg]:null;
+  const c=HS.cust;st.scut=CUR.id==='salon'&&c?.sat&&!c.leaving?hsLookOf(c,c.hair):null;
+  st.ay=CLIMB?.L===CUR&&/^apt[1-3]$/.test(CUR.id)?Math.round(P.cy*100)/100:null;
+  st.cm=clawWire();st.pz=dlCarrying()?1:null;st.tc=CUT?.tch&&CUR.id.startsWith('cl_')?1:null;st.pt=pt.length?pt:null;st.pti=pt.length?pi:null;psStampMine(st);   /* 🐾 pti: each walking pet's own id, so a friend's Pet/Play reaches that very pet (hunt 18 C01) */   /* 🏆 ps: my place in a shared Pet Show (stage 5) */
   st.pc=PBR.pc&&performance.now()-PBR.pcT<6000?PBR.pc:null;const b=S.vet&&S.vet.bk;st.vb=b?[b.d,b.h]:null;farmStamp(st);}   /* 💗 I petted or played with a friend's pet; 🩺 my vet time (one list for the room) */
-function mpExtra(a,pr,fresh){const jp=Number.isInteger(pr.jp)?pr.jp:null;if(!fresh&&jp!==null&&jp!==a.jp)mpHop(a);a.jp=jp;
+function mpExtra(a,pr,fresh){const df=pr.df;if(a.loc==='city'&&Array.isArray(df)&&df.length===4&&(df[0]===0||df[0]===1)&&df.every(Number.isFinite))duckFeedAt(df);
+  const jp=Number.isInteger(pr.jp)?pr.jp:null;if(!fresh&&jp!==null&&jp!==a.jp)mpHop(a);a.jp=jp;
   const pk=JSON.stringify(Array.isArray(pr.pt)?pr.pt.slice(0,3).map(x=>Array.isArray(x)?x.slice(0,5):x):null);if(pk!==a.pk){mpPetsBuild(a,pr.pt);a.pk=pk;}if(a.pets){const I=Array.isArray(pr.pti)?pr.pti:null;for(const q of a.pets)q.pid=I&&typeof I[q.i]==='string'?I[q.i].slice(0,16):'';}   /* (a pet's code [5] changes often: never a rebuild) */
   if(a.pets)for(const q of a.pets)petUncode(q,Array.isArray(pr.pt)&&Array.isArray(pr.pt[q.i])?pr.pt[q.i][5]:null);
-  a.vb=Array.isArray(pr.vb)&&pr.vb.length===2&&pr.vb.every(Number.isInteger)?pr.vb:null;psExtra(a,pr);farmExtra(a,pr);
+  const ve=pr.ve;a.ve=a.loc==='vet'&&Array.isArray(ve)&&Number.isInteger(ve[0])&&ve[0]>=0&&ve[0]<3&&(ve[1]===.99||ve[1]===.54)?ve:null;
+  const pg=pr.pg;a.pg=a.loc==='city'&&Array.isArray(pg)&&Number.isInteger(pg[0])&&pg[0]>=-1&&pg[0]<LOC.city.swings.length&&Number.isFinite(pg[1])&&Math.abs(pg[1])<=2&&
+    (pg[0]>=0||Number.isInteger(pg[2])&&pg[2]>=0&&pg[2]<=4)?pg:null;
+  a.scut=a.loc==='salon'&&pr.scut&&typeof pr.scut==='object'?pr.scut:null;a.ay=/^apt[1-3]$/.test(a.loc)&&Number.isFinite(pr.ay)&&Math.abs(pr.ay)<=2.7?pr.ay:null;a.cm=a.loc==='toys'?pr.cm:null;a.pz=pr.pz===1;a.tc=pr.tc===1&&a.loc.startsWith('cl_');a.vb=Array.isArray(pr.vb)&&pr.vb.length===2&&pr.vb.every(Number.isInteger)?pr.vb:null;psExtra(a,pr);farmExtra(a,pr);
   const pc=pr.pc;if(pc&&typeof pc==='object'&&MP.me&&pc.to===MP.me&&Number.isFinite(pc.n)){const last=PBR.pcSeen[a.peer];PBR.pcSeen[a.peer]=pc.n;if(!fresh&&last!==pc.n)petByFriend(a,pc);}
   {const c=Number(pr.cy);a.tcy=Number.isFinite(c)&&c>0&&c<60?c:0;}
   a.bed=a.zz?mpBed(a):null;}
@@ -1958,8 +1971,12 @@ function mpPose(a,dt,vis,lie,d){const p=a.av,R=p.root;
     if(lie){for(const l of p.legs)l.rotation.x=0;for(const r of p.arms)r.rotation.set(0,0,0);p.head.rotation.set(0,0,0);   /* tucked in under a puffy duvet in the bed's colour */
       const b=a.bed,bunk=!!b&&b[3]==='bunkbed';p.duv=new THREE.Group();box(p.duv,bunk?.96:1.2,.2,1.2,b?b[4]:'#ff9ec4');p.duv.position.set(0,-.12,.96);R.add(p.duv);p.bunk=bunk;}}
   if(a.jy>0||a.jv>0){a.jv-=18*dt;a.jy+=a.jv*dt;if(a.jy<=0)a.jy=a.jv=0;}
-  a.cy=Math.abs((a.tcy||0)-(a.cy||0))>4?(a.tcy||0):lerp(a.cy||0,a.tcy||0,Math.min(1,dt*8));R.position.set(a.x,lie?0.62:(a.jy||0)+(a.cy||0)+brAt(CUR.id,a.x,a.z)+(a.st&&!a.mv?-.07:0),a.z);R.rotation.y=lie?a.ry+Math.PI:angLerp(R.rotation.y,a.ry+Math.PI,Math.min(1,dt*8));
-  if(vis&&!lie){animPerson(p,dt,a.mv&&d>.02&&!a.st);if(a.jy>0){p.legs[0].rotation.x=.55;p.legs[1].rotation.x=-.25;}if(a.st&&!a.mv){sitPose(p);p.b.position.y=0;}}   /* 🪑 sitting: legs forward, a little lower */
+  const y=a.ay??a.tcy??0;a.cy=Math.abs(y-(a.cy||0))>4?y:lerp(a.cy||0,y,Math.min(1,dt*8));R.position.set(a.x,lie?0.62:a.tc?-.07:(a.jy||0)+(a.cy||0)+brAt(CUR.id,a.x,a.z)+(a.st&&!a.mv?-.07:0),a.z);R.rotation.y=lie?a.ry+Math.PI:angLerp(R.rotation.y,a.ry+Math.PI,Math.min(1,dt*8));
+  if(vis&&!lie){animPerson(p,dt,(a.mv||a.ay!=null)&&d>.02&&!a.st);if(a.jy>0){p.legs[0].rotation.x=.55;p.legs[1].rotation.x=-.25;}if(a.tc||a.st&&!a.mv){sitPose(p);p.b.position.y=0;}}   /* 🪑 sitting: legs forward, a little lower */
+  if(vis&&CUR.id==='city'&&a.pg){const [i,v,seg]=a.pg;if(i>=0){const s=LOC.city.swings[i],an=P.ride?.kind==='swing'&&P.ride.i===i?s.rotation.x:v;s.rotation.x=an;R.position.set(s.position.x,s.position.y-2.01*Math.cos(an),s.position.z-2.01*Math.sin(an));R.rotation.y=Math.PI;sitPose(p);}
+    else{R.position.y=v;animPerson(p,dt,seg<=1);if(seg===2||seg===3)sitPose(p);}}
+  const pizza=vis&&!lie&&a.pz;if(pizza&&!p.pizza){p.pizza=pizzaBox();p.pizza.position.set(0,.92,.43);R.add(p.pizza);}if(p.pizza)p.pizza.visible=pizza;
+  if(pizza)for(const arm of p.arms)arm.rotation.x=-1.05;
   const zz=vis&&(lie||!!a.aw);if(zz&&!a.zzs){a.zzs=label('💤',.42,{bg:null,bw:0,pad:8,stroke:'#ffffff',strokeW:10});R.add(a.zzs);}
   if(a.zzs){a.zzs.visible=zz;if(zz){a.zzT=(a.zzT||0)+dt;const b=Math.sin(a.zzT*2.4)*.07;if(lie)a.zzs.position.set(p.bunk?.72:0,(p.bunk?.42:.7)+b,-.1);else a.zzs.position.set(0,(a.bub?2.95:2.5)+b,0);}}
   mpPetsTick(a,dt,vis);}
@@ -1985,7 +2002,8 @@ function mpPetsTick(a,dt,vis){const L=a.pets;if(!L)return;
   const fresh=!a.trl;if(fresh)a.trl=[];const T=a.trl,n=T.length,m=n?Math.hypot(a.x-T[n-1][0],a.z-T[n-1][1]):1e9;
   if(n&&m>8)T.length=0;if(!T.length||m>=.35){T.push([a.x,a.z]);if(T.length>40)T.shift();}   /* popped somewhere else: a new trail */
   const near=Math.hypot(a.x-P.x,a.z-P.z)<24;
-  for(let i=0;i<L.length;i++){const q=L[i],[gx,gz]=mpTrail(a,1.4+i*.75,i===1?-.35:i===2?.35:0);
+  for(let i=0;i<L.length;i++){const q=L[i];if(CUR.id==='vet'&&a.ve&&q.i===a.ve[0]){const y=a.ve[1];q.x=CUR.ox+(y===.54?3.2:-2.2);q.z=CUR.oz+UPZ-2.6;q.g.visible=true;q.g.position.set(q.x,y,q.z);q.g.rotation.y=0;q.tag.visible=false;COZY_MOVES.play(q.m,'pet.vetNervous',gameMs()/1000,{kind:q.kind});continue;}
+    const [gx,gz]=mpTrail(a,1.4+i*.75,i===1?-.35:i===2?.35:0);
     if(fresh||Math.hypot(gx-q.x,gz-q.z)>9){[q.x,q.z]=collideXZ(gx,gz,.3,CUR);q.mv=false;q.face=Math.atan2(a.x-q.x,a.z-q.z);q.g.rotation.y=q.face;}
     else{const dx=gx-q.x,dz=gz-q.z,dd=Math.hypot(dx,dz);
       if(dd>.06){const sp=Math.min(7,1+dd*3.2),s=Math.min(dd,sp*dt);let nx=q.x+dx/dd*s,nz=q.z+dz/dd*s;if(near)[nx,nz]=collideXZ(nx,nz,.3,CUR);q.wk+=Math.min(1,Math.hypot(nx-q.x,nz-q.z));q.x=nx;q.z=nz;q.face=Math.atan2(dx,dz);q.mv=dd>.15;q.spd=clamp(sp/3,.6,1.8);}
@@ -2869,10 +2887,22 @@ function farmTick(dt){if(!FARM.L)return;const inCity=CUR&&CUR.id==='city',near=i
     const d=Math.hypot(a.x-cx,a.z-cz),vis=d<70,lo=d>22&&!a.act;a.lo=lo;if(a.m.root.visible!==(vis&&!lo))a.m.root.visible=vis&&!lo;if(a.far&&a.far.visible!==(vis&&lo))a.far.visible=vis&&lo;if(!vis)continue;
     a.fr+=dt;if(lo&&(FARM.tick+n)%3)continue;const ddt=a.fr;a.fr=0;farmAnimal(a,ddt,ms,now);if(lo&&a.far){a.far.position.set(a.x,0,a.z);a.far.rotation.y=a.ry;}}
   for(const p of FARM.ppl){const d=Math.hypot(p.x-cx,p.z-cz);p.m.root.visible=d<80;if(d>45&&FARM.tick%3)continue;farmPerson(p,now);}}
+/* sheep by the trough follow fixed routes from the shared clock, even after a late join */
+function farmSheepIdle(a,ms){const [x,z]=farmWanderSpot(a,ms),t=((ms/11000+farmHash(a.id)*7)%1+1)%1,k=Math.sin(Math.PI*t)**2;return [lerp(a.hx,x,k),lerp(a.hz,z,k),Math.atan2(x-a.hx,z-a.hz)+(t>.5?Math.PI:0),t>.06&&t<.94];}
+function farmSheepAt(a,ms,t){if(!t||ms<t||ms>=t+29000)return farmSheepIdle(a,ms);
+  const F=FARM.troughs[0],A=FARM.an.filter(q=>q.type==='sheep'&&Math.hypot(q.hx-F.x,q.hz-F.z)<24),ang=(A.indexOf(a)+.5)/A.length*TAU;
+  const goal=[F.x+Math.cos(ang)*1.6,F.z+Math.sin(ang)*1.6],back=ms>=t+14000,via=a.id==='o33'?[[-134.4,-95.6],[-136.8,-101.8]]:[],start=farmSheepIdle(a,t),end=farmSheepIdle(a,t+29000),
+    path=back?[goal,...via.slice().reverse(),end]:[start,...via,goal];
+  let dist=(ms-t-(back?14000:0))/1000*1.35;
+  for(let i=1;i<path.length;i++){const A=path[i-1],B=path[i],dx=B[0]-A[0],dz=B[1]-A[1],d=Math.hypot(dx,dz);if(dist<d){const u=dist/d;return [A[0]+dx*u,A[1]+dz*u,Math.atan2(dx,dz),true];}dist-=d;}
+  return back?end:[goal[0],goal[1],Math.atan2(F.x-goal[0],F.z-goal[1]),false,true];}
 function farmAnimal(a,dt,ms,now){const R=a.m.root,MV=a.lo?{play:()=>null}:COZY_MOVES;let mv=a.mv,t=now-a.mv0;
   if(a.type==='lab'){MV.play(a.m,'farmdog.sleep',now,{fast:true});return;}
   if(a.st==='back'){const dx=a.hx-a.x,dz=a.hz-a.z,dd=Math.hypot(dx,dz);if(dd<.2){a.st='home';a.ry=a.hry0??a.ry;}else{const s=Math.min(dd,1.5*dt);a.x+=dx/dd*s;a.z+=dz/dd*s;a.ry=angLerp(a.ry,Math.atan2(dx,dz),Math.min(1,dt*4));a.dist=(a.dist||0)+s;
       R.position.set(a.x,0,a.z);R.rotation.y=a.ry;MV.play(a.m,'horse.walk',now,{dist:a.dist,fast:true});return;}}
+  const trough=FARM.troughs[0];if(a.type==='sheep'&&trough&&Math.hypot(a.hx-trough.x,a.hz-trough.z)<24){const [x,z,ry,moving,eat]=farmSheepAt(a,ms,FARM.sheepAt);a.x=x;a.z=z;a.ry=ry;R.position.set(x,0,z);R.rotation.y=ry;
+    if(a.act&&now>=a.act.t1)a.act=null;if(!moving&&!eat&&a.act){MV.play(a.m,a.act.mv,now-a.act.t0,{kind:'sheep',fast:true,lamb:a.baby});return;}
+    MV.play(a.m,eat?'farm.troughEat':moving?'farm.walk':'sheep.graze',now,{kind:'sheep',fast:true,lamb:a.baby,h:.55});return;}
   if(a.act&&now<a.act.t1){R.position.set(a.x,0,a.z);R.rotation.y=a.ry=angLerp(a.ry,a.act.f??a.ry,.2);MV.play(a.m,a.act.mv,now-a.act.t0,Object.assign({kind:a.type,fast:true},a.act.o||{}));return;}
   a.act=null;
   if(a.kind==='stall'){R.position.set(a.x,0,a.z);R.rotation.y=a.ry;MV.play(a.m,'horse.overGate',now+a.i*1.3,{fast:true});return;}
@@ -2918,7 +2948,8 @@ function farmRide(dt){const r=P.horse,h=r.h,now=gameMs()/1000;
   const jumping=now-r.j<1.6;r.sp=jumping?Math.max(r.sp,3.5):lerp(r.sp,want,Math.min(1,dt*2.5));
   if(r.sp>.05&&m>.06){const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),dx=(-sy*f+cy*s),dz=(-cy*f-sy*s),dl=Math.hypot(dx,dz)||1,nx=P.x+dx/dl*r.sp*dt,nz=P.z+dz/dl*r.sp*dt;
     if(r.lesson?!farmZone(nx,nz):hnDoorStop(nx,nz,r,now)){r.sp=0;if(r.lesson&&(!r.ref||now-r.ref>2.2)){r.ref=now;SFX.snort();if(!r.said){r.said=true;toast("🐴 Lessons stay at the farm. Ride into town after the lesson!",3);}}}   /* (24 Nov, the owner: ride anywhere in town; at a door the horse waits outside) */
-    else{const o=[P.x,P.z];[P.x,P.z]=collideXZ(nx,nz,.7,CUR,solids());r.dist+=Math.hypot(P.x-o[0],P.z-o[1]);r.ry=angLerp(r.ry,Math.atan2(dx,dz),Math.min(1,dt*3.5));}}
+    else{const o=[P.x,P.z],cols=solids();if(!jumping)for(const j of Object.values(FARM.jumps)){if(Math.abs(nx-j.x)>4||Math.abs(nz-j.z)>4)continue;cols.push({ob:1,cx:j.x,cz:j.z,ux:Math.cos(j.ry),uz:-Math.sin(j.ry),hl:j.w,hw:j.d+.48});}
+      [P.x,P.z]=collideXZ(nx,nz,.7,CUR,cols);r.dist+=Math.hypot(P.x-o[0],P.z-o[1]);r.ry=angLerp(r.ry,Math.atan2(dx,dz),Math.min(1,dt*3.5));}}
   else if(r.sp<.3)r.sp=0;
   {const pg=r.g==='jump'||r.g==='idle'?'walk':r.g,up=pg==='walk'?[4,99]:pg==='trot'?[9.5,3.5]:[99,8.5];   /* (24 Nov: horse speeds w 2.4 t 4.8 g 7.6 -> 3 / 6.5 / 13: the gallop was slower than running on foot; riding fix: gaits change with a gap, so the horse doesn't flick between walk and trot at one speed) */
     r.g=jumping?'jump':r.sp<.05?'idle':pg==='walk'?(r.sp>up[0]?'trot':'walk'):pg==='trot'?(r.sp>up[0]?'gallop':r.sp<up[1]?'walk':'trot'):(r.sp<up[1]?'trot':'gallop');}P.moving=r.sp>.05;
@@ -2927,8 +2958,9 @@ function farmRide(dt){const r=P.horse,h=r.h,now=gameMs()/1000;
   {const lf=Math.max(0,(pl&&pl.lift)||0);r.cy=lerp(r.cy||0,r.g==='jump'?lf:0,Math.min(1,dt*(r.g==='jump'?12:5)));const ga={walk:.006,trot:.013,gallop:.033}[r.g]||0;   /* (24 Nov, horse joints: the strides are quicker now (the real rhythm for this speed), so the rocking is a little smaller: the view moves no faster than before) */r.ba=lerp(r.ba||0,ga,Math.min(1,dt*3));P.jy=r.cy+r.ba*(1+Math.sin(TAU*(r.ph||0)))*.5;P.hr=r.g==='gallop'?r.ba*.5*Math.sin(TAU*(r.ph||0)+.8):0;}   /* (24 Nov: a smooth rocking with each stride, like sitting on a real horse: soft at the walk, a big rocking-chair swing at the gallop) */   /* (riding fix 24 Nov: your eyes follow the saddle softly, not every hoof beat) */h.m.b.updateWorldMatrix(true,false);const e=h.m.b.matrixWorld.elements,fl=Math.hypot(e[8],e[9],e[10])||1;r.hp=lerp(r.hp||0,r.g==='jump'?1.6*Math.asin(Math.max(0,Math.min(1,e[9]/fl))):0,Math.min(1,dt*5));P.hp=r.hp;   /* (riding fix: the view tips up and back down gently, never snaps) */   /* (picture pass 3: as the horse takes off your view tips up with it (a bit more than its body: the neck rises too), so its neck stays at the bottom instead of filling the screen (picture pass 4: 1.7 -> 2.3, the neck still filled the lower half); landing nose down, the neck drops out of view by itself) */
   if(r.g!=='idle'&&r.g!=='jump'){r.clop=(r.clop||0)+r.sp*dt;if(r.clop>3.2){r.clop=0;SFX.clop();}}}
 function farmJump(){const r=P.horse;if(!r)return false;const now=gameMs()/1000;if(now-r.j<1.7||r.sp<1)return true;r.j=now;SFX.jump();return true;}
-function farmStamp(st){const r=P.horse;st.rh=HN.mine.length?HN.mine.map(q=>q.slice()):null;st.rd=r?[r.h.i,{idle:'i',walk:'w',trot:'t',gallop:'g',jump:'j'}[r.g]||'i',Math.round(r.ry*100)/100]:null;}   /* 🐴 riding: [horse, gait, its heading] (old versions ignore it) */
-function farmExtra(a,pr){if(Array.isArray(pr.rh))for(const q of pr.rh.slice(0,4))hnAdd(q);   /* 🐴 rh: horses this friend let go, walking home ([horse, x, z, time]; old versions ignore it) */
+function farmStamp(st){const r=P.horse;st.sf=gameMs()-(FARM.sheepMine||0)<29000?FARM.sheepMine:null;st.rh=HN.mine.length?HN.mine.map(q=>q.slice()):null;st.rd=r?[r.h.i,{idle:'i',walk:'w',trot:'t',gallop:'g',jump:'j'}[r.g]||'i',Math.round(r.ry*100)/100]:null;}   /* 🐴 riding: [horse, gait, its heading] (old versions ignore it) */
+function farmExtra(a,pr){const t=pr.sf;if(a.loc==='city'&&Number.isSafeInteger(t)&&t>(FARM.sheepAt||0)&&Math.abs(gameMs()-t)<29000&&t<=gameMs()+500)FARM.sheepAt=t;
+  if(Array.isArray(pr.rh))for(const q of pr.rh.slice(0,4))hnAdd(q);   /* 🐴 rh: horses this friend let go, walking home ([horse, x, z, time]; old versions ignore it) */
   const v=pr.rd;a.rd=Array.isArray(v)&&v.length===3&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<10&&typeof v[1]==='string'&&Number.isFinite(v[2])?v:null;
   if(a.rd&&P.horse&&!P.horse.lesson&&P.horse.h.i===a.rd[0]&&String(a.peer)<String(MP.me))farmOff(true,'🐴 A friend took this horse first. Pick another one!');}
 /* a friend on a horse: their horse under them, their body in the riding pose */
@@ -3137,7 +3169,7 @@ function farmMilk(){S.farm=S.farm||{eggs:0,milk:0};if(S.farm.md===S.day){toast('
   const c=FARM.an.filter(a=>a.type==='cow'&&!a.baby).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0],now=gameMs()/1000;if(c)c.act={mv:'cow.stand',t0:now,t1:now+5};
   toast('🥛 You milked a cow! Sell the milk at the Market for '+FARM_PAY+' 🪙.',3.2);}
 const FEED_MV={cow:'farm.troughEat',sheep:'farm.troughEat',pig:'pig.bucketEat',chicken:'chicken.grainPeck'};
-function farmFeed(x,z,kinds,r,msg){const now=gameMs()/1000;FARM.feed={x,z,kinds,r,t0:now,t1:now+14,mv:FEED_MV,h:.55};
+function farmFeed(x,z,kinds,r,msg){const ms=Math.round(gameMs()),now=ms/1000;if(kinds.includes('sheep')){FARM.sheepMine=ms;FARM.sheepAt=Math.max(FARM.sheepAt||0,ms);}FARM.feed={x,z,kinds,r,t0:now,t1:now+14,mv:FEED_MV,h:.55};
   /* (picture pass 3: each kind spread evenly round the food; the ids' hash put every cow and sheep on one spot, one big brown heap) */
   kinds.forEach((k,j)=>{const A=FARM.an.filter(a=>a.type===k&&Math.hypot(a.hx-x,a.hz-z)<24);A.forEach((a,i)=>{a.fi=(i+j*.5)/A.length*TAU;});});SFX.eat();toast(msg,2.6);}
 function farmPet(a){const now=gameMs()/1000,M={cow:'cow.patLean',sheep:'sheep.patLean',chicken:'chicken.puff'};a.act={mv:M[a.type]||'farm.lookAtYou',t0:now,t1:now+(a.type==='chicken'?1.5:4),f:Math.atan2(P.x-a.x,P.z-a.z),o:{look:0}};

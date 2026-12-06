@@ -640,6 +640,14 @@ ACT.clawgo=()=>{const K=clawK();if(!K||CUT||shutBuy('toys')||clawEmpty())return;
   S.coins-=CLAW_COST;SFX.coin();change();closePanel();if(P.ride)stopRide();P.sit=null;document.body.classList.add('cut');$('note').hidden=true;clawNew(K);};
 ACT.clawagain=()=>{const C=CUT;if(!C||!C.claw||shutBuy('toys')||clawEmpty())return;if(S.coins<CLAW_COST){SFX.no();return;}clawTidy(C);S.coins-=CLAW_COST;SFX.coin();change();clawNew(C.K);};
 ACT.clawdone=()=>{const C=CUT;if(!C||!C.claw)return;clawEnd();};
+function clawWire(){const C=CUT;if(CUR.id!=='toys'||!C?.claw||C.stage==='done')return null;const K=C.K,c=C.hold||C.drop;
+  return [K.x,K.y,K.z,K.open].map(n=>Math.round(n*100)/100).concat(c?.g.visible?[c.col,Math.round(c.y*100)/100]:[]);}
+function clawWatch(dt){const K=clawK();if(!K)return;const local=CUT?.claw;
+  const a=CUR.id==='toys'&&!local&&[...MP.peers.values()].sort((a,b)=>a.peer<b.peer?-1:1).find(a=>a.loc==='toys'&&Array.isArray(a.cm)&&a.cm.length>=4&&a.cm.slice(0,4).every(Number.isFinite)&&Math.abs(a.cm[0]-K.mx)<.6&&Math.abs(a.cm[2]-K.mz)<.6);
+  if(!a&&!K.watch)return;const v=a?a.cm:null,c=v&&typeof v[4]==='string'&&HEX.test(v[4])&&Number.isFinite(v[5])?v[4]:null;if(K.showCap&&K.showCap.col!==c){K.g.remove(K.showCap.g);mpFreeAv(K.showCap.g);K.showCap=null;}
+  if(c&&!K.showCap){K.showCap=clawAdd(K,K.x,K.z,c==='#ffcf3f',c);K.caps.pop();}
+  if(!local){const k=v?Math.min(1,dt*14):1;K.x=lerp(K.x,v?v[0]:K.rx,k);K.y=lerp(K.y,v?clamp(v[1],K.lo,K.ry):K.ry,k);K.z=lerp(K.z,v?v[2]:K.rz,k);K.open=lerp(K.open,v?clamp(v[3],.1,.55):.1,k);clawPose(K);}
+  if(K.showCap)K.showCap.g.position.set(K.x,clamp(v[5],.55,K.ry),K.z);K.watch=!!v;}
 function clawPanel(){const C=CUT;
   if(C.stage==='x')openPanel(`<div class="hd"><h2>🕹️ Left or right?</h2><span class="psn">Step 1 of 2</span></div><p class="note">Tap <b>⏹ STOP</b> when the claw is right above a capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⏹ STOP</button></div>`,{bottom:true,lock:true});
   else if(C.stage==='z')openPanel(`<div class="hd"><h2>🕹️ Front or back?</h2><span class="psn">Step 2 of 2</span></div><p class="note">Now tap <b>⬇️ DROP</b> when it's right above the capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⬇️ DROP</button></div>`,{bottom:true,lock:true});

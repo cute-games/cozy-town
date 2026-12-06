@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 05:05 Vilnius
+- Codex: hunt round 26 done (6 finds), round 27 sent (vet and pet care, farm animals, library and cafe row, visiting a friend's house). Fix worker: batch 2 done and all 13 taken; batch 3 sent (12: card layouts on sideways iPhone, memory leaks, shop note, Photos chat).
+- Fixed: Calendar updates when the Pet Show closes and at midnight; duet note now under the buttons; Map "Places" readable in dark mode; friends stand on the beach pier; "Look out to sea" names only what you can see; plus 13 Codex fixes (what friends see: teacher, vet table, pizza box, swings, salon, stairs, claw, ducks, Duck Dock; horse rails; sheep path; late duet stars).
+- Triangles saved: 336 duplicate jump triangles (Codex). No bigger cut this pass. Fix list: 93 open, 24 done (9 this pass).
+- For the main chat: Mafia ghost sees "Vote time!", tied night picks, felt vote, darts midair.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (quick kit: no new fails vs main)
+
 ## Sun 6 Dec, 03:44 Vilnius
 - Codex: hunt round 25 done, round 26 working; fix worker batch 1 done (11 of 12 taken), batch 2 sent (13 items, mostly what friends see).
 - Fixed: claw at the daily limit, solid presents and Santa, bus boards/card/timetable/Driver Dot times, pet card food and toy, winter hedge, Market closed after hours, calendar sky, Bookworm, friend's horse coat, petting through floors, Chef no longer interrupts a dance.
