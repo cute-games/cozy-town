@@ -1660,7 +1660,7 @@ function buildMarket(){
   box(pr,3,1.0,.8,'#ff9ec4',4.9,0,2.0);box(pr,3.1,.08,.9,'#ffffff',4.9,1.0,2.0);box(pr,.6,.35,.45,'#7cc8ff',5.6,1.08,1.9,{rx:-.2});col(L,3.35,1.55,6.45,2.45);
   box(pr,1.6,.9,.9,'#ffffff',6.1,0,-1.6);box(pr,1.5,.1,.8,'#bfe6ff',6.1,.9,-1.6,{ol:false});for(let k=0;k<6;k++)sph(pr,.08,['#ffc9dc','#fff1b8','#c9f2e3'][k%3],5.6+(k%3)*.3,.95,-1.8+(k>2?.3:0),{ws:8,hs:6,ol:.012});col(L,5.25,-2.1,7,-1.1);
   const s1=signPlane('Fresh & yummy!',3,.6,'#ff7aa8','#ffffff');s1.position.set(0,2.85,-4.94);L.g.add(s1);
-  bake(sh,false);bake(pr,true);
+  bake(sh,false);bake(pr,true,0,null,1);
   inter(L,{x:0,z:4.3,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('market')});
   for(const [x,z] of [[-4.4,-3.6],[0,-3.6],[4.4,-3.6],[-5.6,-.6],[-.6,1.3],[6.1,-.6]])inter(L,{x,z,r:1.9,icon:'🛒',label:'Shop for food',act:()=>openShop('market')});
   return L;
