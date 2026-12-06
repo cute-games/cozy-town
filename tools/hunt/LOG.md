@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 03:18 Vilnius (lock-skip: another pass is working)
+- Codex hunt: round 25 done (school, obby, riding trail, bus stops: 7 finds; duet note and duet stars still wrong); round 26 sent (beach and sea, every phone app, town at night and in rain, home floors 2-6).
+- Codex fix worker: batch 1 done, all 12 small fixes pushed to claude/hunt-codex-fixes (2d3ac88); the working pass checks and takes them in.
+- Fixed this pass: none (lock-skip). Triangles saved: none this pass.
+- Still open: fix list 102 open; round 25 finds; for the main chat: Mafia tied night picks.
+- PR: https://github.com/cute-games/cozy-town/pull/97
+
 ## Sun 6 Dec, 02:44 Vilnius
 - Codex: round 24 done (camp, garden, dance-off, stairs); round 25 sent (school, obby/playground, riding trail, bus stops + rechecks).
 - Fixed this pass: a friend's campsite now shows on the beach while they are awake; duet stars the same on both screens; duet note under the buttons.
