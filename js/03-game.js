@@ -48,16 +48,16 @@ const LOOK_OPTS={eyes:[['round','Round'],['happy','Happy'],['sleepy','Sleepy'],[
 function lookToPerson(l){l=Object.assign({},DEFAULT_LOOK,l||{});return{co:COSTUMES[l.co]?l.co:null,hatc:l.hatc,glc:l.glc,skin:l.skin,hair:l.hair,hair2:shade(l.hair,-.1),style:l.style,eyes:l.eyes,mouth:l.mouth,top:l.top,sleeve:shade(l.top,-.11),bottom:l.bottom,shoes:l.shoes,round:true,swoop:l.style==='long'||l.style==='bob',dress:l.outfit==='dress',hat:l.hat,glasses:l.glasses};}
 let CLO={sel:null,col:null};
 function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
-  let detail='',G=[];if(CLO.sel){const C=CLOTHES[CLO.sel],have=variants(CLO.sel).map(v=>v.c);   /* (UI SHOPS, 6 Dec: in the shared shop frame, no hint lines) */
-    detail=`<div class="it shT shOneT"><span class="em">${C.i}</span><span>${C.n}</span><span class="pr">${C.p} 🪙</span></div>
-      <div class="swrow" style="justify-content:center">${C.cols.map(c=>`<button class="sw ${c===CLO.col?'on':''}" style="background:${c}" data-a="clocol:${c}" aria-label="Color">${have.includes(c)?'✔':''}</button>`).join('')}</div>
-      <div class="row" style="justify-content:center">${have.includes(CLO.col)?'<button class="btn mint" disabled>✔ You have it</button>':`<button class="btn mint" data-a="clobuy" ${S.coins<C.p?'disabled':''}>Buy it</button>`}<button class="btn white" data-a="cloback">Back</button></div>`;}
+  let detail='',foot='',G=[];if(CLO.sel){const C=CLOTHES[CLO.sel],have=variants(CLO.sel).map(v=>v.c);   /* (UI SHOPS, 6 Dec: in the shared shop frame, no hint lines; the picture takes the picked colour) */
+    detail=`<div class="it shT shOneT"><span class="shTint" aria-hidden="true"><span class="shTintC" style="text-shadow:0 0 0 ${CLO.col}">${C.i}</span><span class="shTintE">${C.i}</span></span><span>${C.n}</span></div>
+      <div class="swrow" style="justify-content:center">${C.cols.map(c=>`<button class="sw ${c===CLO.col?'on':''}" style="background:${c}" data-a="clocol:${c}" aria-label="Color">${have.includes(c)?'✔':''}</button>`).join('')}</div>`;
+    foot=`<button class="btn white" data-a="cloback">Back</button>${have.includes(CLO.col)?'<button class="btn mint" disabled>✔ You have it</button>':`<button class="btn mint shBuy" data-a="clobuy" ${S.coins<C.p?'disabled':''}>Buy · ${C.p} 🪙</button>`}`;}
   else{const L=Object.entries(CLOTHES).filter(([k,c])=>(!c.oct||HOL.cur==='halloween'||owns(k))&&(!c.gift||owns(k))),kind=c=>c.hat?0:c.gl?1:c.oct||c.gift?3:2;
     G=[['Hats',[]],['Glasses',[]],['Clothes',[]],['Costumes',[]]];
     if(NEWIN_SHOPS.clothes)newIn('clothes').forEach((it,i)=>{if(it)G[it.kind==='col'?2:CLOTHES[it.k]&&CLOTHES[it.k].gl?1:0][1].push(shopNewTile('clothes',it,i));});
     for(const [k,c] of L){const n=(c.hat||c.gl)?variants(k).length:0,mine=!(c.hat||c.gl)&&owns(k);G[kind(c)][1].push(shopTile({a:'cloth:'+k,i:c.i,n:c.n,pr:mine?'✔ Yours':c.p+' 🪙',p:mine?null:c.p,have:n?'×'+n:''}));}
     if(HOL.cur==='halloween')G.unshift(G.pop());G=G.filter(g=>g[1].length);}
-  shopFrame('clothes','Clothes Shop',G,{shut:'clothes',detail,onClose:()=>{CLO.sel=null;}});}
+  shopFrame('clothes','Clothes Shop',G,{shut:'clothes',detail,footAll:foot,onClose:()=>{CLO.sel=null;}});}
 const TASKS=[
   {id:'home',t:'Go inside your new house',r:10},{id:'buy',t:'Buy food at the market',r:10},{id:'eat',t:'Eat a snack from your bag',r:5},
   {id:'friend',t:'Make a friend',r:20},{id:'pet',t:'Adopt a pet',r:20},{id:'decor',t:'Decorate your house',r:20},
