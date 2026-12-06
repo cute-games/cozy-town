@@ -19,3 +19,6 @@
 - Batch 6 result (016a63a): 9 taken (stamp 2026120610); r4 C05, r11 C04 already fixed; r10 C04 skipped (design choice).
 - Hunt round 29 done (4e94877: 4 finds). Round 30 sent 6 Dec ~08:20 Vilnius (VERIFY batch 6 + r29 C01/C02/A01; school, farm and stables with riding, home garden and decorating, Christmas square).
 - Batch 7 (sent 6 Dec ~08:20 Vilnius, on top of 46b3476, net <= +1,000 bytes): r29 B01, r16 C03, r19 B02, r5 B02, r11 B02, r10 C06, r23 B05, r23 B06, r28 B02, r7 B05, r1 B02.
+- Batch 7 result (a8d392f): 10 taken (stamp 2026120611); r10 C06 skipped (bytes).
+- Hunt round 30 done (68a374b: 7 finds). Round 31 sent 6 Dec ~09:40 Vilnius (VERIFY batch 7 + r30 A02; Flower Shop, beach and pier, Zoo, club dance floor and bar).
+- Batch 8 (sent 6 Dec ~09:40 Vilnius, on top of 2eb8cc16, net <= +450 bytes): r30 A01, r30 B03, r30 B04, r30 B02, r30 B01, r19 C02, r10 C04, r23 B04.
