@@ -1003,3 +1003,18 @@ body:has(#card.dtres) #dtHud{display:none}
   #dtTip{bottom:calc(env(safe-area-inset-bottom,0px) + 56px);font-size:21px}#dtBye{font-size:15px;min-height:40px;padding:2px 12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}}
 #mfTags .mfTag i.rx{position:absolute;left:50%;bottom:100%;font-style:normal;font-size:44px;transform:translateX(-50%);animation:mfRx 2.6s ease-out forwards;pointer-events:none}
 @keyframes mfRx{0%{transform:translate(-50%,10px) scale(.3);opacity:0}15%{transform:translate(-50%,-8px) scale(1.25);opacity:1}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}
+@media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:58px;height:58px;font-size:22px}#mfHud .mfE small{font-size:11px}#mfHud .mfPill{font-size:18px}#mfHud .mfPill i{font-size:14px}#mfTags .mfToks b{height:34px;font-size:20px}}
+#mfTags .mfToks b{height:48px;font-size:30px;padding:0 14px;border-radius:24px}
+#mfTags .mfTag i.rx{bottom:calc(100% + 30px)}
+#mfTags .mfTag i.rx{bottom:auto;top:0;left:100%;transform:none}
+@keyframes mfRx{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.25);opacity:1}30%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+#mfTags .mfTag i.stamp{position:absolute;left:50%;top:-70px;transform:translateX(-50%) rotate(-8deg);font-style:normal;font-weight:900;font-size:30px;padding:6px 16px;border:5px solid;border-radius:14px;white-space:nowrap;animation:mfStamp .5s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+#mfTags .mfTag i.stamp.m{background:#2a1420;color:#ff5d6c;border-color:#ff5d6c}
+#mfTags .mfTag i.stamp.t{background:#f2fff4;color:#1f7a49;border-color:#1f7a49}
+@keyframes mfStamp{from{transform:translateX(-50%) rotate(-8deg) scale(3);opacity:0}to{transform:translateX(-50%) rotate(-8deg) scale(1);opacity:1}}
+@media (max-height:500px) and (orientation:landscape){#mfTags .mfTag i.stamp{font-size:20px;top:-48px}}
+@media (max-height:500px) and (orientation:landscape){#mfUi.end .mfWinHd{order:-2}#mfUi.end .mfBtns{order:-1;margin-bottom:6px}#mfUi.end .mfStory{display:none}}
+#mfUi .mfWinHd.lose{background:linear-gradient(#bfe3ff,#7fbfff);color:#13304f}
+#mfConf{z-index:55}
+#mfHud .mfCard{animation:mfFlip .8s cubic-bezier(.2,1.4,.4,1) both,mfCardOut .6s ease-in 3.6s forwards}
+@keyframes mfCardOut{to{transform:translate(-50%,-50%) scale(.4) translateY(-60%);opacity:0;visibility:hidden}}
