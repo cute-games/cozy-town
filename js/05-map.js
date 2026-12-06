@@ -548,7 +548,7 @@ ACT.fetchpets=()=>{if(!S||!S.pets.length){toast('You don\'t have any pets yet! A
   for(const p of PET_ACTORS)if(!go.includes(p)&&!petAtHome(p.d))petGoHome(p);
   SFX.yay();change();saveLocal();const nm=go.length===1?go[0].d.name:go.length+' pets';toast('🐾 '+nm+' '+(go.length===1?'is':'are')+' right here with you!'+(S.pets.length>go.length?' The others wait at home 🏡':''),3);closePanel();};
 ACT.gohome=()=>{if(CUR.id==='beach'&&!CR){closePanel();if(DECO.on)decoEnd();fade(()=>{const L=LOC.beach,d=DOORS.beach.inside;P.sit=null;P.ride=null;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];P.pitch=0;bringFollowers();saveLocal();busWarp('city');setNav('home',true);});return;}   /* at the beach: back to the boardwalk (home is by bus), and the pink arrow shows the way to your house */
-  closePanel();if(DECO.on)decoEnd();fade(()=>{if(P.horse)farmOff(true);   /* off the horse first: it walks back to the farm (hunt 14 C01) */if(CR){if(CR.av)scene.remove(CR.av.root);CR=null;camera.clearViewOffset();}setLoc('home');const L=LOC.home;P.x=L.ox;P.z=L.oz+DOORS.home.inside[1];P.yaw=0;P.pitch=0;P.sit=null;P.ride=null;
+  closePanel();if(DECO.on)decoEnd();fade(()=>{if(P.horse)farmOff(true);   /* off the horse first: it walks back to the farm (hunt 14 C01) */if(CR){if(CR.av){scene.remove(CR.av.root);mpFreeAv(CR.av.root);}CR=null;camera.clearViewOffset();}setLoc('home');const L=LOC.home;P.x=L.ox;P.z=L.oz+DOORS.home.inside[1];P.yaw=0;P.pitch=0;P.sit=null;P.ride=null;
   $('hud').hidden=false;resize();bringFollowers();saveLocal();toast('Home sweet home! 🏡',2.6);});};
 let WIPE=false;
 ACT.dnopt=v=>{
@@ -734,7 +734,7 @@ function openCreator(mode){if(CR)return;
 function crAvatar(){const old=CR.av;const p=makePerson(lookToPerson(CR.look));p.root.position.set(LOC.studio.ox,0,0);p.root.rotation.y=CR.rot;
   p.root.traverse(o=>{if(o.isMesh&&o.material.side!==THREE.BackSide)o.castShadow=true;});scene.add(p.root);CR.av=p;
   if(CR.tag){if(CR.tag.parent)CR.tag.parent.remove(CR.tag);p.root.add(CR.tag);}
-  if(old)scene.remove(old.root);}
+  if(old){scene.remove(old.root);mpFreeAv(old.root);}}
 function crTag(){if(CR.tag){if(CR.tag.parent)CR.tag.parent.remove(CR.tag);CR.tag.material.map.dispose();CR.tag.material.dispose();}
   const t=label(CR.name||'Your name',.34,CR.name?{fit:false}:{fg:'#a08bb5',fit:false});t.position.y=1.95;CR.tag=t;if(CR.av)CR.av.root.add(t);}
 function renderCreator(){const L=CR.look;
@@ -759,7 +759,7 @@ ACT.crdone=()=>{const n=$('crName'),nm=(n.value||'').trim().slice(0,14);if(!nm){
   closeCreator(()=>{buildPlayerBody();change();if(mode==='intro'){INTRO=2;introStep();}else toast('Looking great, '+S.name+'! ✨');});};
 ACT.crcancel=()=>{closePanel();closeCreator();};
 ACT.mylook=()=>openCreator('edit');
-function closeCreator(cb){if(!CR||CR.closing)return;CR.closing=true;fade(()=>{if(!CR)return;if(CR.av)scene.remove(CR.av.root);camera.clearViewOffset();const pv=CR.prev;CR=null;setLoc(pv.loc);P.x=pv.x;P.z=pv.z;P.yaw=pv.yaw;P.pitch=pv.pitch;$('hud').hidden=false;resize();if(cb)cb();});}
+function closeCreator(cb){if(!CR||CR.closing)return;CR.closing=true;fade(()=>{if(!CR)return;if(CR.av){scene.remove(CR.av.root);mpFreeAv(CR.av.root);}camera.clearViewOffset();const pv=CR.prev;CR=null;setLoc(pv.loc);P.x=pv.x;P.z=pv.z;P.yaw=pv.yaw;P.pitch=pv.pitch;$('hud').hidden=false;resize();if(cb)cb();});}
 function crCam(dt){const w=innerWidth,h=innerHeight,port=w/h<.95,th=Math.tan(15*Math.PI/180);
   const cx=port?w/2:w*.27,cy=port?h*.23:h*.5,W2=2*Math.max(cx,w-cx),H2=2*Math.max(cy,h-cy),frac=port?.36:.64,d=2.3*(H2/h)/(2*th*frac);
   camera.fov=30;camera.aspect=W2/H2;camera.setViewOffset(W2,H2,W2/2-cx,H2/2-cy,w,h);
