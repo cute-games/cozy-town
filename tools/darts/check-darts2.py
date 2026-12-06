@@ -10,7 +10,7 @@ def note(ok,what,d=''):res.append(bool(ok));print(('PASS ' if ok else 'FAIL ')+w
 LAB="()=>{const t=findTarget();return t?(typeof t.label==='function'?t.label():t.label):null;}"
 def at(x,z,yaw=0,pitch=0): return f"()=>{{const L=LOC.mafia;P.sit=null;P.x=L.ox+{x};P.z=L.oz+{z};P.yaw={yaw};P.pitch={pitch};__run(3);const t=findTarget();return t?(typeof t.label==='function'?t.label():t.label):null;}}"
 async def hide(P):
-    for g in P: await g.ev("()=>{const n=$('note');if(n)n.hidden=true;}")
+    for g in P: await g.ev("()=>{const n=$('note');if(n)n.hidden=true;const m=$('mlHint');if(m)m.style.display='none';}")
 async def to_phase(P,g,phs,tries=60):
     return await until(P,g,f"()=>{json.dumps(phs)}.includes(DT.ph)",tries,2,.05)
 async def throw(P,g,frames,how,shots=None,tag=''):
@@ -39,7 +39,8 @@ async def main():
         def sv(n): s=dict(base,name=n,coins=100,pid='zz'+n.lower()[7:]); s.pop('hp',None); return s
         A=await begin(run,NEW,'ipad-landscape','A',sv('ZZTEST-DON'),'light')
         B=await begin(run,NEW,'iphone-landscape','B',sv('ZZTEST-ROSE'),'dark')
-        C=await begin(run,NEW,'pc-1366','C',sv('ZZTEST-WATCH'),'light')
+        sc=sv('ZZTEST-WATCH'); sc['pets']=[dict(p,stay=True) for p in sc.get('pets',[])]
+        C=await begin(run,NEW,'pc-1366','C',sc,'light')
         P=[A,B,C]
         for g in P: await g.ev("()=>__clockMs(msAt(clockNow().day,21))")
         note(await until(P,A,"()=>MP.peers.size>=2"),'three players online')
@@ -54,7 +55,7 @@ async def main():
         lab=await B.ev(at(7.55,-6.9)); note(lab and lab.startswith('Taken by ZZTEST-DON'),'board 1 is Taken for B',lab)
         await B.ev("()=>dtStart(0)"); note(not await B.ev("()=>DT.on"),'B cannot start on the taken board')
         # watcher view of A standing and aiming (B also watches from the side for now)
-        await C.ev(at(8.8,-4.75,0,.04)); await both(P,8,.3)
+        await C.ev(at(9.3,-7.6,1.24,.1)); await both(P,8,.3)
         await B.ev(at(9.7,-6.3,1.15,0.05)); await both(P,8,.3)
         sA=await C.ev("()=>{const a=[...MP.peers.values()].find(a=>a.nm==='ZZTEST-DON');return a&&{st:a.st,arm:+a.av.arms[0].rotation.x.toFixed(2),hand:DT.pv[a.peer]&&DT.pv[a.peer].hand.visible}}")
         note(sA and sA['st']==0 and sA['arm']<-2 and sA['hand'],'C sees A STANDING (st not set) with the arm up and a dart in the hand',sA)
@@ -76,6 +77,7 @@ async def main():
         n=await until(P,C,"()=>{const a=[...MP.peers.values()].find(a=>a.nm==='ZZTEST-DON'),q=a&&DT.pv[a.peer];return q&&q.stuck.length===3}",30,2,.05)
         note(n,'C sees A\'s 3 darts stuck on board 1')
         await C.shot('C-A-three-darts',both=True); await A.shot('A-three-darts',both=False)
+        await C.ev(at(8.8,-4.75,0,.04)); await both(P,4,.2)
         # B joins board 2: both play at once
         lab=await B.ev(at(10.05,-6.9)); note(lab=='Play darts','board 2 offers Play darts to B',lab)
         await B.ev("()=>{TARGET=findTarget();useTarget();}"); await both(P,4,.3)
@@ -113,12 +115,15 @@ async def main():
         note(ra['open'] and ra['cards']==2 and (ra['win']==1 or tie),'A: the end score screen shows both, the winner has the ribbon',ra)
         rb=await B.ev("()=>({open:UI.open&&$('card').classList.contains('dtres'),cards:document.querySelectorAll('#card .dtRC').length,txt:$('card').innerText.slice(0,200)})")
         note(rb['open'] and rb['cards']==2,'B: the end score screen shows both',rb)
+        sides=[await g.ev("()=>{const a=document.querySelector('#card .dtRC.me .nm'),b=document.querySelector('#card .dtRC.you .nm');return [a&&a.textContent,b&&b.textContent,[...document.querySelectorAll('#card .ribbon')].map(r=>r.textContent)]}") for g in (A,B)]
+        note('DON' in sides[0][0] and 'DON' in sides[1][0] and 'ROSE' in sides[0][1] and 'ROSE' in sides[1][1],'same player on the same side on both screens (board 1 left)',sides)
+        note((tie and sides[0][2]==['DRAW','DRAW']) or (not tie and sides[0][2]==['WINNER']),'ribbon: WINNER, or DRAW on both cards for a tie',sides[0][2])
         await A.shot('A-result',both=True); await B.shot('B-result',both=True); await C.shot('C-end-watch',both=False)
         top=await C.ev("()=>dtTop()")
         names=[e['n'] for e in top]
         note('ZZTEST-DON' in names and 'ZZTEST-ROSE' in names and top==sorted(top,key=lambda e:-e['s']),'Top 10 (shared): both scores, sorted, seen by the watcher',top)
-        note('New high score' in ra['txt'],'A: New high score! on the end screen',ra['txt'][:120])
-        await C.ev(at(8.8,-8.3,0,.05)); await both(P,4,.2); await C.shot('C-top10-board',both=True)
+        note('New high score' in ra['txt'] or 'you share #1' in ra['txt'],'A: New high score (or a shared place in a draw) on the end screen',ra['txt'][:120])
+        await C.ev(at(9.0,-8.9,-1.5708,.05)); await both(P,4,.2); await C.shot('C-top10-board',both=True)
         # again / leave
         await A.ev("()=>ACT.dtagain()"); await both(P,4,.2)
         note(await A.ev("()=>DT.on&&DT.ph==='h'&&DT.rs.length===0&&!UI.open"),'Again starts a new game on the same board')
