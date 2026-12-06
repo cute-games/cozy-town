@@ -2174,16 +2174,17 @@ function buildFarm(L){const T0=performance.now();FARM.L=L;L.bounds.x1=Math.min(L
   /* the free feed bucket (economy-farm-feed) by the cows' trough */
   {const t=FARM.troughs[0],m=packBuild('farm.bucket');m.root.position.set(t.x+.75,0,t.z+1.05);sg.add(m.root);FARM.bucket={x:t.x+.75,z:t.z+1.05};}
   bake(sg,true,160,null,8);
-  /* one draw per kind, with a bounding sphere round its own trees (the camera skips it when it looks away) */
-  for(const k in inst){const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),C=new THREE.Color(),up=new THREE.Vector3(0,1,0),protos=farmProto(k);
-    for(const side of [0]){const P=inst[k];
-      for(const pm of protos){const geo=side?pm.geometry.clone():pm.geometry,im=new THREE.InstancedMesh(geo,pm.material,P.length);im.castShadow=false;im.receiveShadow=true;
-        if(!geo.boundingSphere)geo.computeBoundingSphere();const r0=geo.boundingSphere.radius+Math.abs(geo.boundingSphere.center.y);let x1=1e9,x2=-1e9,z1=1e9,z2=-1e9,sm=1;
-        P.forEach(([x,z,ry,s],i)=>{V.set(x,groundY(x,z),z);Q.setFromAxisAngle(up,ry);Sc.setScalar(s);M.compose(V,Q,Sc);im.setMatrixAt(i,M);x1=Math.min(x1,x);x2=Math.max(x2,x);z1=Math.min(z1,z);z2=Math.max(z2,z);sm=Math.max(sm,s);
-          if(k!=='mtn'&&k!=='rock'){const t=.88+.2*rnd();C.setRGB(t,t*(.97+.06*rnd()),t);im.setColorAt(i,C);}
-          else if(k==='mtn'&&pm.material===WINTER_SNOW.surfaces)im.setColorAt(i,C);});   /* the snow material shares its instanced shader with tinted trees */
-        geo.boundingSphere=new THREE.Sphere(new THREE.Vector3((x1+x2)/2,0,(z1+z2)/2),Math.hypot(x2-x1,z2-z1)/2+r0*sm);
-        L.g.add(im);FARM.inst.push(im);}}}
+  /* One draw per prototype, skipped only when every occupied cell is outside this camera. */
+  const f=new THREE.Frustum(),fm=new THREE.Matrix4(),bb=new THREE.Box3();
+  for(const k in inst){const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),C=new THREE.Color(),up=new THREE.Vector3(0,1,0),P=inst[k];
+    for(const pm of farmProto(k)){const geo=pm.geometry,im=new THREE.InstancedMesh(geo,pm.material,P.length),cells=new Map();im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;
+      geo.computeBoundingBox();const bounds=geo.boundingBox.clone().expandByScalar(.25);
+      P.forEach(([x,z,ry,s],i)=>{V.set(x,groundY(x,z),z);Q.setFromAxisAngle(up,ry);Sc.setScalar(s);M.compose(V,Q,Sc);im.setMatrixAt(i,M);
+        const key=Math.floor(x/24)+','+Math.floor(z/24);if(!cells.has(key))cells.set(key,new THREE.Box3());cells.get(key).union(bb.copy(bounds).applyMatrix4(M));
+        if(k!=='mtn'&&k!=='rock'){const t=.88+.2*rnd();C.setRGB(t,t*(.97+.06*rnd()),t);im.setColorAt(i,C);}
+        else if(k==='mtn'&&pm.material===WINTER_SNOW.surfaces)im.setColorAt(i,C);});   /* the snow material shares its instanced shader with tinted trees */
+      const boxes=[...cells.values()];bb.makeEmpty();for(const box of boxes)bb.union(box);geo.boundingSphere=bb.getBoundingSphere(new THREE.Sphere());im.onBeforeRender=(r,sc,cam)=>{f.setFromProjectionMatrix(fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(im.matrixWorld));if(!boxes.some(b=>f.intersectsBox(b)))im.count=0;};
+      im.onAfterRender=()=>{im.count=P.length;};L.g.add(im);FARM.inst.push(im);}}
   /* the ground: trodden farm ground, mud (with puddles), the dirt roads and the horse trail (inside the farm a road is trodden ground too) */
   const lay=[[],[],[],[]],COL=['#c8b27c','#8f6d4b','#d6bf8e','#7d8fa3'];
   const disc=(li,x,z,r,sx,n,c,f)=>{const q=lay[li],cc=new THREE.Color(c||COL[li]);for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU;q.push([x,z,x+Math.cos(a)*r*sx,z+Math.sin(a)*r,x+Math.cos(b)*r*sx,z+Math.sin(b)*r,cc,f]);}};
