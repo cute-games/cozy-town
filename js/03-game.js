@@ -767,6 +767,7 @@ const SM_LEN={},SM_CODE={},SM_OF={};for(const [c,n,l] of SMS){SM_LEN[n]=l;SM_COD
 /* 🥏 the big-needs pets play with their favourite toy (stage 4b, moves-pet-toy-play): only on your screen (no code online: old versions read codes a-j) */
 const TOY_MV={monkey:'monkey.frisbee',seal:'seal.toyBall',bear:'bear.squeaky',snake:'snake.mouse'};for(const k in TOY_MV)SM_LEN[TOY_MV[k]]=5;
 const homeHas=(...ts)=>!!(S&&S.home&&S.home.items.some(it=>ts.includes(furnOf(it))));
+const petHomeCare=d=>d.stay&&(d.loc==='home'||petAtHome(d));
 const homeCare=()=>(S.yard&&S.yard.bw>0)&&(homeHas('toybox','cattree')||!!(S.yard.gear&&S.yard.gear.length));   /* 🥣 a full bowl and a toy at home (a toy box or cat tree in the house, or training gear in the yard: stage 3) */
 const petWeek=()=>(((S&&S.day)||1)-1)/7|0;
 const petRib=()=>!!(S&&S.hw&&S.hw.rb===petWeek()+1&&wdIdx()>=5);   /* 🎀 the healthy-week ribbon: worn on Saturday and Sunday */
@@ -775,7 +776,7 @@ function petMove(e,n,now,next){if(!e)return;e.sm=n;e.sm0=now==null?gameMs()/1000
 /* happiness (and the way to sickness) for one of your pets, every frame */
 function petNeed(e,dt){const d=e.d;if(AW.on)return;   /* away = paused */
   if(zzIn()){if(e.nap)d.happy=Math.min(100,d.happy+dt/HOUR*3);return;}   /* 😴 nights never hurt your pets: the ones with you nap */
-  d.happy=Math.max(0,d.happy-dt*PBR.RATE*(PBR.hc&&petAtHome(d)?.5:1));
+  d.happy=Math.max(0,d.happy-dt*PBR.RATE*(PBR.hc&&petHomeCare(d)?.5:1));
   if(PBR.sick&&!d.sick){if(petHearts(d)<=1){d.sad=(d.sad||0)+dt/60;if(d.sad>=60){d.sick=1;d.sad=0;change();}}else if(d.sad)d.sad=0;}}
 /* what your pet does when it stands about (its body language), now and then */
 function petBrain(e,dt,now){const d=e.d,h=petHearts(d);if(e.gp||e.wo||e.fw)return;   /* (on its yard gear: gearStep picks the moves) */
@@ -824,7 +825,7 @@ function petRibbon(m,on){if(m.rib){m.b.remove(m.rib);m.rib=null;}if(!on)return;c
   R.position.copy(k[0]);R.quaternion.copy(k[1]);b.position.copy(k[2]);b.quaternion.copy(k[3]);b.scale.copy(k[4]);
   m.rib=rosette(b,bb.max.x+.01,(bb.min.y+bb.max.y)/2,(bb.min.z+bb.max.z)/2+.04,.42,'#3fbf6b');m.rib.rotation.y=Math.PI/2;m.rib.traverse(o=>{if(o.isMesh)o.userData.noGround=1;});}
 /* once a frame for all your pets: the bowl empties with play, the healthy week, the vet booking */
-function petTick(dt){if(!S)return;vetStep(dt);PBR.hc=homeCare();if(S.yard&&S.yard.bw>0&&!AW.on&&!zzIn()&&S.pets.some(petAtHome))S.yard.bw=Math.max(0,S.yard.bw-dt);
+function petTick(dt){if(!S)return;vetStep(dt);PBR.hc=homeCare();if(S.yard&&S.yard.bw>0&&!AW.on&&!zzIn()&&S.pets.some(petHomeCare))S.yard.bw=Math.max(0,S.yard.bw-dt);
   if((PBR.t-=dt)>0)return;PBR.t=1;hwTick();vetTick();PBR.old=[...MP.peers.values()].some(a=>!(a.v>=PBR.V));}
 /* 🏋️ pets play on their yard gear (stage 3, moves-pet-yard-gear). Tap a piece of gear in your yard and a pet of its kind (one with you, or one
    waiting at home) runs over and plays: the dog gallops over the bars, the bunny hops the hurdles, the cat swats the feather wand, the hamster runs
