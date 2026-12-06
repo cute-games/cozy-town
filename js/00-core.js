@@ -475,7 +475,7 @@ function bake(root,shadow=true,chunk=0,frame=null,clip=0){const _v=new THREE.Vec
   const out=[];
   for(let {m,l,vc} of buckets.values()){
     const spans=[];
-    if(clip){const cells=new Map();for(const g of l){g.computeBoundingBox();const b=g.boundingBox,k=Math.floor((b.min.z+b.max.z)/(2*clip))*100+Math.floor((b.min.x+b.max.x)/(2*clip));if(!cells.has(k))cells.set(k,[]);cells.get(k).push(g);}
+    if(clip&&!m.transparent&&!m.userData.snowCap){const cells=new Map();for(const g of l){g.computeBoundingBox();const b=g.boundingBox,k=Math.floor((b.min.z+b.max.z)/(2*clip))*100+Math.floor((b.min.x+b.max.x)/(2*clip));if(!cells.has(k))cells.set(k,[]);cells.get(k).push(g);}
       l=[];let start=0;for(const k of [...cells.keys()].sort((a,b)=>a-b)){const box=new THREE.Box3(),items=cells.get(k);let end=start;for(const g of items){box.union(g.boundingBox);end+=g.attributes.position.count;l.push(g);}spans.push({box,start,end});start=end;}}
     let n=0;for(const g of l)n+=g.attributes.position.count;
     const seasonal=vc&&l.some(g=>g.attributes.snowCoat);
