@@ -4080,7 +4080,7 @@ function buildMafia(){const W=10,D=8,H=3.2,hx=W/2,hz=D/2,L=makeLoc('mafia','in',
   col(L,-4.6,-4,-2.6,-3.15);col(L,1.6,-4,3.6,-3.0);col(L,4.45,-3.35,5,-2.45);col(L,-5,-1.2,-4.5,0);col(L,-5,.2,-4.05,2.2);col(L,-4.95,-2.45,-4.25,-1.75);
   /* the door back to the hallway */
   doorAt(sh,-2.6,hz,Math.PI,'#7a1f2e',false,true);
-  L.cone.userData.keep=1;bake(sh,true);
+  L.cone.userData.keep=1;bake(sh,true,0,null,1.5);
   /* the club's own models (they move, glow or carry pictures, so they stay out of the merge) */
   const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.keep=1;sh.add(m);return m;};
   own(mfMFireplace(),2.6,0,-3.67,0);if(typeof mfMPiano==='function')own(mfMPiano(),-3.6,0,-3.58,0).scale.setScalar(1.35);   /* sized to the people (they are 2.2 m with their big heads) */own(mfMClock(),4.71,0,-2.9,-Math.PI/2);own(mfMGramophone(),-4.6,0,-2.1,Math.PI/2);
