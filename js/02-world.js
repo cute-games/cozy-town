@@ -1820,7 +1820,7 @@ function buildBakery(){const {L,sh,pr}=room('bakery',1100,'#fff1d6','wood');
     else if(k===2)sph(pr,.09,'#d99a52',bx,.93,-3.4,{s:[1.6,.7,.8],ws:10,hs:6,ol:.01});
     else{sph(pr,.07,'#ffd6a8',bx,.92,-3.4,{ws:8,hs:6,ol:.01});sph(pr,.05,'#ffffff',bx,.98,-3.4,{s:[1,.5,1],ws:8,hs:6,ol:false});}}
   box(pr,1.6,1.8,1.0,'#c96b4f',4.6,0,-3.9);box(pr,.9,.6,.02,'#2e2347',4.6,.4,-3.39,{ol:false});box(pr,.7,.15,.02,'#ff8a2b',4.6,.45,-3.38,{ol:false});col(L,3.75,-4.5,5.45,-3.35);
-  box(pr,.5,1.6,2.4,'#c98f5e',-5.7,0,-1.0);for(let i=0;i<3;i++)for(let j=0;j<4;j++)sph(pr,.09,'#d99a52',-5.6,.3+i*.5,-1.9+j*.6,{s:[.8,.7,1.6],ws:8,hs:6,ol:.01});col(L,-6,-2.25,-5.4,.25);
+  box(pr,.08,1.6,2.4,'#c98f5e',-5.91,0,-1.0);for(let i=0;i<3;i++){box(pr,.5,.06,2.4,'#c98f5e',-5.7,.177+i*.5,-1.0);for(let j=0;j<4;j++)sph(pr,.09,'#d99a52',-5.6,.3+i*.5,-1.9+j*.6,{s:[.8,.7,1.6],ws:8,hs:6,ol:.01});}col(L,-6,-2.25,-5.4,.25);
   const mb=menuBoard(2.6,1.4,'Fresh today',[['🥐 Croissant',fpr('croissant')],['🥯 Bagel',fpr('bagel')],['🥨 Pretzel',fpr('pretzel')],['🥧 Apple pie',fpr('pie')],['🍰 Cake',fpr('cake')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.3,'#ffffff'],[-3.2,1.6,'#ff9ec4']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);seatAt(L,pr,tx-1.05,tz,Math.PI/2,WOOD);seatAt(L,pr,tx+1.05,tz,-Math.PI/2,WOOD);}
   bake(sh,false);bake(pr,true);return L;}
