@@ -36,6 +36,9 @@ async def main():
             r['dream']=await g.ev("()=>({d:S.home.dream,saved:JSON.parse(saveJSON()).home.dream,top:magTop()})")
             await g.ev("()=>ACT.cback()")
             await g.ev("()=>ACT.csel('armchair')"); await shot(g,'mag-detail-armchair')
+            r['dims']=await g.ev(r'''()=>{const out={};const m=$('mag').getBoundingClientRect();out.book=[Math.round(m.width),Math.round(m.height),Math.round(100*m.width/innerWidth)+'%'];
+              const minFont=()=>{let mn=99,who='';for(const el of document.querySelectorAll('#mag *')){if(!el.offsetParent&&el.tagName!=='svg')continue;const t=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!t)continue;const r=el.getBoundingClientRect();if(!r.width)continue;const f=parseFloat(getComputedStyle(el).fontSize);if(f<mn){mn=f;who=el.className+':'+el.textContent.trim().slice(0,14);}}return [mn,who];};
+              out.detail=minFont();ACT.cback();magGo(2);out.spread=minFont();magGo(20);out.walls=minFont();const c=$('mag').querySelector('.mgCoins').getBoundingClientRect();out.coin=[Math.round(c.left),Math.round(c.top),Math.round(c.right),Math.round(c.bottom),document.elementFromPoint(c.left+c.width/2,c.top+c.height/2)?.closest('.mgCoins')?'visible':'covered'];return out;}''')
             await g.ev("()=>ACT.cback()")
             await g.ev("()=>{magGo(2);ACT.mni(newIn('home').findIndex(Boolean))}"); await shot(g,'mag-newin-detail')
             await g.ev("()=>ACT.cback()")
@@ -53,6 +56,7 @@ async def main():
             r['swipe']=await g.ev("""()=>{const m=$('mag'),a=CAT.pg,b=m.getBoundingClientRect(),y=b.top+b.height/2;m.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.left+b.width*.8,clientY:y,bubbles:true}));m.dispatchEvent(new PointerEvent('pointerup',{clientX:b.left+b.width*.3,clientY:y,bubbles:true}));return [a,CAT.pg]}""")
             r['allitems']=await g.ev("()=>{const n=BUY_FURN.filter(k=>FURN[k]&&document.querySelector('#card [data-a=\"csel:'+k+'\"]')).length;return [n,BUY_FURN.filter(k=>FURN[k]).length]}")
             r['toc']=await g.ev("()=>[...document.querySelectorAll('#mag .mgTi')].map(b=>b.textContent.trim())")
+            await g.ev("()=>__clockMs(msAt(clockNow().day,12))")
             r['buy']=await g.ev("()=>{magGo(2);const c0=S.coins;CAT.sel='chair';CAT.col=null;ACT.cbuy();return {paid:c0-S.coins,placing:!!DECO.placing,deco:DECO.on,panel:UI.open}}")
             await g.ev("()=>{P.pitch=-.5;}"); await g.step(4,True); await shot(g,'decorate-placing')
             await g.ev("()=>{if(DECO.placing)decoCancel();}")
