@@ -105,7 +105,7 @@ function addClItem(it){const L=LOC.client,F=FURN[it.t];if(!F)return null;const g
   g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}if(o.userData&&o.userData.shade&&o.material)o.material.emissiveIntensity=.6;});g.userData.u=it.u;L.items.add(g);
   const rec={it,g,col:null};if(!F.flat&&!F.hang){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:L.ox+R.x1,z1:L.oz+R.z1,x2:L.ox+R.x2,z2:L.oz+R.z2};L.dcols.push(rec.col);}
   CL_ITEMS.set(it.u,rec);return rec;}
-function removeClItem(u){const L=LOC.client,rec=CL_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);if(rec.col){const i=L.dcols.indexOf(rec.col);if(i>=0)L.dcols.splice(i,1);}CL_ITEMS.delete(u);}
+function removeClItem(u){const L=LOC.client,rec=CL_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);mpFreeAv(rec.g);if(rec.col){const i=L.dcols.indexOf(rec.col);if(i>=0)L.dcols.splice(i,1);}CL_ITEMS.delete(u);}
 function enterClient(){const o=S.ds&&S.ds.o;if(!o||CUT||fading)return;const from=CUR.id.startsWith('apt')?{loc:CUR.id,x:P.x,z:P.z,yaw:P.yaw}:{loc:'city',h:o.h};SFX.door();
   fade(()=>{CLRET=from;setLoc('client');dsRoomSetup();const L=LOC.client;P.x=L.ox;P.z=L.oz+CLD-1.2;P.yaw=0;P.pitch=-.15;P.sit=null;bringFollowers();decoStart();dcardUpd(true);jobHud(true);saveLocal();
 });}
@@ -164,7 +164,7 @@ function revPay(){const C=CUT,d=ds(),R=C.rooms.filter(Boolean),st=R.length>1?Mat
   S.dsTotal=(S.dsTotal||0)+R.length;hardEvent('room',R.length);addMsg('cl','cl',`${st>=2.5?'🌟':st>=1.5?'😊':'🙂'} ${C.W.nm} gave you ${String(st).replace('.5','½')} ⭐ for the ${R.map(q=>q.T.n.toLowerCase()).join(' and the ')}. You got ${pay} 🪙!`,{q:1});
   bumpLevel('decor',R.length,true);change();jobHud(true);dcardUpd(true);SFX.coin();if(st>=2.5)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');}
 ACT.revbye=()=>{const C=CUT;if(!C||!C.rev||C.stage!==2)return;closePanel();C.stage=3;C.t3=C.t;C.p.wave=1.3;$('rvStars').hidden=true;};
-function revEnd(){const C=CUT;if(!C||!C.rev)return;scene.remove(C.p.root);CUT=null;document.body.classList.remove('cut');$('rvStars').hidden=true;if(UI.open)closePanel();
+function revEnd(){const C=CUT;if(!C||!C.rev)return;scene.remove(C.p.root);mpFreeAv(C.p.root);CUT=null;document.body.classList.remove('cut');$('rvStars').hidden=true;if(UI.open)closePanel();
   if(LOC.client)LOC.client.hinge.rotation.y=0;for(const u of[...CL_ITEMS.keys()])removeClItem(u);
   const d=ds();setTimeout(()=>toast(d.done>=DS_MAX?`🌟 That's ${DS_MAX} clients! Great job today! More clients tomorrow.`:'🎨 Nice work! A new client will message you soon.',3.6),500);}
 
