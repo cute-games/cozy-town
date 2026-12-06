@@ -30,3 +30,4 @@
 - Batch 9 result (c77aa049): 9 taken by merge (stamp 2026120615); r20 B01/B04/B05 were already done (batch 2).
 - Hunt round 33 done (d628abff: 6 finds, all rechecks PASS but Mafia R26 B04 partial, R22 C04 still).
 - Batch 10 sent 6 Dec ~12:20 Vilnius: r33 B01, r19 B01, r10 C03, r12 B03-B06/A02, r13 C06/B02/B03, r14 C06/B01-B05, r15 B01/C02-C04, r16 B01-B03, r17 A02/A03/B02/B03, r23 B05/B06, r26 C01 rest, r1 A06.
+- Hunt round 34 sent 6 Dec ~12:47 Vilnius (VERIFY r33 C02 + batch 9 on a7a43b2a/2026120615; Vet both floors, Library, Salon job and Clothes Shop, Tree Park zip-lines and riding trail).

@@ -1,6 +1,6 @@
 # Hunt loop log (newest first)
 
-## Sun 6 Dec, 12:55 Vilnius
+## Sun 6 Dec, 12:50 Vilnius
 - Codex: round 33 done (6 finds, all my rechecks PASS); round 34 sent. Fix worker: batch 9 done and taken (9 fixes), batch 10 sent (~13 rows).
 - Fixed: two friends crawling into the beach tent at the same moment no longer lie in one spot (one moves over or hears "tent is full"); plus batch 9 (zip-line grip, beach tennis and sandcastle seen by friends, Tony serves for everyone, bar stools, surf foam, fire engine windshield, fire pole, haircut kept on reload).
 - Triangles saved: none this pass (the kit was running). Fix list: 61 open.
