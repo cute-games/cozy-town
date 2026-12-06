@@ -1367,8 +1367,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 .mag{--ar:1.5;--mh:min(calc(100dvh - 40px),calc((100vw - 150px)/var(--ar)),640px);--f:clamp(13px,calc(var(--mh)*.034),19px);
   --paper:#fffaf2;--card:#fff;--ink:#3d2c5e;--ink2:#7a5f9e;--ln:#e9d6e6;--gut:#e9dccb;--pic:radial-gradient(ellipse at 50% 45%,#fff 0,#ffeef4 60%,#ffe0ea 100%);--pink:#ff8fb8;--hot:#ff5d97;--cov:#ffe3ec;--band:#ff8fb8;--str1:#d9c8ff;--str2:#e6dbff;
   position:relative;width:calc(var(--mh)*var(--ar));height:var(--mh);font:700 var(--f)/1.15 var(--font);color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mag{--paper:#2a2230;--card:#352c3d;--ink:#fff6e6;--ink2:#e9d8bf;--ln:#5c4d68;--gut:#1c1621;--pic:radial-gradient(ellipse at 50% 45%,#f1e2d2 0,#dcc6b2 70%,#cdb5a0 100%);--cov:#4a3550;--band:#c8608c;--str1:#4a3d63;--str2:#54466e}}
-:root[data-theme="dark"] .mag{--paper:#2a2230;--card:#352c3d;--ink:#fff6e6;--ink2:#e9d8bf;--ln:#5c4d68;--gut:#1c1621;--pic:radial-gradient(ellipse at 50% 45%,#f1e2d2 0,#dcc6b2 70%,#cdb5a0 100%);--cov:#4a3550;--band:#c8608c;--str1:#4a3d63;--str2:#54466e}
 .mgSp{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;perspective:1800px}
 .mgPg{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:var(--paper);border:3px solid #3d2c5e;padding:calc(var(--mh)*.03) calc(var(--mh)*.035) calc(var(--mh)*.07);box-sizing:border-box}
 .mgPg.L{grid-column:1;border-radius:14px 3px 3px 14px;border-right-width:1px;background:linear-gradient(to left,var(--gut) 0,var(--paper) 7%);box-shadow:-2px 3px 0 var(--gut),-4px 6px 0 #3d2c5e}
@@ -1447,8 +1445,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 .mg-walls .mgSw,.mg-outside .mgOut{flex:0 0 auto}.mg-walls .mgSwb .mgDot,.mg-floor .mgSwb .mgDot,.mg-outside .mgSwb .mgDot{width:clamp(44px,calc(var(--mh)*.12),74px);height:clamp(44px,calc(var(--mh)*.12),74px)}
 .mg-floor .mgFl{flex:0 0 auto}.mgPg.mg-house .mgHouseBox{flex:1 1 0}.mgPg.mg-house .mgFan{flex:0 0 32%}
 .mgTab.on{background:#d9567f;color:#fff;box-shadow:inset 0 3px 0 rgba(0,0,0,.2)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mag :is(.mgTip,.mgPhoto,.mgAd,.mgGoes,.mgNote){filter:brightness(.85)}:root:not([data-theme="light"]) .mag .mgCode{border-color:#463a55;background:repeating-linear-gradient(90deg,#e8dcf5 0 2px,#463a55 2px 3px,#e8dcf5 3px 5px,#463a55 5px 7px,#e8dcf5 7px 8px,#463a55 8px 10px)}:root:not([data-theme="light"]) .mag .mgPg::after{--curl:#8a7aa3}}
-:root[data-theme="dark"] .mag :is(.mgTip,.mgPhoto,.mgAd,.mgGoes,.mgNote){filter:brightness(.85)}:root[data-theme="dark"] .mag .mgCode{border-color:#463a55;background:repeating-linear-gradient(90deg,#e8dcf5 0 2px,#463a55 2px 3px,#e8dcf5 3px 5px,#463a55 5px 7px,#e8dcf5 7px 8px,#463a55 8px 10px)}:root[data-theme="dark"] .mag .mgPg::after{--curl:#8a7aa3}
 .mgCap .mgPr{flex:0 0 auto;font-size:max(13px,.95em)}
 .mgBack{flex:0 0 auto;min-height:44px;padding:0 14px;background:none;border:0;font:900 var(--f)/1 var(--font);color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;touch-action:manipulation}
 .mgDet .mgRow{align-items:center}.mgDet .mgRow .btn{flex:1 1 auto}.mgDet .mgPg.R{padding-bottom:calc(var(--mh)*.03 + 34px)}
@@ -1456,8 +1452,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 .mgBlurb{margin:0 0 2px;font-weight:700;font-style:italic;line-height:1.25;color:var(--ink)}.mgMat{font-size:max(13px,.9em);font-weight:900;color:var(--ink2);letter-spacing:.04em;margin-bottom:4px}
 .mg-outside .mgPaySlot{margin-top:calc(var(--mh)*.03)}.mg-outside .mgFan{flex:1 1 0;min-height:0}
 .mgLetter{--L:calc(var(--mh)*.06);justify-content:flex-start;gap:0;padding:calc(var(--L)*2) 9% 0}.mgLetter .mgFace{height:calc(var(--L)*3);width:calc(var(--L)*3);margin-bottom:var(--L)}.mgDear,.mgLetter p,.mgSign{line-height:var(--L)}.mgDear{height:var(--L)}.mgLetter p{margin:0 0 var(--L)}.mgSign{transform:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mag .mgPg::after{background:linear-gradient(135deg,transparent 46%,rgba(0,0,0,.25) 50%,#8d7668 58%,var(--card) 100%) right bottom/40px 40px no-repeat,linear-gradient(115deg,rgba(255,255,255,.06) 0,rgba(255,255,255,0) 26%)}:root:not([data-theme="light"]) .mag .mgPg.L::after,:root:not([data-theme="light"]) .mag .mgPg.last::after{background:none!important}}
-:root[data-theme="dark"] .mag .mgPg::after{background:linear-gradient(135deg,transparent 46%,rgba(0,0,0,.25) 50%,#8d7668 58%,var(--card) 100%) right bottom/40px 40px no-repeat,linear-gradient(115deg,rgba(255,255,255,.06) 0,rgba(255,255,255,0) 26%)}:root[data-theme="dark"] .mag .mgPg.L::after,:root[data-theme="dark"] .mag .mgPg.last::after{background:none!important}
 .mgLine{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 4px}.mgLine .mgPrBig,.mgLine .mgYours{margin:0}.mgLine .mgMat{margin:0}
 .mgDet .mgGoes{flex:0 1 auto;min-height:34px}
 @media (max-height:500px){.mag .mgMain{min-height:44px;margin:2px 0 4px}.mgDet .mgPg.R{padding-bottom:calc(var(--mh)*.03 + 20px)}.mgPg.R:not(.mg-cover):not(.last)::after{background-size:28px 28px,auto!important}.mgGoesPic{height:30px;width:40px}.mgDet .mgGoes{padding:2px 8px}.mgBlurb{font-size:13px;line-height:1.15}}
@@ -1492,8 +1486,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 #panel:has(#card.magCard){background:rgba(0,0,0,.55)}
 .mgPic,.mgDetPic{background:radial-gradient(ellipse at 50% 42%,#fff6fa 0,#f6dce7 62%,#ecc8d8 100%)}
 .mgPic img,.mgDetPic .mgTh,.mgGoesPic,.mgTipPic,.mgRoom img{filter:drop-shadow(0 3px 2px rgba(61,44,94,.38)) drop-shadow(0 0 1px rgba(61,44,94,.6))}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mag :is(.mgCard,.mgTi){border-color:#6e5c7c}:root:not([data-theme="light"]) .mag :is(.mgPic,.mgDetPic){background:radial-gradient(ellipse at 50% 45%,#f1e2d2 0,#dcc6b2 70%,#cdb5a0 100%)}}
-:root[data-theme="dark"] .mag :is(.mgCard,.mgTi){border-color:#6e5c7c}:root[data-theme="dark"] .mag :is(.mgPic,.mgDetPic){background:radial-gradient(ellipse at 50% 45%,#f1e2d2 0,#dcc6b2 70%,#cdb5a0 100%)}
 .mgCap{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;height:auto}.mgCap .mgNm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media (max-height:500px){.mgGrid{grid-template-rows:1fr}.mag .mgNm,.mag .mgCap .mgPr{font-size:14px}.mgSwb .mgDot,.mg-walls .mgSwb .mgDot,.mg-floor .mgSwb .mgDot,.mg-outside .mgSwb .mgDot{width:44px;height:44px}.mgTip.wide{grid-column:auto}}
 .mgFree{font-size:.6em;color:var(--hot);margin-left:6px;vertical-align:middle}
@@ -1512,6 +1504,23 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 .mgKick{pointer-events:none}.mgPic .mgPen{inset:3%;width:94%;height:94%}
 @media (max-height:500px){.mag .mgNm,.mag .mgCap .mgPr{font-size:15px}.mag :is(.mgGoes b,.mgGoes .lb,.mgSize span,.mgNo){font-size:13px}.mgPic img{transform:scale(1.18)}
   #bar.mgBar{padding:3px 8px;gap:4px}.mgb i{width:40px;height:40px}.mgb svg{width:22px;height:22px}.mgb{font-size:12px;min-width:52px}.mgbName{font-size:13px}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mag .mgNo{color:#f3dcc4}:root:not([data-theme="light"]) .mag :is(.mgCard,.mgTi){border-color:#8a779a}}
-:root[data-theme="dark"] .mag .mgNo{color:#f3dcc4}:root[data-theme="dark"] .mag :is(.mgCard,.mgTi){border-color:#8a779a}
+/* round 12: a real magazine stays paper in dark mode too, only dimmed and warmer */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mag :is(.mgSp,.mgTab,.mgArr,.mgX,.mgCoins){filter:brightness(.85) sepia(.12)}}
+:root[data-theme="dark"] .mag :is(.mgSp,.mgTab,.mgArr,.mgX,.mgCoins){filter:brightness(.85) sepia(.12)}
+.mgLetter p,.mgDear,.mgSign{font-size:max(13px,1em)}
+/* round 12: one detail layout */
+.mgBackC{position:absolute;top:calc(var(--mh)*.025);left:calc(var(--mh)*.035);width:44px;height:44px;border-radius:50%;border:3px solid #3d2c5e;background:var(--card);color:#3d2c5e;font:900 26px/1 var(--font);padding:0 0 4px;box-shadow:0 2px 0 #3d2c5e;cursor:pointer;z-index:3;touch-action:manipulation}
+.mgDet .mgPg.R{padding-top:calc(var(--mh)*.025)}.mgDet .mgPg.R .mgKick{margin-left:54px;min-height:18px}.mgDet .mgPg.R .mgHd{margin-left:54px}
+.mgMainRow{flex:0 0 52px;display:flex;align-items:center}.mgMainRow .mgMain{margin:0}.mgRow2{flex:0 0 48px;display:flex;align-items:center;gap:10px}.mgRow2 .btn{min-height:40px;height:40px;padding:0 14px}
+.mag .btn.mgSell{border-width:2px}.mag .btn.mgSell.arm{background:#e0245e;color:#fff}.mag .btn.mgSell.arm .mgPr{color:#fff}
+.mgHeart.pic{position:absolute;top:6px;right:6px;margin:0;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 0 #3d2c5e;border:2px solid #3d2c5e;padding:8px;z-index:3}
+.mgNote{top:auto;bottom:5%;right:5%;width:22%;transform:rotate(-6deg)}
+.mgGoes{flex-direction:column;align-items:flex-start;gap:2px}.mgGoes .pr{display:flex;align-items:center;gap:8px;min-width:0}
+.mgPhCap{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:800 12px/1.2 var(--font);color:#3d2c5e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}.mgPhoto,.mgAd{position:relative}.mgAd{padding-bottom:26px}
+.mg-floor .mgFl{grid-template-columns:repeat(4,1fr)}
+.mgLetter::after{border:4px solid rgba(150,85,35,.5);box-shadow:none;-webkit-mask:conic-gradient(#000 0 70deg,transparent 70deg 88deg,#000 88deg 230deg,transparent 230deg 244deg,#000 244deg);mask:conic-gradient(#000 0 70deg,transparent 70deg 88deg,#000 88deg 230deg,transparent 230deg 244deg,#000 244deg)}
+.mag .mgX{left:calc(100% + 8px);border-left:3px solid #3d2c5e;border-radius:14px}.mgTab{left:calc(100% + 8px);border-left:3px solid #3d2c5e;border-radius:14px}
+#panel.mgPeek{background:transparent;transition:background .25s}#panel.mgPeek .mag{transform:translateY(calc(100% + 40px));transition:transform .3s ease-in}#panel .mag{transition:transform .3s ease-out}
+.mgDet .mgGoesPic{height:min(60px,calc(var(--mh)*.1));width:auto;max-width:80px}.mgDet .mgGoes{max-height:none}
+.mgDet .mgPg.R .mgSize.hi svg{height:min(100%,190px);width:auto}
 /* ===== end UI MAGAZINE */
