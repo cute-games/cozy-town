@@ -68,7 +68,7 @@ function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
     NI.forEach((it,i)=>{if(it&&!(it.kind==='hat'?has(it.k):it.kind==='col'&&has(CLO_PACK[it.k])))G[it.kind==='col'?2:CLOTHES[it.k]&&CLOTHES[it.k].gl?1:0][1].push(shopNewTile('clothes',it,i));});
     for(const [k,c] of L){const hg=!!(c.hat||c.gl),pack=!hg&&!!c.cols,n=hg?variants(k).length:0,mine=!hg&&owns(k),V=niOf(k);
       const T=shopTile({a:pack?'clopick:'+k:'cloth:'+k,img:pic(k),i:c.i,n:pack?CLO_PACKN[k]:c.n,t:c.n,pr:c.p+' 🪙',p:mine?null:c.p,have:n?'×'+n:mine?'×1':''});   /* (owned: ×N for hats and glasses, ✓ for one-off things) */
-      const cb=pack?shopCb({cols:c.cols,n:c.cols.length+V.length,l:(c.cols.length+V.length)+' colours'}):V.length?shopCb({cols:[c.cols[0]].concat(V.map(x=>x.it.c)),n:'+'+V.length,l:'More colours'}):'';   /* (one badge: how many colours) */
+      const cb=pack?shopCb({cols:c.cols,n:'+'+(c.cols.length+V.length),l:(c.cols.length+V.length)+' more colours'}):V.length?shopCb({cols:[c.cols[0]].concat(V.map(x=>x.it.c)),n:'+'+V.length,l:'More colours'}):'';   /* (one badge: how many colours) */
       G[kind(c)][1].push(cb?`<div class="shGrp">${T}${cb}</div>`:T);}
     if(HOL.cur==='halloween')G.unshift(G.pop());G=G.filter(g=>g[1].length);}
   shopFrame('clothes','Clothes Shop',G,{shut:'clothes',detail,back,right,onClose:()=>{CLO.sel=null;CLO.ni=null;}});}

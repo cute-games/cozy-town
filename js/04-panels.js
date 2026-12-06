@@ -198,7 +198,7 @@ const SHOPUI_LOOK={market:'#3f9a56',pizza:'#d9483b',bakery:'#b8742e',icecream:'#
 const SHOPUI_CATS={market:[['Fruit','apple banana orange grapes cherries watermelon corn lemon'],['Pantry','bread milk cheese eggs flour honey'],
     ['Sweets','chocolate popcorn candy lollipop pudding cake icecream'],['Meals','pizza sushi riceball noodles dumplings']],
   pets:[['Food','petfood catfood bunnyfood treat'],['Toys','ball frisbee yarn mouse squeaky'],['Dress-up','bow hat collar scarf pcrown shades tophat flowerc pflower bowtie hglasses monocle cape wings bpack'],
-    ['Furniture','*furn'],['Yard gear','*gear'],['Homes','*bhome'],['Give away','*give']]};
+    ['Furniture','*furn'],['Yard','*gear'],['Homes','*bhome'],['Give away','*give']]};
 let SHUI={k:null,pg:0,first:[],cat:[],n:1,sw:0,rs:0,open:null,pick:null};
 const shopOn=()=>!$('panel').hidden&&$('card').classList.contains('shopUI');
 /* how many you own: food and gear in your bag, furniture in My stuff and placed at home; shown as a round ×N on the tile's corner */
@@ -285,9 +285,11 @@ function shopFrame(k,title,G,o={}){const keep=SHUI.k===k&&shopOn();if(!SHUI.rs&&
     {cls:'shopUI shop-'+k+(shut?' shut':''),onClose:o.onClose});
   shopHoldSync();
   const c=$('card'),body=c.querySelector('.shBody');c.style.setProperty('--shc',SHOPUI_LOOK[k]||'#7d5ce0');SHUI.k=k;
-  const sm=matchMedia('(max-height:500px)').matches,tw=sm?180:118,th=sm?94:128,gp=sm?8:12;body.style.cssText=`--tw:${tw}px;--th:${th}px;--gp:${gp}px`;
+  const sm=matchMedia('(max-height:500px)').matches,gp=sm?8:12;let tw=118,th=128;body.style.cssText=`--tw:${tw}px;--th:${th}px;--gp:${gp}px`;
   if(o.detail){body.innerHTML=`<div class="shPage shOne">${o.detail}</div>`;SHUI.n=1;c.querySelector('.shPgr').classList.add('off');return;}   /* (an item's own view: Back and Buy only) */
-  const W=body.clientWidth-(sm?8:12),H=body.clientHeight-(sm?8:6+gp),cols=Math.max(2,Math.floor((W+gp)/(tw+gp))||4),rows=Math.max(1,Math.floor((H+gp)/(th+gp))||2),per=cols*rows,pages=[];   /* (10 px clear above the footer) */
+  const W=body.clientWidth-(sm?8:12),H=body.clientHeight-(sm?8:6+gp);
+  if(sm){tw=Math.floor((W-3*gp)/4);th=Math.max(80,Math.floor((H-gp)/2));body.style.setProperty('--tw',tw+'px');body.style.setProperty('--th',th+'px');}   /* (a phone on its side: 4 columns and 2 rows that fill the shelf exactly) */
+  const cols=sm?4:Math.max(2,Math.floor((W+gp)/(tw+gp))||4),rows=sm?2:Math.max(1,Math.floor((H+gp)/(th+gp))||2),per=cols*rows,pages=[];   /* (room above the footer) */
   SHUI.first=[];SHUI.cat=[];G.forEach((g,ci)=>{SHUI.first.push(pages.length);const n=Math.max(1,Math.ceil(g[1].length/per)),q=Math.ceil(g[1].length/n)||1;   /* pages filled evenly: never one lone tile on a last page */
     for(let i=0;i<Math.max(1,g[1].length);i+=q){pages.push([g[1].slice(i,i+q),g[2],g[3]]);SHUI.cat.push(ci);}});
   if(!pages.length){pages.push([[],'','']);SHUI.cat.push(0);}
@@ -318,10 +320,7 @@ function shopShort(m){m=String(m).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}
 function shopMsg(t){const m=$('card').querySelector('.shMsg');if(!m)return false;m.textContent=shopShort(t);m.classList.remove('on');void m.offsetWidth;m.classList.add('on');clearTimeout(SHUI.mt);SHUI.mt=setTimeout(()=>m.classList.remove('on'),3000);return true;}
 function shopPoor(){for(const t of $('card').querySelectorAll('.shT[data-p]'))t.classList.toggle('poor',S.coins<+t.dataset.p);}
 function shopFx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),1200);}   /* (the red of a refusal goes again: grey stays for what you can't pay) */
-function shopRcpt(t,n){const c=$('card'),ch=$('pc')&&$('pc').closest('.chip');if(!t||!c||!ch)return;const r=t.getBoundingClientRect(),q=c.getBoundingClientRect(),h=ch.getBoundingClientRect(),f=document.createElement('span');
-  f.className='shFly';f.textContent='🪙';const x0=r.left-q.left+r.width/2,y0=r.top-q.top+r.height/2;f.style.left=x0+'px';f.style.top=y0+'px';c.appendChild(f);
-  const dx=h.left-q.left+h.width/2-x0,dy=h.top-q.top+h.height/2-y0;if(f.animate)f.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${dx*.5}px),calc(-50% + ${dy*.5-30}px)) scale(1.1)`,opacity:1,offset:.45},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.6)`,opacity:.2}],{duration:800,easing:'ease-in',fill:'forwards'});
-  setTimeout(()=>{f.remove();shopFloat(-n);},800);}   /* a buy: a coin with the price flies from the tile into the coin pill (it passes behind the tab row) */
+function shopRcpt(t,n){shopFloat(-n);}   /* a buy: the coin counter pulses and "−N" shows beside it (no flying coin: nothing crosses the tabs) */
 function shopFloat(n){const ch=$('pc')&&$('pc').closest('.chip'),c=$('card');if(!ch||!c)return;const r=ch.getBoundingClientRect(),q=c.getBoundingClientRect(),f=document.createElement('span');
   f.className='shFloat'+(n<0?' minus':'');f.textContent=(n<0?'−'+(-n):'+'+n)+' 🪙';f.style.right=(q.right-r.left+8)+'px';f.style.top=(r.top-q.top+r.height/2)+'px';f.style.marginTop='-16px';c.appendChild(f);setTimeout(()=>f.remove(),1300);ch.classList.remove('shCoin');void ch.offsetWidth;ch.classList.add('shCoin');}   /* (right under the coin pill, then into it; 🪙 is drawn with the game's coin font) */
 /* 📬 news that comes while a shop is open waits and shows right after the shop closes, in order (the game's one toast hold: TQ.shop, like the
