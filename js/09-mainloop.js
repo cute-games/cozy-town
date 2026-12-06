@@ -2828,7 +2828,7 @@ function ptSetup(){const d=pt(),o=d.o;if(!o||o.st!=='go')return;o.st='shoot';PHO
 /* 📸 the booking's people (and its pet), made once: they wait at the place from the moment the booking comes (24 Nov 2026, the owner: "no people actually waiting for the photo": they were made only when you pressed Set up the photo) */
 function ptGroup(o){const K=PT_KINDS[o.kind];PHO.group=[];
   o.who.forEach((id,i)=>{const look=ptLookOf(id,K,i),p=makePerson(look);bakePerson(p);scene.add(p.root);const nm=(WHO[id]&&WHO[id].nm)||'Friend';const tg=label(nm,.3);tg.position.y=1.95*(look.scale||1)+.1;tg.material.depthTest=false;tg.renderOrder=30;p.root.add(tg);   /* (run 4, stage 3: a name tag is drawn over anyone nearer the camera, so it is always readable) */
-    const m={p,root:p.root,nm,pose:null,t:Math.random()*6,kind:'person',lab:tg};PHO.group.push(m);
+    const m={p,root:p.root,nm,pose:null,t:Math.random()*6,party:look.hat==='party',kind:'person',lab:tg};PHO.group.push(m);
     m.tg=inter(LOC.city,{x:0,z:0,r:2.4,pri:()=>true,icon:'🧍',label:()=>(m.pose?PT_POSES.find(q=>q[0]===m.pose)[1]+' ':'')+'Pose: '+nm,act:()=>PHO.on?ptPoseCard(PHO.group.indexOf(m)):ptSetup(),obj:p.root,pt:1,when:()=>!!PHO.on});});   /* (waiting: no button by them, the 📸 spot has it; a tap on one sets the photo up) */
   if(o.pet){const pm=makePet(o.pet,PET_TYPES[o.pet].cols[0]);scene.add(pm.root);const m={p:pm,root:pm.root,nm:PET_TYPES[o.pet].name,pose:'sit',t:0,kind:'pet'};PHO.group.push(m);}}
 function ptPlace(bg){const B=ptLine(bg);PHO.bg=B.id;ptBar();ptCamGo(B);}
@@ -2863,7 +2863,7 @@ function ptFrame(){const el=$('ptvf'),R=el&&!el.hidden?el.getBoundingClientRect(
 const PT_RC=new THREE.Raycaster();
 /* the four points of a person (or the pet) the photo must hold: the feet, the head and the raised arms at both sides, along the row (run 4, stage 3: a waving hand at the frame's edge was cut off in the photo and still got five stars) */
 function ptPts(m,h){const r=m.root,v=new THREE.Vector3(),sx=Math.cos(m.face||0),sz=-Math.sin(m.face||0),w2=m.kind==='pet'?.25:.45;
-  return [[0,0],[0,h],[-w2,h*.8],[w2,h*.8]].map(([k,dy])=>v.set(r.position.x+sx*k,r.position.y+dy,r.position.z+sz*k).project(camera).clone());}
+  const pts=[[0,0],[0,h],[-w2,h*.8],[w2,h*.8]].map(([k,dy])=>v.set(r.position.x+sx*k,r.position.y+dy,r.position.z+sz*k).project(camera).clone()),hat=m.party&&m.p.head.children.find(o=>o.visible&&o.userData.keep);if(hat){hat.updateWorldMatrix(true,false);pts.push(hat.localToWorld(v.set(0,.96,0)).project(camera));}return pts;}
 function ptBgIn(B,F){const at=B&&(B.at||(B.g?[B.g[0]-Math.sin(B.face||0)*2,1,B.g[1]-Math.cos(B.face||0)*2]:null));if(!at)return true;const v=new THREE.Vector3(at[0],at[1],at[2]).project(camera);   /* (run 4 finish: a background with no point of its own: 2 m behind where the group stands, 1 m up; only the school sign had one, so the bench was "in" a photo of a blue wall) */return v.z<1&&v.x>F.x1&&v.x<F.x2&&v.y>F.y1&&v.y<F.y2;}   /* the background's middle is inside the frame */
 function ptSolid(o,own){for(let q=o;q;q=q.parent){if(q===own)return false;if(q.visible===false||q.userData.aside)return false;}   /* (run 4 finish: nor a grandma, who steps out of a shoot) */return !o.isSprite&&!!o.material&&!o.material.transparent&&o.material.side!==THREE.BackSide;}   /* a thing the camera cannot see through (not a name tag, glass or an outline) */
 /* nothing between the camera and anyone's chest or head */
