@@ -267,3 +267,15 @@ Rechecks: r19 C01, r21 C01, r21 A01 pass; Flower Shop stands look the same; r18 
 | r22 C02 Pet a friend's pet through the Pet Shop floors | yes | 1 | not fixed (grade 1) |
 | r22 B01 claw idle for watchers, B04 ducks feed only for the feeder, B03 shoes in the Duck Dock deck for watchers | yes (watcher view) | 1 | not fixed (grade 1) |
 | r18 A02 fade edges still draw while opaque | yes | 1 | not fixed (grade 1, lag only) |
+
+## Round 23 (handled 6 Dec 01:xx Vilnius, stamp 2026120602)
+Rechecks: r22 C03, r22 A01, r19 C03, r22 B02 fixed; capybara looks the same.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r23 B01 home/vet stairs end at a closed door filling the view (owner's checklist) | yes: `stairsIn` ends each flight at a door | 2 | FIXED: every house/vet/friend's-house flight (up and down) ends in an open doorway onto a small landing with a window and the Upstairs/Downstairs sign (`stairEnd`). At night the apartment landings are dim like the stairwell (grade 1) |
+| r23 B02 middle house floors: black area fills half the view on the climb | yes: `hclimb` camera at the seam between the up and down flights | 2 | FIXED: the camera climbs on its own flight (`z1` ±UPG/2 on floors with both) |
+| r23 B03 apartment stairs end at a blank wall | yes: `shaftAt` closed end | 2 | FIXED: apartment flights (up and down) end on the same open landing (`shaftAt` open end + `stairEnd`) |
+| r23 A01 Market draws all 31.8k shelf triangles facing the door | yes: one baked piece | 1 (lag) | WAITS FOR THE OWNER: 7 m pieces cut facing the door 57.3k -> 24.6k and looked the same, but kit E1/N40 allow +10% pieces (10 -> 18); undone |
+| r23 A02 town distant scenery 73k tris mostly off-screen | yes | 1 (lag) | next pass candidate |
+| r23 B04 Christmas Square gifts walk-through | yes | 1 | not fixed (grade 1) |
+| r23 B05 sidestep seen by friends as a forward walk; B06 sprint seen with walk step rate | yes (watcher view) | 1 | not fixed (grade 1); owner's "stiff side walk" item: Codex found the forward gait fine |
