@@ -280,8 +280,9 @@ $('jobTxt').addEventListener('click',()=>{audioInit();openPhone('job');});
 /* the pizza box you carry */
 let HELD=null;
 const HELD_AT=[.1,-.5,-.95];
-function heldInit(){if(HELD)return;HELD=new THREE.Group();box(HELD,.48,.07,.48,'#ffffff',0,0,0,{ol:.008});box(HELD,.24,.006,.24,'#ff6b6b',0,.07,0,{ol:false});box(HELD,.06,.006,.2,'#ffd45c',.0,.074,0,{ol:false});
-  HELD.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});scene.add(camera);heldHome();}
+function pizzaBox(){const g=new THREE.Group();box(g,.48,.07,.48,'#ffffff',0,0,0,{ol:.008});box(g,.24,.006,.24,'#ff6b6b',0,.07,0,{ol:false});box(g,.06,.006,.2,'#ffd45c',.0,.074,0,{ol:false});
+  g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});return g;}
+function heldInit(){if(HELD)return;HELD=pizzaBox();scene.add(camera);heldHome();}
 function heldHome(){camera.add(HELD);HELD.position.set(...HELD_AT);HELD.rotation.set(.5,-.18,0);HELD.scale.setScalar(1);HELD.visible=false;}
 function heldFit(){if(!HELD||HELD.parent!==camera)return;const k=clamp(camera.aspect/1.25,.5,1);if(Math.abs(HELD.scale.x-k)>.01){HELD.scale.setScalar(k);HELD.position.set(HELD_AT[0]*k,HELD_AT[1],HELD_AT[2]);}}
 /* big words that pop up on the screen (always fit, even on a phone) */
