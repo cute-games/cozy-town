@@ -1273,4 +1273,5 @@ body.mfGame.mfNight .mfB{display:none}
 #mfRev .rc{padding:16px 6px}#mfRev .rh span{font-size:28px}
 @media (max-height:500px) and (orientation:landscape){#mfRev .rh span{font-size:17px}#mfRev .rc u{font-size:12px}}
 @media (max-height:500px) and (orientation:landscape){#mfLids .sheep{bottom:4%;font-size:60px}#mfLids .sheep .tp{bottom:auto;top:-10px}}   /* (critic 72) on a phone the sheep runs along the bottom, clear of the sleep text */
-#mfTags .mfTag.edge em{max-width:none;white-space:nowrap}
+#mfTags .mfTag.edge em{width:max-content;max-width:170px;white-space:normal;overflow:visible;line-height:1.15;text-align:center}   /* (critic 74) a long side name wraps instead of running off the screen */
+#mfTags .mfTag.edge:not(.el){transform:translate(-78%,-100%)}#mfTags .mfTag.edge.el{transform:translate(-22%,-100%)}
