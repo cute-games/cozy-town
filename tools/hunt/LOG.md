@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 18:18 Vilnius
+- Lock-skip pass: another pass is still working (lock set 18:07). Codex round 36 done (6 finds: claw on sideways iPhone, friend blocks claw tray, no way out of a paid claw go, rider legs in the horse, fire engine tyre outline, hidden props at Fire Station/Pizzeria exits); round 37 is working, waiting for stamp 2026120620.
+- Fixed this pass: nothing (the running pass does the fixes).
+- Triangles saved: none this pass.
+- Open: stair tops (main chat builds them on claude/play-3); your choices on bowl rule and flower stands; main chat: Mafia rematch shows old chat, ghost "Vote time!", tied night picks, darts two players on one board.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120619)
+
 ## Sun 6 Dec, 16:45 Vilnius
 - Codex: round 35 done (5 finds, 10 rechecks PASS); round 36 sent. Fix worker: batch 12 done and taken (all 6); batch 13 sent (stairs tops first).
 - Fixed: a walk-in vet check-up can no longer be double-booked from the phone (a friend could take your running slot); in class, a friend standing in the aisle no longer hides the pupil you must tap.
