@@ -1523,7 +1523,7 @@ function dnEnd(why){
   // dnTick runs before the camera update. This is still the rendered dance view, including any beat or hit punch.
   const {x,y,z}=camera.position;
   D.resultCamera={x,y,z,rotation:camera.quaternion.clone(),fov:camera.fov,zoom:camera.zoom};
-  D.on=false;D.res=true;D.resultWhy=why;D.ended=performance.now();D.resultAt=Infinity;dnStopTrack();
+  D.spin=null;dnSpinHide();D.on=false;D.res=true;D.resultWhy=why;D.ended=performance.now();D.resultAt=Infinity;dnStopTrack();
   D.result=Math.sign(D.sc-D.osc);
   if(D.mine){D.mine.st='done';D.mine.sc=D.sc;if(D.style&&D.tallies)D.mine.ss=dnStars(D.tallies[0].counts);}   /* ⭐ my stars, so my friend's card shows the same */
   document.body.classList.remove('dancing');dnHud(false);
