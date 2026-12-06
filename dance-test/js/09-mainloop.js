@@ -24,7 +24,7 @@ function holPiece(k,x,z,bottom,hang){HOL.pieces.push(hang?{k,x,z,hang}:{k,x,z,b:
 function holCheck(){if(!LOC.city)return;const d=realDate(),h=holidayOf(d),key=h?h+':'+d.getFullYear():null;if(key===HOL.key)return;holClear();HOL.key=key;HOL.cur=h;if(h){try{holBuild(h);}catch(e){console.error(e);}}fcGate(!!h);}   /* the year is part of the key: a new year's Easter deals new egg spots (run 4, job 11) */   /* 🚪 the Flower Corner's gate opens in a holiday month (run 4, job 4) */
 function holTick(dt){HOL.t+=dt;if(HOL.t<2)return;HOL.t=0;holCheck();extraCheck();freezeGarden(realDate());}   /* 🎉 extraCheck: New Year and the school party (run 4, job 11) */
 function holClear(){const L=LOC.city;if(HOL.g){L.g.remove(HOL.g);HOL.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.userData.hol)o.material.dispose();});HOL.g=null;}
-  for(const c of HOL.cols){const i=L.cols.indexOf(c);if(i>=0)L.cols.splice(i,1);}HOL.cols=[];L.inter=L.inter.filter(t=>!t.hol);HOL.n=0;HOL.anim=[];HOL.pieces=[];HOL.ghosts=[];HOL.bulbs=null;HOL.eggs=null;HOL.eggG=null;HOL.eggN=0;HOL.petals=null;HOL.santa=null;HOL.santaXZ=null;HOL.bunny=null;HOL.bunnyXZ=null;spookClear();}
+  for(const c of HOL.cols){const i=L.cols.indexOf(c);if(i>=0)L.cols.splice(i,1);}HOL.cols=[];L.inter=L.inter.filter(t=>!t.hol);HOL.n=0;HOL.anim=[];HOL.pieces=[];HOL.ghosts=[];HOL.bulbs?.forEach(m=>m.dispose());HOL.bulbs=null;HOL.eggs=null;HOL.eggG=null;HOL.eggN=0;HOL.petals=null;HOL.santa=null;HOL.santaXZ=null;HOL.bunny=null;HOL.bunnyXZ=null;spookClear();}
 /* ===== 🎉 run 4, job 17 (item 32): house parties and the dance game. At your mailbox: 📬 Check mail or 🎉 Host a party (pick a time on the one clock). Everyone playing hears about
    it (a note and a card with the host's name: ✅ I'll come / 🙅 Not this time); a yes gets the way to the host's house when the party starts. During a party the host's door opens by
    itself for knocks. A 🪩 disco floor and a disco ball in the house make it a dance party: the floor flashes and the ball spins; "Dance!" on the floor asks another player there to a
@@ -148,7 +148,7 @@ ACT.hpset=v=>{const [d,h]=v.split(':').map(Number);if(!Number.isFinite(d)||!Numb
 ACT.hpcancel=()=>{S.hp=null;S.rsvpIn=null;change();closePanel();toast('The party is called off. Maybe another day! 💛',3);};
 /* what I send: my party, my answer, my dance round (optional fields: old versions ignore them) */
 function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;st.dp=DN_PITCH?1:null;mfStamp(st);dtStamp(st);}   /* 🎯 dtStamp: Darts 2 */
-function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);a.dp=pr.dp===1;mfFields(a,pr);dtFields(a,pr);}
+function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);dnLateStars(a);a.dp=pr.dp===1;mfFields(a,pr);dtFields(a,pr);}
 /* 💌 the invitation card, like the knock card */
 function hpCard(){if(HPT.cur||!HPT.queue.length)return;const q=HPT.queue.shift();if(!hpLive(q)){hpCard();return;}HPT.cur=q;const when=hpWhen({at:q.at,h:q.h});
   SFX.ding();   /* (run 4, stage 3: the card says it all; the note that used to show behind it is gone) */
@@ -1490,21 +1490,24 @@ function dnResultTable(a,why){
     <tbody>${row('You',1)}${dnPractice()?'':row(nm,2)}</tbody></table>`;
 }
 /* 🏆 (27 Nov 2026, owner: the score screen) a banner over the dancers' heads and one card each at the sides of the room, never over a face or a body */
+function dnStars(c){c=c.slice(0,5).map(v=>typeof v==='number'?v:parseInt(String(v).replace('≥',''))||0);const n=c.reduce((x,y)=>x+y,0);if(!n)return 0;const q=(c[0]+.7*c[1]+.4*c[2])/n;return q>=.9?5:q>=.75?4:q>=.55?3:q>=.35?2:1;}
 function dnResultCards(a,why){
   const D=DANCE,ours=D.tallies[0],other=D.tallies[1],nm=esc(dnNm(D.partnerNm));
   const wire=a?.dn,finished=!why&&wire?.r===D.r&&wire.st==='done'&&Number.isInteger(wire.k)&&wire.k>=0&&wire.k<=D.pat.length;
   const theirs=i=>{if(dnSolo())return other.counts[i];if(i===DN_DUDE&&finished&&D.profile)return D.pat.length-wire.k;if(i<DN_WHAT&&other.counts[i])return '≥'+other.counts[i];return '—';};
-  const stars=c=>{const n=c.slice(0,5).reduce((x,y)=>x+(+y||0),0);if(!n)return 0;const q=((+c[0]||0)+.7*(+c[1]||0)+.4*(+c[2]||0))/n;return q>=.9?5:q>=.75?4:q>=.55?3:q>=.35?2:1;};
-  const card=(who,score,counts,best,win,side)=>{
-    const st=stars(counts.map(v=>typeof v==='number'?v:parseInt(String(v).replace('≥',''))||0));
+  const card=(who,score,counts,best,win,side,ss)=>{
+    const st=ss===undefined?dnStars(counts):ss,hid=st===null;   /* (hunt r24 B02) a friend's stars come from their own game: partial counts (≥, —) gave 1 star on one screen and 5 on the other */
     const chips=DN_RATINGS.slice(0,5).map((r,i)=>`<span class="dnc${counts[i]===0?' zero':''}" style="--i:${r.ink};--d:${r.dark}"><b>${counts[i]}</b>${r.label}</span>`).join('');
     return `<div class="dnRC ${side}${win?' win':''}">${win?'<span class="ribbon">WINNER</span>':''}<div class="nm">${who}</div><div class="sc">${score}</div>
-      <div class="st" aria-label="${st} of 5 stars">${'★'.repeat(st)}<i>${'★'.repeat(5-st)}</i></div><div class="cb">🔥 Best combo <b>${best}</b></div><div class="chips">${chips}</div></div>`;};
+      <div class="st"${hid?' style="visibility:hidden" aria-hidden="true"':` aria-label="${st} of 5 stars"`}>${'★'.repeat(st||0)}<i>${'★'.repeat(5-(st||0))}</i></div><div class="cb">🔥 Best combo <b>${best}</b></div><div class="chips">${chips}</div></div>`;};
   const mine=ours.counts.slice(0,5),yours=[0,1,2,3,4].map(theirs);
   const ob=dnSolo()?other.best:other.best?'≥'+other.best:'—';
   if(dnPractice())return card('You',D.sc,mine,ours.best,false,'me');   /* 🐾 practice: only your own score */
-  return card('You',D.sc,mine,ours.best,D.result>0,'me')+card(nm,D.osc,yours,ob,D.result<0,'you');
+  return card('You',D.sc,mine,ours.best,D.result>0,'me')+card(nm,D.osc,yours,ob,D.result<0,'you',dnSolo()?undefined:finished&&Number.isInteger(wire.ss)&&wire.ss>=0&&wire.ss<=5?wire.ss:null);
 }
+function dnLateStars(a){const D=DANCE,v=a.dn;if(!D.res||!D.style||D.resultWhy||a.peer!==D.partner||v?.r!==D.r||v.st!=='done'||!Number.isInteger(v.k)||v.k<0||v.k>D.pat.length||!Number.isInteger(v.ss)||v.ss<0||v.ss>5)return;
+  const c=$('card'),row=UI.open&&c.classList.contains('dnres')&&c.querySelector('.dnRC.you .st[aria-hidden]');if(!row)return;
+  row.style.removeProperty('visibility');row.removeAttribute('aria-hidden');row.setAttribute('aria-label',v.ss+' of 5 stars');row.innerHTML='★'.repeat(v.ss)+'<i>'+'★'.repeat(5-v.ss)+'</i>';D.resultHtml=c.innerHTML;}
 function dnKeepResults(){
   if(!UI.open||!UI.lock||$('panel').hidden||!$('card').classList.contains('dnres')){
     openPanel(DANCE.resultHtml,{bottom:true,lock:true,cls:'dnres'});
@@ -1520,9 +1523,9 @@ function dnEnd(why){
   // dnTick runs before the camera update. This is still the rendered dance view, including any beat or hit punch.
   const {x,y,z}=camera.position;
   D.resultCamera={x,y,z,rotation:camera.quaternion.clone(),fov:camera.fov,zoom:camera.zoom};
-  D.on=false;D.res=true;D.ended=performance.now();D.resultAt=Infinity;dnStopTrack();
+  D.on=false;D.res=true;D.resultWhy=why;D.ended=performance.now();D.resultAt=Infinity;dnStopTrack();
   D.result=Math.sign(D.sc-D.osc);
-  if(D.mine){D.mine.st='done';D.mine.sc=D.sc;}
+  if(D.mine){D.mine.st='done';D.mine.sc=D.sc;if(D.style&&D.tallies)D.mine.ss=dnStars(D.tallies[0].counts);}   /* ⭐ my stars, so my friend's card shows the same */
   document.body.classList.remove('dancing');dnHud(false);
   const fin=()=>{
     if(!D.res||D.r!==id)return;
@@ -1546,7 +1549,7 @@ function dnEnd(why){
     const limits=!dnSolo()&&D.style?'<p class="dnResultNote">≥ counts the hits your game saw. A dash means the detail wasn’t shared.</p>':'';
     SFX.yay();
     D.resultHtml=`<div class="dnResultHeader dnRB ${D.result>0?'win':D.result<0?'lose':'tie'}"><div><div class="who${D.result>0&&!dnCalm()?' dnResultsWin':''}${pr?' dnPr':''}" style="--c:${D.result>0?'#ffe08a':'#ffb7d6'}">${title}<small class="dnSub">${why==='gone'?esc(nm)+' had to go. ':D.result<0?'💛 Nice try! ':''}${note}</small></div></div>
-      ${dnCalm()?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(18)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dnagain">↻ Again</button><button class="btn butter" data-a="dnother">🎵 Other song</button><button class="btn white" data-a="dnbye">👋 Done</button></div></div>${details}${limits}`;
+      ${dnCalm()?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(18)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dnagain">↻ Again</button><button class="btn butter" data-a="dnother">🎵 Other song</button><button class="btn white" data-a="dnbye">👋 Done</button></div>${limits}</div>${details}`;   /* (hunt r24 B01) the ≥/dash note sits under the buttons, where its style is, not in the screen corner */
     openPanel(D.resultHtml,{bottom:true,lock:true,cls:'dnres'});
     setTimeout(()=>{if(D.mine?.r===id&&D.mine.st==='done')D.mine=null;},5000);
   };
@@ -1578,7 +1581,7 @@ ACT.dnbye=()=>{dnLeave();if(!DN_TEST)toast('🪩 Another round? Tap Dance! on th
 function dnLeave(){const D=DANCE;D.spin=null;dnSpinHide();D.res=false;D.resultCamera=null;D.resultHtml='';dnStageOff();dnSpotsOff();
   if($('card').classList.contains('dnres'))closePanel();
   if(D.bot){dnDropPerson(D.bot.av);D.bot=null;D.mine=null;}document.body.classList.remove('dnPractice');
-  if(P.ride&&P.ride.kind==='dance')P.ride=null;if(D.me){if(DN_TEST)dnDropPerson(D.me);else scene.remove(D.me.root);D.me=null;}camera.zoom=1;resize();}   /* (27 Nov: the dance's wide lens and zoom went back to normal only on the next screen resize: the view stayed stretched) */   /* back from the dance view */
+  if(P.ride&&P.ride.kind==='dance')P.ride=null;if(D.me){dnDropPerson(D.me);D.me=null;}camera.zoom=1;resize();}   /* (27 Nov: the dance's wide lens and zoom went back to normal only on the next screen resize: the view stayed stretched) */   /* back from the dance view */
 function dnDropPerson(person){scene.remove(person.root);person.root.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}
 function dnNm(n){n=String(n||'');return n.length>13?n.slice(0,12)+'…':n;}   /* a long name ends in … in the score bar */
 /* the HUD: the faces and the score bar on top, the falling arrows, four big buttons */
@@ -2316,9 +2319,9 @@ function dnLaneDraw(now=performance.now()/1000){
   F.projector.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   dnProjectBody(F,F.sides[0],D.me);
   dnProjectBody(F,F.sides[1],(dnSolo()?D.bot:MP.peers.get(D.partner))?.av);
-  for(let side=1;side>=0;side--)dnLaneLabel(g,F,F.sides[side],side,now,calm);
+  for(let side=D.bot?.alone?0:1;side>=0;side--)dnLaneLabel(g,F,F.sides[side],side,now,calm);
   g.save();g.beginPath();g.rect(0,F.bandTop,F.width,Math.max(1,F.bandBottom-F.bandTop));g.clip();
-  dnLaneSide(g,F,F.sides[1],1,t,now,calm);dnLaneSide(g,F,F.sides[0],0,t,now,calm);
+  if(!D.bot?.alone)dnLaneSide(g,F,F.sides[1],1,t,now,calm);dnLaneSide(g,F,F.sides[0],0,t,now,calm);
   g.restore();
   for(let side=1;side>=0;side--){
     const L=F.sides[side];
@@ -2650,7 +2653,7 @@ const TP_COURSE={easy:[['p',94,-38.2,2.4,2.4,0.35],
   ['s',98.5,-52.7,1.0,1.0,0.75],['s',102.5,-54.1,1.0,1.0,1.1],['d',106.7,-53.5,1.6,1.6,1.55,'c'],['l',112.0,-53.5,2.6,0.5,1.85],['s',117.05,-52.6,0.9,0.9,2.05],
   ['m',121.2,-53.5,1.4,1.4,2.35,'',['z',1.4,5]],['d',125.3,-53.3,1.6,1.6,2.65,'c'],['s',128.2,-54.3,1.1,1.1,3.05,'t'],['s',130.62,-57.63,1.1,1.1,3.45,'t'],
   ['d',134.53,-56.36,1.1,1.1,3.85,'t'],['s',134.53,-52.24,1.1,1.1,4.25,'ct'],['s',130.62,-50.97,1.1,1.1,4.65,'t'],['d',129.95,-54.3,2.0,2.0,5.1,'ft']]};
-const TP_LAND={easy:[139.5,-36.6,.9,0],medium:[139.5,-44.6,.9,0],hard:[121.6,-49.3,-.45,.65]},TP_TOWER=[131.7,-54.3];   /* each finish's zip line: where it lands (a low pad), where it starts (from the finish deck's middle); the tower's trunk */
+const TP_LAND={easy:[139.5,-36.6,.9,.85],medium:[139.5,-44.6,.9,.85],hard:[121.6,-49.3,-.45,.65]},TP_TOWER=[131.7,-54.3];   /* each finish's zip line: where it lands (a low pad), where it starts (from the finish deck's middle); the tower's trunk */
 const TP_MATS={};function tpCrown(c){return TP_MATS[c]||(TP_MATS[c]=toon({color:c,emissive:new THREE.Color(c),emissiveIntensity:.28}));}   /* 🌳 the park's crowns keep their colour on the shady side too (run 4, stage 3) */
 function tpTallTree(g,x,z,hh,c,k=1){cyl(g,.42*k,.52*k,hh,'#8f6244',x,0,z,{seg:8,ol:.03});const m=tpCrown(c);sph(g,2.1*k,c,x,hh+.7*k,z,{ws:9,hs:6,mat:m});sph(g,1.5*k,c,x+1.4*k,hh+.1*k,z+.3*k,{ws:8,hs:5,mat:m});sph(g,1.4*k,c,x-1.3*k,hh+.2*k,z-.5*k,{ws:8,hs:5,mat:m});}
 function tpIn(x,z){return(x>79.6&&x<=92&&z>-42&&z<-31)||(x>92&&x<144&&z>-60&&z<-31);}   /* in the park (the trail from the gate, then the clearing) */
@@ -2708,12 +2711,12 @@ function buildTreePark(){
       if(t==='m'){g.position.set(x,0,z);bake(g,true);g.userData.keep=1;L.g.add(g);p.mv={ax:mv[0],amp:mv[1],per:mv[2],x0:x,z0:z,g};TP.mv.push(p);p.th=.25;
         const a=mv[0]==='x',e=mv[1]+(a?w:d)/2+.15;box(st,a?2*e:.08,.08,a?.08:2*e,'#8f6244',x,h-.55,z,{ol:false});for(const s of[-1,1])cyl(st,.08,.1,h-.5,'#8f6244',a?x+s*e:x,0,a?z:z+s*e,{seg:6,ol:false});}   /* (its track: a beam with a post at each end) */
       else if(!p.tw){/* a tall tree beside it, on the side farthest from every other platform (never in a jump), else four posts */
-        const off=Math.max(w,d)/2+.85,cs=[[off,0],[-off,0],[0,off],[0,-off]].map(([a,b])=>[a,b,near(x+a,z+b,[k,i])]).sort((u,v)=>v[2]-u[2]),[a,b,dd]=cs[0];
+        const off=Math.max(w,d)/2+.85,cs=[[off,0],[-off,0],[0,off],[0,-off]].filter(([a])=>!p.fin||!a).map(([a,b])=>[a,b,near(x+a,z+b,[k,i])]).sort((u,v)=>v[2]-u[2]),[a,b,dd]=cs[0];
         if(dd>=1.4){const tx=x+a,tz=z+b;tpTallTree(st,tx,tz,h+4.6+(i%3)*.5,TC());colC(L,tx,tz,.56);box(st,Math.max(.16,Math.abs(a)),.16,Math.max(.16,Math.abs(b)),'#8f6244',(x+tx)/2,h-.32,(z+tz)/2,{ol:.012});}
         else for(const [sx,sz] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const px=x+sx*(w/2-.15),pz=z+sz*(d/2-.15);cyl(st,.08,.1,h-.16,'#8f6244',px,0,pz,{seg:6,ol:false});p.posts.push([px,pz,.1]);}}}
     if(p.cp){/* 🚩 the checkpoint flag: grey until you land here, then your path's colour */
-      const fx=x-w/2+.16,fz=z+d/2-.16;cyl(st,.035,.04,1.75,'#8f6244',fx,h,fz,{seg:6,ol:false});sph(st,.06,'#ffd45c',fx,h+1.78,fz,{ws:6,hs:5,ol:false});
-      const fg=new THREE.Group();fg.userData.keep=1;L.g.add(fg);const m=cone(fg,.27,.72,null,fx+.37,h+1.42,fz,{rz:-Math.PI/2,center:true,seg:3,ol:false,s:[1,1,.14],mat:mat('#dcd6cc')});TP.flags.push({p,m,on:mat(pc),off:m.material});p.flag=TP.flags[TP.flags.length-1];}
+      const fx=x-w/2+.16,fz=z+d/2-.16,q=k==='hard'&&i===11?.95:0;cyl(st,.035,.04,1.75+q,'#8f6244',fx,h,fz,{seg:6,ol:false});sph(st,.06,'#ffd45c',fx,h+1.78+q,fz,{ws:6,hs:5,ol:false});
+      const fg=new THREE.Group();fg.userData.keep=1;L.g.add(fg);const m=cone(fg,.27,.72,null,fx+.37,h+1.42+q,fz,{rz:-Math.PI/2,center:true,seg:3,ol:false,s:[1,1,.14],mat:mat('#dcd6cc')});TP.flags.push({p,m,on:mat(pc),off:m.material});p.flag=TP.flags[TP.flags.length-1];}
     if(p.fin){/* 🔔 the finish: a golden bell under a little red roof, the 🏁 banner behind it, and the zip line down to the meadow */
       const bx=x-.25,bz=z+d/2-.35;cyl(st,.06,.07,1.95,'#8f6244',bx,h,bz,{seg:6,ol:false});cone(st,.42,.3,'#d3262f',bx,h+2.05,bz,{seg:6,ol:.012});sph(st,.17,'#ffd45c',bx,h+1.8,bz,{s:[1,.8,1],ws:12,hs:8,ol:.015});cyl(st,.16,.33,.5,'#ffd45c',bx,h+1.3,bz,{seg:16,ol:.02});cyl(st,.37,.37,.07,'#e0a800',bx,h+1.25,bz,{seg:16,ol:.012});
       const fs=signPlane('🏁 Finish',1.4,.46,pc,'#3d2c5e');fs.position.set(x-w/2+.12,h+2.62,z);fs.rotation.y=-Math.PI/2;L.g.add(fs);TP.signs.push(fs);for(const s of[-.65,.65])cyl(st,.05,.05,2.62,'#8f6244',x-w/2+.1,h,z+s,{seg:5,ol:false});
@@ -2751,12 +2754,12 @@ function tpTick(dt){const T=TP;
   for(const p of T.pl){if(Math.abs(p.x-P.x)>4.5||Math.abs(p.z-P.z)>4.5)continue;
     const bot=p.h-p.th;if(bot>=T.pf+1.6-.001){if(feet+1.6>bot&&tpInside(p,P.x,P.z)){P.jy=Math.max(0,bot-1.6-c);P.vy=Math.min(P.vy,0);feet=c+P.jy;}   /* under it: you bump your head, and its posts are solid */
       for(const [x,z,rr] of p.posts){const q=pushOut(P.x,P.z,.3,{cx:x,cz:z,cr:rr});if(q){P.x=q[0];P.z=q[1];}}}
-    else if(p.h>feet+.36&&bot<feet+1.6){const q=p.r?pushOut(P.x,P.z,.3,{cx:p.x,cz:p.z,cr:p.r}):pushOut(P.x,P.z,.3,{x1:p.x-p.w/2,x2:p.x+p.w/2,z1:p.z-p.d/2,z2:p.z+p.d/2});if(q){P.x=q[0];P.z=q[1];}}}
+    else if(p!==T.on&&p.h>feet+.36&&bot<feet+1.6){const q=p.r?pushOut(P.x,P.z,.3,{cx:p.x,cz:p.z,cr:p.r}):pushOut(P.x,P.z,.3,{x1:p.x-p.w/2,x2:p.x+p.w/2,z1:p.z-p.d/2,z2:p.z+p.d/2});if(q){P.x=q[0];P.z=q[1];}}}
   /* the floor under you: the highest platform top you are over that you were above a moment ago (or can step up onto) */
-  let best=0,bp=null;for(const p of T.pl){if(Math.abs(p.x-P.x)>3.5||Math.abs(p.z-P.z)>3.5||p.h>f0+(grounded?.36:.02))continue;if(p.h>best&&tpInside(p,P.x,P.z)){best=p.h;bp=p;}}
+  let best=0,bp=null;for(const p of T.pl){if(Math.abs(p.x-P.x)>3.5||Math.abs(p.z-P.z)>3.5||!tpInside(p,P.x,P.z))continue;const r=p.th/2,u=p.w>p.d?P.z-p.z:P.x-p.x,h=p.t==='l'?p.h-r+Math.sqrt(Math.max(0,r*r-u*u)):p.h;if(h>best&&h<=f0+(grounded?.36:.02)){best=h;bp=p;}}
   if(best>c){if(grounded||feet<=best+.001){const air=P.jy>.05||P.vy<0;P.cy=best;P.jy=0;P.vy=0;if(air){P.dip=.07;SFX.land();}}else{P.jy=feet-best;P.cy=best;}}
-  else if(best<c){P.jy=feet-best;P.cy=best;}   /* walked off an edge (or the deck moved away): the same height, but a lower floor: down you go */
-  const on=P.jy<=0&&P.vy<=0&&bp&&Math.abs(bp.h-P.cy)<.01?bp:null;T.on=on;
+  else if(best<c){P.jy=grounded&&bp===T.on?0:feet-best;P.cy=best;}   /* walked off an edge (or the deck moved away): the same height, but a lower floor: down you go */
+  const on=P.jy<=0&&P.vy<=0?bp:null;T.on=on;
   const R=T.run;if(R&&!R.go&&on!==R.pad)R.go=true;   /* ⏱ the timer starts when you leave the start pad */
   if(on)tpLand(on);
   if(T.run&&T.run.go&&!on&&(P.cy||0)===0&&P.jy<=0)tpFall();
@@ -2825,7 +2828,7 @@ function ptSetup(){const d=pt(),o=d.o;if(!o||o.st!=='go')return;o.st='shoot';PHO
 /* 📸 the booking's people (and its pet), made once: they wait at the place from the moment the booking comes (24 Nov 2026, the owner: "no people actually waiting for the photo": they were made only when you pressed Set up the photo) */
 function ptGroup(o){const K=PT_KINDS[o.kind];PHO.group=[];
   o.who.forEach((id,i)=>{const look=ptLookOf(id,K,i),p=makePerson(look);bakePerson(p);scene.add(p.root);const nm=(WHO[id]&&WHO[id].nm)||'Friend';const tg=label(nm,.3);tg.position.y=1.95*(look.scale||1)+.1;tg.material.depthTest=false;tg.renderOrder=30;p.root.add(tg);   /* (run 4, stage 3: a name tag is drawn over anyone nearer the camera, so it is always readable) */
-    const m={p,root:p.root,nm,pose:null,t:Math.random()*6,kind:'person',lab:tg};PHO.group.push(m);
+    const m={p,root:p.root,nm,pose:null,t:Math.random()*6,party:look.hat==='party',kind:'person',lab:tg};PHO.group.push(m);
     m.tg=inter(LOC.city,{x:0,z:0,r:2.4,pri:()=>true,icon:'🧍',label:()=>(m.pose?PT_POSES.find(q=>q[0]===m.pose)[1]+' ':'')+'Pose: '+nm,act:()=>PHO.on?ptPoseCard(PHO.group.indexOf(m)):ptSetup(),obj:p.root,pt:1,when:()=>!!PHO.on});});   /* (waiting: no button by them, the 📸 spot has it; a tap on one sets the photo up) */
   if(o.pet){const pm=makePet(o.pet,PET_TYPES[o.pet].cols[0]);scene.add(pm.root);const m={p:pm,root:pm.root,nm:PET_TYPES[o.pet].name,pose:'sit',t:0,kind:'pet'};PHO.group.push(m);}}
 function ptPlace(bg){const B=ptLine(bg);PHO.bg=B.id;ptBar();ptCamGo(B);}
@@ -2860,7 +2863,7 @@ function ptFrame(){const el=$('ptvf'),R=el&&!el.hidden?el.getBoundingClientRect(
 const PT_RC=new THREE.Raycaster();
 /* the four points of a person (or the pet) the photo must hold: the feet, the head and the raised arms at both sides, along the row (run 4, stage 3: a waving hand at the frame's edge was cut off in the photo and still got five stars) */
 function ptPts(m,h){const r=m.root,v=new THREE.Vector3(),sx=Math.cos(m.face||0),sz=-Math.sin(m.face||0),w2=m.kind==='pet'?.25:.45;
-  return [[0,0],[0,h],[-w2,h*.8],[w2,h*.8]].map(([k,dy])=>v.set(r.position.x+sx*k,r.position.y+dy,r.position.z+sz*k).project(camera).clone());}
+  const pts=[[0,0],[0,h],[-w2,h*.8],[w2,h*.8]].map(([k,dy])=>v.set(r.position.x+sx*k,r.position.y+dy,r.position.z+sz*k).project(camera).clone()),hat=m.party&&m.p.head.children.find(o=>o.visible&&o.userData.keep);if(hat){hat.updateWorldMatrix(true,false);pts.push(hat.localToWorld(v.set(0,.96,0)).project(camera));}return pts;}
 function ptBgIn(B,F){const at=B&&(B.at||(B.g?[B.g[0]-Math.sin(B.face||0)*2,1,B.g[1]-Math.cos(B.face||0)*2]:null));if(!at)return true;const v=new THREE.Vector3(at[0],at[1],at[2]).project(camera);   /* (run 4 finish: a background with no point of its own: 2 m behind where the group stands, 1 m up; only the school sign had one, so the bench was "in" a photo of a blue wall) */return v.z<1&&v.x>F.x1&&v.x<F.x2&&v.y>F.y1&&v.y<F.y2;}   /* the background's middle is inside the frame */
 function ptSolid(o,own){for(let q=o;q;q=q.parent){if(q===own)return false;if(q.visible===false||q.userData.aside)return false;}   /* (run 4 finish: nor a grandma, who steps out of a shoot) */return !o.isSprite&&!!o.material&&!o.material.transparent&&o.material.side!==THREE.BackSide;}   /* a thing the camera cannot see through (not a name tag, glass or an outline) */
 /* nothing between the camera and anyone's chest or head */
@@ -2884,7 +2887,7 @@ function ptCamGo(B){const g=PHO.group;if(!PHO.on||!g.length||!CUR||CUR.id!=='cit
   if(fb){[P.x,P.z,P.yaw,P.pitch]=fb;updateCamera(0);camera.updateMatrixWorld();return true;}   /* (run 4 finish: no spot with a clear view: the nearest where everyone fits; the camera stayed where you stood and the feet were out of the frame) */
   [P.x,P.z,P.yaw,P.pitch]=keep;updateCamera(0);camera.updateMatrixWorld();return false;}
 function ptHid(m,h){const r=m.root,vis=o=>{for(let q=o;q;q=q.parent)if(q.visible===false)return false;return true;},own=o=>{for(let q=o;q;q=q.parent)if(q===r)return true;return false;};   /* 🌳 someone the photo cannot see: a tree, a post or another of them between the camera and both their chest and their head (run 4, stage 3: a trunk hid one of the family and the photo still got five stars) */
-  const objs=[CUR.g,...PHO.group.filter(k=>k!==m).map(k=>k.root)],C=camera.position;let n=0;PT_RC.camera=camera;
+  const objs=[CUR.g,...PHO.group.filter(k=>k!==m).map(k=>k.root),...[...MP.peers.values()].filter(a=>a.av).map(a=>a.av.root)],C=camera.position;let n=0;PT_RC.camera=camera;   /* (hunt r28 C01: a friend walking in front hid a client and it still got five stars) */
   for(const y of [h*.6,h*.9]){const T=new THREE.Vector3(r.position.x,r.position.y+y,r.position.z),dir=T.clone().sub(C),len=dir.length();dir.normalize();PT_RC.set(C,dir);PT_RC.near=.4;PT_RC.far=Math.max(.5,len-.3);
     if(PT_RC.intersectObjects(objs,true).some(x=>!x.object.isSprite&&x.object.material&&!x.object.material.transparent&&x.object.material.side!==THREE.BackSide&&vis(x.object)&&!own(x.object)))n++;}
   return n===2;}
@@ -2900,14 +2903,14 @@ function ptScore(){const o=pt().o,v=new THREE.Vector3(),F=ptFrame();let cut=0,ba
   return {st,cut,hid,back,unposed,fill,bgOk,w:+w.toFixed(2),h:+hh.toFixed(2)};}
 function ptFlash(){let f=PHO.flash;if(!f){f=document.createElement('div');f.className='ptflash';document.body.appendChild(f);PHO.flash=f;}f.classList.remove('on');void f.offsetWidth;f.classList.add('on');}
 ACT.ptsnap=()=>{if(!PHO.on||CUT||fading)return;const d=pt(),o=d.o;if(!o)return;const sc=ptScore(),pay=PT_PAY[sc.st];
-  let pic='',big='';for(const q of PHO.group)if(q.lab)q.lab.visible=false;   /* (hunt round 3 B02: the name badges were in the photo) */try{const a=camera.aspect||1.6,w=a>=1?960:Math.round(960*a),h=clamp(Math.round(w/a),150,1800);offShot(scene,camera,w,h,0x9fd8ff);const vf=boxOf($('ptvf'));let sx=0,sy=0,sw=w,sh=h;if(vf){sx=clamp(vf.left/innerWidth*w,0,w-8);sy=clamp(vf.top/innerHeight*h,0,h-8);sw=Math.min(w-sx,vf.width/innerWidth*w);sh=Math.min(h-sy,vf.height/innerHeight*h);}
+  let pic='',big='';for(const q of PHO.group)if(q.lab)q.lab.visible=false;   /* (hunt round 3 B02: the name badges were in the photo) */try{const a=camera.aspect||1.6,w=a>=1?960:Math.round(960*a),h=clamp(Math.round(w/a),150,1800);const tg=[...MP.peers.values()].map(a=>a.av&&a.av.tag).filter(t=>t&&t.visible);for(const t of tg)t.visible=false;offShot(scene,camera,w,h,0x9fd8ff);for(const t of tg)t.visible=true;   /* (r28 C01: a friend's name badge was in the photo) */const vf=boxOf($('ptvf'));let sx=0,sy=0,sw=w,sh=h;if(vf){sx=clamp(vf.left/innerWidth*w,0,w-8);sy=clamp(vf.top/innerHeight*h,0,h-8);sw=Math.min(w-sx,vf.width/innerWidth*w);sh=Math.min(h-sy,vf.height/innerHeight*h);}
     const cut=(mw,mh,q)=>{const k=Math.min(1,mw/sw,mh/sh),cv=document.createElement('canvas');cv.width=Math.max(8,Math.round(sw*k));cv.height=Math.max(8,Math.round(sh*k));cv.getContext('2d').drawImage(THR.cv,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',q);};
     pic=cut(320,400,.7);big=cut(760,900,.86);}catch(e){}   /* (run 4 finish: the card shows a sharp copy, the phone keeps the small one: the photo was 400 px across for the whole screen, then blown up about four times on the card) */   /* the picture is what the dashed frame shows (run 4, stage 3: it was the whole screen) */
-  S.ptPics=(S.ptPics||[]).filter(p=>p&&p.id);S.ptPics.push({id:o.id,u:pic});if(pic){PT_DEC=new Image();PT_DEC.src=pic;}   /* (run 4 finish: the phone's copy decoded now, ready when the phone opens: the card shows the sharp one) */while(S.ptPics.length>4)S.ptPics.shift();
+  S.ptPics=(S.ptPics||[]).filter(p=>p&&p.id);S.ptPics.push({id:o.id,u:pic});if(pic){PT_DEC=new Image();PT_DEC.src=pic;}   /* (run 4 finish: the phone's copy decoded now, ready when the phone opens: the card shows the sharp one) */
   SFX.pop();ptFlash();S.coins+=pay;d.done++;S.ptTotal=(S.ptTotal||0)+1;PHO.last={stars:sc.st,pay,sc};o.st='done';hardEvent('photo',1);qEvent('photo');addXP('friends',3);popText('+'+pay+' 🪙','coin');if(sc.st>=4)setTimeout(()=>SFX.yay(),300);
   const W=WHO[o.who[0]],nm=W?W.nm:'Your client',why=[];if(sc.cut)why.push('someone was cut off');if(sc.hid)why.push('someone was hidden behind something');if(sc.back)why.push('someone was not facing you');if(sc.unposed)why.push('someone had no pose');if(!sc.fill&&!sc.cut)why.push('we are a bit small in the picture');if(!sc.bgOk)why.push('we wanted '+ptSpotOf(o).bgs.find(b=>b.id===o.bg).n+' behind us');
   const line=sc.st===5?pick(['Perfect! We love it! 😍','Wow, what a photo! Thank you! 💕','Just beautiful! Five stars! ✨']):sc.st>=3?'Thank you! Nice photo! 😊'+(why.length?' (Next time: '+why.join(', ')+'.)':''):'Thanks! Hmm… '+why.join(', ')+'. 😅';
-  addMsg('pc','pc',line,{t2:'📸 From '+nm,img:o.id});
+  addMsg('pc','pc',line,{t2:'📸 From '+nm,img:o.id});const keep=new Set(msgs().pc.map(m=>m.img));S.ptPics=S.ptPics.filter(p=>keep.has(p.id));
   openPanel(`<div class="who" style="--c:#ffd45c">📸 ${esc(nm)}</div>${pic?`<img class="ptpic" src="${big||pic}" alt="The photo">`:''}<p class="line">${esc(line).replace(/ (\S+)$/,'\u00a0$1')}</p><p class="earn">${starsHalf5(sc.st)}<br>You got <b>${pay} 🪙</b>!</p><div class="row"><button class="btn mint" data-a="ptbye">👋 Bye!</button></div>`,{bottom:true,lock:true,cls:'ptres'});PHO.res=1;
   $('ptvf').hidden=true;$('ptbar').hidden=true;toastOff();for(const q of PHO.group)if(q.lab)q.lab.visible=false;   /* 📸 the photo is taken: the frame, the bar and the background toast go, the result card has the screen (run 4, stage 3) */
   change();jobHud(true);};
@@ -2915,7 +2918,7 @@ ACT.ptbye=()=>{if(document.querySelector('#card [data-a="ptbye"]'))closePanel();
 function ptInFan(x,z){if(!FAN.on||!CUR||FAN.loc!==CUR.id)return false;const cx=camera.position.x,cz=camera.position.z;for(const f of FRIEND_ACTORS){if(!f.fan||f.loc!==CUR.id)continue;const dx=f.fan[0]-cx,dz=f.fan[1]-cz,L2=dx*dx+dz*dz||1,u=((x-cx)*dx+(z-cz)*dz)/L2;if(u>.08&&u<.92&&Math.hypot(x-(cx+dx*u),z-(cz+dz*u))<.7)return true;}return false;}   /* 👫 between you and a friend standing round you? A passer-by there steps out of view, like out of a photo (run 4 finish: one stood in front of Luna and Theo) */
 function ptInShot(x,z){if(!PHO.on||!PHO.group.length)return false;const m=PHO.group[0],cx=camera.position.x,cz=camera.position.z,dx=m.x-cx,dz=m.z-cz,L2=dx*dx+dz*dz||1;const u=clamp(((x-cx)*dx+(z-cz)*dz)/L2,-.4,1.4);return Math.hypot(x-(cx+dx*u),z-(cz+dz*u))<3;}   /* within 3 m of the line from the camera to the family? */
 function ptAside(on){for(const w of PET_ACTORS)if(w.loc==='city'||!on)w.g.visible=!on;for(const f of FRIEND_ACTORS)if(f.mode==='follow'||!on)f.g.visible=!on;}   /* 🐾 your pets and the friends who follow you wait out of the picture during a shoot (run 4, stage 3: they photobombed every photo) */
-function ptClear(){ptAside(false);for(const m of PHO.group){scene.remove(m.root);m.root.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose();});}PHO.group=[];PHO.on=0;PHO.res=0;PHO.zoom=1;PHO.bg=null;if(LOC.city)LOC.city.inter=LOC.city.inter.filter(t=>!t.pt);
+function ptClear(){ptAside(false);for(const m of PHO.group)ptDrop(m);PHO.group=[];PHO.on=0;PHO.res=0;PHO.zoom=1;PHO.bg=null;if(LOC.city)LOC.city.inter=LOC.city.inter.filter(t=>!t.pt);
   document.body.classList.remove('shoot');$('ptvf').hidden=true;ptBar();if(UI.open&&document.querySelector('#card [data-a="ptbye"],#card [data-a^="ptpose"]'))closePanel();}
 /* 📸 the photo place you are booked at shows: a cream mat with a pink edge where you stand and a 📸 bobbing above it, while the booking waits (24 Nov 2026, the owner: "an invisible zone":
    the Set up the photo button came up 3.4 m round an empty spot; now it comes up 1.2 m round the mat's edge) */
@@ -2932,7 +2935,7 @@ function ptWaitAnim(dt){const m0=PHO.group[0],near=m0&&Math.hypot(m0.x-P.x,m0.z-
     if(m===m0&&near){p.arms[1].rotation.z=2.8+Math.sin(m.t*9)*.22;p.arms[1].rotation.x=.6;}}}
 /* 📸 after Bye they wave, then walk off along the pavement and are gone */
 function ptLeave(){for(const m of PHO.group.splice(0)){if(m.lab)m.lab.visible=false;m.lt=0;PT_LEAVE.push(m);}}
-function ptDrop(m){scene.remove(m.root);m.root.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose();});}
+function ptDrop(m){scene.remove(m.root);if(m.lab){mpFreeAv(m.lab);m.root.remove(m.lab);m.lab=null;}m.root.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose();});}
 function ptLeaveTick(dt){for(let i=PT_LEAVE.length-1;i>=0;i--){const m=PT_LEAVE[i],p=m.p;m.lt+=dt;m.t=(m.t||0)+dt;
   if(!CUR||CUR.id!=='city'||m.lt>7){ptDrop(m);PT_LEAVE.splice(i,1);continue;}
   if(m.lt<1.2){if(m.kind==='pet'){animPet(p,dt,false);continue;}animPerson(p,dt,false,.6);p.root.position.y=m.y||0;p.arms[1].rotation.z=2.8+Math.sin(m.t*9)*.22;p.arms[1].rotation.x=.6;continue;}
@@ -3001,7 +3004,7 @@ function santaBuild(L,G,XT){
   bake(p.b,false);for(const joint of joints)bake(joint,false);bake(coin,false);
 
   const x=XT[0]+2.95,z=XT[1]-.5;
-  p.root.position.set(x,0,z);p.root.rotation.y=.06;G.add(p.root);HOL.santa=p;HOL.santaXZ=[L.ox+x,L.oz+z];holPiece('santa',x,z,0);HOL.n++;
+  p.root.position.set(x,0,z);p.root.rotation.y=.06;G.add(p.root);HOL.santa=p;HOL.santaXZ=[L.ox+x,L.oz+z];holPiece('santa',x,z,0);colC(L,x,z,.49);HOL.cols.push(L.cols[L.cols.length-1]);HOL.n++;
   inter(L,{x,z,r:2.2,icon:'🎅',label:'Talk to Santa',act:santaTalk,obj:p.root,hol:1});
 }
 function santaWave(p,t){
@@ -3167,7 +3170,7 @@ function holBuild(h){const L=LOC.city,G=new THREE.Group(),st=new THREE.Group();G
     santaBuild(L,G,XT);
     {const LM=HOL_BULB_COLS.map(c=>new THREE.MeshBasicMaterial({color:c}));HOL.bulbs=LM;const prof=y=>{let r=0;for(const [cy,cr,ch] of [[.25,.5,.7],[.65,.4,.6],[1.0,.28,.5]]){const b=cy*4.2,t=(cy+ch)*4.2;if(y>=b&&y<=t)r=Math.max(r,cr*4.2*(1-(y-b)/(t-b)));}return r;};   /* the tree's own three cones (the holiday tree furniture, 4.2 times its size) */
     for(let i=0;i<40;i++){const u=i/40,a=u*TAU*3.4,y=1.2+u*4.75,r=prof(y)+.05;   /* (run 4, stage 3: on the branches; a straight spiral hung up to 30 cm off them between the tiers and at the tip) */const m=new THREE.Mesh(new THREE.SphereGeometry(.13,7,6),LM[i%4]);m.position.set(XT[0]+Math.cos(a)*r,y,XT[1]+Math.sin(a)*r);st.add(m);if(i%2===0&&!(y<2.6&&Math.hypot(m.position.x-XT[0]-2.95,m.position.z-XT[1]+.5)<1.3))glows.push([m.position.x+Math.cos(a)*.06,y,m.position.z+Math.sin(a)*.06,.26,new THREE.Color(HOL_BULB_COLS[i%4]).toArray()]);}}   /* (5 Dec, owner: the glows floated off the tree) a small glow on every second bulb, nowhere else */   /* 💡 a string of bright bulbs winding up the tree, seen by day too (run 4, stage 3) */
-    for(let i=0;i<10;i++){const a=i/10*TAU+.3,r=1.85+(i%2)*.4,x=XT[0]+Math.cos(a)*r,z=XT[1]+Math.sin(a)*r,s=.44+(i%3)*.1,c=['#ff4d6d','#7cc8ff','#ffd45c','#5fd4b0','#b79cff'][i%5];box(st,s,s,s,c,x,0,z,{ry:a,ol:.012});holPiece('present',x,z,0);box(st,s*1.04,s*1.04,s*.18,'#ffffff',x,-s*.02,z,{ry:a,ol:false});box(st,s*.18,s*1.04,s*1.04,'#ffffff',x,-s*.02,z,{ry:a,ol:false});for(const k of[-1,1])sph(st,s*.13,'#ffffff',x+Math.cos(a)*k*s*.12,s*1.08,z-Math.sin(a)*k*s*.12,{ws:6,hs:5,ol:false});   /* (ribbons over the top and a bow: run 4, stage 3) */HOL.n++;}
+    for(let i=0;i<10;i++){const a=i/10*TAU+.3,r=1.85+(i%2)*.4,x=XT[0]+Math.cos(a)*r,z=XT[1]+Math.sin(a)*r,s=.44+(i%3)*.1,c=['#ff4d6d','#7cc8ff','#ffd45c','#5fd4b0','#b79cff'][i%5];box(st,s,s,s,c,x,0,z,{ry:a,ol:.012});holPiece('present',x,z,0);colC(L,x,z,s*.55);HOL.cols.push(L.cols[L.cols.length-1]);box(st,s*1.04,s*1.04,s*.18,'#ffffff',x,-s*.02,z,{ry:a,ol:false});box(st,s*.18,s*1.04,s*1.04,'#ffffff',x,-s*.02,z,{ry:a,ol:false});for(const k of[-1,1])sph(st,s*.13,'#ffffff',x+Math.cos(a)*k*s*.12,s*1.08,z-Math.sin(a)*k*s*.12,{ws:6,hs:5,ol:false});   /* (ribbons over the top and a bow: run 4, stage 3) */HOL.n++;}
     /* (5 Dec) the 24 big loose glows round the tree are gone: they hung off the branches */
     const LC=[[1,.3,.3],[.3,.9,.4],[1,.85,.3],[.4,.6,1]];let k=0;
     for(const [hx,hz,f] of [[13,-58,1],[25,-58,1],[37,-58,1],[13,58,-1],[25,58,-1],[37,58,-1]])for(let x=hx-4;x<=hx+4.01;x+=.65)glows.push([x,3.55,hz+f*.12,.42,LC[k++%4]]);
@@ -3277,6 +3280,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     for(const k of KEEPERS)if(k.L===CUR){const f=k.lk||[P.x,P.z];k.p.root.rotation.y=angLerp(k.p.root.rotation.y,Math.atan2(f[0]-k.x,f[1]-k.z),.05);if(k.mv)COZY_MOVES.play(k.p,k.mv,(gameMs()-k.mv0)/1000,{kind:'person'});else animPerson(k.p,dt,false);}   /* (🩺 the vet and the nurse: their moves at the exam table, facing it: stage 4) */
     if(CUR&&CUR.id==='studio'&&!CR&&!fading){setLoc('city');P.x=-17;P.z=-4.6;P.yaw=0;P.pitch=0;P.sit=null;P.ride=null;$('hud').hidden=false;camera.clearViewOffset();resize();saveLocal();}
     if(CUT)cutUpdate(dt);if(PS.sign)PS.sign.visible=!(CUT&&CUT.show);   /* 🏆 'Every Saturday!' hides during a show (picture pass 2: the big words sat on it, a stray pink 'Ev' showed) */if(CLIMB)climbUpdate(dt);floorVis();
+    if(PT&&UI.open&&pdressSide()&&$('card').classList.contains('pdress'))pdressLook(PT);
     if(CR)crCam(dt);else if(P.ride)updateRide(dt);else updateCamera(dt);if(CUT)cutCam(dt);swingUI();
     if(DECO.on)decoUpdate();
     TARGET=(UI.open||DECO.on||CUT||CLIMB||TUT||DTUT)?null:findTarget();showAction();jobTick(dt);
@@ -4565,11 +4569,11 @@ function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;cons
   inter(L,{x:10.6,z:-5.2,r:1.1,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+10.55,z:L.oz-5.15,yaw:-Math.PI*.75+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.1;SFX.pop();toast('Comfy! Move to stand up.',2);}});   /* the darts room armchair */}   /* look at the barman to order, at a stool to sit */
 const MF_MENU=[['soda','🥤','Fizzy Soda','Cherry, lime or grape',4,8],['lemonade','🍋','Lemonade','Fresh squeezed, lots of ice',5,12],['cocoa','☕','Hot Cocoa','With whipped cream',6,14],
   ['cannoli','🥐','Cannoli','Crispy shell, sweet filling',8,16],['gelato','🍨','Gelato','Pistachio & strawberry',9,18],['meatballs','🍝','Spaghetti & Meatballs','Nonna Rosa\'s recipe',14,32]];
-function mfMenu(){SFX.tap();openPanel(`<div class="mfMenu"><div class="mfMenuTop"><span class="mfMenuNeon">🎷 The Back Bar</span><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
+function mfMenu(msg=''){SFX.tap();openPanel(`<div class="mfMenu"><div class="mfMenuTop"><span class="mfMenuNeon">🎷 The Back Bar</span><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
   <p class="mfMenuSay">Tony the barman wipes a glass: <i>"What'll it be, kid?"</i></p><div class="mfMenuList">${MF_MENU.map(([k,i,n,d,p,f])=>{const poor=S.coins<p;return`<button class="mfMenuIt${poor?' poor':''}" data-a="mfbuy:${k}"><span class="mfMenuI">${i}</span><span class="mfMenuN"><b>${n}</b><small>${d}</small></span><span class="mfMenuDots"></span><span class="mfMenuP">${p} 🪙</span></button>`;}).join('')}</div>
-  <p class="mfMenuFoot">🍽️ Eat it right here · fills you up · you have ${S.coins} 🪙</p></div>`,{cls:'mfMenuCard'});}
+  <p class="mfMenuFoot" role="status">${msg||'🍽️ Eat it right here · fills you up'} · you have ${S.coins} 🪙</p></div>`,{cls:'mfMenuCard'});}
 ACT.mfbuy=k=>{const it=MF_MENU.find(m=>m[0]===k);if(!it)return;const [,i,n,,p,f]=it;if(S.coins<p){SFX.no();toast('Not enough coins for '+n+' 🪙',2.4);return;}if(S.hunger>=99){toast("You're full! Maybe later. 😊",2.4);return;}
-  S.coins-=p;S.hunger=Math.min(100,S.hunger+f);SFX.eat();toast('Yum! '+i+' '+n,2.4);change();MF.served=performance.now();mfMenu();};
+  S.coins-=p;S.hunger=Math.min(100,S.hunger+f);SFX.eat();change();MF.served=performance.now();mfMenu('Yum! '+i+' '+n);$('card').scrollTop=$('card').scrollHeight;};
 /* the new rooms' signs (pictures stay out of the piece merge) */
 function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.keep=1;sh.add(m);return m;};
   /* 🎷 Back Bar: a big neon over the bottles, fancy soda bottles, bar stools, paintings */

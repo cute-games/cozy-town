@@ -1,0 +1,27 @@
+# Codex chats used by the hunt loop (ChatGPT credits, owner 6 Dec: "use chatgpt credits plz")
+- HUNT chat (inspection rounds): https://chatgpt.com/local/6b12b652-7d98-83eb-bfda-bc9535b59057 -> branch claude/hunt-codex, tools/hunt/round-NN.md
+- FIX WORKER chat (fixes FIXLIST items in batches): https://chatgpt.com/local/6b14b3b3-4bd4-83ed-9951-a75c4091e06a -> branch claude/hunt-codex-fixes, tools/hunt/fixes/batch-NN.md (one commit per item; no stamp, no ?v= hashes, no dance-test/: Claude does join/split/stamp/kit)
+- Batch 1 (sent 6 Dec ~03:00 Vilnius): r22 C01, r23 B04, r7 B04, r18 B03, r9 B01, r9 B02, r9 B03, r4 C03, r3 B03, r7 B03, r11 C05, r20 B03.
+- Batch 1 result (2d3ac88): 11 taken (stamp 2026120605); r18 B03 sheep rejected (detour from each screen's own sheep position: players could disagree).
+- Batch 2 (sent 6 Dec ~03:45 Vilnius): r18 B03 redo (clock only), r24 B02 blank friend stars, r25 B01 horse through rails, r25 A02 duplicate rail triangles, r20 B01/B04/B05, r21 B01/B02/B03, r22 B01/B04/B03 (watcher views).
+- Batch 2 result (316f6bb): all 13 taken (stamp 2026120606).
+- Batch 3 (sent 6 Dec ~04:25 Vilnius): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01, r5 A02, r5 A03, r6 A01, r8 A01, r12 B01, r13 B01.
+- Hunt round 27 sent 6 Dec ~04:20 (vet and pet care, farm yard and animals, library and cafe row, visiting a friend's house). Note: a sent message can show "Delivery unconfirmed": press Retry, then Send again.
+- Batch 3 result (86b6546): 11 taken (stamp 2026120607); r13 B01 not taken (save size: up to 40 photos in the save).
+- Batch 4 (sent 6 Dec ~05:20 Vilnius, on top of 86b6546): r27 B01 + r18 B02, r27 B02, r2 A02, r3 A05, r4 A01, r7 A02, r8 A02, r9 A01, r9 A02, r10 A01, r10 A02, r11 A01.
+- Hunt round 27 done (ba73444: 5 finds). Round 28 sent 6 Dec ~05:18 (VERIFY batch 3 + r27; Clothes Shop and Salon, Market and Market Street, toy train and Castle hill, Photographer job; lag at the pet yard tub and stables yard).
+- Batch 4 result (5f1c5ac): 9 taken (stamp 2026120608); 3 rows were already done in batch 3.
+- Batch 5 (sent 6 Dec ~06:25 Vilnius, on top of 5f1c5ac; asked for bytes per fix, ~4.4 KB left under 3.0 MB): r12 A01, r11 A02, r11 A03, r14 C05, r12 B02, r1 B01, r1 B03, r2 B03, r6 B04, r7 B01, r7 C03, r8 B01.
+- Hunt round 28 file pushed (0e4521b, 7 finds); the chat was still Working at 06:20 Vilnius, so round 29 was not sent this pass. Round 29 must VERIFY batch 4 + r28 C01 (build 2026120608).
+- Batch 5 result (9650d2d): all 12 taken (stamp 2026120609). Joined size 2,996,997 bytes (~3 KB left).
+- Hunt round 29 sent 6 Dec ~07:20 Vilnius (VERIFY batch 4/5 + r28 C01 + r27 B01/B02; Pet Shop and Pet Show, Tree Park and Duck Dock, bus ride to the beach, inside the Apartments by the park).
+- Batch 6 (sent 6 Dec ~07:25 Vilnius, on top of 9650d2d, under 200 bytes each): r3 C01, r14 C02, r4 C05, r11 C04, r2 B04, r2 B05, r10 C04, r17 B01, r18 B01, r28 C02, r28 B03, r26 C01 rest.
+- Batch 6 result (016a63a): 9 taken (stamp 2026120610); r4 C05, r11 C04 already fixed; r10 C04 skipped (design choice).
+- Hunt round 29 done (4e94877: 4 finds). Round 30 sent 6 Dec ~08:20 Vilnius (VERIFY batch 6 + r29 C01/C02/A01; school, farm and stables with riding, home garden and decorating, Christmas square).
+- Batch 7 (sent 6 Dec ~08:20 Vilnius, on top of 46b3476, net <= +1,000 bytes): r29 B01, r16 C03, r19 B02, r5 B02, r11 B02, r10 C06, r23 B05, r23 B06, r28 B02, r7 B05, r1 B02.
+- Batch 7 result (a8d392f): 10 taken (stamp 2026120611); r10 C06 skipped (bytes).
+- Hunt round 30 done (68a374b: 7 finds). Round 31 sent 6 Dec ~09:40 Vilnius (VERIFY batch 7 + r30 A02; Flower Shop, beach and pier, Zoo, club dance floor and bar).
+- Batch 8 (sent 6 Dec ~09:40 Vilnius, on top of 2eb8cc16, net <= +450 bytes): r30 A01, r30 B03, r30 B04, r30 B02, r30 B01, r19 C02, r10 C04, r23 B04.
+- Batch 8 result (766db148): 7 taken (stamp 2026120612); r23 B04 already done.
+- Hunt round 31 done (d3af42b: 8 finds). Round 32 sent 6 Dec ~10:25 Vilnius (VERIFY batch 8 + r31 C01/B01; Fire Station, Toy Store, Pizzeria and pizza job, beach camp).
+- Batch 9 not sent this pass (one tab per pass; then the 5.0 MB limit arrived with main): send next pass (r31 B02-B06, A01 + older FIXLIST rows, no byte cap now).

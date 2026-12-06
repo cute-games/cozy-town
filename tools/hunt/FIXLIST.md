@@ -1,0 +1,167 @@
+# Fix list (owner 6 Dec ~02:50: "anything said as not checked / still open / not fixed goes on the fix list automatically ... use chatgpt credits")
+Every pass: new grade 2-3 finds first, then work down this list (grade 1 too). Mark DONE (stamp) or keep OPEN with why. New "not checked / still open / not fixed" items from any report are added here the moment they are written.
+Still holds: kit lines are never made weaker without the owner's OK (find a cut within the limits); Mafia/darts items are fixed by the main chat on their branches (listed so nothing is lost); design choices: pick the plain obvious option and say which.
+ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this list on claude/hunt-codex-fixes; Claude reviews and takes them in. Codex also does the picture checks (fix verify, lag before/after).
+| Item | Grade | Kind | Who | Status |
+| --- | ---: | --- | --- | --- |
+| r24 C01/B01/B02 fixes (campsite seen by friends, duet stars, duet note): no pictures taken | - | verify | Codex | OPEN |
+| Real iPad/iPhone sizes and two players for every fix | - | verify | Codex bots (simulated); real devices: owner's Try-it-for-real notebook | OPEN |
+| r1 A01-A05 lag (town, farm, Pet Shop, Flower Shop, club) | 2 | lag/leak | hunt loop | OPEN |
+| r1 A06 dart geometry not freed | 1 | bug | hunt loop | OPEN |
+| r1 B01 shop Close scrolls away on phone | 1 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r1 B02 shelf seam lines | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
+| r1 B03 big note on sideways phone | 1 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r1 B04 darts: no total, no exit hint | 2 | bug | main chat (Mafia/darts branch) | OPEN |
+| r1 C02 Mafia table square collider | 2 | bug | hunt loop | OPEN |
+| r1 C03 off-board dart lands on north wall | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r2 B01 Salon card covers the customer on a sideways phone | 2 | bug | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r2 A01 Salon dye leaks geometry | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r2 A02 homework paper geometry not freed | 1 | lag/leak | hunt loop | DONE (Codex batch 3, checked again in batch 4) |
+| r2 A03 Tree Park one big batch | 1 | lag/leak | hunt loop | OPEN |
+| r2 B03 school result cut on sideways phone | 1 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r2 B04 zip-line post in the finish view | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r2 B05 "Buy & place it" away from home | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r3 C01 Pet told "Stay here" inside the house gets no bowl/toy help | 2 | lag/leak | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r3 B01 Dress up card covers the pet's head on a sideways phone | 2 | bug | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r3 A01 hat swap rebuilds the pet, geometry grows | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r3 A02 guest lamp toggle rebuilds furniture | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r3 A03/A04 photo view and bus cabin submit 300-600k triangles | 2 | lag/leak | hunt loop | OPEN |
+| r3 A05 photo client label textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
+| r3 B03 bus travel card sunny while it snows | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): snowy bus card |
+| r4 C05 winter daily quest "Cook pumpkin soup" with no way to get a pumpkin | 2 | bug | hunt loop | DONE 2026120610 (already fixed (Codex batch 6 check)) |
+| r4 C03 Market buys eggs/milk after closing | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): Market sale shut after closing |
+| r4 A01 garden badge textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
+| r4 A02 full Map still draws the whole town behind it | 2 | lag/leak | hunt loop | OPEN |
+| r5 B02 repeated wrong marks on one homework answer each count | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
+| r5 A01 school students and planes not freed | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r5 A02 designer Move/Cancel grows geometry | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r5 A03 Pet Show rivals not freed | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r6 B04 "Slow down" toast hidden behind the phone | 1 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r6 A01 home shop thumbnails keep geometries | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r6 A02 stable road facing town submits ~870k triangles | 2 | lag/leak | hunt loop | OPEN |
+| r6 A03 first horse-return path 41-47 ms | 1 | lag/leak | hunt loop | OPEN |
+| r7 B01 bar purchase toast covers part of the Gelato row on a sideways iPhone | 1 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r7 B03 open Calendar keeps the sun after snow starts | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): calendar sky refreshes |
+| r7 B04 you can walk through Santa | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): Santa solid |
+| r7 B05 friends see a zip-line rider upright, no handle | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
+| r7 C03 pizza timer runs while you look up the flat number | 1 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r7 A01 Christmas scenery ~20k triangles at Flower Corner | 1 | lag/leak | hunt loop | OPEN |
+| r7 A02 VIP pizza name-tag textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
+| r8 B01 Just me dance shows a second lane | 1 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r8 A01 mirror preview geometries not freed | 2 | lag/leak | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r8 A02 temporary dancer geometry not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
+| r9 B01 painted board says 20 coins on your first (free) ride | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): boards say first ride free |
+| r9 B02 pet card shows steak/tennis but uses fish/yarn | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): card shows the food/toy used |
+| r9 B03 Friends Lane hedge bright green in winter | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): hedge snow cap |
+| r9 A01 selection marker geometry not freed | 1 | lag/leak | hunt loop | DONE (Codex batch 3, checked again in batch 4) |
+| r9 A02 client reviewer meshes not freed | 1 | lag/leak | hunt loop | DONE (Codex batch 3, checked again in batch 4) |
+| r10 C03 reload during homework restarts the lesson | 1 (nothing lost but time; pay still comes) | bug | hunt loop | OPEN |
+| r10 C04 after the riding licence the paddock horse has Ride, no Feed | 1 (hand-feeding is a little extra; one action per horse) | bug | hunt loop | DONE 2026120612 (Codex batch 8: Ride or feed) |
+| r10 C06 reload mid-haircut brings a new client | 1 | bug | hunt loop | OPEN (batch 7 skipped it: needs a save checkpoint, no bytes left under 3.0 MB) |
+| r10 A01 scold sprite textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
+| r10 A02 salon wish portrait geometry not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
+| r11 C04 auto update reloads while on the swing | 2 | bug | hunt loop | DONE 2026120610 (already fixed (Codex batch 6 check)) |
+| r11 C05 school Fun Facts counts for Bookworm (library quest) | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): Fun Facts no longer count for Bookworm |
+| r11 B02 two overlapping rugs flicker | 1 (looks only, only when rugs overlap) | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
+| r11 A01 litter geometry/sparkles not freed | 2 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
+| r11 A02 sold/moved furniture geometry not freed | 1 | lag/leak | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r11 A03 old decorate grid not freed on a new floor | 1 | lag/leak | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r12 B01 open shop card keeps the old open/closed note | 2 | bug | hunt loop | DONE (Codex batch 3, stamp 2026120607) |
+| r12 B02 other players see a pet that waits outside in the shop | 2 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r12 A01 crop change rebuilds the house shell without freeing it | 2 | lag/leak | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r12 B03-B06, A02 | 1 | bug | hunt loop | OPEN |
+| r13 B01 Photos chat loses older pictures after four | 2 | bug | hunt loop | OPEN: Codex fix (keep every photo of the 40 kept messages) NOT taken: up to 40 photos (~1 MB+) in the save; keeping 4 is a save-size limit. Owner's choice: keep more photos (bigger save) or keep 4 |
+| r13 A02 Tree Park view of town ~918k triangles | 2 | lag/leak | hunt loop | OPEN |
+| r13 C06, B02, B03 | 1 | bug | hunt loop | OPEN |
+| r14 C02 horse walks home through houses from east of Tree Park | 2 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r14 C05 horse stuck when its rider disconnects | 2 | bug | hunt loop | DONE 2026120609 (Codex batch 5) |
+| r14 C06, B01-B05, A01 | 1 | bug | hunt loop | OPEN |
+| r15 A01 Duck Dock view of town ~914k triangles | 2 | lag/leak | hunt loop | OPEN |
+| r15 B01, C02-C04 | 1 | bug | hunt loop | OPEN |
+| r16 C03 classes after hours | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
+| r16 B01-B03 | 1 | bug | hunt loop | OPEN |
+| r17 B01 stale guest pet card says success | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r17 A02, A03, B02, B03 | 1 | bug | hunt loop | OPEN |
+| r18 B01 two ceiling lamps at one spot | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r18 B02 guest stays seated when the host puts the sofa away | 1 | bug | hunt loop | DONE 2026120608 (Codex batch 4) |
+| r18 B03 lamb walks through the combine | 1 | bug | hunt loop | DONE 2026120606: r18 B03 redo on the shared clock (Codex batch 2) |
+| r20 C01 tapping bare Mafia table felt casts a vote | 2 | bug | main chat (Mafia/darts branch) | OPEN |
+| r21 C02 one tap on the Mafia stop icon ends the match, no confirm | 2 | bug | main chat (Mafia/darts branch) | OPEN |
+| r20 B02 watcher sees the darts player sitting in midair | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r19 C02 two library shelves near the entrance can't be read | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
+| r19 B01 toy train cars overlap on bends, r19 B02 Hard obby flag at eye height | 1 | bug | hunt loop | B02 DONE 2026120611 (Codex batch 7); B01 OPEN |
+| r19 A01 Library 21.9k triangles facing the exit, r20 A01 farm ~25k triangles off-screen | 1 | lag/leak | hunt loop | OPEN |
+| r20 B01 teacher floats for watchers, B03 wrong horse coat for watchers, B04 vet dog on floor for watchers, B05 pizza box missing for watchers | 1 | bug | hunt loop | PART DONE 2026120605: B03 horse coat fixed (Codex batch 1); B01, B04, B05 OPEN |
+| r21 B01 swing/slide riders stand still for watchers, B02 salon customer invisible for watchers, B03 floating on apartment stairs for watchers | 1 | bug | hunt loop | DONE 2026120606: r21 B01/B02/B03 (Codex batch 2) |
+| r22 C04 tied Mafia night picks favour the earlier seat, no explanation | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r22 C01 claw Play button on at the daily cap (no coins taken, toast says empty) | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): claw Play off at the daily cap |
+| r22 C02 Pet a friend's pet through the Pet Shop floors | 1 | bug | hunt loop | DONE 2026120604 (same storey only) |
+| r22 B01 claw idle for watchers, B04 ducks feed only for the feeder, B03 shoes in the Duck Dock deck for watchers | 1 | bug | hunt loop | DONE 2026120606: r22 B01/B04/B03 (Codex batch 2) |
+| r18 A02 fade edges still draw while opaque | 1 | lag/leak | hunt loop | OPEN |
+| r23 A01 Market draws all 31.8k shelf triangles facing the door | 1 (lag) | bug | hunt loop | OPEN |
+| r23 A02 town distant scenery 73k tris mostly off-screen | 1 (lag) | bug | hunt loop | OPEN |
+| r23 B04 Christmas Square gifts walk-through | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): presents solid |
+| r23 B05 sidestep seen by friends as a forward walk; B06 sprint seen with walk step rate | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
+| r24 A01 shoreline 20k tris mostly off-screen at the camp, r24 A02 Pet Shop shell 33.9k off-screen | 1 (lag) | bug | hunt loop | OPEN |
+| r23 A01 Market, r23 A02 far scenery | 1 (lag) | bug | hunt loop | OPEN |
+| r23 B04 gifts, B05 sidestep, B06 sprint (watcher view) | 1 | bug | hunt loop | OPEN |
+| r25 C01 bus timetable misses a 4th (Welcome Bus) day | 2 | bug | hunt loop | DONE 2026120605 (whole week listed) |
+| r25 C02 Driver Dot says the free return ends 12:00 | 2 | bug | hunt loop | DONE 2026120605 (says the real time) |
+| r25 C03 Chef's Ciao! card opens over a dance | 2 | bug | hunt loop | DONE 2026120605 (waits until the dance and its score screen are over) |
+| r25 recheck r24 B02: friend's stars blank once (their result came after 1.2 s) | 1 | bug | hunt loop | DONE 2026120606: r25 B02 late stars (Codex batch 2) |
+| r25 recheck r24 B01: duet note now under the banner (Codex expected it by the buttons) | 1 | bug | hunt loop | DONE 2026120606: duet note fixed to the bottom under the buttons |
+| r25 B01 a walking horse passes through jump rails | 1 | bug | hunt loop | DONE 2026120606: rails block walking horses (Codex batch 2) |
+| r25 A01 school classroom furniture drawn when out of view | 1 | lag | hunt loop | OPEN |
+| r25 A02 336 duplicate triangles in the jump props | 1 | lag | hunt loop | DONE 2026120606: duplicates removed (Codex batch 2) |
+| r25 A03 jump field facing town 1.04M triangles | 2 | lag | hunt loop | OPEN |
+| r24 lag far trees + r22 C02 pet same storey + r25 C01-C03 + Codex batch 1: picture verify | - | verify | Codex | OPEN |
+| r20 B01 teacher floats, B04 vet dog on the floor, B05 pizza box missing (watcher views) | 1 | bug | hunt loop | DONE 2026120606 (Codex batch 2) |
+| r26 B04 Mafia ghost sees "Vote time!" without vote controls | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r26 A01 two 168 m town batches ~20.6k tris off-screen (Market Street, Friends Lane) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
+| r26 C01, B01, B02, B03 + r24 B01 + Codex batch 2: picture verify | - | verify | Codex | DONE: round 27 rechecks pass, except r26 C01 iPad Calendar badge (row below) |
+| Codex batch 3 (sent 6 Dec ~04:30): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01-A03, r6 A01, r8 A01, r12 B01, r13 B01 | - | fix | Codex fix worker | DONE: 11 of 12 taken (stamp 2026120607), r13 B01 not taken (save size) |
+| r26 C01 (rest) iPad Calendar home-tile badge stays when the grid opened just before 20:00 and the Pet Show closes | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r27 C01 two friends book the same vet time at once | 2 | bug | hunt loop | DONE (stamp 2026120607): the smaller player id keeps it on both screens, the other is told and picks again |
+| r27 B01 guest stays seated in midair when the host moves the sofa | 1 | bug | Codex fix worker | DONE 2026120608 (Codex batch 4) |
+| r27 B02 friends do not see the cow/hen/pig feeding | 1 | bug | Codex fix worker | DONE 2026120608 (Codex batch 4: cows, pigs, hens on the shared clock) |
+| r27 A01 vet lobby/upstairs furniture 11.5k/7.2k tris off-screen facing the exit | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
+| r27 A02 Café/Bakery/Ice Cream furniture 4.5-11.7k tris off-screen facing the exit | 1 (lag) | lag | hunt loop | OPEN (same: adds pieces) |
+| r27 lag: pet yard splash tub 273k tris, farm stables yard 327k tris in view | 2 (lag) | lag | hunt loop | OPEN (asked Codex round 28 for the top meshes there) |
+| Codex batch 4 (sent 6 Dec ~05:20 Vilnius): r27 B01+r18 B02, r27 B02, r2 A02, r3 A05, r4 A01, r7 A02, r8 A02, r9 A01, r9 A02, r10 A01, r10 A02, r11 A01 | - | fix | Codex fix worker | DONE 2026120608: 9 commits taken (r2 A02, r9 A01, r9 A02 were already done in batch 3) |
+| Codex batch 3 + r27 C01: picture verify | - | verify | Codex | OPEN (round 28 VERIFY) |
+| Codex batch 5 (sent 6 Dec ~06:25 Vilnius, on top of 5f1c5ac): r12 A01, r11 A02, r11 A03, r14 C05, r12 B02, r1 B01, r1 B03, r2 B03, r6 B04, r7 B01, r7 C03, r8 B01 | - | fix | Codex fix worker | DONE 2026120609 (9650d2d, all 12 taken) |
+| Codex batch 6 (sent 6 Dec ~07:25 Vilnius, on top of 9650d2d): r3 C01, r14 C02, r4 C05, r11 C04, r2 B04, r2 B05, r10 C04, r17 B01, r18 B01, r28 C02, r28 B03, r26 C01 rest | - | fix | Codex fix worker | DONE 2026120610: 9 taken; r4 C05, r11 C04 already fixed; r10 C04 design choice (one action per horse), stays OPEN for the owner |
+| Codex batch 4+5 + r28 C01: picture verify | - | verify | Codex | OPEN (round 29 VERIFY) |
+| r28 C01 a friend walking in front hides a photo client, still 5 stars; friend's badge in the photo | 2 | bug | hunt loop | DONE 2026120608 (verify in round 29) |
+| r28 C02 party hat tip cut at the top of a Jump, still 5 stars | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r28 B03 watchers see the pizza box float in front of the chest, hands below it | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
+| r28 B02 watchers lose the salon customer as soon as she stands (no walk out) | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
+| r28 B01 beach sandcastle stages not shared (friend walks through it) | 1 | bug | hunt loop | OPEN |
+| r28 A01 Toy Store 16.1k / Salon 3.6k fixture triangles off-screen facing the exit | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
+| r28 A02 salon wish portrait not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (= r10 A02, Codex batch 4; round 28 played the build before it) |
+| r26 C01 (rest) iPad Calendar tile badge, r3 B01 (rest) Dress up card still clips the pet head close up (round 28 recheck) | 1 | bug | hunt loop | OPEN |
+| Codex batch 6 + r29 C01/C02/A01: picture verify | - | verify | Codex | DONE (round 30: all pass; r2 B04 post moved but a tree still blocks, see r30 B01) |
+| r29 C01 two friends boarding at once get the same bus seat | 2 | bug | hunt loop | DONE 2026120610 (bigger id moves to a free seat, `busTick`) |
+| r29 C02 two friends picking pets a few seconds apart get two separate Pet Shows | 2 | bug | hunt loop | DONE 2026120610 (later host joins the earlier show, `psmTick`) |
+| r29 A01 shared Pet Show stage pets: name textures not freed | 1 | leak | hunt loop | DONE 2026120610 (`mpFreeAv` in `psEnd`) |
+| r29 B01 Tree Park logs: player stands 12-32 cm above the round log near its sides | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
+| Codex batch 7 (sent 6 Dec ~08:20 Vilnius): r29 B01, r16 C03, r19 B02, r5 B02, r11 B02, r10 C06, r23 B05, r23 B06, r28 B02, r7 B05, r1 B02 | - | fix | Codex fix worker | DONE 2026120611: 10 taken (a8d392f); r10 C06 skipped (no bytes left) |
+| Codex batch 7 + r30 A02: picture verify | - | verify | Codex | OPEN (round 31 VERIFY) |
+| r30 C01 Mafia body tap on someone who can't be picked picks a different person | 2 | bug | main chat (Mafia/darts branch) | OPEN |
+| r30 A02 a friend's planting/picking rebuilt their whole house (also while you are indoors) | 2 | lag | hunt loop | DONE 2026120611 (crops in their own group, `laneCrops`) |
+| r30 B01 Tree Park Easy/Medium finish: support tree blocks the straight-ahead view | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
+| r30 B02 shared Pet Show: town rival named differently on two screens when you own a pet with its default name | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
+| r30 B03 parasol placed under a chandelier goes into it (the other order is blocked) | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
+| r30 B04 sideways iPhone: after the bus moves you to another seat, the camera still faces the old window | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
+| r30 A01 Christmas tree bulb materials not freed at New Year | 1 | leak | hunt loop | DONE 2026120612 (Codex batch 8) |
+| Joined file size limit | - | size | owner | DONE: owner raised it to 5.0 MB (6 Dec, kit v7 a573a84f); hunt-fixes 3,101,090 bytes at stamp 2026120613 |
+| Codex batch 8 + r31 C01/B01: picture verify | - | verify | Codex | OPEN (round 32 VERIFY) |
+| r31 C01 two friends tap the same Back Bar stool at once and both sit | 2 | bug | hunt loop | DONE 2026120612 (any seat: the bigger player id stands up, `mpTick`) |
+| r31 B01 host's overlapping rugs flicker after an earlier rug is put away | 2 | bug | hunt loop | DONE 2026120612 (rug levels re-set on remove, `removeHomeItem`) |
+| r31 A01 club darts lane: ~18k club triangles off-screen | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
+| r31 B02 friend's zip-line grip has no links to the cable | 1 | bug | hunt loop | OPEN (batch 9) |
+| r31 B03 beach tennis: watcher sees no racket, ball or coach | 1 | bug | hunt loop | OPEN (batch 9) |
+| r31 B04 Back Bar: friend doesn't see Tony serve | 1 | bug | hunt loop | OPEN (batch 9) |
+| r31 B05 friend sinks into the high bar stool | 1 | bug | hunt loop | OPEN (batch 9) |
+| r31 B06 beach surf: foam stripe detached from the water | 1 | bug | hunt loop | OPEN (batch 9) |
+| r31 Mafia ghost sees "Vote time!" (r26 B04 again) | 1 | bug | main chat (Mafia/darts branch) | OPEN |

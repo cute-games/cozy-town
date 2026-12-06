@@ -105,7 +105,7 @@ function addClItem(it){const L=LOC.client,F=FURN[it.t];if(!F)return null;const g
   g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}if(o.userData&&o.userData.shade&&o.material)o.material.emissiveIntensity=.6;});g.userData.u=it.u;L.items.add(g);
   const rec={it,g,col:null};if(!F.flat&&!F.hang){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:L.ox+R.x1,z1:L.oz+R.z1,x2:L.ox+R.x2,z2:L.oz+R.z2};L.dcols.push(rec.col);}
   CL_ITEMS.set(it.u,rec);return rec;}
-function removeClItem(u){const L=LOC.client,rec=CL_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);if(rec.col){const i=L.dcols.indexOf(rec.col);if(i>=0)L.dcols.splice(i,1);}CL_ITEMS.delete(u);}
+function removeClItem(u){const L=LOC.client,rec=CL_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);mpFreeAv(rec.g);if(rec.col){const i=L.dcols.indexOf(rec.col);if(i>=0)L.dcols.splice(i,1);}CL_ITEMS.delete(u);}
 function enterClient(){const o=S.ds&&S.ds.o;if(!o||CUT||fading)return;const from=CUR.id.startsWith('apt')?{loc:CUR.id,x:P.x,z:P.z,yaw:P.yaw}:{loc:'city',h:o.h};SFX.door();
   fade(()=>{CLRET=from;setLoc('client');dsRoomSetup();const L=LOC.client;P.x=L.ox;P.z=L.oz+CLD-1.2;P.yaw=0;P.pitch=-.15;P.sit=null;bringFollowers();decoStart();dcardUpd(true);jobHud(true);saveLocal();
 });}
@@ -164,7 +164,7 @@ function revPay(){const C=CUT,d=ds(),R=C.rooms.filter(Boolean),st=R.length>1?Mat
   S.dsTotal=(S.dsTotal||0)+R.length;hardEvent('room',R.length);addMsg('cl','cl',`${st>=2.5?'🌟':st>=1.5?'😊':'🙂'} ${C.W.nm} gave you ${String(st).replace('.5','½')} ⭐ for the ${R.map(q=>q.T.n.toLowerCase()).join(' and the ')}. You got ${pay} 🪙!`,{q:1});
   bumpLevel('decor',R.length,true);change();jobHud(true);dcardUpd(true);SFX.coin();if(st>=2.5)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');}
 ACT.revbye=()=>{const C=CUT;if(!C||!C.rev||C.stage!==2)return;closePanel();C.stage=3;C.t3=C.t;C.p.wave=1.3;$('rvStars').hidden=true;};
-function revEnd(){const C=CUT;if(!C||!C.rev)return;scene.remove(C.p.root);CUT=null;document.body.classList.remove('cut');$('rvStars').hidden=true;if(UI.open)closePanel();
+function revEnd(){const C=CUT;if(!C||!C.rev)return;scene.remove(C.p.root);mpFreeAv(C.p.root);CUT=null;document.body.classList.remove('cut');$('rvStars').hidden=true;if(UI.open)closePanel();
   if(LOC.client)LOC.client.hinge.rotation.y=0;for(const u of[...CL_ITEMS.keys()])removeClItem(u);
   const d=ds();setTimeout(()=>toast(d.done>=DS_MAX?`🌟 That's ${DS_MAX} clients! Great job today! More clients tomorrow.`:'🎨 Nice work! A new client will message you soon.',3.6),500);}
 
@@ -236,10 +236,9 @@ function psRivals(){const r=seeded(S.day*53+7),pk=a=>a[Math.floor(r()*a.length)]
     const o={},n=wp([[5,1],[20,2],[35,3],[40,4]]),slots=PSLOTS.map(x=>x[0]).sort(()=>r()-.5).slice(0,n);
     for(const sl of slots)o[sl]=pk(Object.keys(ACCS).filter(k=>ACCS[k].s===sl));
     out.push({type:t,col:pk(T.cols),name,owner:kids[i],outfit:o,style:2+2*n,happy:wp([[1,6],[2,7],[3,8],[3,9],[2,10]])});}
-  const mine=new Set((S.pets||[]).map(d=>d.name));for(const o of out)if(mine.has(o.name)){const n=PET_TYPES[o.type].names.find(x=>!mine.has(x)&&!used.has(x));if(n){used.add(n);o.name=n;}}   /* (picture pass 3: a town pet never has the name of one of yours, so 'Splash' on the stage is your seal, not a capybara; no extra draw: the rest of the day's pets stay the same) */
   return out;}
 const psRot=i=>Math.PI/2+(i===0?-.35:i===3?.35:0);
-function psRefresh(){if(CUT&&CUT.show){PSX.dirty=true;return;}PSX.dirty=false;for(const r of PSX.rivals)scene.remove(r.m.root);PSX.rivals=[];if(!S)return;PSX.rv=psRivals();
+function psRefresh(){if(CUT&&CUT.show){PSX.dirty=true;return;}PSX.dirty=false;for(const r of PSX.rivals){scene.remove(r.m.root);mpFreeAv(r.m.root);}PSX.rivals=[];if(!S)return;PSX.rv=psRivals();
   PSX.rv.forEach((R,i)=>{const r=psModel(R);PSX.rivals.push(r);psHome(r,i);});}
 function psModel(R){const m=makePet(R.type,R.col);addOutfit(m,{outfit:Object.assign({},R.outfit)});m.root.visible=false;scene.add(m.root);
   const tg=label(R.name,.2);tg.position.y=petTagY(R.type);m.root.add(tg);return{R,m,tg,busy:false};}
@@ -319,7 +318,8 @@ function psWaitCard(){const g=PSM.g;if(!g||CUT)return;const sec=Math.max(0,Math.
     ${rest.length?`<p class="note">⏭️ Next show, right after: ${rest.map(x=>esc(x.me?'you':x.peer.nm||'Friend')).join(', ')}${me>=4?' (you!)':''}</p>`:''}`,{bottom:true,lock:true,cls:'psc'});}
 /* every frame: the join card for friends in the park, the countdown, and the start of a shared show */
 function psmTick(dt){if(!S||!MP.peers)return;const now=psSec(),g=PSM.g;
-  if(g&&!CUT){const left=g.t0+PS_JOIN-now,el=$('psCnt');if(el)el.textContent=Math.max(0,Math.ceil(left));
+  if(g&&!CUT){if(g.p&&g.jt===g.t0)for(const a of psFriendsHere()){const s=a.ps;if(s&&s[1]===s[0]&&s[0]<g.t0&&now<s[0]+PS_JOIN-2)g.t0=s[0];}   /* two hosts a moment apart: the later one joins the earlier show (hunt r29 C02) */
+    const left=g.t0+PS_JOIN-now,el=$('psCnt');if(el)el.textContent=Math.max(0,Math.ceil(left));
     if(Math.ceil(left)!==PSM.tk){PSM.tk=Math.ceil(left);if(left<=5&&left>0)SFX.tick();if(UI.open&&$('card').classList.contains('psc')&&!(left<=0))psWaitCard();}
     if(left<=0){if(UI.open)closePanel();psGroupStart();}
     else if(CUR.id!=='city'||(g.p&&g.p.d.sick)){PSM.g=null;if(UI.open&&$('card').classList.contains('psc'))closePanel();toast('🏆 You left the Pet Show.',2.6);}
@@ -561,7 +561,7 @@ function psTapped(g,pos){const C=CUT;C.res[C.round]=g;C.pts+=g;if(PSM.g&&C.ts!=n
   else if(g===1){SFX.pop();popText('Good! ⭐');}else{SFX.tap();popText(pos==null?'Too slow! 🙈':'Oopsie! 🙈');floatText('💦',sp[0],1.3,sp[1],{h:.45});}}
 function psEnd(keep){const C=CUT;if(!C||!C.show)return;const p=C.p,o=PS.out;CUT=null;popDrop();for(const f of FLOATS)f.t=f.life;   /* the show's big words (and any still waiting) end with it (picture pass: 'Oopsie!' followed you to the farm) */
   for(const r of PSX.rivals)r.tg.visible=true;if(!keep)document.body.classList.remove('cut');if(UI.open)closePanel();psCardsDown();trGearOff(C.gearO);
-  for(const x of C.order){if(x.bf){scene.remove(x.bf);x.bf=null;}if(x.own){scene.remove(x.r.m.root);x.r.m.root.traverse(q=>{if(q.isMesh)q.geometry.dispose();});}}PSX.rivals.forEach((r,i)=>psHome(r,i));
+  for(const x of C.order){if(x.bf){scene.remove(x.bf);x.bf=null;}if(x.own){scene.remove(x.r.m.root);mpFreeAv(x.r.m.root);}}PSX.rivals.forEach((r,i)=>psHome(r,i));
   psLicOff(C);
   if(p){p.ps=false;p.m.b.rotation.set(0,0,0);p.m.b.position.set(0,0,0);if(p.m.legs[0])p.m.legs[0].rotation.x=0;p.g.rotation.set(0,p.g.rotation.y,0);p.x=o[0]-.7;p.z=o[1]-.9;p.tx=p.x;p.tz=p.z;p.loc='city';p.d.loc='city';p.d.x=p.x;p.d.z=p.z;p.tag.visible=true;}
   if(keep)return;
@@ -629,17 +629,25 @@ ACT.lic=()=>{SFX.tap();openLicense(false);};
 const CLAW_COST=10,CLAW_FURN=['teddy','unicorn','toybox','robot','racecar','rockinghorse','dollhouse','castle','tulips','sunflower','bonsai','cactus'],GOLD_FURN=['gteddy','gunicorn','gtrophy','gstar'];
 const clawK=()=>LOC.toys&&LOC.toys.cl;
 const tri=v=>{const f=((v%2)+2)%2;return f<1?f:2-f;};
-function clawOpen(){const K=clawK();if(!K||CUT||!S)return;SFX.talk();
+function clawOpen(){const K=clawK();if(!K||CUT||!S)return;SFX.talk();const empty=clawToday()>=CLAW_DAY;
   openPanel(`<div class="hd"><h2>🕹️ Claw machine</h2><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
     ${shutNote('toys')}<p class="line">Catch a capsule and win a prize! 🎁 Every try is <b>${CLAW_COST} 🪙</b>.</p>
     <p class="note">First stop the claw left-right, then front-back, right above a capsule! Capsules have furniture, coins or a level-up inside. A <b>✨ gold capsule</b> has a golden treasure you can't buy anywhere, plus a level-up!</p>
-    <div class="row"><button class="btn butter" data-a="clawgo" ${S.coins<CLAW_COST?'disabled':''}>🕹️ Play! (${CLAW_COST} 🪙)</button></div>${S.coins<CLAW_COST?'<p class="note">Not enough coins yet. '+earnTip()+'</p>':''}`);}
+    <div class="row"><button class="btn butter" data-a="clawgo" ${empty||S.coins<CLAW_COST?'disabled':''}>🕹️ Play! (${CLAW_COST} 🪙)</button></div>${empty?clawEmptyNote:S.coins<CLAW_COST?'<p class="note">Not enough coins yet. '+earnTip()+'</p>':''}`);}
 function clawNew(K){K.x=K.rx;K.z=K.rz;K.y=K.ry;K.open=.1;clawPose(K);
   CUT={claw:1,t:0,st:0,shake:0,stage:'x',K,t0:performance.now(),hold:null,res:null};clawPanel();}
 ACT.clawgo=()=>{const K=clawK();if(!K||CUT||shutBuy('toys')||clawEmpty())return;if(S.coins<CLAW_COST){SFX.no();toast('Not enough coins! 🪙');return;}
   S.coins-=CLAW_COST;SFX.coin();change();closePanel();if(P.ride)stopRide();P.sit=null;document.body.classList.add('cut');$('note').hidden=true;clawNew(K);};
 ACT.clawagain=()=>{const C=CUT;if(!C||!C.claw||shutBuy('toys')||clawEmpty())return;if(S.coins<CLAW_COST){SFX.no();return;}clawTidy(C);S.coins-=CLAW_COST;SFX.coin();change();clawNew(C.K);};
 ACT.clawdone=()=>{const C=CUT;if(!C||!C.claw)return;clawEnd();};
+function clawWire(){const C=CUT;if(CUR.id!=='toys'||!C?.claw||C.stage==='done')return null;const K=C.K,c=C.hold||C.drop;
+  return [K.x,K.y,K.z,K.open].map(n=>Math.round(n*100)/100).concat(c?.g.visible?[c.col,Math.round(c.y*100)/100]:[]);}
+function clawWatch(dt){const K=clawK();if(!K)return;const local=CUT?.claw;
+  const a=CUR.id==='toys'&&!local&&[...MP.peers.values()].sort((a,b)=>a.peer<b.peer?-1:1).find(a=>a.loc==='toys'&&Array.isArray(a.cm)&&a.cm.length>=4&&a.cm.slice(0,4).every(Number.isFinite)&&Math.abs(a.cm[0]-K.mx)<.6&&Math.abs(a.cm[2]-K.mz)<.6);
+  if(!a&&!K.watch)return;const v=a?a.cm:null,c=v&&typeof v[4]==='string'&&HEX.test(v[4])&&Number.isFinite(v[5])?v[4]:null;if(K.showCap&&K.showCap.col!==c){K.g.remove(K.showCap.g);mpFreeAv(K.showCap.g);K.showCap=null;}
+  if(c&&!K.showCap){K.showCap=clawAdd(K,K.x,K.z,c==='#ffcf3f',c);K.caps.pop();}
+  if(!local){const k=v?Math.min(1,dt*14):1;K.x=lerp(K.x,v?v[0]:K.rx,k);K.y=lerp(K.y,v?clamp(v[1],K.lo,K.ry):K.ry,k);K.z=lerp(K.z,v?v[2]:K.rz,k);K.open=lerp(K.open,v?clamp(v[3],.1,.55):.1,k);clawPose(K);}
+  if(K.showCap)K.showCap.g.position.set(K.x,clamp(v[5],.55,K.ry),K.z);K.watch=!!v;}
 function clawPanel(){const C=CUT;
   if(C.stage==='x')openPanel(`<div class="hd"><h2>🕹️ Left or right?</h2><span class="psn">Step 1 of 2</span></div><p class="note">Tap <b>⏹ STOP</b> when the claw is right above a capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⏹ STOP</button></div>`,{bottom:true,lock:true});
   else if(C.stage==='z')openPanel(`<div class="hd"><h2>🕹️ Front or back?</h2><span class="psn">Step 2 of 2</span></div><p class="note">Now tap <b>⬇️ DROP</b> when it's right above the capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⬇️ DROP</button></div>`,{bottom:true,lock:true});
@@ -672,6 +680,7 @@ function clawCut(dt){const C=CUT,K=C.K,L=LOC.toys,t=(C.t+=dt),u=t-C.st,sm=k=>k*k
   clawPose(K);}
 /* 🪙 economy rebalance (30 Oct): at most 10 prizes a game day; a level prize gives the level, no coins */
 const CLAW_DAY=10,clawToday=()=>S.clawDay&&S.clawDay[0]===S.day?S.clawDay[1]:0;
+const clawEmptyNote='<p class="note">🧸 The claw machine is empty for today! New prizes tomorrow.</p>';
 function clawEmpty(){if(clawToday()<CLAW_DAY)return false;SFX.no();toast('🧸 Mr. Toby: “The claw machine is empty for today! New prizes tomorrow.”',3.8);return true;}
 function clawSkill(){const ks=Object.keys(SKILLS).filter(k=>sk(k).lv<MAXLV);return ks.length?pick(ks):null;}
 function clawPrize(cap){const out={};
@@ -689,17 +698,18 @@ function clawPopAnim(u){const C=CUT,K=C.K,Q=C.pop,L=LOC.toys;if(!Q)return;const 
   if(u>=1.05){const v=u-1.05;Q.top.position.y=v*1.3;Q.top.rotation.x=-v*4;Q.bot.position.y=-v*.25;
     if(!C.opened){C.opened=1;const pr=C.prize,F=pr.furn&&FURN[pr.furn],em=F?F.i:pr.sk?SKILLS[pr.sk].i:'🪙',p=Q.g.position;
       floatText(em,L.ox+p.x-.15,p.y+.3,L.oz+p.z,{h:.4,life:2});if(C.won.gold){SFX.rare();for(let i=0;i<5;i++)setTimeout(()=>floatText('✨',L.ox+p.x-.2+rand(-.3,.3),p.y+rand(0,.5),L.oz+p.z+rand(-.5,.5),{h:.26}),i*110);}else SFX.yay();}}}
-function clawResult(){const C=CUT,K=C.K;
+function clawResult(){const C=CUT,K=C.K,empty=clawToday()>=CLAW_DAY;
   if(C.res==='win'&&C.prize){const pr=C.prize,F=pr.furn&&FURN[pr.furn],img=F?thumb(pr.furn,pr.c):'',lines=[];
     if(F)lines.push(`${F.i} <b>${F.n}</b>! It's waiting in 📦 My stuff at home.`);if(pr.coins)lines.push(`🪙 <b>${pr.coins} coins</b>!`);if(pr.sk)lines.push(`${SKILLS[pr.sk].i} <b>${SKILLS[pr.sk].n} +1 level!</b>`);
     while(K.caps.length<14){const s=clawSpot(K);if(!s)break;clawAdd(K,s[0],s[1],Math.random()<.12);}
     openPanel(`<div class="hd"><h2>${pr.gold?'✨ GOLD CAPSULE! ✨':'🎉 You won!'}</h2><div class="chip">🪙 <b>${S.coins}</b></div></div>${img?`<div style="text-align:center"><img class="fth" src="${img}" alt="" style="width:110px;height:110px;object-fit:contain"></div>`:''}<p class="line" style="text-align:center">${lines.join('<br>')}</p>
-      <div class="row"><button class="btn butter" data-a="clawagain" ${S.coins<CLAW_COST?'disabled':''}>🕹️ Play again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>`,{bottom:true,lock:true});return;}
+      <div class="row"><button class="btn butter" data-a="clawagain" ${empty||S.coins<CLAW_COST?'disabled':''}>🕹️ Play again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>${empty?clawEmptyNote:''}`,{bottom:true,lock:true});return;}
   if(C.fell){K.caps.push(C.fell.c);C.fell.c.g.position.set(C.fell.c.x,K.fy,C.fell.c.z);C.fell=null;}
   const msg=C.res==='slip'?'😱 So close! It slipped out of the claw!':pick(['😅 Missed! Try to stop right above a capsule.','🙈 Nothing this time! Aim for the middle of a capsule.','😮 Almost! Watch the claw carefully.']);
   openPanel(`<div class="hd"><h2>${C.res==='slip'?'Oh no!':'No prize this time'}</h2><div class="chip">🪙 <b>${S.coins}</b></div></div><p class="line">${msg}</p>
-    <div class="row"><button class="btn butter" data-a="clawagain" ${S.coins<CLAW_COST?'disabled':''}>🕹️ Try again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>${S.coins<CLAW_COST?'<p class="note">Not enough coins for another try.</p>':''}`,{bottom:true,lock:true});}
-function clawTidy(C){const K=C.K;if(C.pop){K.g.remove(C.pop.g);C.pop=null;}if(C.drop){K.g.remove(C.drop.g);C.drop=null;}if(C.hold){K.caps.push(C.hold);C.hold=null;}if(C.fell){K.caps.push(C.fell.c);C.fell=null;}}
+    <div class="row"><button class="btn butter" data-a="clawagain" ${empty||S.coins<CLAW_COST?'disabled':''}>🕹️ Try again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>${empty?clawEmptyNote:S.coins<CLAW_COST?'<p class="note">Not enough coins for another try.</p>':''}`,{bottom:true,lock:true});}
+function clawTidy(C){const K=C.K;if(C.pop){K.g.remove(C.pop.g);mpFreeAv(C.pop.g);C.pop=null;}if(C.drop){K.g.remove(C.drop.g);mpFreeAv(C.drop.g);C.drop=null;}   /* (hunt r22 A01) the opened capsule and the won one are freed (their shapes; colours are shared) */
+  if(C.hold){K.caps.push(C.hold);C.hold=null;}if(C.fell){K.caps.push(C.fell.c);C.fell=null;}}
 function clawEnd(){const C=CUT;if(!C||!C.claw)return;const K=C.K,L=LOC.toys;clawTidy(C);K.x=K.rx;K.z=K.rz;K.y=K.ry;K.open=.1;clawPose(K);
   CUT=null;document.body.classList.remove('cut');if(UI.open)closePanel();P.x=L.ox+K.mx+1.35;P.z=L.oz+K.mz;const a=psLook(L.ox+K.mx,1.5,L.oz+K.mz);P.yaw=a.yaw;P.pitch=0;change();}
 /* 📚 Teacher job: Mrs. Maple, the school director, texts you which class to teach. Find the room in the school
@@ -723,7 +733,7 @@ function tcTalk(){if(S&&schoolGift())return;   /* 🎈 1 Sep: the teacher's glob
   if(o){const S0=SUBJ[o.subj];toast(`“Your class today is ${S0.n}! ${S0.i} It's ${tcDoor(S0)}. Good luck!”`,3.8);return;}
   if(S&&S.job==='teacher'){toast(tc().done>=TC_MAX?'“You taught all your classes today! Thank you! 🌟”':!isDaytime()?`“No classes at night! 🌙 Work starts at ${DAY_ON}:00. I will message you! ☀️”`:'“No class right now. I will message you when a class needs you! 📱”',3.6);return;}
   toast('“Welcome to Cozy Town School! Want to be a teacher? Ask Rosie for a job! 📚”',3.8);}
-function tcClear(){for(const id in SUBJ){const L=LOC['cl_'+id];if(L&&L.kids){for(const k of L.kids)L.g.remove(k.p.root);L.kids=null;}}}
+function tcClear(room){for(const id in SUBJ){const L=LOC['cl_'+id];if(L&&L.kids&&(!room||room===L)){for(const k of L.kids){L.g.remove(k.p.root);mpFreeAv(k.p.root);}L.kids=null;}}}
 function enterClass(id){const L=LOC['cl_'+id];if(!L||fading)return;SFX.door();
   fade(()=>{setLoc('cl_'+id);P.x=L.ox;P.z=L.oz+3.4;P.yaw=0;P.pitch=0;P.sit=null;if(tcGoing(id))tcSpawn(id);bringFollowers();saveLocal();
     const o=S.job==='teacher'&&S.tc&&S.tc.o;
@@ -741,7 +751,7 @@ function tcSpawn(id){const L=LOC['cl_'+id];if(L.kids)return;const names=TC_NAMES
     const k={p,nm:names[i],i,x,z,warn:0,goof:null,bad:bad.has(i),acc:bad.has(i)?rand(.45,.7):rand(.72,.95),t:Math.random()*9,tag:null,bub:null};tcTag(k);return k;});}
 function tcFov(){const a=innerWidth/innerHeight;return a<1?clamp(2*Math.atan(Math.tan(27*Math.PI/180)/a)*180/Math.PI,78,100):70;}
 function tcBar(h){let e=$('tchBar');if(!h){if(e)e.remove();return;}if(!e){e=document.createElement('div');e.id='tchBar';document.body.appendChild(e);}if(e._h!==h){e.innerHTML=h;e._h=h;}}
-function tcDesk(id){if(!tcHere(id)){SFX.tap();toast(S.job==='teacher'?"This isn't your class today! Check your messages. 📱":"This is the teacher's desk. Want to be a teacher? Ask Rosie for a job! 📚",3.4);return;}
+function tcDesk(id){if(tcHere(id)&&!isDaytime()){toast('School is closed. Come back at 8:00.');return;}if(!tcHere(id)){SFX.tap();toast(S.job==='teacher'?"This isn't your class today! Check your messages. 📱":"This is the teacher's desk. Want to be a teacher? Ask Rosie for a job! 📚",3.4);return;}
   const L=CUR;if(!L.kids)tcSpawn(id);if(P.ride)stopRide();P.sit=null;closePanel();document.body.classList.add('cut','tch');$('note').hidden=true;
   BASEFOV=tcFov();camera.fov=BASEFOV;camera.updateProjectionMatrix();
   CUT={tch:1,t:0,st:0,shake:0,stage:'sit',id,L,kids:L.kids,next:2.5,caught:0,missed:0,oops:0,pile:[],planes:[]};toastOff();
@@ -782,7 +792,7 @@ function tcTap(cx,cy){const C=CUT;if(!C||C.stage!=='lesson')return;const r=rende
   else if(bg&&bgd<R*1.2)tcScold(bg);else if(best&&bd<R)tcScold(best);}
 function tcScold(k){const C=CUT;if(!k.goof){SFX.tap();toast(`😇 ${k.nm} is listening nicely!`,2);return;}
   C.caught++;k.warn=Math.min(3,k.warn+1);tcStop(k);SFX.no();popText(`✋ Stop goofing off, ${k.nm}!`);
-  const b=label('😳',.34);b.position.y=2.0;k.p.root.add(b);setTimeout(()=>k.p.root.remove(b),1300);
+  const b=label('😳',.34);b.position.y=2.0;k.p.root.add(b);setTimeout(()=>{if(k.p.root.parent)mpFreeAv(b);k.p.root.remove(b);},1300);
   if(k.warn===3)setTimeout(()=>{if(CUT&&CUT.tch)toast(`📕 ${k.nm} goofed off 3 times! You can give an F on the homework.`,3.8);},700);}
 /* homework time: everyone stands up, walks to your desk, puts the paper down and goes home */
 function tcHwPlan(){const C=CUT;C.kids.forEach((k,i)=>{const side=k.x<0?-1:k.x>0?1:(i%2?1:-1),ax=k.x+side*.66,sx=side*2.5;
@@ -836,31 +846,31 @@ function tcPaper(){const C=CUT,k=C.kids[C.pi],mk=k.mk,all=mk.every(Boolean);
     <div class="paper">${rows}</div>${foot}`,{lock:true,cls:'tpaper'});}
 const tcOn=()=>{const C=CUT;return!!(C&&C.tch&&C.stage==='grade');};
 ACT.tmk=(i,v)=>{if(typeof i==='string'&&i.includes(':')){const p=i.split(':');i=p[0];v=p[1];}if(!tcOn())return;const C=CUT,k=C.kids[C.pi],q=k.hw[+i];if(!q||k.mk[+i])return;const right=q.ans===q.a;
-  if((v==='ok')!==right){C.oops++;SFX.no();k.hint[+i]=true;tcPaper();return;}
+  if((v==='ok')!==right){if(!k.hint[+i])C.oops++;SFX.no();k.hint[+i]=true;tcPaper();return;}
   k.mk[+i]=v;if(v==='ok')SFX.pop();else SFX.tap();tcPaper();};
 ACT.tkey=()=>{if(!tcOn())return;CUT.key=!CUT.key;SFX.tap();tcPaper();};
 ACT.tgm=()=>{if(!tcOn())return;const k=CUT.kids[CUT.pi];k.minus=!k.minus;SFX.tap();tcPaper();};
 ACT.tgf=()=>{if(!tcOn())return;const k=CUT.kids[CUT.pi];k.giveF=!k.giveF;SFX.tap();tcPaper();};
 ACT.tback=()=>{if(!tcOn()||CUT.pi<=0)return;CUT.pi--;SFX.tap();tcPaper();};
 ACT.tnext=()=>{if(!tcOn())return;const C=CUT,k=C.kids[C.pi];if(!k.mk.every(Boolean))return;k.grade=tcGrade(k);SFX.pop();
-  if(!k.seen){k.seen=true;const pp=C.pile.pop();if(pp)C.L.g.remove(pp);}
+  if(!k.seen){k.seen=true;const pp=C.pile.pop();if(pp){C.L.g.remove(pp);pp.geometry.dispose();}}
   if(C.pi<C.kids.length-1){C.pi++;tcPaper();}else{C.stage='done';C.st=C.t;tcSummary();}};
 ACT.tstop=()=>{if(!tcOn())return;CUT.ask=true;SFX.tap();tcPaper();};
 ACT.tstopn=()=>{if(!tcOn())return;CUT.ask=false;SFX.tap();tcPaper();};
 ACT.tstopy=()=>{if(!tcOn())return;const C=CUT;C.ask=false;for(const k of C.kids){k.hw.forEach((q,i)=>{if(!k.mk[i])k.mk[i]=q.ans===q.a?'ok':'x';});k.grade=tcGrade(k);}
-  for(const pp of C.pile)C.L.g.remove(pp);C.pile=[];C.stage='done';C.st=C.t;SFX.pop();tcSummary();};
+  for(const pp of C.pile){C.L.g.remove(pp);pp.geometry.dispose();}C.pile=[];C.stage='done';C.st=C.t;SFX.pop();tcSummary();};
 
 function tcSummary(){const C=CUT,S0=SUBJ[C.id],eps=C.caught+C.missed,ratio=eps?C.caught/eps:1,stars=clamp(1+(ratio>=.45?1:0)+(ratio>=.8&&C.oops<=2?1:0),1,3),pay=TC_PAY(stars);
   S.coins+=pay;S.tcTotal=(S.tcTotal||0)+1;const d=tc();d.done++;d.o=null;d.wait=rand(25,40);hardEvent('teach',1);qEvent('teach');addXP('read',4);change();saveLocal();
   addMsg('dr','dr',`${stars>=3?'🌟':stars===2?'😊':'🙂'} Thank you for teaching the ${S0.n} class! You got ${'⭐'.repeat(stars)} and ${pay} 🪙. ${stars>=3?'The kids loved it! 🎉':stars===2?'Nice job!':'Next time, stop more kids from goofing off! 💪'}`,{q:1});
   const rows=C.kids.map(k=>`<div class="psrow on"><span class="pji">${k.warn>=3?'📕':k.warn?'⚠️':'😇'}</span><div><b>${esc(k.nm)}</b><i>${k.warn?'goofed off '+k.warn+'×':'listened nicely'}</i></div><span class="pjs tg">${k.grade}</span></div>`).join('');
   SFX.coin();if(stars>=3)setTimeout(()=>SFX.yay(),300);
-  openPanel(`<div class="hd"><h2>🎉 Class finished!</h2><div class="chip">🪙 <b>${S.coins}</b></div></div>${rows}
-    <p class="earn">${'⭐'.repeat(stars)}${'<span style="opacity:.25">⭐</span>'.repeat(3-stars)} · You earned <b>${pay} 🪙</b>!</p>
+  openPanel(`<div class="hd"><h2>🎉 Class finished!</h2><div class="chip">🪙 <b>${S.coins}</b></div></div>
+    <p class="earn">${'⭐'.repeat(stars)}${'<span style="opacity:.25">⭐</span>'.repeat(3-stars)} · You earned <b>${pay} 🪙</b>!</p>${rows}
     <p class="note">✋ You stopped ${C.caught} of ${eps} goof-offs.${C.oops?' You fixed '+C.oops+' grading mistake'+(C.oops>1?'s':'')+'.':' Perfect grading! ✏️'}</p>
-    <div class="row"><button class="btn butter" data-a="tbye">👍 OK!</button></div>`,{bottom:true,lock:true});}
+    <div class="row"><button class="btn butter" data-a="tbye">👍 OK!</button></div>`,{bottom:true,lock:true,cls:'tcres'});}
 ACT.tbye=()=>{const C=CUT;if(!C||!C.tch||C.stage!=='done')return;tcEnd();};
-function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;for(const k of C.kids)L.g.remove(k.p.root);L.kids=null;for(const pl of C.planes)L.g.remove(pl.g);for(const pp of C.pile)L.g.remove(pp);
+function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;tcClear(L);for(const pl of C.planes){L.g.remove(pl.g);mpFreeAv(pl.g);}for(const pp of C.pile){L.g.remove(pp);pp.geometry.dispose();}
   CUT=null;document.body.classList.remove('cut','tch');tcBar(null);if(UI.open)closePanel();resize();P.cy=0;P.x=L.ox;P.z=L.oz-1.8;P.yaw=Math.PI;P.pitch=0;change();jobHud(true);
   const d=tc();setTimeout(()=>toast(d.done>=TC_MAX?'🌟 All your classes are done today! More tomorrow.':'📚 Great job! Mrs. Maple will message you about your next class.',3.6),500);}
 function calHolidayLine(){const d=realDate();let t='';   /* 🎉 the month's holiday, in a line a child understands (run 4, stage 3) */
@@ -890,9 +900,9 @@ function offShot(sc,cam,w,h,clear){const R=THR||(THR={rt:null,buf:null,w:0,h:0,c
   renderer.setRenderTarget(R.rt);renderer.setClearColor(clear||0x000000,clear?1:0);renderer.clear();(RENDER0||renderer.render.bind(renderer))(sc,cam);   /* (the real render, even while a test runs frames without drawing) */renderer.readRenderTargetPixels(R.rt,0,0,w,h,R.buf);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);
   const x=R.cv.getContext('2d'),img=x.createImageData(w,h),row=w*4;for(let y=0;y<h;y++)img.data.set(R.buf.subarray((h-1-y)*row,(h-y)*row),y*row);x.putImageData(img,0,0);return R.cv.toDataURL('image/png');}
 function shotScene(){const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#e6d8f0',.55));const d=new THREE.DirectionalLight('#fff3e0',.48);d.position.set(2.5,5,4);sc.add(d);return sc;}
-function thumb(t,c){const k=t+'|'+(c||'');if(THUMBS.has(k))return THUMBS.get(k);let url='';
-  try{const sc=shotScene(),g=buildFurn(t,c||undefined);sc.add(g);g.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>.3){o.material=m.clone();o.material.emissiveIntensity=m.emissiveIntensity*.35;}});   /* (run 4 finish: in the little picture's light a glowing piece's colour came out white, the seafoam neon sign's tubes; the room's own pieces keep theirs) */const b=new THREE.Box3().setFromObject(g),ct=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
-    const cam=new THREE.PerspectiveCamera(32,1,.05,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(.62,.55,1).normalize(),r/Math.sin(16*Math.PI/180)*1.02);cam.lookAt(ct);url=offShot(sc,cam,144,144);}catch(e){console.warn(e);}
+function thumb(t,c){const k=t+'|'+(c||'');if(THUMBS.has(k))return THUMBS.get(k);let url='',g;const clones=[];
+  try{const sc=shotScene();g=buildFurn(t,c||undefined);sc.add(g);g.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>.3){o.material=m.clone();clones.push(o.material);o.material.emissiveIntensity=m.emissiveIntensity*.35;}});   /* (run 4 finish: in the little picture's light a glowing piece's colour came out white, the seafoam neon sign's tubes; the room's own pieces keep theirs) */const b=new THREE.Box3().setFromObject(g),ct=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
+    const cam=new THREE.PerspectiveCamera(32,1,.05,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(.62,.55,1).normalize(),r/Math.sin(16*Math.PI/180)*1.02);cam.lookAt(ct);url=offShot(sc,cam,144,144);}catch(e){console.warn(e);}finally{if(g)mpFreeAv(g);for(const m of clones)m.dispose();}
   THUMBS.set(k,url);return url;}
 function thumbFill(){cancelAnimationFrame(THF);const run=()=>{const im=[...document.querySelectorAll('#card img[data-th]:not([src])')];if(!im.length)return;const t0=performance.now();
   for(const m of im){const [t,c]=m.dataset.th.split('|'),u=thumb(t,c);if(u){m.src=u;m.parentNode.classList.add('ok');}else m.removeAttribute('data-th');if(performance.now()-t0>12)break;}THF=requestAnimationFrame(run);};THF=requestAnimationFrame(run);}
@@ -982,13 +992,13 @@ function jobTick(dt){
   if(S.job==='photo'){ptTick(dt);if(HELD&&!CUT)HELD.visible=false;return;}   /* 📸 run 4, job 15 */
   if(S.job!=='delivery'){if(HELD&&!CUT)HELD.visible=false;return;}   /* (this line used to hide the whole HUD box, corner map included, every frame for everyone without the pizza job: run 4, item 10) */
   const d=dl(),o=d.o;
-  if(o&&o.st==='carry'&&!CUT&&!TUT&&!AW.on&&!NET.lost&&!(UI.open&&CUR.id==='pizza')){const was=o.left;o.left-=dt;
+  if(o&&o.st==='carry'&&!CUT&&!TUT&&!AW.on&&!NET.lost&&!(UI.open&&(CUR.id==='pizza'||o.flat&&PH.app==='msg'&&PH.chat==='pz'&&phoneOpen()))){const was=o.left;o.left-=dt;
     if(o.lim<1800&&was>30&&o.left<=30){toast('⏰ 30 seconds left! Hurry!',2.6);SFX.late();}
     if(was>0&&o.left<=0){toast("⏰ Oh no, you're late! Bring it anyway, quick!",3.4);SFX.late();}}
   /* waiting inside the Pizzeria when pizza time starts: the shift starts by itself */
   if(!o&&!d.on&&CUR.id==='pizza'&&!dlOff()&&!dlAsk()&&pizzaOpen()&&!UI.open&&!CUT&&!TUT&&!fading&&!$('toast').classList.contains('show')){d.on=true;d.wait=Math.min(d.wait,6);change();jobHud(true);chefSay("Pizza time! 🕛 Welcome to work! 🍕 Wait here, an order will come soon!",[['OK!','close']],0,1);}
   if(!o&&d.on&&!dlOff()&&pizzaOpen()&&!CUT){d.wait-=dt;if(d.wait<=0)newOrder();}
-  if(!o&&d.on&&!d.end&&d.done<DLV_DAY*2&&!pizzaOpen()&&!UI.open&&!CUT&&!TUT&&!CLIMB&&!fading&&!DECO.on&&!CR&&!$('toast').classList.contains('show'))dlShut();
+  if(!o&&d.on&&!d.end&&d.done<DLV_DAY*2&&!pizzaOpen()&&!UI.open&&!CUT&&!TUT&&!CLIMB&&!fading&&!DECO.on&&!CR&&!DANCE.on&&!DANCE.res&&!$('toast').classList.contains('show'))dlShut();   /* (hunt r25 C03) not in the middle of a dance or its score screen */
   if(HELD&&!CUT){HELD.visible=!!(o&&o.st==='carry')&&!DECO.on&&!CR&&CUR.id!=='studio';if(HELD.visible)heldFit();}
 }
 function jobPhone(){let h;

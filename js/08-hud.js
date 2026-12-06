@@ -317,7 +317,7 @@ async function socGot(T,v){const n=++T.gn,L=[];for(const id in v){const m=v[id];
 function socRead(sid){const f=S.soc.fr[sid],T=SOC.th[sid];if(!f||!T||T.top<=(f.r||0))return;f.r=T.top;change();updPhoneBadge();}
 async function socSend(sid,raw){try{const f=S.soc.fr[sid],T=SOC.th[sid],t=socClean(raw,200);if(!socOn()||!f||f.s!=='ok'||!T||!T.tid||!t)return false;
     if(socBad(t)){SFX.no();toast("Let's keep messages friendly and safe 💛",3);return false;}
-    if(performance.now()-SOC.sent<1500){toast('🐢 Slow down a little!',2);return false;}SOC.sent=performance.now();
+    if(performance.now()-SOC.sent<1500){const e=$('socWait');if(e){e.hidden=false;setTimeout(()=>e.hidden=true,1500);}return false;}SOC.sent=performance.now();
     const id=socId();await SOC.ref.child('t/'+T.tid).update({['m/'+id]:{f:T.slot,c:await socEnc(T.key,t),at:socTS()},['x/'+T.slot]:{t:socTS(),id}});return true;}
   catch(e){SFX.no();toast("😕 That message didn't go through. Try again in a moment!",3.2);return false;}}
 function socPrune(r,age){if(!r.orderByKey)return;try{const q=r.orderByKey().limitToFirst(20),cb=s=>{q.off('value',cb);const v=(s&&s.val())||{},old=socNow()-age;for(const id in v)if(v[id]&&+v[id].at<old)r.child(id).remove().catch(()=>{});};q.on('value',cb,()=>{});}catch(e){}}   /* the oldest lines, once per start: old ones go */
@@ -412,7 +412,7 @@ function socChats(){if(!socOn())return'';const fr=S.soc.fr;return Object.keys(fr
   .map(o=>{const u=socUnreadOf(o.k),x=o.m?(o.m.f===o.T.slot?'You: ':'')+(o.T.txt[o.m.id]||'🙈'):'No messages yet';
     return`<button class="chat" data-a="sms:${o.k}"><span class="cav" style="background:#ffd1e3">💗</span><span class="cmid"><b>${esc(fr[o.k].n)}</b><small>${esc(x)}</small></span>${u?`<span class="cbadge">${u}</span>`:''}</button>`;}).join('');}
 const socHd=(back,lbl,t,more)=>`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:${back}" aria-label="${lbl}">‹</button><h3 class="chh">${t}</h3>${more||''}</div>`;
-const socBar=(max,ph,act)=>`<div class="socbar"><input class="inp" id="socIn" maxlength="${max}" placeholder="${ph}" autocomplete="off" enterkeyhint="send" aria-label="${ph}"><button class="btn mint sm" data-a="${act}" aria-label="Send">➤</button></div>`;
+const socBar=(max,ph,act)=>`<div class="socbar">${act==='ssend'?'<small id="socWait" role="status" hidden>🐢 Slow down a little!</small>':''}<input class="inp" id="socIn" maxlength="${max}" placeholder="${ph}" autocomplete="off" enterkeyhint="send" aria-label="${ph}"><button class="btn mint sm" data-a="${act}" aria-label="Send">➤</button></div>`;
 function socBubs(){if(PH.app==='gc'){const L=socShown();return L.length?L.map(m=>{const me=m.s===SOC.me.sid,n=esc(m.n);
       return`<div class="bub ${me?'me':'them gcl'}"${me?'':` data-a="gline:${m.id}" role="button" tabindex="0" aria-label="${n}: more"`}>${me?'':`<b>${n}</b><br>`}${esc(m.t)}<span class="tm">${socTime(m.at)}</span></div>`
         +(PH.gsel===m.id&&!me?`<div class="creply"><p class="ph-sub">🚫 Block ${n}? You will not see what they write any more.</p><button class="btn coral" data-a="ghide:${m.id}">🚫 Block</button><button class="btn white" data-a="gline:">No</button></div>`:'');}).join('')

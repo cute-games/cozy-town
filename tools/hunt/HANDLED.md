@@ -233,3 +233,141 @@ Rechecks: r17 C01 and A01 pass; r17 C02 passes for different kinds, not for two 
 | r18 B01 two ceiling lamps at one spot | yes | 1 | not fixed (grade 1) |
 | r18 B02 guest stays seated when the host puts the sofa away | yes | 1 | not fixed (grade 1) |
 | r18 B03 lamb walks through the combine | yes | 1 | not fixed (grade 1) |
+
+## Rounds 19-21 (handled 5 Dec 23:xx Vilnius, stamp 2026120517)
+Rechecks (round 20): r18 C01, C02, A01 pass; r18 A02 partly (drawing came back during the opaque hold after arrival) -> fixed below.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r19 C01 two players can sit on the same café/library/ice cream/bakery chair | yes: `seatAt` and the café `seat` never asked who sits there | 2 | FIXED: a friend sitting there takes the chair ("Taken by …", like home seats and the club; `pubSeatBy`) |
+| r21 C01 players in different apartment buildings see each other on the same floor; Friends → Go keeps your building | yes: all buildings share the room ids apt1-3, the building was not sent | 2 | FIXED: presence sends the building (`ab`); a friend in another building is not drawn; Go takes you into the friend's building (older friends: as before) |
+| r21 A01 a friend's old body (60 shapes, name tag picture) kept after each outfit change | yes: `mpDropAv` only removed it | 2 | FIXED: `mpFreeAv` frees the old shapes and the tag/bubble pictures (5 rebuilds: 571 geometries, 28 textures each time) |
+| r18 A02 rest: 3D drawn during the opaque hold after arrival | yes | 1 | FIXED (lag): drawing starts with the fade |
+| r19 C03 the flat sand patch blocks walking | yes: collider always on | 1 | FIXED: solid only once a sand stage is built |
+| r21 lag: Flower Shop stands ~67k of 71k triangles | yes | 2 | FIXED (lag): leaf balls 10x8 -> 8x6, blossoms 8x6 -> 6x5 segments: 71,342 -> 48,834 triangles (tools/hunt/LAG.md) |
+| r20 C01 tapping bare Mafia table felt casts a vote | yes | 2 | MAIN CHAT (Mafia rework, claude/mafia-v3): not fixed here |
+| r21 C02 one tap on the Mafia stop icon ends the match, no confirm | yes | 2 | MAIN CHAT (Mafia rework) |
+| r20 B02 watcher sees the darts player sitting in midair | yes | 1 | MAIN CHAT (darts rebuild, claude/darts2) |
+| r19 C02 two library shelves near the entrance can't be read | to check | 1 | not fixed (grade 1), next pass |
+| r19 B01 toy train cars overlap on bends, r19 B02 Hard obby flag at eye height | yes | 1 | not fixed (grade 1) |
+| r19 A01 Library 21.9k triangles facing the exit, r20 A01 farm ~25k triangles off-screen | yes | 1 | lag candidates, next passes |
+| r20 B01 teacher floats for watchers, B03 wrong horse coat for watchers, B04 vet dog on floor for watchers, B05 pizza box missing for watchers | yes (watcher view) | 1 | not fixed (grade 1), next passes: B03 first (`farmPeer` keeps `a.fh`) |
+| r21 B01 swing/slide riders stand still for watchers, B02 salon customer invisible for watchers, B03 floating on apartment stairs for watchers | yes (watcher view) | 1 | not fixed (grade 1), next passes |
+
+## Round 22 (handled 6 Dec 00:xx Vilnius, stamp 2026120601)
+Rechecks: r19 C01, r21 C01, r21 A01 pass; Flower Shop stands look the same; r18 A02 arrival hold passes (fade edges still draw, grade 1); r19 C03 partly (0.31 m block at the centre) -> fixed below.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r22 C03 Friends Go in the Pet Shop lands on floor 1 when the friend is upstairs | yes: `warpTo` never used the friend's height (`a.tcy`) | 2 | FIXED: in the Pet Shop you land on the friend's floor, on a spot of that floor (`psSupport`), else at the friend's spot |
+| r22 A01 claw machine: opened capsule and won capsule shapes kept after Done | yes: `clawTidy` only removed them | 2 | FIXED: `clawTidy` frees their shapes (`mpFreeAv`; colours are shared) |
+| r19 C03 rest: flat sand patch still blocks 0.31 m at its centre | yes: radius .01 + body radius | 1 | FIXED: radius -1 at stage 0 (never pushes) |
+| r22 B02 second-floor card promises "nothing moves" but stair-spot furniture goes to My stuff | yes: wrong words | 1 | FIXED (text): "anything standing where the stairs go is put in My stuff" |
+| r22 lag: capybara 34 spheres of 30x22 segments (42,840 tris per capybara) | yes | 2 | FIXED (lag): 22x16 segments, 22,440 tris per capybara (-20.4k; tools/hunt/LAG.md) |
+| r22 C04 tied Mafia night picks favour the earlier seat, no explanation | yes | 1 | MAIN CHAT (Mafia rework, claude/mafia-v3) |
+| r22 C01 claw Play button on at the daily cap (no coins taken, toast says empty) | yes | 1 | not fixed (grade 1) |
+| r22 C02 Pet a friend's pet through the Pet Shop floors | yes | 1 | not fixed (grade 1) |
+| r22 B01 claw idle for watchers, B04 ducks feed only for the feeder, B03 shoes in the Duck Dock deck for watchers | yes (watcher view) | 1 | not fixed (grade 1) |
+| r18 A02 fade edges still draw while opaque | yes | 1 | not fixed (grade 1, lag only) |
+
+## Round 23 (handled 6 Dec 01:xx Vilnius, stamp 2026120602)
+Rechecks: r22 C03, r22 A01, r19 C03, r22 B02 fixed; capybara looks the same.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r23 B01 home/vet stairs end at a closed door filling the view (owner's checklist) | yes: `stairsIn` ends each flight at a door | 2 | FIXED: every house/vet/friend's-house flight (up and down) ends in an open doorway onto a small landing with a window and the Upstairs/Downstairs sign (`stairEnd`). At night the apartment landings are dim like the stairwell (grade 1) |
+| r23 B02 middle house floors: black area fills half the view on the climb | yes: `hclimb` camera at the seam between the up and down flights | 2 | FIXED: the camera climbs on its own flight (`z1` ±UPG/2 on floors with both) |
+| r23 B03 apartment stairs end at a blank wall | yes: `shaftAt` closed end | 2 | FIXED: apartment flights (up and down) end on the same open landing (`shaftAt` open end + `stairEnd`) |
+| r23 A01 Market draws all 31.8k shelf triangles facing the door | yes: one baked piece | 1 (lag) | WAITS FOR THE OWNER: 7 m pieces cut facing the door 57.3k -> 24.6k and looked the same, but kit E1/N40 allow +10% pieces (10 -> 18); undone |
+| r23 A02 town distant scenery 73k tris mostly off-screen | yes | 1 (lag) | next pass candidate |
+| r23 B04 Christmas Square gifts walk-through | yes | 1 | not fixed (grade 1) |
+| r23 B05 sidestep seen by friends as a forward walk; B06 sprint seen with walk step rate | yes (watcher view) | 1 | not fixed (grade 1); owner's "stiff side walk" item: Codex found the forward gait fine |
+
+## Round 24 (handled 6 Dec 02:xx Vilnius, stamp 2026120603)
+Rechecks: r22 C03, r22 A01, r19 C03, r22 B02, capybara pass. Round 23 fixes were not in the tested build (2026120601): re-check in round 25.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r24 C01 a friend on the beach sees no campsite until the builder sleeps; it vanishes when the builder gets up | yes: `campOn` counted a friend's camp only while they lay in it (`zz`) | 2 | FIXED: presence sends `cp` while my campsite stands; friends see tent, fire, collision and the Sleep/marshmallow actions (old versions still via `zz`) |
+| r24 B02 the same dancer gets 1 star on one duet screen and 5 on the other | yes: the friend's card computed stars from partial counts (≥, —) | 2 | FIXED: each dancer sends their own stars (`dn.ss`, `dnStars`); the friend's card shows those, or no stars row if not known |
+| r24 B01 duet "≥ / dash" note in the top-left corner on a sideways iPhone | yes: the note was outside the header its style targets | 1 | FIXED (one-line move): the note sits under the result buttons |
+| r24 lag: far trees (94-160 m) at town quality | yes | 1 (lag) | FIXED (lag): far trees' leaf balls 12x9/10x8 -> 8x6/7x6 segments; garden spot -21.9k tris (tools/hunt/LAG.md) |
+| r24 A01 shoreline 20k tris mostly off-screen at the camp, r24 A02 Pet Shop shell 33.9k off-screen | yes | 1 (lag) | next-pass candidates (splitting adds pieces: kit E1/N40 limit, like the Market cut) |
+| r23 A01 Market, r23 A02 far scenery | yes | 1 (lag) | A02 partly done above (far trees); Market still waits for the owner's OK |
+| r23 B04 gifts, B05 sidestep, B06 sprint (watcher view) | yes | 1 | not fixed (grade 1) |
+
+## Round 25 (handled 6 Dec 03:xx Vilnius, stamp 2026120605) + Codex fix worker batch 1
+Rechecks: r23 B01-B03 stairs pass; r24 C01 campsite passes; r24 B02 partly (one blank star row: friend's result came late) and r24 B01 (note now under the banner) -> FIXLIST.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r25 C01 timetable misses a 4th (Welcome Bus) service day | yes: `busTabRows` asked `busDays` for 3 days | 2 | FIXED: the whole week |
+| r25 C02 Driver Dot says the free return ends at 12:00 | yes: fixed text | 2 | FIXED: says `S.wb[2]` |
+| r25 C03 Chef's Ciao! card over a dance | yes: `jobTick`/`dlAfter` ignored the dance | 2 | FIXED: waits for `DANCE.on`/`DANCE.res` |
+| r25 B01 horse through jump rails, A01 school furniture off-screen, A02 duplicate rail triangles, A03 jump field 1.04M tris facing town | yes | 1-2 | FIXLIST (B01, A02 sent to Codex batch 2) |
+| Codex batch 1 (11 commits) | reviewed diff by diff | 1 | TAKEN: r22 C01, r23 B04, r7 B04, r9 B01, r9 B02, r9 B03, r4 C03, r3 B03, r7 B03, r11 C05, r20 B03 |
+| Codex batch 1 r18 B03 sheep detour | rejected | 1 | path from each screen's own position: players could disagree; redo in batch 2 |
+| Fix list r22 C02 pet a friend's pet through floors | yes | 1 | FIXED (stamp 2026120604): same storey only |
+
+## Round 26 (handled 6 Dec 04:xx Vilnius, stamp 2026120606) + Codex fix worker batch 2
+Rechecks: r25 C01-C03 pass; r24 B01 duet note still above the buttons on a sideways iPhone; r24 B02 one blank friend star row after a late rematch update.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r26 C01 open Calendar keeps "bring your pet" after the Pet Show closes and shows the old day after midnight; home tile keeps its ! | yes: `calBody` drawn once, `phClock` only refreshed the time | 2 | FIXED: `phClock` redraws the open Calendar (scroll kept) and the home Calendar tile when the day, the show phase or the badge changes |
+| r24 B01 (again) duet note above the buttons on a sideways iPhone | yes: the buttons are fixed to the bottom, the note was not | 1 | FIXED: the note is fixed at the very bottom, the buttons lifted above it (all screens; layout test 844x390, 1180x820, 1366x768: note under the buttons, in view) |
+| r24 B02 (again) friend's stars blank when their result comes late | yes | 1 | FIXED by Codex batch 2 r25 B02 (`dnLateStars`) |
+| r26 B01 Map Places button unreadable in dark mode | yes: the furniture `.mpl` rule gave it the pale ink | 1 | FIXED: `.mp-hd .mpl` dark text |
+| r26 B03 friends' shoes in the beach pier planks | yes: `brAt` 0 at the beach | 1 | FIXED: `brAt` 0.14 on the pier deck (friends and pets) |
+| r26 B02 Look out to sea names a dolphin, sailboat and fish that are never drawn | yes | 1 | FIXED (plain option): the messages name only what is there (waves, crab, gulls, clouds) |
+| r26 B04 a Mafia ghost sees "Vote time!" with nothing to tap | yes | 1 | FOR THE MAIN CHAT (Mafia, claude/mafia-v3) |
+| r26 A01 two 168 m town batches 20.6k tris off-screen at Market Street / Friends Lane | yes | 1 (lag) | FIXLIST: splitting adds pieces (kit E1/N40 limit, like the Market cut) |
+| Codex batch 2 (13 commits, 316f6bb) | reviewed diff by diff | 1 | TAKEN: r25 B02, r25 A02, r25 B01, r20 B01, r20 B04, r20 B05, r21 B01, r21 B02, r21 B03, r22 B03, r18 B03 (sheep on the shared clock), r22 B04, r22 B01 |
+
+## Round 27 (handled 6 Dec 05:xx Vilnius, stamp 2026120607) + Codex fix worker batch 3
+Rechecks: r24 B01 duet note, r24 B02 late stars, r26 B01 Places dark, r26 B02 sea messages, r26 B03 pier height pass; r26 C01 partial (iPad home-tile badge can stay after the Pet Show closes) -> FIXLIST.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r27 C01 two players book the same vet time at once | yes: `ACT.vetbk` only checks presence it already has | 2 | FIXED: `vetTick` sees a friend with the same time; the smaller player id keeps it (same on both screens), the other gets Nurse Penny's "pick another one" and the open Vet app redraws |
+| r27 B01 guest seated in midair after the host moves the sofa | yes | 1 | Codex batch 4 (with r18 B02) |
+| r27 B02 friends don't see cow/hen/pig feeding | yes | 1 | Codex batch 4 |
+| r27 A01 vet, A02 café/bakery/ice cream furniture off-screen | yes | 1 (lag) | FIXLIST: splitting adds pieces (kit E1/N40, owner's OK like the Market) |
+| Codex batch 3 (12 commits, 86b6546) | reviewed diff by diff | 1-2 | TAKEN (11): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01, r5 A02, r5 A03, r6 A01, r8 A01, r12 B01 |
+| Codex batch 3 r13 B01 keep every chat photo | not taken | 2 | the save would carry up to 40 photos (~1 MB+) instead of 4; owner's choice (FIXLIST) |
+
+## Round 28 (handled 6 Dec 06:xx Vilnius, stamp 2026120608) + Codex fix worker batch 4
+Rechecks (played 2026120607, before batch 4): r27 C01 vet race pass; batch 3 pass except r3 B01 (Dress up card still clips the pet head close up) and r13 B01 (not taken, owner's choice); r26 C01 iPad tile still -> FIXLIST; r27 B01/B02 still there on that build (fixed by batch 4, verify in round 29).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r28 C01 a friend walking in front hides a photo client, 5 stars anyway; the friend's badge is in the JPEG | yes: `ptHid` only cast against the place and the clients, not friends; only client badges were hidden | 2 | FIXED: `ptHid` also casts against friends' bodies; friends' name badges hidden for the shot and shown again |
+| r28 A02 salon wish portrait not freed | yes | 1 | FIXED by Codex batch 4 (r10 A02, `hsPic` frees the model) |
+| r28 C02 hat tip cut at the top of a Jump, B03 floating pizza box for watchers, B02 salon customer gone for watchers when she stands, B01 sandcastle not shared | yes (code read: `ptPts` fixed offsets; `mpPose` box offset; `scut` ends at stand-up; `BEACH.stage` local) | 1 | FIXLIST |
+| r28 A01 Toy Store / Salon fixtures off-screen facing the exit | yes | 1 (lag) | FIXLIST: splitting adds pieces (kit E1/N40) |
+| Codex batch 4 (5f1c5ac) | reviewed diff by diff | 1 | TAKEN (9): r27 B01+r18 B02, r27 B02, r3 A05, r4 A01, r7 A02, r8 A02, r10 A01, r10 A02, r11 A01 (r2 A02, r9 A01, r9 A02 were done in batch 3) |
+
+## Pass 6 Dec ~07:20 Vilnius (stamp 2026120609)
+No new hunt round this pass (round 28 handled last pass; round 29 sent now).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| Codex batch 5 (9650d2d) | reviewed diff by diff (house shell key without my own garden: my lot never drew `gd`; `pw` optional presence bit per walking pet; horse returned on rider disconnect; Back Bar note in the card; shop header sticky; note/result/socWait layout; pizza clock paused in the pizza chat; Just me one lane) | 1-2 | TAKEN (12): r12 A01, r11 A02, r11 A03, r14 C05, r12 B02, r1 B01, r1 B03, r2 B03, r6 B04, r7 B01, r7 C03, r8 B01 |
+| Kit N18 after batch 5 (Friends Lane lots not the same on two screens) | yes: r12 A01 dropped my own garden (`gd`) from `laneAssign`, so my lot's data differed from what friends see | 2 | FIXED: `gd` kept in the data; only my own lot's rebuild key leaves it out (my lot never draws `gd`). Quick kit rerun: N18 PASS |
+
+## Pass 6 Dec ~08:20 Vilnius (stamp 2026120610)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| Codex batch 6 (016a63a) | reviewed diff by diff | 1-2 | TAKEN (9): r3 C01 (`petHomeCare`), r14 C02 (horse grid W 628 -> 744), r2 B04, r2 B05, r17 B01, r18 B01, r28 C02, r28 B03, r26 C01 rest. Skipped by Codex: r4 C05, r11 C04 already fixed; r10 C04 design choice (FIXLIST, owner) |
+| r29 C01 two friends boarding in one presence moment share a bus seat, both pay | yes: `busSeat` reads only peers already seated | 2 | FIXED: while waiting at the stop, a seated peer with a smaller id on my seat moves me to a free seat (`busTick`) |
+| r29 C02 two friends picking pets ~3 s apart start two separate Pet Shows | yes: `ACT.psgo` hosts without looking for an open gather | 2 | FIXED: a host who sees an earlier open host show switches to its t0 (`psmTick`); jt stays, so the earlier host is first |
+| r29 A01 shared show stage pets' name textures not freed | yes: `psEnd` disposed geometry only | 1 | FIXED: `mpFreeAv` |
+| r29 B01 Tree Park round logs: footing 12-32 cm above the log near its sides | yes (code: flat top in `tpInside`/`tpTick`) | 1 | FIXLIST, Codex batch 7 |
+| Kit B1 after batch 6: fixture save with a pet staying at home: yard.bw 420 -> 419.2 after load | yes: r3 C01 now drains the bowl for a pet staying inside (the intended fix: the pet uses the bowl) | - | kept; listed in the PR (B1 already fails on main: Rosie's msg.ro) |
+
+## Pass 6 Dec ~09:20 Vilnius (stamp 2026120611)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| Codex batch 7 (a8d392f) | reviewed diff by diff | 1 | TAKEN (10): r29 B01 log footing, r16 C03 class waits for school hours, r19 B02 Hard flag raised, r5 B02 one wrong mark counts once, r11 B02 rug heights, r23 B05/B06 sidestep and sprint for watchers (`zp`/`rn` optional presence), r28 B02 salon customer walks out (`sx`), r7 B05 zip-line handle for watchers, r1 B02 shelf boards inset. Skipped by Codex: r10 C06 (bytes) |
+| r30 C01 Mafia body tap on someone who can't be picked locks in another person | likely (Codex: `mfTapScene` falls back to nearest pickable) | 2 | main chat (claude/mafia-v3): FIXLIST |
+| r30 A02 a friend's crop change rebuilds their whole house | yes: `gd` is part of the house key in `laneRefresh` | 2 | FIXED: crops in their own baked group (`laneCrops`); a crop change rebuilds only that group |
+| r30 B01, B02, B03, B04, A01 | real per report (code paths named) | 1 | FIXLIST |
+
+## Pass 6 Dec ~10:20 Vilnius (stamp 2026120612, shipped as 2026120613 after the main merge)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| Codex batch 8 (766db148) | reviewed diff by diff | 1 | TAKEN (7): r30 A01 bulb materials freed, r30 B03 ceiling check both orders, r30 B04 bus reseat looks out the window (`busLook`), r30 B02 Pet Show rival names same on both screens (removed the rename), r30 B01 finish trees off the landing line, r19 C02 two more library shelves, r10 C04 Ride or feed panel (`ACT.fhorse`). r23 B04 skipped (already fixed) |
+| r31 C01 two friends sit on one Back Bar stool at the same moment | yes: `mfSeatTaken` only checks before sitting; both saw it free | 2 | FIXED: every 0.15 s, if a friend with a smaller id sits on my spot (<0.3 m, `peerSpot`), I stand up with "Taken by" (any seat, not the bus) |
+| r31 B01 host's overlapping rugs flicker | yes: rug height = (index+1)*0.0004 set only when added; putting an earlier item away shifts indexes, so a new rug lands on a kept rug's height | 2 | FIXED: `removeHomeItem` re-sets every rug's height from its index (same as the guest's) |
+| r31 A01, B02-B06 | real per report | 1 | FIXLIST (no bytes left under 3.0 MB) |

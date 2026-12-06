@@ -445,7 +445,12 @@ function openPhone(app,chat){PH.app=app||null;PH.chat=chat||null;PH.jobs=false;i
 const phDate=()=>`${wdName()}${psLeft()?' · 🏆 Pet Show today!':''}`;
 /* 🕐 an open phone keeps its clock right: refreshed with the HUD clock */
 function phClock(){const ph=UI.open&&$('card').querySelector('.phone');if(!ph)return;const c=clockStr(S.time),set=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v;};
-  set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);set(ph.querySelector('.calic i'),c);set(ph.querySelector('.ph-date'),phDate());}
+  set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);set(ph.querySelector('.calic i'),c);set(ph.querySelector('.ph-date'),phDate());set(ph.querySelector('.cal .today span'),skyIc());
+  const k=wdIdx()+','+(isShowDay()?showDone()?2:S.time>=PS_OFF?3:1:0)+','+(psLeft()?1:0);if(ph.dataset.ck&&ph.dataset.ck!==k){   /* (hunt r26 C01) a new day or the Pet Show closing redraws the open Calendar (scroll kept) and the home screen's Calendar tile */
+    const sc=ph.querySelector('.ph-screen'),hd=sc&&sc.querySelector('.ph-hd'),t=$('card').querySelector('[data-a="phapp:cal"]');
+    if(PH.app==='cal'&&sc&&hd){const top=sc.scrollTop;sc.replaceChildren(hd);sc.insertAdjacentHTML('beforeend',calBody());sc.scrollTop=top;}
+    else if(!PH.app&&t)t.innerHTML=`<span class="ic calic" aria-hidden="true"><b>${wdName().slice(0,3).toUpperCase()}</b><i class="tm">${c}</i></span>Calendar${psLeft()?'<span class="badge">!</span>':''}`;}
+  ph.dataset.ck=k;}
 function renderPhone(){if(PH.app==='map'){openMap();return;}if(MAPV.on)mapOff();hardCheck();const a=PH.app,q=S.q,ready=readyCount();let body='';
   if(!a){body=`<div class="ph-clock">${clockStr(S.time)}</div><div class="ph-date">${phDate()}</div>
     <div class="apps"><button class="app" data-a="phapp:msg"><span class="ic" style="background:#5fd4b0">💬</span>Messages${msgUnread()?`<span class="badge">${msgUnread()}</span>`:''}</button><button class="app" data-a="phapp:quest"><span class="ic" style="background:#ffd45c">🏆</span>Quest${ready?`<span class="badge">${ready}</span>`:''}</button>
@@ -471,7 +476,7 @@ function renderPhone(){if(PH.app==='map'){openMap();return;}if(MAPV.on)mapOff();
       return`<div class="qcard"><div class="qtop"><span class="qi">${K.i}</span><div style="flex:1"><div class="qt">${K.n}</div><div class="qd">${K.how}</div></div><div class="sklv">Level<b>${s.lv}</b></div></div><div class="qfoot"><span class="qprog" style="max-width:none"><i style="width:${pct}%"></i></span><span class="qn">${s.lv>=MAXLV?'Max!':s.xp+'/'+need}</span></div></div>`;}).join('');}
     else if(a==='vet'){body=`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:pets" aria-label="Back to my pets">‹</button><h3>🩺 Vet</h3><span class="ph-coins">🪙 ${S.coins}</span></div>`+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
     else{body=hd('🐾 Pets')+(S.pets.map(d=>`<div class="ph-row"><span>${PET_TYPES[petKind(d)].icon} ${esc(d.name)}</span><span class="hearts">${hearts(clamp(Math.round(d.happy/20),0,5))}</span></div>`).join('')||'<p class="ph-sub">Visit the pet shop to adopt a pet!</p>')+(S.pets.length?'<div class="row"><button class="btn sky vetgo" data-a="phapp:vet">🩺 Book the vet</button></div>':'');}}
-  openPanel(`<div class="phone" role="dialog" aria-label="Phone"><div class="ph-status"><span>${clockStr(S.time)}</span><span>${PH.app?"":"🪙 "+S.coins}</span></div><div class="ph-screen">${body}</div><button class="ph-home" data-a="close" aria-label="Close phone"></button></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;}});if(SOCAPP[PH.app])socAfter();
+  openPanel(`<div class="phone" role="dialog" aria-label="Phone"><div class="ph-status"><span>${clockStr(S.time)}</span><span>${PH.app?"":"🪙 "+S.coins}</span></div><div class="ph-screen">${body}</div><button class="ph-home" data-a="close" aria-label="Close phone"></button></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;}});phClock();if(SOCAPP[PH.app])socAfter();
   if(PH.app==='msg'&&PH.chat){const sc=document.querySelector('#card .ph-screen');if(sc){sc.scrollTop=sc.scrollHeight;const q=PH.jobs&&[...sc.querySelectorAll('.bub.them')].pop(),hd=sc.querySelector('.ph-hd');const l=q||[...sc.querySelectorAll('.bub')].pop();if(l){const t=l.getBoundingClientRect().top-sc.getBoundingClientRect().top-(hd?hd.offsetHeight:0)-6;if(q||t<0)sc.scrollTop+=t;}}}}   /* (run 4 finish: a newest message taller than the screen opens at its top: the thank-you photo's top was under the header on a sideways phone) */   /* (the job cards: from Rosie's question down, so on a short screen the first jobs are in view; run 4, stage 3) */
 function jobPhoneLive(){if(PH.app!=='job'||!phoneOpen())return;const b=document.querySelector('#card .ph-job');if(!b)return;const j=jobPhone();if(j!==PH.jobH){PH.jobH=j;b.innerHTML=j;}}   /* an open Job card follows a new booking and the pizza clock; the screen keeps its scroll (hunt r18 C02) */
 ACT.phapp=a=>{PH.app=a||null;PH.chat=null;PH.jobs=false;renderPhone();};
@@ -479,7 +484,8 @@ ACT.nav=id=>setNav(id);
 ACT.mpretry=()=>{MP.tries=Math.max(MP.tries,1);clearTimeout(MP.rt);mpConnect();};ACT.mphelp=()=>{MP.help=!MP.help;renderPhone();};
 ACT.mpgo=i=>{const a=MP.list[+i];if(!a)return;if(a.loc==='home'){goKnock(a.peer);return;}if(a.loc==='visit'){if(MP.me&&a.ho===MP.me)ACT.gohome();else if(a.ho&&MP.peers.has(a.ho))goKnock(a.ho);else toast('🏠 '+a.nm+' is visiting a friend. Try again soon!',3);return;}
   if(a.loc!=='studio'&&busWarp(a.loc==='beach'?'beach':'city',a.nm))return;   /* 🚌 the beach and back: only by bus */
-  if(a.loc==='studio'){toast('👗 '+a.nm+' is changing clothes. Try again soon!',3);return;}if(a.loc==='city'){const sp=citySpot(a);warpTo('city',sp[0],sp[1],a.nm);return;}warpTo(a.loc,a.rx,a.rz,a.nm);};
+  if(a.loc==='studio'){toast('👗 '+a.nm+' is changing clothes. Try again soon!',3);return;}if(a.loc==='city'){const sp=citySpot(a);warpTo('city',sp[0],sp[1],a.nm);return;}if(a.ab&&a.loc.startsWith('apt'))APT.b=a.ab;   /* (hunt r21 C01) the friend's building, so the exit leads out of it */
+  warpTo(a.loc,a.rx,a.rz,a.nm);};
 ACT.mpvisit=i=>{const a=MP.list[+i];if(a)goKnock(a.peer);};
 ACT.mpsay=i=>{mpSay(+i);if(!PH.app)closePanel();};ACT.mpemo=i=>{mpSay(undefined,+i);if(!PH.app)closePanel();};
 ACT.qtab=t=>{PH.tab=t;renderPhone();};
@@ -542,7 +548,7 @@ ACT.fetchpets=()=>{if(!S||!S.pets.length){toast('You don\'t have any pets yet! A
   for(const p of PET_ACTORS)if(!go.includes(p)&&!petAtHome(p.d))petGoHome(p);
   SFX.yay();change();saveLocal();const nm=go.length===1?go[0].d.name:go.length+' pets';toast('🐾 '+nm+' '+(go.length===1?'is':'are')+' right here with you!'+(S.pets.length>go.length?' The others wait at home 🏡':''),3);closePanel();};
 ACT.gohome=()=>{if(CUR.id==='beach'&&!CR){closePanel();if(DECO.on)decoEnd();fade(()=>{const L=LOC.beach,d=DOORS.beach.inside;P.sit=null;P.ride=null;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];P.pitch=0;bringFollowers();saveLocal();busWarp('city');setNav('home',true);});return;}   /* at the beach: back to the boardwalk (home is by bus), and the pink arrow shows the way to your house */
-  closePanel();if(DECO.on)decoEnd();fade(()=>{if(P.horse)farmOff(true);   /* off the horse first: it walks back to the farm (hunt 14 C01) */if(CR){if(CR.av)scene.remove(CR.av.root);CR=null;camera.clearViewOffset();}setLoc('home');const L=LOC.home;P.x=L.ox;P.z=L.oz+DOORS.home.inside[1];P.yaw=0;P.pitch=0;P.sit=null;P.ride=null;
+  closePanel();if(DECO.on)decoEnd();fade(()=>{if(P.horse)farmOff(true);   /* off the horse first: it walks back to the farm (hunt 14 C01) */if(CR){if(CR.av){scene.remove(CR.av.root);mpFreeAv(CR.av.root);}CR=null;camera.clearViewOffset();}setLoc('home');const L=LOC.home;P.x=L.ox;P.z=L.oz+DOORS.home.inside[1];P.yaw=0;P.pitch=0;P.sit=null;P.ride=null;
   $('hud').hidden=false;resize();bringFollowers();saveLocal();toast('Home sweet home! 🏡',2.6);});};
 let WIPE=false;
 ACT.dnopt=v=>{
@@ -728,7 +734,7 @@ function openCreator(mode){if(CR)return;
 function crAvatar(){const old=CR.av;const p=makePerson(lookToPerson(CR.look));p.root.position.set(LOC.studio.ox,0,0);p.root.rotation.y=CR.rot;
   p.root.traverse(o=>{if(o.isMesh&&o.material.side!==THREE.BackSide)o.castShadow=true;});scene.add(p.root);CR.av=p;
   if(CR.tag){if(CR.tag.parent)CR.tag.parent.remove(CR.tag);p.root.add(CR.tag);}
-  if(old)scene.remove(old.root);}
+  if(old){scene.remove(old.root);mpFreeAv(old.root);}}
 function crTag(){if(CR.tag){if(CR.tag.parent)CR.tag.parent.remove(CR.tag);CR.tag.material.map.dispose();CR.tag.material.dispose();}
   const t=label(CR.name||'Your name',.34,CR.name?{fit:false}:{fg:'#a08bb5',fit:false});t.position.y=1.95;CR.tag=t;if(CR.av)CR.av.root.add(t);}
 function renderCreator(){const L=CR.look;
@@ -753,7 +759,7 @@ ACT.crdone=()=>{const n=$('crName'),nm=(n.value||'').trim().slice(0,14);if(!nm){
   closeCreator(()=>{buildPlayerBody();change();if(mode==='intro'){INTRO=2;introStep();}else toast('Looking great, '+S.name+'! ✨');});};
 ACT.crcancel=()=>{closePanel();closeCreator();};
 ACT.mylook=()=>openCreator('edit');
-function closeCreator(cb){if(!CR||CR.closing)return;CR.closing=true;fade(()=>{if(!CR)return;if(CR.av)scene.remove(CR.av.root);camera.clearViewOffset();const pv=CR.prev;CR=null;setLoc(pv.loc);P.x=pv.x;P.z=pv.z;P.yaw=pv.yaw;P.pitch=pv.pitch;$('hud').hidden=false;resize();if(cb)cb();});}
+function closeCreator(cb){if(!CR||CR.closing)return;CR.closing=true;fade(()=>{if(!CR)return;if(CR.av){scene.remove(CR.av.root);mpFreeAv(CR.av.root);}camera.clearViewOffset();const pv=CR.prev;CR=null;setLoc(pv.loc);P.x=pv.x;P.z=pv.z;P.yaw=pv.yaw;P.pitch=pv.pitch;$('hud').hidden=false;resize();if(cb)cb();});}
 function crCam(dt){const w=innerWidth,h=innerHeight,port=w/h<.95,th=Math.tan(15*Math.PI/180);
   const cx=port?w/2:w*.27,cy=port?h*.23:h*.5,W2=2*Math.max(cx,w-cx),H2=2*Math.max(cy,h-cy),frac=port?.36:.64,d=2.3*(H2/h)/(2*th*frac);
   camera.fov=30;camera.aspect=W2/H2;camera.setViewOffset(W2,H2,W2/2-cx,H2/2-cy,w,h);

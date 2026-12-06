@@ -151,7 +151,7 @@ ACT.pzrest=()=>{closePanel();if(!dlAsk())return;dl().end='rest';change();jobHud(
 ACT.pzmore=()=>{if(!dlAsk()){closePanel();return;}if(!pizzaOpen()){dlShut();return;}const d=dl();d.more=1;d.on=true;d.wait=Math.min(d.wait,8);change();jobHud(true);
   chefSay("You absolute maniac! Fine! I'll bake THREE more. Three! And not ONE more!",[['🛵 Yes, Chef!','close']]);};
 /* a delivery is done: the chef calls when the day's pizzas are done or the Pizzeria closed (waits until nothing else is on screen) */
-function dlAfter(bad,n=0){if(!S||S.job!=='delivery')return;if(UI.open||CUT||TUT||fading||$('toast').classList.contains('show')){if(n<150)setTimeout(()=>dlAfter(bad,n+1),800);return;}const d=dl();
+function dlAfter(bad,n=0){if(!S||S.job!=='delivery')return;if(UI.open||CUT||TUT||fading||DANCE.on||DANCE.res||$('toast').classList.contains('show')){if(n<150)setTimeout(()=>dlAfter(bad,n+1),800);return;}const d=dl();
   if(d.done>=DLV_DAY*2&&!d.end){d.end='six';change();jobHud(true);SFX.yay();chefSay("That's it, see ya!",[['👋 Bye, Chef!','close']]);}
   else if(d.on&&!d.end&&!d.o&&!pizzaOpen())dlShut();
   else if(dlAsk())chefAsk();
@@ -280,8 +280,9 @@ $('jobTxt').addEventListener('click',()=>{audioInit();openPhone('job');});
 /* the pizza box you carry */
 let HELD=null;
 const HELD_AT=[.1,-.5,-.95];
-function heldInit(){if(HELD)return;HELD=new THREE.Group();box(HELD,.48,.07,.48,'#ffffff',0,0,0,{ol:.008});box(HELD,.24,.006,.24,'#ff6b6b',0,.07,0,{ol:false});box(HELD,.06,.006,.2,'#ffd45c',.0,.074,0,{ol:false});
-  HELD.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});scene.add(camera);heldHome();}
+function pizzaBox(){const g=new THREE.Group();box(g,.48,.07,.48,'#ffffff',0,0,0,{ol:.008});box(g,.24,.006,.24,'#ff6b6b',0,.07,0,{ol:false});box(g,.06,.006,.2,'#ffd45c',.0,.074,0,{ol:false});
+  g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});return g;}
+function heldInit(){if(HELD)return;HELD=pizzaBox();scene.add(camera);heldHome();}
 function heldHome(){camera.add(HELD);HELD.position.set(...HELD_AT);HELD.rotation.set(.5,-.18,0);HELD.scale.setScalar(1);HELD.visible=false;}
 function heldFit(){if(!HELD||HELD.parent!==camera)return;const k=clamp(camera.aspect/1.25,.5,1);if(Math.abs(HELD.scale.x-k)>.01){HELD.scale.setScalar(k);HELD.position.set(HELD_AT[0]*k,HELD_AT[1],HELD_AT[2]);}}
 /* big words that pop up on the screen (always fit, even on a phone) */
@@ -305,7 +306,7 @@ function startCut(H,ok){const o=dl().o,rare=!!(ok&&o&&o.r),W=ok&&o?oWho(o):pickO
   const tex=peekRoom(g,H);
   const hinge=new THREE.Group();hinge.position.set(-.61,0,.13);g.add(hinge);const pc=shade(H.dc,.12);
   box(hinge,1.22,2.12,.08,H.dc,.61,.15,0,{ol:.015});box(hinge,.8,.55,.02,pc,.61,1.45,.05,{ol:false});box(hinge,.8,.55,.02,pc,.61,.5,.05,{ol:false});sph(hinge,.07,'#ffd45c',1.05,1.1,.07,{ol:.012});
-  if(H.flat){const pm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.28),new THREE.MeshBasicMaterial({map:plateTex(String(H.flat),'#ffffff','#3d2c5e',512,312)}));pm.position.set(.61,1.98,.09);hinge.add(pm);}
+  if(H.flat){const pm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.28),new THREE.MeshBasicMaterial({map:plateTex(String(H.flat),'#ffffff','#3d2c5e',512,312)}));pm.position.set(.61,1.98,.09);hinge.add(pm);tex.push(pm.material.map);}
   const p=makePerson(W.look);g.add(p.root);p.root.position.set(0,.15,-.6);p.root.traverse(o=>o.renderOrder=26);hinge.traverse(o=>o.renderOrder=26);
   if(rare){const tg=label('★ '+W.nm,.26,{bg:'#ffd45c',size:40});tg.position.y=2.02*(W.look.scale||1);tg.material.depthTest=false;tg.renderOrder=20;p.root.add(tg);}
   const sd=H.sd||(H.id==='ap1'?2.1:2.75),to={x:H.x+Math.sin(H.ry)*sd,z:H.z+Math.cos(H.ry)*sd,yaw:H.ry,pitch:-.2};
@@ -370,6 +371,6 @@ function cutSay(){const C=CUT,o=dl().o,W=C.W;let line,extra='',btn='';
   openPanel(`<div class="who" style="--c:${W.look.top}">${C.rare?'⭐ ':''}${esc(W.nm)}</div><p class="line">${esc(line)}</p>${extra}${btn}`,{bottom:true,lock:true});}
 ACT.cutbye=()=>{const C=CUT;if(!C||C.stage!==2)return;closePanel();C.stage=3;C.t3=C.t;C.p.wave=1.2;};
 function endCut(){const C=CUT;if(!C)return;if(C.rev){revEnd();return;}CUT=null;if(UI.open)closePanel();document.body.classList.remove('cut');
-  scene.remove(C.g);C.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});for(const t of C.tex||[])t.dispose();if(HELD){HELD.traverse(o=>o.renderOrder=0);heldHome();}P.pitch=0;[P.x,P.z]=collideXZ(P.x,P.z,.3,CUR);
+  if(HELD){HELD.traverse(o=>o.renderOrder=0);heldHome();}scene.remove(C.g);mpFreeAv(C.g);for(const t of C.tex||[])t.dispose();P.pitch=0;[P.x,P.z]=collideXZ(P.x,P.z,.3,CUR);
   if(C.ok){const bad=!!(C.rare&&C.late);setTimeout(()=>dlAfter(bad),400);}}
 
