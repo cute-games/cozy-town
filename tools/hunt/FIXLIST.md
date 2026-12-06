@@ -154,14 +154,14 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r30 B03 parasol placed under a chandelier goes into it (the other order is blocked) | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
 | r30 B04 sideways iPhone: after the bus moves you to another seat, the camera still faces the old window | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
 | r30 A01 Christmas tree bulb materials not freed at New Year | 1 | leak | hunt loop | DONE 2026120612 (Codex batch 8) |
-| Joined file 2,999,949 bytes after stamp 2026120612 (51 bytes left under 3.0 MB): no more fixes fit; batch 9 not sent. Owner's call: raise the limit, or allow trimming old code comments | - | size | owner | OPEN |
+| Joined file size limit | - | size | owner | DONE: owner raised it to 5.0 MB (6 Dec, kit v7 a573a84f); hunt-fixes 3,101,090 bytes at stamp 2026120613 |
 | Codex batch 8 + r31 C01/B01: picture verify | - | verify | Codex | OPEN (round 32 VERIFY) |
 | r31 C01 two friends tap the same Back Bar stool at once and both sit | 2 | bug | hunt loop | DONE 2026120612 (any seat: the bigger player id stands up, `mpTick`) |
 | r31 B01 host's overlapping rugs flicker after an earlier rug is put away | 2 | bug | hunt loop | DONE 2026120612 (rug levels re-set on remove, `removeHomeItem`) |
 | r31 A01 club darts lane: ~18k club triangles off-screen | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
-| r31 B02 friend's zip-line grip has no links to the cable | 1 | bug | hunt loop | OPEN (no bytes left) |
-| r31 B03 beach tennis: watcher sees no racket, ball or coach | 1 | bug | hunt loop | OPEN (no bytes left) |
-| r31 B04 Back Bar: friend doesn't see Tony serve | 1 | bug | hunt loop | OPEN (no bytes left) |
-| r31 B05 friend sinks into the high bar stool | 1 | bug | hunt loop | OPEN (no bytes left) |
-| r31 B06 beach surf: foam stripe detached from the water | 1 | bug | hunt loop | OPEN (no bytes left) |
+| r31 B02 friend's zip-line grip has no links to the cable | 1 | bug | hunt loop | OPEN (batch 9) |
+| r31 B03 beach tennis: watcher sees no racket, ball or coach | 1 | bug | hunt loop | OPEN (batch 9) |
+| r31 B04 Back Bar: friend doesn't see Tony serve | 1 | bug | hunt loop | OPEN (batch 9) |
+| r31 B05 friend sinks into the high bar stool | 1 | bug | hunt loop | OPEN (batch 9) |
+| r31 B06 beach surf: foam stripe detached from the water | 1 | bug | hunt loop | OPEN (batch 9) |
 | r31 Mafia ghost sees "Vote time!" (r26 B04 again) | 1 | bug | main chat (Mafia/darts branch) | OPEN |

@@ -24,4 +24,4 @@
 - Batch 8 (sent 6 Dec ~09:40 Vilnius, on top of 2eb8cc16, net <= +450 bytes): r30 A01, r30 B03, r30 B04, r30 B02, r30 B01, r19 C02, r10 C04, r23 B04.
 - Batch 8 result (766db148): 7 taken (stamp 2026120612); r23 B04 already done.
 - Hunt round 31 done (d3af42b: 8 finds). Round 32 sent 6 Dec ~10:25 Vilnius (VERIFY batch 8 + r31 C01/B01; Fire Station, Toy Store, Pizzeria and pizza job, beach camp).
-- Batch 9 not sent: 51 bytes left under 3.0 MB (owner's call).
+- Batch 9 not sent this pass (one tab per pass; then the 5.0 MB limit arrived with main): send next pass (r31 B02-B06, A01 + older FIXLIST rows, no byte cap now).

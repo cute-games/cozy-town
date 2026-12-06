@@ -364,7 +364,7 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r30 A02 a friend's crop change rebuilds their whole house | yes: `gd` is part of the house key in `laneRefresh` | 2 | FIXED: crops in their own baked group (`laneCrops`); a crop change rebuilds only that group |
 | r30 B01, B02, B03, B04, A01 | real per report (code paths named) | 1 | FIXLIST |
 
-## Pass 6 Dec ~10:20 Vilnius (stamp 2026120612)
+## Pass 6 Dec ~10:20 Vilnius (stamp 2026120612, shipped as 2026120613 after the main merge)
 | ID | Real? | Grade | Done |
 | --- | --- | ---: | --- |
 | Codex batch 8 (766db148) | reviewed diff by diff | 1 | TAKEN (7): r30 A01 bulb materials freed, r30 B03 ceiling check both orders, r30 B04 bus reseat looks out the window (`busLook`), r30 B02 Pet Show rival names same on both screens (removed the rename), r30 B01 finish trees off the landing line, r19 C02 two more library shelves, r10 C04 Ride or feed panel (`ACT.fhorse`). r23 B04 skipped (already fixed) |
