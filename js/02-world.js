@@ -596,7 +596,7 @@ function buildBeach(){
   bench(st,3,-7,Math.PI/2);colC(L,3,-7,.75);   /* (2 seats, like every bench) */
   busStopBeach(L,st);   /* 🚌 the bus stop by the gate and a ⛺ camp spot */
   buildCourt(L,st);
-  bake(st,true,32);
+  bake(st,true,32,null,4);
   /* the sand castle: every tap adds a part */
   {const C=new THREE.Group();C.position.set(-2,0,3);L.g.add(C);const SD='#e9c88f',SD2='#dcb878',parts=[];for(let i=0;i<6;i++){const p=new THREE.Group();C.add(p);parts.push(p);}
    disc(parts[0],1.7,'#efd29c',0,.01,0,{seg:24});cyl(parts[0],.2,.15,.3,'#ff6b6b',1.75,0,.9,{seg:10,ol:.015});box(parts[0],.06,.36,.04,'#7cc8ff',1.95,0,.45,{rz:.4,ol:.01});box(parts[0],.16,.16,.03,'#7cc8ff',2.03,0,.45,{ol:.01});
