@@ -4,6 +4,10 @@ Still holds: kit lines are never made weaker without the owner's OK (find a cut 
 ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this list on claude/hunt-codex-fixes; Claude reviews and takes them in. Codex also does the picture checks (fix verify, lag before/after).
 | Item | Grade | Kind | Who | Status |
 | --- | ---: | --- | --- | --- |
+| FULL KIT on hunt tip f66d1f0 + main (6 Dec, main chat): P32 the test itself failed: `farmRide` reads `P.horse.h` while `P.horse` is null (TypeError at farmRide); not failing on main. Find why the horse is gone (r?? horse/friend fixes) | 3 | kit fail | hunt loop | OPEN |
+| FULL KIT: P34 cows did not come to the trough (17.5 m -> 17.4 m): the kit calls `farmFeed(x,z,kinds,1.6,'x')` (old 5 args); hunt changed it to `farmFeed(x,z,kinds,msg)` and feeding now runs on the shared clock. Not failing on main. Fix the game or ask the owner before any kit change (kit lines are never made weaker) | 3 | kit fail | hunt loop | OPEN |
+| FULL KIT: P1 save round trip failed (detail cut in the log: rerun `PFU_ONLY=P1 --only pfu` and read `stages/pfu.json`); not failing on main | 3 | kit fail | hunt loop | OPEN |
+| The hunt pass's quick kit does not run the pfu stage: run the full check (or at least `--only pfu`) before asking the owner to merge #97 | - | process | hunt loop | OPEN |
 | r24 C01/B01/B02 fixes (campsite seen by friends, duet stars, duet note): no pictures taken | - | verify | Codex | OPEN |
 | Real iPad/iPhone sizes and two players for every fix | - | verify | Codex bots (simulated); real devices: owner's Try-it-for-real notebook | OPEN |
 | r1 A01-A05 lag (town, farm, Pet Shop, Flower Shop, club) | 2 | lag/leak | hunt loop | OPEN |
