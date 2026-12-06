@@ -1378,7 +1378,7 @@ function laneEndSet(L){const x=laneEnd(),[a,b,c,d,w]=L.laneC;L.laneE.position.x=
 /* a piece of the lane from xa to xb (xb is further west): road, pavements, hedges and street lamps */
 function laneRoad(L,g,xa,xb,lamps){const ROAD='#8c90b4',SIDE='#f3e7df',CURB='#ddcdd0',cx=(xa+xb)/2,len=xa-xb,hx=xa>-85?-80.3:xa-.9;
   flat(g,len,8,ROAD,cx,.02,0);
-  for(const s of[-1,1]){flat(g,len,3,SIDE,cx,.03,s*5.5);box(g,len,.16,.14,CURB,cx,-.08,s*4,{ol:.015});box(g,hx-xb+.9,1.1,.9,'#5fbf74',(hx+xb-.9)/2,0,s*37.5,{ol:.03,cap:.14,capDrop:.095});}
+  for(const s of[-1,1]){flat(g,len,3,SIDE,cx,.03,s*5.5);box(g,len,.16,.14,CURB,cx,-.08,s*4,{ol:.015});box(g,hx-xb+.9,1.1,.9,'#5fbf74',(hx+xb-.9)/2,0,s*37.5,{ol:.03,cap:.22,capDrop:.28});}
   for(let t=xb+2;t<=xa-1;t+=3.2)box(g,1.4,.012,.16,'#ffffff',t,.03,0,{ol:false});
   for(const x of lamps)for(const s of[-1,1]){lampPost(g,x,s*4.55);colC(L,x,s*4.55,.16);}}
 /* what every lot has: a front fence, a little path, a mailbox and a sign. A house, flower beds and a name come with an owner */
