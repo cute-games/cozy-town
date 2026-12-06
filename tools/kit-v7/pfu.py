@@ -254,9 +254,11 @@ P5_JS = r"""()=>{const o={},bad=[];const W={dog:'meat',pug:'meat',pomchi:'meat',
   for(const [v,kind] of [[100,'happy'],[10,'sad'],[10,'sad'],[10,'sad'],[10,'sad'],[10,'sad'],[10,'sad'],[10,'sad']]){d.happy=v;e.sm=null;e.bt=0;petBrain(e,.01,now);seen.add(kind+':'+e.sm);}
   o.moves=[...seen];if(!seen.has('happy:pet.veryHappy'))bad.push('5 hearts: no very happy move');
   if(![...seen].some(x=>/^sad:pet\.unhappy/.test(x)))bad.push('sad: no unhappy body language '+o.moves);
-  openShop('pets');const L=[...document.querySelectorAll('#card .it')].map(b=>b.innerText.replace(/\n/g,' | '));closePanel();
-  o.shop=L.filter(t=>/Meat|Fish|Fruit|treats/.test(t));const F={Meat:'🐶 🦉 🐻 🐍',Fish:'🐱 🦭','Fruit & veggies':'🐰 🐹 🦫 🦆 🐒','Pet treats':'🐾 all love it'};
-  for(const n in F)if(!L.some(t=>t.includes(n)&&t.includes(F[n])))bad.push('shop: '+n+' does not say who loves it');
+  openShop('pets');ACT.shcat('0');const cr=$('card').getBoundingClientRect(),F={Meat:['petfood','🐶'],Fish:['catfood','🐱'],'Fruit & veggies':['bunnyfood','🐰'],'Pet treats':['treat','🐾']};o.shop=[];   /* (rewritten 6 Dec with the owner's OK: the shop shows one visible mark per food, its group's animal, labelled with who loves it) */
+  for(const n in F){const [id,m]=F[n],b=document.querySelector('#card [data-a="buy:'+id+'"]'),k=b&&b.querySelector('.shLove'),r=k&&k.getBoundingClientRect(),cs=k&&getComputedStyle(k),hit=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    const vis=!!(b&&k&&b.offsetParent&&r.width>=8&&r.height>=8&&r.left>=cr.left&&r.right<=cr.right&&r.top>=cr.top&&r.bottom<=cr.bottom&&cs.visibility==='visible'&&cs.display!=='none'&&+cs.opacity>.5&&hit&&k.contains(hit));
+    const ok=vis&&b.innerText.includes(n)&&k.textContent.includes(m)&&k.getAttribute('aria-label')===PET_LOVE[id][1];o.shop.push(n+': '+(ok?'mark '+m+' ('+PET_LOVE[id][1]+')':'no visible mark'));if(!ok)bad.push('shop: '+n+' does not show who loves it');}
+  closePanel();
   const q=QUESTS.spa.steps[0].d;o.quest=q;if(/pet food or cat food/i.test(q))bad.push('quest still says pet food or cat food');
   o.bad=bad;return o;}"""
 async def p5(run, new_wb, FIX):
