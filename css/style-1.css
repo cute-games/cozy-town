@@ -1060,6 +1060,13 @@ body.dtOn #actLbl{font-size:20px!important;padding:4px 14px!important}
 #card.dtres .dnRB.lose .who{background:linear-gradient(#fff3b8,#ffc94d)!important;box-shadow:0 0 24px 6px rgba(255,214,90,.8),0 6px 0 #b9852a!important}
 #card.dtres .dtRC{width:clamp(130px,13vw,170px)!important}#card.dtres .dtRC.win .ribbon{font-size:18px;background:#ffd45c;color:#3d2c5e}
 @media (max-height:500px){#dtHitB{font-size:24px;padding:4px 12px}#dtHitB b{font-size:28px}#dtTip{font-size:18px;padding:1px 14px}.dtFace .r{font-size:10px}}
+/* Darts 2, critic round 8 (6 Dec) */
+#dtHitB{font-size:34px;padding:6px 20px;border-width:5px;border-radius:22px}#dtHitB b{font-size:38px;padding:0 12px}#dtHitB:not(.miss):not(.gold):not(.bull){background:#c9f5df}
+.dtFace .r{opacity:1;color:var(--ink)}
+#dtsCard.side{height:min(46vh,300px)}
+@media (max-height:500px){#dtHitB{font-size:24px}#dtHitB b{font-size:28px}#dtsCard.side{height:48vh}#dtYay{top:30%;left:16%;font-size:30px}}
+#dtPip{left:calc(env(safe-area-inset-left,0px) + 10px);right:auto;top:calc(env(safe-area-inset-top,0px) + 120px);bottom:auto;flex-direction:column;gap:10px}#dtPip canvas{width:min(150px,17vh);height:min(136px,15.5vh)}
+@media (max-height:500px){#dtPip{top:calc(env(safe-area-inset-top,0px) + 56px);gap:6px}#dtPip canvas{width:84px;height:76px}#dtPip i{font-size:12px;min-height:14px}#dtPip b{font-size:11px}}
 #mfTags .mfTag i.rx{position:absolute;left:50%;bottom:100%;font-style:normal;font-size:44px;transform:translateX(-50%);animation:mfRx 2.6s ease-out forwards;pointer-events:none}
 @keyframes mfRx{0%{transform:translate(-50%,10px) scale(.3);opacity:0}15%{transform:translate(-50%,-8px) scale(1.25);opacity:1}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}
 @media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:58px;height:58px;font-size:22px}#mfHud .mfE small{font-size:11px}#mfHud .mfPill{font-size:18px}#mfHud .mfPill i{font-size:14px}#mfTags .mfToks b{height:34px;font-size:20px}}
