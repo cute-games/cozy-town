@@ -2909,10 +2909,10 @@ function farmSheepAt(a,ms,t){if(!t||ms<t||ms>=t+29000)return farmClockIdle(a,ms)
   for(let i=1;i<path.length;i++){const A=path[i-1],B=path[i],dx=B[0]-A[0],dz=B[1]-A[1],d=Math.hypot(dx,dz);if(dist<d){const u=dist/d;return [A[0]+dx*u,A[1]+dz*u,Math.atan2(dx,dz),true];}dist-=d;}
   return back?end:[goal[0],goal[1],Math.atan2(F.x-goal[0],F.z-goal[1]),false,true];}
 /* the feeder and watchers use the same path from the clock, even after joining late */
-function farmActiveFeed(a,ms,F){return F&&ms>=F[3]&&ms<F[3]+29000&&Math.hypot(a.hx-F[1],a.hz-F[2])<24?F:null;}
+function farmActiveFeed(a,ms,F){return F&&ms>=F[3]-1&&ms<F[3]+29000&&Math.hypot(a.hx-F[1],a.hz-F[2])<24?F:null;}
 function farmFeedPose(a,ms,F){if(!F)return farmClockIdle(a,ms);
   const [kind,x,z,t]=F,A=FARM.an.filter(q=>q.type===a.type&&Math.hypot(q.hx-x,q.hz-z)<24),ang=A.indexOf(a)/A.length*TAU,r=FEED_R[kind];
-  const sx=x+Math.cos(ang)*r,sz=z+Math.sin(ang)*r,[hx,hz]=farmClockIdle(a,t),age=(ms-t)/1000,dx=sx-hx,dz=sz-hz,d=Math.hypot(dx,dz),sp=FA_SPD[a.type]*2.2,u=Math.min(1,Math.min(age,14)*sp/(d||1));
+  const sx=x+Math.cos(ang)*r,sz=z+Math.sin(ang)*r,[hx,hz]=farmClockIdle(a,t),ca=(ms-t)/1000,age=ca<14?Math.min(13.9,Math.max(ca,a.fa||0)):ca,dx=sx-hx,dz=sz-hz,d=Math.hypot(dx,dz),sp=FA_SPD[a.type]*2.2,u=Math.min(1,Math.min(age,14)*sp/(d||1));
   const gx=lerp(hx,sx,u),gz=lerp(hz,sz,u);
   if(age<14)return [gx,gz,u<1?Math.atan2(dx,dz):Math.atan2(x-gx,z-gz),u<1,u===1];
   const [ex,ez]=farmClockIdle(a,t+29000),k=clamp((age-14)*sp/(Math.hypot(ex-gx,ez-gz)||1),0,1);
@@ -2921,7 +2921,8 @@ function farmAnimal(a,dt,ms,now){const R=a.m.root,MV=a.lo?{play:()=>null}:COZY_M
   if(a.type==='lab'){MV.play(a.m,'farmdog.sleep',now,{fast:true});return;}
   if(a.st==='back'){const dx=a.hx-a.x,dz=a.hz-a.z,dd=Math.hypot(dx,dz);if(dd<.2){a.st='home';a.ry=a.hry0??a.ry;}else{const s=Math.min(dd,1.5*dt);a.x+=dx/dd*s;a.z+=dz/dd*s;a.ry=angLerp(a.ry,Math.atan2(dx,dz),Math.min(1,dt*4));a.dist=(a.dist||0)+s;
       R.position.set(a.x,0,a.z);R.rotation.y=a.ry;MV.play(a.m,'horse.walk',now,{dist:a.dist,fast:true});return;}}
-  const kind=FEED_TYPES.indexOf(a.type);if(kind>=0){const F=farmActiveFeed(a,ms,FARM.feeds[kind]),[x,z,ry,moving,eat]=farmFeedPose(a,ms,F);a.x=x;a.z=z;a.ry=ry;R.position.set(x,0,z);R.rotation.y=ry;
+  const kind=FEED_TYPES.indexOf(a.type);if(kind>=0){const F=farmActiveFeed(a,ms,FARM.feeds[kind]);if(F){if(a.fF!==F){a.fF=F;a.fa=0;}a.fa+=dt;}   /* (a.fa: time this animal has walked to the food; the clock still wins, so friends match) */
+    const [x,z,ry,moving,eat]=farmFeedPose(a,ms,F);a.x=x;a.z=z;a.ry=ry;R.position.set(x,0,z);R.rotation.y=ry;
     if(a.act&&now>=a.act.t1)a.act=null;if(!F&&a.act){MV.play(a.m,a.act.mv,now-a.act.t0,Object.assign({kind:a.type,fast:true},a.act.o||{}));return;}
     const I=FA_IDLE[a.type],k=Math.floor(now/12+farmHash(a.id)*5)%2,idle=a.type==='pig'&&k&&FARMD.ground.some(g=>g[0]===1&&Math.hypot(g[1]-x,g[2]-z)<g[3])?'pig.roll':I[k];MV.play(a.m,eat?FEED_MV[a.type]:moving?(a.type==='chicken'?(F&&ms>=F[3]&&ms<F[3]+14000?'chicken.run':'chicken.walk'):'farm.walk'):idle,eat?now-F[3]/1000:now%120,{kind:a.type,fast:true,lamb:a.baby,h:.55});return;}
   const trough=FARM.troughs[0];if(a.type==='sheep'&&trough&&Math.hypot(a.hx-trough.x,a.hz-trough.z)<24){const [x,z,ry,moving,eat]=farmSheepAt(a,ms,FARM.sheepAt);a.x=x;a.z=z;a.ry=ry;R.position.set(x,0,z);R.rotation.y=ry;
@@ -3208,7 +3209,7 @@ function farmTargets(out){if(!FARM.on){if(P.horse){const r=P.horse;out.push({x:P
   else{for(const p of FARM.ppl)T.push({x:p.x,z:p.z,r:2.6,icon:'💬',label:'Talk to '+(p.who==='ieva'?'Ieva':'Stan'),act:()=>{SFX.talk();if(p.who==='ieva')farmIeva();else if(FARM.lesson)farmSay('Stan',LESSON_SAY[FARM.lesson.step]);else farmLessonStart();},obj:p.m.root});
     for(const h of FARM.hs){if(h.st!=='home')continue;const d=Math.hypot(P.x-h.x,P.z-h.z);if(d>2.8)continue;
       if(h.kind==='lesson'){if(FARM.lesson&&FARM.lesson.step===0)T.push({x:h.x,z:h.z,r:2.8,icon:'🐴',label:'Get on',act:()=>{farmMount(h,true);FARM.lesson.step=1;FARM.lesson.t=0;farmSay('Stan',LESSON_SAY[1]);},pri:()=>true});continue;}
-      const ride=S.ride.lesson&&farmOpen()&&farmHorseFree(h);T.push(ride||h.kind==='stall'?{x:h.x,z:h.z,r:2.8,icon:'🐴',label:h.kind==='pad'?'Ride or feed':'Ride',act:()=>h.kind==='pad'?openPanel(`<div class="row"><button class="btn mint" data-a="fhorse:r${h.i}">🐴 Ride</button><button class="btn sky" data-a="fhorse:f${h.i}">🥕 Feed</button><button class="btn white" data-a="close">Close</button></div>`,{bottom:true}):farmMount(h)}:{x:h.x,z:h.z,r:2.8,icon:'🥕',label:'Feed the horse',act:()=>farmHandFeed(h)});}
+      const ride=S.ride.lesson&&farmOpen()&&farmHorseFree(h);T.push(ride||h.kind==='stall'?{x:h.x,z:h.z,r:2.8,icon:'🐴',label:'Ride',act:()=>farmMount(h)}:{x:h.x,z:h.z,r:2.8,icon:'🥕',label:'Feed the horse',act:()=>farmHandFeed(h)});}
     for(const a of FARM.an){if(a.type==='lab')continue;const d=Math.hypot(P.x-a.x,P.z-a.z);if(d>2.2)continue;
       T.push({x:a.x,z:a.z,r:2.2,icon:'✋',label:a.type==='horse'?'Pet the foal':'Pet the '+(a.baby?{cow:'calf',sheep:'lamb',pig:'piglet',chicken:'chick'}[a.type]:FA_NAME[a.type]),act:()=>{farmPet(a);if(a.type==='horse')farmSay('Ieva',"She's too little to ride. You can pet her!");}});}
     if(FARM.eggs)T.push({x:FARM.eggs.x,z:FARM.eggs.z,r:2.4,icon:'🥚',label:'Collect eggs',act:farmEggs});
