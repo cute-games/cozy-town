@@ -626,7 +626,7 @@ function castleShow(){const C=BEACH.castle;if(C){C.parts.forEach((p,i)=>p.visibl
 function castleWire(v){if(!Array.isArray(v)||v.length!==3||!Number.isInteger(v[0])||v[0]<0||v[0]>5||!Number.isSafeInteger(v[1])||v[1]>gameMs()+2000||typeof v[2]!=='string'||v[2].length>128)return;
   const old=BEACH.castleAt;if(old&&(v[1]<old[1]||v[1]===old[1]&&(v[2]<old[2]||v[2]===old[2]&&v[0]<=old[0])))return;
   BEACH.castleAt=v;BEACH.stage=v[0];castleShow();}
-function castleSet(n){castleWire([n,Math.max(Math.round(gameMs()),(BEACH.castleAt?.[1]||0)+1),MP.me||'']);}
+function castleSet(n){castleWire([n,Math.max(Math.round(gameMs()),(BEACH.castleAt?.[1]||0)+1),MP.me||'']);bch().castle=BEACH.castleAt;change();saveLocal();}
 function castleTap(){const C=BEACH.castle;if(!C)return;if(!cool('castle',.3)){SFX.tap();return;}
   if(BEACH.stage>=5){castleSet(0);SFX.pop();toast('🌊 Swoosh! A little wave made the sand smooth again. Build a new sand castle!',3);return;}
   castleSet(BEACH.stage+1);SFX.pop();addXP('sport',2);floatText(BEACH.stage>=5?'🏰':'+⭐',C.x,1.9,C.z,{h:.5});
