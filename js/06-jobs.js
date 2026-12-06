@@ -123,7 +123,7 @@ function chefSay(line,btns,lock,wait){const K=KEEPERS.find(k=>k.name==='Chef Bla
 ACT.pzshop=()=>openShop('pizza');
 function chefTalk(){if(S.job!=='delivery'){chefSay("WELCOME to my kitchen! 🔥 I'm Chef Blaze. The BEST pizza in town — I promise! Hungry?",[['🛒 Buy food','pzshop'],['Bye!','close']]);return;}
   const d=dl(),o=d.o;
-  if(o&&o.st==='wait'){pickUp();return;}
+  if(o&&o.st==='wait'){if(!pizzaOpen()){chefSay(pzShutLine());return;}pickUp();return;}
   if(o){const W=oWho(o);chefSay(o.r?`What are you doing back here?! ⭐ ${W.nm} is WAITING! Go, go, GO! 🛵`:`Why are you still here?! ${W.nm} is waiting for that ${o.pz} pizza! GO, GO, GO! 🛵`,[['🛵 Yes, Chef!','close']]);return;}
   if(d.fb){const f=d.fb;d.fb=null;change();chefSay(f==='bad'?"A BAD review?! 😱 Come ON! I know you can be faster than that! Next time: run, run, RUN! 🏃":"A FIVE-star review! 🌟 BEAUTIFUL! That's how we do it in MY kitchen!",[['🔥 Yes, Chef!','close']]);return;}
   if(dlAsk()){chefAsk();return;}
