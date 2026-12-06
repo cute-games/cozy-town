@@ -993,12 +993,73 @@ body:has(#card.dtres) #dtHud{display:none}
 #dtsM b{position:absolute;background:#ff2e7e;border:3px solid #fff;border-radius:5px;box-shadow:0 0 0 2px #3d2c5e}#dtsM.hz b{top:-12px;bottom:-12px;width:12px;margin-left:-6px}#dtsM.vt b,#dtsM.pw b{left:-12px;right:-12px;height:12px;margin-top:-6px}
 #dtTip{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);transform:translateX(-50%);font-size:30px;font-weight:900;color:#ffd45c;white-space:nowrap;text-shadow:-2px -2px 0 #3d2c5e,2px -2px 0 #3d2c5e,-2px 2px 0 #3d2c5e,2px 2px 0 #3d2c5e,0 4px 0 #3d2c5e}
 #dtHitB{position:absolute;transform:translate(-50%,-150%);background:#fff;color:#3d2c5e;border:3px solid #3d2c5e;border-radius:16px;box-shadow:0 4px 0 #3d2c5e;padding:3px 12px;font-weight:900;font-size:18px;white-space:nowrap;display:flex;align-items:center;gap:8px;animation:dtPop .25s cubic-bezier(.2,1.4,.4,1) both}
-#dtHitB b{background:#19c37d;color:#fff;border-radius:999px;padding:0 9px;font-size:22px}#dtHitB.bull{background:#ffd45c}#dtHitB.bull b{background:#e0457f}#dtHitB.miss{background:#eee;color:#777}
+#dtHitB b{background:#19c37d;color:#fff;border-radius:999px;padding:0 9px;font-size:22px}#dtHitB.bull{background:#ffd45c}#dtHitB.bull b{background:#e0457f}#dtHitB.miss{background:#fff;color:#3d2c5e;font-size:20px}
 @keyframes dtPop{from{scale:.4;opacity:0}}
 #card.dtres .dtRC .nm small{font-size:.75em;opacity:.7}#card.dtres .dtRC.draw{border-color:#3f9ad8}#card.dtres .dtRC.draw .ribbon{background:#8fd3ff}
 @media (max-height:500px){#dtTop{top:calc(env(safe-area-inset-top,0px) + 6px);width:min(380px,48vw);padding:2px 6px;border-radius:16px}.dtFace{min-width:64px}.dtFace .nm{font-size:11px;max-width:86px;padding:0 6px}.dtFace .sc{font-size:20px}.dtMid{font-size:12px;gap:2px}.dtMid u{width:11px;height:11px;border-width:2px}
   #dtsCard{width:150px;height:62vh;padding:6px 6px 8px;border-radius:18px}#dtsCard .st{font-size:17px}#dtsCard .st .n{width:24px;height:24px;font-size:14px}#dtsCard .tp{font-size:12px}#dtsM.hz .dtsBar{height:44px}#dtsM.vt .dtsBar,#dtsM.pw .dtsBar{width:50px}
   #dtTip{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);font-size:21px}#dtHitB{font-size:14px;padding:2px 8px}#dtHitB b{font-size:17px}#dtBye{font-size:15px;min-height:40px;padding:2px 12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}}
+/* Darts 2, critic round 2 (6 Dec): meters at a free edge, toasts held while aiming, bigger result lines */
+#dtsCard{top:auto;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:min(460px,52vw);height:96px;padding:6px 14px 8px;flex-direction:row;gap:12px;border-radius:22px}
+#dtsCard .st{flex-direction:column;gap:2px;font-size:17px;min-width:70px}#dtsCard .tp{display:none}
+#dtsCard.vt{left:calc(env(safe-area-inset-left,0px) + 12px);top:50%;bottom:auto;transform:translateY(-50%);width:104px;height:min(56vh,360px);flex-direction:column;gap:4px;padding:8px 6px 10px}
+#dtsCard.vt .st{min-width:0}#dtsM.vt .dtsBar,#dtsM.pw .dtsBar{width:56px}
+body.dtAiming #toast{visibility:hidden}
+body.dtWatch #cross{visibility:hidden}
+.dtFace.empty .nm{background:#b9b1c7}.dtFace.empty .sc{font-size:16px;color:#9a92a8}
+#dtHitB{transform:translate(-50%,-210%);animation:dtPop .25s cubic-bezier(.2,1.4,.4,1) both,dtFade .9s ease-in both}
+@keyframes dtFade{0%,60%{opacity:1}100%{opacity:0}}
+#card.dtres .dtTopLine{display:block;margin-top:6px;background:#ffd45c;color:#3d2c5e;border:3px solid #fff;border-radius:999px;padding:4px 18px;font-size:clamp(17px,2vw,24px);font-weight:900;box-shadow:0 0 18px 4px rgba(255,212,92,.8),0 4px 0 #b9852a}
+#card.dtres .dtRC{width:clamp(140px,15vw,200px)!important;padding:8px 10px!important}#card.dtres .dtRC .sc{font-size:clamp(32px,3.6vw,54px)}
+#card.dtres .dtRC .ribbon{font-size:16px;padding:3px 16px;border:2px solid #3d2c5e;letter-spacing:3px}
+#card.dtres .dtRC.draw .ribbon{background:#2f7fd0;color:#fff;border-color:#fff;box-shadow:0 3px 0 #1d4f85}
+@media (max-height:500px){#dtsCard{height:70px;width:min(400px,50vw)}#dtsCard .st{font-size:14px;min-width:56px}#dtsM.hz .dtsBar{height:40px}#dtsCard.vt{width:84px;height:60vh}#dtsM.vt .dtsBar,#dtsM.pw .dtsBar{width:44px}#card.dtres .dtTopLine{font-size:14px;padding:2px 12px}}
+/* Darts 2, critic round 3 (6 Dec): one slider spot for all three steps, dark mode, watcher HUD */
+#dtsCard,#dtsCard.vt{left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);width:min(500px,56vw);height:92px;flex-direction:row;gap:12px;padding:8px 16px;background:var(--paper);color:var(--ink)}
+#dtsCard .st{flex-direction:column;align-items:center;gap:0;min-width:64px;font-size:16px}#dtsCard .st .n{width:42px;height:42px;font-size:24px;background:#ffd45c;color:#3d2c5e;border:3px solid #3d2c5e}
+#dtsM.hz .g{left:40%;width:20%}#dtsM.pw .g{left:65%;width:15%;top:0;bottom:0;height:auto}#dtsM.vy .dtsBar{background:linear-gradient(90deg,#e6f0ff,#efe8f7)}
+#dtsM.pw .dtsBar,#dtsM.hz.pw .dtsBar{left:4px;right:4px;top:50%;bottom:auto;width:auto;height:58px;transform:translateY(-50%);background:linear-gradient(90deg,#d9f0ff,#fff3b8 55%,#ffc2a8)}
+#dtsM b,#dtsM.hz b{top:-14px;bottom:-14px;width:16px;margin-left:-8px;left:0;right:auto;height:auto;margin-top:0}
+#dtsCard.in{box-shadow:0 6px 0 #3d2c5e,0 0 0 5px #fff,0 0 30px 12px rgba(25,195,125,.85)}#dtsCard.in .g{background:#26e08f}
+#dtTop{background:var(--paper);color:var(--ink)}.dtFace[hidden]{display:none!important}
+body.dtWatch #dtBye{display:none}
+#card.dtres .dtRC .nm{white-space:normal;overflow:visible}#card.dtres .dtRC .nm small{display:block}
+#card.dtres .dnRB .who{font-size:clamp(40px,5.6vw,80px)!important}
+@media (max-height:500px){#dtTop{width:min(300px,38vw);top:calc(env(safe-area-inset-top,0px) + 4px)}#dtsCard,#dtsCard.vt{height:66px;width:min(420px,52vw);padding:4px 10px}#dtsCard .st .n{width:30px;height:30px;font-size:17px}#dtsCard .st{font-size:12px;min-width:44px}#dtsM.pw .dtsBar,#dtsM.hz.pw .dtsBar{height:40px}
+  #card.dtres .dtRC{width:clamp(120px,18vw,160px)!important}#card.dtres .dtRC .sc{font-size:30px}}
+/* Darts 2, critic round 4 (6 Dec): a bigger slider card */
+#dtsCard,#dtsCard.vt{height:112px;width:min(560px,62vw)}#dtsCard .st{font-size:20px;min-width:76px}#dtsCard .st .n{width:50px;height:50px;font-size:28px}#dtsM.hz .dtsBar,#dtsM.pw .dtsBar,#dtsM.hz.pw .dtsBar{height:70px}
+@media (max-height:500px){#dtsCard,#dtsCard.vt{height:72px;width:min(430px,52vw)}#dtsCard .st{font-size:14px;min-width:50px}#dtsCard .st .n{width:32px;height:32px;font-size:18px}#dtsM.hz .dtsBar,#dtsM.pw .dtsBar,#dtsM.hz.pw .dtsBar{height:46px}.dtMid{white-space:nowrap}}
+#dtHitB{transform:translate(0,-50%);font-size:22px}#dtHitB b{font-size:26px}
+/* Darts 2, critic round 5 (6 Dec): Up is a vertical slider beside the board, Power fills up, banners away while playing, watcher close-ups */
+#dtsCard.side{bottom:auto;transform:translateY(-50%);width:104px;height:min(52vh,340px);flex-direction:column;gap:6px;padding:8px 6px 10px}
+#dtsM.vt .dtsBar{top:4px;bottom:4px;left:50%;right:auto;width:58px;height:auto;transform:translateX(-50%)}#dtsM.vt .g{top:40%;height:20%;left:0;right:0;width:auto}
+#dtsM.vt b{left:-14px!important;right:-14px;width:auto;top:50%;bottom:auto;height:16px;margin:-8px 0 0}
+#dtsM.pw b{left:0!important;top:0;bottom:0;height:auto;margin:0;border:0;border-radius:999px;background:linear-gradient(90deg,#ffe08a,#ff8a5c);box-shadow:inset -6px 0 0 #ff2e7e}#dtsM.pw .g{z-index:1;background:rgba(25,195,125,.55);box-shadow:inset 0 0 0 3px #fff}
+#dtYay{left:20%;top:44%}
+body.dtOn #toast,body.dtWatch #toast{visibility:hidden}
+#dtHitB{transform:translate(0,-50%);font-size:24px;padding:4px 14px;border-width:4px}#dtHitB b{font-size:28px}#dtHitB.gold{background:#ffd45c}#dtHitB.miss{background:#d9ecff;color:#3d2c5e}
+#dtPip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;justify-content:center;gap:clamp(40px,24vw,360px);pointer-events:none}
+#dtPip>div{display:flex;flex-direction:column;align-items:center;background:var(--paper);border:4px solid #3d2c5e;border-radius:22px;box-shadow:0 5px 0 #3d2c5e;padding:6px}#dtPip canvas{width:min(150px,18vh);height:min(150px,18vh)}
+#dtPip b{font-weight:900;font-size:15px;color:#fff;background:#1f9c78;border-radius:999px;padding:0 10px;margin-top:3px}#dtPip .l1 b{background:#e0457f}
+#card.dtres .dnRB{top:calc(env(safe-area-inset-top,0px) + 58px)}#card.dtres .dnRB .who{font-size:clamp(30px,4.2vw,60px)!important}#card.dtres .dtTopLine{font-size:clamp(20px,2.4vw,30px)}
+#card.dtres .dtRC .crown{position:absolute;top:-34px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:42px}
+@media (max-height:500px){#dtsCard.side{width:84px;height:62vh}#dtsM.vt .dtsBar{width:44px}#dtHitB{font-size:16px}#dtHitB b{font-size:19px}#dtPip canvas{width:90px;height:90px}#card.dtres .dnRB{top:calc(env(safe-area-inset-top,0px) + 44px)}}
+/* Darts 2, critic round 6 (6 Dec) */
+body.dtAiming #joy,body.dtAiming #moveBtns{visibility:hidden}
+#dtPip canvas{width:min(220px,26vh);height:min(200px,24vh)}#dtPip b{font-size:17px}
+#dtHitB{font-size:26px;padding:5px 16px}#dtHitB b{font-size:30px}
+@media (max-height:500px){#card.dtres .dtRC{width:clamp(104px,15vw,130px)!important;padding:5px 6px!important}#card.dtres .dtRC .sc{font-size:24px}#card.dtres .dtRs b{font-size:14px}#card.dtres .dnRB .who{font-size:24px!important}#card.dtres .dtTopLine{font-size:13px;padding:1px 10px}#dtPip canvas{width:110px;height:100px}#dtHitB{font-size:17px}#dtHitB b{font-size:20px}}
+/* Darts 2, critic round 7 (6 Dec) */
+.dtFace .r{font-size:12px;font-weight:900;opacity:.8;white-space:nowrap}
+.dtMid u{background:transparent;border-color:var(--c);box-shadow:inset 0 0 0 2px #3d2c5e}.dtMid u.used{opacity:1;background:var(--c)}
+#dtTip{background:var(--paper);color:var(--ink);text-shadow:none;border:4px solid #3d2c5e;border-radius:999px;padding:2px 22px;box-shadow:0 5px 0 #3d2c5e;font-size:28px}
+#dtPip i{font-style:normal;font-weight:900;font-size:18px;color:var(--ink);min-height:22px}
+body:has(#card.dtres) #joy,body:has(#card.dtres) #moveBtns,body.dtWatch #joy{visibility:hidden}
+body.dtOn #actLbl{font-size:20px!important;padding:4px 14px!important}
+#card.dtres .dnRB.lose .who{background:linear-gradient(#fff3b8,#ffc94d)!important;box-shadow:0 0 24px 6px rgba(255,214,90,.8),0 6px 0 #b9852a!important}
+#card.dtres .dtRC{width:clamp(130px,13vw,170px)!important}#card.dtres .dtRC.win .ribbon{font-size:18px;background:#ffd45c;color:#3d2c5e}
+@media (max-height:500px){#dtHitB{font-size:24px;padding:4px 12px}#dtHitB b{font-size:28px}#dtTip{font-size:18px;padding:1px 14px}.dtFace .r{font-size:10px}}
 #mfTags .mfTag i.rx{position:absolute;left:50%;bottom:100%;font-style:normal;font-size:44px;transform:translateX(-50%);animation:mfRx 2.6s ease-out forwards;pointer-events:none}
 @keyframes mfRx{0%{transform:translate(-50%,10px) scale(.3);opacity:0}15%{transform:translate(-50%,-8px) scale(1.25);opacity:1}30%{transform:translate(-50%,0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}
 @media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:58px;height:58px;font-size:22px}#mfHud .mfE small{font-size:11px}#mfHud .mfPill{font-size:18px}#mfHud .mfPill i{font-size:14px}#mfTags .mfToks b{height:34px;font-size:20px}}
