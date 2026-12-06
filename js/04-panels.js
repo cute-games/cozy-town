@@ -289,59 +289,71 @@ function shopCats(){const seen=new Set(),out=[];for(const [k,i,n,ids] of SHOP_CA
 const shopCol=k=>{const C=FURN[k].cols;return C&&C.length?C[hashStr(k)%C.length]:null;};   /* each piece shows in one of its own colours, so the shelf is colourful */
 ACT.ccat=k=>{CAT.cat=k;const c=magPages().sec.find(x=>x.id===k);if(c)magGo(c.p>>1);};   /* 📖 an old shelf tab: turns to that section of the magazine */
 /* 📖 ===== UI magazine (6 Dec 2026, owner: "redo the Home shop and furniture control as a furniture magazine; no sliders; the magazine keeps one size across pages").
-   One fixed-size magazine: page 0 is the inside of the closed cover (empty), page 1 the cover, pages 2-3 the contents, then New in!, every shelf of furniture
-   (MAG_N pieces a page), Walls & floor (with the outside colour of the house) and My stuff. Pages turn with the arrows, a swipe or the arrow keys; every page is in
-   the card at once (only the open spread shows), so nothing ever scrolls. CAT.pg = the open spread */
-const MAG_N=4;
-function magPages(){const P=[{k:'blank'},{k:'cover'},{k:'toc',h:0},{k:'toc',h:1}],sec=[];
-  const add=(id,nm,ic,L,k)=>{sec.push({id,nm,ic,p:P.length});if(!L.length)P.push({k,id,nm,ic,L});for(let i=0;i<L.length;i+=MAG_N)P.push({k,id,nm,ic,L:L.slice(i,i+MAG_N)});};
-  const ni=NEWIN_SHOPS.home?newIn('home'):[];if(ni.some(Boolean))add('new','New in','✨',ni.map((it,i)=>it&&{it,i}).filter(Boolean),'new');
-  for(const [k,i,n,L] of shopCats())add(k,n,i,L,'buy');
-  if(P.length%2)P.push({k:'mood'});sec.push({id:'room',nm:'Walls & floor',ic:'🎨',p:P.length});P.push({k:'walls'},{k:'outside'});
-  add('mine','My stuff','📦',S.home.store.map((it,i)=>({it,i})),'mine');if(P.length%2)P.push({k:'back'});
+   One fixed-size magazine, always open on two pages: the inside cover and the cover, the contents, then New in, every shelf of furniture (MAG_N pieces a page; a page
+   with fewer gets a picture), Walls & floor (with the outside colour of the house) and My stuff. Pages turn with the arrows, a swipe or the arrow keys; every page
+   is in the card at once (only the open spread shows), so nothing ever scrolls. CAT.pg = the open spread, CAT.sel = a piece for sale opened big, CAT.mu = a piece of My stuff opened big */
+const MAG_N=4,MAG_FILL=['monstera','floorlamp','teddy','palm','orchid','bigvase','candles','beanbag','tablelamp','bamboo'];
+function magPages(){const P=[{k:'ad'},{k:'cover'},{k:'toc',h:0},{k:'toc',h:1}],sec=[];
+  const add=(id,nm,L,k)=>{sec.push({id,nm,p:P.length});if(!L.length)P.push({k,id,nm,L});for(let i=0;i<L.length;i+=MAG_N)P.push({k,id,nm,L:L.slice(i,i+MAG_N)});};
+  const ni=NEWIN_SHOPS.home?newIn('home'):[];if(ni.some(Boolean))add('new','New in',ni.map((it,i)=>it&&{it,i}).filter(Boolean),'new');
+  for(const [k,,n,L] of shopCats())add(k,n,L,'buy');
+  if(P.length%2)P.push({k:'ad'});sec.push({id:'room',nm:'Walls & floor',p:P.length});P.push({k:'walls'},{k:'outside'});
+  add('mine','My stuff',S.home.store.map((it,i)=>({it,i})),'mine');if(P.length%2)P.push({k:'ad'});
   return{P,sec};}
 const magImg=(t,c,cls)=>`<img class="${cls||'mgTh'}" data-t="${t}" data-c="${c||''}" alt="">`;
-function magPage(pg,n,sec){const hd=t=>`<div class="mgHd"><span>${t}</span></div>`,no=n>1?`<div class="mgNo">${n}</div>`:'';let b='';
+const magCoin=n=>`<span class="mgPr">🪙 ${n}</span>`;
+function magFill(n,cls){const L=MAG_FILL.filter(k=>FURN[k]),a=L[n%L.length],b=L[(n*3+1)%L.length];   /* a little room picture where a page has room left */
+  return`<div class="mgFill ${cls||''}" aria-hidden="true">${magImg(a,FURN[a].cols?shopCol(a):'','mgFa')}${magImg(b===a?L[(n+1)%L.length]:b,'','mgFb')}</div>`;}
+function magPage(pg,n,sec){const hd=t=>`<div class="mgHd">${t}</div>`,no=`<div class="mgNo">${n}</div>`;let b='';
   if(pg.k==='cover'){const seas=['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Autumn','Autumn','Autumn','Winter'][realDate().getMonth()];
     return`<button class="mgCover" data-a="mgo:1" aria-label="Open the magazine"><span class="mgMast">COZY HOME</span><span class="mgIss">${seas} ${realDate().getFullYear()}</span><span class="mgHero">${magImg('sofa','#b79cff','mgBig')}${magImg('floorlamp','','mgSm a')}${magImg('monstera','','mgSm b')}</span><span class="mgTag">Furniture</span></button>`;}
-  if(pg.k==='blank')return'';
+  if(pg.k==='ad')return magFill(n,'big');
   if(pg.k==='toc'){const L=sec.slice(pg.h?Math.ceil(sec.length/2):0,pg.h?sec.length:Math.ceil(sec.length/2));
-    return(pg.h?'':hd('Contents'))+`<div class="mgToc${pg.h?' r':''}">${L.map(c=>`<button class="mgTi" data-a="mgo:${c.p>>1}"><span class="ic">${c.ic}</span><span class="nm">${c.nm}${c.id==='mine'&&S.home.store.length?` <small>${S.home.store.length}</small>`:''}</span><span class="pn">${c.p}</span></button>`).join('')}</div>`+no;}
-  if(pg.k==='mood'||pg.k==='back')return`<div class="mgMood"><span class="mgMast">COZY HOME</span></div>`+no;
-  if(pg.k==='walls')return hd('🎨 Walls & floor')+`<div class="mgSub">Walls</div><div class="mgSw">${WALLS.map(c=>`<button class="sw ${c===S.home.wall?'on':''}" style="background:${c}" data-a="wall:${c}" aria-label="Wall colour"></button>`).join('')}</div>
+    return hd(pg.h?'&nbsp;':'Contents')+`<div class="mgToc">${L.map(c=>`<button class="mgTi" data-a="mgo:${c.p>>1}"><span class="nm">${c.nm}</span><span class="pn">${c.p}</span></button>`).join('')}</div>`+no;}
+  if(pg.k==='walls')return hd('Walls & floor')+`<div class="mgSub">Walls</div><div class="mgSw">${WALLS.map(c=>`<button class="sw ${c===S.home.wall?'on':''}" style="background:${c}" data-a="wall:${c}" aria-label="Wall colour"></button>`).join('')}</div>
     <div class="mgSub">Floor</div><div class="mgFl">${Object.entries(FLOORS).map(([k,f])=>`<button class="btn ${k===S.home.floor?'butter':'white'}" data-a="floor:${k}">${f}</button>`).join('')}</div>`+no;
-  if(pg.k==='outside')return hd('Outside')+`<div class="mgOut"><div class="dots">${HOUSE_COLS.map(([c,f])=>`<button class="dotb${houseColNow()===c?' on':''}" data-a="hcol:${c}" aria-label="${f}"><i style="background:${c}"></i></button>`).join('')}<button class="dotb lane" id="hcLane" data-a="hcol:" aria-label="The lane's own colour"><i style="background:${laneOwnCol()}"></i>🏡</button></div>
-    <input type="range" id="hcHue" min="0" max="360" value="${Math.round(hexHue(houseColNow()))}" aria-label="Any colour"><div class="mgPay"><i id="hcNow" class="hcNow" style="background:${houseColNow()}"></i><span aria-hidden="true">➜</span><i id="hcNew" class="hcNow" style="background:${houseColNow()}"></i><button class="btn mint" id="hcPay" data-a="mhpaint" disabled>🎨</button></div></div>`+no;
-  if(pg.k==='buy')b=pg.L.map(k=>{const F=FURN[k],poor=S.coins<F.p;return`<div class="mgIt${poor?' poor':''}">${F.nu?'<span class="nbadge">NEW</span>':''}<button class="mgPic" data-a="csel:${k}" aria-label="${esc(F.n)}">${magImg(k,shopCol(k))}</button><b class="mgNm">${F.n}</b><div class="mgBy"><span class="mgPr">🪙 ${F.p}</span><button class="btn mint mgBuy" data-a="mbuy:${k}" ${poor?'disabled':''}>Buy</button></div></div>`;}).join('');
-  else if(pg.k==='new')b=pg.L.map(({it,i})=>{const p=niP(it),poor=S.coins<p;return`<div class="mgIt${poor?' poor':''}"><span class="nbadge">NEW</span><span class="mgPic">${it.kind==='furn'?magImg(it.k,it.c):`<span class="em">${it.i}</span>`}</span><b class="mgNm">${esc(it.n)}</b><div class="mgBy"><span class="mgPr">🪙 ${p}</span><button class="btn mint mgBuy" data-a="nbuy:home:${i}" ${poor?'disabled':''}>Buy</button></div></div>`;}).join('');
-  else if(pg.k==='mine')b=pg.L.length?pg.L.map(({it,i})=>`<div class="mgIt mine"><button class="mgPic${sellLocked(it)?' gift':''}" data-a="cplace:${i}">${magImg(furnOf(it),it.sh?'':it.c)}<span class="mgPl">Place</span></button><b class="mgNm">${FURN[furnOf(it)].n}</b><div class="mgBy">${canRecol(it)?`<button class="btn white recb" data-a="crecol:${i}" aria-label="New colour">🎨</button>`:''}${sellBtn(it,'csell:','data-a',i)}</div></div>`).join(''):'<div class="mgEmpty">📦</div>';
-  return hd(pg.ic+' '+pg.nm)+`<div class="mgGrid">${b}</div>`+no;}
-function magDetail(){const F=FURN[CAT.sel],poor=S.coins<F.p;
-  return`<div class="mgDet"><div class="mgPg L"><div class="mgDetPic">${magImg(CAT.sel,CAT.col,'mgTh big')}</div></div><div class="mgPg R"><div class="mgHd"><span>${F.n}</span></div><div class="mgPr big">🪙 ${F.p}</div>
+  if(pg.k==='outside'){const pick=HP.pick===undefined?houseCol():HP.pick,show=pick||laneOwnCol(),cost=pick&&pick!==houseCol()?PAINT_PRICE:0,chg=pick!==houseCol();
+    return`<div class="mgHd">Outside<svg class="mgHouse" viewBox="0 0 40 36" aria-hidden="true"><path d="M4 17L20 4l16 13v17H4z" fill="${show}" stroke="#3d2c5e" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 34V24h8v10" fill="#fff" stroke="#3d2c5e" stroke-width="2"/></svg></div>
+      <div class="mgOut">${HOUSE_COLS.map(([c,f])=>`<button class="mgDot${show===c?' on':''}" style="background:${c}" data-a="mhcol:${c}" aria-label="${f}"></button>`).join('')}<button class="mgDot lane${!pick?' on':''}" style="background:${laneOwnCol()}" data-a="mhcol:" aria-label="The lane's own colour"></button>
+      ${chg?`<button class="btn mint mgPaint" data-a="mhpaint" ${S.coins<cost?'disabled':''}>Paint${cost?' '+magCoin(cost):''}</button>`:''}</div>`+no;}
+  const L=pg.L,k=L.length;
+  if(pg.k==='buy')b=L.map(t=>{const F=FURN[t],poor=S.coins<F.p;return`<div class="mgIt${poor?' poor':''}"><button class="mgPic" data-a="csel:${t}" aria-label="${esc(F.n)}">${magImg(t,shopCol(t))}${F.nu?'<span class="mgNew">NEW</span>':''}</button><b class="mgNm">${F.n}</b><div class="mgBy">${magCoin(F.p)}<button class="btn mint mgBuy" data-a="mbuy:${t}" ${poor?'disabled':''}>Buy</button></div></div>`;}).join('');
+  else if(pg.k==='new')b=L.map(({it,i})=>{const p=niP(it),poor=S.coins<p;return`<div class="mgIt${poor?' poor':''}"><span class="mgPic">${it.kind==='furn'?magImg(it.k,it.c):`<span class="em">${it.i}</span>`}<span class="mgNew">NEW</span></span><b class="mgNm">${esc(it.n)}</b><div class="mgBy">${magCoin(p)}<button class="btn mint mgBuy" data-a="nbuy:home:${i}" ${poor?'disabled':''}>Buy</button></div></div>`;}).join('');
+  else if(pg.k==='mine')b=L.map(({it,i})=>`<div class="mgIt"><button class="mgPic${sellLocked(it)?' gift':''}" data-a="mmi:${it.u}" aria-label="${esc(FURN[furnOf(it)].n)}">${magImg(furnOf(it),it.sh?'':it.c)}</button><b class="mgNm">${FURN[furnOf(it)].n}</b><button class="btn mint mgPlace" data-a="cplace:${i}">Place</button></div>`).join('');
+  return hd(pg.nm)+`<div class="mgGrid n${k}">${b}${k<MAG_N?magFill(n,k?'':'all'):''}</div>`+no;}
+function magDetail(){if(CAT.mu){const i=S.home.store.findIndex(x=>x.u===CAT.mu),it=S.home.store[i];if(!it){CAT.mu=null;return'';}const F=FURN[furnOf(it)],sp=sellPrice(it),arm=SELL.u===it.u&&performance.now()-SELL.t<3000;
+    return`<div class="mgDet"><div class="mgPg L"><div class="mgDetPic">${magImg(furnOf(it),it.sh?'':it.c,'mgTh big')}</div></div><div class="mgPg R"><div class="mgHd">${F.n}</div>
+      <button class="btn mint mgPlace big" data-a="cplace:${i}">Place</button>
+      ${canRecol(it)?`<div class="mgSub">Colour ${magCoin(RECOL_P)}</div><div class="swrow">${F.cols.map(c=>`<button class="sw ${c===it.c?'on':''}" style="background:${c}" data-a="mrecol:${c}" aria-label="Colour" ${c===it.c||S.coins<RECOL_P?'disabled':''}></button>`).join('')}</div>`:''}
+      <div class="row">${sp?`<button class="btn ${arm?'coral':'white'}" data-a="csell:${i}">${arm?'Sure?':'Sell'} ${magCoin(sp)}</button>`:''}<button class="btn white" data-a="cback">Back</button></div></div></div>`;}
+  if(!CAT.sel)return'';const F=FURN[CAT.sel],poor=S.coins<F.p;
+  return`<div class="mgDet"><div class="mgPg L"><div class="mgDetPic">${magImg(CAT.sel,CAT.col,'mgTh big')}</div></div><div class="mgPg R"><div class="mgHd">${F.n}</div><div class="mgPr big">🪙 ${F.p}</div>
     ${F.cols?`<div class="swrow">${F.cols.map(c=>`<button class="sw ${c===CAT.col?'on':''}" style="background:${c}" data-a="ccol:${c}" aria-label="Colour"></button>`).join('')}</div>`:''}
-    <div class="row"><button class="btn mint" data-a="cbuy" ${poor?'disabled':''}>Buy</button><button class="btn white" data-a="cback">Back</button></div>${poor?`<p class="mgPoor">🪙 ${F.p-S.coins} more</p>`:''}</div></div>`;}
+    <div class="row"><button class="btn mint" data-a="cbuy" ${poor?'disabled':''}>Buy</button><button class="btn white" data-a="cback">Back</button></div></div></div>`;}
 function openCatalog(tab){if(tab==='mine'||tab==='room'){const m=magPages();const c=m.sec.find(x=>x.id===tab);if(c)CAT.pg=c.p>>1;}else if(CAT.pg==null)CAT.pg=0;
-  CAT.tab='buy';CAT.sel=null;HP.pick=houseCol();renderCatalog();}
-function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg|0,0,ns-1);const lp=m.P.length-1;
+  CAT.tab='buy';CAT.sel=null;CAT.mu=null;HP.pick=houseCol();renderCatalog();}
+function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg|0,0,ns-1);
   const pages=m.P.map((pg,i)=>`<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${magPage(pg,i,m.sec)}</section>`).join('');
-  openPanel(`<div class="mag${CAT.pg?'':' shut'}" id="mag"><div class="mgCoins">🪙 <b>${S.coins}</b></div><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
-    <button class="mgArr toc" data-a="mgo:1" aria-label="Contents" ${CAT.pg>1?'':'hidden'}>≡</button><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button>
-    <div class="mgSp">${pages}${CAT.sel?magDetail():''}</div></div>`,{cls:'magCard'});
+  openPanel(`<div class="mag" id="mag"><div class="mgCoins">🪙 <b>${S.coins}</b></div><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
+    <button class="mgTab" data-a="mgo:1" ${CAT.pg>1?'':'hidden'}>Contents</button><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button>
+    <div class="mgSp">${pages}${magDetail()}</div></div>`,{cls:'magCard'});
   magShow();magBind();}
 function magShow(){for(const im of document.querySelectorAll('#mag .mgPg:not([hidden]) img[data-t]:not([src]), #mag .mgDet img[data-t]:not([src])')){const u=thumb(im.dataset.t,im.dataset.c||undefined);
-    if(u)im.src=u;else{const F=FURN[im.dataset.t];im.outerHTML=`<span class="em">${F?F.i:'📦'}</span>`;}}
-  if($('hcPay'))hpShow();}
-function magGo(n,dir){const mg=$('mag');if(!mg)return;const ps=[...mg.querySelectorAll('.mgSp>.mgPg')],ns=ps.length>>1;n=clamp(n|0,0,ns-1);if(n===CAT.pg&&!CAT.sel)return;
-  if(CAT.sel){CAT.sel=null;CAT.pg=n;renderCatalog();return;}
+    if(u)im.src=u;else{const F=FURN[im.dataset.t];im.outerHTML=`<span class="em">${F?F.i:''}</span>`;}}}
+function magGo(n,dir){const mg=$('mag');if(!mg)return;const ps=[...mg.querySelectorAll('.mgSp>.mgPg')],ns=ps.length>>1;n=clamp(n|0,0,ns-1);if(n===CAT.pg&&!CAT.sel&&!CAT.mu)return;
+  if(CAT.sel||CAT.mu){CAT.sel=null;CAT.mu=null;CAT.pg=n;renderCatalog();return;}
   const fw=dir!=null?dir>0:n>CAT.pg;CAT.pg=n;SFX.tap();ps.forEach((p,i)=>{p.hidden=i>>1!==n;p.classList.remove('turn');});
   const t=ps[fw?2*n:2*n+1];if(t){void t.offsetWidth;t.classList.add('turn');}
-  mg.classList.toggle('shut',!n);mg.querySelector('.mgArr.toc').hidden=n<2;const a=mg.querySelector('.mgArr.l'),b=mg.querySelector('.mgArr.r');a.dataset.a='mgo:'+(n-1);a.disabled=!n;b.dataset.a='mgo:'+(n+1);b.disabled=n>=ns-1;magShow();}
-function magBind(){const mg=$('mag');if(!mg)return;const sl=$('hcHue');if(sl)sl.addEventListener('input',()=>hpPick(hslHex(+sl.value,.72,.82)),{passive:true});
-  let sx=null,sy=0;mg.addEventListener('pointerdown',e=>{if(e.target.closest('input'))return;sx=e.clientX;sy=e.clientY;});   /* a swipe turns the page */
+  mg.querySelector('.mgTab').hidden=n<2;const a=mg.querySelector('.mgArr.l'),b=mg.querySelector('.mgArr.r');a.dataset.a='mgo:'+(n-1);a.disabled=!n;b.dataset.a='mgo:'+(n+1);b.disabled=n>=ns-1;magShow();}
+function magBind(){const mg=$('mag');if(!mg)return;
+  let sx=null,sy=0;mg.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});   /* a swipe turns the page */
   mg.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)magGo(CAT.pg+(dx<0?1:-1));});}
 addEventListener('keydown',e=>{if(!UI.open||!$('mag')||e.target&&e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')magGo(CAT.pg+1);else if(e.key==='ArrowLeft')magGo(CAT.pg-1);else return;e.preventDefault();},true);
 ACT.mgo=n=>magGo(+n);
 ACT.mbuy=k=>{if(!FURN[k])return;CAT.sel=k;CAT.col=FURN[k].cols?shopCol(k):null;ACT.cbuy();};
+ACT.mmi=u=>{CAT.mu=u;CAT.sel=null;renderCatalog();};
+ACT.mrecol=c=>{const it=S.home.store.find(x=>x.u===CAT.mu);if(!it||!canRecol(it)||c===it.c||S.coins<RECOL_P){SFX.no();return;}S.coins-=RECOL_P;SFX.coin();it.c=c;change();renderCatalog();};
+ACT.mhcol=c=>{HP.pick=c||null;SFX.pop();renderCatalog();};
 ACT.mhpaint=()=>{const c=HP.pick;hpPay();if(!UI.open&&houseCol()===c)openCatalog('room');};
 /* ===== end UI magazine */
 ACT.recol=c=>{const it=RECOL.it;if(!it||c===it.c||S.coins<RECOL_P){SFX.no();return;}S.coins-=RECOL_P;SFX.coin();it.c=c;
@@ -352,7 +364,7 @@ ACT.csell=i=>{const it=S.home.store[+i];if(it)sellTap(it,'mine');};
 ACT.ctab=t=>openCatalog(t);
 ACT.csel=k=>{CAT.sel=k;CAT.col=FURN[k].cols?(BUY_FURN.includes(k)?shopCol(k):FURN[k].cols[0]):null;renderCatalog();};
 ACT.ccol=c=>{CAT.col=c;renderCatalog();};
-ACT.cback=()=>{CAT.sel=null;renderCatalog();};
+ACT.cback=()=>{CAT.sel=null;CAT.mu=null;renderCatalog();};
 ACT.cbuy=()=>{const F=FURN[CAT.sel];if(S.coins<F.p)return;S.coins-=F.p;SFX.coin();const it=shopItem(CAT.sel,CAT.col);CAT.sel=null;
   if(!DECO.on&&CUR.id==='home')decoStart();   /* 📖 at home a piece bought from the magazine goes straight into your hands */
   if(!(CUR.id==='home'&&DECO.on&&DX()===HOMEX)){S.home.store.push(it);change();renderCatalog();toast('📦 Bought!',2.4);return;}
@@ -363,8 +375,6 @@ ACT.bighouse=()=>{const n=homeFloors();if(n>=6||sk('decor').lv<10*n||S.coins<BIG
   else S.home.xf=(S.home.xf|0)+1;closePanel();
   applyHouse();rebuildHome();SFX.coin();SFX.yay();change();toast(n===1?'🎉 You got the big house! Go inside: the stairs are in the west wall! 🪜'+(mv?' '+mv+' thing'+(mv>1?'s wait':' waits')+' in 📦 My stuff to clear the stairs.':''):'🎉 Floor '+(n+1)+' is yours! The stairs go on up 🪜',4.5);
   laneRefresh(true);const [hx,hz]=yardPt(-17,-10.5);for(let i=0;i<8;i++)setTimeout(()=>floatText(pick(['🎉','⭐','✨','🏡']),hx+rand(-3,3),4.5+rand(0,3),hz+rand(-1,1),{h:.8}),i*150);};
-ACT.hcol=c=>{SFX.pop();hpPick(c||null);};   /* 🎨 the house-colour buttons (run 4, item 23): they only pick; 🎨 Paint pays and paints (24 Nov: this line sat inside ACT.bighouse, so the buttons did nothing until you bought a floor) */
-ACT.hpaint=()=>hpPay();
 ACT.wall=c=>{S.home.wall=c;WALL_M.color.set(c);SFX.pop();change();renderCatalog();};
 ACT.floor=k=>{S.home.floor=k;setFloor(k);SFX.pop();change();renderCatalog();};
 

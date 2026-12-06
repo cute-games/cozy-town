@@ -2207,18 +2207,12 @@ const PAINT_PRICE=150;   /* about a mid-price piece of furniture (the furniture'
 const houseCol=()=>S&&S.home&&HEX.test(S.home.col||'')?S.home.col:null;
 const HP={pick:null};   /* the colour picked on the card (null = the lane's own), not paid yet */
 function hpCost(){return HP.pick&&HP.pick!==houseCol()?PAINT_PRICE:0;}   /* the lane's own colour is free */
-function hpPick(c){if(c&&!HEX.test(c))return;HP.pick=c||null;hpShow();}
-function hpShow(){const c=HP.pick,now=c||laneOwnCol(),sw=$('hcNow'),nw=$('hcNew'),pay=$('hcPay'),same=c===houseCol();if(sw)sw.style.background=houseColNow();if(nw)nw.style.background=now;
-  for(const b of document.querySelectorAll('#card .dotb'))b.classList.toggle('on',b.id==='hcLane'?!c:b.dataset.a==='hcol:'+now);const sl=$('hcHue');if(sl&&document.activeElement!==sl)sl.value=Math.round(hexHue(now));
-  if(pay){pay.disabled=same;pay.textContent=same?'🎨 Your house is this colour':hpCost()?`🎨 Paint! 🪙 ${PAINT_PRICE}`:'🎨 Paint! (free)';}}
 function hpPay(){const c=HP.pick;if(c===houseCol())return;const cost=hpCost();
   if(S.coins<cost){SFX.no();toast('Not enough coins yet! 🪙 '+earnTip(),3.6);return;}
-  S.coins-=cost;if(cost)SFX.coin();SFX.yay();setHouseCol(c);closePanel();toast('🎨 Your house is painted! Everyone on Friends Lane sees it.',3.2);}
-function hexHue(h){const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return 0;let hu=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (hu*60+360)%360;}
-function hslHex(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let r=0,g=0,b=0;if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}return'#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');}
+  S.coins-=cost;if(cost)SFX.coin();SFX.yay();setHouseCol(c);closePanel();toast('🎨 Painted!',2.4);}
 function laneOwnCol(){return LANE_PAL[hashStr((S.name||'').toLowerCase())%LANE_PAL.length][0];}
 function houseColNow(){return houseCol()||laneOwnCol();}   /* the colour the house shows right now (yours, or the lane's own for your name) */
-function setHouseCol(c){if(c&&!HEX.test(c))return;if(c)S.home.col=c;else delete S.home.col;change();laneRefresh(true);if($('hcNow'))hpShow();}   /* paints the house and saves it (the card's 🎨 Paint, after paying) */
+function setHouseCol(c){if(c&&!HEX.test(c))return;if(c)S.home.col=c;else delete S.home.col;change();laneRefresh(true);}   /* paints the house and saves it (the card's 🎨 Paint, after paying) */
 function setFloor(k){if(FLOOR_M.map)FLOOR_M.map.dispose();FLOOR_M.map=floorTex(k);FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);FLOOR_M.needsUpdate=true;}
 let tvT=0,tvLast=-1;
 function useFurn(rec,fx,fz){const F=FURN[furnOf(rec.it)];
@@ -2729,10 +2723,16 @@ const CLX={id:'client',L:()=>LOC.client,list:()=>dsItems(),W:()=>CLW,D:()=>CLD,m
 const DX=()=>DECO.X||HOMEX;
 function decoStart(){const X=CUR.id==='home'&&!CLIMB?HOMEX:CUR.id==='client'&&dsHere()?CLX:null;if(!X)return;if(zzIn())standUp();DECO.X=X;DECO.on=true;P.sit=null;X.L().grid.visible=true;$('cross').classList.add('big');$('actWrap').hidden=true;renderBar();}
 function decoEnd(){if(DECO.placing)decoCancel();DECO.on=false;DX().L().grid.visible=false;if(DX()===HOMEX&&LOC.home.fls)for(const F of LOC.home.fls)F.grid.visible=false;$('cross').classList.remove('big');$('bar').hidden=true;selMark(null);change();}
-function renderBar(){const b=$('bar');b.hidden=!DECO.on;if(!DECO.on)return;
-  if(DECO.placing)b.innerHTML=`<button class="btn sky" data-d="turn">Turn</button><button class="btn mint" data-d="place" ${DECO.valid?'':'disabled'}>Put it here</button><button class="btn white" data-d="cancel">Cancel</button>`;
+const MGB_IC={mag:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14"/>',move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',away:'<path d="M3 8l9-4 9 4v10l-9 4-9-4zM3 8l9 4 9-4M12 12v10"/>',
+  recolsel:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',sellsel:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a2 2 0 0 1 0 4h-4"/>',done:'<path d="M4 12l5 5 11-11"/>',
+  turn:'<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>',place:'<path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',cancel:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const mgb=(d,l,c,x)=>`<button class="mgb ${c||''}" data-d="${d}" ${x||''}><i><svg viewBox="0 0 24 24">${MGB_IC[d]}</svg></i><span>${l}</span></button>`;   /* 📖 UI magazine (6 Dec): the slim decorating bar at home */
+function renderBar(){const b=$('bar');b.hidden=!DECO.on;if(!DECO.on)return;const home=DX()===HOMEX;b.classList.toggle('mgBar',home);
+  if(DECO.placing&&home)b.innerHTML=`<div class="mgbName">${FURN[furnOf(DECO.placing)].n}</div>`+mgb('turn','Turn','sky')+mgb('place','Place','mint',DECO.valid?'':'disabled')+mgb('cancel','Cancel','white');
+  else if(DECO.placing)b.innerHTML=`<button class="btn sky" data-d="turn">🔄 Turn</button><button class="btn mint" data-d="place" ${DECO.valid?'':'disabled'}>✅ Put it here</button><button class="btn white" data-d="cancel">✖ Cancel</button>`;
   else if(DX()===CLX)b.innerHTML=`<button class="btn butter${dsItems().length?'':' dsPulse'}" data-d="furn">🛋️ Furniture</button>${DECO.sel?`<div class="brow"><button class="btn sky" data-d="move">✋ Move</button><button class="btn lilac" data-d="away">🗑️ Remove</button></div>`:''}<button class="btn mint" data-d="finish">🎉 Finished!</button><button class="btn white sm" data-d="leave">🚪 Leave</button>`;
-  else b.innerHTML=`<button class="btn butter" data-d="mag">📖 Magazine${S.home.store.length?` <span class="cnt">${S.home.store.length}</span>`:''}</button>${DECO.sel?`<button class="btn sky" data-d="move">Move</button><button class="btn lilac" data-d="away">Put away</button>${canRecol(DECO.sel)?'<button class="btn white" data-d="recolsel">🎨 🪙10</button>':''}${sellBtn(DECO.sel,'sellsel','data-d')}`:''}<button class="btn mint" data-d="done">Done</button>`;}   /* 📖 UI magazine (6 Dec): shop, My stuff and the house colour live in the magazine */
+  else{const it=DECO.sel,arm=it&&SELL.u===it.u&&performance.now()-SELL.t<3000;
+    b.innerHTML=(it?`<div class="mgbName">${FURN[furnOf(it)].n}</div>`:'')+mgb('mag','Magazine','butter')+(it?mgb('move','Move','sky')+mgb('away','Put away','lilac')+(canRecol(it)?mgb('recolsel','Colour','white'):'')+(sellPrice(it)?mgb('sellsel',arm?'Sure?':'Sell',arm?'coral':'white'):''):'')+mgb('done','Done','mint');}}
 function startPlacing(it){DECO.placing=it;DECO.r=it.r||0;selMark(null);
   const g=buildFurn(furnOf(it),it.c);g.traverse(o=>{if(!o.isMesh)return;if(o.material===OL||o.material.side===THREE.BackSide){o.visible=false;return;}const m=o.material.clone();m.userData={ghost:1};m.transparent=true;m.opacity=.72;if(m.emissive)m.emissive.set('#000000');o.material=m;});
   const F=FURN[it.t];const fp=new THREE.Mesh(new THREE.PlaneGeometry(F.w,F.d),new THREE.MeshBasicMaterial({color:'#5fd4b0',transparent:true,opacity:.45,depthWrite:false}));fp.rotation.x=-Math.PI/2;fp.position.y=.03;g.add(fp);g.userData.fp=fp;

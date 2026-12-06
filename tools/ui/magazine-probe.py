@@ -29,16 +29,22 @@ async def main():
             r['tapopen']=await g.ev("()=>{const v=new THREE.Vector3();const t=LOC.home.inter.find(i=>i.label==='Magazine');t.box.getCenter(v);v.project(camera);tapAt((v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight);return !!$('mag')}")
             await shot(g,'mag-cover')
             r['size']=[]
-            for k,pg in enumerate([1,2,3,5,8,12]):
+            for k,pg in enumerate([1,2,3,4,5,8,12,14]):
                 await g.ev(f"()=>magGo({pg})"); await shot(g,'mag-spread-%d'%pg)
                 r['size'].append(await g.ev("()=>{const b=$('mag').getBoundingClientRect();const c=$('card');return [Math.round(b.width),Math.round(b.height),c.scrollHeight>c.clientHeight+2,[...document.querySelectorAll('#mag .mgPg:not([hidden])')].map(p=>p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2)]}"))
             await g.ev("()=>ACT.csel('sofa')"); await shot(g,'mag-detail-sofa')
             await g.ev("()=>ACT.cback()")
             await g.ev("()=>openCatalog('room')"); await shot(g,'mag-walls-floor')
+            await g.ev("()=>ACT.mhcol('#bfe6ff')"); await shot(g,'mag-outside-picked')
+            r['paint']=await g.ev("()=>{const c0=S.coins;ACT.mhpaint();return {paid:c0-S.coins,col:S.home.col,reopened:!!$('mag')}}")
             await g.ev("()=>openCatalog('mine')"); await shot(g,'mag-my-stuff')
+            await g.ev("()=>ACT.mmi(S.home.store[0].u)"); await shot(g,'mag-my-stuff-detail')
+            await g.ev("()=>{toast('You are online! Friends who play will show up here.',6);}"); await shot(g,'mag-with-toast')
+            r['toastHidden']=await g.ev("()=>getComputedStyle($('toast')).visibility")
+            await g.ev("()=>ACT.cback()")
             # keyboard + arrows + swipe
             r['keys']=await g.ev("()=>{magGo(2);const a=CAT.pg;dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));const b=CAT.pg;document.querySelector('#mag .mgArr.r').click();const c=CAT.pg;document.querySelector('#mag .mgArr.l').click();return [a,b,c,CAT.pg]}")
-            r['tocbtn']=await g.ev("()=>{magGo(9);document.querySelector('#mag .mgArr.toc').click();return CAT.pg}")
+            r['tocbtn']=await g.ev("()=>{magGo(9);document.querySelector('#mag .mgTab').click();return CAT.pg}")
             r['swipe']=await g.ev("""()=>{const m=$('mag'),a=CAT.pg,b=m.getBoundingClientRect(),y=b.top+b.height/2;m.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.left+b.width*.8,clientY:y,bubbles:true}));m.dispatchEvent(new PointerEvent('pointerup',{clientX:b.left+b.width*.3,clientY:y,bubbles:true}));return [a,CAT.pg]}""")
             r['allitems']=await g.ev("()=>{const n=BUY_FURN.filter(k=>FURN[k]&&document.querySelector('#card [data-a=\"csel:'+k+'\"]')).length;return [n,BUY_FURN.filter(k=>FURN[k]).length]}")
             r['toc']=await g.ev("()=>[...document.querySelectorAll('#mag .mgTi')].map(b=>b.textContent.trim())")
