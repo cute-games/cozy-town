@@ -240,7 +240,7 @@ function psRivals(){const r=seeded(S.day*53+7),pk=a=>a[Math.floor(r()*a.length)]
 const psRot=i=>Math.PI/2+(i===0?-.35:i===3?.35:0);
 function psRefresh(){if(CUT&&CUT.show){PSX.dirty=true;return;}PSX.dirty=false;for(const r of PSX.rivals){scene.remove(r.m.root);mpFreeAv(r.m.root);}PSX.rivals=[];if(!S)return;PSX.rv=psRivals();
   PSX.rv.forEach((R,i)=>{const r=psModel(R);PSX.rivals.push(r);psHome(r,i);});}
-function psModel(R){const m=makePet(R.type,R.col);addOutfit(m,{outfit:Object.assign({},R.outfit)});m.root.visible=false;scene.add(m.root);
+function psModel(R){const m=makePet(R.type,R.col);addOutfit(m,{outfit:Object.assign({},R.outfit)});const joints=[...m.legs,m.head,m.tail,...(m.segs||[])].filter(Boolean);for(const g of joints)g.userData.keep=1;bake(m.b,true);for(const g of joints)bake(g,true);m.root.visible=false;scene.add(m.root);
   const tg=label(R.name,.2);tg.position.y=petTagY(R.type);m.root.add(tg);return{R,m,tg,busy:false};}
 function psHome(r,i){const pd=PS.pad[i],m=r.m;m.root.position.set(pd[0],PS.top+.03,pd[1]);m.root.rotation.set(0,psRot(i),0);m.b.rotation.set(0,0,0);m.b.position.set(0,0,0);if(m.head)m.head.rotation.x=0;if(m.legs[0])m.legs[0].rotation.x=0;r.busy=false;}
 function psDay(){psRefresh();if(S&&isShowDay())setTimeout(()=>{if(S&&PLAYING&&psLeft())toast(`🏆 It's Pet Show day! The show is in the park from ${clockStr(PS_ON)} to ${clockStr(PS_OFF)}. Dress up your pet!`,4.6);},4800);}
@@ -390,7 +390,7 @@ function psBegin(i){const C=CUT;C.ri=i;for(const f of FLOATS)f.t=f.life;popDrop(
   if(x.you){psToYou();return;}x.r.busy=true;x.k=0;psGo('rin');psPanel('rival');popText(PET_TYPES[x.kind].icon+' '+psNm(x)+'!');const snd=SFX[PET_TYPES[x.kind].snd];if(snd)snd();}
 function psToYou(){const C=CUT,g=C.p.g;C.ix=g.position.x;C.iy=g.position.y;C.iz=g.position.z;C.round=0;C.pts=0;C.res=[];psGo('in');psPanel('you');popText('⭐ Your turn!');}
 ACT.psskip=()=>{const C=CUT;if(!C||!C.show||C.ts!=null||C.me<0||C.ri>=C.me||!/^(intro|r|wait)/.test(C.stage))return;
-  for(let i=Math.max(0,C.ri);i<C.me;i++){const x=C.order[i];x.done=true;psHome(x.r,i);if(x.bf){scene.remove(x.bf);x.bf=null;}}
+  for(let i=Math.max(0,C.ri);i<C.me;i++){const x=C.order[i];x.done=true;psHome(x.r,i);if(x.bf){scene.remove(x.bf);mpFreeAv(x.bf);x.bf=null;}}
   trGearOff(C.gearO);C.gearO=null;psCardsDown();SFX.tap();C.ri=C.me;psToYou();};
 function psJudgePanel(){const C=CUT,x=C.order[C.ri],nm=psNm(x),on=/judge$/.test(C.stage);
   const rows=PS_JUDGES.map((J,i)=>{const shown=on&&i<=C.jn,v=x.out?'✖':x.sc[J.k],line=x.out?PS_FLOP[x.flop].say[i]:J.say[Math.ceil(v/2)-1];
@@ -416,7 +416,7 @@ function psFlop(x,u,dt){const g=x.r.m.root,m=x.r.m,BY=PS.top+.03,F=Math.PI/2;
     return;}
   if(!x.bf&&u<5.5){x.bf=psButterfly();scene.add(x.bf);popText('🦋 Oh no! '+x.R.name+' sees a butterfly!');}
   if(x.bf){const bp=psBfly(u),f=x.bf;f.rotation.y=Math.atan2(bp[0]-f.position.x,bp[2]-f.position.z+1e-6);f.position.set(bp[0],bp[1],bp[2]);
-    f.children[0].rotation.z=.5+Math.sin(u*28)*.6;f.children[1].rotation.z=-.5-Math.sin(u*28)*.6;if(bp[1]>3.2){scene.remove(f);x.bf=null;}}
+    f.children[0].rotation.z=.5+Math.sin(u*28)*.6;f.children[1].rotation.z=-.5-Math.sin(u*28)*.6;if(bp[1]>3.2){scene.remove(f);mpFreeAv(f);x.bf=null;}}
   let q;if(u<4.6)q=psBfly(Math.max(0,u-.55));else{const k=clamp((u-4.6)/1.4,0,1),e=k*k*(3-2*k),a=x.ret||(x.ret=[g.position.x,g.position.z]);q=[lerp(a[0],PS.sx,e),0,lerp(a[1],PS.sz,e)];}
   const px=g.position.x,pz=g.position.z,mv=Math.hypot(q[0]-px,q[2]-pz),gy=lerp(BY,0,clamp((q[0]+35.5)/.4,0,1));
   psPose(g,m,q[0],gy+(mv>.004?Math.abs(Math.sin(u*14))*.05:0),q[2],mv>.004?Math.atan2(q[0]-px,q[2]-pz):g.rotation.y);animPet(m,dt,mv>.004);}
@@ -523,7 +523,7 @@ function psOnPod(a,v,dt){const C=CUT,x=a.x,[bx,bz,h]=PS.pod[a.i],top=h+.02,k=cla
   if(x.you){psPetPose(C.p,px,py,pz,ry);animPet(C.p.m,dt,k<1);}else{psPose(x.r.m.root,x.r.m,px,py,pz,ry);animPet(x.r.m,dt,k<1);}}
 function psRow(x,med){const me=!!x.you;
   return`<div class="psrow on${me?' me':''}"><span class="pji">${med}</span><div><b>${PET_TYPES[x.kind].icon} ${esc(psNm(x))}</b><i>${psOwner(x)}</i></div><span class="pjs">${x.out?'Out':x.tot+' ⭐'}</span></div>`;}
-function psPay(){const C=CUT,med=['🥇','🥈','🥉','4️⃣'],rows=C.placed.map((x,i)=>psRow(x,med[i]||'')).join('')+C.order.filter(x=>x.out).map(x=>psRow(x,'😴')).join('');
+function psPay(){const C=CUT,med=['🥇','🥈','🥉','4️⃣'],rows=C.placed.map((x,i)=>psRow(x,med[i]||'')).join('')+C.order.filter(x=>x.out).map(x=>psRow(x,x.flop==='butterfly'?'🦋':'😴')).join('');
   if(!me0(C)){openPanel(`<div class="hd"><h2>🏆 ${esc(psNm(C.placed[0]))} wins!</h2></div>${rows}<p class="note">${C.plan&&PSM.g&&PSM.g.mine>(PSM.g.gi|0)?'⏭️ Your show is next!':'The next Pet Show is next Saturday! 📅'}</p>
     <div class="row"><button class="btn mint" data-a="psbye">👍 OK!</button></div>`,{bottom:true,lock:true,cls:'psc'});return;}
   const d=C.d,me=C.order[C.me],place=C.place,tot=me.tot;
@@ -561,7 +561,7 @@ function psTapped(g,pos){const C=CUT;C.res[C.round]=g;C.pts+=g;if(PSM.g&&C.ts!=n
   else if(g===1){SFX.pop();popText('Good! ⭐');}else{SFX.tap();popText(pos==null?'Too slow! 🙈':'Oopsie! 🙈');floatText('💦',sp[0],1.3,sp[1],{h:.45});}}
 function psEnd(keep){const C=CUT;if(!C||!C.show)return;const p=C.p,o=PS.out;CUT=null;popDrop();for(const f of FLOATS)f.t=f.life;   /* the show's big words (and any still waiting) end with it (picture pass: 'Oopsie!' followed you to the farm) */
   for(const r of PSX.rivals)r.tg.visible=true;if(!keep)document.body.classList.remove('cut');if(UI.open)closePanel();psCardsDown();trGearOff(C.gearO);
-  for(const x of C.order){if(x.bf){scene.remove(x.bf);x.bf=null;}if(x.own){scene.remove(x.r.m.root);mpFreeAv(x.r.m.root);}}PSX.rivals.forEach((r,i)=>psHome(r,i));
+  for(const x of C.order){if(x.bf){scene.remove(x.bf);mpFreeAv(x.bf);x.bf=null;}if(x.own){scene.remove(x.r.m.root);mpFreeAv(x.r.m.root);}}PSX.rivals.forEach((r,i)=>psHome(r,i));
   psLicOff(C);
   if(p){p.ps=false;p.m.b.rotation.set(0,0,0);p.m.b.position.set(0,0,0);if(p.m.legs[0])p.m.legs[0].rotation.x=0;p.g.rotation.set(0,p.g.rotation.y,0);p.x=o[0]-.7;p.z=o[1]-.9;p.tx=p.x;p.tz=p.z;p.loc='city';p.d.loc='city';p.d.x=p.x;p.d.z=p.z;p.tag.visible=true;}
   if(keep)return;
@@ -755,6 +755,7 @@ function tcDesk(id){if(tcHere(id)&&!isDaytime()){toast('School is closed. Come b
   const L=CUR;if(!L.kids)tcSpawn(id);if(P.ride)stopRide();P.sit=null;closePanel();document.body.classList.add('cut','tch');$('note').hidden=true;
   BASEFOV=tcFov();camera.fov=BASEFOV;camera.updateProjectionMatrix();
   CUT={tch:1,t:0,st:0,shake:0,stage:'sit',id,L,kids:L.kids,next:2.5,caught:0,missed:0,oops:0,pile:[],planes:[]};toastOff();
+  const w=S.tc.o.work;if(w&&w.k?.length===CUT.kids.length&&w.k[w.pi]){Object.assign(CUT,{stage:'grade',caught:w.caught,missed:w.missed,oops:w.oops,pi:w.pi,key:w.key});CUT.kids.forEach((k,i)=>{Object.assign(k,w.k[i]);k.p.root.visible=false;if(!k.seen)tcDropPaper();});tcPaper();return;}
   tcBar('📚 Get ready… the lesson is about to start!');SFX.pop();}
 function tcCut(dt){const C=CUT,L=C.L,t=(C.t+=dt),u=t-C.st;if(L.kids)tagsApart(L.kids);
   for(const w of FRIEND_ACTORS)if(w.loc===L.id)w.g.visible=false;for(const w of PET_ACTORS)if(w.loc===L.id)w.g.visible=false;   /* 🐾 pets and friends who came along wait out of sight in class, so nobody blocks the kids */
@@ -831,6 +832,7 @@ function hwMake(subj,k){const out=[],seen=new Set(),acc=clamp(k.acc-k.warn*.1,.2
 function tcPaperStart(){const C=CUT;for(const k of C.kids){k.hw=hwMake(C.id,k);k.mk=[null,null,null];k.hint=[];k.minus=false;k.giveF=false;k.seen=false;}C.pi=0;C.key=false;C.ask=false;tcPaper();}
 function tcGrade(k){const n=k.hw.filter(q=>q.ans===q.a).length;if(k.giveF)return'F';let g=['D','C','B','A'][n];if(k.minus)g+='−';else if(!k.warn&&n>0)g+='+';return g;}
 function tcPaper(){const C=CUT,k=C.kids[C.pi],mk=k.mk,all=mk.every(Boolean);
+  S.tc.o.work={caught:C.caught,missed:C.missed,oops:C.oops,pi:C.pi,key:C.key,k:C.kids.map(({nm,warn,hw,mk,hint,minus,giveF,seen,grade})=>({nm,warn,hw,mk,hint,minus,giveF,seen,grade}))};change();
   if(C.ask){openPanel(`<div class="hd"><h2>🚪 Stop grading?</h2></div><p class="line">Mrs. Maple will grade the rest of the papers for you. You still get paid for the class!</p>
     <div class="row"><button class="btn butter" data-a="tstopy">✅ Yes, stop</button><button class="btn white" data-a="tstopn">✏️ No, keep grading</button></div>`,{lock:true,cls:'tpaper'});return;}
   const rows=k.hw.map((q,i)=>{const show=C.key||k.hint[i],lp=[...q.pic].length>3;return`<div class="tq${k.hint[i]&&!mk[i]?' oops':''}"><div class="tqq${lp?' lp':''}"><span class="tpic${lp?' long':''}">${q.pic}</span><span><b>${i+1}.</b> ${esc(q.q)}${show?`<span class="tkey">🔑 ${esc(q.a)}</span>`:''}</span></div>
@@ -857,7 +859,7 @@ ACT.tnext=()=>{if(!tcOn())return;const C=CUT,k=C.kids[C.pi];if(!k.mk.every(Boole
   if(C.pi<C.kids.length-1){C.pi++;tcPaper();}else{C.stage='done';C.st=C.t;tcSummary();}};
 ACT.tstop=()=>{if(!tcOn())return;CUT.ask=true;SFX.tap();tcPaper();};
 ACT.tstopn=()=>{if(!tcOn())return;CUT.ask=false;SFX.tap();tcPaper();};
-ACT.tstopy=()=>{if(!tcOn())return;const C=CUT;C.ask=false;for(const k of C.kids){k.hw.forEach((q,i)=>{if(!k.mk[i])k.mk[i]=q.ans===q.a?'ok':'x';});k.grade=tcGrade(k);}
+ACT.tstopy=()=>{if(!tcOn())return;const C=CUT;C.ask=false;C.auto=true;for(const k of C.kids){k.hw.forEach((q,i)=>{if(!k.mk[i])k.mk[i]=q.ans===q.a?'ok':'x';});k.grade=tcGrade(k);}
   for(const pp of C.pile){C.L.g.remove(pp);pp.geometry.dispose();}C.pile=[];C.stage='done';C.st=C.t;SFX.pop();tcSummary();};
 
 function tcSummary(){const C=CUT,S0=SUBJ[C.id],eps=C.caught+C.missed,ratio=eps?C.caught/eps:1,stars=clamp(1+(ratio>=.45?1:0)+(ratio>=.8&&C.oops<=2?1:0),1,3),pay=TC_PAY(stars);
@@ -867,7 +869,7 @@ function tcSummary(){const C=CUT,S0=SUBJ[C.id],eps=C.caught+C.missed,ratio=eps?C
   SFX.coin();if(stars>=3)setTimeout(()=>SFX.yay(),300);
   openPanel(`<div class="hd"><h2>🎉 Class finished!</h2><div class="chip">🪙 <b>${S.coins}</b></div></div>
     <p class="earn">${'⭐'.repeat(stars)}${'<span style="opacity:.25">⭐</span>'.repeat(3-stars)} · You earned <b>${pay} 🪙</b>!</p>${rows}
-    <p class="note">✋ You stopped ${C.caught} of ${eps} goof-offs.${C.oops?' You fixed '+C.oops+' grading mistake'+(C.oops>1?'s':'')+'.':' Perfect grading! ✏️'}</p>
+    <p class="note">✋ You stopped ${C.caught} of ${eps} goof-offs.${C.oops?' You fixed '+C.oops+' grading mistake'+(C.oops>1?'s':'')+'.':C.auto?' Mrs. Maple finished grading.':' Perfect grading! ✏️'}</p>
     <div class="row"><button class="btn butter" data-a="tbye">👍 OK!</button></div>`,{bottom:true,lock:true,cls:'tcres'});}
 ACT.tbye=()=>{const C=CUT;if(!C||!C.tch||C.stage!=='done')return;tcEnd();};
 function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;tcClear(L);for(const pl of C.planes){L.g.remove(pl.g);mpFreeAv(pl.g);}for(const pp of C.pile){L.g.remove(pp);pp.geometry.dispose();}

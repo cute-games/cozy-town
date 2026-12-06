@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 14:30 Vilnius
+- Codex: round 34 still working (left alone). Fix worker: batch 10 done and taken (26 of 27); batch 11 not sent yet (next pass).
+- Fixed: the 3 full-check fails the main chat found (riding test, cows to the trough, save round trip) all PASS again. Two earlier fixes caused them and were undone: "Ride or feed" card, bowl for a pet staying inside (your call, see below).
+- Triangles saved: none (Codex's Flower Shop cut, 119k -> 86k, adds pieces past the kit limit: needs your OK).
+- Open: your choices on the bowl rule and the flower stands; main chat: darts two players on one board, Mafia ghost "Vote time!", tied night picks.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120616; quick kit: no new fails vs main; split check PASS)
+
 ## Sun 6 Dec, 12:50 Vilnius
 - Codex: round 33 done (6 finds, all my rechecks PASS); round 34 sent. Fix worker: batch 9 done and taken (9 fixes), batch 10 sent (~13 rows).
 - Fixed: two friends crawling into the beach tent at the same moment no longer lie in one spot (one moves over or hears "tent is full"); plus batch 9 (zip-line grip, beach tennis and sandcastle seen by friends, Tony serves for everyone, bar stools, surf foam, fire engine windshield, fire pole, haircut kept on reload).

@@ -22,7 +22,7 @@ const RAISED=[];
 function supportAt(x,z){let h=0;for(const r of RAISED){if(r.R!==undefined){const d=Math.hypot(x-r.x,z-r.z);if(d<r.R)h=Math.max(h,r.h*Math.sqrt(1-(d/r.R)*(d/r.R)));}else if(Math.abs(x-r.x)<=r.w/2&&Math.abs(z-r.z)<=r.d/2)h=Math.max(h,r.h);}return h;}
 function holPiece(k,x,z,bottom,hang){HOL.pieces.push(hang?{k,x,z,hang}:{k,x,z,b:bottom,s:supportAt(x,z)});}
 function holCheck(){if(!LOC.city)return;const d=realDate(),h=holidayOf(d),key=h?h+':'+d.getFullYear():null;if(key===HOL.key)return;holClear();HOL.key=key;HOL.cur=h;if(h){try{holBuild(h);}catch(e){console.error(e);}}fcGate(!!h);}   /* the year is part of the key: a new year's Easter deals new egg spots (run 4, job 11) */   /* 🚪 the Flower Corner's gate opens in a holiday month (run 4, job 4) */
-function holTick(dt){HOL.t+=dt;if(HOL.t<2)return;HOL.t=0;holCheck();extraCheck();freezeGarden(realDate());}   /* 🎉 extraCheck: New Year and the school party (run 4, job 11) */
+function holTick(dt){HOL.t+=dt;if(HOL.t<2)return;HOL.t=0;holCheck();extraCheck();freezeGarden(realDate());seedShopTick();}   /* 🎉 extraCheck: New Year and the school party (run 4, job 11) */
 function holClear(){const L=LOC.city;if(HOL.g){L.g.remove(HOL.g);HOL.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.userData.hol)o.material.dispose();});HOL.g=null;}
   for(const c of HOL.cols){const i=L.cols.indexOf(c);if(i>=0)L.cols.splice(i,1);}HOL.cols=[];L.inter=L.inter.filter(t=>!t.hol);HOL.n=0;HOL.anim=[];HOL.pieces=[];HOL.ghosts=[];HOL.bulbs?.forEach(m=>m.dispose());HOL.bulbs=null;HOL.eggs=null;HOL.eggG=null;HOL.eggN=0;HOL.petals=null;HOL.santa=null;HOL.santaXZ=null;HOL.bunny=null;HOL.bunnyXZ=null;spookClear();}
 /* ===== 🎉 run 4, job 17 (item 32): house parties and the dance game. At your mailbox: 📬 Check mail or 🎉 Host a party (pick a time on the one clock). Everyone playing hears about
@@ -147,7 +147,7 @@ ACT.hpset=v=>{const [d,h]=v.split(':').map(Number);if(!Number.isFinite(d)||!Numb
   toast(`🎉 Party ${d===clockNow().day?'today':'tomorrow'} at ${clockStr(h)}! Everyone playing hears about it. ${hpDisco()?'🪩 It will be a dance party!':'A 🪩 disco floor would make it a dance party!'}`,5);};
 ACT.hpcancel=()=>{S.hp=null;S.rsvpIn=null;change();closePanel();toast('The party is called off. Maybe another day! 💛',3);};
 /* what I send: my party, my answer, my dance round (optional fields: old versions ignore them) */
-function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;st.dp=DN_PITCH?1:null;mfStamp(st);dtStamp(st);}   /* 🎯 dtStamp: Darts 2 */
+function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;const pet=DANCE.bot?.pet;if(pet&&st.dn?.pp)st.dn.pp=[...st.dn.pp,S.pets.filter(d=>!d.stay&&PET_TYPES[d.type]).slice(0,3).indexOf(pet.d)];st.dp=DN_PITCH?1:null;mfStamp(st);dtStamp(st);}   /* 🎯 dtStamp: Darts 2 */
 function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);dnLateStars(a);a.dp=pr.dp===1;mfFields(a,pr);dtFields(a,pr);}
 /* 💌 the invitation card, like the knock card */
 function hpCard(){if(HPT.cur||!HPT.queue.length)return;const q=HPT.queue.shift();if(!hpLive(q)){hpCard();return;}HPT.cur=q;const when=hpWhen({at:q.at,h:q.h});
@@ -1444,8 +1444,8 @@ function dnPeer(a,dt){
   const side=funky&&ours?dnDancerSide(1):(a.dnLd?-1:1)*(funky?.83:.75);
   a.av.root.position.set(f.x+c.dz*side,0,f.z-c.dx*side);
   a.av.root.rotation.y=Math.atan2(c.dx,c.dz);a.av.root.visible=true;
-  if(a.pets)for(const q of a.pets){const pp=dn&&Array.isArray(dn.pp)&&q.kind===dn.pp[0]&&q.col===dn.pp[1];q.g.visible=!!pp;   /* the pet they practise with dances beside them; their other pets wait */
-    if(pp){const hop=Math.abs(Math.sin(performance.now()/260));q.x=f.x-c.dz*side;q.z=f.z+c.dx*side;q.g.position.set(q.x,(q.g.userData.baseY||0)+.25*hop,q.z);q.g.rotation.y=a.av.root.rotation.y;}}
+  if(a.pets){const d=dn&&Array.isArray(dn.pp)&&dn.pp,pet=d&&a.pets.find(q=>q.kind===d[0]&&q.col===d[1]&&(d.length<3||q.i===d[2]));for(const q of a.pets){const pp=q===pet;q.g.visible=pp;   /* the pet they practise with dances beside them; their other pets wait */
+    if(pp){const hop=Math.abs(Math.sin(performance.now()/260));q.x=f.x-c.dz*side;q.z=f.z+c.dx*side;q.g.position.set(q.x,(q.g.userData.baseY||0)+.25*hop,q.z);q.g.rotation.y=a.av.root.rotation.y;}}}
   if(funky){
     if(dn&&a.dnR!==dn.r){a.dnR=dn.r;a.dnChart=D.r===dn.r?D.pat:dnChart(dn.r);a.dnProfile=dnProfile(dn.r);}
     const start=dn&&dn.s>0?dn.s:res?D.s:0;
@@ -1523,7 +1523,7 @@ function dnEnd(why){
   // dnTick runs before the camera update. This is still the rendered dance view, including any beat or hit punch.
   const {x,y,z}=camera.position;
   D.resultCamera={x,y,z,rotation:camera.quaternion.clone(),fov:camera.fov,zoom:camera.zoom};
-  D.on=false;D.res=true;D.resultWhy=why;D.ended=performance.now();D.resultAt=Infinity;dnStopTrack();
+  D.spin=null;dnSpinHide();D.on=false;D.res=true;D.resultWhy=why;D.ended=performance.now();D.resultAt=Infinity;dnStopTrack();
   D.result=Math.sign(D.sc-D.osc);
   if(D.mine){D.mine.st='done';D.mine.sc=D.sc;if(D.style&&D.tallies)D.mine.ss=dnStars(D.tallies[0].counts);}   /* ⭐ my stars, so my friend's card shows the same */
   document.body.classList.remove('dancing');dnHud(false);
@@ -2659,7 +2659,7 @@ function tpTallTree(g,x,z,hh,c,k=1){cyl(g,.42*k,.52*k,hh,'#8f6244',x,0,z,{seg:8,
 function tpIn(x,z){return(x>79.6&&x<=92&&z>-42&&z<-31)||(x>92&&x<144&&z>-60&&z<-31);}   /* in the park (the trail from the gate, then the clearing) */
 function tpInside(p,x,z){return p.r?Math.hypot(x-p.x,z-p.z)<=p.r:Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2;}
 function tpNext(p){return p&&p.i>=0?TP.pl.find(q=>q.k===p.k&&q.i===p.i+1)||null:null;}
-const tpTime=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+const tpTime=t=>{const n=Math.round(t*10);return Math.floor(n/600)+':'+((n%600)/10).toFixed(1).padStart(4,'0');};
 /* a rope bridge between two decks in a row along x (the plank strip is a platform you walk on) */
 function tpBridge(st,a,b){const h=a.h,x0=a.x+a.w/2,x1=b.x-b.w/2,gap=x1-x0,mx=(x0+x1)/2,z=a.z;box(st,gap,.1,.9,'#c99a66',mx,h-.1,z,{ol:.02});
   for(let k=0;k<Math.floor(gap/.5);k++)box(st,.03,.012,.8,'#8f6244',x0+(k+.5)*.5,h,z,{ol:false});
@@ -2772,7 +2772,7 @@ function tpLand(p){const T=TP;let R=T.run;
   if(p.cp&&!R.lit.has(p)){R.lit.add(p);R.cp=p;R.cpn=R.lit.size;p.flag.m.material=p.flag.on;SFX.ding();toast('🚩 Checkpoint '+R.cpn+' of '+R.n+'!',1.6);}
   if(p.fin)tpFinish(R);}
 function tpPut(p){const n=tpNext(p);P.x=p.x;P.z=p.z;P.cy=p.h;P.jy=0;P.vy=0;P.pitch=-.05;if(n)P.yaw=Math.atan2(-(n.x-p.x),-(n.z-p.z));TP.pf=p.h;TP.on=p;}
-function tpFall(){const R=TP.run,p=R.cp,s=tp();if(R.last===R.pad&&p===R.pad){TP.run=null;return;}   /* stepped off the start pad: no run yet */
+function tpFall(){const R=TP.run,p=R.cp,s=tp();if(R.last===R.pad&&p===R.pad){TP.run=null;if(R.t>.12)toast('🍃 Missed the first platform. Try again from the start pad!',2);return;}   /* stepped off the start pad: no run yet */
   s.falls=(s.falls||0)+1;R.last=p;SFX.pop();tpPut(p);toast(p===R.pad?'Whoops! 🍃 Back to the start!':'Whoops! 🍃 Back to checkpoint '+R.cpn+'!',1.8);}   /* a fall: straight back to your last checkpoint (no fade) */
 function tpDown(p){if(P.ride)return;SFX.tap();TP.run=null;let at=null;
   for(const [ux,uz] of[[0,1],[0,-1],[-1,0],[1,0]]){const x=p.x+ux*(p.w/2+.7),z=p.z+uz*(p.d/2+.7),q=collideXZ(x,z,.3,CUR);if(Math.hypot(q[0]-x,q[1]-z)<.02&&!TP.pl.some(o=>o.h<2.2&&tpInside(o,x,z))){at=[x,z];break;}}
@@ -3139,7 +3139,7 @@ function garland(g,x1,y1,z1,x2,z2,cols){y1=Math.max(y1,2.4);const len=Math.hypot
   for(let i=0;i<=n;i++){const t=i/n,x=x1+(x2-x1)*t,z=z1+(z2-z1)*t,y=y1-Math.sin(t*Math.PI)*.35;if(i<n){const t2=(i+1)/n,X=x1+(x2-x1)*t2,Z=z1+(z2-z1)*t2,Y=y1-Math.sin(t2*Math.PI)*.35,hl=Math.hypot(X-x,Z-z),sg=box(g,.03,.03,Math.hypot(hl,Y-y)+.02,'#f4ecff',(x+X)/2,(y+Y)/2,(z+Z)/2,{ol:false,center:true});sg.rotation.order='YXZ';sg.rotation.set(Math.atan2(y-Y,hl),a,0);}   /* (run 4, stage 3: every piece of string runs from point to point, one sagging line, and the flags hang right from it) */
     if(i>0&&i<n)cone(g,.14,.3,cols[i%cols.length],x,y-.17,z,{rx:Math.PI,ry:a,center:true,seg:3,ol:false,s:[1,1,.55]});}}   /* (run 4, stage 3: a flag thick enough not to vanish edge-on) */
 /* the doors in town: shops (the same list as the Closed signs), the pizzeria, the school, the fire station */
-const HOL_DOORS=[[18,-10.98,0],[32,-10.98,0],[18,10.98,Math.PI],[31.5,10.98,Math.PI],[59.48,-31,-Math.PI/2],[59.48,-14,-Math.PI/2],[59.98,20,-Math.PI/2],[58.98,36,-Math.PI/2],[-59.98,-12.5,Math.PI/2],[59.98,8.6,-Math.PI/2],[-25,-59.0,0],[-59.9,-29.6,Math.PI/2],[-59.98,40.5,Math.PI/2]];   /* (run 4, stage 3: the Hair Salon too) */   /* (the school's door is on its front wall at z -59: its wreath used to hang 1.1 m in front of it: run 4, item 13) */
+const HOL_DOORS=[[18,-10.98,0],[32,-10.98,0],[18,10.60,Math.PI],[31.5,10.98,Math.PI],[59.48,-31,-Math.PI/2],[59.48,-14,-Math.PI/2],[59.98,20,-Math.PI/2],[58.98,36,-Math.PI/2],[-59.98,-12.5,Math.PI/2],[59.98,8.6,-Math.PI/2],[-25,-59.0,0],[-59.9,-29.6,Math.PI/2],[-59.98,40.5,Math.PI/2]];   /* (run 4, stage 3: the Hair Salon too) */   /* (the school's door is on its front wall at z -59: its wreath used to hang 1.1 m in front of it: run 4, item 13) */
 function pumpkin(g,x,z,ry,s){s=s||1;const p=new THREE.Group();p.position.set(x,supportAt(x,z),z);p.rotation.y=ry;g.add(p);sph(p,.27*s,'#ff8a2b',0,.226*s,0,{s:[1,.84,1],ws:10,hs:7,ol:.02});holPiece('pumpkin',x,z,p.position.y-.0008*s);   /* (it used to hover 2.3 cm: run 4, item 13) */cyl(p,.035*s,.045*s,.1*s,'#5fae64',0,.46*s,0,{seg:6,ol:.01});
   for(const sd of[-1,1])cone(p,.05*s,.07*s,'#2e2347',sd*.09*s,.3*s,.255*s,{rx:Math.PI/2,center:true,seg:3,ol:false});box(p,.16*s,.045*s,.02*s,'#2e2347',0,.18*s,.26*s,{ol:false});for(const sd of[-1,1])box(p,.03*s,.035*s,.02*s,'#2e2347',sd*.055*s,.21*s,.262*s,{ol:false});HOL.n++;}
 function holBuild(h){const L=LOC.city,G=new THREE.Group(),st=new THREE.Group();G.add(st);L.g.add(G);HOL.g=G;const glows=[];
@@ -3274,7 +3274,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
       /* 🌲 the Tree Park's floor physics (run 4, job 16) */
     fanTick(dt);let fi=0;for(const f of FRIEND_ACTORS)f.update(dt,f.mode==='follow'?fi++:0);PET_ACTORS.forEach((p,i)=>p.update(dt,fi+i+(fi?0:1)));petTick(dt);tagsApart([...FRIEND_ACTORS,...PET_ACTORS].filter(f=>f.g.visible&&f.loc===CUR.id&&f.tag).map(f=>({tag:f.tag,bub:f.bub||null})));   /* (run 4 finish: your pets' tags too; indoors three of them piled up) */
     if(CUR.id==='pets')updatePen(dt);
-    if(CUR.id==='toys'&&CUR.train){const T=CUR.train;T.userData.t=(T.userData.t||0)+dt*.9;T.children.forEach((c,i)=>{const a=T.userData.t-i*.32;c.position.set(Math.cos(a)*.88,0,Math.sin(a)*.55);c.rotation.y=Math.atan2(-Math.sin(a)*.88,Math.cos(a)*.55);});}
+    if(CUR.id==='toys'&&CUR.train){const T=CUR.train;T.userData.t=(T.userData.t||0)+dt*.9;T.children.forEach((c,i)=>{const a=T.userData.t-i*.58;c.position.set(Math.cos(a)*.88,0,Math.sin(a)*.55);c.rotation.y=Math.atan2(-Math.sin(a)*.88,Math.cos(a)*.55);});}
     wkStat();for(const w of WALKERS)w.update(dt);walkersApart(dt);granTick(dt);   /* 🚶 townspeople give way to each other and walk round people who stand or sit about */
     updateCars(dt);mpTick(dt);hpTick(dt);laneTick(dt);zzTick(dt);for(const s of SHOPPERS)s.update(dt);
     updGarden(dt);bdTick(dt);
