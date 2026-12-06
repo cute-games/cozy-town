@@ -1135,3 +1135,5 @@ body.mfGame #mfBanner,body.mfGame #mfBanner.show{white-space:normal;text-overflo
 @media (max-height:500px) and (orientation:landscape){#mfHud .mfStamp{font-size:20px;top:72%;padding:4px 14px;border-width:4px;transform:translate(-50%,-50%) rotate(-3deg)}#mfHud .mfStamp small{font-size:12px}
 @keyframes mfStampC{from{transform:translate(-50%,-50%) rotate(-3deg) scale(1.8)}to{transform:translate(-50%,-50%) rotate(-3deg) scale(1)}}}
 #mfLids .aw u{animation:none}
+#mfTags .mfTag.edge.on em,#mfTags .mfTag.edge.can.on em{background:#ff3d52;color:#fff}
+#mfHud .mfNote{font-size:13px;padding:5px 9px;top:64px;max-width:200px}
