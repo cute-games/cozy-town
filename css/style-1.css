@@ -797,3 +797,4 @@ body.mfSleep #mfLids i{height:51%}body.mfSleep #mfLids b{opacity:1}
 @media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:50px;height:50px;font-size:25px}#mfHud .mfPill{font-size:19px;top:8px}#mfHud .mfNews{top:52px;font-size:13px}}
 body.mfGame #mfBanner{left:50%}
 @media (max-height:500px) and (orientation:landscape){body.mfGame .mfB{font-size:12px;max-width:150px;padding:2px 7px}#mfTags .mfTag em{font-size:11px;padding:0 6px}#mfTags .mfTag{min-width:44px;min-height:40px}#mfTags .mfTag span{font-size:17px}}
+@media (max-width:600px),(max-height:500px){.shopClose>.hd{position:sticky;top:0;z-index:1;background:var(--paper)}}
