@@ -1,8 +1,10 @@
 # HANDOFF — read this first (one page; updated 4 Dec 2026, day)
 
-## Night 5-6 Dec 2026: Mafia v3 + Darts 2 (branch `claude/mafia-v3`, stamp 2026120602, backup `backup-2026-12-06`)
+## Night 5-6 Dec 2026: Mafia v3 + Darts 2 (branch `claude/mafia-v3`, stamp 2026120604, PR #98, backup `backup-2026-12-06`)
 - Mafia (owner's top priority, "run critic until 10/10"): first-person fixed view in your chair; tap the CHARACTER (raycast); edge name chips for the two neighbours; gold/red rings; role card; pill with role/phase/timer; night: sleepers get a dark sky with moon, stars, shooting star, a sheep to tap; awake roles a moonlit room with fireflies; Detective notes, Mafia team card; speech bubble replaces the speaker's tag; vote badge + spotlight; gasps; verdict stamp; result card + confetti; End game asks Sure?. Critic rounds 1-28: 5,6,6,5,6,6 (r1-6), then mostly 7 (r10, r11, r13, r15, r17, r18, r20, r22, r23, r27, r28); wall at 7, owner: keep adding unique elements. Test: `/home/claude/w/mafiat5.py` (not in repo) 28-29/29.
 - Darts 2 (merged into mafia-v3 from `claude/darts2`): 2 boards, 2 players + watcher, 3-tap meters, standing/throwing seen by friends, scoreboard, dance-style result, global Top 10 (`worlds/cozy-town/darts/top`; rules published in the Firebase console 6 Dec with the owner's yes; read works, write NOT VERIFIED live). Test `tools/darts/check-darts2.py` 28/28.
+- Mafia rounds 29-76 (to 05:30 UTC 6 Dec): still 7/10 (a few 6s); each round added one new element (edge chips, accuse arrow + gasp, verdict stamp, end reveal cards with trophy/dim losers, sheep stars, ghosts glowing blue, slim phone morning strip). Critics now mostly repeat: accusation readability, reveal size on phone, lobby view, ring/chip placement. Darts critic rounds 5-16: 4,6,6,6,6,6,6,6,6,6,7,6.
+- Full check on 2026120604 started 05:31 UTC (`/tmp/kit2/full104`, ~140 min); when it passes: split, check_split, dance-test copy, output to tools/checks/, update PR #98.
 - Size limit 3.0 -> 5.0 MB (owner's OK 6 Dec), lag limits P19/P25 unchanged; kit rebuilt (`make_v7.py`).
 - Full check on 2026120602: no new fails vs main's own list except P16/P25 (page load timeouts on the test server, rerun), C5 is in main's own list.
 - Firebase console rules differ from `tools/social/firebase-rules.json` (console nests board under `$code/$world`); the console is the truth.
