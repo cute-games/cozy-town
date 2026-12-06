@@ -84,7 +84,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r17 A02, A03, B02, B03 | 1 | bug | hunt loop | OPEN |
 | r18 B01 two ceiling lamps at one spot | 1 | bug | hunt loop | OPEN |
 | r18 B02 guest stays seated when the host puts the sofa away | 1 | bug | hunt loop | OPEN |
-| r18 B03 lamb walks through the combine | 1 | bug | hunt loop | OPEN: Codex batch 1 fix rejected (the detour depends on each screen's own sheep position, so two players could see the sheep on different sides); redo from the shared clock only |
+| r18 B03 lamb walks through the combine | 1 | bug | hunt loop | DONE 2026120606: r18 B03 redo on the shared clock (Codex batch 2) |
 | r20 C01 tapping bare Mafia table felt casts a vote | 2 | bug | main chat (Mafia/darts branch) | OPEN |
 | r21 C02 one tap on the Mafia stop icon ends the match, no confirm | 2 | bug | main chat (Mafia/darts branch) | OPEN |
 | r20 B02 watcher sees the darts player sitting in midair | 1 | bug | main chat (Mafia/darts branch) | OPEN |
@@ -92,11 +92,11 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r19 B01 toy train cars overlap on bends, r19 B02 Hard obby flag at eye height | 1 | bug | hunt loop | OPEN |
 | r19 A01 Library 21.9k triangles facing the exit, r20 A01 farm ~25k triangles off-screen | 1 | lag/leak | hunt loop | OPEN |
 | r20 B01 teacher floats for watchers, B03 wrong horse coat for watchers, B04 vet dog on floor for watchers, B05 pizza box missing for watchers | 1 | bug | hunt loop | PART DONE 2026120605: B03 horse coat fixed (Codex batch 1); B01, B04, B05 OPEN |
-| r21 B01 swing/slide riders stand still for watchers, B02 salon customer invisible for watchers, B03 floating on apartment stairs for watchers | 1 | bug | hunt loop | OPEN |
+| r21 B01 swing/slide riders stand still for watchers, B02 salon customer invisible for watchers, B03 floating on apartment stairs for watchers | 1 | bug | hunt loop | DONE 2026120606: r21 B01/B02/B03 (Codex batch 2) |
 | r22 C04 tied Mafia night picks favour the earlier seat, no explanation | 1 | bug | main chat (Mafia/darts branch) | OPEN |
 | r22 C01 claw Play button on at the daily cap (no coins taken, toast says empty) | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): claw Play off at the daily cap |
 | r22 C02 Pet a friend's pet through the Pet Shop floors | 1 | bug | hunt loop | DONE 2026120604 (same storey only) |
-| r22 B01 claw idle for watchers, B04 ducks feed only for the feeder, B03 shoes in the Duck Dock deck for watchers | 1 | bug | hunt loop | OPEN |
+| r22 B01 claw idle for watchers, B04 ducks feed only for the feeder, B03 shoes in the Duck Dock deck for watchers | 1 | bug | hunt loop | DONE 2026120606: r22 B01/B04/B03 (Codex batch 2) |
 | r18 A02 fade edges still draw while opaque | 1 | lag/leak | hunt loop | OPEN |
 | r23 A01 Market draws all 31.8k shelf triangles facing the door | 1 (lag) | bug | hunt loop | OPEN |
 | r23 A02 town distant scenery 73k tris mostly off-screen | 1 (lag) | bug | hunt loop | OPEN |
@@ -108,10 +108,15 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r25 C01 bus timetable misses a 4th (Welcome Bus) day | 2 | bug | hunt loop | DONE 2026120605 (whole week listed) |
 | r25 C02 Driver Dot says the free return ends 12:00 | 2 | bug | hunt loop | DONE 2026120605 (says the real time) |
 | r25 C03 Chef's Ciao! card opens over a dance | 2 | bug | hunt loop | DONE 2026120605 (waits until the dance and its score screen are over) |
-| r25 recheck r24 B02: friend's stars blank once (their result came after 1.2 s) | 1 | bug | hunt loop | OPEN |
-| r25 recheck r24 B01: duet note now under the banner (Codex expected it by the buttons) | 1 | bug | hunt loop | OPEN (verify which is clearer) |
-| r25 B01 a walking horse passes through jump rails | 1 | bug | hunt loop | OPEN |
+| r25 recheck r24 B02: friend's stars blank once (their result came after 1.2 s) | 1 | bug | hunt loop | DONE 2026120606: r25 B02 late stars (Codex batch 2) |
+| r25 recheck r24 B01: duet note now under the banner (Codex expected it by the buttons) | 1 | bug | hunt loop | DONE 2026120606: duet note fixed to the bottom under the buttons |
+| r25 B01 a walking horse passes through jump rails | 1 | bug | hunt loop | DONE 2026120606: rails block walking horses (Codex batch 2) |
 | r25 A01 school classroom furniture drawn when out of view | 1 | lag | hunt loop | OPEN |
-| r25 A02 336 duplicate triangles in the jump props | 1 | lag | hunt loop | OPEN |
+| r25 A02 336 duplicate triangles in the jump props | 1 | lag | hunt loop | DONE 2026120606: duplicates removed (Codex batch 2) |
 | r25 A03 jump field facing town 1.04M triangles | 2 | lag | hunt loop | OPEN |
 | r24 lag far trees + r22 C02 pet same storey + r25 C01-C03 + Codex batch 1: picture verify | - | verify | Codex | OPEN |
+| r20 B01 teacher floats, B04 vet dog on the floor, B05 pizza box missing (watcher views) | 1 | bug | hunt loop | DONE 2026120606 (Codex batch 2) |
+| r26 B04 Mafia ghost sees "Vote time!" without vote controls | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r26 A01 two 168 m town batches ~20.6k tris off-screen (Market Street, Friends Lane) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
+| r26 C01, B01, B02, B03 + r24 B01 + Codex batch 2: picture verify | - | verify | Codex | OPEN (round 27 VERIFY) |
+| Codex batch 3 (sent 6 Dec ~04:30): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01-A03, r6 A01, r8 A01, r12 B01, r13 B01 | - | fix | Codex fix worker | OPEN (working) |

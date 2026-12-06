@@ -303,3 +303,17 @@ Rechecks: r23 B01-B03 stairs pass; r24 C01 campsite passes; r24 B02 partly (one 
 | Codex batch 1 (11 commits) | reviewed diff by diff | 1 | TAKEN: r22 C01, r23 B04, r7 B04, r9 B01, r9 B02, r9 B03, r4 C03, r3 B03, r7 B03, r11 C05, r20 B03 |
 | Codex batch 1 r18 B03 sheep detour | rejected | 1 | path from each screen's own position: players could disagree; redo in batch 2 |
 | Fix list r22 C02 pet a friend's pet through floors | yes | 1 | FIXED (stamp 2026120604): same storey only |
+
+## Round 26 (handled 6 Dec 04:xx Vilnius, stamp 2026120606) + Codex fix worker batch 2
+Rechecks: r25 C01-C03 pass; r24 B01 duet note still above the buttons on a sideways iPhone; r24 B02 one blank friend star row after a late rematch update.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r26 C01 open Calendar keeps "bring your pet" after the Pet Show closes and shows the old day after midnight; home tile keeps its ! | yes: `calBody` drawn once, `phClock` only refreshed the time | 2 | FIXED: `phClock` redraws the open Calendar (scroll kept) and the home Calendar tile when the day, the show phase or the badge changes |
+| r24 B01 (again) duet note above the buttons on a sideways iPhone | yes: the buttons are fixed to the bottom, the note was not | 1 | FIXED: the note is fixed at the very bottom, the buttons lifted above it (all screens; layout test 844x390, 1180x820, 1366x768: note under the buttons, in view) |
+| r24 B02 (again) friend's stars blank when their result comes late | yes | 1 | FIXED by Codex batch 2 r25 B02 (`dnLateStars`) |
+| r26 B01 Map Places button unreadable in dark mode | yes: the furniture `.mpl` rule gave it the pale ink | 1 | FIXED: `.mp-hd .mpl` dark text |
+| r26 B03 friends' shoes in the beach pier planks | yes: `brAt` 0 at the beach | 1 | FIXED: `brAt` 0.14 on the pier deck (friends and pets) |
+| r26 B02 Look out to sea names a dolphin, sailboat and fish that are never drawn | yes | 1 | FIXED (plain option): the messages name only what is there (waves, crab, gulls, clouds) |
+| r26 B04 a Mafia ghost sees "Vote time!" with nothing to tap | yes | 1 | FOR THE MAIN CHAT (Mafia, claude/mafia-v3) |
+| r26 A01 two 168 m town batches 20.6k tris off-screen at Market Street / Friends Lane | yes | 1 (lag) | FIXLIST: splitting adds pieces (kit E1/N40 limit, like the Market cut) |
+| Codex batch 2 (13 commits, 316f6bb) | reviewed diff by diff | 1 | TAKEN: r25 B02, r25 A02, r25 B01, r20 B01, r20 B04, r20 B05, r21 B01, r21 B02, r21 B03, r22 B03, r18 B03 (sheep on the shared clock), r22 B04, r22 B01 |
