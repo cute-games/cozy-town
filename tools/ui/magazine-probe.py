@@ -53,7 +53,10 @@ async def main():
             await g.ev("()=>ACT.mmi(S.home.store[0].u)"); await shot(g,'mag-my-stuff-detail')
             await g.ev("()=>{toast('You are online! Friends who play will show up here.',6);}"); await shot(g,'mag-with-toast')
             r['toastHidden']=await g.ev("()=>getComputedStyle($('toast')).visibility")
-            await g.ev("()=>ACT.cback()")
+            r['toastQueued']=await g.ev("()=>TQ.q.map(m=>m.m)")
+            await g.ev("()=>{closePanel();}"); await g.step(4); await shot(g,'toast-after-closing')
+            r['toastAfter']=await g.ev("()=>[getComputedStyle($('toast')).visibility,$('toast').classList.contains('show'),$('toast').textContent]")
+            await g.ev("()=>{openCatalog('mine');}")
             # keyboard + arrows + swipe
             r['keys']=await g.ev("()=>{magGo(2);const a=CAT.pg;dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));const b=CAT.pg;document.querySelector('#mag .mgArr.r').click();const c=CAT.pg;document.querySelector('#mag .mgArr.l').click();return [a,b,c,CAT.pg]}")
             r['tocbtn']=await g.ev("()=>{magGo(9);document.querySelector('#mag .mgTab').click();return CAT.pg}")
