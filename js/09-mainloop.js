@@ -2700,7 +2700,7 @@ function buildTreePark(){
     if(f.includes('b')&&prev)tpBridge(st,prev,p);
     if(p.tw){const [tx,tz]=TP_TOWER,dx=x-tx,dz=z-tz,l=Math.hypot(dx,dz);box(st,l,.16,.16,'#8f6244',tx+dx/2,h-.36,tz+dz/2,{ry:-Math.atan2(dz,dx),ol:.012});}   /* the beam from the trunk */
     if(t==='p'){cyl(st,1.2,1.25,h,'#c99a66',x,0,z,{seg:22,ol:.02});cyl(st,1.22,1.22,.08,pc,x,h-.1,z,{seg:22,ol:false});disc(st,.62,pc,x,h+.004,z,{seg:22});
-      const sg=signPlane(PA.e+' '+PA.n,k==='medium'?2.75:2.3,.56,pc,'#3d2c5e');sg.position.set(x-1.62,1.75,z+1.02);sg.rotation.y=-Math.PI/2;L.g.add(sg);TP.signs.push(sg);cyl(st,.07,.08,2.0,'#8f6244',x-1.5,0,z+1.02,{seg:7,ol:.012});colC(L,x-1.5,z+1.02,.12);}
+      const sg=signPlane(PA.e+' '+PA.n,k==='medium'?2.75:2.3,.56,pc,'#3d2c5e');const sz=z+(k==='easy'?1.9:1.02);sg.position.set(x-1.62,1.75,sz);sg.rotation.y=-Math.PI*(k==='easy'?.87:.5);L.g.add(sg);TP.signs.push(sg);const pz=sz+(k==='easy'?.10:0);cyl(st,.07,.08,2.0,'#8f6244',x-1.5,0,pz,{seg:7,ol:.012});colC(L,x-1.5,pz,.12);}
     else if(t==='s'){const rr=w/2;if(!p.tw){cyl(st,.13,.16,h-.2,'#8f6244',x,0,z,{seg:7,ol:.015});p.posts.push([x,z,.16]);}
       cyl(st,rr,rr,.22,'#c99a66',x,h-.22,z,{seg:16,ol:.02});cyl(st,rr+.02,rr+.02,.07,pc,x,h-.15,z,{seg:16,ol:false});disc(st,rr*.55,'#b08257',x,h+.004,z,{seg:16});p.th=.22;}
     else if(t==='l'){const ax=w>d,len=Math.max(w,d),rr=Math.min(w,d)/2;cyl(st,rr,rr,len,'#9b6b4a',x,h-rr,z,{rz:ax?Math.PI/2:0,rx:ax?0:Math.PI/2,center:true,seg:10,ol:.02});
