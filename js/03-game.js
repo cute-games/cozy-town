@@ -1981,8 +1981,8 @@ function mpPose(a,dt,vis,lie,d){const p=a.av,R=p.root;
   if(vis&&!lie){animPerson(p,dt,(a.mv||a.ay!=null)&&d>.02&&!a.st);if(a.jy>0){p.legs[0].rotation.x=.55;p.legs[1].rotation.x=-.25;}if(a.tc||a.st&&!a.mv){sitPose(p);p.b.position.y=0;}}   /* 🪑 sitting: legs forward, a little lower */
   if(vis&&CUR.id==='city'&&a.pg){const [i,v,seg]=a.pg;if(i>=0){const s=LOC.city.swings[i],an=P.ride?.kind==='swing'&&P.ride.i===i?s.rotation.x:v;s.rotation.x=an;R.position.set(s.position.x,s.position.y-2.01*Math.cos(an),s.position.z-2.01*Math.sin(an));R.rotation.y=Math.PI;sitPose(p);}
     else{R.position.y=v;animPerson(p,dt,seg<=1);if(seg===2||seg===3)sitPose(p);}}
-  const pizza=vis&&!lie&&a.pz;if(pizza&&!p.pizza){p.pizza=pizzaBox();p.pizza.position.set(0,.92,.43);R.add(p.pizza);}if(p.pizza)p.pizza.visible=pizza;
-  if(pizza)for(const arm of p.arms)arm.rotation.x=-1.05;
+  const pizza=vis&&!lie&&a.pz;if(pizza&&!p.pizza){p.pizza=pizzaBox();p.pizza.position.set(0,.9,.4);p.b.add(p.pizza);}if(p.pizza)p.pizza.visible=pizza;
+  if(pizza)for(const [i,arm] of p.arms.entries())arm.rotation.set(-1.1,0,i?-.19:.19);
   const zz=vis&&(lie||!!a.aw);if(zz&&!a.zzs){a.zzs=label('💤',.42,{bg:null,bw:0,pad:8,stroke:'#ffffff',strokeW:10});R.add(a.zzs);}
   if(a.zzs){a.zzs.visible=zz;if(zz){a.zzT=(a.zzT||0)+dt;const b=Math.sin(a.zzT*2.4)*.07;if(lie)a.zzs.position.set(p.bunk?.72:0,(p.bunk?.42:.7)+b,-.1);else a.zzs.position.set(0,(a.bub?2.95:2.5)+b,0);}}
   mpPetsTick(a,dt,vis);}
