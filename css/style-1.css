@@ -1787,3 +1787,54 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uiph.uiland .ph-screen:has(.vetslots)>.uisec{grid-column:2!important;grid-row:3!important;margin:0}
 #card .uiph.uiland .ph-screen:has(.vetslots)>.vetslots{grid-column:2!important;grid-row:4/span 8!important;align-self:start}
 #card .uiph.uiland .ph-screen:has(.vetslots)>.uichips{grid-column:1/-1!important;grid-row:2!important}
+/* UI PHONE round 10 */
+#card .uiph .uicol{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}#card .uiph .uicol>.ph-screen{flex:1;min-height:0}
+#card .uiph .uicol>.ph-hd{position:static;margin:0;padding:4px 12px 6px;background:transparent}#card .uiph.uiland .uicol>.ph-hd{padding:0 12px}
+#card .uiph .uicol>.uitabs{position:static;margin:0 12px 8px}#card .uiph .uicol>.uime{position:static;margin:0 0 6px;background:transparent}
+#card .uiph .ph-screen.more:not(.socsc):not(.uihs){-webkit-mask-image:none;mask-image:none}
+#card .uiph .mp-list{padding-right:8px}
+body:has(#card .uiph.uimap) #left{visibility:visible}
+/* vet: rows the same height, the times as a panel */
+#card .uiph .uipet{min-height:58px;height:58px}#card .uiph.uiland .uipet{height:52px;min-height:52px}
+#card .uiph .vetslots .btn.mint{background:transparent;border:2px solid #2fb88a;box-shadow:none;color:var(--uiT)}
+#card .uiph.uiland .ph-screen:has(.uivslot)>.uivslot{grid-column:2!important;grid-row:2/span 8!important;align-self:start}
+#card .uiph.uiland .ph-screen:has(.uivslot)>.uipet{grid-column:1!important}#card .uiph.uiland .ph-screen:has(.uivslot)>.uichips{grid-column:1!important;grid-row:1!important}
+#card .uiph .uivslot>.uisec{margin-top:4px}
+/* the person pane */
+#card .uiph .uiacts{gap:14px}#card .uiph.uiland .uipp{min-height:0;justify-content:flex-start;padding-top:4px}#card .uiph.uiland .uipp .uiav.uibig,#card .uiph.uishort .uipp .uiav.uibig{width:56px;height:56px}#card .uiph.uiland .uipp h4{font-size:17px}#card .uiph.uiland .uiacts{margin-top:8px}
+/* faces: the town's crest */
+#card .uiph .uiav.uitown{background:linear-gradient(150deg,#5fe08a,#25b858);display:grid;place-items:center}#card .uiph .uiav.uitown svg{width:58%;height:58%;fill:#fff}
+/* quest stars */
+#card .uiph .uistars{color:#ffab2e;font-size:13px;margin-left:6px;letter-spacing:1px}#card .uiph .uistars i{font-style:normal;color:var(--uiL)}
+/* the call */
+#card .uiph .ph-screen:has(.uicall){overflow:hidden}
+#card .uiph .uicall{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:calc(100% - 10px)}
+#card .uiph .uicwho{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+#card .uiph .uicline{position:relative;max-width:86%}
+#card .uiph .uicbtn{display:flex;gap:18px;justify-content:center;margin-top:6px}#card .uiph .uiendb .uiend{width:52px;height:52px;margin:0;box-shadow:none}#card .uiph .uiendb .uiend svg{width:26px;height:26px}
+#card .uiph.uiland .uicall{display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;gap:8px;padding-top:6px}
+#card .uiph.uiland .uicall>.uicwho{grid-column:1;grid-row:1}#card .uiph.uiland .uicall>.uicline{grid-column:2;grid-row:1}#card .uiph.uiland .uicall>.uicbtn{grid-column:1/-1;grid-row:2;margin:0}
+#card .uiph.uiland .uicall>*{grid-row:auto}
+/* calendar */
+#card .uiph .uiweek .cd.today{background:transparent;box-shadow:inset 0 0 0 2px #7a4fd6;color:var(--uiT)}#card .uiph .uiweek .cd.sel{background:#7a4fd6;color:#fff;box-shadow:none}
+#card .uiph .uicdn{display:block;font-size:15px;font-weight:800;line-height:1.1}
+#card .uiph.uiland .ph-screen>:is(.uirow,.qcard,.uipet):nth-child(odd of :is(.uirow,.qcard,.uipet)):nth-last-child(1 of :is(.uirow,.qcard,.uipet)){grid-column:1/-1}
+/* home: four across upright, eight across sideways */
+#card .uiph .uiapps>.uiapp{width:25%}#card .uiph.uiland .uiapps>.uiapp{width:12.5%}#card .uiph .uiapp .ic{flex:none}#card .uiph .uiapp .uiapp-n{line-height:1.15;min-height:1.15em}
+#card .uiph .uiapp .ic{width:56px;height:56px}#card .uiph .uiapp .ic svg{width:30px;height:30px}
+/* Find Rosie */
+#card .uiph .uifind{background:#5fd4b0;color:#1d3d33}
+/* the backpack header */
+#card .uibag-hd{display:flex;align-items:center;gap:8px;justify-content:flex-start}#card .uibag-hd b{flex:1}#card .uibag .uibag-x{font-size:28px;line-height:1;font-weight:700;padding:0 0 4px}
+#card .uibagn{font-size:13px;font-weight:800;opacity:.7}
+#card .uibag-in{background-color:#fdf3e6}
+#card .uiph.uiland.uimap .mp-list .places{grid-template-columns:1fr}
+#card .uiph.uiland .vetslots{grid-template-columns:repeat(3,1fr);gap:5px}#card .uiph.uiland .vetslots .btn{height:44px;min-height:44px;font-size:11px;padding:2px 3px;white-space:normal;line-height:1.1}
+#card .uiph.uiland .vetslots{grid-template-columns:repeat(4,1fr)}
+#card .uiph.uiland .vetslots .btn{height:44px!important;min-height:44px!important;box-sizing:border-box}
+#card .uiph.uiland .ph-screen:has(.uivslot){grid-auto-flow:row dense}
+#card .uiph.uiland .ph-screen:has(.uivslot)>.uichips{grid-column:2!important;grid-row:1!important;justify-content:flex-start;margin:0 0 4px}
+#card .uiph.uiland .ph-screen:has(.uivslot)>.uivslot{grid-row:2/span 6!important}
+#card .uiph.uiland .ph-screen:has(.uivslot)>.uipet{margin-bottom:5px}
+#card .uiph.uiland .uipet{height:46px!important;min-height:46px!important;padding-top:2px;padding-bottom:2px}#card .uiph.uiland .uipet .uirow-t b{font-size:13px}#card .uiph.uiland .uipet .uivbk{min-height:24px;height:24px}
+#card .uiph .uiact.uiendb span.uiend{background:#ff4d5e}#card .uiph .uiact.uiendb span.uiend svg{fill:#fff}#card .uiph .ph-screen:has(.uimer.open){padding-bottom:65%}

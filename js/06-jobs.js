@@ -88,11 +88,11 @@ const CHATS={pz:{n:'Pizzeria · Chef Blaze',av:'👨‍🍳',c:'#ffb36b'},ro:{n:
 function msgPhone(){const m=msgs(),c=PH.chat;
   if(!c){const g=socOn()&&SET.wchat!==false?socShown():[],gl=g[g.length-1],gn=g.length?socNewLines():0;   /* 💬 UI PHONE (6 Dec): Town pinned on top, then friends' threads, then the town's chats that have messages (Rosie always): picture, last message, time, a red dot */
     const tm=b=>b?(b.d===S.day?'':wdName(b.d).slice(0,3)+' ')+clockStr(b.h):'';
-    return`<div class="chats">${uiphChat('phapp:gc','<span class="uiav uitown">'+uiphSvg(UIPH_G.ct)+'</span>','Town',gl?esc(gl.n+': '+gl.t):'',gl?socTime(gl.at):'',gn)}${socChats()}${Object.keys(CHATS).filter(k=>k==='ro'||m[k].length).map(k=>{const C=CHATS[k],L=m[k],last=L[L.length-1],n=C.h||C.n.split(' · ')[0];
-      return uiphChat('chat:'+k,uiphAv(n).replace('background:','background:'+C.c+';--x:'),esc(n),last?esc((last.f==='me'?'You: ':'')+last.x):'',tm(last),m.u[k]|0);}).join('')}</div>`;}
+    return`<div class="chats">${uiphChat('phapp:gc',uiphTownFace(),'Town',gl?esc(gl.n+': '+gl.t):'',gl?socTime(gl.at):'',gn)}${socChats()}${Object.keys(CHATS).filter(k=>k==='ro'||m[k].length).map(k=>{const C=CHATS[k],L=m[k],last=L[L.length-1],n=C.h||C.n.split(' · ')[0];
+      return uiphChat('chat:'+k,uiphChatFace(k),esc(n),last?esc((last.f==='me'?'You: ':'')+last.x):'',tm(last),m.u[k]|0);}).join('')}</div>`;}
   const C=CHATS[c],L=m[c];let h=`<div class="bubs">`;
   h+=L.length?L.map(b=>`<div class="bub ${b.f==='me'?'me':'them'}${b.r?' r':''}">${b.t2?`<b>${esc(b.t2)}</b><br>`:''}${b.img?ptImg(b.img):''}${esc(b.x)}<span class="tm">${wdName(b.d).slice(0,3)} · ${clockStr(b.h)}</span></div>`).join(''):'';h+='</div>';
-  if(c==='ro'){if(PH.jobs)h+=`<div class="phjobs">${jobCards()}</div>`;h+=`<div class="creply"><button class="btn mint" data-a="rjob">I want a new job</button><button class="btn white" data-a="rhi">Just saying hi!</button></div>`;}
+  if(c==='ro'){if(PH.jobs)h+=`<div class="phjobs">${jobCards()}</div>`;h+=`<div class="uitray open"><button class="uisay" data-a="rjob">I want a new job</button><button class="uisay" data-a="rhi">Just saying hi!</button></div>`;}
   return h;}
 ACT.chat=c=>{PH.chat=c||null;PH.jobs=false;if(c){msgs().u[c]=0;updPhoneBadge();change();}if(c!=='ro')SFX.tap();renderPhone();};
 ACT.phchat=c=>{openPhone('msg',c);};

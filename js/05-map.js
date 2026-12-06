@@ -158,9 +158,9 @@ function mapLayout(x,footprints){
   const s=MAPV.s,B=mapB(),out=[],rects=footprints.map(b=>b.box.map(v=>v*s)),badges=[],bounds=[B.x1*s,B.z1*s,B.x2*s,B.z2*s];
   const inMap=(l,t,r,b)=>l>=bounds[0]&&t>=bounds[1]&&r<=bounds[2]&&b<=bounds[3];
   const badgeFree=(x,y,r)=>inMap(x-r,y-r,x+r,y+r)&&!rects.some(b=>mapCircleHits(x,y,r,b))&&!badges.some(([a,b,q])=>Math.hypot(x-a,y-b)<r+q);
-  const items=mapItems().filter(uiphMapKeep).sort((a,b)=>Number(!a.door)-Number(!b.door)||a.pri-b.pri);
+  const PINK=document.querySelector('#card .uimap')?1.3:1,items=mapItems().filter(uiphMapKeep).sort((a,b)=>Number(!a.door)-Number(!b.door)||a.pri-b.pri);
   for(const it of items){
-    const px=it.x*s,py=it.z*s;let R=clamp(10.5+(s-1)*.7,10,13)-(it.pri>2?1:0);
+    const px=it.x*s,py=it.z*s;let R=(clamp(10.5+(s-1)*.7,10,13)-(it.pri>2?1:0))*PINK;
     let front=null;
     if(it.door){
       // Stables has two roofs. Use the one closest to the marked entrance.
@@ -440,7 +440,7 @@ function qCard(Q,st,k,hard){let foot;const p=hard?'h':'q',ne=s=>String(s).replac
   else if(st.s==='on')foot=`<span class="qprog"><i style="width:${Math.round(done/total*100)}%"></i></span><span class="qn">${done}/${total}${steps?' steps':''}</span>`;
   else if(st.s==='ready')foot=`<button class="btn butter qbtn" data-a="${p}get:${k}">Get ${Q.r} 🪙</button>`;
   else foot=`<span class="qdone">✔ Done</span>`;
-  return`<div class="qcard${hard?' hard':''}"><div class="qtop">${document.querySelector('#card .uiph')||PH.app?uiphQIcon(Q,k):`<span class="qi">${Q.i}</span>`}<div><div class="qt">${esc(Q.t)}${hard?'<span class="qtag">Hard</span>':''}${steps?'<span class="qtag tricky">Tricky</span>':''}</div><div class="qd">${esc(Q.d)}</div></div></div>${list}<div class="qfoot"><span class="qr">${Q.r} 🪙</span>${foot}</div></div>`;}
+  return`<div class="qcard${hard?' hard':''}"><div class="qtop">${document.querySelector('#card .uiph')||PH.app?uiphQIcon(Q,k):`<span class="qi">${Q.i}</span>`}<div><div class="qt">${esc(Q.t)}${hard?'<span class="qtag">Hard</span>':''}${steps?(document.querySelector('#card .uiph')||PH.app?uiphStars(steps.length<=2?1:steps.length===3?2:3):'<span class="qtag tricky">Tricky</span>'):''}</div><div class="qd">${esc(Q.d)}</div></div></div>${list}<div class="qfoot"><span class="qr">${Q.r} 🪙</span>${foot}</div></div>`;}
 function openPhone(app,chat){PH.app=app||null;PH.chat=chat||null;PH.jobs=false;if(chat){msgs().u[chat]=0;updPhoneBadge();}SFX.tap();renderPhone();}
 const phDate=()=>`${wdName()}${psLeft()?' · 🏆 Pet Show today!':''}`;
 /* 🕐 an open phone keeps its clock right: refreshed with the HUD clock */
@@ -463,10 +463,10 @@ function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();
     else if(SOCAPP[a]){body=SOCAPP[a]();}   /* 💌 a friend's thread, the world chat, a friend's card, the blocked list (25 Nov, js/08-hud.js) */
     else if(a==='job'){const j=jobPhone();body=hd('Job')+`<div class="ph-job" style="display:contents">${j}</div>`;PH.jobH=j;}
     else if(a==='furn'){body=hd('Furniture','shop')+furnPhone();setTimeout(thumbFill,0);}
-    else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh">${uiphAv(C.h||C.n.split(' · ')[0]).replace('class="uiav"','class="uiav uism"')}${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
+    else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh">${uiphChatFace(PH.chat).replace('class="uiav uiface"','class="uiav uiface uism"')}${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
     else if(a==='cal'){body=hd('Calendar')+uiphCal();}
     else if(a==='skills'){body=uiphQTabs('skills')+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
-      const top=s.lv>=MAXLV,c=UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length];return`<div class="qcard uisk"><span class="uiring${top?' top':''}" style="--p:${top?100:Math.round(s.lv/MAXLV*100)};--c:${c}"><span>${uiphSvg(UIPH_G[UIPH_SKG[k]])}</span><b>${s.lv}</b></span><div class="uisk-t"><div class="qt">${K.n}</div><span class="uiline" aria-label="${top?'Top level':pct+'% to level '+(s.lv+1)}"><i style="width:${top?100:pct}%"></i></span></div></div>`;}).join('');}
+      const top=s.lv>=MAXLV,c=UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length];return`<div class="qcard uisk"><span class="uiring${top?' top':''}" style="--p:${top?100:Math.round(s.lv/MAXLV*100)};--c:${c}"><span>${uiphSvg(UIPH_G[UIPH_SKG[k]])}</span><b>${s.lv}</b></span><div class="uisk-t"><div class="qt">${K.n}</div></div></div>`;}).join('');}
     else if(a==='vet'){body=hd('Vet')+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
     else{PH.app='pets';body=uiphPets();}}
   const bo=(PH.app||'')!==(PH.lastA||'');PH.lastA=PH.app||'';const fr=(!phoneOpen()?' uifresh':'')+(PH.mirror&&PH.app==='me'?' uimir':'');if(PH.mirror&&PH.app!=='me')PH.mirror=0;   /* 🫧 a little bounce when an app opens (UI PHONE, 6 Dec) */

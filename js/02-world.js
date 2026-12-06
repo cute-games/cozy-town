@@ -1342,8 +1342,10 @@ function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.bi
   if(FLOOR_M.map)FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);}
 /* 🪞 the mirror by the front door (UI PHONE, 6 Dec; owner: "Change my look: a mirror at home AND an app on the phone"): look at it and tap to change your look */
 function homeMirrorIn(sh,hd){const g=new THREE.Group();g.position.set(-1.45,0,hd-.04);g.rotation.y=Math.PI;sh.add(g);   /* (in the shell, baked with it: no extra drawing pieces) */
-  box(g,.6,1.46,.05,'#ffd45c',0,.5,0,{ol:.012});box(g,.48,1.32,.02,'#9fcbe8',0,.57,.03,{ol:false});box(g,.48,.44,.004,'#b7dbf2',0,1.01,.041,{ol:false});box(g,.48,.3,.004,'#cfe8f8',0,1.29,.042,{ol:false});box(g,.48,.18,.004,'#e6f4fd',0,1.47,.043,{ol:false});}
-function homeMirror(L){inter(L,{x:-1.45,z:HOMED-.9,y:1.25,r:1.5,icon:'🪞',label:'Change my look',act:()=>uiphMirror(),hdoor:1});}
+  box(g,.6,1.46,.05,'#ffd45c',0,.5,0,{ol:.012});{const G=new THREE.PlaneGeometry(.48,1.32,5,12),p=G.attributes.position,C=new Float32Array(p.count*3),top=new THREE.Color('#e9f6fe'),bot=new THREE.Color('#93c3e3'),sil=new THREE.Color('#7fa9c9'),c=new THREE.Color();
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),t=(y+.66)/1.32;c.copy(bot).lerp(top,t);const hd=Math.hypot(x/.09,(y-.18)/.1),bd=Math.max(Math.abs(x)/.15,(y+.22)/.32>1?9:Math.abs((y+.22)/.32));if(hd<1||(bd<1&&y<.06))c.lerp(sil,.35);C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b;}
+    G.setAttribute('color',new THREE.BufferAttribute(C,3));const m=new THREE.Mesh(G,TOONVC);m.userData.frostTips=true;m.position.set(0,1.23,.041);g.add(m);}}   /* (a soft gradient and a faint figure, not stripes) */
+function homeMirror(L){inter(L,{x:-1.45,z:HOMED-.9,y:1.25,r:1.5,icon:'🪞',label:'Mirror',act:()=>uiphMirror(),hdoor:1});}
 /* the floor you stand on in your house: 0 = ground floor */
 const homeFl=()=>CUR===LOC.home?flOf(LOC.home,P.z):0;
 /* a floor as a place to decorate: the home with that floor's z and grid */

@@ -682,7 +682,7 @@ function toastFit(open){const t=$('toast'),m=TQ.cur;if(!t.classList.contains('sh
 function toastOff(){clearTimeout(toastT);clearTimeout(TQ.tm);$('toast').classList.remove('show');TQ.q.length=0;TQ.line=false;TQ.cur=null;}   /* an old hint that no longer fits (a new class step) */
 function toastLeave(id){for(let i=TQ.q.length-1;i>=0;i--){const h=TQ.q[i].here;if(h!=null&&h!==id)TQ.q.splice(i,1);}   /* you went somewhere else: "here" news from the old place goes */
   const c=TQ.cur;if(c&&c.here!=null&&c.here!==id&&$('toast').classList.contains('show')){clearTimeout(toastT);toastEnd();}}
-function toastHold(on){if(on===TQ.hold)return;TQ.hold=on;if(on){clearTimeout(toastT);clearTimeout(TQ.tm);$('toast').classList.remove('show');TQ.line=false;TQ.cur=null;}
+function toastHold(on){TQ.aw=!!on;on=TQ.aw||!!TQ.mag||!!TQ.shop||!!TQ.phone;if(on===TQ.hold)return;TQ.hold=on;if(on){if(TQ.cur&&$('toast').classList.contains('show')&&!TQ.q.some(m=>m.m===TQ.cur.m)){TQ.q.unshift(TQ.cur);if(TQ.q.length>3)TQ.q.pop();}clearTimeout(toastT);clearTimeout(TQ.tm);$('toast').classList.remove('show');TQ.line=false;TQ.cur=null;}   /* (6 Dec, UI magazine / shops / phone) the message on screen waits too; TQ.aw = the away box's hold, TQ.mag the magazine's, TQ.shop a shop's, TQ.phone the phone's and the backpack's */
   else if(!PLAYING)TQ.q.length=0;else{for(const m of TQ.q)m.keep=1;toastPump();}}   /* the ones that waited come one by one, each for its full time */
 /* where things on screen are (null = not shown), and what a message must keep clear: weight 10 = a card, 4 = the top HUD row, 3 = the use button and the
    pink arrow bar, 1 = the map/notepad column */
