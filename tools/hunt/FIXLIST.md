@@ -188,3 +188,8 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r33 A01 Market 31.8k shelf triangles off-screen facing the exit (= r23 A01; Café 12.1k, Bakery 5.9k, Ice Cream 4.5k) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
 | r33 C02 fix: verify (two campers at once) + Codex batch 9 pictures on 2026120615 | - | verify | Codex | OPEN (round 34 VERIFY) |
 | Lag cut 6 Dec ~12:20 pass: none (the kit was running; a lag measure next to it breaks its timing lines) | - | lag | hunt loop | OPEN |
+| r34 C01 vet picker stale after a friend books; r34 C02 cancel during a check-up | 2 | bug | hunt loop | DONE 2026120617 |
+| r34 A01 Tree Park: 33.4k farm instance triangles off-screen (9 draws) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
+| r34 B01 Clothes Shop pink folded item hidden by the west wall; r34 B02 library visitors greet with shop lines | 1 | bug | Codex fix worker | OPEN (batch 11) |
+| r34 owner's stairs item: home, vet, apartment stair tops still face a wall before the next floor shows (Pet Shop OK) | 2 | bug | hunt loop | OPEN (round 35 lists every staircase; next pass) |
+| Lag cut 6 Dec ~14:20 pass: none (the only big costs left need more pieces: owner's OK) | - | lag | hunt loop | OPEN |

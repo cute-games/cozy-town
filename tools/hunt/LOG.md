@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 14:55 Vilnius
+- Codex: round 34 done (5 finds, all 10 rechecks PASS); round 35 sent. Fix worker: batch 11 sent (8 rows).
+- Fixed: vet booking on the phone now shows a time a friend just took, and a check-up that has started can't be cancelled (no more free slot + charge). Main's new darts and Mafia merged in.
+- Triangles saved: none (the farm cut at Tree Park, 33k, adds pieces: needs your OK).
+- Open: stair tops in home, vet and apartments still face a wall; your choices on bowl rule and flower stands; main chat: darts two players on one board, Mafia ghost "Vote time!", tied night picks.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120617; quick kit: no new fails vs main; split check PASS)
+
 ## Sun 6 Dec, 14:10 Vilnius
 - Codex: round 34 still working (left alone). Fix worker: batch 10 done and taken (26 of 27); batch 11 not sent yet (next pass).
 - Fixed: the 3 full-check fails the main chat found (riding test, cows to the trough, save round trip) all PASS again. Two earlier fixes caused them and were undone: "Ride or feed" card, bowl for a pet staying inside (your call, see below).
