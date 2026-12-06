@@ -187,11 +187,11 @@ ACT.gvyes=()=>{const d=GV;GV=null;const i=d?S.pets.indexOf(d):-1;if(i<0){closePa
 /* shops */
 let SHOP=null;
 /* ===== UI SHOPS (6 Dec): every shop in one shop frame (owner 6 Dec: "shops keep their own design but are unified").
-   The same card size and place for every shop, the same header (the shop's sign in its own colour, coins, close), the same tile (picture, name,
-   price tag, "You have N"), the same buy feedback (the tile pulses, its count goes up, words show inside the card, never on the header).
-   A long shop is cut into pages that fit the screen, by kind where the data has kinds; arrows beside the tiles, a swipe or the arrow keys turn
-   them, dots under the tiles (no sideways scrolling). A short shop gets bigger tiles in the middle. Buying, prices, coins, New in! and every
-   button's data-a are as before. Used by openShop (here) and openClothes (js/03-game.js). */
+   The same card size and place for every shop; the same header (the shop's sign in its own colour, a "Closed" ribbon when shut, coins, close);
+   tabs of one width; one tile size and one picture size per screen class (tiles never stretch, the grid starts at the same place); a fixed
+   footer strip that tiles never enter: page arrows and dots (only when the open tab has more than one page), the Sell all button, a short line
+   after a refused buy. A buy: the tile pulses and its ×N count grows; a refusal: the tile and the coin pill shake red. Buying, prices, coins,
+   New in! and every button's data-a are as before. Used by openShop (here) and openClothes (js/03-game.js). */
 const SHOPUI_LOOK={market:'#3f9a56',pizza:'#d9483b',bakery:'#b8742e',icecream:'#e0609a',toys:'#7d5ce0',cafe:'#8a5a3c',pets:'#21a08f',flowers:'#d94f86',seeds:'#6f9a2e',beach:'#2e94d0',truck:'#e0761c',clothes:'#c0509f'};
 const SHOPUI_CATS={market:[['Fruit','apple banana orange grapes cherries watermelon corn lemon'],['Pantry','bread milk cheese eggs flour honey'],
     ['Sweets','chocolate popcorn candy lollipop pudding cake icecream'],['Meals','pizza sushi riceball noodles dumplings']],
@@ -199,29 +199,29 @@ const SHOPUI_CATS={market:[['Fruit','apple banana orange grapes cherries waterme
     ['Home','*furn'],['Yard gear','*gear'],['Big pet homes','*bhome']]};
 let SHUI={k:null,pg:0,first:[],cat:[],n:1,sw:0,rs:0,open:null};
 const shopOn=()=>!$('panel').hidden&&$('card').classList.contains('shopUI');
-/* how many you own: food and gear in your bag, furniture in My stuff and placed at home */
+/* how many you own: food and gear in your bag, furniture in My stuff and placed at home; shown as a round ×N on the tile's corner */
 const shopHave=(id,f)=>f?S.home.store.filter(i=>furnOf(i)===id).length+(S.home.items||[]).filter(i=>furnOf(i)===id).length:(S.bag[id]|0);
-const shopHaveTxt=(id,f)=>{const n=shopHave(id,f);return n?'You have '+n:'';};
-/* one tile: o.a action, o.img or o.i picture, o.n name, o.pr price, o.have, o.hv id of the count, o.nu NEW, o.sw colour swatch, o.mk corner mark,
-   o.lock small lock badge (o.sr: its words for screen readers), o.dis owned, o.cls */
-function shopTile(o){return `<button class="it shT${o.cls?' '+o.cls:''}${o.lock?' lk':''}${String(o.n).replace(/<[^>]*>|&\w+;/g,' ').length>22?' lnm':''}" data-a="${o.a}"${o.dis?' disabled':''}>${o.nu?'<span class="nbadge">NEW</span>':''}${o.lock?`<span class="shLk" aria-hidden="true">🔒 ${o.lock}</span>`:''}${o.sr?`<span class="shSr">${o.sr}</span>`:''}<span class="shPic">${o.img?`<img src="${o.img}" alt="">`:`<span class="em">${o.i}</span>`}${o.sw?`<i class="shSw" style="background:${o.sw}"></i>`:''}${o.mk?`<i class="shMk">${o.mk}</i>`:''}</span><span class="shNm">${o.n}</span>${o.lv||''}<span class="pr">${o.pr}</span><span class="have"${o.hv?` id="hv-${o.hv}"`:''}>${o.have||''}</span></button>`;}
-function shopItemTile(k,id,info){return shopTile({a:'buy:'+id,i:info.i,n:info.n,hv:id,have:shopHaveTxt(id),pr:info.p+' 🪙',
-  lv:k==='pets'&&PET_LOVE[id]?`<span class="lv" title="${PET_LOVE[id][1]}" aria-label="${PET_LOVE[id][1]}">${PET_LOVE[id][0]}</span>`:''});}
-function shopFurnTile(t){const F=FURN[t];return shopTile({a:'buy:'+t,img:thumb(t,shopCol(t)),i:F.i,n:F.n,hv:t,have:shopHaveTxt(t,1),pr:F.p+' 🪙'});}
-function shopNewTile(k,it,i){return shopTile({a:`nbuy:${k}:${i}`,nu:1,cls:'ni'+(NEWPOP===k+i?' nipop':''),img:it.kind==='furn'?thumb(it.k,it.c):'',i:it.i,n:esc(it.n),sw:it.c,pr:niP(it)+' 🪙'});}
+const shopHaveTxt=(id,f)=>{const n=shopHave(id,f);return n?'×'+n:'';};
+/* one tile: o.a action, o.img or o.i picture, o.n name, o.pr price words, o.p price in coins (grey when you can't pay), o.have, o.hv id of the
+   count, o.nu NEW, o.sw colour swatch, o.mk corner mark, o.lock lock badge (o.sr: words kept for screen readers), o.dis owned, o.cls, o.t full name */
+function shopTile(o){const poor=o.p!=null&&S.coins<o.p;return `<button class="it shT${o.cls?' '+o.cls:''}${o.lock?' lk':''}${poor?' poor':''}${String(o.n).replace(/<[^>]*>|&\w+;/g,' ').length>20?' lnm':''}" data-a="${o.a}"${o.p!=null?` data-p="${o.p}"`:''}${o.t?` title="${o.t}"`:''}${o.dis?' disabled':''}>${o.nu?'<span class="nbadge">NEW</span>':''}${o.lock?`<span class="shLk" aria-hidden="true">🔒 ${o.lock}</span>`:''}${o.sr?`<span class="shSr">${o.sr}</span>`:''}<span class="shPic">${o.img?`<img src="${o.img}" alt="">`:`<span class="em">${o.i}</span>`}${o.sw?`<i class="shSw" style="background:${o.sw}"></i>`:''}${o.mk?`<i class="shMk">${o.mk}</i>`:''}</span><span class="shNm">${o.n}</span>${o.lv||''}<span class="pr">${o.pr}</span><span class="have"${o.hv?` id="hv-${o.hv}"`:''}>${o.have||''}</span></button>`;}
+function shopItemTile(k,id,info){return shopTile({a:'buy:'+id,i:info.i,n:info.n,hv:id,have:shopHaveTxt(id),pr:info.p+' 🪙',p:info.p,
+  lv:k==='pets'&&PET_LOVE[id]?`<span class="lv shSr">${PET_LOVE[id][0]} (${PET_LOVE[id][1]})</span>`:''});}   /* (who loves it: words for screen readers and kit line P5) */
+function shopFurnTile(t){const F=FURN[t];return shopTile({a:'buy:'+t,img:thumb(t,shopCol(t)),i:F.i,n:F.n,hv:t,have:shopHaveTxt(t,1),pr:F.p+' 🪙',p:F.p});}
+function shopNewTile(k,it,i){const p=niP(it);return shopTile({a:`nbuy:${k}:${i}`,nu:1,cls:'ni'+(NEWPOP===k+i?' nipop':''),img:it.kind==='furn'?thumb(it.k,it.c):'',i:it.i,n:esc(it.n),sw:it.c,pr:p+' 🪙',p});}
 function shopNewTiles(k){if(!NEWIN_SHOPS[k])return[];return newIn(k).map((it,i)=>it?shopNewTile(k,it,i):'').filter(Boolean);}
 const shopStyle=n=>{const m=/ \(style (\d+)\)$/.exec(n);return m?[n.slice(0,m.index),m[1]]:[n,''];};   /* "Dog agility course (style 2)" -> the name and a small 2 on the picture */
+const shopShortNm=n=>n.split(/ (?:and|with) /)[0];   /* "Cat tower with feather wand" -> "Cat tower" on the tile (the full name on hover) */
 function shopGearTiles(){return GEAR_IDS.map(id=>{const G=GEAR[id],own=gearOwned(id),lk=!own&&yLv('pet')<G.lv,[n,mk]=shopStyle(G.n);
-  return shopTile({a:'gear:'+id,dis:own,i:G.i,n,mk,lock:lk?'Lv '+G.lv:'',sr:lk?'🔒 Pet yard level '+G.lv:'',pr:own?'In your yard ✓':G.p+' 🪙'});});}
+  return shopTile({a:'gear:'+id,dis:own,i:G.i,n:shopShortNm(n),t:G.n,mk,lock:lk?'Lv '+G.lv:'',sr:lk?'🔒 Pet yard level '+G.lv:'',pr:own?'In your yard ✓':G.p+' 🪙',p:own?null:G.p});});}
 function shopBhomeTiles(){return BHOME_IDS.map(id=>{const H=BHOME[id],own=S.yard&&S.yard.home&&S.yard.home.includes(id),lk=!own&&yLv('pet')<3;
-  return shopTile({a:'bhome:'+id,dis:own,i:H.i,n:H.n,lock:lk?'Lv 3':'',sr:lk?'🔒 Pet yard level 3':'',pr:own?'In your yard ✓':H.p+' 🪙'});});}
-/* 🧺 the Market's Sell tab: one tile per farm good you have (tap = sell that good) and Sell all; only while you have some */
-function shopSellTiles(){const f=S.farm||{},e=f.eggs|0,m=f.milk|0,T=[];if(!e&&!m)return T;
-  if(e)T.push(shopTile({a:'fsell1:eggs',cls:'sell',i:'🥚',n:'Farm eggs',sr:`Farm eggs × ${e}`,have:'You have '+e,pr:`+${e*FARM_PAY} 🪙`}));
-  if(m)T.push(shopTile({a:'fsell1:milk',cls:'sell',i:'🥛',n:'Farm milk',sr:`Farm milk × ${m}`,have:'You have '+m,pr:`+${m*FARM_PAY} 🪙`}));
-  T.push(shopTile({a:'fsell',cls:'sell',i:'🧺',n:'Sell all',pr:`+${(e+m)*FARM_PAY} 🪙`}));return T;}
+  return shopTile({a:'bhome:'+id,dis:own,i:H.i,n:H.n,lock:lk?'Lv 3':'',sr:lk?'🔒 Pet yard level 3':'',pr:own?'In your yard ✓':H.p+' 🪙',p:own?null:H.p});});}
+/* 🧺 the Market's Sell tab: one tile per farm good you have (tap = sell that good); Sell all sits in the footer; only while you have some */
+function shopSellTiles(){const f=S.farm||{},e=f.eggs|0,m=f.milk|0,T=[];
+  if(e)T.push(shopTile({a:'fsell1:eggs',cls:'sell',i:'🥚',n:'Farm eggs',sr:`Farm eggs × ${e}`,have:'×'+e,pr:`Sell · ${e*FARM_PAY} 🪙`}));
+  if(m)T.push(shopTile({a:'fsell1:milk',cls:'sell',i:'🥛',n:'Farm milk',sr:`Farm milk × ${m}`,have:'×'+m,pr:`Sell · ${m*FARM_PAY} 🪙`}));return T;}
 ACT.fsell1=w=>{const f=S.farm||{},n=(w==='eggs'||w==='milk')?f[w]|0:0;if(!n)return;f[w]=0;S.coins+=n*FARM_PAY;SFX.coin();change();toast('🧺 Sold! +'+n*FARM_PAY+' 🪙',2.4);openShop(SHOP);};
-/* the shop's tiles by kind: [[kind name, tiles], ...]; anything without a kind goes to the last kind, so nothing is left out */
+/* the shop's tiles by kind: [[kind name, tiles, page class, page extra], ...]; anything without a kind goes to the last kind, so nothing is left out */
 function shopGroups(k){const sh=SHOPS[k],winter=k==='seeds'&&gardenWinter();
   const stock=k==='seeds'?seasonSeeds(winter).map(seed=>'seed_'+seed):sh.items||[],furn=sh.furn||[],C=SHOPUI_CATS[k],ni=shopNewTiles(k);
   const item=id=>{const info=itemInfo(id);return info?shopItemTile(k,id,info):'';};
@@ -230,48 +230,61 @@ function shopGroups(k){const sh=SHOPS[k],winter=k==='seeds'&&gardenWinter();
     if(ids==='*furn'){T=ni.concat(furn.map(shopFurnTile));furn.forEach(t=>seen.add(t));}else if(ids==='*gear')T=shopGearTiles();else if(ids==='*bhome')T=shopBhomeTiles();
     else{const L=ids.split(' ').filter(id=>stock.includes(id)&&!seen.has(id));L.forEach(id=>seen.add(id));T=L.map(item);}return [n,T.filter(Boolean)];});
   const rest=stock.filter(id=>!seen.has(id)).map(item).concat(furn.filter(t=>!seen.has(t)).map(shopFurnTile)).filter(Boolean);
-  if(rest.length)out[out.length-1][1].push(...rest);if(k==='market'){const s=shopSellTiles();if(s.length)out.push(['Sell',s,'farmsell']);}return out.filter(g=>g[1].length);}
-function openShop(k){const sh=SHOPS[k];SHOP=k;shopFrame(k,sh.title,shopGroups(k),{shut:k,extra:k==='pets'&&S.pets.length?'<button class="btn white shGive" data-a="giveaway">Give a pet to Ms. Paws</button>':''});}
-/* the frame: k shop key, title, G groups ([name, tiles, page class]); o.shut = SHUT key, o.extra = a header button, o.detail = one item's own view
-   instead of tiles, o.onClose. A shop opened again while it is open (after a buy) stays on its page */
+  if(rest.length)out[out.length-1][1].push(...rest);
+  if(k==='market'){const s=shopSellTiles(),f=S.farm||{},tot=((f.eggs|0)+(f.milk|0))*FARM_PAY;if(s.length)out.push(['Sell',s,'farmsell',`<span class="shSr">Sell all (${tot} 🪙)</span>`]);}
+  return out.filter(g=>g[1].length);}
+function openShop(k){const sh=SHOPS[k],f=S.farm||{},tot=((f.eggs|0)+(f.milk|0))*FARM_PAY;SHOP=k;
+  shopFrame(k,sh.title,shopGroups(k),{shut:k,extra:k==='pets'&&S.pets.length?'<button class="btn white shGive" data-a="giveaway">🎁 Give a pet away</button>':'',
+    foot:k==='market'&&tot?{tab:'Sell',html:`<button class="btn mint shSellAll" data-a="fsell">Sell all · ${tot} 🪙</button>`}:null});}
+/* the frame: k shop key, title, G groups; o.shut = SHUT key, o.extra = a header button, o.foot = {tab, html}: a footer button for one tab,
+   o.detail = one item's own view instead of tiles, o.onClose. A shop opened again while it is open (after a buy) stays on its page */
 function shopFrame(k,title,G,o={}){const keep=SHUI.k===k&&shopOn();if(!SHUI.rs)SFX.talk();SHUI.rs=0;SHUI.open=()=>shopFrame(k,title,G,o);
-  const shut=o.shut&&!shopOpen(o.shut);
-  openPanel(`<div class="hd shHd"><h2 class="shSign">${title}</h2>${o.extra||''}${shut?`<span class="shShut" title="Closed" aria-label="Closed, opens at ${opensAt(o.shut)}:00"><i class="shClk"></i>${opensAt(o.shut)}:00</span>`:''}<div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
-    ${!o.detail&&G.length>1?`<div class="shTabs2" role="tablist">${G.map((g,i)=>`<button class="shTb" data-a="shcat:${i}" role="tab">${g[0]}</button>`).join('')}</div>`:''}
-    <div class="shWrap"><button class="btn white shArr" data-a="shpg:-1" aria-label="Page back">‹</button><div class="shCol"><div class="shBody"></div><div class="shDots"></div></div><button class="btn white shArr" data-a="shpg:1" aria-label="Next page">›</button><div class="shMsg" aria-live="polite"></div></div>`,{cls:'shopUI shop-'+k+(shut?' shut':''),onClose:o.onClose});
-  const c=$('card'),wrap=c.querySelector('.shWrap'),body=c.querySelector('.shBody');c.style.setProperty('--shc',SHOPUI_LOOK[k]||'#7d5ce0');SHUI.k=k;
-  if(o.detail){wrap.classList.add('one','det');body.innerHTML=`<div class="shPage shOne">${o.detail}</div>`;return;}
-  const Ww=wrap.clientWidth,Hw=wrap.clientHeight,sm=Hw<300,tw0=sm?104:120,th0=Hw<240?84:sm?100:132,gp=sm?8:12,aw=sm?42:52,dh=sm?14:20;
-  const fit=(W,H)=>[Math.max(2,Math.floor((W+gp)/(tw0+gp))||4),Math.max(1,Math.floor((H+gp)/(th0+gp))||2)];
-  const N=G.reduce((s,g)=>s+g[1].length,0),[c1,r1]=fit(Ww,Hw);let cols,rows,tw,th,paged=!(G.length===1&&N<=c1*r1);
-  if(!paged){let best=-1;for(let r=1;r<=r1;r++){const cc=Math.ceil(N/r);if(cc>c1)continue;const w=Math.min((Ww-(cc-1)*gp)/cc,tw0*1.6),h=Math.min((Hw-(r-1)*gp)/r,th0*1.6),s=Math.min(w/tw0,h/th0);
-      if(s>best+.01){best=s;cols=cc;rows=r;tw=w;th=h;}}if(!cols){cols=c1;rows=r1;tw=tw0;th=th0;}}   /* a short shop: the biggest tiles that hold it all */
-  else{[cols,rows]=fit(Ww-2*aw,Hw-dh);tw=Math.min((Ww-2*aw-(cols-1)*gp)/cols,tw0*1.3);th=Math.min((Hw-dh-(rows-1)*gp)/rows,th0*1.25);}
-  const per=cols*rows,pages=[];SHUI.first=[];SHUI.cat=[];G.forEach((g,ci)=>{SHUI.first.push(pages.length);for(let i=0;i<g[1].length;i+=per){pages.push([g[1].slice(i,i+per),g[2]]);SHUI.cat.push(ci);}});
-  if(!pages.length){pages.push([[],'']);SHUI.cat.push(0);}
-  body.style.cssText=`--cols:${cols};--tw:${Math.floor(tw)}px;--th:${Math.floor(th)}px;--gp:${gp}px;width:${Math.floor(cols*Math.floor(tw)+(cols-1)*gp)}px;height:${Math.floor(rows*Math.floor(th)+(rows-1)*gp)}px`;
-  body.innerHTML=pages.map(([T,cl])=>`<div class="shPage${cl?' '+cl:''}" hidden>${T.join('')}</div>`).join('');
-  c.querySelector('.shDots').innerHTML=pages.length>1?pages.map(()=>'<i></i>').join(''):'';wrap.classList.toggle('one',pages.length<2);c.classList.toggle('big',!paged&&th>th0*1.15);
+  const shut=o.shut&&!shopOpen(o.shut),tabs=!o.detail&&G.length>1;
+  openPanel(`<div class="hd shHd"><h2 class="shSign">${title}</h2>${o.extra||''}${shut?`<span class="shShut"><i class="shClk"></i>Closed · opens ${opensAt(o.shut)}:00</span>`:''}<div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
+    ${tabs?`<div class="shTabs2" role="tablist">${G.map((g,i)=>`<button class="shTb" data-a="shcat:${i}" role="tab">${g[0]}</button>`).join('')}</div>`:''}
+    <div class="shWrap"><div class="shBody"></div></div>
+    <div class="shFoot"><div class="shFL">${o.foot?`<span data-tab="${G.findIndex(g=>g[0]===o.foot.tab)}">${o.foot.html}</span>`:''}</div><div class="shPgr"><button class="btn white shArr" data-a="shpg:-1" aria-label="Page back">‹</button><span class="shDots"></span><button class="btn white shArr" data-a="shpg:1" aria-label="Next page">›</button></div><div class="shFR"><span class="shMsg" aria-live="polite"></span></div></div>`,
+    {cls:'shopUI shop-'+k+(shut?' shut':''),onClose:o.onClose});
+  const c=$('card'),body=c.querySelector('.shBody');c.style.setProperty('--shc',SHOPUI_LOOK[k]||'#7d5ce0');SHUI.k=k;
+  if(o.detail){body.innerHTML=`<div class="shPage shOne">${o.detail}</div>`;c.querySelector('.shPgr').classList.add('off');return;}
+  const sm=matchMedia('(max-height:500px)').matches,tw=sm?100:118,th=sm?98:132,gp=sm?8:12,W=body.clientWidth,H=body.clientHeight;
+  const cols=Math.max(2,Math.floor((W+gp)/(tw+gp))||4),rows=Math.max(1,Math.floor((H+gp)/(th+gp))||2),per=cols*rows,pages=[];
+  SHUI.first=[];SHUI.cat=[];G.forEach((g,ci)=>{SHUI.first.push(pages.length);for(let i=0;i<g[1].length;i+=per){pages.push([g[1].slice(i,i+per),g[2],g[3]]);SHUI.cat.push(ci);}});
+  if(!pages.length){pages.push([[],'','']);SHUI.cat.push(0);}
+  body.style.cssText=`--cols:${cols};--tw:${tw}px;--th:${th}px;--gp:${gp}px`;
+  body.innerHTML=pages.map(([T,cl,x])=>`<div class="shPage${cl?' '+cl:''}" hidden>${T.join('')}${x||''}</div>`).join('');
   SHUI.n=pages.length;SHUI.pg=keep?SHUI.pg:0;shopGo(SHUI.pg);
   body.addEventListener('pointerdown',e=>{SHUI.px=e.clientX;SHUI.py=e.clientY;},{passive:true});
-  body.addEventListener('pointerup',e=>{if(SHUI.px==null)return;const dx=e.clientX-SHUI.px,dy=e.clientY-SHUI.py;SHUI.px=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy)){SHUI.sw=performance.now();if(shopGo(SHUI.pg+(dx<0?1:-1)))SFX.tap();}});
+  body.addEventListener('pointerup',e=>{if(SHUI.px==null)return;const dx=e.clientX-SHUI.px,dy=e.clientY-SHUI.py;SHUI.px=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy)){SHUI.sw=performance.now();if(shopStep(dx<0?1:-1))SFX.tap();}});
   body.addEventListener('click',e=>{if(performance.now()-SHUI.sw<400){e.stopPropagation();e.preventDefault();}},true);}   /* a swipe never buys the tile it started on */
+/* show page p; dots and arrows belong to the open tab only */
 function shopGo(p){const c=$('card'),P=c.querySelectorAll('.shBody>.shPage');if(!P.length||c.querySelector('.shOne'))return false;p=clamp(p|0,0,P.length-1);const moved=p!==SHUI.pg;SHUI.pg=p;
-  P.forEach((e,i)=>{e.hidden=i!==p;});c.querySelectorAll('.shTb').forEach((b,i)=>{const on=SHUI.cat[p]===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
-  c.querySelectorAll('.shDots i').forEach((d,i)=>d.classList.toggle('on',i===p));const A=c.querySelectorAll('.shArr');if(A[0])A[0].disabled=p<=0;if(A[1])A[1].disabled=p>=P.length-1;return moved;}
-ACT.shpg=d=>shopGo(SHUI.pg+(+d||0));
+  const t=SHUI.cat[p],mine=SHUI.cat.map((x,i)=>x===t?i:-1).filter(i=>i>=0),at=mine.indexOf(p);
+  P.forEach((e,i)=>{e.hidden=i!==p;});c.querySelectorAll('.shTb').forEach((b,i)=>{const on=t===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  c.querySelectorAll('.shFL [data-tab]').forEach(e=>{e.hidden=+e.dataset.tab!==t;});
+  const g=c.querySelector('.shPgr');if(g)g.classList.toggle('off',mine.length<2);const d=c.querySelector('.shDots');if(d)d.innerHTML=mine.length<2?'':mine.map((_,i)=>`<i${i===at?' class="on"':''}></i>`).join('');
+  const A=c.querySelectorAll('.shArr');if(A[0])A[0].disabled=at<=0;if(A[1])A[1].disabled=at>=mine.length-1;return moved;}
+const shopStep=d=>{const p=SHUI.pg+d;return SHUI.cat[p]===SHUI.cat[SHUI.pg]?shopGo(p):false;};   /* arrows, swipes and keys turn pages inside the open tab */
+ACT.shpg=d=>shopStep(+d||0);
 ACT.shcat=i=>shopGo(SHUI.first[+i]||0);
-addEventListener('keydown',e=>{if(!shopOn()||e.target&&e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(shopGo(SHUI.pg+(e.key==='ArrowRight'?1:-1)))SFX.tap();}});
+addEventListener('keydown',e=>{if(!shopOn()||e.target&&e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(shopStep(e.key==='ArrowRight'?1:-1))SFX.tap();}});
 addEventListener('resize',()=>{clearTimeout(SHUI.rt);SHUI.rt=setTimeout(()=>{if(shopOn()&&SHUI.open){SHUI.rs=1;SHUI.open();}},200);});   /* a turned iPad gets pages that fit again */
-/* the same feedback for every buy in every shop: the tile pulses and its count goes up; the words of a buy that went through are not shown
-   (the count says it), words of a refusal ("not enough coins", "closed") show inside the card, so no message sits on the shop's header */
-function shopBuyFx(b){if(b&&b.animate)b.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:180});const pc=$('pc'),ch=pc&&pc.closest('.chip');if(ch&&ch.animate)ch.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:260});}
-function shopMsg(t){const m=$('card').querySelector('.shMsg');if(!m)return false;m.textContent=t;m.classList.remove('on');void m.offsetWidth;m.classList.add('on');clearTimeout(SHUI.mt);SHUI.mt=setTimeout(()=>m.classList.remove('on'),2600);return true;}
+/* feedback, the same in every shop. A buy that went through: its words are not shown (the ×N count says it), the tile pulses, the count grows,
+   coins you get float up green. A refused buy: the tile and the coin pill shake red and a short line shows in the footer (never over the tiles) */
+function shopShort(m){m=String(m).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+/g,' ').trim();
+  if(/not enough coins/i.test(m))return'Not enough coins';if(/closed/i.test(m))return'Closed now';if(/already/i.test(m))return'You have it already';
+  const s=(m.match(/^[^.!?]*[.!?]?/)||[m])[0].trim();return s.length>42?s.slice(0,40)+'…':s;}
+function shopMsg(t){const m=$('card').querySelector('.shMsg');if(!m)return false;m.textContent=shopShort(t);m.classList.remove('on');void m.offsetWidth;m.classList.add('on');clearTimeout(SHUI.mt);SHUI.mt=setTimeout(()=>m.classList.remove('on'),3000);return true;}
+function shopPoor(){for(const t of $('card').querySelectorAll('.shT[data-p]'))t.classList.toggle('poor',S.coins<+t.dataset.p);}
+function shopFx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
+function shopFloat(n){const ch=$('pc')&&$('pc').closest('.chip'),c=$('card');if(!ch||!c)return;const r=ch.getBoundingClientRect(),q=c.getBoundingClientRect(),f=document.createElement('span');
+  f.className='shFloat';f.textContent='+'+n;f.style.left=(r.left-q.left+r.width/2)+'px';f.style.top=(r.bottom-q.top)+'px';c.appendChild(f);setTimeout(()=>f.remove(),1100);}
 function shopWrapActs(){for(const a of['buy','nbuy','gear','bhome','fsell','fsell1','cloth','clobuy']){const f=ACT[a];if(!f||f.shop)continue;
   ACT[a]=function(x,b){if(!shopOn())return f.apply(this,arguments);const t0=window.toast,cap=[],c0=S.coins,da=b&&b.dataset&&b.dataset.a;window.toast=(...m)=>{cap.push(m);};
-    try{f.apply(this,arguments);}finally{window.toast=t0;}const ok=S.coins!==c0,on=shopOn();
-    if(ok)cap.shift();else if(cap.length&&on&&shopMsg(String(cap[0][0])))cap.shift();for(const m of cap)toast(...m);   /* other news (a quest done) goes on as before */
-    if(ok&&on){const t=da&&$('card').querySelector(`[data-a="${da}"]`);if(t){t.classList.add('shGot');const h=t.querySelector('.have');if(h&&h.animate)h.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:420});}shopBuyFx(a==='buy'?null:t);}};
+    try{f.apply(this,arguments);}finally{window.toast=t0;}const ok=S.coins!==c0,on=shopOn(),c=on&&$('card'),t=c&&da&&c.querySelector(`[data-a="${da}"]`),ch=c&&$('pc')&&$('pc').closest('.chip');
+    if(ok)cap.shift();else if(cap.length&&on&&shopMsg(cap[0][0])){cap.shift();shopFx(t,'shNo');shopFx(ch,'shNo');}
+    for(const m of cap)toast(...m);   /* other news (a quest done) goes on as before */
+    if(ok&&on){if(t){shopFx(t,'shGot');shopFx(t.querySelector('.have'),'shGrow');}if(ch&&ch.animate)ch.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:260});if(S.coins>c0)shopFloat(S.coins-c0);shopPoor();}};
   ACT[a].shop=1;}}
 /* 🏋️ training gear for your yard at Ms. Paws (stage 3; prices economy-pfu-prices): one of each, it stands in your backyard at once */
 const gearOwned=id=>!!(S.yard&&S.yard.gear&&S.yard.gear.includes(id));
@@ -300,7 +313,7 @@ ACT.buy=(id,b)=>{if(shutBuy(SHOP))return;const sh=SHOPS[SHOP];if(!sh)return;
   if(S.coins<info.p){SFX.no();toast('Not enough coins yet! 🪙 '+earnTip(),3.6);return;}
   S.coins-=info.p;SFX.coin();
   if(F){S.home.store.push({u:uid(),t:id,c:F.cols?(id==='snaketank'?F.cols[0]:pick(F.cols)):null,x:0,z:0,r:0});toast(F.i+' '+F.n+' is waiting in 📦 My stuff at home!');const hv=$('hv-'+id);if(hv)hv.textContent=shopHaveTxt(id,1);}
-  else{S.bag[id]=(S.bag[id]||0)+1;const hv=$('hv-'+id);if(hv)hv.textContent='You have '+S.bag[id];if(FOODS[id])doneTask('buy');}
+  else{S.bag[id]=(S.bag[id]||0)+1;const hv=$('hv-'+id);if(hv)hv.textContent=shopHaveTxt(id);if(FOODS[id])doneTask('buy');}
   qEvent({market:'market',cafe:'cafe',flowers:'flower'}[SHOP]||'none');if(id.startsWith('seed_'))qEvent('buy:seed');if(ACCS[id])qEvent('buyacc');if(SHOP==='flowers')addXP('garden',1);qEvent('buy:'+id);if(id==='petfood'||id==='catfood'||id==='bunnyfood')qEvent('buy:food');
   if($('pc'))$('pc').textContent=S.coins;b&&b.animate&&b.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:180});change();};
 

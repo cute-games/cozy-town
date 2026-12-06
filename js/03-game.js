@@ -55,7 +55,7 @@ function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
   else{const L=Object.entries(CLOTHES).filter(([k,c])=>(!c.oct||HOL.cur==='halloween'||owns(k))&&(!c.gift||owns(k))),kind=c=>c.hat?0:c.gl?1:c.oct||c.gift?3:2;
     G=[['Hats',[]],['Glasses',[]],['Clothes',[]],['Costumes',[]]];
     if(NEWIN_SHOPS.clothes)newIn('clothes').forEach((it,i)=>{if(it)G[it.kind==='col'?2:CLOTHES[it.k]&&CLOTHES[it.k].gl?1:0][1].push(shopNewTile('clothes',it,i));});
-    for(const [k,c] of L){const n=(c.hat||c.gl)?variants(k).length:0,mine=!(c.hat||c.gl)&&owns(k);G[kind(c)][1].push(shopTile({a:'cloth:'+k,i:c.i,n:c.n,pr:mine?'✔ Yours':c.p+' 🪙',have:n?'You have '+n:''}));}
+    for(const [k,c] of L){const n=(c.hat||c.gl)?variants(k).length:0,mine=!(c.hat||c.gl)&&owns(k);G[kind(c)][1].push(shopTile({a:'cloth:'+k,i:c.i,n:c.n,pr:mine?'✔ Yours':c.p+' 🪙',p:mine?null:c.p,have:n?'×'+n:''}));}
     if(HOL.cur==='halloween')G.unshift(G.pop());G=G.filter(g=>g[1].length);}
   shopFrame('clothes','Clothes Shop',G,{shut:'clothes',detail,onClose:()=>{CLO.sel=null;}});}
 const TASKS=[
