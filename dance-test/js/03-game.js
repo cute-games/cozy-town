@@ -2997,7 +2997,7 @@ function farmStamp(st){const r=P.horse,f=FARM.feedMine.filter(v=>gameMs()-v[3]<2
 function farmExtra(a,pr){if(a.loc==='city'&&Array.isArray(pr.ff))for(const f of pr.ff.slice(0,3))farmFeedWire(f);const t=pr.sf;if(a.loc==='city'&&Number.isSafeInteger(t)&&t>(FARM.sheepAt||0)&&Math.abs(gameMs()-t)<29000&&t<=gameMs()+500)FARM.sheepAt=t;
   if(Array.isArray(pr.rh))for(const q of pr.rh.slice(0,4))hnAdd(q);   /* 🐴 rh: horses this friend let go, walking home ([horse, x, z, time]; old versions ignore it) */
   const v=pr.rd;a.rd=Array.isArray(v)&&v.length===3&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<10&&typeof v[1]==='string'&&Number.isFinite(v[2])?v:null;
-  if(a.rd&&P.horse&&!P.horse.lesson&&P.horse.h.i===a.rd[0]&&String(a.peer)<String(MP.me))farmOff(true,'🐴 A friend took this horse first. Pick another one!');}
+  if(a.rd&&P.horse&&P.horse.h.i===a.rd[0]&&String(a.peer)<String(MP.me))farmOff(true,P.horse.lesson?'🐴 A friend got on the lesson horse first. Talk to Stan again in a minute!':'🐴 A friend took this horse first. Pick another one!');}   /* (hunt r41 C01: the lesson horse too; the paid lesson stays free to start again) */
 /* a friend on a horse: their horse under them, their body in the riding pose */
 function farmPeer(a,dt,vis){const on=!!(a.rd&&vis&&CUR&&CUR.id==='city');if(on&&(!a.fh||a.fhc!==a.rd[0]%4)){if(a.fh){scene.remove(a.fh.root);mpFreeAv(a.fh.root);}a.fhc=a.rd[0]%4;a.fh=farmModel('fa.horse.adult.'+a.fhc);scene.add(a.fh.root);}
   if(a.fh)a.fh.root.visible=on;const H=a.rd?FARM.hs[a.rd[0]]:null;
@@ -3157,7 +3157,8 @@ function farmLessonStart(){if(S.ride.lesson){farmSay('Stan','Practise jumps here
     <div class="it"><span class="em">⤴️</span><span>Jump</span><span class="pr">Jump button or Space</span></div><div class="it"><span class="em">🏠</span><span>Get off</span><span class="pr">Anywhere</span></div></div>
     <p class="note">One lesson, then every free horse at the stable is yours to ride, for free.</p>
     <div class="row"><button class="btn butter" data-a="flesson">Yes! ${S.ride.paid?"":"("+FARM_LESSON+" 🪙)"}</button><button class="btn white" data-a="close">Later</button></div>`,{bottom:true});}
-function farmActLesson(){if(!S.ride.paid){if(S.coins<FARM_LESSON){SFX.no();toast('You need '+FARM_LESSON+' 🪙 for the lesson.',2.5);return;}S.coins-=FARM_LESSON;S.ride.paid=1;SFX.coin();}closePanel();change();   /* (paid once: a lesson left half-way is free to start again) */
+function farmActLesson(){{const hz=FARM.hs.find(h=>h.kind==='lesson');if(hz&&farmPeerOn(hz.i)){closePanel();farmSay('Stan','Another rider has the lesson horse right now. Come back in a minute!');return;}}   /* (hunt r41 C01: a friend on the lesson horse: no charge, no second rider) */
+  if(!S.ride.paid){if(S.coins<FARM_LESSON){SFX.no();toast('You need '+FARM_LESSON+' 🪙 for the lesson.',2.5);return;}S.coins-=FARM_LESSON;S.ride.paid=1;SFX.coin();}closePanel();change();   /* (paid once: a lesson left half-way is free to start again) */
   FARM.lesson={step:0,t:0};farmSay('Stan',LESSON_SAY[0]);}
 function farmLessonTick(dt){const L=FARM.lesson;if(!L)return;L.t+=dt;const r=P.horse,F=FARM.flags,J=FARM.jumps[FARMD.lesson.jump],SN=FARMD.lesson.stan,near=(p,d)=>Math.hypot(P.x-p[0],P.z-p[1])<d;
   if(L.step>0&&!r){FARM.lesson=null;return;}
@@ -3218,7 +3219,7 @@ function farmTargets(out){if(!FARM.on){if(P.horse){const r=P.horse;out.push({x:P
   if(r){T.push({x:P.x,z:P.z,r:9,icon:'🧍',label:'Get off',act:()=>{r.sp=0;farmOff(false);},pri:()=>true});}   /* (24 Nov, owner: get off anywhere; away from the stable the horse walks back by itself) */
   else{for(const p of FARM.ppl)T.push({x:p.x,z:p.z,r:2.6,icon:'💬',label:'Talk to '+(p.who==='ieva'?'Ieva':'Stan'),act:()=>{SFX.talk();if(p.who==='ieva')farmIeva();else if(FARM.lesson)farmSay('Stan',LESSON_SAY[FARM.lesson.step]);else farmLessonStart();},obj:p.m.root});
     for(const h of FARM.hs){if(h.st!=='home')continue;const d=Math.hypot(P.x-h.x,P.z-h.z);if(d>2.8)continue;
-      if(h.kind==='lesson'){if(FARM.lesson&&FARM.lesson.step===0)T.push({x:h.x,z:h.z,r:2.8,icon:'🐴',label:'Get on',act:()=>{farmMount(h,true);FARM.lesson.step=1;FARM.lesson.t=0;farmSay('Stan',LESSON_SAY[1]);},pri:()=>true});continue;}
+      if(h.kind==='lesson'){if(FARM.lesson&&FARM.lesson.step===0&&!farmPeerOn(h.i))T.push({x:h.x,z:h.z,r:2.8,icon:'🐴',label:'Get on',act:()=>{farmMount(h,true);FARM.lesson.step=1;FARM.lesson.t=0;farmSay('Stan',LESSON_SAY[1]);},pri:()=>true});continue;}
       const ride=S.ride.lesson&&farmOpen()&&farmHorseFree(h);T.push(ride||h.kind==='stall'?{x:h.x,z:h.z,r:2.8,icon:'🐴',label:'Ride',act:()=>farmMount(h)}:{x:h.x,z:h.z,r:2.8,icon:'🥕',label:'Feed the horse',act:()=>farmHandFeed(h)});}
     for(const a of FARM.an){if(a.type==='lab')continue;const d=Math.hypot(P.x-a.x,P.z-a.z);if(d>2.2)continue;
       T.push({x:a.x,z:a.z,r:2.2,icon:'✋',label:a.type==='horse'?'Pet the foal':'Pet the '+(a.baby?{cow:'calf',sheep:'lamb',pig:'piglet',chicken:'chick'}[a.type]:FA_NAME[a.type]),act:()=>{farmPet(a);if(a.type==='horse')farmSay('Ieva',"She's too little to ride. You can pet her!");}});}

@@ -74,7 +74,7 @@ function buildSky(){
   for(let i=0;i<28;i++){const a=i/28*TAU+rand(-.08,.08),r=rand(205,250),R=rand(40,62),c=pick(['#86d37c','#79c973','#93dc85']),y=-rand(8,18);let x=Math.cos(a)*r,z=Math.sin(a)*r;
     const foot=R*Math.sqrt(Math.max(0,1-(2*y/R)**2));if(x<-60&&Math.abs(z)<44+foot)z=(z<0?-1:1)*(44+foot);   /* 🏡 Friends Lane runs west through a valley: hills step aside */
     {const ux=x/Math.hypot(x,z),uz=z/Math.hypot(x,z);for(let k=0;k<60&&Math.hypot(x-clamp(x,FARM_X1,-38),z-clamp(z,FARM_Z1,-37))<foot+4;k++){x+=ux*5;z+=uz*5;}}   /* 🐴 and step back behind the farm, the trail and the jump field (stage 6) */
-    sph(hills,R,c,x,y,z,{ol:.9,ws:18,hs:10,s:[1,.5,1],snow:SNOW_HILL});HILLS.push({x,y,z,R});}
+    sph(hills,R,c,x,y,z,{ol:.9,ws:18,hs:10,s:[1,.5,1],snow:SNOW_HILL,top:1});HILLS.push({x,y,z,R});}
   for(let i=0;i<110;i++){const a=rand(0,TAU),r=rand(94,160);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<7||Math.abs(z)<7||(x<-78&&Math.abs(z)<38)||(Math.abs(Math.abs(x)-50)<7&&Math.abs(z)<95)||(Math.abs(Math.abs(z)-50)<7&&Math.abs(x)<95))continue;{const f=Math.random()<.5?pine:tree,sc=rand(1.3,2.2);if(FARMD.del.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){FARM.deln++;continue;}if(FAR_OUT.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){const n=TREES.length;f(VDUMP,x,z,sc);TREES.length=n;continue;}f(hills,x,z,sc,1);FAR_TREES.push([x,z]);}}   /* (🐴 stage 6: the ones on the farm's trail, roads and fields are taken out, the random order kept) */
   bake(hills,false,0,null,16);}finally{Math.random=mr;}
 }
@@ -1710,7 +1710,7 @@ function buildCafe(){
   windowIn(sh,6-.02,1.0,-.2,-Math.PI/2,'#7fdcb5');windowIn(sh,-6+.02,1.0,1.4,Math.PI/2,'#7fdcb5');
   // counter, cake case, coffee machine
   box(pr,6,1.0,.8,'#ff9ec4',-2,0,-3.2);box(pr,6.1,.08,.9,'#ffffff',-2,1.0,-3.2);
-  const glass=toon({color:'#cfeeff',transparent:true,opacity:.35});box(pr,2,.5,.6,null,-3.3,1.08,-3.2,{mat:glass,ol:.015});
+  const glass=toon({color:'#cfeeff',transparent:true,opacity:.35});box(pr,2,.5,.6,null,-3.3,1.08,-3.2,{mat:glass,ol:false});
   for(const [k,x] of [['cake',-4],['icecream',-3.6],['cake',-3.2],['jar',-2.8]])foodModel(pr,k,x,1.1,-3.2);
   for(let i=0;i<4;i++){cyl(pr,.07,.06,.05,'#c98f5e',-1.6+i*.22,1.08,-3.1,{seg:10,ol:.01});}
   box(pr,3,.9,.6,'#c98f5e',-2.4,0,-4.15);box(pr,.6,.62,.45,'#c8cde0',-1.6,.9,-4.15);box(pr,.2,.1,.2,'#3d2c5e',-1.6,1.05,-3.95,{ol:.01});
@@ -1741,7 +1741,7 @@ function buildClothesShop(){
   box(pr,.12,2.2,1.4,'#ffd45c',5.93,0,.5);const mr=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.95),new THREE.MeshBasicMaterial({color:'#d8f0ff'}));mr.rotation.y=-Math.PI/2;mr.position.set(5.86,1.1,.5);mr.userData.keep=1;L.g.add(mr);
   for(let i=0;i<3;i++)box(pr,.02,.9,.08,'#ffffff',5.85,.5+i*.3,.1+i*.25,{ol:false,rz:.6});col(L,5.8,-.3,6,1.3);
   const sg=signPlane('🪞 Try on clothes',1.8,.4,'#ff7aa8','#ffffff');sg.position.set(5.8,2.45,.5);sg.rotation.y=-Math.PI/2;L.g.add(sg);
-  for(const [x,z,lk] of [[-4.6,.6,{skin:'#f3e6f0',hair:'#f3e6f0',style:'short',top:'#ff7aa8',bottom:'#7cc8ff',shoes:'#ffffff',dress:true,hat:'flowers'}],[3.2,.9,{skin:'#f3e6f0',hair:'#f3e6f0',style:'short',top:'#5fd4b0',bottom:'#2e2347',shoes:'#ff6b6b',hat:'cap',glasses:'sunglasses'}]]){
+  for(const [x,z,lk] of [[-4.6,.6,{skin:'#f3e6f0',hair:'#f3e6f0',style:'short',top:'#ff7aa8',bottom:'#7cc8ff',shoes:'#ffffff',dress:true,hat:'flowers'}],[2.0,-.7,{skin:'#f3e6f0',hair:'#f3e6f0',style:'short',top:'#5fd4b0',bottom:'#2e2347',shoes:'#ff6b6b',hat:'cap',glasses:'sunglasses'}]]){
     const p=makePerson(lk);p.root.position.set(L.ox+x,0,L.oz+z);p.root.rotation.y=Math.PI*.15*(x<0?1:-1);bakePerson(p);L.g.parent.add(p.root);p.root.userData.loc='clothes';L.manq=(L.manq||[]).concat(p.root);colC(L,x,z,.4);}
   cyl(pr,.04,.05,1.7,'#c98f5e',-5.3,0,3.3,{seg:6});for(const [y,c] of [[1.75,'#ff6b6b'],[1.45,'#7cc8ff'],[1.15,'#ffd45c']])sph(pr,.14,c,-5.3+.12,y,3.3,{s:[1,.6,1],ws:10,hs:6,ol:.012});colC(L,-5.3,3.3,.35);
   box(pr,1.6,.5,.45,'#ffffff',-5.6,0,-1.6);for(let i=0;i<4;i++)box(pr,.16,.1,.28,['#ff7aa8','#ffffff','#ffd45c','#7cc8ff'][i],-5.9+i*.27,.5,-1.6,{ol:.01});col(L,-6,-1.85,-4.8,-1.35);
