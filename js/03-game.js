@@ -2010,7 +2010,7 @@ function mpTrail(a,s,o){const T=a.trl;let x=a.x,z=a.z,dx=Math.sin(a.ry),dz=Math.
   if(s>0){x+=dx*s;z+=dz*s;}return[x-dz*o,z+dx*o];}
 /* 🐾 their pets trot along the way they walked (so round corners and through doors, like they did), stop when they stop, never block you */
 function mpPetsTick(a,dt,vis){const L=a.pets;if(!L)return;
-  if(!vis){for(const q of L)q.g.visible=false;a.trl=null;return;}
+  if(!vis||a.tc){for(const q of L)q.g.visible=false;a.trl=null;return;}
   const fresh=!a.trl;if(fresh)a.trl=[];const T=a.trl,n=T.length,m=n?Math.hypot(a.x-T[n-1][0],a.z-T[n-1][1]):1e9;
   if(n&&m>8)T.length=0;if(!T.length||m>=.35){T.push([a.x,a.z]);if(T.length>40)T.shift();}   /* popped somewhere else: a new trail */
   const near=Math.hypot(a.x-P.x,a.z-P.z)<24;
