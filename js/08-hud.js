@@ -41,7 +41,7 @@ $('bRun').addEventListener('click',()=>{if(performance.now()-runPd<1000)return;a
 $('bBag').addEventListener('click',()=>{audioInit();SFX.tap();openBag();});
 $('bPhone').addEventListener('click',()=>{audioInit();openPhone();});
 $('bChat').addEventListener('click',()=>{audioInit();openChat();});
-$('bDeco').addEventListener('click',()=>{if(zzIn())return;audioInit();SFX.tap();DECO.on?decoEnd():decoStart();});
+$('bDeco').addEventListener('click',()=>{if(zzIn())return;audioInit();SFX.tap();if(DECO.on)decoEnd();else{decoStart();if(DECO.on&&DX()===HOMEX)openCatalog();}});   /* 📖 the 🛋️ button opens the magazine */
 $('bMenu').addEventListener('click',()=>{audioInit();SFX.tap();openSettings();});
 $('tasks').addEventListener('click',()=>$('tasks').classList.toggle('min'));
 $('tSet').addEventListener('click',()=>{audioInit();openSettings();});

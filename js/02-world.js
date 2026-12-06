@@ -1325,6 +1325,7 @@ function houseFloors(L,n,W,D,H,wm,fm,wide,flag){const hw=W/2,hd=D/2,gx=wide?6.6:
       for(const x of(W>13?[-6,-2,2,6]:[-4.5,-1.5,1.5,4.5]))windowIn(sh,x,1.0,-hd+.02,0);   /* (run 4, stage 3: evenly spaced) */for(const x of(W>13?[-5,0,5]:[-2.7,0,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);
       for(const z of(D>11?[-3.2,2.6]:[0]))windowIn(sh,hw-.02,1.0,z,-Math.PI/2,'#7fdcb5');for(const z of(D>11?[-3.2,2.6]:[-3,3]))windowIn(sh,-hw+.02,1.0,z,Math.PI/2,'#7fdcb5');}
     const both=k<n-1&&k>0;if(k<n-1)stairsIn(sh,1,W,H,wm,both);if(k>0)stairsIn(sh,0,W,H,wm,both);
+    if(k===0&&flag==='hdoor')magRack(sh);   /* 📖 UI magazine */
     bake(sh,false);
     const gh=new THREE.GridHelper(W,W*2,0xb79cff,0xd9c8ff);gh.scale.z=D/W;gh.position.set(0,.012,UPZ*k);gh.visible=false;L.g.add(gh);F.grid=gh;
     if(k<n-1)inter(L,{x:-hw+.9,z:UPZ*k-.6,r:1.6,icon:'⬆️',label:'Go upstairs',act:()=>hclimb(1),[flag]:1});
@@ -1338,7 +1339,15 @@ function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.bi
   inter(L,{x:0,z:HOMED-.7,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('home'),hdoor:1});
   inter(L,{x:HOMEGX,z:-HOMED+.7,r:1.8,icon:'🌱',label:'Go to your garden',act:()=>exitTo('home','back'),hdoor:1});
   DOORS.home.inside=[0,HOMED-1.3,0];DOORS.homeback.inside=[HOMEGX,-HOMED+1.4,Math.PI];
+  inter(L,{x:-1.6,z:HOMED-.7,r:1.8,y:1.1,icon:'📖',label:'Magazine',act:()=>openCatalog(),box:new THREE.Box3(new THREE.Vector3(L.ox-1.9,.78,L.oz+HOMED-.14),new THREE.Vector3(L.ox-1.3,1.45,L.oz+HOMED)),hdoor:1});   /* 📖 the magazine rack (magRack) */
   if(FLOOR_M.map)FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);}
+/* 📖 UI magazine (6 Dec, owner: "furniture is run from a magazine visible inside your home"): a little wall rack by the front door (floor 0 of your own house)
+   with the furniture magazine in it, made of plain shapes baked with the room (no new piece to draw: kit E1). Tap it, or look at it and use the button: openCatalog */
+function magRack(g){const z=HOMED,x=-1.6,f=(w,h,c,y,d,o)=>box(g,w,h,.004,c,x+(o||0),y,z-d,{ol:false});
+  box(g,.56,.62,.03,'#c48552',x,.8,z-.015,{ol:.012});box(g,.42,.56,.012,'#ffe3ec',x,.86,z-.036,{ol:.006});   /* the board, the magazine */
+  f(.42,.13,'#ff8fb8',1.29,.044);f(.26,.035,'#ffffff',1.34,.048);f(.14,.018,'#ffffff',1.305,.048);   /* its cover: the pink top with the title */
+  f(.2,.06,'#d9c8ff',1.1,.044);f(.26,.06,'#b79cff',1.05,.046);f(.04,.09,'#b79cff',1.05,.048,-.13);f(.04,.09,'#b79cff',1.05,.048,.13);f(.05,.05,'#5fd4b0',1.2,.044,.13);f(.04,.04,'#ffd45c',1.21,.044,-.14);   /* a sofa, a plant, a lamp */
+  box(g,.56,.2,.08,'#a86b3c',x,.8,z-.07,{ol:.012});}   /* the pocket in front */
 /* the floor you stand on in your house: 0 = ground floor */
 const homeFl=()=>CUR===LOC.home?flOf(LOC.home,P.z):0;
 /* a floor as a place to decorate: the home with that floor's z and grid */
