@@ -648,9 +648,11 @@ function clawWatch(dt){const K=clawK();if(!K)return;const local=CUT?.claw;
   if(c&&!K.showCap){K.showCap=clawAdd(K,K.x,K.z,c==='#ffcf3f',c);K.caps.pop();}
   if(!local){const k=v?Math.min(1,dt*14):1;K.x=lerp(K.x,v?v[0]:K.rx,k);K.y=lerp(K.y,v?clamp(v[1],K.lo,K.ry):K.ry,k);K.z=lerp(K.z,v?v[2]:K.rz,k);K.open=lerp(K.open,v?clamp(v[3],.1,.55):.1,k);clawPose(K);}
   if(K.showCap)K.showCap.g.position.set(K.x,clamp(v[5],.55,K.ry),K.z);K.watch=!!v;}
-function clawPanel(){const C=CUT;
-  if(C.stage==='x')openPanel(`<div class="hd"><h2>🕹️ Left or right?</h2><span class="psn">Step 1 of 2</span></div><p class="note">Tap <b>⏹ STOP</b> when the claw is right above a capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⏹ STOP</button></div>`,{bottom:true,lock:true,cls:'psc aim'});
-  else if(C.stage==='z')openPanel(`<div class="hd"><h2>🕹️ Front or back?</h2><span class="psn">Step 2 of 2</span></div><p class="note">Now tap <b>⬇️ DROP</b> when it's right above the capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⬇️ DROP</button></div>`,{bottom:true,lock:true,cls:'psc aim'});
+const clawAiming=()=>CUT?.claw&&(CUT.stage==='x'||CUT.stage==='z');
+ACT.clawgiveup=()=>{if(!clawAiming())return;clawEnd();toast('Try already paid. No refund.');};
+function clawPanel(){const C=CUT,quit='<button class="btn white sm" data-a="clawgiveup" title="Try already paid. No refund.">Give up</button>';
+  if(C.stage==='x')openPanel(`<div class="hd"><h2>🕹️ Left or right?</h2><span class="psn">Step 1 of 2</span></div><p class="note">Tap <b>⏹ STOP</b> when the claw is right above a capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⏹ STOP</button>${quit}</div>`,{bottom:true,lock:true,cls:'psc aim'});
+  else if(C.stage==='z')openPanel(`<div class="hd"><h2>🕹️ Front or back?</h2><span class="psn">Step 2 of 2</span></div><p class="note">Now tap <b>⬇️ DROP</b> when it's right above the capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⬇️ DROP</button>${quit}</div>`,{bottom:true,lock:true,cls:'psc aim'});
   else closePanel();}
 ACT.clawtap=()=>{const C=CUT;if(!C||!C.claw||C.t-C.st<.3)return;
   if(C.stage==='x'){C.stage='z';C.st=C.t;C.t0=performance.now();SFX.tap();clawPanel();}
