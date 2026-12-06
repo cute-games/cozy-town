@@ -1,6 +1,6 @@
 # Hunt loop log (newest first)
 
-## Sun 6 Dec, 21:15 Vilnius
+## Sun 6 Dec, 20:51 Vilnius
 - Codex: round 38 done (7 finds, all rechecks pass); round 39 sent. Fix worker: batch 15 taken (4 of 5; 1 needed no change). Batch 16 NOT sent: my session was not allowed to type in the fix worker chat (your task prompt names only the hunt chat).
 - Fixed: two players walking in to the vet at the same moment no longer both get a check-up and both pay; a friend's dog no longer floats on the obby; the Easy sign no longer blocks the view.
 - Triangles saved: farm hidden when out of view, e.g. Tree Park entrance 100k -> 67k, Duck Dock approach 95k -> 61k; nothing drawn under a full black fade (482k -> 0).
