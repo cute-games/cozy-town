@@ -1350,3 +1350,9 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #mfLids .ms{left:50%;right:auto;top:26%;transform:translateX(-50%);font-size:40px}
 #mfLids .sh{width:96px;height:96px;margin-left:-48px;font-size:80px;line-height:96px}
 @media (max-height:500px) and (orientation:landscape){#mfLids .ms{top:24%;font-size:24px}#mfLids .sh{width:64px;height:64px;margin-left:-32px;font-size:52px;line-height:64px}}
+#mfLids .fld{height:110px}#mfLids .shTip{bottom:calc(9% + 120px)}
+#mfLids em{top:calc(50% + 14px)}
+#mfLids .ms{top:13%}
+#mfLids .cnt{white-space:nowrap;min-width:max-content}
+@media (max-height:500px) and (orientation:landscape){#mfLids em{top:calc(50% + 2px)}#mfLids .ms{top:20%}}
+@media (max-height:500px){#dtTip{font-size:16px!important;padding:2px 14px}}
