@@ -147,7 +147,7 @@ ACT.hpset=v=>{const [d,h]=v.split(':').map(Number);if(!Number.isFinite(d)||!Numb
   toast(`🎉 Party ${d===clockNow().day?'today':'tomorrow'} at ${clockStr(h)}! Everyone playing hears about it. ${hpDisco()?'🪩 It will be a dance party!':'A 🪩 disco floor would make it a dance party!'}`,5);};
 ACT.hpcancel=()=>{S.hp=null;S.rsvpIn=null;change();closePanel();toast('The party is called off. Maybe another day! 💛',3);};
 /* what I send: my party, my answer, my dance round (optional fields: old versions ignore them) */
-function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;st.dp=DN_PITCH?1:null;mfStamp(st);dtStamp(st);}   /* 🎯 dtStamp: Darts 2 */
+function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;const pet=DANCE.bot?.pet;if(pet&&st.dn?.pp)st.dn.pp=[...st.dn.pp,S.pets.filter(d=>!d.stay&&PET_TYPES[d.type]).slice(0,3).indexOf(pet.d)];st.dp=DN_PITCH?1:null;mfStamp(st);dtStamp(st);}   /* 🎯 dtStamp: Darts 2 */
 function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);dnLateStars(a);a.dp=pr.dp===1;mfFields(a,pr);dtFields(a,pr);}
 /* 💌 the invitation card, like the knock card */
 function hpCard(){if(HPT.cur||!HPT.queue.length)return;const q=HPT.queue.shift();if(!hpLive(q)){hpCard();return;}HPT.cur=q;const when=hpWhen({at:q.at,h:q.h});
@@ -1444,8 +1444,8 @@ function dnPeer(a,dt){
   const side=funky&&ours?dnDancerSide(1):(a.dnLd?-1:1)*(funky?.83:.75);
   a.av.root.position.set(f.x+c.dz*side,0,f.z-c.dx*side);
   a.av.root.rotation.y=Math.atan2(c.dx,c.dz);a.av.root.visible=true;
-  if(a.pets)for(const q of a.pets){const pp=dn&&Array.isArray(dn.pp)&&q.kind===dn.pp[0]&&q.col===dn.pp[1];q.g.visible=!!pp;   /* the pet they practise with dances beside them; their other pets wait */
-    if(pp){const hop=Math.abs(Math.sin(performance.now()/260));q.x=f.x-c.dz*side;q.z=f.z+c.dx*side;q.g.position.set(q.x,(q.g.userData.baseY||0)+.25*hop,q.z);q.g.rotation.y=a.av.root.rotation.y;}}
+  if(a.pets){const d=dn&&Array.isArray(dn.pp)&&dn.pp,pet=d&&a.pets.find(q=>q.kind===d[0]&&q.col===d[1]&&(d.length<3||q.i===d[2]));for(const q of a.pets){const pp=q===pet;q.g.visible=pp;   /* the pet they practise with dances beside them; their other pets wait */
+    if(pp){const hop=Math.abs(Math.sin(performance.now()/260));q.x=f.x-c.dz*side;q.z=f.z+c.dx*side;q.g.position.set(q.x,(q.g.userData.baseY||0)+.25*hop,q.z);q.g.rotation.y=a.av.root.rotation.y;}}}
   if(funky){
     if(dn&&a.dnR!==dn.r){a.dnR=dn.r;a.dnChart=D.r===dn.r?D.pat:dnChart(dn.r);a.dnProfile=dnProfile(dn.r);}
     const start=dn&&dn.s>0?dn.s:res?D.s:0;
