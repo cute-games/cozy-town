@@ -1275,3 +1275,7 @@ body.mfGame.mfNight .mfB{display:none}
 @media (max-height:500px) and (orientation:landscape){#mfLids .sheep{bottom:4%;font-size:60px}#mfLids .sheep .tp{bottom:auto;top:-10px}}   /* (critic 72) on a phone the sheep runs along the bottom, clear of the sleep text */
 #mfTags .mfTag.edge em{width:max-content;max-width:170px;white-space:normal;overflow:visible;line-height:1.15;text-align:center}   /* (critic 74) a long side name wraps instead of running off the screen */
 #mfTags .mfTag.edge:not(.el){transform:translate(-78%,-100%)}#mfTags .mfTag.edge.el{transform:translate(-22%,-100%)}
+/* Mafia round 76: on the iPad the sheep runs above the counter; "+1 star!" pops right over the star counter */
+#mfLids .sheep{bottom:12%}
+#mfLids .ms{top:auto;bottom:58px;right:14px;font-size:32px}
+@media (max-height:500px) and (orientation:landscape){#mfLids .sheep{bottom:4%}#mfLids .ms{bottom:40px;font-size:20px}}
