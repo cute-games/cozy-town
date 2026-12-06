@@ -114,10 +114,10 @@ const pdressSide=()=>innerHeight<=500&&innerWidth>innerHeight;
 function pdressLook(p){if(P.sit||P.ride||CUT)return;const dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz),c=boxOf($('card'));if(!c||d<.25)return;const v=new THREE.Vector3();if(p.m.head){p.m.head.getWorldPosition(v);v.project(camera);const x=(v.x+1)*innerWidth/2,y=(1-v.y)*innerHeight/2;if(v.z<1&&x>65&&x<c.left-65&&y>65&&y<innerHeight-65)return;}
   if(p.lk0==null)p.lk0=P.pitch;const f=Math.tan(camera.fov*Math.PI/360);P.yaw=Math.atan2(-dx,-dz)+Math.atan((c.left/innerWidth-1)*camera.aspect*f);
   P.pitch=clamp(Math.atan2(p.g.position.y+petTagY(petKind(p.d))*.8-camera.position.y,d),-1.2,.3);}
-ACT.pwear=k=>{const p=PT;if(!p||!S.bag[k]||!ACCS[k])return;const d=p.d,o=petOutfit(d),sl=ACCS[k].s;if(o[sl])S.bag[o[sl]]=(S.bag[o[sl]]||0)+1;S.bag[k]--;o[sl]=k;rebuildPet(p);SFX.pet();floatText('✨',p.x,1.1,p.z,{h:.55});qEvent('dress');
+ACT.pwear=k=>{const p=PT;if(!p||!S.bag[k]||!ACCS[k])return;const d=p.d,o=petOutfit(d),sl=ACCS[k].s;if(o[sl])S.bag[o[sl]]=(S.bag[o[sl]]||0)+1;S.bag[k]--;o[sl]=k;addOutfit(p.m,d);SFX.pet();floatText('✨',p.x,1.1,p.z,{h:.55});qEvent('dress');
   change();ACT.pdress(d.name+' looks so cute in the '+ACCS[k].n.toLowerCase()+'!');};
 ACT.poff=sl=>{const p=PT;if(!p)return;const d=p.d,o=petOutfit(d);const list=sl?[sl]:PSLOTS.map(x=>x[0]);let any=false;for(const x of list)if(o[x]){S.bag[o[x]]=(S.bag[o[x]]||0)+1;delete o[x];any=true;}
-  if(!any)return;rebuildPet(p);SFX.pop();change();ACT.pdress('Taken off!');};
+  if(!any)return;addOutfit(p.m,d);SFX.pop();change();ACT.pdress('Taken off!');};
 ACT.pback=()=>{renderPet();petLook(PT);};
 ACT.pstay=()=>{const p=PT,d=p.d;if(d.stay&&petFollowers()>=PET_FOLLOW){SFX.no();renderPet(`${PET_FOLLOW} pets follow you already! Send one home in 🐾 My pets, then ${d.name} can come along.`);return;}d.stay=!d.stay;delete d.home;p.far=0;if(d.stay){[d.sx,d.sz]=toSave(p.loc,p.x,p.z);renderPet(d.name+' will stay here and wait for you.');}else renderPet(d.name+' will follow you!');change();};
 
