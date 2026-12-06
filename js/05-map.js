@@ -317,7 +317,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
     taken.push([cx-tw/2,cy-13*dpr,cx+tw/2,cy+13*dpr]);rr(x,cx-tw/2,cy-13*dpr,tw,26*dpr,13*dpr);x.fillStyle='#ff4d8d';x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ffffff';x.fillText('You!',cx,cy+dpr);}
   x.font=`800 ${13*dpr}px ${FONT}`;
   for(const [f,fx,fy,r,own] of fl){const tw=x.measureText(f.n).width/2,tk=taken.filter(o=>o!==own);   /* (run 4 finish: not tested against its own dot: with the air round it every side touched the dot, so no friend's name was drawn since stage 3) */   /* a friend's name above the dot, or below, right or left: where it covers nothing (else no name) */
-    for(const [qx,qy] of[[fx,fy-17*dpr],[fx,fy+17*dpr],[fx+r+5*dpr+tw,fy],[fx-r-5*dpr-tw,fy]]){const q=[qx-tw,qy-9*dpr,qx+tw,qy+9*dpr];if(hit([q[0]-7*dpr,q[1]-2*dpr,q[2]+7*dpr,q[3]+2*dpr],tk))continue;taken.push(q);   /* with a little air round it (run 4, stage 3: "Finn" ran into "Duck Pond" and read as one name) */
+    for(const [qx,qy] of[[fx,fy-17*dpr],[fx,fy+17*dpr],[fx+r+5*dpr+tw,fy],[fx-r-5*dpr-tw,fy]]){const q=[qx-tw,qy-9*dpr,qx+tw,qy+9*dpr];if(!inC(q)||hit([q[0]-7*dpr,q[1]-2*dpr,q[2]+7*dpr,q[3]+2*dpr],tk))continue;taken.push(q);   /* with a little air round it (run 4, stage 3: "Finn" ran into "Duck Pond" and read as one name) */
       x.lineWidth=4*dpr;x.strokeStyle=P2.halo;x.strokeText(f.n,qx,qy);x.fillStyle=P2.txt;x.fillText(f.n,qx,qy);break;}}}
 /* the card at the bottom: the place you picked (how far, 🚶 Let's go!, ✕), or a tip */
 function mapCard(){const el=$('mpCard');if(!el)return;let h;
