@@ -92,7 +92,7 @@ function msgPhone(){const m=msgs(),c=PH.chat;
       return uiphChat('chat:'+k,uiphAv(n).replace('background:','background:'+C.c+';--x:'),esc(n),last?esc((last.f==='me'?'You: ':'')+last.x):'',tm(last),m.u[k]|0);}).join('')}</div>`;}
   const C=CHATS[c],L=m[c];let h=`<div class="bubs">`;
   h+=L.length?L.map(b=>`<div class="bub ${b.f==='me'?'me':'them'}${b.r?' r':''}">${b.t2?`<b>${esc(b.t2)}</b><br>`:''}${b.img?ptImg(b.img):''}${esc(b.x)}<span class="tm">${wdName(b.d).slice(0,3)} · ${clockStr(b.h)}</span></div>`).join(''):'';h+='</div>';
-  if(c==='ro'){if(PH.jobs)h+=`<div class="phjobs">${jobCards()}</div>`;h+=`<div class="creply"><button class="btn mint" data-a="rjob">💼 I want a new job</button><button class="btn white" data-a="rhi">👋 Just saying hi!</button></div>`;}
+  if(c==='ro'){if(PH.jobs)h+=`<div class="phjobs">${jobCards()}</div>`;h+=`<div class="creply"><button class="btn mint" data-a="rjob">I want a new job</button><button class="btn white" data-a="rhi">Just saying hi!</button></div>`;}
   return h;}
 ACT.chat=c=>{PH.chat=c||null;PH.jobs=false;if(c){msgs().u[c]=0;updPhoneBadge();change();}if(c!=='ro')SFX.tap();renderPhone();};
 ACT.phchat=c=>{openPhone('msg',c);};
@@ -359,7 +359,7 @@ function cutSay(){const C=CUT,o=dl().o,W=C.W;let line,extra='',btn='';
       const s1=dlStars();rv=!late?`<p class="earn rv">🌟 Great review! Pizza stars: ${starsH(s1)}<br><small>${s0>=5?'You already have all 5 stars! 👑':s1>=5?"You're a Pizza legend! 👑":'More coins for every pizza now! 🪙'}</small></p>`:`<p class="earn rv bad">😬 BAD review! ${s1<s0?'You lost a pizza star. ':''}Pizza stars: ${starsH(s1)}<br><small>People read reviews… fewer orders will come for a while.</small></p>`;}
     else{pay=late?Math.ceil(op/2):op;
       line=late?`There you are! It's a little cold… but thank you for my ${o.pz} pizza! 🙂`:pick([`Yay, my ${o.pz} pizza! 😋 Thank you so much!`,`Mmm, it smells sooo good! Thank you! 🍕`,`My pizza! You're the best! 💗`]);}
-    S.coins+=pay;const d=dl();d.done++;d.o=null;d.wait=rand(8,14)*(1-.07*dlStars());
+    uiphWhy('Pizza delivery');S.coins+=pay;const d=dl();d.done++;d.o=null;d.wait=rand(8,14)*(1-.07*dlStars());
     if(o.r){d.fb=late?'bad':'good';if(late){d.wait=rand(32,42);d.quiet=2;}addMsg('pz','pz',late?`😬 ${W.nm} gave you a BAD review. Fewer people will order for a while…`:`🌟 ${W.nm} gave you a 5-star review! Great job!`,{q:1});}S.dlTotal=(S.dlTotal||0)+1;hardEvent('deliver',1);change();jobHud(true);SFX.coin();
     if(o.r&&late)setTimeout(()=>SFX.no(),250);else{setTimeout(()=>SFX.yay(),250);if(o.r)setTimeout(()=>SFX.rare(),700);}
     popText('+'+pay+' 🪙','coin');

@@ -222,7 +222,7 @@ const MAXLV=50,xpNeed=lv=>10*lv,lvPay=lv=>2*lv+(lv%10===0?100:0);   /* 🪙 econ
 function sk(k){S.skills=S.skills||{};return S.skills[k]||(S.skills[k]={lv:1,xp:0});}
 function addXP(k,n){if(!S||!SKILLS[k])return;const s=sk(k);if(s.lv>=MAXLV)return;s.xp+=n;let up=false;
   while(s.lv<MAXLV&&s.xp>=xpNeed(s.lv)){s.xp-=xpNeed(s.lv);s.lv++;up=true;}if(s.lv>=MAXLV)s.xp=0;
-  if(up){const r=lvPay(s.lv);S.coins+=r;SFX.yay();setTimeout(()=>toast(SKILLS[k].i+' '+SKILLS[k].n+' level '+s.lv+'! +'+r+' 🪙',3.6),300);floatText('⭐',P.x-Math.sin(P.yaw)*1.4,1.9,P.z-Math.cos(P.yaw)*1.4,{h:.6});if(k==='garden')yardLv();change();}}   /* (🪴 a new gardening level can open pots: they appear) */
+  if(up){const r=lvPay(s.lv);uiphWhy('Level up');S.coins+=r;SFX.yay();setTimeout(()=>toast(SKILLS[k].i+' '+SKILLS[k].n+' level '+s.lv+'! +'+r+' 🪙',3.6),300);floatText('⭐',P.x-Math.sin(P.yaw)*1.4,1.9,P.z-Math.cos(P.yaw)*1.4,{h:.6});if(k==='garden')yardLv();change();}}   /* (🪴 a new gardening level can open pots: they appear) */
 function bumpLevel(k,n=1,noPay){if(!S||!SKILLS[k])return;const s=sk(k);for(let i=0;i<n&&s.lv<MAXLV;i++){s.lv++;const r=lvPay(s.lv);if(!noPay)S.coins+=r;}
   if(s.lv>=MAXLV)s.xp=0;   /* (a given level keeps the XP already earned toward the next one; it used to reset it to 0) */SFX.yay();setTimeout(()=>toast(SKILLS[k].i+' '+SKILLS[k].n+' is now level '+s.lv+'! ⭐',3.6),300);
   floatText('⭐',P.x-Math.sin(P.yaw)*1.4,1.9,P.z-Math.cos(P.yaw)*1.4,{h:.6});if(k==='garden')yardLv();change();}
@@ -914,12 +914,12 @@ function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;   /* (UI PHONE, 6 De
     +S.pets.map(d=>`<div class="uirow uipet">${uiphPetAv(d)}<span class="uirow-t"><b>${esc(d.name)}</b><small>${uiphKind(d)}</small></span><span class="uist${d.sick?' sick':''}" aria-label="${d.sick?'Sick':'Well'}">${d.sick?'!':'✓'}</span></div>`).join('');
   if(b){const L=S.pets.filter(d=>b.ids.includes(d.id));return h+`<div class="qcard vetbk"><div class="qt">${vetWhen(b.d,b.h)}</div><div class="qd">${L.map(d=>esc(d.name)).join(', ')}</div>
     <div class="row"><button class="btn white" data-a="vetx">Cancel</button></div></div>`;}
-  if(!sick.length)return h+'<p class="ph-sub vetok">💚 All your pets are well</p>';
+  if(!sick.length)return h+'<p class="ph-sub vetok">All your pets are well</p>';
   return h+`<div class="uisec">Book</div><div class="vetslots">${vetSlots().map(([day,hh],i)=>vetTaken(day,hh)?
     `<button class="btn white" disabled>${vetWhen(day,hh)} · taken</button>`:`<button class="btn mint" data-a="vetbk:${day},${hh}">${vetWhen(day,hh)}</button>`).join('')}</div>`;}
 function openVetBook(){PH.app='vet';PH.chat=null;PH.jobs=false;renderPhone();}   /* (Nurse Penny's desk opens the same screen: stage 4) */
 /* at the vet (stage 4 calls this): every sick pet with you is cured, mood normal; pay per pet, free if you can't pay. Gives the coins paid */
-function vetCure(list){const n=list.length,cost=S.coins>=VET.price*n?VET.price*n:0;S.coins-=cost;for(const d of list){d.sick=0;d.sad=0;d.happy=40;}
+function vetCure(list){const n=list.length,cost=S.coins>=VET.price*n?VET.price*n:0;uiphWhy('Vet');S.coins-=cost;for(const d of list){d.sick=0;d.sad=0;d.happy=40;}
   const b=S.vet.bk;if(b){b.ids=b.ids.filter(id=>S.pets.some(d=>d.id===id&&d.sick));if(!b.ids.length)S.vet.bk=null;}change();return cost;}   /* (hunt 2, C02) a booked pet that stayed home keeps the booking */
 /* 🩺 the visit (stage 4, rules-vet-visit, story-vet-nurse, moves-vet-exam): Nurse Penny books at her desk (the phone's screen) and gives a free tip; upstairs
    Dr. Rūta checks every sick pet that came with you, one by one on the exam table (bear and seal on the big-pet platform): ears, teeth, a little cold; then
@@ -2105,7 +2105,7 @@ function spawnLitter(){
     const sp=label('✨',.32,{bg:null,bw:0,pad:4});sp.position.y=.45;g.add(sp);LOC.city.dyn.add(g);
     const it={g,k,x,z,sp};it.target={x,z,r:1.9,icon:'🗑️',label:'Pick up the litter',obj:g,act:()=>pickLitter(it)};LITTER.push(it);}
 }
-function pickLitter(it){LOC.city.dyn.remove(it.g);LITTER.splice(LITTER.indexOf(it),1);S.litter.got.push(it.k);S.coins+=3;S.picked++;SFX.coin();floatText('+3 🪙',it.x,1.2,it.z);qEvent('litter');addXP('clean',5);
+function pickLitter(it){LOC.city.dyn.remove(it.g);LITTER.splice(LITTER.indexOf(it),1);S.litter.got.push(it.k);uiphWhy('Litter pick-up');S.coins+=3;S.picked++;SFX.coin();floatText('+3 🪙',it.x,1.2,it.z);qEvent('litter');addXP('clean',5);
   if(!LITTER.length)toast('The whole town is clean! You\'re a hero! 🌟');else if(S.picked===1)toast('Thanks for keeping Cozy Town clean! +3 🪙');
   if(S.picked>=5)doneTask('litter');change();}
 function checkMail(){if(S.mail===S.day){toast('No new mail today. Check again tomorrow! 📭');return;}S.mail=S.day;qEvent('mail');const n=pick([10,15,20]);S.coins+=n;SFX.coin();
@@ -2234,7 +2234,7 @@ function useFurn(rec,fx,fz){const F=FURN[furnOf(rec.it)];
     case 'lamp':rec.it.on=rec.it.on?0:1;setLamp(rec);SFX.tap();change();return;
     case 'piano':if(cool('piano',2.5))addXP('music',3);playTune();floatText('🎵',rec.g.position.x,1.6,rec.g.position.z,{h:.6});toast('🎶 La la la!');return;
     case 'fridge':return openBag();
-    case 'dress':return openCreator('edit');
+    case 'dress':return uiphMirror();   /* (UI PHONE, 6 Dec: the same look page as the phone's Me) */
     case 'bath':SFX.splash();floatText('🫧',rec.g.position.x,1.2,rec.g.position.z,{h:.7});toast('Splish splash! So many bubbles! 🫧');return;
     case 'cook':return openRecipes();
     case 'bowl':{if(S.yard.bw>0){SFX.tap();toast('🥣 The bowl is full! Your pets at home have food for the day.',3);return;}const k=PET_FOODS.find(f=>S.bag[f]>0);   /* 🥣 one food fills it for one game day of play (stage 2) */
@@ -2614,7 +2614,7 @@ function findTarget(){if(TN.on)return TN.tg;if(P.ride)return P.ride.kind==='swin
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let best=null,bs=1e9;
   for(const t of targets()){if(t.when&&!t.when())continue;if(PHO.on&&!t.pt)continue;   /* 📸 during a shoot only its own buttons (run 4 finish: "Pick up the litter" sat inside the photo frame) */let tx=t.x,tz=t.z;if(t.rect){tx=clamp(P.x,t.rect.x1,t.rect.x2);tz=clamp(P.z,t.rect.z1,t.rect.z2);}const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);if(d>t.r)continue;const c=d<.01?1:(dx*fx+dz*fz)/d;if(c<.25&&d>1)continue;let s=d*(1.7-c);if(t.y!=null&&!P.sit){const va=Math.atan2(t.y-1.5,Math.max(d,.3));s*=1+6*Math.max(0,Math.abs(va-(P.pitch||0))-.25);}   /* (4 Dec) targets with a height: look up or down at them (the bar: barman vs stool) */if(t.pri&&t.pri())s*=.25;if(s<bs){bs=s;best=t;}}
   return best;}
-function useTarget(){if(!TARGET)return;SFX.tap();try{TARGET.act();}catch(e){console.error(e);}}
+function useTarget(){if(!TARGET)return;SFX.tap();{const l=typeof TARGET.label==='function'?TARGET.label():TARGET.label;if(l)uiphWhy(String(l));}try{TARGET.act();}catch(e){console.error(e);}}
 function standUp(){if(!P.sit)return;if(P.sit.bus){busOff();return;}if(P.sit.bk){const b=P.sit.bk;P.sit=null;[P.x,P.z]=collideXZ(b[0],b[1],.3,CUR);P.yaw=b[2];P.pitch=0;return;}const fx=Math.sin(P.yaw+Math.PI),fz=Math.cos(P.yaw+Math.PI);P.sit=null;[P.x,P.z]=collideXZ(P.x-fx*0,P.z,.3,CUR);
   const nx=P.x-Math.sin(P.yaw)*.55,nz=P.z-Math.cos(P.yaw)*.55;[P.x,P.z]=collideXZ(nx,nz,.3,CUR);}
 
@@ -3158,4 +3158,4 @@ function farmTargets(out){if(!FARM.on){if(P.horse){const r=P.horse;out.push({x:P
 function farmSellHTML(){const f=S.farm||{},e=f.eggs|0,m=f.milk|0;if(!e&&!m)return '';
   return `<div class="farmsell"><p class="note">🧺 <b>Sell farm goods</b>: Mr. Bun pays ${FARM_PAY} 🪙 each.</p><div class="row">${e?`<span class="chip">🥚 Farm eggs × ${e}</span>`:''}${m?`<span class="chip">🥛 Farm milk × ${m}</span>`:''}
     <button class="btn mint" data-a="fsell">Sell all (${(e+m)*FARM_PAY} 🪙)</button></div></div>`;}
-function farmActSell(){const f=S.farm||{},n=(f.eggs|0)+(f.milk|0);if(!n)return;f.eggs=0;f.milk=0;S.coins+=n*FARM_PAY;SFX.coin();change();toast('🧺 Sold! +'+n*FARM_PAY+' 🪙',2.4);openShop(SHOP);}
+function farmActSell(){const f=S.farm||{},n=(f.eggs|0)+(f.milk|0);if(!n)return;f.eggs=0;f.milk=0;uiphWhy('Sold eggs and milk');S.coins+=n*FARM_PAY;SFX.coin();change();toast('🧺 Sold! +'+n*FARM_PAY+' 🪙',2.4);openShop(SHOP);}

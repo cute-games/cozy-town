@@ -456,7 +456,9 @@ ACT.swchat=()=>{SET.wchat=SET.wchat===false;saveSet();socWorld(SET.wchat!==false
    One upright phone, the same shape on every screen (uiphFit scales it to fit with CSS zoom); a status bar (time, coins once), a home screen with
    6 apps + a dock of 3, a home bar; back = the small arrow top-left or a swipe to the right. Old app keys still open (mp = Contacts, job/skills = Quests tabs,
    furn = the client's free furniture, vet = inside Pets). Shops open inside the phone frame (PH.shopIn, openPanel wraps them). */
-const UIPH_W=300,UIPH_H=620;
+const UIPH_W=300,UIPH_H=620,MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const UIPH_WALL=['','rgba(255,140,90,.32)','rgba(80,150,255,.32)','rgba(60,200,140,.32)','rgba(180,120,255,.32)'];   /* 🖼️ the wallpaper you pick in Me (S.phWall: new, optional) */
+const uiphWall=()=>{const w=UIPH_WALL[S&&S.phWall|0];return w?`;--uiWp:${w}`:'';};
 const uiphSvg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const UIPH_G={ct:'<circle cx="12" cy="8.6" r="4.2"/><path d="M3.6 20.5c.4-4.4 4-6.6 8.4-6.6s8 2.2 8.4 6.6z"/>',
   msg:'<path d="M12 3.5c-5.2 0-9.3 3.4-9.3 7.6 0 2.4 1.3 4.5 3.4 5.9l-.8 3.6 4-2.1c.9.2 1.8.3 2.7.3 5.2 0 9.3-3.4 9.3-7.7S17.2 3.5 12 3.5z"/>',
@@ -482,27 +484,45 @@ const UIPH_G={ct:'<circle cx="12" cy="8.6" r="4.2"/><path d="M3.6 20.5c.4-4.4 4-
   egg:'<path d="M12 2.5c3.6 0 7 6 7 11a7 7 0 0 1-14 0c0-5 3.4-11 7-11z"/>',
   pumpkin:'<path d="M12 6c1-2.6 2.6-3 4-3-1.3.8-2 2-2.2 3.4C19 6.6 21.5 9.4 21.5 13S18.5 20 15 20c-1.2 0-2.2-.4-3-.9-.8.5-1.8.9-3 .9-3.5 0-6.5-3.4-6.5-7S5 6.6 10 6.4C10.6 6.1 11.3 6 12 6z"/>',
   burst:'<path d="M12 2l1.8 5.4L19 5l-2.4 5.2L22 12l-5.4 1.8L19 19l-5.2-2.4L12 22l-1.8-5.4L5 19l2.4-5.2L2 12l5.4-1.8L5 5l5.2 2.4z"/>',
-  ribbon:'<path d="M12 2a6 6 0 0 1 3.5 10.9L18 22l-6-3-6 3 2.5-9.1A6 6 0 0 1 12 2z"/>'};
+  ribbon:'<path d="M12 2a6 6 0 0 1 3.5 10.9L18 22l-6-3-6 3 2.5-9.1A6 6 0 0 1 12 2z"/>',
+  apple:'<path d="M12 7c1-2.5 3-3.5 4.5-3.5-.3 1.8-1.6 3-3.2 3.6C17 6.5 20 8.6 20 13c0 4.5-3 8-5.5 8-1.2 0-1.6-.6-2.5-.6s-1.3.6-2.5.6C7 21 4 17.5 4 13c0-4.4 3-6.6 6.5-6.1.6.1 1 .1 1.5.1z"/>',
+  bread:'<path d="M4 10a8 5 0 0 1 16 0c0 1.2-.8 2-1.8 2.3V19a1 1 0 0 1-1 1H6.8a1 1 0 0 1-1-1v-6.7C4.8 12 4 11.2 4 10z"/>',
+  cup:'<path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zm13 1.5h1.5a2.5 2.5 0 0 1 0 5H17v-2h1.5a.5.5 0 0 0 0-1H17zM3 20h15v1.5H3z"/>',
+  cone:'<path d="M12 2.5a5 5 0 0 1 5 5 3 3 0 0 1-1 5.8H8a3 3 0 0 1-1-5.8 5 5 0 0 1 5-5zM8.5 14.5h7L12 22z"/>',
+  slice:'<path d="M12 22 3.5 5.5C6 4 9 3 12 3s6 1 8.5 2.5z"/>',
+  flower:'<circle cx="12" cy="7" r="3.2"/><circle cx="7.6" cy="10.4" r="3.2"/><circle cx="16.4" cy="10.4" r="3.2"/><circle cx="9.3" cy="15" r="3.2"/><circle cx="14.7" cy="15" r="3.2"/>',
+  teddy:'<circle cx="6.5" cy="6.5" r="2.6"/><circle cx="17.5" cy="6.5" r="2.6"/><circle cx="12" cy="11" r="6"/><ellipse cx="12" cy="19" rx="5.5" ry="3.2"/>',
+  shirt:'<path d="M8 3 3 6l2 4.5 2.2-1V21h9.6V9.5l2.2 1L21 6l-5-3c-.5 1.6-2 2.5-4 2.5S8.5 4.6 8 3z"/>',
+  sofa:'<path d="M5 8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3H5zM2.5 11a2 2 0 0 1 4 0v2h11v-2a2 2 0 0 1 4 0v6.5H20V20h-2v-2.5H6V20H4v-2.5H2.5z"/>',
+  leaf:'<path d="M20 4C10 4 4 9 4 16c0 1.4.3 2.6.8 3.6L3 21.4 4.4 22.8l1.8-1.8c1 .6 2.4 1 4 1C17 22 20 14 20 4z"/>',
+  pan:'<circle cx="10" cy="13" r="6.5"/><path d="M15.5 11.5H22v3h-6.5z"/>',
+  ball:'<circle cx="12" cy="12" r="9"/>',
+  note:'<path d="M9 4.5 20 2v13.5a3 3 0 1 1-2-2.8V6.6l-7 1.6v9.3A3 3 0 1 1 9 14.7z"/>',
+  book:'<path d="M3 5c3-1.3 6-1.3 8.2.5V20C9 18.4 6 18.4 3 19.6zM21 5c-3-1.3-6-1.3-8.2.5V20c2.2-1.6 5.2-1.6 8.2-.4z"/>',
+  chev:'<path d="M9 5.5 15.5 12 9 18.5l-1.6-1.6 4.9-4.9-4.9-4.9z"/>'};
+const UIPH_SKG={garden:'leaf',cook:'pan',pets:'pets',friends:'heart',clean:'burst',sport:'ball',decor:'sofa',music:'note',read:'book'};
+const uiphGlyph=(g,c)=>`<span class="uiav sq" style="background:${c}">${uiphSvg(UIPH_G[g]||UIPH_G.quest)}</span>`;
+const uiphPlace=a=>placeOf(a).replace(/^\S+\s+/,'');   /* the place without its emoji */
 const UIPH_C=['#ff8fab','#7cc8ff','#ffb36b','#7fdcb5','#b79cff','#ffd45c','#ff7a7a','#5fd4b0'];
 const uiphAv=(n,on)=>`<span class="uiav" style="background:${UIPH_C[hashStr(String(n))%UIPH_C.length]}">${esc(String(n||'?').trim().charAt(0).toUpperCase()||'?')}${on===1?'<i class="uidot on"></i>':on===0?'<i class="uidot"></i>':''}</span>`;
 /* 🔋 the status bar's battery and signal: the battery runs down through the game day (full again at 7:00), the signal is full while you are online */
 function uiphBar(){const b=clamp(Math.round(100-((S.time-7+24)%24)/16*85),10,100),on=MP.state==='on',k=on?4:1;
   return`<span class="uisig" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=k?'on':''}" style="height:${3+i*2}px"></i>`).join('')}</span><span class="uibat${b<25?' low':''}" aria-label="Battery ${b}%"><i style="width:${b}%"></i></span>`;}
 const uiphCoin=n=>`<span class="uicoin"></span>${n}`;
-const uiphCase=()=>{const c=S&&S.look&&HEX.test(S.look.top)?S.look.top:'#3d2c5e';return`--uiCase:#${new THREE.Color(c).lerp(new THREE.Color('#1f1830'),.62).getHexString()}`;};   /* the phone case in your sweater's colour, darker */
-const uiphHd=(t,back,more)=>`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:${back||''}" aria-label="Back">‹</button><h3>${t}</h3>${more||''}</div>`;
+const uiphCase=()=>{const c=S&&S.look&&HEX.test(S.look.top)?S.look.top:'#3d2c5e';return`--uiCase:#${new THREE.Color(c).lerp(new THREE.Color('#1f1830'),.62).getHexString()}${uiphWall()}`;};   /* the phone case in your sweater's colour, darker */
+const uiphHd=(t,back,more)=>`<div class="ph-hd"><button class="btn ph-back" data-a="${back==='x'?'close':'phapp:'+(back||'')}" aria-label="${back==='x'?'Close':'Back'}">‹</button><h3>${t}</h3>${more||''}</div>`;
 function uiphApp(k,act,n,bg,badge,ic){return`<button class="app uiapp" data-a="${act}"><span class="ic" style="background:${bg}">${ic||uiphSvg(UIPH_G[k])}</span><span class="uiapp-n">${n}</span>${badge?`<span class="badge">${badge}</span>`:''}</button>`;}
 function uiphHome(){const d=realDate(),q=readyCount(),
     job=hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)||(S.job==='photo'&&S.pt&&S.pt.o),sick=typeof vetSick==='function'?vetSick().length:0;
   const cal=`<span class="uical"><b>${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]}</b><i>${d.getDate()}</i></span>`;
-  return`<div class="uiwid"><div class="ph-clock">${clockStr(S.time)}</div><div class="ph-date">${phDate()}</div></div>
+  return`<div class="uiwid"><div class="uiwd">${wdName()}</div><div class="ph-date">${psLeft()?'Pet Show today':MON[d.getMonth()]+' '+d.getDate()}</div></div>
     <div class="apps uiapps">${uiphApp('bank','phapp:bank','Bank','linear-gradient(150deg,#4f8cff,#2c5bd6)')}${uiphApp('shop','phapp:shop','Shop','linear-gradient(150deg,#ffb36b,#ff7f50)')}${uiphApp('cal','phapp:cal','Calendar','#ffffff',psLeft()?'!':'',cal)}
     ${uiphApp('pets','phapp:pets','Pets','linear-gradient(150deg,#6fdcb0,#2fb88a)')}${uiphApp('vet','phapp:vet','Vet','linear-gradient(150deg,#ff8f8f,#e8475f)',sick||'')}${uiphApp('me','phapp:me','Me','linear-gradient(150deg,#ff9ec4,#e45f9b)')}
     ${uiphApp('quest','phapp:quest','Quests','linear-gradient(150deg,#ffd45c,#ffab2e)',q||'')}${uiphApp('job','phapp:job','Job','linear-gradient(150deg,#a98bff,#7a4fd6)',job?'!':'')}</div>
     <div class="uidock">${uiphApp('ct','phapp:mp','Contacts','linear-gradient(150deg,#a9b4c8,#76819a)',socAskN()||'')}${uiphApp('msg','phapp:msg','Messages','linear-gradient(150deg,#5fe08a,#25b858)',(msgUnread()+(SET.wchat===false||!socOn()?0:socNewLines()))||'')}${uiphApp('map','phapp:map','Map','linear-gradient(150deg,#8fd6ff,#3fa3e8)')}</div>`;}
 /* the phone keeps one shape: 300 x 620 design pixels, zoomed to fit the screen (never more than 1.3x) */
 /* (critic 6 Dec: on a sideways iPhone the text was 7-8 px) never below 0.92: a short screen gets a phone as tall as the screen, a bit shorter in itself, same layout */
-function uiphFit(){const el=document.querySelector('#card .uiph,#card .uibag');if(!el)return;$('panel').scrollTop=0;$('card').scrollTop=0;const vv=window.visualViewport,H=(vv?vv.height:innerHeight),W=(vv?vv.width:innerWidth),bag=el.classList.contains('uibag'),DH=bag?470:UIPH_H,DW=bag?380:UIPH_W;
+function uiphFit(){const el=document.querySelector('#card .uiph,#card .uibag');if(!el)return;$('panel').scrollTop=0;$('card').scrollTop=0;const vv=window.visualViewport,H=(vv?vv.height:innerHeight),W=(vv?vv.width:innerWidth),bag=el.classList.contains('uibag'),mir=el.classList.contains('uimir'),DH=bag?470:mir?660:UIPH_H,DW=bag?380:mir?380:UIPH_W;
   const z=Math.min(1.3,(W-10)/DW,Math.max(.92,(H-14)/DH)),h=Math.min(DH,(H-8)/z);el.style.setProperty('--z',z.toFixed(3));el.style.setProperty('--ph',Math.floor(h)+'px');el.classList.toggle('uishort',h<560);try{toastPlace();}catch(e){}}   /* (a message moves off the phone once it has its size) */
 addEventListener('resize',()=>setTimeout(uiphFit,30));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(uiphFit,30));
 /* a swipe to the right goes back (like the arrow top-left) */
@@ -517,7 +537,7 @@ function uiphFr(a){if(!socOn()||!a||!a.so||a.so===SOC.me.pk)return null;const si
 function uiphNpcs(){const L=FRIENDS.filter(f=>frSt(f.id).met);return L.length?`<div class="uisec">Neighbours</div>`+L.map(f=>uiphRow(uiphAv(f.name),esc(f.name),`<span class="hearts">${hearts(heartsOf(f.id))}</span>`,'','uipp:n'+f.id)).join(''):'';}
 function uiphContacts(L){let h='';if(SOC.st==='soon')setTimeout(socProbe,0);
   if(socOn()){const fr=S.soc.fr;for(const k of Object.keys(fr).filter(k=>fr[k].s==='in'))h+=uiphRow(uiphAv(fr[k].n),esc(fr[k].n),'',uiphB('fyes:'+k,'yes','Yes, be friends','mint')+`<button class="btn white sm" data-a="fno:${k}">No</button>`,'fc:'+k);}
-  if(L.length)h+=`<div class="uisec">Online</div>`+L.map((a,i)=>{const n=esc(a.nm),r=uiphFr(a),f=r&&r.f;return uiphRow(uiphAv(a.nm,1),n+(f&&f.s==='ok'?' <span class="uiheart">♥</span>':''),placeOf(a)+(a.old?' · ⏳ older version':''),
+  if(L.length)h+=`<div class="uisec">Online</div>`+L.map((a,i)=>{const n=esc(a.nm),r=uiphFr(a),f=r&&r.f;return uiphRow(uiphAv(a.nm,1),n+(f&&f.s==='ok'?' <span class="uiheart">♥</span>':''),uiphPlace(a)+(a.old?' · older version':''),
       uiphB('mpgo:'+i,'go','Go to '+n)+uiphB('mpvisit:'+i,'home','Visit '+n+"'s house"),'uipp:p'+a.peer);}).join('');
   if(socOn()){const fr=S.soc.fr,K=Object.keys(fr).filter(k=>fr[k].s!=='in'&&!socPeerOf(k)).sort((a,b)=>fr[a].n.localeCompare(fr[b].n));
     if(K.length)h+=`<div class="uisec">Friends</div>`+K.map(k=>{const f=fr[k],u=socUnreadOf(k);return uiphRow(uiphAv(f.n,0),esc(f.n),f.s==='out'?'⏳':'',u?`<span class="cbadge">${u}</span>`:'','uipp:f'+k);}).join('');
@@ -529,7 +549,7 @@ const uiphAct=(act,g,t)=>act?`<button class="uiact" data-a="${act}"><span>${uiph
 function uiphPerson(){const k=PH.pp||'',t=k[0],id=k.slice(1),back=()=>uiphHd('Contacts','mp')+uiphContacts([...MP.peers.values()]);let nm='',sub='',av='',chip='',ex='',m=null,c=null,g=null,v=null;
   const fchip=(r,addAct)=>{const f=r&&r.f;if(!r||r.bl)return'';if(!f)return addAct?`<button class="uichip pk" data-a="${addAct}">+ Add</button>`:'';
     return(f.s==='ok'?'<span class="uichip on">✓ Added</span>':f.s==='out'?'<span class="uichip">Asked</span>':`<button class="uichip pk" data-a="fyes:${r.sid}">+ Add</button>`)+`<button class="uichip" data-a="fc:${r.sid}" aria-label="More">•••</button>`;};
-  if(t==='p'){const L=MP.list=[...MP.peers.values()],a=MP.peers.get(id),i=L.indexOf(a);if(!a)return back();const r=uiphFr(a),f=r&&r.f;nm=a.nm;av=uiphAv(nm,1);sub=placeOf(a)+(a.old?' · ⏳ older version':'');
+  if(t==='p'){const L=MP.list=[...MP.peers.values()],a=MP.peers.get(id),i=L.indexOf(a);if(!a)return back();const r=uiphFr(a),f=r&&r.f;nm=a.nm;av=uiphAv(nm,1);sub=uiphPlace(a)+(a.old?' · older version':'');
     if(f&&f.s==='ok'){m='sms:'+r.sid;c='fcall:'+r.sid;}g='mpgo:'+i;v='mpvisit:'+i;chip=fchip(r,'fadd:'+i);}
   else if(t==='f'){const f=socOn()&&S.soc.fr[id];if(!f)return back();const on=socPeerOf(id);if(on)return(PH.pp='p'+on.peer,uiphPerson());
     nm=f.n;av=uiphAv(nm,0);if(f.s==='ok')m='sms:'+id;chip=fchip({sid:id,f},null);}
@@ -541,26 +561,29 @@ ACT.uicall=id=>{const F=FRIENDS.find(x=>x.id===id),f=FRIEND_ACTORS.find(a=>a.d.i
   toast(f&&f.mode==='away'?'📞 '+F.name+' is sleeping. 😴':'📞 '+F.name+': “'+pick(F.lines)+'”',4);};   /* 📞 the town's kids pick up and say one of their lines (only on your screen) */
 /* 🏦 Bank: your coins on a bank card */
 ACT.uifind=id=>{const f=FRIEND_ACTORS.find(a=>a.d.id===id),F=FRIENDS.find(x=>x.id===id);if(!f||!F||f.mode==='away'){SFX.no();toast('😴 '+(F?F.name:'')+' is sleeping now.',3.2);return;}setNavTo({id,n:F.name,i:'📍',nt:1,door:[f.x,f.z],actor:f});};
-function uiphBank(){const L=(Array.isArray(S.bank)?S.bank:[]).slice(-14).reverse();
+function uiphBank(){const now=S.day*24+S.time,L=(Array.isArray(S.bank)?S.bank:[]).filter(e=>e.d*24+e.h<=now+.01).sort((a,b)=>(b.d*24+b.h)-(a.d*24+a.h)).slice(0,14);
   return uiphHd('Bank')+`<div class="uicard"><span class="uicard-l">Cozy Bank</span><b class="uicard-b">${uiphCoin(S.coins.toLocaleString('en'))}</b><span class="uicard-n">${esc(S.name||'')}</span></div>`
     +(L.length?'<div class="uisec"></div>'+L.map(e=>`<div class="uibk"><span><b>${esc(e.w||'Cozy Town')}</b><small>${e.d===S.day?'':wdName(e.d).slice(0,3)+' '}${clockStr(e.h)}</small></span><b class="${e.v>0?'in':'out'}">${e.v>0?'+':'−'}${uiphCoin(Math.abs(e.v))}</b></div>`).join(''):'');}
 /* 🏦 every change of your coins goes in the bank's list (S.bank: new, optional; old saves start an empty list). Looked at with the HUD, so many small changes in one place at one time are one line */
 let UIPH_LC=null;
+let UIPH_WHY=null;function uiphWhy(t){UIPH_WHY={t,at:performance.now()};}   /* where coins come from or go to (the bank's list) */
+const UIPH_ACTW={cbuy:'Furniture',bighouse:'Bigger house',hpaint:'House paint',recol:'New colour',csell:'Sold furniture',qget:'Quest reward',hget:'Quest reward',gear:'Pet Shop',bhome:'Pet Shop',adopt:'Pet Shop',yardup:'My yard',cloth:'Clothes Shop',clobuy:'Clothes Shop',mfbuy:'Velvet Room',clawgo:'Claw machine',clawagain:'Claw machine'};
+function uiphWhyAct(k){const t=k==='buy'?(SHOPS[SHOP]&&SHOPS[SHOP].title):k==='nibuy'||/^ni/.test(k)?'New in':UIPH_ACTW[k];if(t)uiphWhy(t);}
 function uiphLedger(){if(!S||!PLAYING)return;if(!UIPH_LC||UIPH_LC.s!==S){UIPH_LC={s:S,c:S.coins};return;}const d=S.coins-UIPH_LC.c;if(!d||!Number.isFinite(d))return;UIPH_LC.c=S.coins;
-  const L=Array.isArray(S.bank)?S.bank:(S.bank=[]),pl=CUR&&(CUR.id==='city'?{n:'Town'}:CUR.id==='home'?{n:'My House'}:PLACES.find(p=>p.id===CUR.id)),w=pl?pl.n:'',e=L[L.length-1];
+  const why=UIPH_WHY&&performance.now()-UIPH_WHY.at<4000?UIPH_WHY.t:'';UIPH_WHY=null;
+  const L=Array.isArray(S.bank)?S.bank:(S.bank=[]),pl=CUR&&(CUR.id==='city'?{n:'Town'}:CUR.id==='home'?{n:'My House'}:PLACES.find(p=>p.id===CUR.id)),w=why||(pl?pl.n:''),e=L[L.length-1];
   if(e&&e.w===w&&e.d===S.day&&Math.abs(e.h-S.time)<.25&&Math.sign(e.v)===Math.sign(d))e.v+=d;else L.push({v:d,d:S.day,h:+S.time.toFixed(2),w});if(L.length>30)L.splice(0,L.length-30);}
 /* 🛍️ Shop: order from the town's shops; each opens its own screen inside the phone (the furniture shop keeps its own big page) */
-const UIPH_SHOPS=[['market','#5fc46a'],['bakery','#e8a25c'],['cafe','#a4785a'],['icecream','#ff8fb8'],['pizza','#ff7a4f'],['pets','#2fb88a'],['flowers','#e45f9b'],['toys','#4f8cff'],['clothes','#b56bff'],['home','#ffab2e']];
+const UIPH_SHOPS=[['market','#5fc46a','apple'],['bakery','#e8a25c','bread'],['cafe','#a4785a','cup'],['icecream','#ff8fb8','cone'],['pizza','#ff7a4f','slice'],['pets','#2fb88a','pets'],['flowers','#e45f9b','flower'],['toys','#4f8cff','teddy'],['clothes','#b56bff','shirt'],['home','#ffab2e','sofa']];
 const uiphShopN=k=>k==='map'?'Map':k==='home'?'Furniture':k==='clothes'?'Clothes Shop':SHOPS[k]?SHOPS[k].title:k;
-const uiphTile=(n,c)=>`<span class="uiav sq" style="background:${c}">${esc(String(n).charAt(0))}</span>`;
-function uiphShop(){return uiphHd('Shop')+(typeof dsHere==='function'&&dsHere()?uiphRow(uiphTile(dsWho(S.ds.o).nm,'#b79cff'),esc(dsWho(S.ds.o).nm),'Free','','phapp:furn'):'')
-  +UIPH_SHOPS.map(([k,c])=>uiphRow(uiphTile(uiphShopN(k),c),esc(uiphShopN(k)),'','','uishop:'+k)).join('');}
+function uiphShop(){return uiphHd('Shop')+(typeof dsHere==='function'&&dsHere()?uiphRow(uiphGlyph('sofa','#b79cff'),esc(dsWho(S.ds.o).nm),'Free','','phapp:furn'):'')
+  +UIPH_SHOPS.map(([k,c,g])=>uiphRow(uiphGlyph(g,c),esc(uiphShopN(k)),'','','uishop:'+k)).join('');}
 ACT.uishop=k=>{if(k==='home'){PH.shopIn=null;PH.app=null;closePanel();openCatalog('buy');return;}if(k!=='clothes'&&!SHOPS[k])return;PH.shopIn=k;if(k==='clothes')openClothes();else openShop(k);};
 ACT.uishopx=()=>{const k=PH.shopIn;PH.shopIn=null;if(k==='map')mapOff();PH.app=k==='map'?null:'shop';renderPhone();};
 function uiphMapIn(){if(!MAPV.list&&document.querySelector('#card .uishop .mp'))ACT.maplist();uiphFit();setTimeout(()=>{if(MAPV.on)mapDraw(true);},0);}
 /* a shop's card drawn inside the phone frame (openPanel calls this while PH.shopIn is set) */
 function uiphWrap(html,o){const k=PH.shopIn,oc=o.onClose;
-  html=html.replace(/<p class="note">Furniture and decorations go to[^<]*(<[^p][^>]*>[^<]*)*<\/p>/,'').replace(/<small class="nisub">[^<]*<\/small>/,'');   /* (no hint lines in the phone; the shops' own cards are another builder's) */
+  html=html.replace(/<p class="note">Furniture and decorations go to[^<]*(<[^p][^>]*>[^<]*)*<\/p>/,'').replace(/<small class="nisub">[^<]*<\/small>/,'').replace('✨ New in!','New in');   /* (no hint lines in the phone; the shops' own cards are another builder's) */
   return[`<div class="phone uiph uishop${k==='map'?' uimap':''}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span><span class="uicoins">${uiphCoin(S.coins)}</span></span></div><div class="ph-screen">`
     +`<div class="ph-hd"><button class="btn ph-back" data-a="uishopx" aria-label="Back">‹</button><h3>${esc(uiphShopN(k))}</h3></div>${html}</div><button class="ph-home" data-a="uihome" aria-label="Home"></button></div></div>`,
     Object.assign({},o,{cls:'phonecard'+(o.cls?' '+o.cls:''),onClose:()=>{PH.shopIn=null;PH.app=null;PH.chat=null;if(oc)oc();}})];}
@@ -568,10 +591,10 @@ function uiphWrap(html,o){const k=PH.shopIn,oc=o.onClose;
 function uiphQTabs(on){const dr=Object.values(S.q.st).filter(s=>s.s==='ready').length,hr=Object.values(S.hard).filter(s=>s.s==='ready').length,
     job=hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)||(S.job==='photo'&&S.pt&&S.pt.o);
   const b=(k,a,t,n)=>`<button class="uitab${on===k?' on':''}" data-a="${a}" aria-pressed="${on===k}">${t}${n?`<i>${n}</i>`:''}</button>`;
-  return uiphHd('Quests')+`<div class="uitabs">${b('daily','uiq:daily','Daily',dr)}${b('hard','uiq:hard','Hard',hr)}${b('job','phapp:job','Job',job?'!':'')}${b('skills','phapp:skills','Skills')}</div>`;}
+  return uiphHd('Quests')+`<div class="uitabs">${b('daily','uiq:daily','Daily',dr)}${b('hard','uiq:hard','Hard',hr)}${b('skills','phapp:skills','Skills')}</div>`;}
 ACT.uiq=t=>{PH.tab=t;PH.app='quest';renderPhone();};
 /* 🐾 Pets: each pet with its hearts, then the vet */
-const uiphPetAv=d=>`<span class="uiav" style="background:${HEX.test(d.col)?d.col:'#b79cff'}"><b class="uipl">${esc(String(d.name||'?').charAt(0).toUpperCase())}</b>${d.sick?'<i class="uidot sick"></i>':''}</span>`;
+const uiphPetAv=d=>`<span class="uiav uipa" style="background:${HEX.test(d.col)?d.col:'#b79cff'}">${uiphSvg(UIPH_G.pets)}${d.sick?'<i class="uidot sick"></i>':''}</span>`;
 const uiphKind=d=>{const T=PET_TYPES[petKind(d)];return T?T.name.charAt(0).toUpperCase()+T.name.slice(1):'';};
 function uiphPets(){return uiphHd('Pets')+(S.pets.map(d=>`<div class="uirow uipet">${uiphPetAv(d)}<span class="uirow-t"><b>${esc(d.name)}</b><small>${uiphKind(d)}</small></span><span class="hearts">${hearts(clamp(Math.round(d.happy/20),0,5))}</span></div>`).join('')
   +(S.pets.length?`<button class="btn vetgo uivet" data-a="phapp:vet"><span class="uiav sq" style="background:#ff7a7a">${uiphSvg(UIPH_G.vet)}</span>Book the vet<i>›</i></button>`:''));}
@@ -585,41 +608,61 @@ function uiphCal(){const i0=wdIdx(),d=realDate(),n=daysToShow();let h='<div clas
   const ev=(c,ic,nm,sub,act)=>uiphRow(`<span class="uiav sq" style="background:${c}">${uiphSvg(UIPH_G[ic])}</span>`,nm,sub,'',act||'');
   const ps=isShowDay()?(showDone()?'Today · done':S.time>=PS_OFF?'Next Saturday · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF):'Today · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF)):(n===1?'Tomorrow':'Saturday')+' · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF);
   const mon=['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()];
-  h+=ev('#ffab2e','trophy','Pet Show',ps,'nav:park');
+  h+=ev('#ffab2e','trophy','Pet Show',ps+(S.showWins?' · '+S.showWins+' win'+(S.showWins>1?'s':''):''),'nav:park');
   if(nyeParty(d))h+=ev('#ff7aa8','burst','New Year party','Today · all day');else if(schoolParty(d))h+=ev('#4f8cff','burst','School party','Today · all day','nav:school');
   if(HOL.cur==='halloween')h+=ev('#ff7f50','pumpkin','Halloween',mon+' · from 18:00');else if(HOL.cur==='valentine')h+=ev('#e45f9b','heart',"Valentine's",mon+' · all month');
   else if(HOL.cur==='easter')h+=ev('#5fc46a','egg','Easter eggs',mon+' · '+eggState().f.length+' of 25');else if(HOL.cur==='xmas'){h+=ev('#2fb88a','tree','Santa',mon+' · every day');if(nyeFireworks(d))h+=ev('#7a4fd6','burst','Fireworks','Tonight · 19:00');}
-  if(S.showWins)h+=ev('#ffd45c','trophy','Pet Show',S.showWins+' win'+(S.showWins>1?'s':''));if(S.showLast)h+=ev('#b79cff','ribbon','Last show',esc(S.showLast));
+  if(S.showLast)h+=ev('#b79cff','ribbon','Last show',esc(S.showLast));
   return h;}
 ACT.uitray=()=>{PH.tray=!PH.tray;const t=document.querySelector('#card .uitray');if(t)t.classList.toggle('open',!!PH.tray);const b=$('socBubs');if(b)b.scrollTop=b.scrollHeight;};
 /* 📱 others see you on the phone: presence field ph (old versions ignore it); their phone in hand, head down, a little 📱 over the name */
 function uiphStamp(st){st.ph=(phoneOpen()||MAPV.on)&&!CR?1:null;}
 function uiphPeer(a,pr){a.ph=pr.ph===1?1:0;}
-let UIPH_SIGN=null;
+let UIPH_SIGN=null,UIPH_GLOW=null;
 /* the little phone over the name: drawn on a canvas (no emoji font needed), sized like a name tag */
 function uiphSign(){const c=document.createElement('canvas');c.width=120;c.height=120;const x=c.getContext('2d');
-  x.fillStyle='#3d2c5e';rr(x,2,2,116,116,34);x.fill();x.fillStyle='#ff7aa8';rr(x,8,8,104,104,30);x.fill();x.fillStyle='#ffffff';rr(x,38,18,44,84,11);x.fill();x.fillStyle='#3d2c5e';rr(x,43,26,34,62,5);x.fill();x.fillStyle='#8fd6ff';rr(x,46,29,28,56,3);x.fill();x.fillStyle='#3d2c5e';rr(x,53,92,14,4,2);x.fill();
-  const s=spriteOf(c,.22);s.center.set(.5,0);s.material.depthTest=false;s.userData.w0=s.scale.x;s.userData.h0=.22;s.onBeforeRender=tagFit;return s;}
+  x.fillStyle='#ffffff';rr(x,28,2,64,116,18);x.fill();x.fillStyle='#1f1830';rr(x,33,7,54,106,14);x.fill();const g=x.createLinearGradient(0,14,0,104);g.addColorStop(0,'#ffe6f2');g.addColorStop(1,'#cfeaff');x.fillStyle=g;rr(x,37,14,46,90,9);x.fill();
+  x.fillStyle='#1f1830';rr(x,51,17,18,5,3);x.fill();const C=['#4f8cff','#ffb36b','#2fb88a','#ffd45c','#ff7aa8','#a98bff'];for(let i=0;i<6;i++){x.fillStyle=C[i];rr(x,42+(i%3)*13.5,32+Math.floor(i/3)*16,10,10,3);x.fill();}
+  x.fillStyle='#25b858';rr(x,42,84,10,10,3);x.fill();x.fillStyle='#3fa3e8';rr(x,55.5,84,10,10,3);x.fill();x.fillStyle='#76819a';rr(x,69,84,10,10,3);x.fill();
+  const s=spriteOf(c,.26);s.center.set(.5,0);s.material.depthTest=false;s.userData.w0=s.scale.x;s.userData.h0=.26;s.onBeforeRender=tagFit;return s;}
 function uiphPose(a,dt,vis){const p=a.av;if(!p)return;const on=vis&&!!a.ph;
-  if(on&&!p.uiPh){const g=new THREE.Group();box(g,.17,.27,.035,'#2e2347',0,-.135,0,{ol:.01});box(g,.14,.22,.004,'#eafcff',0,-.12,.02,{ol:false});g.position.set(-.13,-.56,.07);g.rotation.set(1.35,0,0);p.arms[1].add(g);p.uiPh=g;
+  if(on&&!p.uiPh){const g=new THREE.Group();box(g,.2,.34,.035,'#1f1830',0,-.17,0,{ol:.012});box(g,.17,.29,.006,null,0,-.155,.02,{ol:false,mat:UIPH_GLOW||(UIPH_GLOW=new THREE.MeshBasicMaterial({color:'#dff6ff'}))});g.position.set(-.16,-.6,.08);g.rotation.set(1.5,0,0);p.arms[1].add(g);p.uiPh=g;
     if(!UIPH_SIGN)UIPH_SIGN=uiphSign();p.uiPs=UIPH_SIGN.clone();p.root.add(p.uiPs);}
   if(p.uiPh){p.uiPh.visible=on;p.uiPs.visible=on;p.uiPs.position.y=a.bub?2.62:2.2;}
   p.uiK=(p.uiK||0)+((on?1:0)-(p.uiK||0))*Math.min(1,dt*8);const K=p.uiK;if(K<.005&&!on){p.uiK=0;return;}   /* (animPerson eases the arms down every frame: blend from its pose) */
-  const mix=(o,ax,v)=>{o.rotation[ax]+=(v-o.rotation[ax])*K;};mix(p.arms[1],'x',-1.5);mix(p.arms[1],'z',-.36);mix(p.arms[0],'x',-1.45);mix(p.arms[0],'z',.48);p.head.rotation.x=.55*K;}
+  const mix=(o,ax,v)=>{o.rotation[ax]+=(v-o.rotation[ax])*K;};mix(p.arms[1],'x',-1.95);mix(p.arms[1],'z',-.42);mix(p.arms[0],'x',-1.9);mix(p.arms[0],'z',.55);p.head.rotation.x=.62*K;}
 
 /* 👗 Me (critic 6 Dec): your look in a little picture on top, then each part of your look as a row; tap a row for its choices. The mirror at home keeps the big editor (name, costumes too) */
-const UIPH_ME=[['style','Hair'],['hair','Hair colour'],['skin','Skin'],['eyes','Eyes'],['mouth','Mouth'],['top','Sweater'],['bottom','Pants'],['shoes','Shoes']];
 const UIPH_LK=new Map();
 function uiphLookPic(L){const k=JSON.stringify(L);if(UIPH_LK.has(k))return UIPH_LK.get(k);let url='';
   try{const sc=shotScene(),p=makePerson(lookToPerson(L));sc.add(p.root);const cam=new THREE.PerspectiveCamera(30,1,.05,40);cam.position.set(0,1.05,4.6);cam.lookAt(0,1.0,0);url=offShot(sc,cam,200,200);p.root.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}catch(e){console.warn(e);}
   if(UIPH_LK.size>24)UIPH_LK.clear();UIPH_LK.set(k,url);return url;}
-function uiphMe(){const L=Object.assign({},DEFAULT_LOOK,S.look||{}),open=PH.me||'';
-  const ch=k=>{const o=LOOK_OPTS[k];if(Array.isArray(o)&&Array.isArray(o[0]))return`<div class="uiopts">${o.map(([v,n])=>`<button class="uisay${L[k]===v?' on':''}" data-a="uime:${k}:${v}">${esc(n)}</button>`).join('')}</div>`;
-    return`<div class="uiopts uiswr">${lookOpts(k).map(c=>`<button class="uisw${L[k]===c?' on':''}" style="background:${c}" data-a="uime:${k}:${c}" aria-label="Colour"></button>`).join('')}</div>`;};
-  const val=k=>{const o=LOOK_OPTS[k];if(Array.isArray(o)&&Array.isArray(o[0])){const f=o.find(x=>x[0]===L[k]);return f?esc(f[1]):'';}return`<i class="uiswv" style="background:${HEX.test(L[k])?L[k]:'#ccc'}"></i>`;};
-  return uiphHd('Me')+`<div class="uime"><img class="uimepic" src="${uiphLookPic(L)}" alt=""><b>${esc(S.name||'')}</b></div>`
-    +UIPH_ME.map(([k,n])=>`<div class="uirow uimer${open===k?' open':''}"><button class="uirow-m" data-a="uimeo:${k}"><span class="uirow-t"><b>${n}</b></span><span class="uimev">${val(k)}</span></button></div>${open===k?ch(k):''}`).join('');}
-ACT.uimeo=k=>{PH.me=PH.me===k?'':k;renderPhone();};
-ACT.uime=a=>{const i=a.indexOf(':'),k=a.slice(0,i),v=a.slice(i+1);if(!UIPH_ME.some(x=>x[0]===k))return;const L=Object.assign({},DEFAULT_LOOK,S.look||{});
-  const ok=Array.isArray(LOOK_OPTS[k][0])?LOOK_OPTS[k].some(x=>x[0]===v):lookOpts(k).includes(v);if(!ok||L[k]===v)return;L[k]=v;S.look=L;SFX.pop();buildPlayerBody();change();
-  const sc=document.querySelector('#card .ph-screen'),y=sc?sc.scrollTop:0;renderPhone();const s2=document.querySelector('#card .ph-screen');if(s2)s2.scrollTop=y;};
+/* the parts of your look, each with its choices: [key, name, options as [value,label] or colours] (the same as the old look maker; costumes, hats and glasses only once you own them) */
+function uiphMeParts(){const own=f=>[['none','None']].concat((S.outfits||[]).filter(v=>CLOTHES[v.k]&&CLOTHES[v.k][f]).map(v=>[v.k+'|'+v.c,CLOTHES[v.k].n,v.c]));
+  const P=[['name','Name',null],['style','Hair',LOOK_OPTS.style],['hair','Hair colour','sw'],['skin','Skin','sw'],['eyes','Eyes',LOOK_OPTS.eyes],['mouth','Mouth',LOOK_OPTS.mouth]];
+  if(owns('dress'))P.push(['outfit','Outfit',[['sweater','Sweater & pants'],['dress','Dress']]]);P.push(['top','Sweater','sw'],['bottom','Pants','sw'],['shoes','Shoes','sw']);
+  const h=own('hat'),g=own('gl');if(h.length>1)P.push(['hat','Hat',h]);if(g.length>1)P.push(['glasses','Glasses',g]);
+  const co=Object.keys(CLOTHES).filter(k=>CLOTHES[k].co&&owns(k));if(co.length)P.push(['co','Costume',[['none','None']].concat(co.map(k=>[CLOTHES[k].co,CLOTHES[k].n]))]);
+  P.push(['wall','Wallpaper','wall']);return P;}
+function uiphMeCur(L,k){return k==='hat'?(L.hat&&L.hat!=='none'?L.hat+'|'+(L.hatc||HAT_DEF[L.hat]):'none'):k==='glasses'?(L.glasses&&L.glasses!=='none'?L.glasses+'|'+(L.glc||HAT_DEF[L.glasses]):'none'):k==='co'?(L.co||'none'):k==='wall'?String(S.phWall|0):L[k];}
+function uiphMe(){const L=Object.assign({},DEFAULT_LOOK,S.look||{}),open=PH.me||'',P=uiphMeParts();
+  const ch=([k,n,o])=>{const cur=uiphMeCur(L,k);
+    if(k==='name')return`<div class="uiopts uiname"><input class="inp" id="uimeN" maxlength="14" value="${esc(S.name||'')}" autocomplete="off" aria-label="Your name"><button class="uisay on" data-a="uimename">OK</button></div>`;
+    if(o==='wall')return`<div class="uiopts uiswr">${UIPH_WALL.map((w,i)=>`<button class="uisw uiwp${String(i)===cur?' on':''}" style="--uiWp:${w||'transparent'}" data-a="uime:wall:${i}" aria-label="Wallpaper ${i+1}"></button>`).join('')}</div>`;
+    if(o==='sw')return`<div class="uiopts uiswr">${lookOpts(k).map(c=>`<button class="uisw${cur===c?' on':''}" style="background:${c}" data-a="uime:${k}:${c}" aria-label="Colour"></button>`).join('')}</div>`;
+    return`<div class="uiopts">${o.map(([v,lb,c])=>`<button class="uisay${cur===v?' on':''}" data-a="uime:${k}:${v}">${esc(lb)}${c?` <i class="uiswv sm" style="background:${c}"></i>`:''}</button>`).join('')}</div>`;};
+  const val=([k,n,o])=>{const cur=uiphMeCur(L,k);if(k==='name')return esc(S.name||'');if(o==='wall')return`<i class="uiswv uiwp" style="--uiWp:${UIPH_WALL[S.phWall|0]||'transparent'}"></i>`;if(o==='sw')return`<i class="uiswv" style="background:${HEX.test(cur)?cur:'#ccc'}"></i>`;const f=o.find(x=>x[0]===cur);return f?esc(f[1]):'';};
+  return uiphHd(PH.mirror?'':'Me',PH.mirror?'x':'')+`<div class="uime"><img class="uimepic" src="${uiphLookPic(L)}" alt=""><b>${esc(S.name||'')}</b></div>`
+    +P.map(p=>`<div class="uirow uimer${open===p[0]?' open':''}" data-k="${p[0]}"><button class="uirow-m" data-a="uimeo:${p[0]}"><span class="uirow-t"><b>${p[1]}</b></span><span class="uimev">${val(p)}</span><i class="uichev">${uiphSvg(UIPH_G.chev)}</i></button></div>${open===p[0]?ch(p):''}`).join('');}
+ACT.uimeo=k=>{PH.me=PH.me===k?'':k;const sc=document.querySelector('#card .ph-screen'),y=sc?sc.scrollTop:0;renderPhone();const s2=document.querySelector('#card .ph-screen');if(s2)s2.scrollTop=y;
+  const op=PH.me&&document.querySelector(`#card .uimer[data-k="${PH.me}"]`);if(op&&s2){const o=op.nextElementSibling,r1=s2.getBoundingClientRect(),r2=(o||op).getBoundingClientRect(),z=r1.height/s2.clientHeight||1;
+    if(r2.bottom>r1.bottom-8)s2.scrollTop+=Math.min((r2.bottom-r1.bottom+16)/z,(op.getBoundingClientRect().top-r1.top-50)/z);}if(PH.me==='name'){const n=$('uimeN');if(n)n.focus({preventScroll:true});}};   /* the choices come into view under the row you tapped */
+ACT.uime=a=>{const i=a.indexOf(':'),k=a.slice(0,i);let v=a.slice(i+1);const p=uiphMeParts().find(x=>x[0]===k);if(!p)return;
+  if(k==='wall'){const n=+v;if(!(n>=0&&n<UIPH_WALL.length))return;S.phWall=n;SFX.pop();change();uiphMeRe();return;}
+  const L=Object.assign({},DEFAULT_LOOK,S.look||{}),ok=p[2]==='sw'?lookOpts(k).includes(v):p[2].some(x=>x[0]===v);if(!ok||uiphMeCur(L,k)===v)return;
+  if(k==='hat'||k==='glasses'){const [x,c]=v.split('|');L[k]=x;if(k==='hat')L.hatc=c||null;else L.glc=c||null;if(x&&x!=='none')qEvent('wear:'+x);}else if(k==='co')L.co=v==='none'?null:v;else L[k]=v;
+  S.look=L;SFX.pop();buildPlayerBody();change();uiphMeRe();};
+ACT.uimename=()=>{const n=$('uimeN'),v=(n&&n.value||'').trim().slice(0,14);if(!v){SFX.no();if(n)n.focus();return;}S.name=v;SFX.pop();change();PH.me='';uiphMeRe();};
+function uiphMeRe(){const sc=document.querySelector('#card .ph-screen'),y=sc?sc.scrollTop:0;renderPhone();const s2=document.querySelector('#card .ph-screen');if(s2)s2.scrollTop=y;}
+/* 🪞 the mirror at home (and mirrors, wardrobes, vanities): the same Me page, bigger, in a mirror frame */
+function uiphMirror(){if(CR)return;PH.mirror=1;PH.me='';PH.app='me';PH.chat=null;renderPhone();}

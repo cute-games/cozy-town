@@ -160,7 +160,7 @@ function revShow(){const C=CUT;if(!C||!C.rev)return;const W=C.W;
   if(C.stage>=2)h+=`<p class="earn">${starsHalf(C.stars)}${C.two?`<br><small>Room 1 ${starsHalf(C.rooms[0].stars)} · Room 2 ${starsHalf(C.rooms[1].stars)}</small>`:''}<br>You got <b>${C.pay} 🪙</b>!</p><div class="row"><button class="btn mint" data-a="revbye">👋 Bye!</button></div>`;
   openPanel(h,{bottom:true,lock:true});}
 function revPay(){const C=CUT,d=ds(),R=C.rooms.filter(Boolean),st=R.length>1?Math.round(R.reduce((a,s)=>a+s.stars,0)/R.length*2)/2:C.s.stars,pay=R.reduce((a,s)=>a+DS_PAY(s.stars),0);   /* 🚪 two rooms: the stars averaged (to halves), each room paid */
-  C.pay=pay;C.stars=st;S.coins+=pay;d.done++;d.prevH=C.o.h;d.o=null;d.wait=rand(25,40);
+  C.pay=pay;C.stars=st;uiphWhy('Designer job');S.coins+=pay;d.done++;d.prevH=C.o.h;d.o=null;d.wait=rand(25,40);
   S.dsTotal=(S.dsTotal||0)+R.length;hardEvent('room',R.length);addMsg('cl','cl',`${st>=2.5?'🌟':st>=1.5?'😊':'🙂'} ${C.W.nm} gave you ${String(st).replace('.5','½')} ⭐ for the ${R.map(q=>q.T.n.toLowerCase()).join(' and the ')}. You got ${pay} 🪙!`,{q:1});
   bumpLevel('decor',R.length,true);change();jobHud(true);dcardUpd(true);SFX.coin();if(st>=2.5)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');}
 ACT.revbye=()=>{const C=CUT;if(!C||!C.rev||C.stage!==2)return;closePanel();C.stage=3;C.t3=C.t;C.p.wave=1.3;$('rvStars').hidden=true;};
@@ -528,7 +528,7 @@ function psPay(){const C=CUT,med=['🥇','🥈','🥉','4️⃣'],rows=C.placed.
     <div class="row"><button class="btn mint" data-a="psbye">👍 OK!</button></div>`,{bottom:true,lock:true,cls:'psc'});return;}
   const d=C.d,me=C.order[C.me],place=C.place,tot=me.tot;
   const lv0=sk('pets').lv;let pay=0,lvUp=0;
-  if(place===1){pay=200;S.coins+=pay;bumpLevel('pets',2);lvUp=sk('pets').lv-lv0;S.showWins=(S.showWins||0)+1;}
+  uiphWhy('Pet Show');if(place===1){pay=200;S.coins+=pay;bumpLevel('pets',2);lvUp=sk('pets').lv-lv0;S.showWins=(S.showWins||0)+1;}
   else{pay=[0,0,80,40][place]||15;S.coins+=pay;addXP('pets',place===2?10:place===3?5:3);SFX.coin();}
   S.show={day:S.day,place,tot,pet:d.name};S.showLast=(['','🥇 ','🥈 ','🥉 '][place]||'4th place · ')+d.name+' — '+tot+' ⭐';qEvent('petshow');if(place===1){qEvent('petshowwin');hardEvent('showwin',1);}
   d.happy=Math.min(100,d.happy+15);C.lic=licShow(place);change();saveLocal();
@@ -851,7 +851,7 @@ ACT.tstopy=()=>{if(!tcOn())return;const C=CUT;C.ask=false;for(const k of C.kids)
   for(const pp of C.pile)C.L.g.remove(pp);C.pile=[];C.stage='done';C.st=C.t;SFX.pop();tcSummary();};
 
 function tcSummary(){const C=CUT,S0=SUBJ[C.id],eps=C.caught+C.missed,ratio=eps?C.caught/eps:1,stars=clamp(1+(ratio>=.45?1:0)+(ratio>=.8&&C.oops<=2?1:0),1,3),pay=TC_PAY(stars);
-  S.coins+=pay;S.tcTotal=(S.tcTotal||0)+1;const d=tc();d.done++;d.o=null;d.wait=rand(25,40);hardEvent('teach',1);qEvent('teach');addXP('read',4);change();saveLocal();
+  uiphWhy('Teaching');S.coins+=pay;S.tcTotal=(S.tcTotal||0)+1;const d=tc();d.done++;d.o=null;d.wait=rand(25,40);hardEvent('teach',1);qEvent('teach');addXP('read',4);change();saveLocal();
   addMsg('dr','dr',`${stars>=3?'🌟':stars===2?'😊':'🙂'} Thank you for teaching the ${S0.n} class! You got ${'⭐'.repeat(stars)} and ${pay} 🪙. ${stars>=3?'The kids loved it! 🎉':stars===2?'Nice job!':'Next time, stop more kids from goofing off! 💪'}`,{q:1});
   const rows=C.kids.map(k=>`<div class="psrow on"><span class="pji">${k.warn>=3?'📕':k.warn?'⚠️':'😇'}</span><div><b>${esc(k.nm)}</b><i>${k.warn?'goofed off '+k.warn+'×':'listened nicely'}</i></div><span class="pjs tg">${k.grade}</span></div>`).join('');
   SFX.coin();if(stars>=3)setTimeout(()=>SFX.yay(),300);
@@ -939,7 +939,7 @@ ACT.hscut=()=>{const c=HS.cust;if(!c||!c.sat)return;const h=c.hair;if(h.len==='l
 ACT.hscomb=k=>{const c=HS.cust;if(!c||!c.sat||!HS_STYLES.some(s=>s[0]===k))return;c.hair.style=k;SFX.pop();hsRebuild(c);hsCard();};
 ACT.hsdye=k=>{const c=HS.cust;if(!c||!c.sat||!HS_COLS.some(x=>x[0]===k))return;c.hair.col=k;SFX.pop();hsRebuild(c);hsCard();};
 ACT.hsdone=()=>{const c=HS.cust;if(!c||!c.sat)return;const h=c.hair,w=c.want,d=hs();let st=5;if(h.len!==w.len)st--;if(h.style!==w.style)st--;if(h.col!==w.col)st--;if(HS_LENS.indexOf(h.len)>HS_LENS.indexOf(w.len))st--;st=Math.max(1,st);
-  const pay=HS_PAY[st];S.coins+=pay;d.done++;S.hsTotal=(S.hsTotal||0)+1;HS.last={stars:st,pay};hardEvent('hair',1);SFX.coin();if(st>=4)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');change();jobHud(true);
+  const pay=HS_PAY[st];uiphWhy('Hair Salon');S.coins+=pay;d.done++;S.hsTotal=(S.hsTotal||0)+1;HS.last={stars:st,pay};hardEvent('hair',1);SFX.coin();if(st>=4)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');change();jobHud(true);
   const line=st===5?pick(["It's exactly what I wanted! 😍","Perfect! I love it! 💕","Wow, just like the picture! ✨"]):st>=3?pick(['Oh, that looks nice! Thank you! 😊','I like it! A bit different, but nice! 💕']):pick(["Hee hee, that's… different! But hair grows back! 😄","Oh my! Well, it's a new look! 😅 Thank you!"]);
   openPanel(`<div class="who" style="--c:#ff9ec4">✂️ ${esc(c.name)}</div><p class="line">${esc(line)}</p><p class="earn">${starsHalf5(st)}<br>You got <b>${pay} 🪙</b>!</p><div class="row"><button class="btn mint" data-a="hsbye">👋 Bye!</button></div>`,{bottom:true,lock:true});};
 ACT.hsbye=()=>{const c=HS.cust;if(!c)return;closePanel();c.sat=false;c.leaving=true;hsRebuild(c,true);c.p.wave=1.2;const d=hs();
@@ -976,10 +976,10 @@ function jobTick(dt){
   if(HELD&&!CUT){HELD.visible=!!(o&&o.st==='carry')&&!DECO.on&&!CR&&CUR.id!=='studio';if(HELD.visible)heldFit();}
 }
 function jobPhone(){   /* 💼 UI PHONE (6 Dec, critic): one job card (today's progress, the current order) and one button; Tips and Change job as small links */
-  if(!S.job)return`<div class="uijob none"><button class="btn mint uijob-b" data-a="phchat:ro">Pick a job</button><div class="uilinks"><button class="uilnk" data-a="findrosie">Find Rosie</button></div></div>`;
+  if(!S.job)return`<div class="uijob none"><span class="uijob-big">${uiphSvg(UIPH_G.job)}</span><button class="btn mint uijob-b" data-a="phchat:ro">Pick a job</button><div class="uilinks"><button class="uilnk" data-a="findrosie">Find Rosie</button></div></div>`;
   const J=JOBS[S.job],day=isDaytime();let done=0,max=1,line='',x='',btn=null,links='';
   if(S.job==='delivery'){const d=dl(),o=d.o;done=d.done;max=dlMax();x=`${starsH(dlStars())} · ${dlPay()} 🪙 · 12:00–21:00`;btn=['nav:pizza','Pizzeria'];
-    if(o){const H=HOUSE(o.h);line=`${o.r?'⭐ ':''}${esc(oWho(o).nm)} · ${o.st==='wait'?'Pizzeria':esc(H.n)+(o.flat?', flat '+o.flat:'')+' · '+(o.left>0?mmss(o.left):'⏰')}`;}}
+    if(o){const H=HOUSE(o.h);line=`${o.r?'⭐ ':''}${esc(oWho(o).nm)} · ${o.st==='wait'?'Pizzeria':esc(H.n)+(o.flat?', flat '+o.flat:'')+' · '+(o.left>0?mmss(o.left):'Late')}`;}}
   else if(S.job==='designer'){const d=ds(),o=d.o;done=d.done;max=DS_MAX;x=`${DS_PAY(0)}–${DS_PAY(3)} 🪙`;links=`<button class="uilnk" data-a="dtutgo">Tips</button>`;
     if(o){const H=HOUSE(o.h),W=dsWho(o);line=`${esc(W.nm)} · ${esc(dsThemeOf(o,0).n)}${o.r2?' + '+esc(dsThemeOf(o,1).n):''} · ${esc(H.n)}${o.flat?', flat '+o.flat:''}`;btn=['phapp:map','Map'];}else if(!day)line=workAt();}
   else if(S.job==='teacher'){const d=tc(),o=d.o;done=d.done;max=TC_MAX;x=`${TC_PAY(1)}–${TC_PAY(3)} 🪙`;btn=['nav:school','School'];links=`<button class="uilnk" data-a="phchat:dr">Messages</button>`;
@@ -988,7 +988,7 @@ function jobPhone(){   /* 💼 UI PHONE (6 Dec, critic): one job card (today's p
     if(o){const K=PT_KINDS[o.kind],Sp=ptSpotOf(o),W=WHO[o.who[0]];line=`${esc(W?W.nm:'')} · ${esc(K.n)} · ${esc(Sp.n)}`;btn=['phapp:map','Map'];}else if(!day)line=workAt();}
   else if(S.job==='hair'){const d=hs();done=d.done;max=HS_MAX;x=`${HS_PAY[1]}–${HS_PAY[5]} 🪙`;btn=['nav:salon','Hair Salon'];links=`<button class="uilnk" data-a="hstutgo">Tips</button>`;if(!day)line=workAt();}
   if(!btn)btn=S.job==='designer'?['dtutgo','Tips']:['pttutgo','Tips'],links='';
-  return`<div class="uijob"><div class="uijob-t"><span class="uijob-i">${J.i}</span><b>${J.n}</b></div>
+  return`<div class="uijob"><div class="uijob-t">${uiphGlyph('job','#7a4fd6')}<b>${J.n}</b></div>
     <div class="uijob-p"><span class="qprog"><i style="width:${Math.round(Math.min(1,done/max)*100)}%"></i></span><b>${done} / ${max}</b></div>${line?`<div class="uijob-o">${line}</div>`:''}${x?`<div class="uijob-x">${x}</div>`:''}
     <button class="btn butter uijob-b" data-a="${btn[0]}">${btn[1]}</button></div><div class="uilinks">${links}<button class="uilnk" data-a="phchat:ro">Change job</button></div>`;}
 

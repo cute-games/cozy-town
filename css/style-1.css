@@ -1576,3 +1576,40 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uiph .uibk>b{white-space:nowrap}
 #card .phone.uiph:not(.uifresh){animation:none}   /* (the phone slides up only when it opens, not on every page) */
 #card.phonecard.mapcard{height:auto;width:auto;padding:0}
+/* UI PHONE round 4 (critic 6 Dec) */
+#card .uiph .uiph-in{background:linear-gradient(var(--uiWp,transparent),var(--uiWp,transparent)),var(--uiS)}
+#card .uiph .uinotch{width:64px;margin-left:-32px;height:18px;top:8px}
+#card .uiph .ph-status{padding:0 16px 0 22px}
+#card .uiph .uistat{gap:5px}#card .uiph .uisig{margin-left:44px}
+#card .uiph .uiwd{font-size:34px;font-weight:800;line-height:1.05;color:var(--uiT)}
+#card .uiph .uipa svg{width:62%;height:62%;fill:rgba(255,255,255,.92);filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+#card .uiph .uichev{flex:none;display:grid;place-items:center;width:18px;margin-left:4px;opacity:.45}#card .uiph .uichev svg{width:16px;height:16px;fill:var(--uiT)}
+#card .uiph .uimer.open .uichev{transform:rotate(90deg)}
+#card .uiph .uiswv.sm{width:14px;height:14px;vertical-align:-2px}
+#card .uiph .uiwp{background:linear-gradient(var(--uiWp),var(--uiWp)),linear-gradient(170deg,#ffe6f2,#eee8ff 52%,#dcf5ec)}
+#card .uiph .uiname{grid-template-columns:1fr auto;align-items:center}#card .uiph .uiname .inp{min-height:44px;font-size:16px;margin:0;width:100%}
+#card .uiph .uijob-big{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 18px;border-radius:24px;background:linear-gradient(150deg,#a98bff,#7a4fd6)}#card .uiph .uijob-big svg{width:46px;height:46px;fill:#fff}
+/* the mirror: the same page, bigger, in a gold frame */
+#card .phone.uiph.uimir{width:380px;border-radius:40px;padding:14px;background:linear-gradient(150deg,#fff0b8,#e2ab3c 45%,#ffe08a 70%,#c98f22);box-shadow:inset 0 0 0 3px #b07a12,0 14px 30px rgba(20,12,40,.45)}
+#card .uiph.uimir .ph-status,#card .uiph.uimir .ph-home{display:none}#card .uiph.uimir .uiph-in{border-radius:28px;padding-top:8px}
+#card .uiph.uimir .uiph-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.28),transparent 30%,transparent 70%,rgba(255,255,255,.12));border-radius:inherit}
+#card .uiph.uimir .uimepic{width:190px;height:190px}
+/* the map: buttons in the bottom corner, the place card in one row, places with a drawn dot */
+#card .uiph.uimap .mp-ctl{top:auto;bottom:8px;right:8px;flex-direction:column}#card .uiph.uimap .mpb{width:38px;height:38px;font-size:20px}#card .uiph.uimap .mpb.me{width:38px;padding:0;font-size:0}#card .uiph.uimap .mpb.me::before{content:"";width:12px;height:12px;border-radius:50%;background:#ff4d8d;box-shadow:0 0 0 3px #fff}
+#card .uiph.uimap .mp-card{right:52px;flex-wrap:nowrap}#card .uiph.uimap .mp-card .mpc-i{display:none}#card .uiph.uimap .mpc-t span{display:none}#card .uiph.uimap .mpc-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .uiph.uimap .mpgo{font-size:0;width:44px;padding:0}#card .uiph.uimap .mpgo::before{content:"Go";font-size:14px}
+#card .uiph.uimap .place .pi{display:none}#card .uiph.uimap .place::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#7a4fd6}
+/* short screens (a sideways iPhone): compact rows, smaller header and pictures */
+#card .uiph.uishort .ph-hd{padding:0 12px 2px}#card .uiph.uishort .ph-hd h3{font-size:16px}
+#card .uiph.uishort .ph-status{height:26px}#card .uiph.uishort .uinotch{top:5px;height:15px}
+#card .uiph.uishort .uirow{margin-bottom:4px}#card .uiph.uishort .uirow-m{padding:0 4px;gap:8px}#card .uiph.uishort .uiav{width:32px;height:32px;font-size:15px}
+#card .uiph.uishort .uipet{min-height:44px;padding:3px 10px 3px 4px}
+#card .uiph.uishort .uitabs{top:40px;margin-bottom:6px}#card .uiph.uishort .uitab{min-height:40px}
+#card .uiph.uishort .qcard{padding:8px 10px;margin:0 0 6px}#card .uiph.uishort .qcard .qd{font-size:12px}#card .uiph.uishort .qsteps{margin:4px 0}#card .uiph.uishort .qbtn{min-height:40px}
+#card .uiph.uishort .uicard{min-height:0;gap:6px;padding:10px 14px}#card .uiph.uishort .uicard-b{font-size:26px}
+#card .uiph.uishort .uibk{padding:4px 10px}
+#card .uiph.uishort .uime{flex-direction:row;gap:10px;justify-content:center}#card .uiph.uishort .uimepic{width:80px;height:80px}#card .uiph.uimir.uishort .uimepic{width:96px;height:96px}
+#card .uiph.uishort .uimer{margin-bottom:3px}
+#card .uiph.uishort.uishop .it{padding:4px 2px;min-height:0}#card .uiph.uishort.uishop .it .em{font-size:22px}
+#card .uiph.uishort .uiwid{display:none}
+#card .uibag.uishort .uislot{min-height:64px}#card .uibag-grid{max-height:calc(var(--ph,470px) - 96px)}#card .uibag.uishort .uibag-hd{padding:6px 8px 2px 16px}#card .uibag.uishort .uibag-x{width:38px;height:38px}
