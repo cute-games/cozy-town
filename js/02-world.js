@@ -1675,7 +1675,7 @@ function buildFlowerShop(){
   doorAt(sh,0,4.5-.02,Math.PI,null,true,true);
   windowIn(sh,-6+.02,1.0,.5,Math.PI/2,'#b79cff');windowIn(sh,6-.02,1.0,-1.6,-Math.PI/2,'#b79cff');
   const C=['#ff7aa8','#ffd45c','#ffffff','#b79cff','#ff8a6b','#ff4d6d'];
-  flowerStand(pr,-3.6,-3.6,C);flowerStand(pr,0,-3.6,C.slice(2).concat(C.slice(0,2)));flowerStand(pr,3.6,-3.6,C.slice(4).concat(C.slice(0,4)));col(L,-5.05,-4.5,5.05,-3.38);
+  for(const [x,i] of [[-3.6,0],[0,2],[3.6,4]]){const g=new THREE.Group();L.g.add(g);flowerStand(g,x,-3.6,C.slice(i).concat(C.slice(0,i)));bake(g,true);}col(L,-5.05,-4.5,5.05,-3.38);
   for(const [x,z] of [[-5.25,-1.6],[-5.25,2.6]]){const p=new THREE.Group();p.position.set(x,0,z);p.scale.setScalar(1.7);pr.add(p);FURN.plant.b(p);colC(L,x,z,.42);}
   for(const [x,z,t,c] of [[-5.3,.5,'sunflower'],[-4.5,3.6,'rosebush','#ff4d6d'],[-3.7,3.6,'rosebush','#ffffff'],[5.3,.6,'sunflower']]){const p=buildFurn(t,c);p.position.set(x,0,z);pr.add(p);colC(L,x,z,.36);}
   box(pr,2.6,1.0,.8,'#b79cff',4.1,0,2.0);box(pr,2.7,.08,.9,'#ffffff',4.1,1.0,2.0);const v=buildFurn('flowers','#ff7aa8');v.position.set(3.4,1.08,2.0);pr.add(v);
