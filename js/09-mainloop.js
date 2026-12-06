@@ -2724,7 +2724,7 @@ function buildTreePark(){
     if(p.cp)inter(L,{x,z,r:Math.max(w,d)/2+.4,icon:'🪜',label:'Climb down (stop the run)',when:()=>TP.on===p&&!P.ride,act:()=>tpDown(p)});});}
   bake(st,true);
   /* the zip-line handle you hang from (shows during a ride), and the turning star over your next platform */
-  const hd=new THREE.Group();box(hd,.6,.05,.05,'#5a5f8c',0,0,0,{ol:false});for(const s of[-.22,.22])box(hd,.04,.5,.04,'#e8d7b0',s,-.5,0,{ol:false});box(hd,.5,.04,.04,'#8f6244',0,-.5,0,{ol:false});bake(hd,false);hd.visible=false;hd.userData.keep=1;L.g.add(hd);TP.hand=hd;
+  const hd=tpHandle();hd.visible=false;hd.userData.keep=1;L.g.add(hd);TP.hand=hd;
   const mk=new THREE.Group();{const m=new THREE.Mesh(starGeo(.42,0,.12),STARM);mk.add(m);hull(mk,starGeo(.42,.042,.12),m,{});}mk.visible=false;mk.userData.keep=1;L.g.add(mk);TP.mark=mk;
   return LOC.treepark;}
 /* 🐾 the new Pet Shop's floors (stage 4b; js/02-world.js PSH): you walk up and down the stairs, the floor under you is your height (P.cy); a stair's side,
@@ -2782,10 +2782,14 @@ function tpFinish(R){const k=R.k,PA=TP_PATHS[k],s=tp(),first=!s.done[k],t=Math.r
   if(first){S.coins+=PA.coins;popText('+'+PA.coins+' 🪙','coin');}hardEvent('treepark',1);qEvent('treepark');change();
   const all=['easy','medium','hard'].every(q=>s.done[q]);
   toast('🏁 '+PA.n+' in '+tpTime(t)+'!'+(nb&&old>0?' A new best time! 🏆':'')+(first?' +'+PA.coins+' coins.':'')+(all?' All three paths done, you are a tree-top champion! 🏆':' Ride the zip line down! 🪢'),4.5);}
+function tpHandle(){const g=new THREE.Group();box(g,.6,.05,.05,'#5a5f8c',0,.5,0,{ol:false});for(const x of[-.22,.22])box(g,.04,.5,.04,'#e8d7b0',x,0,0,{ol:false});box(g,.5,.04,.04,'#8f6244',0,0,0,{ol:false});bake(g,false);return g;}
+function tpPeerZip(a,p,on){if(on){if(!p.zh){p.zh=tpHandle();p.b.add(p.zh);p.zh.position.y=1.53;}
+    const Z=TP.zips[a.zi];if(Z){const dx=Z.bx-Z.ax,dz=Z.bz-Z.az,u=clamp(((a.x-Z.ax)*dx+(a.z-Z.az)*dz)/(dx*dx+dz*dz),0,1),h=lerp(Z.ay,Z.by,u);p.zh.scale.y=clamp((h-p.root.position.y-p.b.position.y)/p.b.scale.y-1.53,.1,1.3)*2;}
+    for(const l of p.arms)l.rotation.set(-3.1,0,0);}if(p.zh)p.zh.visible=on;}
 function tpZipGo(Z){if(P.ride||!Z)return;TP.run=null;SFX.pop();P.ride={kind:'zip',Z,t:0};P.jy=0;P.vy=0;if(TP.hand)TP.hand.visible=true;toast('🪢 Hold on tight! Wheee!',1.8);}
 function tpZip(dt){const r=P.ride,Z=r.Z;r.t+=dt;const u=Math.min(1,r.t/Z.T),e=u<.15?u*u/.15*.5+u*.5:u;   /* a soft start */
   const x=lerp(Z.ax,Z.bx,e),z=lerp(Z.az,Z.bz,e),y=lerp(Z.ay,Z.by,e)-.35*4*e*(1-e);P.x=x;P.z=z;P.cy=y-2.05;P.jy=0;P.vy=0;P.yaw=Math.atan2(-(Z.bx-Z.ax),-(Z.bz-Z.az));P.moving=false;
-  if(TP.hand){TP.hand.position.set(x,y-.08,z);TP.hand.rotation.y=P.yaw;}
+  if(TP.hand){TP.hand.position.set(x,y-.58,z);TP.hand.rotation.y=P.yaw;}
   if(u>=1){P.ride=null;if(TP.hand)TP.hand.visible=false;const d=Z.to;P.x=d.x;P.z=d.z;P.cy=d.h;TP.on=d;P.dip=.07;SFX.land();TP.pf=d.h;qEvent('zip');}
   TP.pf=(P.cy||0)+P.jy;}
 /* the box at the top of the screen (like the riding lesson's): your path, the timer, checkpoints and your best time */
