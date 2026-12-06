@@ -1369,20 +1369,24 @@ function duckLine(i,x0,z0,x1,z1){const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,z
 function duckGo(d,tx,tz){const i=d.pond;if(!duckOk(i,tx,tz))return false;if(duckLine(i,d.x,d.z,tx,tz)){d.tx=tx;d.tz=tz;d.via=null;return true;}
   const p=PONDS[i],w=p.dock&&p.dock[p.dock.length-1];if(!w)return false;const ex=w.ax+w.ux*(w.len+1.6),ez=w.az+w.uz*(w.len+1.6);
   for(const s of[0,1.2,-1.2]){const vx=ex-w.uz*s,vz=ez+w.ux*s;if(duckOk(i,vx,vz)&&duckLine(i,d.x,d.z,vx,vz)&&duckLine(i,vx,vz,tx,tz)){d.via=[vx,vz];d.tx=tx;d.tz=tz;return true;}}return false;}
-function updDucks(dt,tt){for(const d of LOC.city.ducks){if(d.pond===undefined){d.pond=d.cx!==undefined?1:0;const p=PONDS[d.pond];for(let k=0;k<40;k++){d.x=p.x+(Math.random()-.5)*p.r*1.4;d.z=p.z+(Math.random()-.5)*p.r*1.4;if(duckOk(d.pond,d.x,d.z))break;}d.tx=d.x;d.tz=d.z;d.wait=0;d.face=0;d.fed=0;d.via=null;}
-  const pd=PONDS[d.pond];if(d.fed>0)d.fed-=dt;
+function duckInit(d){if(d.pond===undefined){d.pond=d.cx!==undefined?1:0;const p=PONDS[d.pond];for(let k=0;k<40;k++){d.x=p.x+(Math.random()-.5)*p.r*1.4;d.z=p.z+(Math.random()-.5)*p.r*1.4;if(duckOk(d.pond,d.x,d.z))break;}d.tx=d.x;d.tz=d.z;d.wait=0;d.face=0;d.fed=0;d.via=null;}}
+function updDucks(dt,tt){for(const d of LOC.city.ducks){duckInit(d);const pd=PONDS[d.pond];if(d.fed>0)d.fed-=dt;
   if(d.wait>0)d.wait-=dt;else{const gx=d.via?d.via[0]:d.tx,gz=d.via?d.via[1]:d.tz,dx=gx-d.x,dz=gz-d.z,dist=Math.hypot(dx,dz);
-    if(dist<.08){if(d.via)d.via=null;else if(d.fed>0){d.wait=.6;d.face=Math.atan2(P.x-d.x,P.z-d.z);}else{d.wait=rand(.5,3);for(let k=0;k<12;k++){const a=rand(0,TAU),r=Math.sqrt(Math.random())*pd.r;if(duckGo(d,pd.x+Math.cos(a)*r,pd.z+Math.sin(a)*r))break;}}}
+    if(dist<.08){if(d.via)d.via=null;else if(d.fed>0){d.wait=.6;d.face=Math.atan2(d.feedX-d.x,d.feedZ-d.z);}else{d.wait=rand(.5,3);for(let k=0;k<12;k++){const a=rand(0,TAU),r=Math.sqrt(Math.random())*pd.r;if(duckGo(d,pd.x+Math.cos(a)*r,pd.z+Math.sin(a)*r))break;}}}
     else{const sp=Math.min(dist,(d.fed>0?1.0:.35)*dt),nx=d.x+dx/dist*sp,nz=d.z+dz/dist*sp;if(duckOk(d.pond,nx,nz)||!duckOk(d.pond,d.x,d.z)){d.x=nx;d.z=nz;d.face=Math.atan2(dx,dz);}else{d.tx=d.x;d.tz=d.z;d.via=null;}}}   /* (run 4 finish: a duck pushed aside by the other swam on straight at its old goal, across a lily flower: a step into water it may not use ends the swim there) */
   for(const e of LOC.city.ducks)if(e!==d&&e.pond===d.pond&&e.x!==undefined){const sx=d.x-e.x,sz=d.z-e.z,sd=Math.hypot(sx,sz);if(sd<.8&&sd>1e-4){const k=(.8-sd)/2,nx=d.x+sx/sd*k,nz=d.z+sz/sd*k;if(duckOk(d.pond,nx,nz)){d.x=nx;d.z=nz;}else{const ex=e.x-sx/sd*k*2,ez=e.z-sz/sd*k*2;if(duckOk(e.pond,ex,ez)){e.x=ex;e.z=ez;}}}}   /* 🦆 two ducks never swim into each other: 80 cm, a duck with its head (run 4, stage 3; at the pond's edge the other one moves) */
   d.g.position.set(d.x,.02+Math.sin(tt*3+d.x)*.02,d.z);d.g.rotation.y=angLerp(d.g.rotation.y,d.face,Math.min(1,dt*5));}}
 function feedDucks(i){const k=['bread','bagel','croissant','pretzel'].find(b=>S.bag[b]>0);if(!k){SFX.no();toast('The ducks would love some 🍞 bread! Get some at the Market or the Bakery.',3.4);return;}
-  S.bag[k]--;SFX.quack();const pd=PONDS[i],ax=P.x-pd.x,az=P.z-pd.z,al=Math.hypot(ax,az)||1;
-  const tk=[];for(const d of LOC.city.ducks)if(d.pond===i){d.fed=7;d.wait=0;let ok=false;const a0=Math.atan2(pd.z-P.z,pd.x-P.x);
-    for(const rr of[2.2,2.9,1.7]){for(let k=0;k<16&&!ok;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.39,x=P.x+Math.cos(a)*rr+rand(-.25,.25),z=P.z+Math.sin(a)*rr+rand(-.25,.25);if(tk.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.0))continue;ok=duckGo(d,x,z);}if(ok)break;}   /* (run 4 finish: each duck its own spot, a metre apart: two went to the same one and stayed there bill to bill) */
-    if(!ok)duckGo(d,pd.x+ax/al*(pd.r*.85)+rand(-.4,.4),pd.z+az/al*(pd.r*.85)+rand(-.4,.4));tk.push([d.tx,d.tz]);}
-  setTimeout(()=>{SFX.quack();for(const d of LOC.city.ducks)if(d.pond===i)floatText('💗',d.x,.9,d.z,{h:.5});},1500);
+  S.bag[k]--;SFX.quack();const ev=[i,Math.round(P.x*100)/100,Math.round(P.z*100)/100,Math.round(gameMs())];DUCK_FEED.mine=ev;duckFeedAt(ev);
   toast('Quack quack! The ducks love your '+FOODS[k].n.toLowerCase()+'! 🦆',3);addXP('pets',2);qEvent('ducks');change();}
+const DUCK_FEED={mine:null,at:[0,0]};
+function duckFeedAt(ev){const [i,fx,fz,t]=ev,pd=PONDS[i],ax=fx-pd.x,az=fz-pd.z,al=Math.hypot(ax,az)||1,age=(gameMs()-t)/1000;
+  if(age>7||age<-.5||t<=DUCK_FEED.at[i]||al>9)return;DUCK_FEED.at[i]=t;
+  const roll=seeded(t%2147483647),jitter=m=>(roll()*2-1)*m;
+  const tk=[];for(const d of LOC.city.ducks){duckInit(d);if(d.pond!==i)continue;d.fed=7-Math.max(0,age);d.feedX=fx;d.feedZ=fz;d.wait=0;let goal=null;const a0=Math.atan2(-az,-ax);
+    for(const rr of[2.2,2.9,1.7]){for(let k=0;k<16&&!goal;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.39,x=fx+Math.cos(a)*rr+jitter(.25),z=fz+Math.sin(a)*rr+jitter(.25);if(duckOk(i,x,z)&&!tk.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.0))goal=[x,z];}if(goal)break;}   /* (run 4 finish: each duck its own spot, a metre apart: two went to the same one and stayed there bill to bill) */
+    goal=goal||[pd.x+ax/al*(pd.r*.85)+jitter(.4),pd.z+az/al*(pd.r*.85)+jitter(.4)];tk.push(goal);duckGo(d,...goal);}
+  if(age<1.5)setTimeout(()=>{if(CUR?.id!=='city'||DUCK_FEED.at[i]!==t)return;SFX.quack();for(const d of LOC.city.ducks)if(d.pond===i)floatText('💗',d.x,.9,d.z,{h:.5});},Math.max(0,1500-age*1000));}
 /* ---- the little arched bridge over the duck pond went in run 4 (item 3): the pond is solid water all round, the ducks stay; brY stays for the friends' and pets' heights (always 0 now) ---- */
 function brY(x,z){return 0;}
 const brAt=(loc,x,z)=>loc==='city'&&LAKEW.some(w=>{const dx=x-w.ax,dz=z-w.az,t=dx*w.ux+dz*w.uz;return t>=0&&t<=w.len&&Math.abs(dz*w.ux-dx*w.uz)<=w.hw;})?.13:0;   /* how high someone stands at x,z in that place (nothing to climb in town any more) */
@@ -1930,7 +1934,7 @@ function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
 /* 🦘🐾🛏️💤 more of a friend shows up (optional presence fields: old versions ignore them, and friends on old versions just don't send them):
    jp = how many times they jumped (a new number = a hop), pt = the pets walking with them (at most 3: [kind, colour, name, outfit]).
    In their bed (zz) they lie down on it; away ("Still there?") or asleep, a little 💤 floats over their head */
-function mpStamp(st){if(P.jn)st.jp=P.jn;const pt=[],pi=[];
+function mpStamp(st){const df=DUCK_FEED.mine;st.df=CUR.id==='city'&&df&&gameMs()-df[3]<7000?df:null;if(P.jn)st.jp=P.jn;const pt=[],pi=[];
   for(const d of S.pets){if(d.stay||!PET_TYPES[d.type]||pt.length>=3)continue;const o=d.outfit&&typeof d.outfit==='object'?d.outfit:{};
     const row=[d.type,HEX.test(d.col)?d.col:PET_TYPES[d.type].cols[0],String(d.name||'').slice(0,14),Object.values(o).filter(k=>ACCS[k]).join('.')],e=PET_ACTORS.find(q=>q.d===d);
     if(petKind(d)!==d.type||!PBR.old)row.push(petKind(d));if(!PBR.old&&e)row.push(petCode(e));pt.push(row);pi.push(String(d.id||'').slice(0,16));}   /* 🐾 [5]: hearts, sick look, ribbon, move (stage 2; left out while an older version is online: its pets would be rebuilt at every change) */
@@ -1940,7 +1944,8 @@ function mpStamp(st){if(P.jn)st.jp=P.jn;const pt=[],pi=[];
   st.ay=CLIMB?.L===CUR&&/^apt[1-3]$/.test(CUR.id)?Math.round(P.cy*100)/100:null;
   st.pz=dlCarrying()?1:null;st.tc=CUT?.tch&&CUR.id.startsWith('cl_')?1:null;st.pt=pt.length?pt:null;st.pti=pt.length?pi:null;psStampMine(st);   /* 🐾 pti: each walking pet's own id, so a friend's Pet/Play reaches that very pet (hunt 18 C01) */   /* 🏆 ps: my place in a shared Pet Show (stage 5) */
   st.pc=PBR.pc&&performance.now()-PBR.pcT<6000?PBR.pc:null;const b=S.vet&&S.vet.bk;st.vb=b?[b.d,b.h]:null;farmStamp(st);}   /* 💗 I petted or played with a friend's pet; 🩺 my vet time (one list for the room) */
-function mpExtra(a,pr,fresh){const jp=Number.isInteger(pr.jp)?pr.jp:null;if(!fresh&&jp!==null&&jp!==a.jp)mpHop(a);a.jp=jp;
+function mpExtra(a,pr,fresh){const df=pr.df;if(a.loc==='city'&&Array.isArray(df)&&df.length===4&&(df[0]===0||df[0]===1)&&df.every(Number.isFinite))duckFeedAt(df);
+  const jp=Number.isInteger(pr.jp)?pr.jp:null;if(!fresh&&jp!==null&&jp!==a.jp)mpHop(a);a.jp=jp;
   const pk=JSON.stringify(Array.isArray(pr.pt)?pr.pt.slice(0,3).map(x=>Array.isArray(x)?x.slice(0,5):x):null);if(pk!==a.pk){mpPetsBuild(a,pr.pt);a.pk=pk;}if(a.pets){const I=Array.isArray(pr.pti)?pr.pti:null;for(const q of a.pets)q.pid=I&&typeof I[q.i]==='string'?I[q.i].slice(0,16):'';}   /* (a pet's code [5] changes often: never a rebuild) */
   if(a.pets)for(const q of a.pets)petUncode(q,Array.isArray(pr.pt)&&Array.isArray(pr.pt[q.i])?pr.pt[q.i][5]:null);
   const ve=pr.ve;a.ve=a.loc==='vet'&&Array.isArray(ve)&&Number.isInteger(ve[0])&&ve[0]>=0&&ve[0]<3&&(ve[1]===.99||ve[1]===.54)?ve:null;
