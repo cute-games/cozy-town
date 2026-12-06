@@ -167,22 +167,28 @@ function hs(){const d=S.hs||(S.hs={});if(d.day!==S.day){d.day=S.day;d.done=0;}re
 const hsColN=c=>(HS_COLS.find(x=>x[0]===c)||['','a new'])[1],hsStyleN=k=>(HS_STYLES.find(x=>x[0]===k)||[k,k])[1].toLowerCase(),hsLenN=l=>l==='shoulder'?'shoulder-length':l;
 /* the look of a customer with a given hair (the model's style comes from the style and the length) */
 function hsLookOf(c,h){const s=h.style==='straight'?(h.len==='long'?'long':h.len==='short'?'short':'mid'):h.style;return Object.assign({},c.look,{hair:h.col,hair2:null,style:s,len:h.len,swoop:false,hat:null,glasses:c.look.glasses});}
-function hsNewCust(){const look=Object.assign({},pick(TOWNFOLK),{scale:1});delete look.hat;delete look.hatc;
+function hsNewCust(){const i=Math.floor(Math.random()*TOWNFOLK.length);
   const want={len:pick(HS_LENS),style:pick(HS_STYLES)[0],col:pick(HS_COLS)[0]},li=HS_LENS.indexOf(want.len);
   const hair={len:HS_LENS[Math.floor(Math.random()*(li+1))],style:pick(HS_STYLES.filter(s=>s[0]!==want.style))[0],col:pick(HS_COLS.filter(k=>k[0]!==want.col))[0]};   /* never shorter than wanted: hair can't grow back */
-  const c={name:pick(HS_NAMES),look,want,hair,p:null,x:0,z:3.4,sat:false,leaving:false,pic:'',t:0};c.p=makePerson(hsLookOf(c,c.hair));scene.add(c.p.root);return c;}
+  return hsCustomer(i,pick(HS_NAMES),want,hair,false);}
+function hsCustomer(i,name,want,hair,sat){const look={...TOWNFOLK[i],scale:1};delete look.hat;delete look.hatc;
+  const c={i,name,look,want,hair,p:null,x:sat?-2.4:0,z:sat?-1.9:3.4,sat,leaving:false,pic:'',t:0};c.p=makePerson(hsLookOf(c,hair));if(sat)sitPose(c.p);scene.add(c.p.root);return c;}
+function hsCheckpoint(c){hs().work={i:c.i,name:c.name,want:c.want,hair:c.hair};change();}
+function hsResume(d){const w=d.work,valid=h=>h&&HS_LENS.includes(h.len)&&HS_STYLES.some(q=>q[0]===h.style)&&HS_COLS.some(q=>q[0]===h.col);
+  if(w&&Number.isInteger(w.i)&&TOWNFOLK[w.i]&&HS_NAMES.includes(w.name)&&valid(w.want)&&valid(w.hair))return hsCustomer(w.i,w.name,w.want,w.hair,true);
+  delete d.work;return null;}
 function hsRebuild(c,standing){const r=c.p.root,ry=r.rotation.y;scene.remove(r);mpFreeAv(r);c.p=makePerson(hsLookOf(c,c.hair));c.p.root.rotation.y=ry;if(!standing&&c.sat)sitPose(c.p);scene.add(c.p.root);hsPlace(c);}
 function hsPlace(c){const L=LOC.salon;if(!L)return;c.p.root.position.set(L.ox+c.x,c.sat?.6-.62:0,L.oz+c.z);c.p.root.visible=!!CUR&&CUR.id==='salon';}
 function hsPeer(a,vis,dt){const h=a.scut,show=vis&&CUR.id==='salon'&&h&&!HS.cust?.sat&&![...MP.peers.values()].some(p=>p.scut&&p.peer<a.peer),k=show?JSON.stringify(h):'';
   if(k!==(a.hck||'')){if(a.hcp){scene.remove(a.hcp.root);mpFreeAv(a.hcp.root);a.hcp=null;}a.hck=k;
     if(show){const l=cleanLook(h),style=['short','mid','long',...HS_STYLES.map(s=>s[0])].includes(h.style)?h.style:l.style,len=HS_LENS.includes(h.len)?h.len:'short';
       const p=a.hcp=makePerson({...lookToPerson(l),style,len,hair2:null,swoop:false,hat:null});p.root.position.set(CUR.ox-2.4,.6-.62,CUR.oz-1.9);sitPose(p);scene.add(p.root);}}const p=a.hcp;if(p&&a.sx!==null){p.root.position.set(CUR.ox+a.sx,0,CUR.oz+3.6+a.sx*5.5/2.4);p.root.rotation.y=.41;animPerson(p,dt,true);}}
-function hsClear(){if(HS.cust){scene.remove(HS.cust.p.root);mpFreeAv(HS.cust.p.root);HS.cust=null;}HS.wait=2;if(UI.open&&document.querySelector('#card [data-a="hsdone"],#card [data-a="hsbye"]'))closePanel();}
+function hsClear(){if(S?.hs)delete S.hs.work;if(HS.cust){scene.remove(HS.cust.p.root);mpFreeAv(HS.cust.p.root);HS.cust=null;}HS.wait=2;if(UI.open&&document.querySelector('#card [data-a="hsdone"],#card [data-a="hsbye"]'))closePanel();}
 const hsAsk=c=>{const s=c.want.style,how=s==='straight'||s==='curly'?' and '+s:s==='pigtails'?', in pigtails':', in a '+s;return`Hi! I'd like ${hsColN(c.want.col)} hair, ${hsLenN(c.want.len)}${how}, please! ${pick(['💇','✨','😊','💕'])}`;};   /* (run 4 finish: "long and straight", "short, in pigtails", "shoulder-length, in a bun"; it said "shoulder-length and bun") */
 /* the wish picture: the customer's own face with the hair they want */
 function hsPic(c){if(c.pic)return c.pic;let url='',p;try{const sc=shotScene();p=makePerson(hsLookOf(c,c.want));sc.add(p.root);p.root.updateMatrixWorld(true);const v=new THREE.Vector3();p.head.getWorldPosition(v);
     const cam=new THREE.PerspectiveCamera(30,1,.05,20);cam.position.set(v.x+.05,v.y+.42,v.z+1.95);cam.lookAt(v.x,v.y+.3,v.z);url=offShot(sc,cam,220,220,0xfff0f6);}catch(e){console.warn(e);}finally{if(p)mpFreeAv(p.root);}c.pic=url;return url;}
-function hsCard(){const c=HS.cust;if(!c||!c.sat||c.leaving)return;const h=c.hair;if(!(UI.open&&document.querySelector('#card [data-a="hsdone"]'))){HS.look=1.2;popDrop();}   /* 👀 a fresh card: the view turns to the customer (run 4 finish) */
+function hsCard(){const c=HS.cust;if(!c||!c.sat||c.leaving||c.paid)return;const h=c.hair;if(!(UI.open&&document.querySelector('#card [data-a="hsdone"]'))){HS.look=1.2;popDrop();}   /* 👀 a fresh card: the view turns to the customer (run 4 finish) */
   openPanel(`<div class="who" style="--c:#ff9ec4">✂️ ${esc(c.name)}</div><div class="hsrow"><img class="hspic" alt="The hair ${esc(c.name)} wants" src="${hsPic(c)}"><p class="line">“${esc(hsAsk(c)).replace(/ (\S+)$/,'\u00a0$1')}”<br><small>Now: <b>${hsLenN(h.len)}</b>, <b>${hsStyleN(h.style)}</b>, <b>${hsColN(h.col)}</b></small></p></div>
     <div class="hsgrid">${HS_STYLES.map(([k,n,i])=>`<button class="btn ${h.style===k?'mint':'white'}" data-a="hscomb:${k}">${i} ${n}</button>`).join('')}</div>
     <div class="swrow hsw">${HS_COLS.map(([k,n])=>`<button class="sw ${h.col===k?'on':''}" style="background:${k}" data-a="hsdye:${k}" aria-label="${n}"></button>`).join('')}</div>
@@ -192,14 +198,15 @@ const starsHalf5=n=>`<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5-n
 function hsTick(dt){const c=HS.cust;if(!S||!PLAYING)return;
   if(S.job!=='hair'){if(c)hsClear();return;}
   if(c&&c.p)c.p.root.visible=!!CUR&&CUR.id==='salon';
-  if(!c){if(!CUR||CUR.id!=='salon'||hs().done>=HS_MAX||!isDaytime())return;HS.wait-=dt;if(HS.wait<=0){HS.cust=hsNewCust();hsPlace(HS.cust);SFX.door();popText('🚪 '+HS.cust.name+' comes in!');}return;}
+  if(!c){if(!CUR||CUR.id!=='salon')return;const d=hs();if(d.work){HS.cust=hsResume(d);if(HS.cust){hsPlace(HS.cust);return;}}
+    if(d.done>=HS_MAX||!isDaytime())return;HS.wait-=dt;if(HS.wait<=0){HS.cust=hsNewCust();hsPlace(HS.cust);SFX.door();popText('🚪 '+HS.cust.name+' comes in!');}return;}
   c.t+=dt;const p=c.p;if(!CUR||CUR.id!=='salon')return;
   if(HS.look>0){HS.look-=dt;if(c.sat&&UI.open&&!P.sit&&p.head){const v=HS.v||(HS.v=new THREE.Vector3());p.head.getWorldPosition(v);const dx=v.x-P.x,dz=v.z-P.z,dh=Math.hypot(dx,dz);   /* (run 4 finish: the card covered the customer in the chair: the view turns so they show above it, head a bit above the middle of the space left) */
     if(dh>.4){const H=innerHeight,top=hudLow(),cr=$('card').getBoundingClientRect(),yT=hsSide()?H*.43:top+(Math.max(cr.top,top+80)-top)*.42,ny=1-2*yT/H,a=Math.atan2(v.y-camera.position.y,dh),k=Math.min(1,dt*5),side=hsSide()?Math.atan((cr.left/innerWidth-1)*camera.aspect*Math.tan(camera.fov*Math.PI/360)):0;
       P.yaw=angLerp(P.yaw,Math.atan2(-dx,-dz)+side,k);P.pitch=lerp(P.pitch,clamp(a-Math.atan(ny*Math.tan(camera.fov*Math.PI/360)),-1.2,.6),k);}}}   /* the customer waits in the chair while you are out */
   if(!c.sat&&!c.leaving){const tx=-2.4,tz=-1.9,dx=tx-c.x,dz=tz-c.z,dd=Math.hypot(dx,dz);
     if(dd>.05){const s=Math.min(dd,1.5*dt);c.x+=dx/dd*s;c.z+=dz/dd*s;p.root.rotation.y=Math.atan2(dx,dz);animPerson(p,dt,true);}
-    else{c.sat=true;c.x=tx;c.z=tz;p.root.rotation.y=0;sitPose(p);SFX.pop();if(!UI.open&&!CUT&&!TUT)hsCard();else popText('✂️ '+c.name+' sits down!');}}   /* (run 4 finish: the card's tab names who sat down; the big words lay across their face as the view turned to them) */
+    else{c.sat=true;c.x=tx;c.z=tz;p.root.rotation.y=0;sitPose(p);hsCheckpoint(c);SFX.pop();if(!UI.open&&!CUT&&!TUT)hsCard();else popText('✂️ '+c.name+' sits down!');}}   /* (run 4 finish: the card's tab names who sat down; the big words lay across their face as the view turned to them) */
   else if(c.leaving){const tx=0,tz=3.6,dx=tx-c.x,dz=tz-c.z,dd=Math.hypot(dx,dz);
     if(dd>.08){const s=Math.min(dd,1.5*dt);c.x+=dx/dd*s;c.z+=dz/dd*s;p.root.rotation.y=Math.atan2(dx,dz);animPerson(p,dt,true);}
     else{scene.remove(p.root);mpFreeAv(p.root);HS.cust=null;HS.wait=rand(5,9);SFX.door();jobHud(true);return;}}
