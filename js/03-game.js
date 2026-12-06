@@ -2999,7 +2999,7 @@ const RIDE_POSE_X=-.3;
    (the record [horse, x, z, time], sent online with the player's presence): every player works out the same walk, step by step (0.1 s of the one clock), with
    the same sums (no random, no sin/cos), so friends see the same horses on the same pavements. Horses near each other walk home as a group: side by side (2 at
    most) on a pavement, one behind the other over a zebra crossing and where the pavement is narrow, at the slowest one's pace */
-const HN={C:.5,x0:-228,z0:-198,W:628,H:568,g:null,cost:null,D:null,it:null,done:false,root:-1,home:{},recs:new Map(),wk:[],ts:0,mine:[],ms:0};
+const HN={C:.5,x0:-228,z0:-198,W:744,H:568,g:null,cost:null,D:null,it:null,done:false,root:-1,home:{},recs:new Map(),wk:[],ts:0,mine:[],ms:0};
 const HN_COST=[Infinity,1,2.2,1,1.5,6,4];   /* 0 shut, 1 way, 2 a way's edge, 3 zebra, 4 farm yard, 5 grass, 6 the farm's fields and woods */
 const HN_DT=100,HN_GAP=3.8,HN_SIDE=.75,HN_NEAR=25,HN_ROOT=[-112,-103],HN_KEEP=20*60000;
 const hnI=(x,z)=>{const i=Math.floor((x-HN.x0)/HN.C),j=Math.floor((z-HN.z0)/HN.C);return i<0||j<0||i>=HN.W||j>=HN.H?-1:j*HN.W+i;};
