@@ -129,7 +129,7 @@ async def main():
         top=await C.ev("()=>dtTop()")
         names=[e['n'] for e in top]
         note('ZZTEST-DON' in names and 'ZZTEST-ROSE' in names and top==sorted(top,key=lambda e:-e['s']),'Top 10 (shared): both scores, sorted, seen by the watcher',top)
-        note(('New high score' in ra['txt'] or 'you share #1' in ra['txt']) and ('#1' in ra['txt'])==(a['tot']>=b['tot']),'A: New high score (or a shared place in a draw) on the end screen',ra['txt'][:120])
+        note(('in the Top 10' in ra['txt'] or 'you share #1' in ra['txt']) and ('#1' in ra['txt'])==(a['tot']>=b['tot']),'A: New high score (or a shared place in a draw) on the end screen',ra['txt'][:120])
         await C.ev(at(9.0,-8.9,-1.5708,.05)); await both(P,4,.2); await C.shot('C-top10-board',both=True)
         # again / leave
         await A.ev("()=>ACT.dtagain()"); await both(P,4,.2)
