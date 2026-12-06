@@ -752,7 +752,7 @@ function tcSpawn(id){const L=LOC['cl_'+id];if(L.kids)return;const names=TC_NAMES
     const k={p,nm:names[i],i,x,z,warn:0,goof:null,bad:bad.has(i),acc:bad.has(i)?rand(.45,.7):rand(.72,.95),t:Math.random()*9,tag:null,bub:null};tcTag(k);return k;});}
 function tcFov(){const a=innerWidth/innerHeight;return a<1?clamp(2*Math.atan(Math.tan(27*Math.PI/180)/a)*180/Math.PI,78,100):70;}
 function tcBar(h){let e=$('tchBar');if(!h){if(e)e.remove();return;}if(!e){e=document.createElement('div');e.id='tchBar';document.body.appendChild(e);}if(e._h!==h){e.innerHTML=h;e._h=h;}}
-function tcDesk(id){if(!tcHere(id)){SFX.tap();toast(S.job==='teacher'?"This isn't your class today! Check your messages. 📱":"This is the teacher's desk. Want to be a teacher? Ask Rosie for a job! 📚",3.4);return;}
+function tcDesk(id){if(tcHere(id)&&!isDaytime()){toast('School is closed. Come back at 8:00.');return;}if(!tcHere(id)){SFX.tap();toast(S.job==='teacher'?"This isn't your class today! Check your messages. 📱":"This is the teacher's desk. Want to be a teacher? Ask Rosie for a job! 📚",3.4);return;}
   const L=CUR;if(!L.kids)tcSpawn(id);if(P.ride)stopRide();P.sit=null;closePanel();document.body.classList.add('cut','tch');$('note').hidden=true;
   BASEFOV=tcFov();camera.fov=BASEFOV;camera.updateProjectionMatrix();
   CUT={tch:1,t:0,st:0,shake:0,stage:'sit',id,L,kids:L.kids,next:2.5,caught:0,missed:0,oops:0,pile:[],planes:[]};toastOff();
