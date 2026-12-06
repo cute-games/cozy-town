@@ -35,6 +35,8 @@ async def main():
             await g.ev("()=>{ACT.csel('sofa');ACT.mdream('sofa');}"); await shot(g,'mag-detail-sofa')
             r['dream']=await g.ev("()=>({d:S.home.dream,saved:JSON.parse(saveJSON()).home.dream,top:magTop()})")
             await g.ev("()=>ACT.cback()")
+            await g.ev("()=>ACT.csel('armchair')"); await shot(g,'mag-detail-armchair')
+            await g.ev("()=>ACT.cback()")
             await g.ev("()=>{magGo(2);ACT.mni(newIn('home').findIndex(Boolean))}"); await shot(g,'mag-newin-detail')
             await g.ev("()=>ACT.cback()")
             await g.ev("()=>openCatalog('room')"); await shot(g,'mag-walls-floor')
