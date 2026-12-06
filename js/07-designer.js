@@ -755,6 +755,7 @@ function tcDesk(id){if(tcHere(id)&&!isDaytime()){toast('School is closed. Come b
   const L=CUR;if(!L.kids)tcSpawn(id);if(P.ride)stopRide();P.sit=null;closePanel();document.body.classList.add('cut','tch');$('note').hidden=true;
   BASEFOV=tcFov();camera.fov=BASEFOV;camera.updateProjectionMatrix();
   CUT={tch:1,t:0,st:0,shake:0,stage:'sit',id,L,kids:L.kids,next:2.5,caught:0,missed:0,oops:0,pile:[],planes:[]};toastOff();
+  const w=S.tc.o.work;if(w&&w.k?.length===CUT.kids.length&&w.k[w.pi]){Object.assign(CUT,{stage:'grade',caught:w.caught,missed:w.missed,oops:w.oops,pi:w.pi,key:w.key});CUT.kids.forEach((k,i)=>{Object.assign(k,w.k[i]);k.p.root.visible=false;if(!k.seen)tcDropPaper();});tcPaper();return;}
   tcBar('📚 Get ready… the lesson is about to start!');SFX.pop();}
 function tcCut(dt){const C=CUT,L=C.L,t=(C.t+=dt),u=t-C.st;if(L.kids)tagsApart(L.kids);
   for(const w of FRIEND_ACTORS)if(w.loc===L.id)w.g.visible=false;for(const w of PET_ACTORS)if(w.loc===L.id)w.g.visible=false;   /* 🐾 pets and friends who came along wait out of sight in class, so nobody blocks the kids */
@@ -831,6 +832,7 @@ function hwMake(subj,k){const out=[],seen=new Set(),acc=clamp(k.acc-k.warn*.1,.2
 function tcPaperStart(){const C=CUT;for(const k of C.kids){k.hw=hwMake(C.id,k);k.mk=[null,null,null];k.hint=[];k.minus=false;k.giveF=false;k.seen=false;}C.pi=0;C.key=false;C.ask=false;tcPaper();}
 function tcGrade(k){const n=k.hw.filter(q=>q.ans===q.a).length;if(k.giveF)return'F';let g=['D','C','B','A'][n];if(k.minus)g+='−';else if(!k.warn&&n>0)g+='+';return g;}
 function tcPaper(){const C=CUT,k=C.kids[C.pi],mk=k.mk,all=mk.every(Boolean);
+  S.tc.o.work={caught:C.caught,missed:C.missed,oops:C.oops,pi:C.pi,key:C.key,k:C.kids.map(({nm,warn,hw,mk,hint,minus,giveF,seen,grade})=>({nm,warn,hw,mk,hint,minus,giveF,seen,grade}))};change();
   if(C.ask){openPanel(`<div class="hd"><h2>🚪 Stop grading?</h2></div><p class="line">Mrs. Maple will grade the rest of the papers for you. You still get paid for the class!</p>
     <div class="row"><button class="btn butter" data-a="tstopy">✅ Yes, stop</button><button class="btn white" data-a="tstopn">✏️ No, keep grading</button></div>`,{lock:true,cls:'tpaper'});return;}
   const rows=k.hw.map((q,i)=>{const show=C.key||k.hint[i],lp=[...q.pic].length>3;return`<div class="tq${k.hint[i]&&!mk[i]?' oops':''}"><div class="tqq${lp?' lp':''}"><span class="tpic${lp?' long':''}">${q.pic}</span><span><b>${i+1}.</b> ${esc(q.q)}${show?`<span class="tkey">🔑 ${esc(q.a)}</span>`:''}</span></div>
