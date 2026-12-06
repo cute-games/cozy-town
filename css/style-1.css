@@ -1326,3 +1326,16 @@ body.mfSleep #mfLids .shTip{opacity:1}
   #mfLids .shTip{bottom:calc(4% + 84px);font-size:12px}
   #mfLids .cnt{top:50px;right:10px;font-size:18px;padding:3px 10px}#mfLids .cnt .pips u,#mfLids .cnt .pips s{width:8px;height:8px}
   #mfLids .ms{top:96px;right:10px;font-size:18px}#mfLids .pf.ok{font-size:28px}#mfLids .pf.no{font-size:14px}}
+#dtPull{left:calc(50% + min(34vh,40vw));top:50%;width:44px;height:42vh;border-width:5px}
+#dtPull::after{content:'';position:absolute;left:-4px;right:-4px;bottom:calc(50% - 2px);height:calc(20% + 4px);border:3px dashed #fff;border-radius:6px;pointer-events:none}
+@media (max-height:500px){#dtPull{width:30px;height:46vh;border-width:3px}}
+#dtPull.lf{left:calc(50% - min(34vh,40vw))}   /* board 1: the bar on the outer side, clear of the scoreboard */
+#dtTip{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+@media (max-height:500px){#dtTip{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}}
+#dtHitB.low{transform:translate(-50%,25%)}
+body.dtOn #moveBtns,body.dtOn #joy,body.dtOn #cross,body.dtOn #runBtn,body.dtOn #jumpBtn{display:none!important}   /* (critic) only the darts buttons while you throw */
+body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
+#mfLids .fld{left:14%;right:4%}
+#mfLids .fence i{background:#e8a860;border-color:#5a3418;box-shadow:0 0 10px rgba(255,214,140,.55)}
+#mfLids .shTip{font-size:22px}
+@media (max-height:500px) and (orientation:landscape){#mfLids .fld{left:16%}#mfLids .shTip{font-size:15px}#mfLids .fence{width:70px;height:44px}#mfLids .fence i{height:44px}}
