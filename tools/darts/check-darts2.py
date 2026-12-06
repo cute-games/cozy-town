@@ -30,7 +30,7 @@ async def throw(P,g,frames,how,shots=None,tag=''):
         good=abs(lock-v0)<1e-9 and got['ph']!=ph; ok=ok and good; vals.append((ph,round(v0,3),round(lock,3),got['ph']))
     if shots and 'f' in shots:
         await g.step(5); await g.shot(f'{tag}-own-dart-flying',both=False)
-        await g.step(5); await g.shot(f'{tag}-hit-bubble',both=False)
+        await g.step(9); await g.shot(f'{tag}-hit-bubble',both=False)
     await g.step(4)
     l1=await g.ev("()=>[DT.h,DT.y,DT.p]")
     ok=ok and l1==[*l1]
