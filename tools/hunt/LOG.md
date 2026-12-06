@@ -1,6 +1,6 @@
 # Hunt loop log (newest first)
 
-## Sun 6 Dec, 20:25 Vilnius
+## Sun 6 Dec, 19:58 Vilnius
 - Codex: round 37 done (5 finds, all rechecks pass); round 38 sent. Fix worker: batch 14 taken (6 of 7; its stairs part left to the main chat); batch 15 sent.
 - Fixed: two players can no longer sit on one swing; moving a plant no longer counts as a second plant for Flower house (or gives garden XP again); claw has a Give up button; rider legs outside the horse; fire engine tyre outline.
 - Triangles saved: beach camp 35.5k -> 19k, Fire Station exit 3.3k -> 0.6k, Pizzeria exit 4.4k -> 0.6k, Christmas square ~5k less.
