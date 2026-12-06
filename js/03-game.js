@@ -2994,12 +2994,11 @@ function farmExtra(a,pr){if(a.loc==='city'&&Array.isArray(pr.ff))for(const f of 
 function farmPeer(a,dt,vis){const on=!!(a.rd&&vis&&CUR&&CUR.id==='city');if(on&&(!a.fh||a.fhc!==a.rd[0]%4)){if(a.fh){scene.remove(a.fh.root);mpFreeAv(a.fh.root);}a.fhc=a.rd[0]%4;a.fh=farmModel('fa.horse.adult.'+a.fhc);scene.add(a.fh.root);}
   if(a.fh)a.fh.root.visible=on;const H=a.rd?FARM.hs[a.rd[0]]:null;
   if(on)farmLiveAll();
-  if(!on){if(a.fhOn&&!a.rd){a.fhOn=false;const B=FARM.hs[a.rdi];if(B&&B.st==='peer'){B.x=a.x;B.z=a.z;if(!hnAdd([B.i,Math.round(a.x*100)/100,Math.round(a.z*100)/100,Math.round(gameMs())]))B.st='back';B.m.root.visible=true;}}return;}   /* (a friend on an older version sends no rh: their horse walks home from where they got off) */a.fhOn=true;a.rdi=a.rd[0];if(H&&H.st!=='me'){H.st='peer';H.m.root.visible=false;if(H.far)H.far.visible=false;}
+  if(!on){if(a.fhOn)for(const [i,l] of a.av.legs.entries())l.position.x=i?.105:-.105;if(a.fhOn&&!a.rd){a.fhOn=false;const B=FARM.hs[a.rdi];if(B&&B.st==='peer'){B.x=a.x;B.z=a.z;if(!hnAdd([B.i,Math.round(a.x*100)/100,Math.round(a.z*100)/100,Math.round(gameMs())]))B.st='back';B.m.root.visible=true;}}return;}   /* (a friend on an older version sends no rh: their horse walks home from where they got off) */a.fhOn=true;a.rdi=a.rd[0];if(H&&H.st!=='me'){H.st='peer';H.m.root.visible=false;if(H.far)H.far.visible=false;}
   const now=gameMs()/1000,R=a.av.root,g={i:'idle',w:'walk',t:'trot',g:'gallop',j:'jump'}[a.rd[1]]||'idle';a.fhd=(a.fhd||0)+Math.hypot(a.x-(a.fhx??a.x),a.z-(a.fhz??a.z));a.fhx=a.x;a.fhz=a.z;
   a.fh.root.position.set(a.x,0,a.z);a.fh.root.rotation.y=a.rd[2];if(g==='jump'&&a.fjt==null)a.fjt=now;if(g!=='jump')a.fjt=null;
   const pl=COZY_MOVES.play(a.fh,g==='idle'?'horse.idle':'horse.'+g,g==='jump'?now-a.fjt:now,{dist:a.fhd,fast:true});
-  R.position.y+=FARM_SEAT-.62+((pl&&pl.lift)||0);R.rotation.y=a.rd[2];for(const [i,l] of a.av.legs.entries()){const s2=i?1:-1;l.rotation.set(RIDE_POSE_X,0,s2*.2);}}
-const RIDE_POSE_X=-.3;
+  R.position.y+=FARM_SEAT-.62+((pl&&pl.lift)||0);R.rotation.y=a.rd[2];for(const [i,l] of a.av.legs.entries()){const s2=i?1:-1;l.position.x=s2*.18;l.rotation.set(-.42,0,s2*.86);}}
 /* 🐴 horses in town (24 Nov 2026, the owner: "ride the horse around the town; when we hop off, the horses walk at normal walking speed, on the pavements and
    zebra crossings, back to the farm; more horses merge into pairs or more, like a gang of horses going home"; it replaces his 30 Oct rule "near town the horse
    refuses"). One walking map, made once in small slices after the town is built (0.5 m squares over the town and the farm): pavements, zebra crossings, the park's
