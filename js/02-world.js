@@ -1181,7 +1181,22 @@ function tnReward(){const t=tnS(),n=TN.n;if(t.d!==S.day){t.d=S.day;t.xp=0;}
 function tnMiss(){const n=TN.n;TN.st='miss';TN.t=1.7;TN.n=0;tnHudUpd();SFX.aww();
   toast(n>=3?'🎾 A rally of '+n+'! Great job! Let\'s go again! 💪':pick(['Ooh, so close! 🎾','Almost! You can do it! 💪','Oopsie! The next one is yours! 🎾']),2.2);
   if(TN.C)floatText(pick(['💪','😊','👍']),TN.C.x,2.45,TN.C.z,{h:.45});}
+/* Optional rally visuals. Each player's own rally keeps its own rules and score. */
+function tnStamp(){if(CUR.id!=='beach'||!TN.on)return null;const p=TN.C.p,r=p.root,a=p.arms[0],B=TN.ball;
+  return [TN.s,r.position.x,r.position.z,r.rotation.y,a.rotation.x,a.rotation.z,...(B.visible?B.position.toArray():[])].map(v=>Math.round(v*100)/100);}
+function tnRead(a,v){a.tn=a.loc==='beach'&&Array.isArray(v)&&(v.length===6||v.length===9)&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<100)?v:null;}
+function tnPeerRacket(a,p,vis){const on=vis&&CUR.id==='beach'&&a.tn;if(on){if(!p.trk){const g=p.trk=new THREE.Group();racket(g,'#ff7aa8');g.position.set(0,-.56,.03);g.rotation.x=Math.PI-.7;p.arms[0].add(g);}
+    const s=clamp(a.tn[0],0,1);p.arms[0].rotation.set(-.65-s*1.35,0,.4-1.6*s);}
+  if(p.trk)p.trk.visible=!!on;}
+function tnWatch(dt,L,C){let a=null;for(const p of MP.peers.values())if(p.tn&&(!a||p.peer<a.peer))a=p;if(!a)return false;
+  const [,x,z,ry,ax,az,bx,by,bz]=a.tn,R=C.p.root,r=R.position,k=TN.watch===a.peer?Math.min(1,dt*18):1,mv=Math.hypot(x-r.x,z-r.z)>.04;
+  TN.watch=a.peer;r.set(lerp(r.x,x,k),0,lerp(r.z,z,k));R.rotation.y=angLerp(R.rotation.y,ry,k);animPerson(C.p,dt,mv,1.4);C.p.arms[0].rotation.x=ax;C.p.arms[0].rotation.z=az;
+  TN.cc.cx=TN.tk.x=L.ox+r.x;TN.cc.cz=TN.tk.z=L.oz+r.z;
+  const B=TN.ball,show=bx!==undefined;if(show){const f=B.visible?k:1;B.position.set(lerp(B.position.x,bx,f),lerp(B.position.y,by,f),lerp(B.position.z,bz,f));B.scale.setScalar(1);
+    TN.sh.position.set(B.position.x,.05,B.position.z);TN.sh.scale.setScalar(1+B.position.y*.18);}
+  B.visible=TN.sh.visible=show;return true;}
 function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
+  if(!TN.on&&tnWatch(dt,L,C))return;if(TN.watch&&!TN.on)TN.ball.visible=TN.sh.visible=false;TN.watch=null;
   /* Coach Sunny walks about; while you play she runs to the ball */
   let tx=C.x,tz=C.z;if(C.path.length)[tx,tz]=C.path[0];else if(TN.on){tx=TN.cx;tz=TN.cz;}
   const dx=tx-C.x,dz=tz-C.z,d=Math.hypot(dx,dz),mv=d>.05;

@@ -1943,7 +1943,7 @@ function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
 /* 🦘🐾🛏️💤 more of a friend shows up (optional presence fields: old versions ignore them, and friends on old versions just don't send them):
    jp = how many times they jumped (a new number = a hop), pt = the pets walking with them (at most 3: [kind, colour, name, outfit]).
    In their bed (zz) they lie down on it; away ("Still there?") or asleep, a little 💤 floats over their head */
-function mpStamp(st){st.cs=CUR.id==='beach'?BEACH.castleAt||null:null;st.bar=CUR.id==='mafia'&&gameMs()-(MF.served||0)<2600?MF.served:null;const df=DUCK_FEED.mine;st.df=CUR.id==='city'&&df&&gameMs()-df[3]<7000?df:null;if(P.jn)st.jp=P.jn;const pt=[],pi=[];let pw=0;
+function mpStamp(st){st.tn=tnStamp();st.cs=CUR.id==='beach'?BEACH.castleAt||null:null;st.bar=CUR.id==='mafia'&&gameMs()-(MF.served||0)<2600?MF.served:null;const df=DUCK_FEED.mine;st.df=CUR.id==='city'&&df&&gameMs()-df[3]<7000?df:null;if(P.jn)st.jp=P.jn;const pt=[],pi=[];let pw=0;
   for(const d of S.pets){if(d.stay||!PET_TYPES[d.type]||pt.length>=3)continue;const o=d.outfit&&typeof d.outfit==='object'?d.outfit:{};
     const row=[d.type,HEX.test(d.col)?d.col:PET_TYPES[d.type].cols[0],String(d.name||'').slice(0,14),Object.values(o).filter(k=>ACCS[k]).join('.')],e=PET_ACTORS.find(q=>q.d===d);
     if(petKind(d)!==d.type||!PBR.old)row.push(petKind(d));if(!PBR.old&&e)row.push(petCode(e));if(e?.wo&&e.loc!==CUR.id)pw|=1<<pt.length;pt.push(row);pi.push(String(d.id||'').slice(0,16));}   /* 🐾 [5]: hearts, sick look, ribbon, move (stage 2; left out while an older version is online: its pets would be rebuilt at every change) */
@@ -1953,7 +1953,7 @@ function mpStamp(st){st.cs=CUR.id==='beach'?BEACH.castleAt||null:null;st.bar=CUR
   st.ay=CLIMB?.L===CUR&&/^apt[1-3]$/.test(CUR.id)?Math.round(P.cy*100)/100:null;
   st.cm=clawWire();st.pz=dlCarrying()?1:null;st.tc=CUT?.tch&&CUR.id.startsWith('cl_')?1:null;st.pw=pw||null;st.pt=pt.length?pt:null;st.pti=pt.length?pi:null;psStampMine(st);   /* 🐾 pti: each walking pet's own id, so a friend's Pet/Play reaches that very pet (hunt 18 C01) */   /* 🏆 ps: my place in a shared Pet Show (stage 5) */
   st.pc=PBR.pc&&performance.now()-PBR.pcT<6000?PBR.pc:null;const b=S.vet&&S.vet.bk;st.vb=b?[b.d,b.h]:null;farmStamp(st);}   /* 💗 I petted or played with a friend's pet; 🩺 my vet time (one list for the room) */
-function mpExtra(a,pr,fresh){if(a.loc==='beach')castleWire(pr.cs);a.bar=a.loc==='mafia'&&Number.isSafeInteger(pr.bar)&&pr.bar<=gameMs()+500?pr.bar:0;const df=pr.df;if(a.loc==='city'&&Array.isArray(df)&&df.length===4&&(df[0]===0||df[0]===1)&&df.every(Number.isFinite))duckFeedAt(df);
+function mpExtra(a,pr,fresh){tnRead(a,pr.tn);if(a.loc==='beach')castleWire(pr.cs);a.bar=a.loc==='mafia'&&Number.isSafeInteger(pr.bar)&&pr.bar<=gameMs()+500?pr.bar:0;const df=pr.df;if(a.loc==='city'&&Array.isArray(df)&&df.length===4&&(df[0]===0||df[0]===1)&&df.every(Number.isFinite))duckFeedAt(df);
   const jp=Number.isInteger(pr.jp)?pr.jp:null;if(!fresh&&jp!==null&&jp!==a.jp)mpHop(a);a.jp=jp;
   const pk=JSON.stringify(Array.isArray(pr.pt)?pr.pt.slice(0,3).map(x=>Array.isArray(x)?x.slice(0,5):x):null);if(pk!==a.pk){mpPetsBuild(a,pr.pt);a.pk=pk;}if(a.pets){const I=Array.isArray(pr.pti)?pr.pti:null;for(const q of a.pets)q.pid=I&&typeof I[q.i]==='string'?I[q.i].slice(0,16):'';}   /* (a pet's code [5] changes often: never a rebuild) */
   if(a.pets)for(const q of a.pets)petUncode(q,Array.isArray(pr.pt)&&Array.isArray(pr.pt[q.i])?pr.pt[q.i][5]:null);
@@ -1984,7 +1984,7 @@ function mpPose(a,dt,vis,lie,d){const p=a.av,R=p.root;
   if(vis&&!lie){animPerson(p,dt,(a.mv||a.ay!=null)&&d>.02&&!a.st,a.rn?1.5:1);const side=a.mv&&Math.abs(Math.sin(Math.atan2(a.tx-a.x,a.tz-a.z)-a.ry))>.7;for(const l of p.legs){l.rotation.z=side?l.rotation.x:0;if(side)l.rotation.x=0;}if(a.jy>0){p.legs[0].rotation.x=.55;p.legs[1].rotation.x=-.25;}if(a.tc||a.st&&!a.mv){sitPose(p);p.b.position.y=0;}}   /* 🪑 sitting: legs forward, a little lower */
   if(vis&&CUR.id==='city'&&a.pg){const [i,v,seg]=a.pg;if(i>=0){const s=LOC.city.swings[i],an=P.ride?.kind==='swing'&&P.ride.i===i?s.rotation.x:v;s.rotation.x=an;R.position.set(s.position.x,s.position.y-2.01*Math.cos(an),s.position.z-2.01*Math.sin(an));R.rotation.y=Math.PI;sitPose(p);}
     else{R.position.y=v;animPerson(p,dt,seg<=1);if(seg===2||seg===3)sitPose(p);}}
-  tpPeerZip(a,p,vis&&CUR.id==='city'&&a.zp);
+  tpPeerZip(a,p,vis&&CUR.id==='city'&&a.zp);tnPeerRacket(a,p,vis&&!lie);
   const pizza=vis&&!lie&&a.pz;if(pizza&&!p.pizza){p.pizza=pizzaBox();p.pizza.position.set(0,.9,.4);p.b.add(p.pizza);}if(p.pizza)p.pizza.visible=pizza;
   if(pizza)for(const [i,arm] of p.arms.entries())arm.rotation.set(-1.1,0,i?-.19:.19);
   const zz=vis&&(lie||!!a.aw);if(zz&&!a.zzs){a.zzs=label('💤',.42,{bg:null,bw:0,pad:8,stroke:'#ffffff',strokeW:10});R.add(a.zzs);}
