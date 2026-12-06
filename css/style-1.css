@@ -105,6 +105,7 @@ button{font-family:inherit}
 #panel.side{justify-content:flex-end;background:transparent;touch-action:none}
 #panel.side .card{width:min(540px,58vw);touch-action:pan-y}
 #panel.side #card.hscard{padding:10px 14px}#panel.side #card.hscard>.who{position:static;display:inline-block;font-size:17px;margin:0 0 4px}
+#panel.side #card.pdress{padding:10px 14px}#panel.side #card.pdress>.who{position:static;display:inline-block;font-size:17px;margin:0 0 4px}
 @media (orientation:portrait){#panel.side{justify-content:center;align-items:flex-end}#panel.side .card{width:100%;max-height:58%}}
 .crname{font-size:26px;text-align:center;margin-bottom:4px}
 .crhint{color:var(--coral);text-align:center;margin:2px 0 4px}
