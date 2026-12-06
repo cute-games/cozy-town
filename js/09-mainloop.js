@@ -2715,8 +2715,8 @@ function buildTreePark(){
         if(dd>=1.4){const tx=x+a,tz=z+b;tpTallTree(st,tx,tz,h+4.6+(i%3)*.5,TC());colC(L,tx,tz,.56);box(st,Math.max(.16,Math.abs(a)),.16,Math.max(.16,Math.abs(b)),'#8f6244',(x+tx)/2,h-.32,(z+tz)/2,{ol:.012});}
         else for(const [sx,sz] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const px=x+sx*(w/2-.15),pz=z+sz*(d/2-.15);cyl(st,.08,.1,h-.16,'#8f6244',px,0,pz,{seg:6,ol:false});p.posts.push([px,pz,.1]);}}}
     if(p.cp){/* 🚩 the checkpoint flag: grey until you land here, then your path's colour */
-      const fx=x-w/2+.16,fz=z+d/2-.16;cyl(st,.035,.04,1.75,'#8f6244',fx,h,fz,{seg:6,ol:false});sph(st,.06,'#ffd45c',fx,h+1.78,fz,{ws:6,hs:5,ol:false});
-      const fg=new THREE.Group();fg.userData.keep=1;L.g.add(fg);const m=cone(fg,.27,.72,null,fx+.37,h+1.42,fz,{rz:-Math.PI/2,center:true,seg:3,ol:false,s:[1,1,.14],mat:mat('#dcd6cc')});TP.flags.push({p,m,on:mat(pc),off:m.material});p.flag=TP.flags[TP.flags.length-1];}
+      const fx=x-w/2+.16,fz=z+d/2-.16,q=k==='hard'&&i===11?.95:0;cyl(st,.035,.04,1.75+q,'#8f6244',fx,h,fz,{seg:6,ol:false});sph(st,.06,'#ffd45c',fx,h+1.78+q,fz,{ws:6,hs:5,ol:false});
+      const fg=new THREE.Group();fg.userData.keep=1;L.g.add(fg);const m=cone(fg,.27,.72,null,fx+.37,h+1.42+q,fz,{rz:-Math.PI/2,center:true,seg:3,ol:false,s:[1,1,.14],mat:mat('#dcd6cc')});TP.flags.push({p,m,on:mat(pc),off:m.material});p.flag=TP.flags[TP.flags.length-1];}
     if(p.fin){/* 🔔 the finish: a golden bell under a little red roof, the 🏁 banner behind it, and the zip line down to the meadow */
       const bx=x-.25,bz=z+d/2-.35;cyl(st,.06,.07,1.95,'#8f6244',bx,h,bz,{seg:6,ol:false});cone(st,.42,.3,'#d3262f',bx,h+2.05,bz,{seg:6,ol:.012});sph(st,.17,'#ffd45c',bx,h+1.8,bz,{s:[1,.8,1],ws:12,hs:8,ol:.015});cyl(st,.16,.33,.5,'#ffd45c',bx,h+1.3,bz,{seg:16,ol:.02});cyl(st,.37,.37,.07,'#e0a800',bx,h+1.25,bz,{seg:16,ol:.012});
       const fs=signPlane('🏁 Finish',1.4,.46,pc,'#3d2c5e');fs.position.set(x-w/2+.12,h+2.62,z);fs.rotation.y=-Math.PI/2;L.g.add(fs);TP.signs.push(fs);for(const s of[-.65,.65])cyl(st,.05,.05,2.62,'#8f6244',x-w/2+.1,h,z+s,{seg:5,ol:false});
@@ -2754,12 +2754,12 @@ function tpTick(dt){const T=TP;
   for(const p of T.pl){if(Math.abs(p.x-P.x)>4.5||Math.abs(p.z-P.z)>4.5)continue;
     const bot=p.h-p.th;if(bot>=T.pf+1.6-.001){if(feet+1.6>bot&&tpInside(p,P.x,P.z)){P.jy=Math.max(0,bot-1.6-c);P.vy=Math.min(P.vy,0);feet=c+P.jy;}   /* under it: you bump your head, and its posts are solid */
       for(const [x,z,rr] of p.posts){const q=pushOut(P.x,P.z,.3,{cx:x,cz:z,cr:rr});if(q){P.x=q[0];P.z=q[1];}}}
-    else if(p.h>feet+.36&&bot<feet+1.6){const q=p.r?pushOut(P.x,P.z,.3,{cx:p.x,cz:p.z,cr:p.r}):pushOut(P.x,P.z,.3,{x1:p.x-p.w/2,x2:p.x+p.w/2,z1:p.z-p.d/2,z2:p.z+p.d/2});if(q){P.x=q[0];P.z=q[1];}}}
+    else if(p!==T.on&&p.h>feet+.36&&bot<feet+1.6){const q=p.r?pushOut(P.x,P.z,.3,{cx:p.x,cz:p.z,cr:p.r}):pushOut(P.x,P.z,.3,{x1:p.x-p.w/2,x2:p.x+p.w/2,z1:p.z-p.d/2,z2:p.z+p.d/2});if(q){P.x=q[0];P.z=q[1];}}}
   /* the floor under you: the highest platform top you are over that you were above a moment ago (or can step up onto) */
-  let best=0,bp=null;for(const p of T.pl){if(Math.abs(p.x-P.x)>3.5||Math.abs(p.z-P.z)>3.5||p.h>f0+(grounded?.36:.02))continue;if(p.h>best&&tpInside(p,P.x,P.z)){best=p.h;bp=p;}}
+  let best=0,bp=null;for(const p of T.pl){if(Math.abs(p.x-P.x)>3.5||Math.abs(p.z-P.z)>3.5||!tpInside(p,P.x,P.z))continue;const r=p.th/2,u=p.w>p.d?P.z-p.z:P.x-p.x,h=p.t==='l'?p.h-r+Math.sqrt(Math.max(0,r*r-u*u)):p.h;if(h>best&&h<=f0+(grounded?.36:.02)){best=h;bp=p;}}
   if(best>c){if(grounded||feet<=best+.001){const air=P.jy>.05||P.vy<0;P.cy=best;P.jy=0;P.vy=0;if(air){P.dip=.07;SFX.land();}}else{P.jy=feet-best;P.cy=best;}}
-  else if(best<c){P.jy=feet-best;P.cy=best;}   /* walked off an edge (or the deck moved away): the same height, but a lower floor: down you go */
-  const on=P.jy<=0&&P.vy<=0&&bp&&Math.abs(bp.h-P.cy)<.01?bp:null;T.on=on;
+  else if(best<c){P.jy=grounded&&bp===T.on?0:feet-best;P.cy=best;}   /* walked off an edge (or the deck moved away): the same height, but a lower floor: down you go */
+  const on=P.jy<=0&&P.vy<=0?bp:null;T.on=on;
   const R=T.run;if(R&&!R.go&&on!==R.pad)R.go=true;   /* ⏱ the timer starts when you leave the start pad */
   if(on)tpLand(on);
   if(T.run&&T.run.go&&!on&&(P.cy||0)===0&&P.jy<=0)tpFall();
