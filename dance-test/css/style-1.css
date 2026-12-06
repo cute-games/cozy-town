@@ -477,6 +477,7 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 /* 💌 friends, texting, calls and the world chat (25 Nov 2026): rows and the typing bar in the phone, and the call card */
 .socn{min-width:0;overflow-wrap:anywhere}.socb{display:flex;gap:6px;flex:none;margin-left:6px}
 .socbar{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;align-items:center;margin:10px -14px -18px;padding:8px 10px 10px;background:#fff;border-top:3px solid #3d2c5e}
+.socbar:has(#socWait){flex-wrap:wrap}#socWait{flex-basis:100%}
 .socbar .inp{flex:1;min-width:0;min-height:44px;font-size:17px;padding:6px 12px}
 .ph-screen.socsc{display:flex;flex-direction:column;-webkit-mask-image:none;mask-image:none}.ph-screen.socsc>*{flex:none}.ph-screen.socsc>.bubs{flex:1 0 auto}   /* (a short thread: the typing bar still sits at the bottom of the phone) */
 .bub.gcl{min-width:64px;min-height:44px;cursor:pointer}.bubs+.creply,.bubs .creply{margin:4px 0 10px}.bubs .creply .ph-sub{flex:1 1 100%;margin:0}
@@ -797,3 +798,6 @@ body.mfSleep #mfLids i{height:51%}body.mfSleep #mfLids b{opacity:1}
 @media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:50px;height:50px;font-size:25px}#mfHud .mfPill{font-size:19px;top:8px}#mfHud .mfNews{top:52px;font-size:13px}}
 body.mfGame #mfBanner{left:50%}
 @media (max-height:500px) and (orientation:landscape){body.mfGame .mfB{font-size:12px;max-width:150px;padding:2px 7px}#mfTags .mfTag em{font-size:11px;padding:0 6px}#mfTags .mfTag{min-width:44px;min-height:40px}#mfTags .mfTag span{font-size:17px}}
+@media (max-width:600px),(max-height:500px){.shopClose>.hd{position:sticky;top:0;z-index:1;background:var(--paper)}}
+@media (orientation:landscape) and (max-height:500px){#note{width:min(340px,50vw);gap:8px;padding:6px 10px}#note .ni{font-size:26px}#note b,#note.rare #noteT{font-size:15px}#note span#noteX{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px}#note small{font-size:11px}}
+#panel.bottom .tcres{overflow:auto;max-height:calc(100% - 8px)}

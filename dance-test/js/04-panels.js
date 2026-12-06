@@ -199,7 +199,7 @@ function openShop(k){SHOP=k;const sh=SHOPS[k];SFX.talk();
     ${shutNote(k)}${k==='seeds'&&winter?'<p class="note">❄️ These seeds grow in the cold.</p>':''}${k==='market'?farmSellHTML():''}${sh.furn?'<p class="note">Furniture and decorations go to 📦 My stuff. Place them at home with&nbsp;🛋️&nbsp;Decorate.</p>':''}${newInHTML(k)}
     <div class="grid" style="margin-top:10px">${list.map(it=>`<button class="it" data-a="buy:${it.id}"><span class="em">${it.i}</span><span>${it.n}</span>${k==='pets'&&PET_LOVE[it.id]?`<span class="lv" title="${PET_LOVE[it.id][1]}" aria-label="${PET_LOVE[it.id][1]}">${PET_LOVE[it.id][0]}</span>`:''}<span class="pr">${it.p} 🪙</span><span class="have" id="hv-${it.id}">${it.f?'':(S.bag[it.id]?'You have '+S.bag[it.id]:'')}</span></button>`).join('')}</div>
     ${k==='pets'?gearShopHTML()+homeShopHTML():''}
-    ${k==='pets'&&S.pets.length?'<div class="row"><button class="btn white" data-a="giveaway">💔 Give a pet to Ms. Paws</button></div>':''}`);}
+    ${k==='pets'&&S.pets.length?'<div class="row"><button class="btn white" data-a="giveaway">💔 Give a pet to Ms. Paws</button></div>':''}`,{cls:'shopClose'});}
 /* 🏋️ training gear for your yard at Ms. Paws (stage 3; prices economy-pfu-prices): one of each, it stands in your backyard at once */
 const gearOwned=id=>!!(S.yard&&S.yard.gear&&S.yard.gear.includes(id));
 function gearShopHTML(){return `<p class="note" style="margin-top:12px">🏋️ <b>Training gear</b> for your backyard: your pets play on it.</p><div class="grid" style="margin-top:6px">${GEAR_IDS.map(id=>{const G=GEAR[id],own=gearOwned(id),lk=yLv('pet')<G.lv;

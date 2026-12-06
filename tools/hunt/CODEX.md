@@ -13,3 +13,6 @@
 - Batch 4 result (5f1c5ac): 9 taken (stamp 2026120608); 3 rows were already done in batch 3.
 - Batch 5 (sent 6 Dec ~06:25 Vilnius, on top of 5f1c5ac; asked for bytes per fix, ~4.4 KB left under 3.0 MB): r12 A01, r11 A02, r11 A03, r14 C05, r12 B02, r1 B01, r1 B03, r2 B03, r6 B04, r7 B01, r7 C03, r8 B01.
 - Hunt round 28 file pushed (0e4521b, 7 finds); the chat was still Working at 06:20 Vilnius, so round 29 was not sent this pass. Round 29 must VERIFY batch 4 + r28 C01 (build 2026120608).
+- Batch 5 result (9650d2d): all 12 taken (stamp 2026120609). Joined size 2,996,997 bytes (~3 KB left).
+- Hunt round 29 sent 6 Dec ~07:20 Vilnius (VERIFY batch 4/5 + r28 C01 + r27 B01/B02; Pet Shop and Pet Show, Tree Park and Duck Dock, bus ride to the beach, inside the Apartments by the park).
+- Batch 6 (sent 6 Dec ~07:25 Vilnius, on top of 9650d2d, under 200 bytes each): r3 C01, r14 C02, r4 C05, r11 C04, r2 B04, r2 B05, r10 C04, r17 B01, r18 B01, r28 C02, r28 B03, r26 C01 rest.

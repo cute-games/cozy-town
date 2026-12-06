@@ -1020,7 +1020,8 @@ function updBus(dt){if(!BUS.g)return;const p=S&&CUR?(CUR.id==='city'?'park':CUR.
   if(stop){const cs=Math.cos(b[2]),sn=Math.sin(b[2]);for(const a of MP.peers.values())if(a.av&&a.loc===CUR.id){const dx=a.x-b[0],dz=a.z-b[1],lx=dx*cs-dz*sn,lz=dx*sn+dz*cs;if(lx>-1.7&&lx<3.2&&Math.abs(lz)<1.05){a.av.root.position.y=.3;sitPose(a.av);if(a.pets)for(const q of a.pets)q.g.visible=false;}}}}   /* friends riding with you sit down (their pets ride along unseen, like yours) */
 function busTick(dt,p){const R=BUS.ride,t=S.time;
   if(R&&!R.go){if(!(P.sit&&P.sit.bus)){BUS.ride=null;document.body.classList.remove('bus');if(R.fare)S.coins+=R.fare;bringFollowers(true);change();}   /* stood up some other way: off the bus (coins back) */
-    else if(S.day!==R.d||t>=R.s.l||((R.s.wb||R.s.dd)&&performance.now()-R.t0>650))busGo();}
+    else if(S.day!==R.d||t>=R.s.l||((R.s.wb||R.s.dd)&&performance.now()-R.t0>650))busGo();
+    else if(MP.me&&[...MP.peers.values()].some(a=>a.loc===CUR.id&&a.peer<MP.me&&Math.hypot(a.x-P.x,a.z-P.z)<.4)){const k=busSeat();[P.x,P.z]=busW(BSEAT[k][0],BSEAT[k][1],BUS.pos);P.sit.x=P.x;P.sit.z=P.z;}}   /* two friends got on in the same moment onto one seat: the bigger id moves to a free one (hunt r29 C01) */
   if(BUS.ride){for(const f of FRIEND_ACTORS)if(f.mode==='follow')f.g.visible=false;for(const q of PET_ACTORS)if(!q.d.stay)q.g.visible=false;}   /* they ride with you */
   for(const B of BUS.boards)if(B.k!==S.day+'')busBoardDraw(B);
   if(BUS.camp){const on=campOn(),L=LOC.beach,tc=BUS.tc||(BUS.tc={x1:L.ox+CAMP.x-1.25,z1:L.oz+CAMP.z-1.15,x2:L.ox+CAMP.x+1.2,z2:L.oz+CAMP.z+1.15}),i=L.dcols.indexOf(tc);   /* the tent is solid while it is there */

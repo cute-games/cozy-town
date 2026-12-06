@@ -338,3 +338,10 @@ Rechecks (played 2026120607, before batch 4): r27 C01 vet race pass; batch 3 pas
 | r28 C02 hat tip cut at the top of a Jump, B03 floating pizza box for watchers, B02 salon customer gone for watchers when she stands, B01 sandcastle not shared | yes (code read: `ptPts` fixed offsets; `mpPose` box offset; `scut` ends at stand-up; `BEACH.stage` local) | 1 | FIXLIST |
 | r28 A01 Toy Store / Salon fixtures off-screen facing the exit | yes | 1 (lag) | FIXLIST: splitting adds pieces (kit E1/N40) |
 | Codex batch 4 (5f1c5ac) | reviewed diff by diff | 1 | TAKEN (9): r27 B01+r18 B02, r27 B02, r3 A05, r4 A01, r7 A02, r8 A02, r10 A01, r10 A02, r11 A01 (r2 A02, r9 A01, r9 A02 were done in batch 3) |
+
+## Pass 6 Dec ~07:20 Vilnius (stamp 2026120609)
+No new hunt round this pass (round 28 handled last pass; round 29 sent now).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| Codex batch 5 (9650d2d) | reviewed diff by diff (house shell key without my own garden: my lot never drew `gd`; `pw` optional presence bit per walking pet; horse returned on rider disconnect; Back Bar note in the card; shop header sticky; note/result/socWait layout; pizza clock paused in the pizza chat; Just me one lane) | 1-2 | TAKEN (12): r12 A01, r11 A02, r11 A03, r14 C05, r12 B02, r1 B01, r1 B03, r2 B03, r6 B04, r7 B01, r7 C03, r8 B01 |
+| Kit N18 after batch 5 (Friends Lane lots not the same on two screens) | yes: r12 A01 dropped my own garden (`gd`) from `laneAssign`, so my lot's data differed from what friends see | 2 | FIXED: `gd` kept in the data; only my own lot's rebuild key leaves it out (my lot never draws `gd`). Quick kit rerun: N18 PASS |

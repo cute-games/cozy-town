@@ -319,7 +319,8 @@ function psWaitCard(){const g=PSM.g;if(!g||CUT)return;const sec=Math.max(0,Math.
     ${rest.length?`<p class="note">⏭️ Next show, right after: ${rest.map(x=>esc(x.me?'you':x.peer.nm||'Friend')).join(', ')}${me>=4?' (you!)':''}</p>`:''}`,{bottom:true,lock:true,cls:'psc'});}
 /* every frame: the join card for friends in the park, the countdown, and the start of a shared show */
 function psmTick(dt){if(!S||!MP.peers)return;const now=psSec(),g=PSM.g;
-  if(g&&!CUT){const left=g.t0+PS_JOIN-now,el=$('psCnt');if(el)el.textContent=Math.max(0,Math.ceil(left));
+  if(g&&!CUT){if(g.p&&g.jt===g.t0)for(const a of psFriendsHere()){const s=a.ps;if(s&&s[1]===s[0]&&s[0]<g.t0&&now<s[0]+PS_JOIN-2)g.t0=s[0];}   /* two hosts a moment apart: the later one joins the earlier show (hunt r29 C02) */
+    const left=g.t0+PS_JOIN-now,el=$('psCnt');if(el)el.textContent=Math.max(0,Math.ceil(left));
     if(Math.ceil(left)!==PSM.tk){PSM.tk=Math.ceil(left);if(left<=5&&left>0)SFX.tick();if(UI.open&&$('card').classList.contains('psc')&&!(left<=0))psWaitCard();}
     if(left<=0){if(UI.open)closePanel();psGroupStart();}
     else if(CUR.id!=='city'||(g.p&&g.p.d.sick)){PSM.g=null;if(UI.open&&$('card').classList.contains('psc'))closePanel();toast('🏆 You left the Pet Show.',2.6);}
@@ -561,7 +562,7 @@ function psTapped(g,pos){const C=CUT;C.res[C.round]=g;C.pts+=g;if(PSM.g&&C.ts!=n
   else if(g===1){SFX.pop();popText('Good! ⭐');}else{SFX.tap();popText(pos==null?'Too slow! 🙈':'Oopsie! 🙈');floatText('💦',sp[0],1.3,sp[1],{h:.45});}}
 function psEnd(keep){const C=CUT;if(!C||!C.show)return;const p=C.p,o=PS.out;CUT=null;popDrop();for(const f of FLOATS)f.t=f.life;   /* the show's big words (and any still waiting) end with it (picture pass: 'Oopsie!' followed you to the farm) */
   for(const r of PSX.rivals)r.tg.visible=true;if(!keep)document.body.classList.remove('cut');if(UI.open)closePanel();psCardsDown();trGearOff(C.gearO);
-  for(const x of C.order){if(x.bf){scene.remove(x.bf);x.bf=null;}if(x.own){scene.remove(x.r.m.root);x.r.m.root.traverse(q=>{if(q.isMesh)q.geometry.dispose();});}}PSX.rivals.forEach((r,i)=>psHome(r,i));
+  for(const x of C.order){if(x.bf){scene.remove(x.bf);x.bf=null;}if(x.own){scene.remove(x.r.m.root);mpFreeAv(x.r.m.root);}}PSX.rivals.forEach((r,i)=>psHome(r,i));
   psLicOff(C);
   if(p){p.ps=false;p.m.b.rotation.set(0,0,0);p.m.b.position.set(0,0,0);if(p.m.legs[0])p.m.legs[0].rotation.x=0;p.g.rotation.set(0,p.g.rotation.y,0);p.x=o[0]-.7;p.z=o[1]-.9;p.tx=p.x;p.tz=p.z;p.loc='city';p.d.loc='city';p.d.x=p.x;p.d.z=p.z;p.tag.visible=true;}
   if(keep)return;

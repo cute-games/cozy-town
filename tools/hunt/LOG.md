@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 08:10 Vilnius
+- Codex: round 28 was done; round 29 sent (Pet Shop and Pet Show, Tree Park and Duck Dock, bus to the beach, inside the park apartments). Fix worker: batch 5 done, all 12 taken; batch 6 sent (12).
+- Fixed: shop Close stays on screen on a phone; smaller notes and school result on a sideways phone; "Slow down" shows inside the phone; Back Bar note under the menu; pizza clock waits while you read the flat number; Just me shows one lane; a horse comes back when its rider leaves; friends don't see a pet that waits outside; 3 memory leaks. Also fixed a kit fail it caused (Friends Lane lots).
+- Triangles saved: none this pass (kit ran twice). Fix list: 72 open, 12 done this pass. Joined file 2,997,035 bytes (3 KB left).
+- For the main chat: Mafia ghost "Vote time!", tied night picks, felt vote, stop icon, darts midair.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (quick kit: no new fails vs main)
+
 ## Sun 6 Dec, 06:42 Vilnius
 - Codex: hunt round 28 report is in (7 finds); its chat was still finishing, so round 29 goes next pass. Fix worker: batch 4 done, 9 taken; batch 5 sent (12).
 - Fixed: a friend walking in front of a photo now counts (no free 5 stars) and their name badge stays out of the photo; guest stands up when the host moves the sofa; friends see cows, pigs and hens being fed; 7 memory leaks freed.
