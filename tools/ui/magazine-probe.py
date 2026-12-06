@@ -1,0 +1,59 @@
+import asyncio, json, os, sys
+sys.path.insert(0,'/tmp/kit2/cozycheck')
+from harness import Run
+from night3 import fx, begin
+OUT=os.environ.get('UOUT','/home/claude/w/ui/mag/run')
+NEW=open(os.environ.get('UNEW','/home/claude/w/new/uiC.html'),'rb').read()
+ONLY=os.environ.get('ONLY','ABC')
+async def shot(g,n): await g.step(3); await g.wait(450); await g.shot(n,both=False)
+async def main():
+    d='/tmp/kit2/cozycheck/fixtures'; FIX=[(n,json.load(open(os.path.join(d,n)))) for n in os.listdir(d) if n.endswith('.json')]
+    base=fx(FIX,'save-prenight3-pets.json')
+    def sv(n):
+        s=json.loads(json.dumps(base)); s.update(name=n,coins=900,pid='zz'+n.lower()[7:])
+        s['home']['store']=(s['home'].get('store') or [])+[{'u':'zzst%d'%i,'t':t,'c':None,'x':0,'z':0,'r':0} for i,t in enumerate(['sofa','lamp','teddy','palm','bed','rug'])]
+        return s
+    res={}
+    async with Run('mag',OUT) as run:
+        devs=[('A','ipad-landscape','light'),('B','iphone-landscape','dark'),('C','pc-1366','light')]
+        for nm,prof,th in devs:
+            if nm not in ONLY: continue
+            g=await begin(run,NEW,prof,nm,sv('ZZTEST-MAG'+nm),th)
+            r={}
+            await g.ev("()=>{__goto('home');__run(6);const n=$('note');if(n)n.hidden=true;}")
+            await g.ev("()=>{const L=LOC.home;P.x=L.ox-1.6;P.z=L.oz+HOMED-2.0;P.yaw=Math.PI;P.pitch=-.05;}")
+            await g.step(6); r['target']=await g.ev("()=>{const t=findTarget();return t&&t.label}")
+            await shot(g,'room-magazine')
+            await g.ev("()=>{const L=LOC.home;P.x=L.ox+2.5;P.z=L.oz+1;P.yaw=Math.PI*.8;P.pitch=-.05;}"); await shot(g,'room-magazine-far')
+            await g.ev("()=>{const L=LOC.home;P.x=L.ox-1.6;P.z=L.oz+HOMED-2.0;P.yaw=Math.PI;P.pitch=-.05;}"); await g.step(4)
+            r['tapopen']=await g.ev("()=>{const v=new THREE.Vector3();const t=LOC.home.inter.find(i=>i.label==='Magazine');t.box.getCenter(v);v.project(camera);tapAt((v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight);return !!$('mag')}")
+            await shot(g,'mag-cover')
+            r['size']=[]
+            for k,pg in enumerate([1,2,3,5,8,12]):
+                await g.ev(f"()=>magGo({pg})"); await shot(g,'mag-spread-%d'%pg)
+                r['size'].append(await g.ev("()=>{const b=$('mag').getBoundingClientRect();const c=$('card');return [Math.round(b.width),Math.round(b.height),c.scrollHeight>c.clientHeight+2,[...document.querySelectorAll('#mag .mgPg:not([hidden])')].map(p=>p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2)]}"))
+            await g.ev("()=>ACT.csel('sofa')"); await shot(g,'mag-detail-sofa')
+            await g.ev("()=>ACT.cback()")
+            await g.ev("()=>openCatalog('room')"); await shot(g,'mag-walls-floor')
+            await g.ev("()=>openCatalog('mine')"); await shot(g,'mag-my-stuff')
+            # keyboard + arrows + swipe
+            r['keys']=await g.ev("()=>{magGo(2);const a=CAT.pg;dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));const b=CAT.pg;document.querySelector('#mag .mgArr.r').click();const c=CAT.pg;document.querySelector('#mag .mgArr.l').click();return [a,b,c,CAT.pg]}")
+            r['tocbtn']=await g.ev("()=>{magGo(9);document.querySelector('#mag .mgArr.toc').click();return CAT.pg}")
+            r['swipe']=await g.ev("""()=>{const m=$('mag'),a=CAT.pg,b=m.getBoundingClientRect(),y=b.top+b.height/2;m.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.left+b.width*.8,clientY:y,bubbles:true}));m.dispatchEvent(new PointerEvent('pointerup',{clientX:b.left+b.width*.3,clientY:y,bubbles:true}));return [a,CAT.pg]}""")
+            r['allitems']=await g.ev("()=>{const n=BUY_FURN.filter(k=>FURN[k]&&document.querySelector('#card [data-a=\"csel:'+k+'\"]')).length;return [n,BUY_FURN.filter(k=>FURN[k]).length]}")
+            r['toc']=await g.ev("()=>[...document.querySelectorAll('#mag .mgTi')].map(b=>b.textContent.trim())")
+            r['buy']=await g.ev("()=>{magGo(2);const c0=S.coins;ACT.mbuy('chair');return {paid:c0-S.coins,placing:!!DECO.placing,deco:DECO.on,panel:UI.open}}")
+            await shot(g,'decorate-placing')
+            await g.ev("()=>{if(DECO.placing)decoCancel();}")
+            await g.ev("()=>{const L=LOC.home,it={u:'zzsel',t:'sofa',c:null,x:1,z:-1,r:0};S.home.items.push(it);addHomeItem(it);const x=L.ox+it.x,z=L.oz+it.z;let px=x,pz=z+2.2;if(pz>L.oz+HOMED-.5)pz=z-2.2;P.x=px;P.z=pz;P.yaw=Math.atan2(-(x-px),-(z-pz));P.pitch=-.45;}"); await g.step(6,True); await g.step(3,True); await shot(g,'decorate-selected')
+            r['bar']=await g.ev("()=>$('bar').innerText")
+            await g.ev("()=>{selMark(null);renderBar();}"); await shot(g,'decorate-bar')
+            await g.ev("()=>{document.querySelector('#bar [data-d=\"mag\"]').click();}"); await shot(g,'decorate-magazine-open')
+            r['store']=await g.ev("()=>S.home.store.length")
+            await g.ev("()=>{closePanel();decoEnd();}")
+            r['errors']=g.errors[:5]
+            res[nm]=r; print(nm,json.dumps(r)[:1500],flush=True)
+            await run.close(g)
+    json.dump(res,open(OUT+'/res.json','w'),indent=1)
+    print('DONE',flush=True)
+asyncio.run(main())
