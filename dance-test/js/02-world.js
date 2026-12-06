@@ -75,7 +75,7 @@ function buildSky(){
     const foot=R*Math.sqrt(Math.max(0,1-(2*y/R)**2));if(x<-60&&Math.abs(z)<44+foot)z=(z<0?-1:1)*(44+foot);   /* 🏡 Friends Lane runs west through a valley: hills step aside */
     {const ux=x/Math.hypot(x,z),uz=z/Math.hypot(x,z);for(let k=0;k<60&&Math.hypot(x-clamp(x,FARM_X1,-38),z-clamp(z,FARM_Z1,-37))<foot+4;k++){x+=ux*5;z+=uz*5;}}   /* 🐴 and step back behind the farm, the trail and the jump field (stage 6) */
     sph(hills,R,c,x,y,z,{ol:.9,ws:18,hs:10,s:[1,.5,1],snow:SNOW_HILL});HILLS.push({x,y,z,R});}
-  for(let i=0;i<110;i++){const a=rand(0,TAU),r=rand(94,160);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<7||Math.abs(z)<7||(x<-78&&Math.abs(z)<38)||(Math.abs(Math.abs(x)-50)<7&&Math.abs(z)<95)||(Math.abs(Math.abs(z)-50)<7&&Math.abs(x)<95))continue;{const f=Math.random()<.5?pine:tree,sc=rand(1.3,2.2);if(FARMD.del.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){FARM.deln++;continue;}if(FAR_OUT.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){const n=TREES.length;f(VDUMP,x,z,sc);TREES.length=n;continue;}f(hills,x,z,sc,1);FAR_TREES.push([x,z]);}}   /* (🐴 stage 6: the ones on the farm's trail, roads and fields are taken out, the random order kept) */
+  for(let i=0;i<110;i++){const a=rand(0,TAU),r=rand(94,160);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<7||Math.abs(z)<7||(x<-78&&Math.abs(z)<38)||(Math.abs(Math.abs(x)-50)<7&&Math.abs(z)<95)||(Math.abs(Math.abs(z)-50)<7&&Math.abs(x)<95))continue;{const f=Math.random()<.5?pine:tree,sc=rand(1.3,2.2);if(FARMD.del.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){FARM.deln++;continue;}if(FAR_OUT.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){const n=TREES.length;f(VDUMP,x,z,sc);TREES.length=n;continue;}f(hills,x,z,sc);FAR_TREES.push([x,z]);}}   /* (🐴 stage 6: the ones on the farm's trail, roads and fields are taken out, the random order kept) */
   bake(hills,false);}finally{Math.random=mr;}
 }
 
@@ -167,49 +167,37 @@ function hs(){const d=S.hs||(S.hs={});if(d.day!==S.day){d.day=S.day;d.done=0;}re
 const hsColN=c=>(HS_COLS.find(x=>x[0]===c)||['','a new'])[1],hsStyleN=k=>(HS_STYLES.find(x=>x[0]===k)||[k,k])[1].toLowerCase(),hsLenN=l=>l==='shoulder'?'shoulder-length':l;
 /* the look of a customer with a given hair (the model's style comes from the style and the length) */
 function hsLookOf(c,h){const s=h.style==='straight'?(h.len==='long'?'long':h.len==='short'?'short':'mid'):h.style;return Object.assign({},c.look,{hair:h.col,hair2:null,style:s,len:h.len,swoop:false,hat:null,glasses:c.look.glasses});}
-function hsNewCust(){const i=Math.floor(Math.random()*TOWNFOLK.length);
+function hsNewCust(){const look=Object.assign({},pick(TOWNFOLK),{scale:1});delete look.hat;delete look.hatc;
   const want={len:pick(HS_LENS),style:pick(HS_STYLES)[0],col:pick(HS_COLS)[0]},li=HS_LENS.indexOf(want.len);
   const hair={len:HS_LENS[Math.floor(Math.random()*(li+1))],style:pick(HS_STYLES.filter(s=>s[0]!==want.style))[0],col:pick(HS_COLS.filter(k=>k[0]!==want.col))[0]};   /* never shorter than wanted: hair can't grow back */
-  return hsCustomer(i,pick(HS_NAMES),want,hair,false);}
-function hsCustomer(i,name,want,hair,sat){const look={...TOWNFOLK[i],scale:1};delete look.hat;delete look.hatc;
-  const c={i,name,look,want,hair,p:null,x:sat?-2.4:0,z:sat?-1.9:3.4,sat,leaving:false,pic:'',t:0};c.p=makePerson(hsLookOf(c,hair));if(sat)sitPose(c.p);scene.add(c.p.root);return c;}
-function hsCheckpoint(c){hs().work={i:c.i,name:c.name,want:c.want,hair:c.hair};change();}
-function hsResume(d){const w=d.work,valid=h=>h&&HS_LENS.includes(h.len)&&HS_STYLES.some(q=>q[0]===h.style)&&HS_COLS.some(q=>q[0]===h.col);
-  if(w&&Number.isInteger(w.i)&&TOWNFOLK[w.i]&&HS_NAMES.includes(w.name)&&valid(w.want)&&valid(w.hair))return hsCustomer(w.i,w.name,w.want,w.hair,true);
-  delete d.work;return null;}
-function hsRebuild(c,standing){const r=c.p.root,ry=r.rotation.y;scene.remove(r);mpFreeAv(r);c.p=makePerson(hsLookOf(c,c.hair));c.p.root.rotation.y=ry;if(!standing&&c.sat)sitPose(c.p);scene.add(c.p.root);hsPlace(c);}
+  const c={name:pick(HS_NAMES),look,want,hair,p:null,x:0,z:3.4,sat:false,leaving:false,pic:'',t:0};c.p=makePerson(hsLookOf(c,c.hair));scene.add(c.p.root);return c;}
+function hsRebuild(c,standing){const r=c.p.root,ry=r.rotation.y;scene.remove(r);c.p=makePerson(hsLookOf(c,c.hair));c.p.root.rotation.y=ry;if(!standing&&c.sat)sitPose(c.p);scene.add(c.p.root);hsPlace(c);}
 function hsPlace(c){const L=LOC.salon;if(!L)return;c.p.root.position.set(L.ox+c.x,c.sat?.6-.62:0,L.oz+c.z);c.p.root.visible=!!CUR&&CUR.id==='salon';}
-function hsPeer(a,vis,dt){const h=a.scut,show=vis&&CUR.id==='salon'&&h&&!HS.cust?.sat&&![...MP.peers.values()].some(p=>p.scut&&p.peer<a.peer),k=show?JSON.stringify(h):'';
-  if(k!==(a.hck||'')){if(a.hcp){scene.remove(a.hcp.root);mpFreeAv(a.hcp.root);a.hcp=null;}a.hck=k;
-    if(show){const l=cleanLook(h),style=['short','mid','long',...HS_STYLES.map(s=>s[0])].includes(h.style)?h.style:l.style,len=HS_LENS.includes(h.len)?h.len:'short';
-      const p=a.hcp=makePerson({...lookToPerson(l),style,len,hair2:null,swoop:false,hat:null});p.root.position.set(CUR.ox-2.4,.6-.62,CUR.oz-1.9);sitPose(p);scene.add(p.root);}}const p=a.hcp;if(p&&a.sx!==null){p.root.position.set(CUR.ox+a.sx,0,CUR.oz+3.6+a.sx*5.5/2.4);p.root.rotation.y=.41;animPerson(p,dt,true);}}
-function hsClear(){if(S?.hs)delete S.hs.work;if(HS.cust){scene.remove(HS.cust.p.root);mpFreeAv(HS.cust.p.root);HS.cust=null;}HS.wait=2;if(UI.open&&document.querySelector('#card [data-a="hsdone"],#card [data-a="hsbye"]'))closePanel();}
+function hsClear(){if(HS.cust){scene.remove(HS.cust.p.root);HS.cust=null;}HS.wait=2;if(UI.open&&document.querySelector('#card [data-a="hsdone"],#card [data-a="hsbye"]'))closePanel();}
 const hsAsk=c=>{const s=c.want.style,how=s==='straight'||s==='curly'?' and '+s:s==='pigtails'?', in pigtails':', in a '+s;return`Hi! I'd like ${hsColN(c.want.col)} hair, ${hsLenN(c.want.len)}${how}, please! ${pick(['💇','✨','😊','💕'])}`;};   /* (run 4 finish: "long and straight", "short, in pigtails", "shoulder-length, in a bun"; it said "shoulder-length and bun") */
 /* the wish picture: the customer's own face with the hair they want */
-function hsPic(c){if(c.pic)return c.pic;let url='',p;try{const sc=shotScene();p=makePerson(hsLookOf(c,c.want));sc.add(p.root);p.root.updateMatrixWorld(true);const v=new THREE.Vector3();p.head.getWorldPosition(v);
-    const cam=new THREE.PerspectiveCamera(30,1,.05,20);cam.position.set(v.x+.05,v.y+.42,v.z+1.95);cam.lookAt(v.x,v.y+.3,v.z);url=offShot(sc,cam,220,220,0xfff0f6);}catch(e){console.warn(e);}finally{if(p)mpFreeAv(p.root);}c.pic=url;return url;}
-function hsCard(){const c=HS.cust;if(!c||!c.sat||c.leaving||c.paid)return;const h=c.hair;if(!(UI.open&&document.querySelector('#card [data-a="hsdone"]'))){HS.look=1.2;popDrop();}   /* 👀 a fresh card: the view turns to the customer (run 4 finish) */
+function hsPic(c){if(c.pic)return c.pic;let url='';try{const sc=shotScene(),p=makePerson(hsLookOf(c,c.want));sc.add(p.root);p.root.updateMatrixWorld(true);const v=new THREE.Vector3();p.head.getWorldPosition(v);
+    const cam=new THREE.PerspectiveCamera(30,1,.05,20);cam.position.set(v.x+.05,v.y+.42,v.z+1.95);cam.lookAt(v.x,v.y+.3,v.z);url=offShot(sc,cam,220,220,0xfff0f6);}catch(e){console.warn(e);}c.pic=url;return url;}
+function hsCard(){const c=HS.cust;if(!c||!c.sat||c.leaving)return;const h=c.hair;if(!(UI.open&&document.querySelector('#card [data-a="hsdone"]'))){HS.look=1.2;popDrop();}   /* 👀 a fresh card: the view turns to the customer (run 4 finish) */
   openPanel(`<div class="who" style="--c:#ff9ec4">✂️ ${esc(c.name)}</div><div class="hsrow"><img class="hspic" alt="The hair ${esc(c.name)} wants" src="${hsPic(c)}"><p class="line">“${esc(hsAsk(c)).replace(/ (\S+)$/,'\u00a0$1')}”<br><small>Now: <b>${hsLenN(h.len)}</b>, <b>${hsStyleN(h.style)}</b>, <b>${hsColN(h.col)}</b></small></p></div>
     <div class="hsgrid">${HS_STYLES.map(([k,n,i])=>`<button class="btn ${h.style===k?'mint':'white'}" data-a="hscomb:${k}">${i} ${n}</button>`).join('')}</div>
     <div class="swrow hsw">${HS_COLS.map(([k,n])=>`<button class="sw ${h.col===k?'on':''}" style="background:${k}" data-a="hsdye:${k}" aria-label="${n}"></button>`).join('')}</div>
-    <div class="row hsdo"><button class="btn butter" data-a="hscut" ${h.len==='short'?'disabled':''}>✂️ Cut shorter</button><button class="btn mint" data-a="hsdone">✅ Done!</button><button class="btn white" data-a="close" aria-label="Later">✕</button></div>`,{bottom:!hsSide(),side:hsSide(),cls:'hscard'});}
-const hsSide=()=>innerHeight<=500&&innerWidth>innerHeight;
+    <div class="row hsdo"><button class="btn butter" data-a="hscut" ${h.len==='short'?'disabled':''}>✂️ Cut shorter</button><button class="btn mint" data-a="hsdone">✅ Done!</button><button class="btn white" data-a="close" aria-label="Later">✕</button></div>`,{bottom:true});}
 const starsHalf5=n=>`<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`;
 function hsTick(dt){const c=HS.cust;if(!S||!PLAYING)return;
   if(S.job!=='hair'){if(c)hsClear();return;}
   if(c&&c.p)c.p.root.visible=!!CUR&&CUR.id==='salon';
-  if(!c){if(!CUR||CUR.id!=='salon')return;const d=hs();if(d.work){HS.cust=hsResume(d);if(HS.cust){hsPlace(HS.cust);return;}}
-    if(d.done>=HS_MAX||!isDaytime())return;HS.wait-=dt;if(HS.wait<=0){HS.cust=hsNewCust();hsPlace(HS.cust);SFX.door();popText('🚪 '+HS.cust.name+' comes in!');}return;}
+  if(!c){if(!CUR||CUR.id!=='salon'||hs().done>=HS_MAX||!isDaytime())return;HS.wait-=dt;if(HS.wait<=0){HS.cust=hsNewCust();hsPlace(HS.cust);SFX.door();popText('🚪 '+HS.cust.name+' comes in!');}return;}
   c.t+=dt;const p=c.p;if(!CUR||CUR.id!=='salon')return;
   if(HS.look>0){HS.look-=dt;if(c.sat&&UI.open&&!P.sit&&p.head){const v=HS.v||(HS.v=new THREE.Vector3());p.head.getWorldPosition(v);const dx=v.x-P.x,dz=v.z-P.z,dh=Math.hypot(dx,dz);   /* (run 4 finish: the card covered the customer in the chair: the view turns so they show above it, head a bit above the middle of the space left) */
-    if(dh>.4){const H=innerHeight,top=hudLow(),cr=$('card').getBoundingClientRect(),yT=hsSide()?H*.43:top+(Math.max(cr.top,top+80)-top)*.42,ny=1-2*yT/H,a=Math.atan2(v.y-camera.position.y,dh),k=Math.min(1,dt*5),side=hsSide()?Math.atan((cr.left/innerWidth-1)*camera.aspect*Math.tan(camera.fov*Math.PI/360)):0;
-      P.yaw=angLerp(P.yaw,Math.atan2(-dx,-dz)+side,k);P.pitch=lerp(P.pitch,clamp(a-Math.atan(ny*Math.tan(camera.fov*Math.PI/360)),-1.2,.6),k);}}}   /* the customer waits in the chair while you are out */
+    if(dh>.4){const H=innerHeight,top=hudLow(),cr=$('card').getBoundingClientRect(),yT=top+(Math.max(cr.top,top+80)-top)*.42,ny=1-2*yT/H,a=Math.atan2(v.y-camera.position.y,dh),k=Math.min(1,dt*5);
+      P.yaw=angLerp(P.yaw,Math.atan2(-dx,-dz),k);P.pitch=lerp(P.pitch,clamp(a-Math.atan(ny*Math.tan(camera.fov*Math.PI/360)),-1.2,.6),k);}}}   /* the customer waits in the chair while you are out */
   if(!c.sat&&!c.leaving){const tx=-2.4,tz=-1.9,dx=tx-c.x,dz=tz-c.z,dd=Math.hypot(dx,dz);
     if(dd>.05){const s=Math.min(dd,1.5*dt);c.x+=dx/dd*s;c.z+=dz/dd*s;p.root.rotation.y=Math.atan2(dx,dz);animPerson(p,dt,true);}
-    else{c.sat=true;c.x=tx;c.z=tz;p.root.rotation.y=0;sitPose(p);hsCheckpoint(c);SFX.pop();if(!UI.open&&!CUT&&!TUT)hsCard();else popText('✂️ '+c.name+' sits down!');}}   /* (run 4 finish: the card's tab names who sat down; the big words lay across their face as the view turned to them) */
+    else{c.sat=true;c.x=tx;c.z=tz;p.root.rotation.y=0;sitPose(p);SFX.pop();if(!UI.open&&!CUT&&!TUT)hsCard();else popText('✂️ '+c.name+' sits down!');}}   /* (run 4 finish: the card's tab names who sat down; the big words lay across their face as the view turned to them) */
   else if(c.leaving){const tx=0,tz=3.6,dx=tx-c.x,dz=tz-c.z,dd=Math.hypot(dx,dz);
     if(dd>.08){const s=Math.min(dd,1.5*dt);c.x+=dx/dd*s;c.z+=dz/dd*s;p.root.rotation.y=Math.atan2(dx,dz);animPerson(p,dt,true);}
-    else{scene.remove(p.root);mpFreeAv(p.root);HS.cust=null;HS.wait=rand(5,9);SFX.door();jobHud(true);return;}}
+    else{scene.remove(p.root);HS.cust=null;HS.wait=rand(5,9);SFX.door();jobHud(true);return;}}
   else{animPerson(p,dt,false,.6);sitPose(p);const h=p.head;h.rotation.y=lerp(h.rotation.y,clamp(angLerp(p.root.rotation.y,Math.atan2(P.x-p.root.position.x,P.z-p.root.position.z),1)-p.root.rotation.y,-.9,.9),Math.min(1,dt*5));}   /* in the chair: looks at you */
   hsPlace(c);}
 /* the first-time tips (the same little card as the pizza tips) */
@@ -235,7 +223,7 @@ function buildSalon(){const L=makeLoc('salon','in',4100,0,[-6,-4.5,6,4.5]);const
   const s1=signPlane('✂ Hair Salon',3.4,.7,'#ff9ec4','#ffffff');s1.position.set(0,2.75,-4.44);L.g.add(s1);
   const s2=signPlane('💇 Long · Bob · Ponytail',2.8,.5,'#ffffff','#3d2c5e');s2.position.set(5.94,2.2,2.25);s2.rotation.y=-Math.PI/2;L.g.add(s2);   /* past the window's curtain (run 4, job 5: the curtain's top crossed the posters' end) */
   const s3=signPlane('🌀 Bun · Pigtails · Curly',2.8,.5,'#ffffff','#3d2c5e');s3.position.set(5.94,1.55,2.25);s3.rotation.y=-Math.PI/2;L.g.add(s3);
-  bake(sh,false);bake(pr,true,0,null,1);
+  bake(sh,false);bake(pr,true);
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('salon')});
   inter(L,{x:-2.4,z:-.6,r:2.4,icon:'✂️',hs:1,label:()=>HS.cust&&HS.cust.sat?'Do '+HS.cust.name+"'s hair":'Your salon chair',act:()=>{if(HS.cust&&HS.cust.sat)hsCard();else{SFX.tap();toast(S.job==='hair'?(hs().done>=HS_MAX?`🌟 All ${HS_MAX} customers done today!`:!isDaytime()?`Customers come from ${DAY_ON}:00 ☀️`:'A customer will come in soon! ✂️'):'Want to work here? Ask Rosie for the ✂️ Hairstylist job!',3.2);}}});
   return L;}
@@ -589,7 +577,7 @@ function buildBeach(){
    const lr=new THREE.Mesh(new THREE.TorusGeometry(.24,.065,8,20),mat('#ff4d4d'));lr.position.set(24.98,.6,PZ+.6);lr.rotation.y=Math.PI/2;st.add(lr);
    cyl(st,.05,.06,1.5,'#5a5f8c',24.6,0,PZ-.9,{seg:6,ol:.012});sph(st,.15,null,24.6,1.6,PZ-.9,{mat:LAMP,ol:.015,ws:10,hs:8});
    col(L,11.6,-22,25,PZ-1.25);col(L,11.6,PZ+1.25,25,22);
-   inter(L,{x:24.2,z:PZ,r:2.2,icon:'🐬',label:'Look out to sea',act:()=>{SFX.pop();toast(pick(['🌊 Swish… swoosh… the waves are so calm.','🦀 A crab waves its claw at you from the rocks!','🐦 The seagulls glide over the waves.','☁️ Fluffy clouds drift over the sea.']),3.2);}});}   /* (hunt r26 B02) only things you can really see from the pier (the dolphin, sailboat and fish were never drawn) */
+   inter(L,{x:24.2,z:PZ,r:2.2,icon:'🐬',label:'Look out to sea',act:()=>{SFX.pop();toast(pick(['🐬 A dolphin jumps far away! Splash!','⛵ A little sailboat glides by. Wave hello! 👋','🐟 Tiny silver fish swim under the pier.','🌊 Swish… swoosh… the waves are so calm.','🦀 A crab waves its claw at you from the rocks!']),3.2);}});}
   /* rocks at both ends */
   for(const [x,z,s] of [[7.5,-19.5,1],[9.5,-20.6,.8],[10.8,-18.4,.6],[8.6,18.6,.9],[10.4,19.8,.7],[6.4,20.4,.5]]){sph(st,.7*s,pick(['#b8b4c4','#a7a3b5','#c8c4d6']),x,.15*s,z,{s:[1.3,.75,1.1],ws:10,hs:7,ol:.03});colC(L,x,z,.85*s);}
   /* a bench facing the sea */
@@ -607,7 +595,7 @@ function buildBeach(){
    {const m=new THREE.Mesh(new THREE.RingGeometry(1.32,1.55,28),WATER);m.rotation.x=-Math.PI/2;m.position.y=.03;parts[4].add(m);m.userData.keep=1;}
    cyl(parts[5],.02,.02,.7,'#9a6a43',0,1.7,0,{seg:5,ol:false});box(parts[5],.36,.22,.02,'#ff4d6d',.19,2.15,0,{ol:.01});
    for(const [x,z,c] of [[0,-.8,'#ffc2d6'],[-.8,0,'#fff4ea'],[.8,0,'#e6dbff']])sph(parts[5],.07,c,x,.7,z,{s:[1,.5,1],ws:8,hs:5,ol:.01});
-   for(const p of parts)bake(p,true);colC(L,-2,3,1.15);BEACH.castle={C,parts,x:L.ox-2,z:L.oz+3,col:L.cols[L.cols.length-1]};castleShow();
+   for(const p of parts)bake(p,true);colC(L,-2,3,1.15);BEACH.castle={C,parts,x:L.ox-2,z:L.oz+3};castleShow();
    inter(L,{x:-2,z:3,r:2.7,icon:()=>BEACH.stage>=5?'🌊':'🏰',label:()=>BEACH.stage>=5?'Start a new sand castle':BEACH.stage?'Build the sand castle':'Build a sand castle',act:castleTap});}
   /* shells: a few new ones every day */
   for(let i=0;i<5;i++){const g=new THREE.Group();L.g.add(g);const c=['#ffc2d6','#fff4ea','#ffd9b8','#e6dbff','#ffe27a'][i];
@@ -621,15 +609,10 @@ function buildBeach(){
     sph(g,.09,'#ffffff',0,0,0,{s:[1,1,2.2],ws:8,hs:6,ol:.01});BEACH.gulls.push({g,w,a:i*2.1,r:9+i*4,cx:30+i*6,cz:-4+i*5,y:7+i*1.4,sp:.22+i*.05});}
   buildBus();
   return L;}
-function castleShow(){const C=BEACH.castle;if(C){C.parts.forEach((p,i)=>p.visible=i<=BEACH.stage);C.col.cr=BEACH.stage>0?1.15:-1;}}   /* (hunt r19 C03, r22 recheck) the flat sand patch alone doesn't block walking (a radius below 0 never pushes anyone) */
-/* The latest beach event wins, including a reset to bare sand. */
-function castleWire(v){if(!Array.isArray(v)||v.length!==3||!Number.isInteger(v[0])||v[0]<0||v[0]>5||!Number.isSafeInteger(v[1])||v[1]>gameMs()+2000||typeof v[2]!=='string'||v[2].length>128)return;
-  const old=BEACH.castleAt;if(old&&(v[1]<old[1]||v[1]===old[1]&&(v[2]<old[2]||v[2]===old[2]&&v[0]<=old[0])))return;
-  BEACH.castleAt=v;BEACH.stage=v[0];castleShow();}
-function castleSet(n){castleWire([n,Math.max(Math.round(gameMs()),(BEACH.castleAt?.[1]||0)+1),MP.me||'']);bch().castle=BEACH.castleAt;change();saveLocal();}
+function castleShow(){const C=BEACH.castle;if(C)C.parts.forEach((p,i)=>p.visible=i<=BEACH.stage);}
 function castleTap(){const C=BEACH.castle;if(!C)return;if(!cool('castle',.3)){SFX.tap();return;}
-  if(BEACH.stage>=5){castleSet(0);SFX.pop();toast('🌊 Swoosh! A little wave made the sand smooth again. Build a new sand castle!',3);return;}
-  castleSet(BEACH.stage+1);SFX.pop();addXP('sport',2);floatText(BEACH.stage>=5?'🏰':'+⭐',C.x,1.9,C.z,{h:.5});
+  if(BEACH.stage>=5){BEACH.stage=0;castleShow();SFX.pop();toast('🌊 Swoosh! A little wave made the sand smooth again. Build a new sand castle!',3);return;}
+  BEACH.stage++;castleShow();SFX.pop();addXP('sport',2);floatText(BEACH.stage>=5?'🏰':'+⭐',C.x,1.9,C.z,{h:.5});
   if(BEACH.stage>=5){SFX.yay();toast('🏰 Your sand castle is finished! It looks amazing! 🚩',3.4);}
   else toast(['','🏖️ Pat pat! A big pile of sand.','🏖️ Four little towers!','🏖️ A tall tower in the middle!','🏖️ Walls and a tiny moat!'][BEACH.stage]+' Tap again!',2.4);}
 function shellsRefresh(){const b=bch(),L=LOC.beach;if(b.d!==S.day){b.d=S.day;b.got=[];}if(!Array.isArray(b.got))b.got=[];BEACH.day=S.day;
@@ -643,7 +626,7 @@ function pickShell(i){const b=bch(),s=BEACH.shells[i];if(!s||!s.g.visible)return
 function beachIn(){bch().seen=1;toast('🏖️ Welcome to the beach! 🌊 Tennis 🎾 is past the kiosk!',3,1);}
 function updBeach(dt){updBus(dt);if(!S||!PLAYING||!LOC.beach)return;
   if(CUR.id!=='beach'){if(TN.on)tnStop('gone');return;}const b=bch();if(BEACH.day!==S.day||b.d!==S.day)shellsRefresh();if(!b.seen)b.seen=1;
-  const t=BEACH.u.value+=dt;BEACH.seaM.emissiveIntensity=.28*(1-.8*nightF(S.time));const edge=10.65+Math.sin(t*.7)*.45;BEACH.foam.position.x=(edge+11.75)/2;BEACH.foam.scale.x=(11.75-edge)/1.1;BEACH.foam.material.opacity=.38+Math.sin(t*.7+1)*.14;
+  const t=BEACH.u.value+=dt;BEACH.seaM.emissiveIntensity=.28*(1-.8*nightF(S.time));BEACH.foam.position.x=11.2+Math.sin(t*.7)*.45;BEACH.foam.material.opacity=.38+Math.sin(t*.7+1)*.14;
   for(let i=0;i<BEACH.shells.length;i++){const k=1+Math.sin(t*3+i*1.3)*.07;BEACH.shells[i].g.scale.set(k,k,k);}
   for(const c of BEACH.crabs){c.ph+=dt;const z=c.z0+Math.sin(c.ph*.35)*6;c.c.position.set(c.x0+Math.sin(c.ph*.9)*.3,Math.abs(Math.sin(c.ph*9))*.03,z);c.c.rotation.y=-Math.PI/2;}
   for(const g of BEACH.gulls){g.a+=g.sp*dt;g.g.position.set(g.cx+Math.cos(g.a)*g.r,g.y+Math.sin(t*.8+g.r)*.4,g.cz+Math.sin(g.a)*g.r);g.g.rotation.y=-g.a;const f=Math.sin(t*5+g.r)*.35;g.w[0].rotation.z=-f;g.w[1].rotation.z=f;}
@@ -670,7 +653,6 @@ const BUS_OFF={icon:'🚪',label:'Get off the bus',act:()=>standUp()};
   +'body.bus #joy,body.bus #moveBtns{visibility:hidden}@media (max-width:600px){#busTip{font-size:15px}}'
   +'#busRide{position:fixed;inset:0;z-index:41;pointer-events:none;opacity:0;transition:opacity .28s;overflow:hidden;background:linear-gradient(#7cc8ff,#c4ecff 58%,#9fe486 58%,#9fe486 66%,#b9bcd6 66%,#b9bcd6 82%,#9fe486 82%)}'
   +'#busRide.night{background:linear-gradient(#1d2356,#463c7d 58%,#4f8a5a 58%,#4f8a5a 66%,#6d6f8f 66%,#6d6f8f 82%,#4f8a5a 82%)}#busRide.on{opacity:1}'
-  +'#busRide.snow{background:linear-gradient(#a6bacf,#e2eaf5 58%,#f6fbff 58%,#f6fbff 66%,#b9bcd6 66%,#b9bcd6 82%,#f6fbff 82%)}#busRide.night.snow{background:linear-gradient(#333b64,#626886 58%,#a4b2cb 58%,#a4b2cb 66%,#6d6f8f 66%,#6d6f8f 82%,#a4b2cb 82%)}'
   +'#busRide .brr{position:absolute;left:0;right:0;top:73.6%;border-top:4px dashed rgba(255,255,255,.85)}'
   +'#busRide .brb{position:absolute;top:calc(74% - .92em);left:0;font-size:clamp(64px,15vmin,140px);line-height:1;white-space:nowrap;animation:brGo 1.75s cubic-bezier(.35,.1,.4,1) both}#busRide .brb span{font-size:.5em}'
   +'@keyframes brGo{from{transform:translateX(100vw)}to{transform:translateX(-35vw)}}'
@@ -828,7 +810,7 @@ function buildBus(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);scene
      leans on the bus by the back wheel, where nobody walks (busSurf) */
   {const s=new THREE.Group();g.add(s);const m=new THREE.Mesh(surfGeo(.58,2.4,.12,.55),toon({map:surfTex()}));m.castShadow=m.receiveShadow=true;s.add(m);s.add(new THREE.Mesh(surfGeo(.58,2.4,.12,.55,.015),OL));
    const a=.12,c=Math.cos(a),sn=Math.sin(a),q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,c,-sn),new THREE.Vector3(0,sn,c),new THREE.Vector3(1,0,0)));
-   BUS.sf=s;BUS.sfP=[{x:1.35,y:yR+.06+.161,z:-1.15+.241,q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-aB)},{x:-2.42,y:1.2*c+.012,z:W/2+.04+1.2*sn,q}];busSurf(0,false,true);}
+   BUS.sf=s;BUS.sfP=[{x:1.35,y:yR+.06+.161,z:-1.15+.241,q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-aB)},{x:-.45,y:1.2*c+.012,z:W/2+.04+1.2*sn,q}];busSurf(0,false,true);}
   {const Wt=[1,.86,.58],Rd=[1,.16,.1];g.add(glowMesh(glowGeo([[xN+.09,.82,.6,.45,Wt],[xN+.09,.82,-.6,.45,Wt],[xN+3.6,.07,0,6,3.2,[.6,.49,.3]],[xB-.07,.86,.6,.3,Rd],[xB-.07,.86,-.6,.3,Rd],[xB-1.3,.07,0,1.8,2,[.28,.04,.03]]])));
    BUS.ins=glowMesh(glowGeo([[.3,1.75,0,1.5,[.5,.38,.18]]]));g.add(BUS.ins);}   /* warm lit windows at night */
   for(const t of BUS.tk)t.obj=g;for(const B of BUS.boards)busBoardDraw(B);}   /* tap the bus itself to get on; the stops' signs are painted now (for the title screen too) */
@@ -881,7 +863,7 @@ function busBoardDraw(B){const day=S?S.day:1,x=B.c.getContext('2d'),Wd=512,Ht=30
     const L=(today?'⭐ ':'')+wdName(d),R=B.bch?(busWB(d)?'🎉 until '+busHM(S.wb[2]):busHM(busArr(d)+2*BUS_W))+' · 21:00':busWB(d)?'🎉 '+busHM(S.wb[1])+'–'+busHM(S.wb[2]):busHM(busArr(d));   /* 🏖️ the board at the beach: when the buses home leave (the same times as its card and the pill) */
     x.fillStyle='#3d2c5e';x.font=`800 32px ${FONT}`;const lw=x.measureText(L).width;x.textAlign='left';x.fillText(L,28,y);x.textAlign='right';
     x.font=`800 ${Math.max(20,Math.min(32,Math.floor(32*(Wd-80-lw)/x.measureText(R).width)))}px ${FONT}`;x.fillText(R,Wd-28,y);});
-  x.fillStyle='#3d2c5e';x.textAlign='center';const ft=B.bch?`🌅 No trip? 9:30 to town · first ride free, then ${BUS_FARE} 🪙`:`🏖️ Bus home 21:00 · first ride free, then ${BUS_FARE} 🪙`;x.font=`700 25px ${FONT}`;x.font=`700 ${Math.min(25,Math.floor(25*(Wd-24)/x.measureText(ft).width))}px ${FONT}`;x.fillText(ft,Wd/2,Ht-26);B.t.needsUpdate=true;}
+  x.fillStyle='#3d2c5e';x.textAlign='center';const ft=B.bch?`🌅 No trip that day? 9:30 to town · ${BUS_FARE} 🪙`:`🏖️ Bus home 21:00 · a ride is ${BUS_FARE} 🪙`;x.font=`700 25px ${FONT}`;x.font=`700 ${Math.min(25,Math.floor(25*(Wd-24)/x.measureText(ft).width))}px ${FONT}`;x.fillText(ft,Wd/2,Ht-26);B.t.needsUpdate=true;}
 /* ---- the timetable card ---- */
 function busDays(from,n){const out=[];for(let d=from;out.length<n&&d<from+15;d++)if(busArr(d)!==undefined||busWB(d))out.push(d);return out;}
 function busTabRows(beach){const w=Math.floor((S.day-1)/7);   /* (hunt 10, C05: the rows of an open timetable follow the bus too) */
@@ -889,7 +871,7 @@ function busTabRows(beach){const w=Math.floor((S.day-1)/7);   /* (hunt 10, C05: 
     if(beach){let L=busSess(d).filter(s=>s.p==='beach'&&s.go==='town').sort((x,y)=>x.l-y.l);const left=today?L.filter(s=>s.l>S.time):L;gone=d<S.day||!left.length;if(left.length)L=left;   /* at the beach: when the buses home leave (today only the ones still to come; 💛 Driver Dot's free bus too) */
       tm=(L.some(s=>s.dd)?'':'🏘️ ')+L.map(s=>s.dd?'💛 '+busHM(s.l)+' (free!)':s.wb?'until '+busHM(s.l):busHM(s.l)).join(' and ');}
     return`<div class="ph-row"${today?' style="background:#fff1b8"':''}><span>${today?'⭐ Today':wdName(d)}${gone?' ✔':''}</span><span>${tm}</span></div>`;};
-  const wk=k=>busDays(k*7+1,7).filter(d=>d<=k*7+7),   /* (hunt r25 C01) every bus day of the week: a Welcome Bus can be a 4th */left=wk(w).filter(d=>d>S.day||(d===S.day&&S.time<21)).length;
+  const wk=k=>busDays(k*7+1,3).filter(d=>d<=k*7+7),left=wk(w).filter(d=>d>S.day||(d===S.day&&S.time<21)).length;
   return`<div class="sec">This week</div>${wk(w).map(row).join('')}${left<2?`<div class="sec">Next week</div>${wk(w+1).map(row).join('')}`:''}`;}
 function openBusTable(){const beach=CUR.id==='beach';SFX.tap();
   openPanel(`<div class="hd"><h2>🚌 Beach Bus</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="line" style="margin-top:2px">${busHere(beach)}</p>
@@ -907,7 +889,6 @@ function busSeat(){let h=0;const s=String(S.pid||S.name||''),n=BSEAT.length;for(
   const busy=BSEAT.map(([lx,lz])=>{const [x,z]=busW(lx,lz,BUS.pos);for(const a of MP.peers.values())if(a.loc===CUR.id&&Math.hypot(a.x-x,a.z-z)<.4)return true;return false;}),
     nose=k=>BSEAT.some((q,o)=>busy[o]&&q[1]===BSEAT[k][1]&&Math.abs(q[0]-BSEAT[k][0])<1.2);   /* 💺 not right behind (or in front of) a friend: their head would fill the view. Beside them is nicer */
   for(const ok of[k=>!busy[k]&&!nose(k),k=>!busy[k]])for(let i=0;i<n;i++){const k=(h+i)%n;if(ok(k))return k;}return h;}
-function busLook(k){if(Math.min(innerWidth,innerHeight)<500){P.yaw=P.sit.yaw-(BSEAT[k][1]>0?1:-1)*1.18;P.pitch=innerWidth<innerHeight?-.08:-.04;}}
 function busBoard(p){if(BUS.ride||fading||!PLAYING)return;if(!busReady(p)){busInfo(p);return;}
   const s=busCur(p).s,home=s.go==='town',first=!busR1()&&!s.wb&&!s.dd,free=!!s.wb||!!s.dd||first||(home&&S.coins<BUS_FARE);   /* 🎟️ the first ride ever, the Welcome Bus and Driver Dot's extra bus home are free */
   if(!free&&S.coins<BUS_FARE){SFX.no();BUS.dot.wave=1.2;toast(`🚌 Driver Dot: “A ride is ${BUS_FARE} 🪙. Save up a little more and hop on next time! 💛”`,4.4);return;}
@@ -915,7 +896,7 @@ function busBoard(p){if(BUS.ride||fading||!PLAYING)return;if(!busReady(p)){busIn
   const fare=free?0:BUS_FARE,b=BUS.pos,k=busSeat(),[sx,sz]=busW(BSEAT[k][0],BSEAT[k][1],b),nm=S.name||'friend';
   if(fare){S.coins-=fare;SFX.coin();const [fx,fz]=busW(BSEAT[k][0]+1.9,BSEAT[k][1],b);floatText('-'+fare+' 🪙',fx,1.75,fz,{h:.3,top:1});BUS.ff=FLOATS[FLOATS.length-1];}else SFX.pop();   /* (in front of your seat, inside the bus) */
   P.sit={x:sx,z:sz,yaw:Math.atan2(-Math.cos(b[2]),Math.sin(b[2])),h:1.6,bus:1,bk:[P.x,P.z,P.yaw]};P.x=sx;P.z=sz;P.yaw=P.sit.yaw;P.pitch=-.04;
-  busLook(k);   /* 📱 a phone's narrow view: you look out of your window (the bus stop, the park, the street), not at the ceiling or the door pole */
+  if(Math.min(innerWidth,innerHeight)<500){P.yaw-=(BSEAT[k][1]>0?1:-1)*1.18;P.pitch=innerWidth<innerHeight?-.08:-.04;}   /* 📱 a phone's narrow view: you look out of your window (the bus stop, the park, the street), not at the ceiling or the door pole */
   BUS.ride={p,s,to:s.go,fare,d:S.day,t0:performance.now()};document.body.classList.add('bus');BUS.dot.wave=1.4;
   toast(s.wb?`🚌 Driver Dot: “Welcome to Cozy Town, ${nm}! 🎉 Your first ride is free. Off we go!”`:s.dd?`🚌 Driver Dot: “There you are, ${nm}! 💛 Hop in, I'll take you home!”`:first?`🚌 Driver Dot: “Hello, ${nm}! 🎟️ Your first ride is free! Find a seat 😊 We leave at ${busHM(s.l)}!”`:home&&!fare?'🚌 Driver Dot: “No coins? This one\'s on me! 💛 Find a seat!”':`🚌 Driver Dot: “Hello, ${nm}! Find a seat 😊 We leave at ${busHM(s.l)}!”`,s.wb||s.dd?2.6:4,1);
   change();}
@@ -930,18 +911,17 @@ function busGo(){const R=BUS.ride;if(!R||R.go)return;R.go=1;BUS.hold=1;const b=b
 let BUS_COVER=false;   /* the Next stop picture covers the whole screen: the 3D scene is not drawn under it (hunt 18 A02) */
 function busRideFx(to,fn){fading=true;let el=$('busRide');
   if(!el){el=document.createElement('div');el.id='busRide';el.setAttribute('aria-hidden','true');el.innerHTML='<div class="brs">☀️</div><div class="brc">☁️</div><div class="brt"></div><div class="brr"></div><div class="brd"></div><div class="brb">🚌<span>💨</span></div>';document.body.appendChild(el);}
-  const nt=nightF(S.time)>.5,snow=WX.snow>.55;el.querySelector('.brt').textContent=to==='beach'?'🏖️ Next stop: the beach!':'🏘️ Next stop: Cozy Town!';el.querySelector('.brd').textContent=to==='beach'?'🌴🏖️🌴':'🏡🌳🏡';el.querySelector('.brs').textContent=snow?'🌨️':nt?'🌙':'☀️';el.classList.toggle('night',nt);el.classList.toggle('snow',snow);
+  const nt=nightF(S.time)>.5;el.querySelector('.brt').textContent=to==='beach'?'🏖️ Next stop: the beach!':'🏘️ Next stop: Cozy Town!';el.querySelector('.brd').textContent=to==='beach'?'🌴🏖️🌴':'🏡🌳🏡';el.querySelector('.brs').textContent=nt?'🌙':'☀️';el.classList.toggle('night',nt);
   const b=el.querySelector('.brb');b.style.animation='none';void b.offsetWidth;b.style.animation='';el.classList.add('on');
   setTimeout(()=>{if(el.classList.contains('on'))BUS_COVER=true;},320);   /* (after its .28 s fade-in) */
-  setTimeout(()=>{try{fn();}catch(e){console.error(e);}setTimeout(()=>{BUS_COVER=false;el.classList.remove('on');   /* (hunt r21: r18 A02) no 3D draw through the opaque hold after arrival either: drawing starts with the fade */
-    setTimeout(()=>{fading=false;},300);},300);},1450);}
+  setTimeout(()=>{BUS_COVER=false;try{fn();}catch(e){console.error(e);}setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{fading=false;},300);},300);},1450);}
 function busArrive(R){if(R&&R.s&&!R.s.dd)bch().r1=1;   /* 🎟️ the free first ride is used up when you arrive, so a reload on the way keeps it (hunt 12 C01) */BUS.ride=null;BUS.hold=0;document.body.classList.remove('bus');P.sit=null;P.ride=null;closePanel();if(DECO.on)decoEnd();
   if(R.to==='beach'){setLoc('beach');const L=LOC.beach,d=DOORS.beach.inside;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];}
   else{if(S.beach){delete S.beach.camp;delete S.beach.dd;}setLoc('city');const b=busXZ('park',0),[x,z]=busW(3.2,3.6,b),[fx,fz]=busW(1.2,0,b);P.x=x;P.z=z;P.yaw=Math.atan2(-(fx-x),-(fz-z));   /* on the pavement, waving the bus goodbye */
     if(!busCur('park'))busSess(S.day).push({p:'park',a:S.time,l:S.time+BUS_D,go:null});}   /* (Driver Dot's extra bus: it drops you at the park, then drives off) */
   P.pitch=0;BUS.loc=null;BUS.arr={d:S.day,t:S.time};bringFollowers();saveLocal();
   if(R.to==='beach'){beachIn();setTimeout(()=>{if(CUR.id!=='beach'||BUS.ride)return;   /* (not if you already hopped on again: the Welcome Bus goes at once) */
-    toast(R.s.wb?'🚌 Driver Dot: “You can ride back to town until '+busHM(S.wb&&S.wb[2]||12)+', and the bus home leaves at 21:00. Have fun! 👋”':busHomeSay(),4.4,1);   /* (hunt r25 C02) the Welcome Bus's real last time, not always 12:00 */},3400);}
+    toast(R.s.wb?'🚌 Driver Dot: “You can ride back to town until 12:00, and the bus home leaves at 21:00. Have fun! 👋”':busHomeSay(),4.4,1);},3400);}
   else{SFX.yay();const nh=R.s.l>=21&&(!NAV||NAV.id==='home');if(nh&&!NAV)setNav('home',true);   /* the evening bus: bedtime, the pink arrow shows the way to your house on 🏡 Friends Lane */
     toast(nh?'🏘️ Home again! 🚌 Driver Dot: “Bye bye! Sleep tight!” 🏡 Follow the pink arrow home.':'🏘️ Home again! 🚌 Driver Dot: “Bye bye! See you soon!” 👋',nh?4.4:3.4,1);}}
 /* a friend's 🚀 Go (or any jump) can't skip the bus: a kind message instead */
@@ -972,16 +952,14 @@ function busLoad(){const b=S.beach;if(b&&Array.isArray(b.dd)){const [d,a]=b.dd;i
   setTimeout(()=>{if(!PLAYING||CUR.id!=='beach'||BUS.ride)return;if(first&&!busHomeLeft()){busStranded('old');return;}const n=busNext('beach','town');
     toast(n&&n.s.dd?'🚌 Driver Dot is waiting for you! 💛 Her free bus home leaves the “To town” gate at '+busHM(n.s.l)+'.':(first?'🚌 New: a Beach Bus takes you home! It leaves ':'🚌 The bus home leaves ')+busWhen(n,1)+' from the “To town” gate 🏘️',5,1);},3800);}
 /* ---- ⛺ the campsite ---- */
-function campOn(){if(!S||!CUR||CUR.id!=='beach')return false;if(S.beach&&S.beach.camp||P.sit&&P.sit.tent)return true;   /* (hunt r32 C02) the tent stays while you sleep in it, even if its builder left */
-  const L=LOC.beach;   /* yours, or a friend's who is asleep in it */
-  for(const a of MP.peers.values())if(a.loc==='beach'&&(a.cp||a.zz&&Math.hypot(a.rx-L.ox-CAMP.x,a.rz-L.oz-CAMP.z)<2.6))return true;return false;}   /* (hunt r24 C01) a friend's built campsite (cp), not only while they sleep in it */
+function campOn(){if(!S||!CUR||CUR.id!=='beach')return false;if(S.beach&&S.beach.camp)return true;const L=LOC.beach;   /* yours, or a friend's who is asleep in it */
+  for(const a of MP.peers.values())if(a.loc==='beach'&&a.zz&&Math.hypot(a.rx-L.ox-CAMP.x,a.rz-L.oz-CAMP.z)<2.6)return true;return false;}
 function campOK(){const t=S.time;if(t>=21||t<7)return true;for(const s of busSess(S.day))if(s.p==='beach'&&s.go==='town'&&s.l>t)return false;return true;}   /* only when no bus home comes today */
 function campTap(){if(campOn()){tentSleep();return;}
   if(!campOK()){SFX.pop();toast('⛺ A cozy camping spot! 🚌 The bus home leaves '+busWhen(busNext('beach','town'),1)+'. If you miss it, you can camp here.',4.4);return;}
   bch().camp=1;BUS.camp.scale.setScalar(.05);SFX.yay();toast('⛺ You built a cozy campsite! 🔥 Sleep in the tent when it gets dark 🌙',4);change();}
 function tentSleep(){if(S.time>=7&&S.time<21){toast('Not sleepy yet, beds work from 21:00 🌙',3);return;}   /* the same rule as every bed */
-  const L=LOC.beach,sx=L.ox+CAMP.x-.35,took=k=>[...MP.peers.values()].some(a=>a.loc==='beach'&&a.zz&&Math.hypot(a.rx-sx,a.rz-L.oz-CAMP.z-k*.47)<.5);let side=took(1)?-1:1;   /* a friend has that side: take the other */
-  if(took(side)){SFX.tap();toast('⛺ The tent is full! Two campers fit inside 💤',3);return;}   /* (hunt r32 C03) both sides taken */
+  const L=LOC.beach,sx=L.ox+CAMP.x-.35;let side=1;for(const a of MP.peers.values())if(a.loc==='beach'&&a.zz&&Math.hypot(a.rx-sx,a.rz-L.oz-CAMP.z-.47)<.5)side=-1;   /* a friend has that side: take the other */
   P.sit={x:sx,z:L.oz+CAMP.z+side*.47,yaw:-Math.PI/2,h:.48,bed:1,tent:1,bk:[P.x,P.z,P.yaw]};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=.03;ZZ.t=0;BUS.tent=1;
   SFX.pop();floatText('💤',L.ox+CAMP.x,1.7,L.oz+CAMP.z,{h:.4});toast('💤 Good night! ⛺',2);}
 function campFire(){if(!cool('mallow',1)){SFX.tap();return;}SFX.pop();S.hunger=Math.min(100,S.hunger+4);const L=LOC.beach;floatText('🍡',L.ox+CAMP.fx,1.2,L.oz+CAMP.fz,{h:.5});
@@ -1035,8 +1013,7 @@ function updBus(dt){if(!BUS.g)return;const p=S&&CUR?(CUR.id==='city'?'park':CUR.
   if(stop){const cs=Math.cos(b[2]),sn=Math.sin(b[2]);for(const a of MP.peers.values())if(a.av&&a.loc===CUR.id){const dx=a.x-b[0],dz=a.z-b[1],lx=dx*cs-dz*sn,lz=dx*sn+dz*cs;if(lx>-1.7&&lx<3.2&&Math.abs(lz)<1.05){a.av.root.position.y=.3;sitPose(a.av);if(a.pets)for(const q of a.pets)q.g.visible=false;}}}}   /* friends riding with you sit down (their pets ride along unseen, like yours) */
 function busTick(dt,p){const R=BUS.ride,t=S.time;
   if(R&&!R.go){if(!(P.sit&&P.sit.bus)){BUS.ride=null;document.body.classList.remove('bus');if(R.fare)S.coins+=R.fare;bringFollowers(true);change();}   /* stood up some other way: off the bus (coins back) */
-    else if(S.day!==R.d||t>=R.s.l||((R.s.wb||R.s.dd)&&performance.now()-R.t0>650))busGo();
-    else if(MP.me&&[...MP.peers.values()].some(a=>a.loc===CUR.id&&a.peer<MP.me&&Math.hypot(a.x-P.x,a.z-P.z)<.4)){const k=busSeat();[P.x,P.z]=busW(BSEAT[k][0],BSEAT[k][1],BUS.pos);P.sit.x=P.x;P.sit.z=P.z;busLook(k);}}   /* two friends got on in the same moment onto one seat: the bigger id moves to a free one (hunt r29 C01) */
+    else if(S.day!==R.d||t>=R.s.l||((R.s.wb||R.s.dd)&&performance.now()-R.t0>650))busGo();}
   if(BUS.ride){for(const f of FRIEND_ACTORS)if(f.mode==='follow')f.g.visible=false;for(const q of PET_ACTORS)if(!q.d.stay)q.g.visible=false;}   /* they ride with you */
   for(const B of BUS.boards)if(B.k!==S.day+'')busBoardDraw(B);
   if(BUS.camp){const on=campOn(),L=LOC.beach,tc=BUS.tc||(BUS.tc={x1:L.ox+CAMP.x-1.25,z1:L.oz+CAMP.z-1.15,x2:L.ox+CAMP.x+1.2,z2:L.oz+CAMP.z+1.15}),i=L.dcols.indexOf(tc);   /* the tent is solid while it is there */
@@ -1183,22 +1160,7 @@ function tnReward(){const t=tnS(),n=TN.n;if(t.d!==S.day){t.d=S.day;t.xp=0;}
 function tnMiss(){const n=TN.n;TN.st='miss';TN.t=1.7;TN.n=0;tnHudUpd();SFX.aww();
   toast(n>=3?'🎾 A rally of '+n+'! Great job! Let\'s go again! 💪':pick(['Ooh, so close! 🎾','Almost! You can do it! 💪','Oopsie! The next one is yours! 🎾']),2.2);
   if(TN.C)floatText(pick(['💪','😊','👍']),TN.C.x,2.45,TN.C.z,{h:.45});}
-/* Optional rally visuals. Each player's own rally keeps its own rules and score. */
-function tnStamp(){if(CUR.id!=='beach'||!TN.on)return null;const p=TN.C.p,r=p.root,a=p.arms[0],B=TN.ball;
-  return [TN.s,r.position.x,r.position.z,r.rotation.y,a.rotation.x,a.rotation.z,...(B.visible?B.position.toArray():[])].map(v=>Math.round(v*100)/100);}
-function tnRead(a,v){a.tn=a.loc==='beach'&&Array.isArray(v)&&(v.length===6||v.length===9)&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<100)?v:null;}
-function tnPeerRacket(a,p,vis){const on=vis&&CUR.id==='beach'&&a.tn;if(on){if(!p.trk){const g=p.trk=new THREE.Group();racket(g,'#ff7aa8');g.position.set(0,-.56,.03);g.rotation.x=Math.PI-.7;p.arms[0].add(g);}
-    const s=clamp(a.tn[0],0,1);p.arms[0].rotation.set(-.65-s*1.35,0,.4-1.6*s);}
-  if(p.trk)p.trk.visible=!!on;}
-function tnWatch(dt,L,C){let a=null;for(const p of MP.peers.values())if(p.tn&&(!a||p.peer<a.peer))a=p;if(!a)return false;
-  const [,x,z,ry,ax,az,bx,by,bz]=a.tn,R=C.p.root,r=R.position,k=TN.watch===a.peer?Math.min(1,dt*18):1,mv=Math.hypot(x-r.x,z-r.z)>.04;
-  TN.watch=a.peer;r.set(lerp(r.x,x,k),0,lerp(r.z,z,k));R.rotation.y=angLerp(R.rotation.y,ry,k);animPerson(C.p,dt,mv,1.4);C.p.arms[0].rotation.x=ax;C.p.arms[0].rotation.z=az;
-  TN.cc.cx=TN.tk.x=L.ox+r.x;TN.cc.cz=TN.tk.z=L.oz+r.z;
-  const B=TN.ball,show=bx!==undefined;if(show){const f=B.visible?k:1;B.position.set(lerp(B.position.x,bx,f),lerp(B.position.y,by,f),lerp(B.position.z,bz,f));B.scale.setScalar(1);
-    TN.sh.position.set(B.position.x,.05,B.position.z);TN.sh.scale.setScalar(1+B.position.y*.18);}
-  B.visible=TN.sh.visible=show;return true;}
 function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
-  if(!TN.on&&tnWatch(dt,L,C))return;if(TN.watch&&!TN.on)TN.ball.visible=TN.sh.visible=false;TN.watch=null;
   /* Coach Sunny walks about; while you play she runs to the ball */
   let tx=C.x,tz=C.z;if(C.path.length)[tx,tz]=C.path[0];else if(TN.on){tx=TN.cx;tz=TN.cz;}
   const dx=tx-C.x,dz=tz-C.z,d=Math.hypot(dx,dz),mv=d>.05;
@@ -1293,10 +1255,17 @@ function shaftAt(g,w,h,d,x,y,z,wallM,capC,top,open){const b=new THREE.BoxGeometr
   const c=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:capC}));c.rotation.x=top?Math.PI/2:-Math.PI/2;c.position.set(x,y+(top?h/2:-h/2),z);c.userData.keep=1;g.add(c);return m;}
 /* 🪜 the end of a flight opens onto a small landing of the next floor: a doorway the width of the stairwell, a landing floor, walls in the room's paint,
    a window for light (hunt 23 B01-B03, owner 6 Dec: the top of the stairs looked like walking into a wall). xe = the stairwell's end, s = which way the landing goes (+1 or -1 along x), y = the landing's floor, yt = the stairwell's top */
-function stairEnd(G,xe,s,y,yt,zc,zd,wm,own){const Dp=1.6,Wl=zd+1.0,Hl=2.6,x=xe+s*Dp/2,g=new THREE.Group();G.add(g);   /* own: baked on its own (2 pieces), where the floor itself is not baked (the flats) */
+function stairEnd(G,xe,s,y,yt,zc,zd,wm,own,door){const Dp=1.6,Wl=zd+1.0,Hl=2.6,x=xe+s*Dp/2,g=new THREE.Group();G.add(g);   /* own: baked on its own (2 pieces), where the floor itself is not baked (the flats) */
   box(g,.1,yt-y-2.2,zd,null,xe,y+2.2,zc,{mat:wm,ol:false});   /* above the doorway */
   box(g,Dp,.04,Wl,'#d9a46c',x,y-.04,zc,{ol:false});box(g,Dp,.06,Wl,'#f7eef2',x,y+Hl,zc,{ol:false});
-  for(const k of[-1,1]){box(g,Dp,Hl,.1,null,x,y,zc+k*(Wl/2+.05),{mat:wm,ol:false});box(g,.1,Hl,(Wl-zd)/2,null,xe+s*.05,y,zc+k*(zd/2+(Wl-zd)/4),{mat:wm,ol:false});}
+  for(const k of[-1,1]){const wz=zc+k*(Wl/2+.05);
+    if(k===door){const dw=1.1,sw=(Dp-dw)/2,L2=2.2,zz=wz+k*L2/2;   /* (owner 6 Dec: "they end into the wall") a doorway on the corridor side, and the next floor's hallway goes on past it, lit */
+      box(g,sw,Hl,.1,null,x-dw/2-sw/2,y,wz,{mat:wm,ol:false});box(g,sw,Hl,.1,null,x+dw/2+sw/2,y,wz,{mat:wm,ol:false});box(g,dw,Hl-2.2,.1,null,x,y+2.2,wz,{mat:wm,ol:false});
+      box(g,dw+.2,.04,L2,'#d9a46c',x,y-.04,zz,{ol:false});box(g,dw+.2,.06,L2,'#f7eef2',x,y+Hl,zz,{ol:false});
+      for(const j of[-1,1])box(g,.1,Hl,L2,null,x+j*(dw/2+.15),y,zz,{mat:wm,ol:false});box(g,dw+.4,Hl,.1,null,x,y,wz+k*(L2+.05),{mat:wm,ol:false});
+      box(g,.5,.05,.5,'#ffffff',x,y+Hl-.06,zz,{ol:false});}
+    else box(g,Dp,Hl,.1,null,x,y,wz,{mat:wm,ol:false});
+    box(g,.1,Hl,(Wl-zd)/2,null,xe+s*.05,y,zc+k*(zd/2+(Wl-zd)/4),{mat:wm,ol:false});}
   box(g,.1,Hl,Wl+.2,null,xe+s*(Dp+.05),y,zc,{mat:wm,ol:false});
   const ww=Math.min(1.0,Wl-.7);box(g,.04,1.06,ww+.16,'#ffffff',xe+s*(Dp-.02),y+1.07,zc,{ol:false});box(g,.04,.9,ww,'#bde9ff',xe+s*(Dp-.05),y+1.15,zc,{ol:false});if(own){bake(g,false);g.userData.keep=1;}}
 const CEILS=[],HOMEISH=id=>/^(home|apt\d|client|visit)$/.test(id);
@@ -1363,7 +1332,7 @@ function houseFloors(L,n,W,D,H,wm,fm,wide,flag){const hw=W/2,hd=D/2,gx=wide?6.6:
   PANE_LV=0;L.fls=fls;L.g.add(fls[0].g);L.vf=-1;L.grid=fls[0].grid;
   L.bounds={x1:L.ox-hw,z1:L.oz-hd,x2:L.ox+hw,z2:L.oz+UPZ*(n-1)+hd};if(CUR===L)paneLook();return fls;}   /* (🖼️ a house rebuilt while you are in it: its window views painted again) */
 function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.big=n>1;
-  if(L.fls)for(const F of L.fls){if(F.g.parent)F.g.parent.remove(F.g);F.g.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose();});if(F.grid.parent)F.grid.parent.remove(F.grid);F.grid.geometry.dispose();F.grid.material.dispose();}
+  if(L.fls)for(const F of L.fls){if(F.g.parent)F.g.parent.remove(F.g);F.g.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose();});if(F.grid.parent)F.grid.parent.remove(F.grid);}
   const W=12,D=10,H=3.2;HOMEW=W/2;HOMED=D/2;HOMEGX=4.4;L.cols.length=0;L.inter=L.inter.filter(i=>!i.hdoor);
   houseFloors(L,n,W,D,H,WALL_M,FLOOR_M,false,'hdoor');
   inter(L,{x:0,z:HOMED-.7,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('home'),hdoor:1});
@@ -1414,7 +1383,7 @@ function laneEndSet(L){const x=laneEnd(),[a,b,c,d,w]=L.laneC;L.laneE.position.x=
 /* a piece of the lane from xa to xb (xb is further west): road, pavements, hedges and street lamps */
 function laneRoad(L,g,xa,xb,lamps){const ROAD='#8c90b4',SIDE='#f3e7df',CURB='#ddcdd0',cx=(xa+xb)/2,len=xa-xb,hx=xa>-85?-80.3:xa-.9;
   flat(g,len,8,ROAD,cx,.02,0);
-  for(const s of[-1,1]){flat(g,len,3,SIDE,cx,.03,s*5.5);box(g,len,.16,.14,CURB,cx,-.08,s*4,{ol:.015});box(g,hx-xb+.9,1.1,.9,'#5fbf74',(hx+xb-.9)/2,0,s*37.5,{ol:.03,cap:.22,capDrop:.28});}
+  for(const s of[-1,1]){flat(g,len,3,SIDE,cx,.03,s*5.5);box(g,len,.16,.14,CURB,cx,-.08,s*4,{ol:.015});box(g,hx-xb+.9,1.1,.9,'#5fbf74',(hx+xb-.9)/2,0,s*37.5,{ol:.03,cap:.14,capDrop:.095});}
   for(let t=xb+2;t<=xa-1;t+=3.2)box(g,1.4,.012,.16,'#ffffff',t,.03,0,{ol:false});
   for(const x of lamps)for(const s of[-1,1]){lampPost(g,x,s*4.55);colC(L,x,s*4.55,.16);}}
 /* what every lot has: a front fence, a little path, a mailbox and a sign. A house, flower beds and a name come with an owner */
@@ -1619,7 +1588,7 @@ const VOX=2700;
 function buildVisit(){const L=makeLoc('visit','in',VOX,0,[-6,-5,6,5]);L.wallM=toon({color:'#ffd6e0'});L.floorM=toon({map:floorTex('wood')});L.fk='wood';
   L.items=new THREE.Group();L.items.visible=false;scene.add(L.items);visitShell(L,false);return L;}
 function visitShell(L,n,wide){n=clamp(n|0,1,6);wide=!!(n>1&&wide);if(L.nfl===n&&L.wide===wide&&L.fls)return;L.nfl=n;L.big=n>1;L.wide=wide;
-  if(L.fls)for(const F of L.fls){if(F.g.parent)F.g.parent.remove(F.g);F.g.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose();});if(F.grid.parent)F.grid.parent.remove(F.grid);F.grid.geometry.dispose();F.grid.material.dispose();}
+  if(L.fls)for(const F of L.fls){if(F.g.parent)F.g.parent.remove(F.g);F.g.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose();});if(F.grid.parent)F.grid.parent.remove(F.grid);}
   const W=wide?18:12,D=wide?14:10,H=wide?3.6:3.2,hw=W/2,hd=D/2;L.W=hw;L.D=hd;L.cols.length=0;L.inter=L.inter.filter(i=>!i.vdoor);
   houseFloors(L,n,W,D,H,L.wallM,L.floorM,wide,'vdoor');
   inter(L,{x:0,z:hd-.7,r:1.9,icon:'🚪',label:'Go outside',act:()=>visLeave('👋 Bye, '+VIS.nm+'! Thanks for having me!'),vdoor:1});}
@@ -1660,15 +1629,15 @@ function buildMarket(){
   box(pr,3,1.0,.8,'#ff9ec4',4.9,0,2.0);box(pr,3.1,.08,.9,'#ffffff',4.9,1.0,2.0);box(pr,.6,.35,.45,'#7cc8ff',5.6,1.08,1.9,{rx:-.2});col(L,3.35,1.55,6.45,2.45);
   box(pr,1.6,.9,.9,'#ffffff',6.1,0,-1.6);box(pr,1.5,.1,.8,'#bfe6ff',6.1,.9,-1.6,{ol:false});for(let k=0;k<6;k++)sph(pr,.08,['#ffc9dc','#fff1b8','#c9f2e3'][k%3],5.6+(k%3)*.3,.95,-1.8+(k>2?.3:0),{ws:8,hs:6,ol:.012});col(L,5.25,-2.1,7,-1.1);
   const s1=signPlane('Fresh & yummy!',3,.6,'#ff7aa8','#ffffff');s1.position.set(0,2.85,-4.94);L.g.add(s1);
-  bake(sh,false);bake(pr,true,0,null,1);
+  bake(sh,false);bake(pr,true);
   inter(L,{x:0,z:4.3,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('market')});
   for(const [x,z] of [[-4.4,-3.6],[0,-3.6],[4.4,-3.6],[-5.6,-.6],[-.6,1.3],[6.1,-.6]])inter(L,{x,z,r:1.9,icon:'🛒',label:'Shop for food',act:()=>openShop('market')});
   return L;
 }
 function flowerStand(g,x,z,cols){
   for(let t=0;t<3;t++){const zz=z-t*.36,top=(t+1)*.34;box(g,2.7,top,.38,'#c98f5e',x,0,zz,{ol:.02});
-    for(let k=0;k<5;k++){const bx=x-1.04+k*.52;cyl(g,.15,.12,.28,'#c8cde0',bx,top,zz,{seg:10,ol:.015});sph(g,.14,'#5fbf74',bx,top+.33,zz,{ws:8,hs:6,ol:.012});
-      const c=cols[(t*5+k)%cols.length];for(let f=0;f<5;f++)sph(g,.075,c,bx+(f%3-1)*.09,top+.42+(f>2?.07:0),zz+(f>2?-.05:.05),{ws:6,hs:5,ol:.012});}}}   /* (hunt lag 5 Dec) fewer segments on the small leaf balls and blossoms: 45 pots */
+    for(let k=0;k<5;k++){const bx=x-1.04+k*.52;cyl(g,.15,.12,.28,'#c8cde0',bx,top,zz,{seg:10,ol:.015});sph(g,.14,'#5fbf74',bx,top+.33,zz,{ws:10,hs:8,ol:.012});
+      const c=cols[(t*5+k)%cols.length];for(let f=0;f<5;f++)sph(g,.075,c,bx+(f%3-1)*.09,top+.42+(f>2?.07:0),zz+(f>2?-.05:.05),{ws:8,hs:6,ol:.012});}}}
 function buildFlowerShop(){
   const L=makeLoc('flowers','in',600,0,[-6,-4.5,6,4.5]);const sh=new THREE.Group(),pr=new THREE.Group();L.g.add(sh,pr);
   shell(L,sh,12,9,3.3,mat('#efe6ff'),toon({map:floorTex('pink')}),'#f6f0ff');
@@ -1711,13 +1680,13 @@ function buildCafe(){
   const mb=menuBoard(2.6,1.6,'Café menu',[['☕ Hot cocoa',fpr('cocoa')],['🍪 Cookie',fpr('cookie')],['🧁 Muffin',fpr('muffin')],['🍩 Donut',fpr('donut')],['🍰 Cake',fpr('cake')]]);mb.position.set(-2,2.3,-4.44);L.g.add(mb);
   // tables and chairs you can sit on
   const seat=(x,z,rot,c)=>{const ch=buildFurn('chair',c);ch.position.set(x,0,z);ch.rotation.y=rot;pr.add(ch);colC(L,x,z,.3);
-    inter(L,{x,z,r:1.4,icon:'🪑',label:()=>pubSeatLbl(L,x,z),act:()=>{if(pubSeatNo(L,x,z))return;P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');qEvent('cafesit');}});};
+    inter(L,{x,z,r:1.4,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');qEvent('cafesit');}});};
   for(const [tx,tz,c] of [[2.6,-2.2,'#ffffff'],[2.6,1.4,'#ff9ec4'],[-2.6,1.2,'#7fdcb5']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);
     seat(tx-1.05,tz,Math.PI/2,WOOD);seat(tx+1.05,tz,-Math.PI/2,WOOD);
     const v=buildFurn('flowers',pick(['#ff7aa8','#ffd45c','#b79cff']));v.position.set(tx,.77,tz);v.scale.setScalar(.6);pr.add(v);
     cyl(pr,.015,.015,.6,'#3d2c5e',tx,2.7,tz,{seg:5,ol:false});cone(pr,.3,.28,'#ff8a6b',tx,2.45,tz,{seg:14,ol:.015});sph(pr,.1,null,tx,2.45,tz,{mat:GLOW,ol:false,ws:10,hs:8});}
   for(const [x,z] of [[5.3,3.7],[-5.3,3.7],[5.3,-3.9]]){const p=new THREE.Group();p.position.set(x,0,z);p.scale.setScalar(1.6);pr.add(p);FURN.plant.b(p);colC(L,x,z,.4);}
-  bake(sh,false);bake(pr,true,0,null,1);
+  bake(sh,false);bake(pr,true);
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('cafe')});
   for(const [x,z] of [[-3.3,-2.3],[-.6,-2.3]])inter(L,{x,z,r:1.8,icon:'☕',label:'Order food',act:()=>openShop('cafe')});
   return L;
@@ -1736,7 +1705,7 @@ function buildClothesShop(){
   for(const [x,z,lk] of [[-4.6,.6,{skin:'#f3e6f0',hair:'#f3e6f0',style:'short',top:'#ff7aa8',bottom:'#7cc8ff',shoes:'#ffffff',dress:true,hat:'flowers'}],[3.2,.9,{skin:'#f3e6f0',hair:'#f3e6f0',style:'short',top:'#5fd4b0',bottom:'#2e2347',shoes:'#ff6b6b',hat:'cap',glasses:'sunglasses'}]]){
     const p=makePerson(lk);p.root.position.set(L.ox+x,0,L.oz+z);p.root.rotation.y=Math.PI*.15*(x<0?1:-1);bakePerson(p);L.g.parent.add(p.root);p.root.userData.loc='clothes';L.manq=(L.manq||[]).concat(p.root);colC(L,x,z,.4);}
   cyl(pr,.04,.05,1.7,'#c98f5e',-5.3,0,3.3,{seg:6});for(const [y,c] of [[1.75,'#ff6b6b'],[1.45,'#7cc8ff'],[1.15,'#ffd45c']])sph(pr,.14,c,-5.3+.12,y,3.3,{s:[1,.6,1],ws:10,hs:6,ol:.012});colC(L,-5.3,3.3,.35);
-  box(pr,1.6,.5,.45,'#ffffff',-5.6,0,-1.6);for(let i=0;i<4;i++)box(pr,.16,.1,.28,['#ff7aa8','#ffffff','#ffd45c','#7cc8ff'][i],-5.9+i*.27,.5,-1.6,{ol:.01});col(L,-6,-1.85,-4.8,-1.35);
+  box(pr,1.6,.5,.45,'#ffffff',-5.6,0,-1.6);for(let i=0;i<4;i++)box(pr,.16,.1,.28,['#ff7aa8','#ffffff','#ffd45c','#7cc8ff'][i],-6.1+i*.33,.5,-1.6,{ol:.01});col(L,-6,-1.85,-4.8,-1.35);
   box(pr,2.6,1.0,.8,'#b79cff',3.6,0,3.0-.9);box(pr,2.7,.08,.9,'#ffffff',3.6,1.0,2.1);col(L,2.25,1.65,4.95,2.55);
   bake(sh,false);bake(pr,true);
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('clothes')});
@@ -1748,11 +1717,7 @@ function room(id,ox,wallC,floorKind,ceil){const L=makeLoc(id,'in',ox,0,[-6,-4.5,
   shell(L,sh,12,9,3.3,mat(wallC),floorKind==='concrete'?mat('#cfccdb'):toon({map:floorTex(floorKind)}),ceil||'#fffaf2');
   doorAt(sh,0,4.5-.02,Math.PI,null,true,true);inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo(id)});return{L,sh,pr};}
 function seatAt(L,pr,x,z,rot,c,kind){const ch=buildFurn(kind||'chair',c);ch.position.set(x,0,z);ch.rotation.y=rot;pr.add(ch);colC(L,x,z,.3);
-  inter(L,{x,z,r:1.4,icon:'🪑',label:()=>pubSeatLbl(L,x,z),act:()=>{if(pubSeatNo(L,x,z))return;P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}
-/* (hunt r19 C01) a friend already sitting on a shop/café/library chair takes it, like home seats and the club */
-function pubSeatBy(L,x,z){for(const a of MP.peers.values())if(a.loc===L.id&&a.st&&Math.hypot(a.rx-(L.ox+x),a.rz-(L.oz+z))<.4)return a.nm||'a friend';return'';}
-function pubSeatLbl(L,x,z){const w=pubSeatBy(L,x,z);return w?'Taken by '+w:'Sit down';}
-function pubSeatNo(L,x,z){const w=pubSeatBy(L,x,z);if(!w)return false;SFX.no();toast('🪑 Taken by '+w+'!',2.4);return true;}
+  inter(L,{x,z,r:1.4,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}
 function bookcase(g,x,z,ry,w){w=w||2.4;const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);const W='#a8714a';
   box(p,w,2.2,.05,W,0,0,-.2);box(p,.06,2.2,.45,W,-w/2+.03,0,0);box(p,.06,2.2,.45,W,w/2-.03,0,0);box(p,w,.06,.45,W,0,2.14,0);const cols=['#ff7aa8','#7cc8ff','#ffd45c','#5fd4b0','#b79cff','#ff8a6b','#ffffff','#3d2c5e'],r=seeded(Math.round(x*7+z*13));
   for(let row=0;row<4;row++){const y=.12+row*.52;box(p,w-.1,.04,.4,'#c98f5e',0,y,0,{ol:false});let bx=-w/2+.12;while(bx<w/2-.18){const bw=.06+r()*.05,bh=.28+r()*.15;box(p,bw,bh,.3,cols[Math.floor(r()*cols.length)],bx+bw/2,y+.04,-.02,{ol:.006});bx+=bw+.012;}}}
@@ -1765,13 +1730,13 @@ function toyShelf(g,x,z){const p=new THREE.Group();p.position.set(x,0,z);g.add(p
       else{box(p,.14,.2,.1,'#c8cde0',tx,y+.04,0,{ol:.01});box(p,.1,.08,.08,'#c8cde0',tx,y+.26,0,{ol:.01});sph(p,.02,'#ff4d6d',tx,y+.36,0,{ws:6,hs:5,ol:false});}}}}
 function glassCase(g,x,z,w,base){box(g,w,.85,.8,base||'#ffffff',x,0,z);box(g,w-.1,.5,.7,null,x,.85,z,{mat:toon({color:'#dff4ff',transparent:true,opacity:.3}),ol:.012});}
 /* 🕹️ the claw machine (its front faces +x). The cabinet is baked; the claw and the capsules move. */
-function clawAdd(K,x,z,gold,colour){const c=colour||(gold?'#ffcf3f':pick(['#ff7aa8','#7cc8ff','#b79cff','#7fdcb5','#ffb36b'])),g=new THREE.Group();
+function clawAdd(K,x,z,gold){const c=gold?'#ffcf3f':pick(['#ff7aa8','#7cc8ff','#b79cff','#7fdcb5','#ffb36b']),g=new THREE.Group();
   g.add(new THREE.Mesh(new THREE.SphereGeometry(.085,12,6,0,TAU,0,Math.PI/2),mat(c)));
   g.add(new THREE.Mesh(new THREE.SphereGeometry(.085,12,6,0,TAU,Math.PI/2,Math.PI/2),mat(gold?'#fff1b8':'#ffffff')));
   const b=new THREE.Mesh(new THREE.TorusGeometry(.085,.009,4,16),mat(gold?'#e0a92a':'#e8e3f2'));b.rotation.x=Math.PI/2;g.add(b);
   if(gold){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.032,0),mat('#ffffff'));s.scale.set(.6,1.5,.6);s.position.set(0,.13,0);g.add(s);}
   bake(g,false);   /* one piece per capsule (run 4, stage 3: three or four each; their number is random, so the Toy Store's count swung by up to 9 pieces between two loads) */
-  if(!colour)g.rotation.set(rand(-.5,.5),rand(0,TAU),rand(-.5,.5));g.position.set(x,K.fy,z);K.g.add(g);const cap={g,x,z,y:K.fy,gold:!!gold,col:c};K.caps.push(cap);return cap;}
+  g.rotation.set(rand(-.5,.5),rand(0,TAU),rand(-.5,.5));g.position.set(x,K.fy,z);K.g.add(g);const cap={g,x,z,y:K.fy,gold:!!gold,col:c};K.caps.push(cap);return cap;}
 function clawSpot(K){for(let k=0;k<300;k++){const x=K.mx+rand(-.37,.37),z=K.mz+rand(-.43,.43);if(x>K.mx+.12&&z>K.mz+.15)continue;if(K.caps.every(c=>Math.hypot(c.x-x,c.z-z)>.175))return[x,z];}return null;}
 function clawFill(K){for(let i=0;K.caps.length<14&&i<20;i++){const s=clawSpot(K);if(!s)break;clawAdd(K,s[0],s[1],i<2);}}
 function clawPose(K){K.gan.position.set(K.mx,1.97,K.z);K.car.position.set(K.x,1.97,K.z);const top=1.94,bot=K.y+.06,len=Math.max(.01,top-bot);K.cable.scale.y=len;K.cable.position.set(K.x,bot+len/2,K.z);K.head.position.set(K.x,K.y,K.z);for(const p of K.prongs)p.rotation.z=K.open;}
@@ -1811,7 +1776,7 @@ function buildToyStore(){const {L,sh,pr}=room('toys',1000,'#dff1ff','mint');
   box(pr,2.4,.55,1.5,'#7cc8ff',3.6,0,2.2);const tr=new THREE.Mesh(new THREE.TorusGeometry(.55,.03,6,32),mat('#3d2c5e'));tr.rotation.x=Math.PI/2;tr.scale.set(1.6,1,1);tr.position.set(3.6,.57,2.2);pr.add(tr);col(L,2.35,1.4,4.85,3.0);
   const train=new THREE.Group();L.dyn=new THREE.Group();L.g.add(L.dyn);L.dyn.add(train);train.position.set(3.6,.58,2.2);
   for(let i=0;i<3;i++){const car=new THREE.Group();train.add(car);box(car,.16,.12,.24,i?['#ffd45c','#5fd4b0'][i-1]:'#ff4d4d',0,.03,0,{ol:.01});if(!i){cyl(car,.03,.03,.1,'#3d2c5e',0,.15,.07,{seg:6,ol:false});box(car,.14,.1,.08,'#ff4d4d',0,.15,-.06,{ol:.01});}car.userData.i=i;}
-  L.train=train;buildClaw(L,sh,pr,-5.2,-1.75);bake(sh,false);bake(pr,true,0,null,1);return L;}
+  L.train=train;buildClaw(L,sh,pr,-5.2,-1.75);bake(sh,false);bake(pr,true);return L;}
 function buildBakery(){const {L,sh,pr}=room('bakery',1100,'#fff1d6','wood');
   glassCase(pr,0,-3.4,5,'#fff1d6');box(pr,1.1,.2,.6,'#c98f5e',2.0,0,-4.2);col(L,-2.6,-4.5,2.6,-2.95);   /* the case reaches the wall: no walking round behind it */
   for(let i=0;i<13;i++){const bx=-2.25+i*.375,k=i%4;
@@ -1820,17 +1785,17 @@ function buildBakery(){const {L,sh,pr}=room('bakery',1100,'#fff1d6','wood');
     else if(k===2)sph(pr,.09,'#d99a52',bx,.93,-3.4,{s:[1.6,.7,.8],ws:10,hs:6,ol:.01});
     else{sph(pr,.07,'#ffd6a8',bx,.92,-3.4,{ws:8,hs:6,ol:.01});sph(pr,.05,'#ffffff',bx,.98,-3.4,{s:[1,.5,1],ws:8,hs:6,ol:false});}}
   box(pr,1.6,1.8,1.0,'#c96b4f',4.6,0,-3.9);box(pr,.9,.6,.02,'#2e2347',4.6,.4,-3.39,{ol:false});box(pr,.7,.15,.02,'#ff8a2b',4.6,.45,-3.38,{ol:false});col(L,3.75,-4.5,5.45,-3.35);
-  box(pr,.08,1.6,2.4,'#c98f5e',-5.91,0,-1.0);for(let i=0;i<3;i++){box(pr,.5,.06,2.4,'#c98f5e',-5.7,.177+i*.5,-1.0);for(let j=0;j<4;j++)sph(pr,.09,'#d99a52',-5.6,.3+i*.5,-1.9+j*.6,{s:[.8,.7,1.6],ws:8,hs:6,ol:.01});}col(L,-6,-2.25,-5.4,.25);
+  box(pr,.5,1.6,2.4,'#c98f5e',-5.7,0,-1.0);for(let i=0;i<3;i++)for(let j=0;j<4;j++)sph(pr,.09,'#d99a52',-5.6,.3+i*.5,-1.9+j*.6,{s:[.8,.7,1.6],ws:8,hs:6,ol:.01});col(L,-6,-2.25,-5.4,.25);
   const mb=menuBoard(2.6,1.4,'Fresh today',[['🥐 Croissant',fpr('croissant')],['🥯 Bagel',fpr('bagel')],['🥨 Pretzel',fpr('pretzel')],['🥧 Apple pie',fpr('pie')],['🍰 Cake',fpr('cake')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.3,'#ffffff'],[-3.2,1.6,'#ff9ec4']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);seatAt(L,pr,tx-1.05,tz,Math.PI/2,WOOD);seatAt(L,pr,tx+1.05,tz,-Math.PI/2,WOOD);}
-  bake(sh,false);bake(pr,true,0,null,1);return L;}
+  bake(sh,false);bake(pr,true);return L;}
 function buildIceCream(){const {L,sh,pr}=room('icecream',1200,'#ffe8f6','pink');
   glassCase(pr,0,-3.4,5,'#ffffff');box(pr,1.1,.2,.6,'#e6e6ef',2.1,0,-4.2);col(L,-2.6,-4.5,2.6,-2.95);
   ['#ff9ec4','#8c5a3c','#ffe27a','#9fe8c8','#c7a6ff','#ffffff','#ffb36b','#a9dcff'].forEach((c,i)=>{const bx=-2.1+i*.6;cyl(pr,.14,.14,.12,'#e6e6ef',bx,.8,-3.4,{seg:12,ol:false});sph(pr,.13,c,bx,.92,-3.4,{s:[1,.5,1],ws:10,hs:6,ol:false});});
   cyl(pr,.3,.36,.12,'#ffffff',-5.0,0,-3.6,{seg:16});cone(pr,.42,1.3,'#d99a52',-5.0,.1,-3.6,{rx:Math.PI,seg:14});sph(pr,.42,'#ff9ec4',-5.0,1.72,-3.6,{ws:14,hs:10});sph(pr,.36,'#9fe8c8',-5.0,2.2,-3.6,{ws:14,hs:10});sph(pr,.3,'#ffe27a',-5.0,2.6,-3.6,{ws:14,hs:10});sph(pr,.08,'#ff4d4d',-5.0,2.94,-3.6,{ws:8,hs:6});   /* 🍦 the big cone stands on its tip in a little stand (it used to float upside down) */colC(L,-5.0,-3.6,.55);
   const mb=menuBoard(2.6,1.4,'Scoops!',[['🍦 Ice cream',fpr('icecream')],['🍨 Sundae',fpr('sundae')],['🍧 Ice pop',fpr('popsicle')],['🥤 Milkshake',fpr('milkshake')],['🍰 Ice cream cake',fpr('icecake')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.2,'#ffffff'],[-3.2,1.5,'#9fe8c8']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);seatAt(L,pr,tx-1.05,tz,Math.PI/2,'#ff9ec4');seatAt(L,pr,tx+1.05,tz,-Math.PI/2,'#ff9ec4');}
-  bake(sh,false);bake(pr,true,0,null,1);return L;}
+  bake(sh,false);bake(pr,true);return L;}
 function buildLibrary(){const {L,sh,pr}=room('library',1300,'#e8f0ff','dark');
   for(const x of[-3.6,-1.2,1.2,3.6])bookcase(pr,x,-4.22,0);col(L,-5,-4.5,5.1,-3.95);   /* (run 4, stage 3: the four bookcases touch, no slit of wall between the middle two) */
   for(const z of[-1.5,1.2]){bookcase(pr,-5.75,z,Math.PI/2);bookcase(pr,5.75,z,-Math.PI/2);}col(L,-6,-2.75,-5.5,2.45);col(L,5.5,-2.75,6,2.45);
@@ -1839,8 +1804,8 @@ function buildLibrary(){const {L,sh,pr}=room('library',1300,'#e8f0ff','dark');
   {const rg=buildFurn('rug','#c7a6ff');rg.position.set(-3.6,0,2.7);pr.add(rg);seatAt(L,pr,-4.3,2.5,.4,'#ffd45c','beanbag');seatAt(L,pr,-2.9,3.1,-.3,'#7cc8ff','beanbag');}
   box(pr,2.0,.9,.7,'#a8714a',4.4,0,2.0);box(pr,2.1,.06,.8,'#c98f5e',4.4,.9,2.0);col(L,3.35,1.6,5.45,2.4);
   const b1=signPlane('📚 Library: shh, we are reading!',4.6,.5,'#5fa8ff','#ffffff');b1.position.set(0,2.75,-4.42);L.g.add(b1);
-  for(const [x,z] of [[-3.7,-3.4],[-1.2,-3.4],[1.3,-3.4],[3.8,-3.4],[-4.9,-1.5],[4.9,-1.5],[-4.9,1.2],[4.9,1.2]])inter(L,{x,z,r:1.6,icon:'📖',label:'Read a book',act:readBook});
-  bake(sh,false);bake(pr,true,0,null,1.5);return L;}
+  for(const [x,z] of [[-3.7,-3.4],[-1.2,-3.4],[1.3,-3.4],[3.8,-3.4],[-4.9,-1.5],[4.9,-1.5]])inter(L,{x,z,r:1.6,icon:'📖',label:'Read a book',act:readBook});
+  bake(sh,false);bake(pr,true);return L;}
 /* 🏫 the school: you walk into a hallway with three classrooms (📐 Math, 📖 English, 🏛️ History) */
 const SUBJ={math:{n:'Math',i:'📐',ox:2200,wall:'#e6f3ff',c:'#5fa8ff',x:-3.8,pos:'left',board:'2 + 3 = 5      7 − 4 = 3      3 × 2 = 6'},
   english:{n:'English',i:'📖',ox:2300,wall:'#ffeaf3',c:'#ff7aa8',x:0,pos:'middle',board:'Aa  Bb  Cc      cat · dog · sun'},
@@ -1855,7 +1820,7 @@ function buildSchool(){const {L,sh,pr}=room('school',1400,'#fff6dc','wood');
     box(pr,.45,1.9,.58,c,s*5.75,0,z,{ol:.012});for(let k=0;k<3;k++)box(pr,.02,.02,.3,'#3d2c5e',s*5.52,1.62+k*.07,z,{ol:false});sph(pr,.03,'#ffffff',s*5.52,1.05,z-s*.18,{ws:6,hs:5,ol:false});}
   for(const s of[-1,1])col(L,s*5.5,-2.25,s*6,2.3);
   box(pr,1.9,1.2,.06,'#a8714a',3.4,.8,4.44);const nb=signPlane('📌 Fun facts!',1.7,1.0,'#fff6c8','#3d2c5e');nb.position.set(3.4,1.4,4.39);   /* 2 cm in front of its board (run 4, job 5) */nb.rotation.y=Math.PI;L.g.add(nb);
-  inter(L,{x:3.4,z:3.5,r:1.7,icon:'✏️',label:'Learn something new',act:()=>{if(!isDaytime()){SFX.no();toast('🌙 School is closed now. Learning starts again at 8:00 ☀️',3.6);return;}SFX.pop();toast('✏️ '+pick(BOOK_FACTS),4.6);if(cool('learn',3))addXP('read',4);}});
+  inter(L,{x:3.4,z:3.5,r:1.7,icon:'✏️',label:'Learn something new',act:()=>{if(!isDaytime()){SFX.no();toast('🌙 School is closed now. Learning starts again at 8:00 ☀️',3.6);return;}SFX.pop();toast('✏️ '+pick(BOOK_FACTS),4.6);if(cool('learn',3))addXP('read',4);qEvent('read');}});
   box(pr,2.0,.95,.5,'#a8714a',-3.4,0,4.15);box(pr,2.06,.05,.56,'#ffffff',-3.4,.95,4.15,{ol:.01});col(L,-4.45,3.85,-2.35,4.5);
   for(const [x,h] of [[-4.0,.34],[-3.4,.46],[-2.8,.3]]){cyl(pr,.07,.09,.06,'#ffc93c',x,1.0,4.15,{seg:10,ol:.008});cyl(pr,.025,.025,h*.4,'#ffc93c',x,1.06,4.15,{seg:6,ol:false});cyl(pr,.13,.07,h*.5,'#ffc93c',x,1.06+h*.4,4.15,{seg:12,ol:.01});}
   const tb=signPlane('🏆 Our trophies',1.4,.3,'#ffffff','#3d2c5e');tb.position.set(-3.4,1.95,4.42);tb.rotation.y=Math.PI;L.g.add(tb);
@@ -1887,11 +1852,11 @@ function buildClassrooms(){const glass=toon({color:'#9fd4f2',emissive:new THREE.
     const b=signPlane('🏰 Knights & castles',2.0,.5,'#fff6c8','#3d2c5e');b.position.set(-5.95,1.5,-2.5);b.rotation.y=Math.PI/2;L.g.add(b);}
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Back to the hallway',act:()=>leaveClass(id)});
   inter(L,{x:0,z:-1.85,r:1.7,icon:()=>tcHere(id)?'📚':'🪑',label:()=>tcHere(id)?'Sit down and start the lesson!':"The teacher's desk",pri:()=>tcHere(id),act:()=>tcDesk(id)});
-  L.kids=null;bake(sh,false);bake(pr,true,0,null,1);}}
+  L.kids=null;bake(sh,false);bake(pr,true);}}
 function buildFireStation(){const {L,sh,pr}=room('fire',1500,'#f6dcd6','concrete');
   fireTruck(pr,-2.6,-.9,0);col(L,-3.7,-3.6,-1.5,1.85);
   cyl(pr,.07,.07,3.3,'#e6e6ef',3.8,0,-2.6,{seg:10,ol:.012});const ring=new THREE.Mesh(new THREE.TorusGeometry(.4,.06,6,20),mat('#2e2347'));ring.rotation.x=Math.PI/2;ring.position.set(3.8,3.28,-2.6);pr.add(ring);colC(L,3.8,-2.6,.2);
-  inter(L,{x:3.8,z:-1.8,r:1.6,icon:'🚒',label:'Pretend to slide down the fire pole',act:()=>{SFX.whee();floatText('Wheee! 🚒',L.ox+3.8,1.8,L.oz-2.6,{h:.7});toast('Wheee! A pretend fire-pole slide! 🚒',2.8);qEvent('fire');}});
+  inter(L,{x:3.8,z:-1.8,r:1.6,icon:'🚒',label:'Slide down the fire pole',act:()=>{SFX.whee();floatText('Wheee! 🚒',L.ox+3.8,1.8,L.oz-2.6,{h:.7});toast('Zoooom! You slid down the fire pole! 🚒',2.8);qEvent('fire');}});
   for(let i=0;i<4;i++){const z=-1+i*.75;box(pr,.55,1.9,.6,'#ff6b6b',5.65,0,z);box(pr,.02,.5,.04,'#ffffff',5.36,1.1,z+.12,{ol:false});sph(pr,.2,'#ffd45c',5.65,2.05,z,{s:[1,.6,1.1],ws:10,hs:6,ol:.012});}col(L,5.3,-1.35,6,2.0);
   cyl(pr,.32,.32,.7,'#ff4d4d',5.6,1.2,-3.6,{rz:Math.PI/2,center:true,seg:16});col(L,5.2,-4.0,6,-3.2);
   box(pr,.62,.62,.05,'#d3262f',1.7,2.3,-4.45,{ol:.012});cyl(pr,.07,.07,.2,'#8f6244',1.7,2.3,-4.38,{rx:Math.PI/2,center:true,seg:6,ol:false});sph(pr,.28,'#ffd45c',1.7,2.3,-4.28,{s:[1,1,.6],ws:12,hs:8});inter(L,{x:1.7,z:-3.5,r:1.7,icon:'🔔',label:'Ring the bell',act:()=>{SFX.honk();floatText('🔔',L.ox+1.7,2.6,L.oz-4.1,{h:.6});toast('DING DING DING! 🔔',2.4);}});
@@ -1911,7 +1876,7 @@ function plateTex(t,bg,fg,w,h,fit){w=w||256;h=h||150;fit=fit||t;   /* fit: the t
 function plate(g,t,bg,fg,w,h,x,y,z,ry,two,fit){const M=new THREE.MeshBasicMaterial({map:plateTex(t,bg,fg,512,Math.round(512*h/w),fit)});
   for(const k of two?[0,1]:[0]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M);m.position.set(x,y,z);m.rotation.y=(ry||0)+k*Math.PI;g.add(m);}}
 function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=makeLoc('apt'+f,'in',1600+f*100,0,[-hx,-hz,hx,hz]),sh=new THREE.Group();L.g.add(sh);
-  const wm=mat(C.w),fm=toon({map:floorTex('wood')});fm.map.repeat.set(5,1.2);const cm=new THREE.MeshBasicMaterial({color:'#fffaf2'});
+  const wm=mat(C.w),fm=toon({map:floorTex('wood')});fm.map.repeat.set(5,1.2);const cm=mat('#f4ece2');   /* (owner 6 Dec: the ceiling glowed white at night) a ceiling takes the light like the walls */
   const flat=(w,d,x,z,m,y,down)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);p.rotation.x=down?Math.PI/2:-Math.PI/2;p.position.set(x,y||0,z);p.userData.keep=1;if(!down)p.receiveShadow=true;sh.add(p);};
   flat(15.1,D,-1.95,0,fm);flat(3.9,f>1?2.95:D,7.55,f>1?-.725:0,fm);
   flat(15.1,D,-1.95,0,cm,H,true);flat(3.9,f<3?2.95:D,7.55,f<3?.725:0,cm,H,true);
@@ -1922,7 +1887,7 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
   for(const x of[-6.5,-2,2.5]){cyl(sh,.42,.3,.16,'#ffffff',x,H-.16,0,{seg:16});sph(sh,.22,null,x,H-.2,0,{mat:GLOW,ol:false,ws:12,hs:8});}
   /* the 5 flats on this floor */
   for(let d=1;d<=5;d++){const [dx,side]=FLAT_POS[d-1],wz=side*hz,ry=side<0?0:Math.PI,num=f*10+d,dc=FLAT_DC[d-1];
-    doorAt(sh,dx,wz,ry,dc,false,true);plate(sh,String(num),'#ffffff','#3d2c5e',.5,.3,dx,1.98,wz-side*.1,ry);
+    doorAt(sh,dx,wz,ry,dc,false,true);plate(sh,String(num),'#ffffff','#3d2c5e',.42,.26,dx,1.95,wz-side*.095,ry);
     box(sh,1.0,.03,.6,'#c98f5e',dx,0,wz-side*.45,{ol:false});
     FLAT_SPOT[num]={x:L.ox+dx,z:L.oz+wz-side*.02,ry,dc,wc:C.w,sd:2.65,flat:num,wallT:.32,n:'flat '+num};
     inter(L,{x:dx,z:wz-side*1.1,r:1.5,icon:()=>mfDoor(f,d)?'🎩':dsFlat(num)&&!dlCarrying()?'🎨':'🚪',label:()=>mfDoor(f,d)?'Enter the Velvet Room (Mafia) 🎩':dlCarrying()?`Knock and deliver 🍕`:dsFlat(num)?'Go in and decorate 🎨':`Knock on door ${num}`,pri:()=>dlCarrying()||dsFlat(num)||mfDoor(f,d),act:()=>mfDoor(f,d)?mfEnter():knockFlat(f,d)});}
@@ -1931,14 +1896,14 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
   /* stairs going up (north side) */
   const wood='#d9a46c',swm={color:new THREE.Color(C.w)};   /* 🪜 the stairwells: hallway walls and a ceiling (they were a dark void with a floating lamp) */
   if(f<3){for(let i=0;i<12;i++)box(sh,.325,(i+1)*.25,1.45,wood,5.6+i*.325+.1625,0,-1.475,{ol:.012});
-    shaftAt(sh,3.9,3.2,1.45,7.55,H+1.6,-1.475,swm,'#fffaf2',1,0);stairEnd(sh,hx,1,H,H+3.2,-1.475,1.45,wm,1);cyl(sh,.3,.22,.12,'#ffffff',9.1,H+3.08,-1.475,{seg:14});sph(sh,.16,null,9.1,H+3.04,-1.475,{mat:GLOW,ol:false,ws:12,hs:8});
+    shaftAt(sh,3.9,3.2,1.45,7.55,H+1.6,-1.475,swm,'#fffaf2',1,0);stairEnd(sh,hx,1,H,H+3.2,-1.475,1.45,wm,1,1);cyl(sh,.3,.22,.12,'#ffffff',9.1,H+3.08,-1.475,{seg:14});sph(sh,.16,null,9.1,H+3.04,-1.475,{mat:GLOW,ol:false,ws:12,hs:8});
     for(let i=0;i<12;i+=2)box(sh,.05,.9,.05,'#ffffff',5.6+i*.325+.16,(i+1)*.25,-.78,{ol:false});
     box(sh,4.92,.07,.08,'#ffffff',7.55,.95+1.5,-.78,{rz:Math.atan2(3,3.9),center:true,ol:.01});
     plate(sh,`⬆️ Floor ${f+1}`,'#ffffff','#3d2c5e',1.0,.38,5.25,2.25,-1.475,-Math.PI/2,true);   /* low enough to show under the ceiling sign from the door */
     inter(L,{x:5.0,z:-1.4,r:1.5,icon:'⬆️',label:'Go up to floor '+(f+1),act:()=>climb(f,1)});}
   else{windowAt(sh,hx-.02,1.0,-1.475,-Math.PI/2,'#ffffff',1,1.25,{view:1});const pl=buildFurn('plant');pl.position.set(8.8,0,-1.6);sh.add(pl);const bn=buildFurn('sofa','#b79cff');bn.position.set(7.2,0,-1.75);bn.scale.setScalar(.8);sh.add(bn);}
   /* stairs going down (south side) */
-  if(f>1){shaftAt(sh,3.9,3.2,1.45,7.55,-1.6,1.475,swm,'#8f6b4c',0,0);stairEnd(sh,hx,1,-H,0,1.475,1.45,wm,1);
+  if(f>1){shaftAt(sh,3.9,3.2,1.45,7.55,-1.6,1.475,swm,'#8f6b4c',0,0);stairEnd(sh,hx,1,-H,0,1.475,1.45,wm,1,-1);
     for(let i=0;i<12;i++)box(sh,.325,3-(i+1)*.25,1.45,wood,5.6+i*.325+.1625,-3,1.475,{ol:.012});
     for(let i=0;i<5;i++)box(sh,.06,1.0,.06,'#ffffff',5.65+i*.95,0,.78,{ol:false});box(sh,3.9,.08,.1,'#ffffff',7.55,1.0,.78,{ol:.01});
     plate(sh,`⬇️ Floor ${f-1}`,'#ffffff','#3d2c5e',1.0,.38,5.25,2.25,1.475,-Math.PI/2,true);
@@ -1951,7 +1916,7 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
   else{windowAt(sh,-hx+.02,1.0,0,Math.PI/2,'#ffffff',1,1.25,{view:1});const pl=buildFurn('plant');pl.position.set(-8.9,0,1.6);sh.add(pl);}
 }
 /* 🎩 flat 31 in the apartments by the park is the Velvet Room, the Mafia club (4 Dec, owner); a delivery or decorating job there still wins */
-function mfDoor(f,d){return APT.b==='ap3'&&f===3&&d===1&&!(dlCarrying()&&S.dl.o.h===APT.b&&S.dl.o.flat===31)&&!dsFlat(31);}   /* (hunt r32 C04) a pizza for another address still lets you into the club */
+function mfDoor(f,d){return APT.b==='ap3'&&f===3&&d===1&&!dlCarrying()&&!dsFlat(31);}
 function buildApts(){for(let f=1;f<=3;f++){PANE_LV=f-1;buildAptFloor(f);}PANE_LV=0;}
 function buildPizzeria(){const {L,sh,pr}=room('pizza',1600,'#fff0e0','pizza');
   // the counter where you pick up pizzas
@@ -2008,7 +1973,7 @@ function buildPetShop(){
   cc(0,.3,1.75,0);   /* the play hill with the shop tree */
   cc(-4.6,-3.5,1.05,1);cc(4.4,-3.5,1.2,1);c1(-1.05,3.6,1.05,4.6,1);
   c1(-6.8,-4.8,-3.6,-2.9,2);c1(-2.4,-4.8,2.35,-2.1,2);c1(-6.55,2.65,-5.15,4.85,2);
-  bake(g,true,0,null,1);bake(pr,true);   /* (the whole room: few draws, like the old shop) */
+  bake(g,true);bake(pr,true);   /* (the whole room: few draws, like the old shop) */
   /* the animals at their spots: pens are small (a bed, a seat, a tub); y = where they stand; fixed = one spot and a move */
   const hill=(x,z)=>{const q=1-(x*x+((z-.3)/.85)**2)/(1.9*1.9);return q>0?.95*Math.sqrt(q):0;};
   L.pens=[{type:'dog',kinds:['dog','pug','pomchi','sausage'],x0:-5.0,x1:-2.9,z0:-3.3,z1:-2.2,fl:0,flat:1},{type:'cat',kinds:['cat','cat'],x0:3.4,x1:5.0,z0:-4.45,z1:-4.45,y:.48,fl:0},
@@ -2098,7 +2063,7 @@ function buildVet(){const t=VT,W=11,D=8,H=3.2,L=makeLoc('vet','in',4500,0,[-W/2,
   put(b,vetCoffee,3.4,2.3);colC(L,3.4,Z+2.3,1.25);
   for(const [x,n,w] of[[-1.6,'Room 1',1.4],[3.2,'Room 2: big pets',2.2]]){box(b,w+.12,.55,.06,t.deep,x,2.3,-D/2+.2,{ol:.01});const s=signPlane(n,w,.45,t.sun,t.deep);s.position.set(x,2.57,-D/2+.24);b.add(s);}
   {cyl(b,.03,.03,.55,t.deep,3.4,0,3.75,{seg:6,ol:.006});box(b,.9,.36,.05,t.deep,3.4,.55,3.75,{ol:.008});const s=signPlane('Staff',.8,.3,t.sun,t.deep);s.position.set(3.4,.73,3.72);s.rotation.y=Math.PI;b.add(s);}
-  for(const F of fls){bake(F.sh,false);bake(F.pr,true,0,null,1);}
+  for(const F of fls){bake(F.sh,false);bake(F.pr,true);}
   inter(L,{x:0,z:D/2-.7,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('vet')});
   inter(L,{x:-W/2+.9,z:-.6,r:1.6,icon:'⬆️',label:'Upstairs to Dr. Rūta',act:()=>hclimb(1)});inter(L,{x:-W/2+.9,z:Z+.6,r:1.6,icon:'⬇️',label:'Downstairs to the lobby',act:()=>hclimb(-1)});
   return L;}
@@ -2163,7 +2128,7 @@ function buildFarm(L){const T0=performance.now();FARM.L=L;L.bounds.x1=Math.min(L
       farmFoot(L,x+cx*Math.cos(ry)+cz*Math.sin(ry),z-cx*Math.sin(ry)+cz*Math.cos(ry),ry,w*.92,d*.92);}
     if(k==='farm.arch')for(const sd of[-1,1])farmCol(L,{cx:x+sd*3.05*Math.cos(ry),cz:z-sd*3.05*Math.sin(ry),cr:.35});
     if(k==='farm.stable')FARM.stables.push({x,z,ry,s});if(k==='farm.trough')FARM.troughs.push({x,z,ry});if(k==='farm.eggs')FARM.eggs={x,z};if(k==='farm.milk')FARM.milk={x,z};
-    if(k.startsWith('course.'))FARM.jumps[id]={x,z,ry,w:(k.startsWith('course.s.')?1.12:1.67)*s,d:(k.startsWith('course.o.')?.66:.12)*s};if(k.startsWith('flag.'))FARM.flags[k.slice(5)]={x,z};}
+    if(k.startsWith('course.'))FARM.jumps[id]={x,z,ry};if(k.startsWith('flag.'))FARM.flags[k.slice(5)]={x,z};}
   /* the free feed bucket (economy-farm-feed) by the cows' trough */
   {const t=FARM.troughs[0],m=packBuild('farm.bucket');m.root.position.set(t.x+.75,0,t.z+1.05);sg.add(m.root);FARM.bucket={x:t.x+.75,z:t.z+1.05};}
   bake(sg,true,160);
