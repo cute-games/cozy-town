@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 06:15 Vilnius
+- Codex: hunt round 27 done (5 finds), round 28 sent (shops and salon, Market Street, toy train and Castle hill, photographer job). Fix worker: batch 3 done, 11 of 12 taken; batch 4 sent (12).
+- Fixed: two friends can no longer book the same vet time; salon and dress-up cards no longer cover the customer or pet on a sideways phone; open shop card shows the right hours; 8 memory leaks freed; guest lamps switch without rebuilding the room.
+- Triangles saved: none this pass (no time left after the kit). Fix list: 88 open, 13 done this pass. Not taken: keep all chat photos (save would grow; your choice).
+- For the main chat: Mafia ghost "Vote time!", tied night picks, felt vote, darts midair.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (quick kit: no new fails vs main)
+
 ## Sun 6 Dec, 04:40 Vilnius
 - Codex: hunt round 26 done (6 finds), round 27 sent (vet and pet care, farm animals, library and cafe row, visiting a friend's house). Fix worker: batch 2 done and all 13 taken; batch 3 sent (12: card layouts on sideways iPhone, memory leaks, shop note, Photos chat).
 - Fixed: Calendar updates when the Pet Show closes and at midnight; duet note now under the buttons; Map "Places" readable in dark mode; friends stand on the beach pier; "Look out to sea" names only what you can see; plus 13 Codex fixes (what friends see: teacher, vet table, pizza box, swings, salon, stairs, claw, ducks, Duck Dock; horse rails; sheep path; late duet stars).
