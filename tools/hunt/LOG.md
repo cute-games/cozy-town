@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 02:20 Vilnius
+- Codex: round 23 done (stairs, side walk, Market, toy castle/train, farm shop, Christmas Square); round 24 sent (Zoo, Camp, home garden, club dance floor).
+- Fixed this pass: your stairs item: every staircase now ends in an open doorway onto a landing with a window; no more black half-view on middle floors.
+- Triangles saved: none kept. Market shelves -32.7k facing the door looked the same, but the kit allows only +10% pieces: undone, needs your OK.
+- Still open: grade 1s (gifts you can walk into, a friend's sidestep/sprint). For the main chat: Mafia tied night picks.
+- PR: https://github.com/cute-games/cozy-town/pull/97
+
 ## Sun 6 Dec, 00:52 Vilnius
 - Codex: round 22 done (Pet Shop, Toy Store, Pizzeria, decorating, Duck Dock); round 23 sent (stairs of every building, side-on walking, Market, Castle/train, farm shop, Christmas tree square).
 - Fixed this pass: Friends Go in the Pet Shop now lands on your friend's floor; claw capsules freed; sand patch centre walkable; second-floor card wording.
