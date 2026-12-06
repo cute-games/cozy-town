@@ -1337,8 +1337,13 @@ function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.bi
   houseFloors(L,n,W,D,H,WALL_M,FLOOR_M,false,'hdoor');
   inter(L,{x:0,z:HOMED-.7,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('home'),hdoor:1});
   inter(L,{x:HOMEGX,z:-HOMED+.7,r:1.8,icon:'🌱',label:'Go to your garden',act:()=>exitTo('home','back'),hdoor:1});
+  homeMirror(L);
   DOORS.home.inside=[0,HOMED-1.3,0];DOORS.homeback.inside=[HOMEGX,-HOMED+1.4,Math.PI];
   if(FLOOR_M.map)FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);}
+/* 🪞 the mirror by the front door (UI PHONE, 6 Dec; owner: "Change my look: a mirror at home AND an app on the phone"): look at it and tap to change your look */
+function homeMirror(L){const g=new THREE.Group();g.position.set(-1.45,0,HOMED-.04);g.rotation.y=Math.PI;
+  box(g,.6,1.46,.05,'#ffd45c',0,.5,0,{ol:.012});box(g,.48,1.32,.02,'#cfeaff',0,.57,.03,{ol:false});box(g,.07,.9,.004,'#ffffff',-.1,.78,.042,{ol:false,rz:.35});box(g,.04,.5,.004,'#ffffff',.02,1.0,.042,{ol:false,rz:.35});
+  L.fls[0].g.add(g);inter(L,{x:-1.45,z:HOMED-.9,y:1.25,r:1.5,icon:'🪞',label:'Change my look',act:()=>openCreator('edit'),hdoor:1});}
 /* the floor you stand on in your house: 0 = ground floor */
 const homeFl=()=>CUR===LOC.home?flOf(LOC.home,P.z):0;
 /* a floor as a place to decorate: the home with that floor's z and grid */

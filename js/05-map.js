@@ -445,33 +445,28 @@ function openPhone(app,chat){PH.app=app||null;PH.chat=chat||null;PH.jobs=false;i
 const phDate=()=>`${wdName()}${psLeft()?' · 🏆 Pet Show today!':''}`;
 /* 🕐 an open phone keeps its clock right: refreshed with the HUD clock */
 function phClock(){const ph=UI.open&&$('card').querySelector('.phone');if(!ph)return;const c=clockStr(S.time),set=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v;};
-  set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);set(ph.querySelector('.calic i'),c);set(ph.querySelector('.ph-date'),phDate());}
-function renderPhone(){if(PH.app==='map'){openMap();return;}if(MAPV.on)mapOff();hardCheck();const a=PH.app,q=S.q,ready=readyCount();let body='';
-  if(!a){body=`<div class="ph-clock">${clockStr(S.time)}</div><div class="ph-date">${phDate()}</div>
-    <div class="apps"><button class="app" data-a="phapp:msg"><span class="ic" style="background:#5fd4b0">💬</span>Messages${msgUnread()?`<span class="badge">${msgUnread()}</span>`:''}</button><button class="app" data-a="phapp:quest"><span class="ic" style="background:#ffd45c">🏆</span>Quest${ready?`<span class="badge">${ready}</span>`:''}</button>
-    <button class="app" data-a="phapp:skills"><span class="ic" style="background:#b79cff">⭐</span>Skills</button>
-    <button class="app" data-a="phapp:pets"><span class="ic" style="background:#7fdcb5">🐾</span>Pets</button>
-    <button class="app" data-a="phapp:map"><span class="ic" style="background:#7cc8ff">🗺️</span>Map</button>
-    <button class="app" data-a="phapp:mp"><span class="ic" style="background:#ff9ec4">👫</span>Friends${socAskN()?`<span class="badge">${socAskN()}</span>`:''}</button>
-    <button class="app" data-a="phapp:job"><span class="ic" style="background:#ffb36b">💼</span>Job${hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)||(S.job==='photo'&&S.pt&&S.pt.o)?'<span class="badge">!</span>':''}</button>
-    <button class="app" data-a="phapp:furn"><span class="ic" style="background:#ff9ec4">🛋️</span>Furniture</button>
-    <button class="app" data-a="phapp:cal"><span class="ic calic" aria-hidden="true"><b>${wdName().slice(0,3).toUpperCase()}</b><i class="tm">${clockStr(S.time)}</i></span>Calendar${psLeft()?'<span class="badge">!</span>':''}</button></div>`;}
-  else{const hd=(t)=>`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:" aria-label="Back to home screen">‹</button><h3>${t}</h3><span class="ph-coins">🪙 ${S.coins}</span></div>`;
-    if(a==='quest'){const tab=PH.tab,dr=Object.values(q.st).filter(s=>s.s==='ready').length,hr=Object.values(S.hard).filter(s=>s.s==='ready').length;
-      body=hd('🏆 Quest')+`<div class="ph-tabs"><button class="pill ${tab==='daily'?'on':''}" data-a="qtab:daily">📅 Daily${dr?' ('+dr+')':''}</button><button class="pill ${tab==='hard'?'on':''}" data-a="qtab:hard">🔥 Hard${hr?' ('+hr+')':''}</button></div>`;
-      if(tab==='daily')body+=`<p class="ph-sub">Sign up for a quest, do it, and get money!</p>`+q.list.filter(k=>getQ(k)).map(k=>qCard(getQ(k),q.st[k],k,false)).join('')+`<p class="ph-sub" style="margin-top:14px;text-align:center">Finish a quest and a brand new one shows up!</p>`;
-      else{const ord=k=>{const st=S.hard[k];return !st?2:st.s==='ready'?0:st.s==='on'?1:3;};body+=`<p class="ph-sub">Big challenges with big rewards! Finish one and a harder one pops up. 🔥</p>`+Object.keys(HARD).sort((a,b)=>ord(a)-ord(b)).map(k=>qCard(hq(k)||HARD[k],S.hard[k],k,true)).join('');}}
-    else if(a==='mp'){body=hd('👫 Friends')+mpPhone();}
+  set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);set(ph.querySelector('.uicoins'),'🪙 '+S.coins);set(ph.querySelector('.ph-date'),phDate());}
+function renderPhone(){if(PH.app==='map'){openMap();return;}if(PH.app==='me'){PH.app=null;ACT.mylook();return;}if(MAPV.on)mapOff();hardCheck();PH.shopIn=null;const a=PH.app==='furn'&&!dsHere()?'shop':PH.app,q=S.q;let body='';PH.app=a;   /* 📱 UI PHONE (6 Dec): the home screen and every app's header (uiphHome, uiphHd: no coins pill, the status bar has them) */
+  if(!a){body=uiphHome();}
+  else{const hd=uiphHd;
+    if(a==='quest'){const tab=PH.tab;
+      body=uiphQTabs(tab==='hard'?'hard':'daily');
+      if(tab==='daily')body+=q.list.filter(k=>getQ(k)).map(k=>qCard(getQ(k),q.st[k],k,false)).join('');
+      else{const ord=k=>{const st=S.hard[k];return !st?2:st.s==='ready'?0:st.s==='on'?1:3;};body+=Object.keys(HARD).sort((a,b)=>ord(a)-ord(b)).map(k=>qCard(hq(k)||HARD[k],S.hard[k],k,true)).join('');}}
+    else if(a==='mp'){body=hd('Contacts')+mpPhone();}
+    else if(a==='pp'){body=uiphPerson();}
+    else if(a==='bank'){body=uiphBank();}
+    else if(a==='shop'){body=uiphShop();}
     else if(SOCAPP[a]){body=SOCAPP[a]();}   /* 💌 a friend's thread, the world chat, a friend's card, the blocked list (25 Nov, js/08-hud.js) */
-    else if(a==='job'){const j=jobPhone();body=hd('💼 Job')+`<div class="ph-job" style="display:contents">${j}</div>`;PH.jobH=j;}
-    else if(a==='furn'){body=hd('🛋️ Furniture')+furnPhone();setTimeout(thumbFill,0);}
-    else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh"><span class="cav hcav" style="background:${C.c}">${C.av}</span>${C.h||C.n.split(' · ')[0]}</h3><span class="ph-coins">🪙 ${S.coins}</span></div>`:hd('💬 Messages'))+msgPhone();}
-    else if(a==='cal'){body=hd('🗓️ Calendar')+calBody();}
-    else if(a==='skills'){body=hd('⭐ Skills')+'<p class="ph-sub">Do things in town to level up your skills!</p>'+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
-      return`<div class="qcard"><div class="qtop"><span class="qi">${K.i}</span><div style="flex:1"><div class="qt">${K.n}</div><div class="qd">${K.how}</div></div><div class="sklv">Level<b>${s.lv}</b></div></div><div class="qfoot"><span class="qprog" style="max-width:none"><i style="width:${pct}%"></i></span><span class="qn">${s.lv>=MAXLV?'Max!':s.xp+'/'+need}</span></div></div>`;}).join('');}
-    else if(a==='vet'){body=`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:pets" aria-label="Back to my pets">‹</button><h3>🩺 Vet</h3><span class="ph-coins">🪙 ${S.coins}</span></div>`+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
-    else{body=hd('🐾 Pets')+(S.pets.map(d=>`<div class="ph-row"><span>${PET_TYPES[petKind(d)].icon} ${esc(d.name)}</span><span class="hearts">${hearts(clamp(Math.round(d.happy/20),0,5))}</span></div>`).join('')||'<p class="ph-sub">Visit the pet shop to adopt a pet!</p>')+(S.pets.length?'<div class="row"><button class="btn sky vetgo" data-a="phapp:vet">🩺 Book the vet</button></div>':'');}}
-  openPanel(`<div class="phone" role="dialog" aria-label="Phone"><div class="ph-status"><span>${clockStr(S.time)}</span><span>${PH.app?"":"🪙 "+S.coins}</span></div><div class="ph-screen">${body}</div><button class="ph-home" data-a="close" aria-label="Close phone"></button></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;}});if(SOCAPP[PH.app])socAfter();
+    else if(a==='job'){const j=jobPhone();body=uiphQTabs('job')+`<div class="ph-job" style="display:contents">${j}</div>`;PH.jobH=j;}
+    else if(a==='furn'){body=hd('Furniture','shop')+furnPhone();setTimeout(thumbFill,0);}
+    else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh"><span class="cav hcav" style="background:${C.c}">${C.av}</span>${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
+    else if(a==='cal'){body=hd('Calendar')+calBody();}
+    else if(a==='skills'){body=uiphQTabs('skills')+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
+      return`<div class="qcard"><div class="qtop"><span class="qi">${K.i}</span><div style="flex:1"><div class="qt">${K.n}</div></div><div class="sklv">Level<b>${s.lv}</b></div></div><div class="qfoot"><span class="qprog" style="max-width:none"><i style="width:${pct}%"></i></span><span class="qn">${s.lv>=MAXLV?'Max!':s.xp+'/'+need}</span></div></div>`;}).join('');}
+    else if(a==='vet'){body=hd('Vet','pets')+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
+    else{PH.app='pets';body=uiphPets();}}
+  openPanel(`<div class="phone uiph" role="dialog" aria-label="Phone"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uicoins">🪙 ${S.coins}</span></div><div class="ph-screen${PH.app?'':' uihs'}">${body}</div><button class="ph-home" data-a="uihome" aria-label="${PH.app?'Home screen':'Close phone'}"></button></div></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;}});if(SOCAPP[PH.app])socAfter();uiphFit();{const ph=document.querySelector('#card .uiph');if(ph)uiphSwipe(ph);}
   if(PH.app==='msg'&&PH.chat){const sc=document.querySelector('#card .ph-screen');if(sc){sc.scrollTop=sc.scrollHeight;const q=PH.jobs&&[...sc.querySelectorAll('.bub.them')].pop(),hd=sc.querySelector('.ph-hd');const l=q||[...sc.querySelectorAll('.bub')].pop();if(l){const t=l.getBoundingClientRect().top-sc.getBoundingClientRect().top-(hd?hd.offsetHeight:0)-6;if(q||t<0)sc.scrollTop+=t;}}}}   /* (run 4 finish: a newest message taller than the screen opens at its top: the thank-you photo's top was under the header on a sideways phone) */   /* (the job cards: from Rosie's question down, so on a short screen the first jobs are in view; run 4, stage 3) */
 function jobPhoneLive(){if(PH.app!=='job'||!phoneOpen())return;const b=document.querySelector('#card .ph-job');if(!b)return;const j=jobPhone();if(j!==PH.jobH){PH.jobH=j;b.innerHTML=j;}}   /* an open Job card follows a new booking and the pizza clock; the screen keeps its scroll (hunt r18 C02) */
 ACT.phapp=a=>{PH.app=a||null;PH.chat=null;PH.jobs=false;renderPhone();};

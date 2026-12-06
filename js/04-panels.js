@@ -1,7 +1,8 @@
 'use strict';
 /* ================= panels ================= */
-function openPanel(html,o={}){const p=$('panel'),fresh=p.hidden;p.classList.toggle('bottom',!!o.bottom);p.classList.toggle('side',!!o.side);$('card').className='card'+(o.cls?' '+o.cls:'');$('card').innerHTML=html;if(!KB.on){$('card').style.maxHeight='';delete $('card').dataset.mh;}p.hidden=false;if(fresh)$('card').scrollTop=0;   /* a card opened anew starts at its top (it used to keep the last card's scroll) */UI.open=true;UI.onClose=o.onClose||null;UI.lock=!!o.lock;
-  IN.joy.id=null;IN.joy.x=IN.joy.y=0;IN.look.id=null;$('joy').classList.remove('on');$('knob').style.transform='';$('actWrap').hidden=true;TQ.card=performance.now();TQ.cev=toastEv();try{toastFit(1);cardMore();}catch(e){}setTimeout(()=>{try{cardMore();}catch(e){}},350);}
+function openPanel(html,o={}){if(PH.shopIn&&!o.bottom&&!o.lock&&!o.side&&html.indexOf('class="phone')<0)[html,o]=uiphWrap(html,o);   /* 📱 a shop opened from the phone's Shop app stays inside the phone (UI PHONE, 6 Dec) */
+  const p=$('panel'),fresh=p.hidden;p.classList.toggle('bottom',!!o.bottom);p.classList.toggle('side',!!o.side);$('card').className='card'+(o.cls?' '+o.cls:'');$('card').innerHTML=html;if(!KB.on){$('card').style.maxHeight='';delete $('card').dataset.mh;}p.hidden=false;if(fresh)$('card').scrollTop=0;   /* a card opened anew starts at its top (it used to keep the last card's scroll) */UI.open=true;UI.onClose=o.onClose||null;UI.lock=!!o.lock;
+  IN.joy.id=null;IN.joy.x=IN.joy.y=0;IN.look.id=null;$('joy').classList.remove('on');$('knob').style.transform='';$('actWrap').hidden=true;TQ.card=performance.now();TQ.cev=toastEv();try{toastFit(1);cardMore();}catch(e){}setTimeout(()=>{try{cardMore();}catch(e){}},350);if(PH.shopIn)uiphFit();}
 /* ⬇️ a card taller than the screen shows a little bouncing arrow at its bottom until you scroll to the end (the clothes maker: a soft fade over its "That's me!" bar).
    The arrow sits on the card's edge, half outside (the right edge, or the bottom edge on a narrow screen), next to the buttons and words instead
    of on them (it used to cover a button's corner) */
@@ -265,12 +266,12 @@ ACT.nbuy=(sh,i)=>{if(typeof sh==='string'&&sh.includes(':')){const p=sh.split(':
   L[+i]=niMake(sh,L);NEWPOP=sh+i;setTimeout(()=>{NEWPOP=null;},1400);setTimeout(()=>popText('✨ Something new popped up!'),350);change();
   if(sh==='clothes')openClothes();else if(sh==='home')renderCatalog();else openShop(sh);};
 /* bag */
-function openBag(){const foods=Object.keys(S.bag).filter(k=>S.bag[k]>0);
-  openPanel(`<div class="hd"><h2>🎒 My bag</h2><div class="chip">🪙 <b>${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
-    <div class="row" style="margin:0 0 12px"><button class="btn lilac" data-a="mylook">👗 Change my look</button></div>${storeWaiting()?`<p class="note">${cozierLine(storeWaiting())} Tap 🛋️ at home, then 🛍️ Shop → 📦 My stuff.</p>`:''}
-    ${foods.length?`<p class="note">Tap food to eat it.</p><div class="grid" style="margin-top:8px">${foods.map(k=>{const it=itemInfo(k);return`<button class="it" data-a="eat:${k}"><span class="em">${it.i}</span><span>${it.n}</span><span class="have">×${S.bag[k]}</span></button>`;}).join('')}</div>`:'<p class="line">Your bag is empty. The market and the café have yummy food!</p>'}
-    <div class="sec">Friends</div>${FRIENDS.filter(f=>frSt(f.id).met).map(f=>`<div class="opt"><span>${esc(f.name)}</span><span class="hearts" style="position:static">${hearts(heartsOf(f.id))}</span></div>`).join('')||'<p class="note">Say hi to the kids in town to make friends!</p>'}
-    <div class="sec">Pets</div>${S.pets.map(d=>`<div class="opt"><span>${PET_TYPES[petKind(d)].icon} ${esc(d.name)}</span><span class="hearts" style="position:static">${hearts(clamp(Math.round(d.happy/20),0,5))}</span></div>`).join('')||'<p class="note">Visit the pet shop to adopt a pet!</p>'}`);}
+/* 🎒 the backpack (UI PHONE, 6 Dec; owner: "only stuff you carry on you"): a fixed grid of slots with count badges, in the phone's frame style.
+   Friends' and pets' hearts are in the phone (Contacts, Pets), the look in the phone's Me app and the mirror at home */
+const BAG_ORD=k=>FOODS[k]?0:PET_FOODS.includes(k)?1:PET_ITEMS[k]?2:k.startsWith('seed_')?3:4;
+function openBag(){const L=Object.keys(S.bag).filter(k=>S.bag[k]>0&&itemInfo(k)).sort((a,b)=>BAG_ORD(a)-BAG_ORD(b)),n=Math.max(20,Math.ceil(L.length/5)*5);
+  const slots=L.map(k=>{const it=itemInfo(k);return`<button class="uislot" data-a="eat:${k}" aria-label="${esc(it.n)}, ${S.bag[k]}"><span class="em">${it.i}</span><span class="uislot-n">${esc(it.n)}</span><b class="uicnt">${S.bag[k]}</b></button>`;}).join('')+'<span class="uislot e"></span>'.repeat(n-L.length);
+  openPanel(`<div class="uibag" role="dialog" aria-label="Backpack"><div class="uibag-hd"><b>Backpack</b><button class="btn x" data-a="close" aria-label="Close">✕</button></div><div class="uibag-grid">${slots}</div></div>`,{cls:'bagcard'});uiphFit();}
 ACT.eat=k=>{const it=itemInfo(k);if(!FOODS[k]){toast(k==='petfood'||k==='catfood'||k==='bunnyfood'?'That\'s for your pets! Look at a pet and tap Feed. 🐾':k.startsWith('seed_')?'Plant these in your garden behind your house! 🌱':PET_ITEMS[k]?'That\'s for your pet! Look at your pet to use it. 🐾':'Look at your pet and tap 🎾 Play!');return;}
   if(S.hunger>=99){toast("You're full! Save it for later.");return;}S.bag[k]--;S.hunger=Math.min(100,S.hunger+it.f);SFX.eat();toast('Yum! '+it.i);qEvent('eat');qEvent('eat:'+k);doneTask('eat');change();openBag();};
 

@@ -924,13 +924,12 @@ function dcardBig(){const o=S.ds&&S.ds.o;if(!o){openPhone('job');return;}const T
 const DS_ALL=[...new Set([...BUY_FURN.filter(k=>k!=='petbed'&&k!=='xmastree'&&k!=='shellshelf'),...DS_TOYS,...FLOWER_SHOP])];
 function furnPhone(){
   if(dsHere()){const o=S.ds.o,T=dsTheme(o),tile=(t,c)=>`<button class="fit" data-a="fpick:${t}:${c||''}"><img data-th="${t}|${c||''}" alt=""><span class="em">${FURN[t].i}</span>${c?`<i class="swc" style="background:${c}" aria-hidden="true"></i>`:''}<span>${esc(FURN[t].n)}</span></button>`;
-    return`<p class="ph-sub">✨ Everything is <b>free</b> for your job! Tap something to put it in the room.</p><div class="fsec">${T.e} Ideas for ${esc(dsWho(o).nm)}</div><div class="fgrid">${dsTray(T).map(([t,c])=>tile(t,c)).join('')}</div>
+    return`<div class="fsec">${T.e} Ideas for ${esc(dsWho(o).nm)} · <b>Free</b></div><div class="fgrid">${dsTray(T).map(([t,c])=>tile(t,c)).join('')}</div>
       ${PH.all?`<div class="fsec">All furniture</div><div class="fgrid">${DS_ALL.flatMap(t=>FURN[t]?(FURN[t].cols||['']).map(c=>[t,c]):[]).map(([t,c])=>`<button class="fit e" data-a="fpick:${t}:${c}"><span class="em">${FURN[t].i}</span>${c?`<i class="swc" style="background:${c}"></i>`:''}<span>${esc(FURN[t].n)}</span></button>`).join('')}</div>`:`<div class="row"><button class="btn white" data-a="fall">🔎 Show all furniture</button></div>`}`;}
-  return`<p class="ph-sub">Buy furniture for <b>your own house</b> here. When you decorate for a client, everything is <b>free</b>!&nbsp;🎨</p><div class="row"><button class="btn butter" data-a="fhome">🛍️ Shop for my house</button></div>`;}
+  return'';}   /* (UI PHONE, 6 Dec: shopping for your own house is in the phone's Shop app, Furniture) */
 ACT.fpick=a=>{const i=a.indexOf(':'),t=i<0?a:a.slice(0,i),c=i<0?'':a.slice(i+1);if(!FURN[t]||!dsHere())return;closePanel();if(!DECO.on)decoStart();if(DECO.placing)decoCancel();
   startPlacing({u:uid(),t,c:c||null,x:0,z:0,r:0});toast('Look where it should go, then tap ✅ Put it here',2.8);};
 ACT.fall=()=>{PH.all=!PH.all;renderPhone();};
-ACT.fhome=()=>{closePanel();openCatalog('buy');};
 
 /* 🎓 the designer tips: pictures that move, hardly any reading */
 let DTUT=null,dtutT=0;
@@ -992,7 +991,7 @@ function jobTick(dt){
   if(HELD&&!CUT){HELD.visible=!!(o&&o.st==='carry')&&!DECO.on&&!CR&&CUR.id!=='studio';if(HELD.visible)heldFit();}
 }
 function jobPhone(){let h;
-  if(!S.job)return`<p class="ph-sub">You don't have a job yet! Message <b>Rosie</b> or find her in town to pick one. 💬</p><div class="row"><button class="btn mint" data-a="phchat:ro">💬 Message Rosie</button><button class="btn white" data-a="findrosie">📍 Find Rosie</button></div>`;
+  if(!S.job)return`<div class="row"><button class="btn mint" data-a="phchat:ro">Message Rosie</button><button class="btn white" data-a="findrosie">Find Rosie</button></div>`;   /* (UI PHONE, 6 Dec: no hint lines) */
   const J=JOBS[S.job];h=`<div class="qcard"><div class="qtop"><span class="qi">${J.i}</span><div><div class="qt">${J.n}</div><div class="qd">${J.d}</div></div></div></div>`;
   if(S.job==='delivery'){const d=dl(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${dlMax()}</b> pizzas delivered<br>🕛 ${PZ_TIME} 🍕</p><div class="qcard"><div class="qtop"><span class="qi">🌟</span><div><div class="qt">Pizza stars: ${starsH(dlStars())}</div><div class="qd"><b>${STAR_T[dlStars()]}</b> · <b>${dlPay()} 🪙</b> for every pizza! Extra pizzas: <b>${dlHalf()} 🪙</b>. Be fast for ⭐ RARE customers to win stars. More stars = more coins!</div></div></div></div>`;
     if(o){const H=HOUSE(o.h);h+=`<div class="qcard"><div class="qtop"><span class="qi">🍕</span><div><div class="qt">${o.r?'⭐ RARE · ':''}${esc(oWho(o).nm)}: ${o.pz} pizza</div><div class="qd">${o.st==='wait'?'Pick it up at the Pizzeria first!':`Take it to the <b>${esc(H.n)}</b>${o.flat?', flat <b>'+o.flat+'</b>':''}. ${o.left>0?'⏱️ '+mmss(o.left):'⏰ Late!'}`}</div></div></div></div>`;}
@@ -1012,7 +1011,7 @@ function jobPhone(){let h;
   if(S.job==='hair'){const d=hs();h+=`<p class="ph-sub">Today: <b>${d.done} / ${HS_MAX}</b> customers<br>💰 <b>${HS_PAY[1]}–${HS_PAY[5]} 🪙</b> a customer: more ⭐ = more coins!</p>
     <p class="ph-sub">${d.done>=HS_MAX?'🌟 All customers done today! More tomorrow.':!isDaytime()?workAt()+' The salon is open from 8:00 to 20:00.':'✂️ Go to the Hair Salon on the west road. Customers come in and sit in your chair!'}</p>
     <div class="row"><button class="btn butter" data-a="nav:salon">📍 Show me the salon</button><button class="btn white" data-a="hstutgo">📖 Tips</button></div>`;}
-  return h+`<p class="ph-sub" style="margin-top:14px">Want a different job? Message Rosie!</p><div class="row"><button class="btn white" data-a="phchat:ro">💬 Message Rosie</button></div>`;}
+  return h+`<div class="row"><button class="btn white" data-a="phchat:ro">Change job</button></div>`;}
 
 /* intro */
 let INTRO=0;const ROSIE=()=>FRIEND_ACTORS[0];
