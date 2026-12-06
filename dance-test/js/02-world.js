@@ -235,7 +235,7 @@ function buildSalon(){const L=makeLoc('salon','in',4100,0,[-6,-4.5,6,4.5]);const
   const s1=signPlane('✂ Hair Salon',3.4,.7,'#ff9ec4','#ffffff');s1.position.set(0,2.75,-4.44);L.g.add(s1);
   const s2=signPlane('💇 Long · Bob · Ponytail',2.8,.5,'#ffffff','#3d2c5e');s2.position.set(5.94,2.2,2.25);s2.rotation.y=-Math.PI/2;L.g.add(s2);   /* past the window's curtain (run 4, job 5: the curtain's top crossed the posters' end) */
   const s3=signPlane('🌀 Bun · Pigtails · Curly',2.8,.5,'#ffffff','#3d2c5e');s3.position.set(5.94,1.55,2.25);s3.rotation.y=-Math.PI/2;L.g.add(s3);
-  bake(sh,false);bake(pr,true);
+  bake(sh,false);bake(pr,true,0,null,1);
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('salon')});
   inter(L,{x:-2.4,z:-.6,r:2.4,icon:'✂️',hs:1,label:()=>HS.cust&&HS.cust.sat?'Do '+HS.cust.name+"'s hair":'Your salon chair',act:()=>{if(HS.cust&&HS.cust.sat)hsCard();else{SFX.tap();toast(S.job==='hair'?(hs().done>=HS_MAX?`🌟 All ${HS_MAX} customers done today!`:!isDaytime()?`Customers come from ${DAY_ON}:00 ☀️`:'A customer will come in soon! ✂️'):'Want to work here? Ask Rosie for the ✂️ Hairstylist job!',3.2);}}});
   return L;}
@@ -1660,7 +1660,7 @@ function buildMarket(){
   box(pr,3,1.0,.8,'#ff9ec4',4.9,0,2.0);box(pr,3.1,.08,.9,'#ffffff',4.9,1.0,2.0);box(pr,.6,.35,.45,'#7cc8ff',5.6,1.08,1.9,{rx:-.2});col(L,3.35,1.55,6.45,2.45);
   box(pr,1.6,.9,.9,'#ffffff',6.1,0,-1.6);box(pr,1.5,.1,.8,'#bfe6ff',6.1,.9,-1.6,{ol:false});for(let k=0;k<6;k++)sph(pr,.08,['#ffc9dc','#fff1b8','#c9f2e3'][k%3],5.6+(k%3)*.3,.95,-1.8+(k>2?.3:0),{ws:8,hs:6,ol:.012});col(L,5.25,-2.1,7,-1.1);
   const s1=signPlane('Fresh & yummy!',3,.6,'#ff7aa8','#ffffff');s1.position.set(0,2.85,-4.94);L.g.add(s1);
-  bake(sh,false);bake(pr,true);
+  bake(sh,false);bake(pr,true,0,null,1);
   inter(L,{x:0,z:4.3,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('market')});
   for(const [x,z] of [[-4.4,-3.6],[0,-3.6],[4.4,-3.6],[-5.6,-.6],[-.6,1.3],[6.1,-.6]])inter(L,{x,z,r:1.9,icon:'🛒',label:'Shop for food',act:()=>openShop('market')});
   return L;
@@ -1717,7 +1717,7 @@ function buildCafe(){
     const v=buildFurn('flowers',pick(['#ff7aa8','#ffd45c','#b79cff']));v.position.set(tx,.77,tz);v.scale.setScalar(.6);pr.add(v);
     cyl(pr,.015,.015,.6,'#3d2c5e',tx,2.7,tz,{seg:5,ol:false});cone(pr,.3,.28,'#ff8a6b',tx,2.45,tz,{seg:14,ol:.015});sph(pr,.1,null,tx,2.45,tz,{mat:GLOW,ol:false,ws:10,hs:8});}
   for(const [x,z] of [[5.3,3.7],[-5.3,3.7],[5.3,-3.9]]){const p=new THREE.Group();p.position.set(x,0,z);p.scale.setScalar(1.6);pr.add(p);FURN.plant.b(p);colC(L,x,z,.4);}
-  bake(sh,false);bake(pr,true);
+  bake(sh,false);bake(pr,true,0,null,1);
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('cafe')});
   for(const [x,z] of [[-3.3,-2.3],[-.6,-2.3]])inter(L,{x,z,r:1.8,icon:'☕',label:'Order food',act:()=>openShop('cafe')});
   return L;
@@ -1811,7 +1811,7 @@ function buildToyStore(){const {L,sh,pr}=room('toys',1000,'#dff1ff','mint');
   box(pr,2.4,.55,1.5,'#7cc8ff',3.6,0,2.2);const tr=new THREE.Mesh(new THREE.TorusGeometry(.55,.03,6,32),mat('#3d2c5e'));tr.rotation.x=Math.PI/2;tr.scale.set(1.6,1,1);tr.position.set(3.6,.57,2.2);pr.add(tr);col(L,2.35,1.4,4.85,3.0);
   const train=new THREE.Group();L.dyn=new THREE.Group();L.g.add(L.dyn);L.dyn.add(train);train.position.set(3.6,.58,2.2);
   for(let i=0;i<3;i++){const car=new THREE.Group();train.add(car);box(car,.16,.12,.24,i?['#ffd45c','#5fd4b0'][i-1]:'#ff4d4d',0,.03,0,{ol:.01});if(!i){cyl(car,.03,.03,.1,'#3d2c5e',0,.15,.07,{seg:6,ol:false});box(car,.14,.1,.08,'#ff4d4d',0,.15,-.06,{ol:.01});}car.userData.i=i;}
-  L.train=train;buildClaw(L,sh,pr,-5.2,-1.75);bake(sh,false);bake(pr,true);return L;}
+  L.train=train;buildClaw(L,sh,pr,-5.2,-1.75);bake(sh,false);bake(pr,true,0,null,1);return L;}
 function buildBakery(){const {L,sh,pr}=room('bakery',1100,'#fff1d6','wood');
   glassCase(pr,0,-3.4,5,'#fff1d6');box(pr,1.1,.2,.6,'#c98f5e',2.0,0,-4.2);col(L,-2.6,-4.5,2.6,-2.95);   /* the case reaches the wall: no walking round behind it */
   for(let i=0;i<13;i++){const bx=-2.25+i*.375,k=i%4;
@@ -1823,14 +1823,14 @@ function buildBakery(){const {L,sh,pr}=room('bakery',1100,'#fff1d6','wood');
   box(pr,.08,1.6,2.4,'#c98f5e',-5.91,0,-1.0);for(let i=0;i<3;i++){box(pr,.5,.06,2.4,'#c98f5e',-5.7,.177+i*.5,-1.0);for(let j=0;j<4;j++)sph(pr,.09,'#d99a52',-5.6,.3+i*.5,-1.9+j*.6,{s:[.8,.7,1.6],ws:8,hs:6,ol:.01});}col(L,-6,-2.25,-5.4,.25);
   const mb=menuBoard(2.6,1.4,'Fresh today',[['🥐 Croissant',fpr('croissant')],['🥯 Bagel',fpr('bagel')],['🥨 Pretzel',fpr('pretzel')],['🥧 Apple pie',fpr('pie')],['🍰 Cake',fpr('cake')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.3,'#ffffff'],[-3.2,1.6,'#ff9ec4']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);seatAt(L,pr,tx-1.05,tz,Math.PI/2,WOOD);seatAt(L,pr,tx+1.05,tz,-Math.PI/2,WOOD);}
-  bake(sh,false);bake(pr,true);return L;}
+  bake(sh,false);bake(pr,true,0,null,1);return L;}
 function buildIceCream(){const {L,sh,pr}=room('icecream',1200,'#ffe8f6','pink');
   glassCase(pr,0,-3.4,5,'#ffffff');box(pr,1.1,.2,.6,'#e6e6ef',2.1,0,-4.2);col(L,-2.6,-4.5,2.6,-2.95);
   ['#ff9ec4','#8c5a3c','#ffe27a','#9fe8c8','#c7a6ff','#ffffff','#ffb36b','#a9dcff'].forEach((c,i)=>{const bx=-2.1+i*.6;cyl(pr,.14,.14,.12,'#e6e6ef',bx,.8,-3.4,{seg:12,ol:false});sph(pr,.13,c,bx,.92,-3.4,{s:[1,.5,1],ws:10,hs:6,ol:false});});
   cyl(pr,.3,.36,.12,'#ffffff',-5.0,0,-3.6,{seg:16});cone(pr,.42,1.3,'#d99a52',-5.0,.1,-3.6,{rx:Math.PI,seg:14});sph(pr,.42,'#ff9ec4',-5.0,1.72,-3.6,{ws:14,hs:10});sph(pr,.36,'#9fe8c8',-5.0,2.2,-3.6,{ws:14,hs:10});sph(pr,.3,'#ffe27a',-5.0,2.6,-3.6,{ws:14,hs:10});sph(pr,.08,'#ff4d4d',-5.0,2.94,-3.6,{ws:8,hs:6});   /* 🍦 the big cone stands on its tip in a little stand (it used to float upside down) */colC(L,-5.0,-3.6,.55);
   const mb=menuBoard(2.6,1.4,'Scoops!',[['🍦 Ice cream',fpr('icecream')],['🍨 Sundae',fpr('sundae')],['🍧 Ice pop',fpr('popsicle')],['🥤 Milkshake',fpr('milkshake')],['🍰 Ice cream cake',fpr('icecake')]]);mb.position.set(0,2.3,-4.44);L.g.add(mb);
   for(const [tx,tz,c] of [[3.4,1.2,'#ffffff'],[-3.2,1.5,'#9fe8c8']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);seatAt(L,pr,tx-1.05,tz,Math.PI/2,'#ff9ec4');seatAt(L,pr,tx+1.05,tz,-Math.PI/2,'#ff9ec4');}
-  bake(sh,false);bake(pr,true);return L;}
+  bake(sh,false);bake(pr,true,0,null,1);return L;}
 function buildLibrary(){const {L,sh,pr}=room('library',1300,'#e8f0ff','dark');
   for(const x of[-3.6,-1.2,1.2,3.6])bookcase(pr,x,-4.22,0);col(L,-5,-4.5,5.1,-3.95);   /* (run 4, stage 3: the four bookcases touch, no slit of wall between the middle two) */
   for(const z of[-1.5,1.2]){bookcase(pr,-5.75,z,Math.PI/2);bookcase(pr,5.75,z,-Math.PI/2);}col(L,-6,-2.75,-5.5,2.45);col(L,5.5,-2.75,6,2.45);
@@ -2008,7 +2008,7 @@ function buildPetShop(){
   cc(0,.3,1.75,0);   /* the play hill with the shop tree */
   cc(-4.6,-3.5,1.05,1);cc(4.4,-3.5,1.2,1);c1(-1.05,3.6,1.05,4.6,1);
   c1(-6.8,-4.8,-3.6,-2.9,2);c1(-2.4,-4.8,2.35,-2.1,2);c1(-6.55,2.65,-5.15,4.85,2);
-  bake(g,true);bake(pr,true);   /* (the whole room: few draws, like the old shop) */
+  bake(g,true,0,null,1);bake(pr,true);   /* (the whole room: few draws, like the old shop) */
   /* the animals at their spots: pens are small (a bed, a seat, a tub); y = where they stand; fixed = one spot and a move */
   const hill=(x,z)=>{const q=1-(x*x+((z-.3)/.85)**2)/(1.9*1.9);return q>0?.95*Math.sqrt(q):0;};
   L.pens=[{type:'dog',kinds:['dog','pug','pomchi','sausage'],x0:-5.0,x1:-2.9,z0:-3.3,z1:-2.2,fl:0,flat:1},{type:'cat',kinds:['cat','cat'],x0:3.4,x1:5.0,z0:-4.45,z1:-4.45,y:.48,fl:0},
@@ -2098,7 +2098,7 @@ function buildVet(){const t=VT,W=11,D=8,H=3.2,L=makeLoc('vet','in',4500,0,[-W/2,
   put(b,vetCoffee,3.4,2.3);colC(L,3.4,Z+2.3,1.25);
   for(const [x,n,w] of[[-1.6,'Room 1',1.4],[3.2,'Room 2: big pets',2.2]]){box(b,w+.12,.55,.06,t.deep,x,2.3,-D/2+.2,{ol:.01});const s=signPlane(n,w,.45,t.sun,t.deep);s.position.set(x,2.57,-D/2+.24);b.add(s);}
   {cyl(b,.03,.03,.55,t.deep,3.4,0,3.75,{seg:6,ol:.006});box(b,.9,.36,.05,t.deep,3.4,.55,3.75,{ol:.008});const s=signPlane('Staff',.8,.3,t.sun,t.deep);s.position.set(3.4,.73,3.72);s.rotation.y=Math.PI;b.add(s);}
-  for(const F of fls){bake(F.sh,false);bake(F.pr,true);}
+  for(const F of fls){bake(F.sh,false);bake(F.pr,true,0,null,1);}
   inter(L,{x:0,z:D/2-.7,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('vet')});
   inter(L,{x:-W/2+.9,z:-.6,r:1.6,icon:'⬆️',label:'Upstairs to Dr. Rūta',act:()=>hclimb(1)});inter(L,{x:-W/2+.9,z:Z+.6,r:1.6,icon:'⬇️',label:'Downstairs to the lobby',act:()=>hclimb(-1)});
   return L;}

@@ -102,13 +102,13 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r22 C02 Pet a friend's pet through the Pet Shop floors | 1 | bug | hunt loop | DONE 2026120604 (same storey only) |
 | r22 B01 claw idle for watchers, B04 ducks feed only for the feeder, B03 shoes in the Duck Dock deck for watchers | 1 | bug | hunt loop | DONE 2026120606: r22 B01/B04/B03 (Codex batch 2) |
 | r18 A02 fade edges still draw while opaque | 1 | lag/leak | hunt loop | OPEN |
-| r23 A01 Market draws all 31.8k shelf triangles facing the door | 1 (lag) | bug | hunt loop | OPEN |
+| r23 A01 Market draws all 31.8k shelf triangles facing the door | 1 (lag) | bug | hunt loop | DONE 2026120619 (batch 12: bake clip, no new pieces) |
 | r23 A02 town distant scenery 73k tris mostly off-screen | 1 (lag) | bug | hunt loop | OPEN |
 | r23 B04 Christmas Square gifts walk-through | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): presents solid |
 | r23 B05 sidestep seen by friends as a forward walk; B06 sprint seen with walk step rate | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
 | r24 A01 shoreline 20k tris mostly off-screen at the camp, r24 A02 Pet Shop shell 33.9k off-screen | 1 (lag) | bug | hunt loop | OPEN |
 | r23 A01 Market, r23 A02 far scenery | 1 (lag) | bug | hunt loop | OPEN |
-| r23 B04 gifts, B05 sidestep, B06 sprint (watcher view) | 1 | bug | hunt loop | B04 DONE 2026120618 (batch 11: friends kept outside the Christmas gifts); B05/B06 OPEN (batch 12) |
+| r23 B04 gifts, B05 sidestep, B06 sprint (watcher view) | 1 | bug | hunt loop | B04 DONE 2026120618 (batch 11: friends kept outside the Christmas gifts); B05/B06 DONE (batch 12 recheck: already fixed) |
 | r25 C01 bus timetable misses a 4th (Welcome Bus) day | 2 | bug | hunt loop | DONE 2026120605 (whole week listed) |
 | r25 C02 Driver Dot says the free return ends 12:00 | 2 | bug | hunt loop | DONE 2026120605 (says the real time) |
 | r25 C03 Chef's Ciao! card opens over a dance | 2 | bug | hunt loop | DONE 2026120605 (waits until the dance and its score screen are over) |
@@ -128,8 +128,8 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r27 C01 two friends book the same vet time at once | 2 | bug | hunt loop | DONE (stamp 2026120607): the smaller player id keeps it on both screens, the other is told and picks again |
 | r27 B01 guest stays seated in midair when the host moves the sofa | 1 | bug | Codex fix worker | DONE 2026120608 (Codex batch 4) |
 | r27 B02 friends do not see the cow/hen/pig feeding | 1 | bug | Codex fix worker | DONE 2026120608 (Codex batch 4: cows, pigs, hens on the shared clock) |
-| r27 A01 vet lobby/upstairs furniture 11.5k/7.2k tris off-screen facing the exit | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
-| r27 A02 Café/Bakery/Ice Cream furniture 4.5-11.7k tris off-screen facing the exit | 1 (lag) | lag | hunt loop | OPEN (same: adds pieces) |
+| r27 A01 vet lobby/upstairs furniture 11.5k/7.2k tris off-screen facing the exit | 1 (lag) | lag | hunt loop | DONE 2026120619 (batch 12: bake clip, no new pieces) |
+| r27 A02 Café/Bakery/Ice Cream furniture 4.5-11.7k tris off-screen facing the exit | 1 (lag) | lag | hunt loop | DONE 2026120619 (batch 12: bake clip, no new pieces) |
 | r27 lag: pet yard splash tub 273k tris, farm stables yard 327k tris in view | 2 (lag) | lag | hunt loop | OPEN (asked Codex round 28 for the top meshes there) |
 | Codex batch 4 (sent 6 Dec ~05:20 Vilnius): r27 B01+r18 B02, r27 B02, r2 A02, r3 A05, r4 A01, r7 A02, r8 A02, r9 A01, r9 A02, r10 A01, r10 A02, r11 A01 | - | fix | Codex fix worker | DONE 2026120608: 9 commits taken (r2 A02, r9 A01, r9 A02 were already done in batch 3) |
 | Codex batch 3 + r27 C01: picture verify | - | verify | Codex | OPEN (round 28 VERIFY) |
@@ -191,7 +191,13 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r34 C01 vet picker stale after a friend books; r34 C02 cancel during a check-up | 2 | bug | hunt loop | DONE 2026120617 |
 | r34 A01 Tree Park: 33.4k farm instance triangles off-screen (9 draws) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
 | r34 B01 Clothes Shop pink folded item hidden by the west wall; r34 B02 library visitors greet with shop lines | 1 | bug | Codex fix worker | DONE 2026120618 (batch 11) |
-| r34 owner's stairs item: home, vet, apartment stair tops still face a wall before the next floor shows (Pet Shop OK) | 2 | bug | hunt loop | OPEN (round 35 lists every staircase; next pass) |
+| r34 owner's stairs item: home, vet, apartment stair tops still face a wall before the next floor shows (Pet Shop OK) | 2 | bug | hunt loop | OPEN: round 35 confirms home 2-6, vet 2, apartments 2-3, friend's house 2-3 (Pet Shop and club fine); sent to Codex fix worker batch 13 |
 | Lag cut 6 Dec ~14:20 pass: none (the only big costs left need more pieces: owner's OK) | - | lag | hunt loop | OPEN |
 | Codex batch 12 (sent 6 Dec ~15:20 Vilnius): the bake clip draw-range trick (no new pieces) on the lag rows that waited for more pieces (Market, Café/Bakery/Ice Cream, vet, Toy Store/Salon, club darts lane, Pet Shop shell, town batches) + r23 B05/B06 + r26 C01 rest | - | fix | Codex fix worker | OPEN (batch 12) |
 | Codex batch 11 pictures (lens shift on Dress up, clip draw range in library/classrooms): verify in a hunt round | - | verify | Codex | OPEN (round 36 VERIFY) |
+| r35 C01 walk-in vet check-up: booking another time on the phone frees the walk-in slot for a friend | 2 | bug | hunt loop | DONE 2026120619 (phone shows the running check-up, no picker; `ACT.vetbk` refuses during a check-up) |
+| r35 B01 a friend in the classroom aisle hides the pupil the teacher must tap | 2 | bug | hunt loop | DONE 2026120619 (`tcCut` hides friends in the room and their pets) |
+| r35 B02 friend sees the teacher's dog floating 0.85 m up during class | 1 | bug | hunt loop | OPEN: Codex fix worker batch 13 |
+| r35 B03 loose sheets sunk into the classroom desks | 1 | bug | hunt loop | OPEN: Codex fix worker batch 13 |
+| r35 B04 Mafia rematch lobby shows the old game's chat | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r24 A02 Pet Shop shell, r28/r32 A01 Toy Store/Salon, r31 A01 club darts lane (lag) | 1 (lag) | lag | hunt loop | DONE 2026120619 (batch 12) |

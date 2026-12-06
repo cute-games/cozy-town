@@ -758,7 +758,7 @@ function tcDesk(id){if(tcHere(id)&&!isDaytime()){toast('School is closed. Come b
   const w=S.tc.o.work;if(w&&w.k?.length===CUT.kids.length&&w.k[w.pi]){Object.assign(CUT,{stage:'grade',caught:w.caught,missed:w.missed,oops:w.oops,pi:w.pi,key:w.key});CUT.kids.forEach((k,i)=>{Object.assign(k,w.k[i]);k.p.root.visible=false;if(!k.seen)tcDropPaper();});tcPaper();return;}
   tcBar('📚 Get ready… the lesson is about to start!');SFX.pop();}
 function tcCut(dt){const C=CUT,L=C.L,t=(C.t+=dt),u=t-C.st;if(L.kids)tagsApart(L.kids);
-  for(const w of FRIEND_ACTORS)if(w.loc===L.id)w.g.visible=false;for(const w of PET_ACTORS)if(w.loc===L.id)w.g.visible=false;   /* 🐾 pets and friends who came along wait out of sight in class, so nobody blocks the kids */
+  for(const w of FRIEND_ACTORS)if(w.loc===L.id)w.g.visible=false;for(const w of PET_ACTORS)if(w.loc===L.id)w.g.visible=false;if(MP.peers)for(const a of MP.peers.values())if(a.loc===L.id&&a.av){a.av.root.visible=false;for(const q of a.pets||[])q.g.visible=false;}   /* (hunt r35 B01) a friend in the aisle and their pets too */   /* 🐾 pets and friends who came along wait out of sight in class, so nobody blocks the kids */
   const gr=C.stage==='grade'||C.stage==='done';P.cy=lerp(P.cy||0,gr?.2:.85,Math.min(1,dt*3));if(gr)psCamTo(L.ox,L.oz-3.65,L.ox,.55,L.oz-2.6,dt,3);else psCamTo(L.ox,L.oz-3.75,L.ox,.55,L.oz+.75,dt,3);
   for(const k of C.kids)tcAnim(k,dt);tcPlanes(dt);
   if(C.stage==='sit'){if(u>2.2){C.stage='lesson';C.st=t;C.len=40;SFX.ding();popText('🔔 The '+SUBJ[C.id].n+' lesson starts!');setTimeout(()=>{if(CUT&&CUT.tch)toast('✋ Tap a kid who goofs off to stop them!',3.6);},900);}return;}

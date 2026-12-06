@@ -37,3 +37,7 @@
 - Batch 11 result (671c83f0): all 8 taken by merge (stamp 2026120618).
 - Batch 12 sent 6 Dec ~15:20 Vilnius: bake clip draw range on the waiting lag rows (Market, Café/Bakery/Ice Cream, vet, Toy Store/Salon, club darts lane, Pet Shop shell, town batches), r23 B05/B06, r26 C01 rest.
 - Hunt round 35 still Working at ~15:20 Vilnius (left alone).
+- Hunt round 35 done (e36c73eb: 5 finds; stairs table per staircase). Batch 12 result (6e041a11): all 6 taken by merge (stamp 2026120619).
+- Hunt round 36 sent 6 Dec ~16:30 Vilnius (VERIFY r35 C01/B01, batch 11, batch 12 culling; beach/pier/camp + bus, Fire Station and Pizzeria with pizza job, Toy Store claw and toy train/Castle hill, farm and stables with riding).
+- Batch 13 sent 6 Dec ~16:30 Vilnius: owner's stairs tops (home 2-6, vet 2, apartments 2-3, friend's house 2-3), r35 B02, r35 B03, lag without new pieces (r4 A02 Map, r3 A03/A04 photo/bus, r13 A02/r15 A01 town views, r6 A02 stable road, r25 A03 jump field).
+

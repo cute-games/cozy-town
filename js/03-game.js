@@ -913,6 +913,7 @@ if(!b)return;const now=gameMs();
 function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;let h=`<p class="ph-sub">🩺 Dr. Rūta, open ${clockStr(VET.open)}-${clockStr(VET.close)}. ${VET.price} 🪙 a pet, paid at the vet. Free if you can't pay.</p>`;
   if(b){const L=S.pets.filter(d=>b.ids.includes(d.id));return h+`<div class="qcard vetbk"><div class="qt">🗓️ Your time: ${vetWhen(b.d,b.h)}</div><div class="qd">${VX?'Dr. Rūta is seeing your pets now.':`Bring ${L.map(d=>PET_TYPES[petKind(d)].icon+' '+esc(d.name)).join(', ')||'your pets'} to the vet station.`}</div>
     ${VX?'':'<div class="row"><button class="btn white" data-a="vetx">✕ Cancel</button></div>'}</div>`;}   /* (hunt r34 C02) no Cancel once the check-up has started */
+  if(VX)return h+'<div class="qcard vetbk"><div class="qd">Dr. Rūta is seeing your pets now.</div></div>';   /* (hunt r35 C01) a walk-in check-up keeps its time: no second booking meanwhile */
   if(!sick.length)return h+'<p class="ph-sub vetok">💚 All your pets are well</p>';
   return h+`<p class="ph-sub">To bring: ${sick.map(d=>PET_TYPES[petKind(d)].icon+' '+esc(d.name)).join(', ')}. Pick a time:</p><div class="vetslots">${vetSlots().map(([day,hh],i)=>vetTaken(day,hh)?
     `<button class="btn white" disabled>${vetWhen(day,hh)} · taken</button>`:`<button class="btn mint" data-a="vetbk:${day},${hh}">${vetWhen(day,hh)}</button>`).join('')}</div>`;}

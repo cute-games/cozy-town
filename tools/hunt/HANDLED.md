@@ -415,3 +415,12 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r34 B02 library visitors greet with shop lines | likely | 1 | sent to Codex fix worker batch 11 |
 | r34 stairs: home, vet, apartment tops still face a wall (Pet Shop fine) | owner's checklist item, open since r23 | 2 | NOT FIXED this pass; FIXLIST; round 35 asked per staircase |
 | Codex batch 11 (671c83f0): r34 B01, r34 B02, r23 B04, r3 B01 rest, r14 A01, r25 A01, r19 A01, r6 A03 | read every diff (bake clip: non-indexed geometry, r128 shadow pass draws the whole mesh, range reset after render; horse home path stops at the yard with the same float rounding) | 1 | TAKEN by merge (stamp 2026120618); quick kit no new fails vs main |
+| r35 rechecks (round 35, build 2026120617) | r34 C01/C02, batch 10, full-kit P1/P32/P34, Mafia look-around, Coolmath darts all PASS; r34 B01/B02 were in batch 11 (taken after the test build) | - | noted |
+| r35 C01 walk-in vet exam: booking another time frees the walk-in slot | yes: `vetPhone` offered slots while `VX` ran without `S.vet.bk`; a new booking replaced the stamped walk-in slot (`st.vb`) | 2 | FIXED 2026120619: `vetPhone` shows "Dr. Rūta is seeing your pets now" during any check-up; `ACT.vetbk` refuses during `VX` |
+| r35 B01 friend in the aisle hides the pupil from the teacher camera | yes: `tcCut` hid only `FRIEND_ACTORS`/`PET_ACTORS`, not `MP.peers` | 2 | FIXED 2026120619: peers in the classroom and their pets hidden each frame of the lesson (presence untouched) |
+| r35 B02 teacher's dog floating for friends | likely (cut camera height on the pet) | 1 | Codex fix worker batch 13 |
+| r35 B03 sheets sunk in desks | yes (ray hits the desktop first) | 1 | Codex fix worker batch 13 |
+| r35 B04 Mafia rematch lobby keeps old chat | Mafia | 1 | main chat (FIXLIST) |
+| r35 stairs table | home 2-6, vet 2, apartments 2-3, friend's house 2-3 still face a wall; Pet Shop fine | 2 | Codex fix worker batch 13 (owner's checklist) |
+| Codex batch 12 (6e041a11): bake clip on Market, café row, vet, Toy Store/Salon, club darts lane, Pet Shop shell | read every diff (one-argument changes; clip skips transparent and snow-cap materials); Codex: pixel-identical in 80 views per profile, kit E1/N40 inventory unchanged | 1 | TAKEN by merge (stamp 2026120619) |
+
