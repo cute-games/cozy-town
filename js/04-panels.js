@@ -186,23 +186,66 @@ ACT.gvyes=()=>{const d=GV;GV=null;const i=d?S.pets.indexOf(d):-1;if(i<0){closePa
 
 /* shops */
 let SHOP=null;
-function openShop(k){SHOP=k;const sh=SHOPS[k];SFX.talk();
-  const winter=k==='seeds'&&gardenWinter();
-  const stock=k==='seeds'?seasonSeeds(winter).map(seed=>'seed_'+seed):sh.items||[];
-  const list=stock.map(id=>({id,...itemInfo(id)})).concat((sh.furn||[]).map(t=>({id:t,n:FURN[t].n,i:FURN[t].i,p:FURN[t].p,f:1})));
-  openPanel(`<div class="hd"><h2>${sh.title}</h2><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
-    ${shutNote(k)}${k==='seeds'&&winter?'<p class="note">❄️ These seeds grow in the cold.</p>':''}${k==='market'?farmSellHTML():''}${sh.furn?'<p class="note">Furniture and decorations go to 📦 My stuff. Place them at home with&nbsp;🛋️&nbsp;Decorate.</p>':''}${newInHTML(k)}
-    <div class="grid" style="margin-top:10px">${list.map(it=>`<button class="it" data-a="buy:${it.id}"><span class="em">${it.i}</span><span>${it.n}</span>${k==='pets'&&PET_LOVE[it.id]?`<span class="lv" title="${PET_LOVE[it.id][1]}" aria-label="${PET_LOVE[it.id][1]}">${PET_LOVE[it.id][0]}</span>`:''}<span class="pr">${it.p} 🪙</span><span class="have" id="hv-${it.id}">${it.f?'':(S.bag[it.id]?'You have '+S.bag[it.id]:'')}</span></button>`).join('')}</div>
-    ${k==='pets'?gearShopHTML()+homeShopHTML():''}
-    ${k==='pets'&&S.pets.length?'<div class="row"><button class="btn white" data-a="giveaway">💔 Give a pet to Ms. Paws</button></div>':''}`);}
+/* ===== UI SHOPS (6 Dec): every shop in one shop frame (owner 6 Dec: "shops keep their own design but are unified").
+   The same card size and place for every shop, the same header (the shop's sign in its own colour, coins, close), the same tile (picture, name,
+   price tag, "You have N"), the same buy bounce. A long shop is cut into pages that fit the screen, by kind where the data has kinds; arrows,
+   a swipe or the arrow keys turn the pages (no sideways scrolling). Buying, prices, coins, New in! and every button's data-a are as before. */
+const SHOPUI_LOOK={market:['#3f9a56','🍎'],pizza:['#d9483b','🍕'],bakery:['#b8742e','🥐'],icecream:['#e0609a','🍦'],toys:['#7d5ce0','🧸'],cafe:['#8a5a3c','☕'],
+  pets:['#21a08f','🐾'],flowers:['#d94f86','🌷'],seeds:['#6f9a2e','🌱'],beach:['#2e94d0','🍧'],truck:['#e0761c','🍔']};
+const SHOPUI_CATS={market:[['Fruit','apple banana orange grapes cherries watermelon corn lemon'],['Pantry','bread milk cheese eggs flour honey'],
+    ['Sweets','chocolate popcorn candy lollipop pudding cake icecream'],['Meals','pizza sushi riceball noodles dumplings']],
+  pets:[['Food','petfood catfood bunnyfood treat'],['Toys','ball frisbee yarn mouse squeaky'],['Dress-up','bow hat collar scarf pcrown shades tophat flowerc pflower bowtie hglasses monocle cape wings bpack'],
+    ['Home','*furn'],['Yard gear','*gear'],['Big pet homes','*bhome']]};
+let SHUI={k:null,pg:0,first:[],n:1,cat:[],sw:0,rs:0};
+/* how many you own: food and gear in your bag, furniture in My stuff and placed at home */
+const shopHave=(id,f)=>f?S.home.store.filter(i=>furnOf(i)===id).length+(S.home.items||[]).filter(i=>furnOf(i)===id).length:(S.bag[id]|0);
+const shopHaveTxt=(id,f)=>{const n=shopHave(id,f);return n?'You have '+n:'';};
+function shopTile(o){return `<button class="it shT${o.cls?' '+o.cls:''}" data-a="${o.a}"${o.dis?' disabled':''}>${o.nu?'<span class="nbadge">NEW</span>':''}<span class="shPic">${o.img?`<img src="${o.img}" alt="">`:`<span class="em">${o.i}</span>`}</span><span class="shNm">${o.n}</span>${o.lv||''}<span class="pr">${o.pr}</span><span class="have"${o.hv?` id="hv-${o.hv}"`:''}>${o.have||''}</span></button>`;}
+function shopItemTile(k,id,info){return shopTile({a:'buy:'+id,i:info.i,n:info.n,hv:id,have:shopHaveTxt(id),pr:info.p+' 🪙',
+  lv:k==='pets'&&PET_LOVE[id]?`<span class="lv" title="${PET_LOVE[id][1]}" aria-label="${PET_LOVE[id][1]}">${PET_LOVE[id][0]}</span>`:''});}
+function shopFurnTile(t){const F=FURN[t];return shopTile({a:'buy:'+t,img:thumb(t,shopCol(t)),i:F.i,n:F.n,hv:t,have:shopHaveTxt(t,1),pr:F.p+' 🪙'});}
+function shopNewTiles(k){if(!NEWIN_SHOPS[k])return[];return newIn(k).map((it,i)=>it?shopTile({a:`nbuy:${k}:${i}`,nu:1,cls:'ni'+(NEWPOP===k+i?' nipop':''),img:it.kind==='furn'?thumb(it.k,it.c):'',i:it.i,
+  n:`${esc(it.n)}&nbsp;<i class="dot" style="background:${it.c}"></i>`,pr:niP(it)+' 🪙'}):'').filter(Boolean);}
+function shopGearTiles(){return GEAR_IDS.map(id=>{const G=GEAR[id],own=gearOwned(id),lk=yLv('pet')<G.lv;return shopTile({a:'gear:'+id,dis:own,i:G.i,n:G.n,pr:own?'In your yard ✓':lk?'🔒 Pet yard level '+G.lv:G.p+' 🪙'});});}
+function shopBhomeTiles(){return BHOME_IDS.map(id=>{const H=BHOME[id],own=S.yard&&S.yard.home&&S.yard.home.includes(id),lk=yLv('pet')<3;return shopTile({a:'bhome:'+id,dis:own,i:H.i,n:H.n,pr:own?'In your yard ✓':lk?'🔒 Pet yard level 3':H.p+' 🪙'});});}
+/* the shop's tiles by kind: [[kind name, tiles], ...]; anything without a kind goes to the last kind, so nothing is left out */
+function shopGroups(k){const sh=SHOPS[k],winter=k==='seeds'&&gardenWinter();
+  const stock=k==='seeds'?seasonSeeds(winter).map(seed=>'seed_'+seed):sh.items||[],furn=sh.furn||[],C=SHOPUI_CATS[k],ni=shopNewTiles(k);
+  const item=id=>{const info=itemInfo(id);return info?shopItemTile(k,id,info):'';};
+  if(!C)return[[sh.title,ni.concat(stock.map(item),furn.map(shopFurnTile)).filter(Boolean)]];
+  const seen=new Set(),out=C.map(([n,ids])=>{let T;
+    if(ids==='*furn'){T=ni.concat(furn.map(shopFurnTile));furn.forEach(t=>seen.add(t));}else if(ids==='*gear')T=shopGearTiles();else if(ids==='*bhome')T=shopBhomeTiles();
+    else{const L=ids.split(' ').filter(id=>stock.includes(id)&&!seen.has(id));L.forEach(id=>seen.add(id));T=L.map(item);}return [n,T.filter(Boolean)];});
+  const rest=stock.filter(id=>!seen.has(id)).map(item).concat(furn.filter(t=>!seen.has(t)).map(shopFurnTile)).filter(Boolean);
+  if(rest.length)out[out.length-1][1].push(...rest);return out.filter(g=>g[1].length);}
+function openShop(k){const keep=SHUI.k===k&&!$('panel').hidden&&$('card').classList.contains('shopUI');SHOP=k;const sh=SHOPS[k];if(!SHUI.rs)SFX.talk();SHUI.rs=0;
+  const L=SHOPUI_LOOK[k]||['#7d5ce0','🛒'],G=shopGroups(k),strip=shutNote(k)+(k==='market'?farmSellHTML():'');
+  openPanel(`<div class="hd shHd"><h2 class="shSign"><span class="shIc" aria-hidden="true">${L[1]}</span>${sh.title}</h2>${k==='pets'&&S.pets.length?'<button class="btn white shGive" data-a="giveaway">Give a pet to Ms. Paws</button>':''}<span class="shNum"></span><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
+    ${G.length>1?`<div class="shTabs2" role="tablist">${G.map((g,i)=>`<button class="shTb" data-a="shcat:${i}" role="tab">${g[0]}</button>`).join('')}</div>`:''}
+    ${strip?`<div class="shStrip">${strip}</div>`:''}<div class="shWrap"><button class="btn white shArr" data-a="shpg:-1" aria-label="Page back">‹</button><div class="shBody"></div><button class="btn white shArr" data-a="shpg:1" aria-label="Next page">›</button></div>`,{cls:'shopUI shop-'+k});
+  const c=$('card');c.style.setProperty('--shc',L[0]);const body=c.querySelector('.shBody'),W=body.clientWidth,H=body.clientHeight;
+  const sm=H<300,tw=sm?104:120,th=H<230?84:sm?100:132,gp=sm?8:12,cols=Math.max(2,Math.floor((W+gp)/(tw+gp))||4),rows=Math.max(1,Math.floor((H+gp)/(th+gp))||2),per=cols*rows;
+  const pages=[];SHUI.first=[];SHUI.cat=[];G.forEach((g,ci)=>{SHUI.first.push(pages.length);for(let i=0;i<g[1].length;i+=per){pages.push(g[1].slice(i,i+per));SHUI.cat.push(ci);}});
+  if(!pages.length){pages.push([]);SHUI.cat.push(0);}
+  body.style.setProperty('--cols',cols);body.style.setProperty('--rh',Math.min(Math.floor((H-gp*(rows-1))/rows),Math.round(th*1.25))+'px');body.style.setProperty('--gp',gp+'px');
+  body.innerHTML=pages.map((T,i)=>`<div class="shPage" hidden>${T.join('')}</div>`).join('');
+  SHUI.k=k;SHUI.n=pages.length;shopGo(keep?SHUI.pg:0);
+  body.addEventListener('pointerdown',e=>{SHUI.px=e.clientX;SHUI.py=e.clientY;},{passive:true});
+  body.addEventListener('pointerup',e=>{if(SHUI.px==null)return;const dx=e.clientX-SHUI.px,dy=e.clientY-SHUI.py;SHUI.px=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy)){SHUI.sw=performance.now();if(shopGo(SHUI.pg+(dx<0?1:-1)))SFX.tap();}});
+  body.addEventListener('click',e=>{if(performance.now()-SHUI.sw<400){e.stopPropagation();e.preventDefault();}},true);}   /* a swipe never buys the tile it started on */
+function shopGo(p){const c=$('card'),P=c.querySelectorAll('.shBody .shPage');if(!P.length)return false;p=clamp(p|0,0,P.length-1);const moved=p!==SHUI.pg;SHUI.pg=p;
+  P.forEach((e,i)=>{e.hidden=i!==p;});c.querySelectorAll('.shTb').forEach((b,i)=>{const on=SHUI.cat[p]===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  const A=c.querySelectorAll('.shArr');if(A[0])A[0].disabled=p<=0;if(A[1])A[1].disabled=p>=P.length-1;const w=c.querySelector('.shWrap');if(w)w.classList.toggle('one',P.length<2);
+  const t=c.querySelector('.shNum');if(t)t.textContent=P.length<2?'':(p+1)+' / '+P.length;return moved;}
+ACT.shpg=d=>shopGo(SHUI.pg+(+d||0));
+ACT.shcat=i=>shopGo(SHUI.first[+i]||0);
+const shopOn=()=>!$('panel').hidden&&$('card').classList.contains('shopUI');
+addEventListener('keydown',e=>{if(!shopOn()||e.target&&e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(shopGo(SHUI.pg+(e.key==='ArrowRight'?1:-1)))SFX.tap();}});
+addEventListener('resize',()=>{clearTimeout(SHUI.rt);SHUI.rt=setTimeout(()=>{if(shopOn()&&SHOP){SHUI.rs=1;openShop(SHOP);}},200);});   /* a turned iPad gets pages that fit again */
+/* the same little bounce for every buy in every shop */
+function shopBuyFx(b){if(b&&b.animate)b.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:180});const pc=$('pc'),ch=pc&&pc.closest('.chip');if(ch&&ch.animate)ch.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:260});}
 /* 🏋️ training gear for your yard at Ms. Paws (stage 3; prices economy-pfu-prices): one of each, it stands in your backyard at once */
 const gearOwned=id=>!!(S.yard&&S.yard.gear&&S.yard.gear.includes(id));
-function gearShopHTML(){return `<p class="note" style="margin-top:12px">🏋️ <b>Training gear</b> for your backyard: your pets play on it.</p><div class="grid" style="margin-top:6px">${GEAR_IDS.map(id=>{const G=GEAR[id],own=gearOwned(id),lk=yLv('pet')<G.lv;
-  return `<button class="it" data-a="gear:${id}"${own?' disabled':''}><span class="em">${G.i}</span><span>${G.n}</span><span class="pr">${own?'In your yard ✓':lk?'🔒 Pet yard level '+G.lv:G.p+' 🪙'}</span></button>`;}).join('')}</div>`;}
-/* 🏡 the big-needs pets' homes (stage 4b; economy-pfu-prices): climbing tree 400, pond 700, cave den 700 for the big-pets area of pet yard level 3; the snake's
-   glass tank (400) is furniture for your house (in the list above) */
-function homeShopHTML(){return `<p class="note" style="margin-top:12px">🏡 <b>Big pet homes</b> for the big-pets area of your yard (🐾 Pet yard level 3).</p><div class="grid" style="margin-top:6px">${BHOME_IDS.map(id=>{const H=BHOME[id],own=S.yard&&S.yard.home&&S.yard.home.includes(id),lk=yLv('pet')<3;
-  return `<button class="it" data-a="bhome:${id}"${own?' disabled':''}><span class="em">${H.i}</span><span>${H.n}</span><span class="pr">${own?'In your yard ✓':lk?'🔒 Pet yard level 3':H.p+' 🪙'}</span></button>`;}).join('')}</div>`;}
 ACT.bhome=id=>{if(shutBuy('pets'))return;const H=BHOME[id];if(!H||(S.yard.home||[]).includes(id))return;
   if(yLv('pet')<3){SFX.no();toast(`🔒 The ${H.n.toLowerCase()} needs 🐾 Pet yard level 3. Get it at the 🏡 sign by your yard gate.`,4.2);return;}
   if(S.coins<H.p){SFX.no();toast('Not enough coins yet! 🪙 '+earnTip(),3.6);return;}
@@ -227,10 +270,10 @@ ACT.buy=(id,b)=>{if(shutBuy(SHOP))return;const sh=SHOPS[SHOP];if(!sh)return;
   const F=(sh.furn&&sh.furn.includes(id))?FURN[id]:null,info=F||itemInfo(id);if(!info)return;
   if(S.coins<info.p){SFX.no();toast('Not enough coins yet! 🪙 '+earnTip(),3.6);return;}
   S.coins-=info.p;SFX.coin();
-  if(F){S.home.store.push({u:uid(),t:id,c:F.cols?(id==='snaketank'?F.cols[0]:pick(F.cols)):null,x:0,z:0,r:0});toast(F.i+' '+F.n+' is waiting in 📦 My stuff at home!');}
+  if(F){S.home.store.push({u:uid(),t:id,c:F.cols?(id==='snaketank'?F.cols[0]:pick(F.cols)):null,x:0,z:0,r:0});toast(F.i+' '+F.n+' is waiting in 📦 My stuff at home!');const hv=$('hv-'+id);if(hv)hv.textContent=shopHaveTxt(id,1);}
   else{S.bag[id]=(S.bag[id]||0)+1;const hv=$('hv-'+id);if(hv)hv.textContent='You have '+S.bag[id];if(FOODS[id])doneTask('buy');}
   qEvent({market:'market',cafe:'cafe',flowers:'flower'}[SHOP]||'none');if(id.startsWith('seed_'))qEvent('buy:seed');if(ACCS[id])qEvent('buyacc');if(SHOP==='flowers')addXP('garden',1);qEvent('buy:'+id);if(id==='petfood'||id==='catfood'||id==='bunnyfood')qEvent('buy:food');
-  if($('pc'))$('pc').textContent=S.coins;b&&b.animate&&b.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:180});change();};
+  if($('pc'))$('pc').textContent=S.coins;shopBuyFx(b);change();};
 
 /* ✨ "New in!" shelves: buy one and a brand-new thing pops up in its place, so the shops never run out */
 const NEWCOLS=[['#ff8fab','Bubblegum'],['#ff6f61','Coral'],['#ffa45c','Mango'],['#ffe066','Lemon'],['#c5e86c','Lime'],['#6ee7b7','Mint'],['#4dd4c6','Teal'],['#7dd3fc','Sky'],['#3b82f6','Ocean'],['#a78bfa','Grape'],['#e9b8ff','Lilac'],['#f0abfc','Orchid'],
