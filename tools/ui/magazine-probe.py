@@ -40,7 +40,7 @@ async def main():
             await g.ev("()=>{magGo(2);ACT.mni(newIn('home').findIndex(Boolean))}"); await shot(g,'mag-newin-detail')
             await g.ev("()=>ACT.cback()")
             await g.ev("()=>openCatalog('room')"); await shot(g,'mag-walls-floor')
-            await g.ev("()=>ACT.mhcol('#bfe6ff')"); await shot(g,'mag-outside-picked')
+            await g.ev("()=>{magGo(CAT.pg+1);ACT.mhcol('#bfe6ff')}"); await shot(g,'mag-outside-picked')
             r['paint']=await g.ev("()=>{const c0=S.coins;ACT.mhpaint();return {paid:c0-S.coins,col:S.home.col,reopened:!!$('mag')}}")
             await g.ev("()=>openCatalog('mine')"); await shot(g,'mag-my-stuff')
             await g.ev("()=>ACT.mmi(S.home.store[0].u)"); await shot(g,'mag-my-stuff-detail')

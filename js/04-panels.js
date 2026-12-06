@@ -298,7 +298,7 @@ function magPages(){const P=[{k:'inside'},{k:'cover'},{k:'toc',h:0},{k:'toc',h:1
   const add=(id,nm,L,k,sc)=>{sec.push({id,nm,p:P.length});if(!L.length)P.push({k,id,nm,L,sc});for(let i=0;i<L.length;i+=MAG_N)P.push({k,id,nm,L:L.slice(i,i+MAG_N),sc});};
   const ni=NEWIN_SHOPS.home?newIn('home'):[];if(ni.some(Boolean))add('new','New in',ni.map((it,i)=>it&&{it,i}).filter(Boolean),'new',ni.filter(x=>x&&x.kind==='furn').map(x=>[x.k,x.c]));
   let sc=null;for(const [k,,n,L] of shopCats()){sc=L.slice(0,2).map(t=>[t,shopCol(t)]);add(k,n,L,'buy',sc);}
-  if(P.length%2)P.push({k:'ad',sc});sec.push({id:'room',nm:'Walls & floor',p:P.length});P.push({k:'walls'},{k:'outside'});
+  if(P.length%2)P.push({k:'ad',sc});sec.push({id:'room',nm:'Walls & floor',p:P.length});P.push({k:'walls'},{k:'floor'},{k:'house'},{k:'outside'});
   add('mine','My stuff',S.home.store.map((it,i)=>({it,i})),'mine');if(P.length%2)P.push({k:'end'});
   return{P,sec};}
 const magImg=(t,c,cls)=>`<img class="${cls||'mgTh'}" data-t="${t}" data-c="${c||''}" alt="">`;
@@ -314,30 +314,42 @@ function magFloorPic(k){if(!MAG_FLOOR[k]){try{MAG_FLOOR[k]=floorTex(k).image.toD
 function magPage(pg,n,sec){const hd=t=>`<div class="mgHd">${t}</div>`,no=`<div class="mgNo">${n}</div>`;let b='';
   if(pg.k==='cover'){const seas=['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Autumn','Autumn','Autumn','Winter'][realDate().getMonth()];
     return`<button class="mgCover" data-a="mgo:1" aria-label="Open the magazine"><span class="mgMast">COZY HOME</span><span class="mgIss">${seas} ${realDate().getFullYear()}</span><span class="mgHero">${magImg('sofa','#b79cff','mgBig')}${magImg('floorlamp','','mgSm a')}${magImg('monstera','','mgSm b')}</span><span class="mgTag">Furniture</span><span class="mgCode" aria-hidden="true"></span><span class="mgIssNo">No. ${realDate().getMonth()+1}</span></button>`;}
-  if(pg.k==='inside')return`<div class="mgInside"><span class="mgMast">COZY</span><span class="mgMast">HOME</span>${magImg('teddy','','mgIn')}</div>`;
+  if(pg.k==='inside'){const seas=['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][realDate().getMonth()];   /* the editor's letter */
+    return`<div class="mgLetter"><svg class="mgFace" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#ffe3ec" stroke="#3d2c5e" stroke-width="2.5"/><path d="M10 28c2-14 12-20 22-19 11 1 18 9 18 19-6-6-14-9-22-9-7 0-13 3-18 9z" fill="#8a5a3b" stroke="#3d2c5e" stroke-width="2"/><circle cx="23" cy="33" r="2.6" fill="#3d2c5e"/><circle cx="37" cy="33" r="2.6" fill="#3d2c5e"/><path d="M24 42q6 5 12 0" fill="none" stroke="#3d2c5e" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="40" r="3.4" fill="#ff8fb8" opacity=".6"/><circle cx="43" cy="40" r="3.4" fill="#ff8fb8" opacity=".6"/></svg>
+      <div class="mgDear">Dear reader,</div><p>This ${seas} we fell in love with soft colours, warm lamps and comfy corners. We hope you find something that feels like home.</p><div class="mgSign">The Cozy Home team</div></div>`;}
   if(pg.k==='ad')return`<div class="mgAd">${magRoom(pg.sc)}</div>`+no;
   if(pg.k==='end')return`<div class="mgInside end"><span class="mgMast">COZY</span><span class="mgMast">HOME</span></div>`;
   if(pg.k==='toc'){const L=sec.slice(pg.h?Math.ceil(sec.length/2):0,pg.h?sec.length:Math.ceil(sec.length/2));
     return hd('Contents')+`<div class="mgToc">${L.map(c=>`<button class="mgTi" data-a="mgo:${c.p>>1}"><span class="nm">${c.nm}</span><span class="pn">${c.p}</span></button>`).join('')}</div>`+no;}
-  if(pg.k==='walls')return hd('Inside')+`<div class="mgSub">Walls</div><div class="mgSw">${WALLS.map(c=>`<button class="mgSwb${c===S.home.wall?' on':''}" data-a="wall:${c}"><span class="mgDot" style="background:${c}"></span><span class="nm">${MAG_WALLN[c]||''}</span></button>`).join('')}</div>
-    <div class="mgSub">Floor</div><div class="mgFl">${Object.entries(FLOORS).map(([k,f])=>`<button class="mgSwb${k===S.home.floor?' on':''}" data-a="floor:${k}"><span class="mgDot" style="background-image:url(${magFloorPic(k)});background-size:140px"></span><span class="nm">${k==='carpet'?'Blue rug':f}</span></button>`).join('')}</div>`+no;
-  if(pg.k==='outside'){const lane=laneOwnCol(),pick=HP.pick,show=pick||lane,now=houseColNow(),cost=pick&&pick!==houseCol()?PAINT_PRICE:0,chg=pick!==houseCol();
-    return hd('Outside')+`<div class="mgHouseBox"><svg class="mgHouse" viewBox="0 0 60 50" aria-hidden="true"><path d="M6 24L30 5l24 19v23H6z" fill="${show}" stroke="#3d2c5e" stroke-width="3" stroke-linejoin="round"/><rect x="25" y="32" width="10" height="15" fill="#fff" stroke="#3d2c5e" stroke-width="2.5"/><rect x="12" y="28" width="8" height="8" fill="#bfe6ff" stroke="#3d2c5e" stroke-width="2"/><rect x="40" y="28" width="8" height="8" fill="#bfe6ff" stroke="#3d2c5e" stroke-width="2"/></svg><div class="mgPaySlot">${chg?`<button class="btn mint mgPaint" data-a="mhpaint" ${S.coins<cost?'disabled':''}>Paint${cost?' '+magCoin(cost):''}</button>`:''}</div></div>
-      <div class="mgOut">${magHouseCols().map(([c,f])=>`<button class="mgSwb${show===c?' on':''}" data-a="mhcol:${c===lane?'':c}"><span class="mgDot" style="background:${c}">${now===c?'<svg viewBox="0 0 20 18" class="mgNow"><path d="M2 9L10 2l8 7v8H2z" fill="#fff" stroke="#3d2c5e" stroke-width="2" stroke-linejoin="round"/></svg>':''}</span><span class="nm">${f}</span></button>`).join('')}</div>`+no;}
+  if(pg.k==='walls')return hd('Walls')+`<div class="mgSw">${WALLS.map(c=>`<button class="mgSwb${c===S.home.wall?' on':''}" data-a="wall:${c}"><span class="mgDot" style="background:${c}"></span><span class="nm">${MAG_WALLN[c]||''}</span></button>`).join('')}</div>${magTip('walls',n,null,'foot')}`+no;
+  if(pg.k==='floor')return hd('Floor')+`<div class="mgFl">${Object.entries(FLOORS).map(([k,f])=>`<button class="mgSwb${k===S.home.floor?' on':''}" data-a="floor:${k}"><span class="mgDot" style="background-image:url(${magFloorPic(k)});background-size:140px"></span><span class="nm">${k==='carpet'?'Blue rug':f}</span></button>`).join('')}</div>${magTip('floor',n,null,'foot')}`+no;
+  const lane=laneOwnCol(),pick=HP.pick,show=pick||lane,now=houseColNow();
+  if(pg.k==='house'){const cost=pick&&pick!==houseCol()?PAINT_PRICE:0,chg=pick!==houseCol();
+    return hd('Outside')+`<div class="mgHouseBox"><svg class="mgHouse" viewBox="0 0 60 50" aria-hidden="true"><path d="M6 24L30 5l24 19v23H6z" fill="${show}" stroke="#3d2c5e" stroke-width="3" stroke-linejoin="round"/><rect x="25" y="32" width="10" height="15" fill="#fff" stroke="#3d2c5e" stroke-width="2.5"/><rect x="12" y="28" width="8" height="8" fill="#bfe6ff" stroke="#3d2c5e" stroke-width="2"/><rect x="40" y="28" width="8" height="8" fill="#bfe6ff" stroke="#3d2c5e" stroke-width="2"/></svg></div>
+      <div class="mgPaySlot">${chg?`<button class="btn mint mgPaint" data-a="mhpaint" ${S.coins<cost?'disabled':''}>Paint${cost?' '+magCoin(cost):''}</button>`:''}</div>`+no;}
+  if(pg.k==='outside')return hd('House colours')+`<div class="mgOut">${magHouseCols().map(([c,f])=>`<button class="mgSwb${show===c?' on':''}" data-a="mhcol:${c===lane?'':c}"><span class="mgDot" style="background:${c}">${now===c?'<svg viewBox="0 0 20 18" class="mgNow"><path d="M2 9L10 2l8 7v8H2z" fill="#fff" stroke="#3d2c5e" stroke-width="2" stroke-linejoin="round"/></svg>':''}</span><span class="nm">${f}</span></button>`).join('')}</div>`+no;
   const L=pg.L,k=L.length;
   if(pg.k==='buy'){const top=magTop(),own=magOwned();b=L.map(t=>{const F=FURN[t],poor=S.coins<F.p,o=own.get(t);return`<button class="mgCard${poor&&!o?' poor':''}" data-a="csel:${t}"><span class="mgPic">${magImg(t,o?o.c:shopCol(t))}${F.nu?`<span class="mgNew">NEW${o?' ✓':''}</span>`:o?'<span class="mgNew own">✓ Yours</span>':''}${magCoin(F.p)}${t===top?'<span class="mgTop">TOP</span>':''}${S.home.dream===t?MAG_PEN:''}</span><span class="mgCap"><b class="mgNm">${F.n}</b></span></button>`;}).join('');}
   else if(pg.k==='new')b=L.map(({it,i})=>{const p=niP(it),poor=S.coins<p;return`<button class="mgCard${poor?' poor':''}" data-a="mni:${i}"><span class="mgPic">${it.kind==='furn'?magImg(it.k,it.c):`<span class="em">${it.i}</span>`}<span class="mgNew">NEW</span>${magCoin(p)}</span><span class="mgCap"><b class="mgNm">${esc(it.n)}</b></span></button>`;}).join('');
   else if(pg.k==='mine')b=L.map(({it,i})=>`<div class="mgCard"><button class="mgPic${sellLocked(it)?' gift':''}" data-a="mmi:${it.u}" aria-label="${esc(FURN[furnOf(it)].n)}">${magImg(furnOf(it),it.sh?'':it.c)}</button><b class="mgNm one">${FURN[furnOf(it)].n}</b><button class="btn mint mgPlace" data-a="cplace:${i}">Place</button></div>`).join('');
-  const tip=cls=>{const q=MAG_TIPS[hashStr('tip'+n)%MAG_TIPS.length],sc=pg.sc&&pg.sc.length?pg.sc[pg.sc.length-1]:['candles',''];return`<div class="mgTip ${cls}" aria-hidden="true">${FURN[sc[0]]?magImg(sc[0],sc[1],'mgTipPic'):''}<q>${q}</q></div>`;},
+  const tip=cls=>magTip(pg.id,n,pg.sc&&pg.sc.length?pg.sc[pg.sc.length-1]:null,cls),
     ph=()=>pg.sc&&pg.sc.length?`<div class="mgPhoto" aria-hidden="true">${magRoom(pg.sc)}</div>`:tip('one');
   if(k&&k<MAG_N){if(k===3)b+=n%2?tip('one'):ph();else if(k===2)b+=tip('wide');else b+=ph()+tip('wide');}
   return hd(pg.nm)+`<div class="mgGrid">${b}</div>`+no;}
-const MAG_TIPS=['Mint and pink always get along.','Two lamps are cosier than one.','Every room needs one silly thing.','Soft colours, sweet dreams.','A rug makes a room feel warm.','Plants make friends with sunny windows.','Small room, big smiles.','Stripes and spots can be best friends.','A good chair is a hug you can sit in.','Pick what makes you happy.'];
-function magOwned(){const o=new Map();S.home.store.forEach((it,i)=>{const t=furnOf(it);if(!o.has(t))o.set(t,{c:it.sh?null:it.c,i});});for(const it of S.home.items){const t=furnOf(it);if(!o.has(t))o.set(t,{c:it.sh?null:it.c,i:-1});}return o;}   /* pieces you have: their colour, and one waiting in My stuff (i) */
+const MAG_TIPS={seat:['A good chair is a hug you can sit in.','Two armchairs make a chat corner.'],table:['A round table makes everyone a neighbour.','Every table loves a little vase.'],bed:['Soft colours, sweet dreams.','A bed by the window wakes up with the sun.'],
+  store:['A tidy shelf is a happy shelf.','Big cupboards keep big secrets.'],kitchen:['Mint and pink always get along, even in a kitchen.','The best kitchens smell of pancakes.'],bath:['Fluffy towels make every bath better.','A bath mat is a hug for your toes.'],
+  lamp:['Two lamps are cosier than one.','Warm light makes every room glow.'],rug:['A rug makes a room feel warm.','Stripes and spots can be best friends.'],plant:['Plants make friends with sunny windows.','One more plant is never too many.'],
+  play:['Every room needs one silly thing.','A teddy is the best guard of all.'],decor:['Pictures make walls smile.','Small things make a room yours.'],pet:['Pets pick the comfiest spot first.','A happy pet needs a soft bed.'],garden:['A garden chair is a holiday at home.','Flamingos make every lawn a party.'],
+  new:['New things bring new smiles.','Something new every week.'],mine:['Every piece waits for its perfect spot.','Small room, big smiles.'],walls:['Mint and pink always get along.','Light walls make small rooms bigger.'],floor:['Wood floors feel warm under socks.','Tiles love a bright rug on top.']};
+const MAG_TIPPIC={walls:['paperglobe',''],floor:['rug','#b79cff'],mine:['teddy',''],new:['candles','']};
+function magTip(id,n,sc,cls){const L=MAG_TIPS[id]||MAG_TIPS.mine,q=L[hashStr('tip'+n)%L.length],p=sc||MAG_TIPPIC[id]||['candles',''];   /* a designer's line for this section (seeded by the page) */
+  return`<div class="mgTip ${cls}" aria-hidden="true">${FURN[p[0]]?magImg(p[0],p[1],'mgTipPic'):''}<q>${q}</q></div>`;}
+const magSecOf=t=>{const c=shopCats().find(c=>c[3].includes(t));return c?c[0]:'mine';};
+function magOwned(){const o=new Map(),col=it=>{const F=FURN[furnOf(it)];return it.sh?null:it.c||(F&&F.cols&&F.cols[0])||null;};S.home.store.forEach((it,i)=>{const t=furnOf(it);if(!o.has(t))o.set(t,{c:col(it),i});});for(const it of S.home.items){const t=furnOf(it);if(!o.has(t))o.set(t,{c:col(it),i:-1});}return o;}   /* pieces you have: their colour, and one waiting in My stuff (i) */
 /* the feature spread: the big picture on the left page; on the right the name, the price, the colours with their label, the big action, then Sell / Back */
 const magHeart=t=>t?`<button class="mgHeart${S.home.dream===t?' on':''}" data-a="mdream:${t}" aria-label="Dream pick"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button>`:'';
 function magFeature(o){const pn=2*CAT.pg,fp=o.t?magSize(o.t,o.c):'';return`<div class="mgDet"><div class="mgPg L"><div class="mgDetPic">${o.pic}${o.t&&S.home.dream===o.t?MAG_PEN+MAG_NOTE:''}</div>${fp.replace('mgSize','mgSize lo')}<div class="mgNo">${pn}</div></div><div class="mgPg R"><div class="mgHd"><span class="tt">${o.title}</span>${magHeart(o.t)}</div>${o.own?'<div class="mgYours">✓ Yours</div>':''}${o.price?`<div class="mgPr mgPrBig">🪙 ${o.price}</div>`:''}
-  ${o.cols?`<div class="mgSub">Colour${o.colP?' · '+magCoin(o.colP):''}</div><div class="mgCols">${o.cols}</div>`:''}${o.main}<div class="mgRow">${o.more||''}<button class="btn white" data-a="cback">Back</button></div>${fp.replace('mgSize','mgSize hi')}<div class="mgNo">${pn+1}</div></div></div>`;}
+  ${o.cols?`<div class="mgSub">Colour${o.colP?' · '+magCoin(o.colP):''}</div><div class="mgCols">${o.cols}</div>`:''}${o.main}<div class="mgRow">${o.more||''}<button class="btn white" data-a="cback">Back</button></div>${fp.replace('mgSize','mgSize hi')}${o.t?magTip(magSecOf(o.t),pn,[o.t,o.c],'foot hi'):''}<div class="mgNo">${pn+1}</div></div></div>`;}
 function magSize(t,c0){const F=FURN[t];if(!F||!F.w||!F.d)return'';const k=Math.min(84/F.w,50/F.d,40),w=F.w*k,d=F.d*k,x=(100-w)/2,y=(60-d)/2,g=k/2,c=c0||(F.cols&&F.cols[0])||'#d9c8ff';   /* a floor plan: the piece from above on a 50 cm grid, one box size */
   let L='';for(let i=50%g;i<100;i+=g)L+=`M${i.toFixed(1)} 0V60`;for(let j=30%g;j<60;j+=g)L+=`M0 ${j.toFixed(1)}H100`;
   return`<div class="mgSize"><svg viewBox="0 0 100 60" aria-hidden="true"><rect class="bg" width="100" height="60" rx="4"/><path class="gr" d="${L}" stroke-width=".6"/><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${d.toFixed(1)}" rx="${Math.min(w,d)*.12}" fill="${c}" stroke="#3d2c5e" stroke-width="1.6"/><rect x="${(x+w*.08).toFixed(1)}" y="${(y+d*.1).toFixed(1)}" width="${(w*.84).toFixed(1)}" height="${(d*.22).toFixed(1)}" rx="1.5" fill="#3d2c5e" opacity=".15"/></svg><span>${F.w.toFixed(1)} × ${F.d.toFixed(1)} m</span></div>`;}
@@ -347,7 +359,7 @@ function magDetail(){
       main:`<button class="btn mint mgMain" data-a="cplace:${i}">Place</button>`,more:sp?`<button class="btn ${arm?'coral':'white'}" data-a="csell:${i}">${arm?'Sure?':'Sell'} ${magCoin(sp)}</button>`:''});}
   if(CAT.ni!=null){const it=newIn('home')[CAT.ni];if(!it){CAT.ni=null;return'';}const p=niP(it);
     return magFeature({pic:it.kind==='furn'?magImg(it.k,it.c,'mgTh'):`<span class="em">${it.i}</span>`,title:esc(it.n),t:it.kind==='furn'?it.k:null,c:it.c,price:p,main:`<button class="btn mint mgMain" data-a="nbuy:home:${CAT.ni}" ${S.coins<p?'disabled':''}>Buy</button>`});}
-  if(!CAT.sel)return'';const F=FURN[CAT.sel],o=magOwned().get(CAT.sel),poor=S.coins<F.p;
+  if(!CAT.sel)return'';const F=FURN[CAT.sel],o0=magOwned().get(CAT.sel),o=o0&&(!F.cols||o0.c===CAT.col)?o0:null,poor=S.coins<F.p;   /* "Yours" only while your own colour is picked */
   return magFeature({pic:magImg(CAT.sel,CAT.col,'mgTh'),title:F.n,t:CAT.sel,c:CAT.col,price:o?0:F.p,own:!!o,cols:F.cols?F.cols.map(c=>`<button class="mgDot sm${c===CAT.col?' on':''}" style="background:${c}" data-a="ccol:${c}" aria-label="Colour"></button>`).join(''):'',
     main:o?(o.i>=0?`<button class="btn mint mgMain" data-a="cplace:${o.i}">Place</button>`:''):`<button class="btn mint mgMain" data-a="cbuy" ${poor?'disabled':''}>Buy</button>`,
     more:o?`<button class="btn white" data-a="cbuy" ${poor?'disabled':''}>Buy another · ${magCoin(F.p)}</button>`:''});}
@@ -355,7 +367,7 @@ function openCatalog(tab){if(tab==='mine'||tab==='room'){const m=magPages();cons
   CAT.tab='buy';CAT.sel=null;CAT.mu=null;CAT.ni=null;HP.pick=houseCol();renderCatalog();}
 function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg|0,0,ns-1);
   const pages=m.P.map((pg,i)=>`<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${magPage(pg,i,m.sec)}</section>`).join('');
-  openPanel(`<div class="mag" id="mag"><div class="mgCoins">🪙 <b>${S.coins}</b></div><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
+  openPanel(`<div class="mag${CAT.sel||CAT.mu||CAT.ni!=null?' det':''}" id="mag"><div class="mgCoins">🪙 <b>${S.coins}</b></div><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
     <button class="mgTab" data-a="mgo:1">Contents</button><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button>
     <div class="mgSp">${pages}${magDetail()}</div></div>`,{cls:'magCard'});
   magShow();magBind();}
@@ -372,11 +384,11 @@ function magBind(){const mg=$('mag');if(!mg)return;
 addEventListener('keydown',e=>{if(!UI.open||!$('mag')||e.target&&e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')magGo(CAT.pg+1);else if(e.key==='ArrowLeft')magGo(CAT.pg-1);else return;e.preventDefault();},true);
 ACT.mgo=n=>magGo(+n);
 ACT.mdream=t=>{if(!FURN[t])return;if(S.home.dream===t)delete S.home.dream;else S.home.dream=t;SFX.pop();change();renderCatalog();};
-ACT.mni=i=>{CAT.ni=+i;CAT.sel=null;CAT.mu=null;renderCatalog();};
-ACT.mmi=u=>{CAT.mu=u;CAT.sel=null;CAT.ni=null;renderCatalog();};
+ACT.mni=i=>{{const j=magPages().P.findIndex(p=>p.k==='new');if(j>=0)CAT.pg=j>>1;}CAT.ni=+i;CAT.sel=null;CAT.mu=null;renderCatalog();};
+ACT.mmi=u=>{{const i=magPages().P.findIndex(p=>p.k==='mine'&&p.L.some(x=>x.it.u===u));if(i>=0)CAT.pg=i>>1;}CAT.mu=u;CAT.sel=null;CAT.ni=null;renderCatalog();};
 ACT.mrecol=c=>{const it=S.home.store.find(x=>x.u===CAT.mu);if(!it||!canRecol(it)||c===it.c||S.coins<RECOL_P){SFX.no();return;}S.coins-=RECOL_P;SFX.coin();it.c=c;change();renderCatalog();};
 ACT.mhcol=c=>{HP.pick=c||null;SFX.pop();renderCatalog();};
-ACT.mhpaint=()=>{const c=HP.pick;hpPay();if(!UI.open&&houseCol()===c)openCatalog('room');};
+ACT.mhpaint=()=>{const c=HP.pick;hpPay();if(!UI.open&&houseCol()===c){openCatalog('room');magGo(CAT.pg+1);}};   /* back on the Outside spread */
 /* ===== end UI magazine */
 ACT.recol=c=>{const it=RECOL.it;if(!it||c===it.c||S.coins<RECOL_P){SFX.no();return;}S.coins-=RECOL_P;SFX.coin();it.c=c;
   if(RECOL.from==='room'){const X=DX();if(X===HOMEX&&X.map().get(it.u)){X.rm(it.u);X.add(it);if(FURN[it.t].use==='lamp'){const r=X.map().get(it.u);if(r)setLamp(r);}selMark(it);}}
@@ -384,7 +396,7 @@ ACT.recol=c=>{const it=RECOL.it;if(!it||c===it.c||S.coins<RECOL_P){SFX.no();retu
 ACT.crecol=i=>{const it=S.home.store[+i];if(it)recolOpen(it,'mine');};
 ACT.csell=i=>{const it=S.home.store[+i];if(it)sellTap(it,'mine');};
 ACT.ctab=t=>openCatalog(t);
-ACT.csel=k=>{CAT.sel=k;const o=magOwned().get(k);CAT.col=FURN[k].cols?(o&&o.c&&FURN[k].cols.includes(o.c)?o.c:BUY_FURN.includes(k)?shopCol(k):FURN[k].cols[0]):null;renderCatalog();};   /* 📖 a piece you have opens in your colour */
+ACT.csel=k=>{CAT.sel=k;{const i=magPages().P.findIndex(p=>p.k==='buy'&&p.L.includes(k));if(i>=0)CAT.pg=i>>1;}const o=magOwned().get(k);CAT.col=FURN[k].cols?(o&&o.c&&FURN[k].cols.includes(o.c)?o.c:BUY_FURN.includes(k)?shopCol(k):FURN[k].cols[0]):null;renderCatalog();};   /* 📖 a piece you have opens in your colour */
 ACT.ccol=c=>{CAT.col=c;renderCatalog();};
 ACT.cback=()=>{CAT.sel=null;CAT.mu=null;CAT.ni=null;renderCatalog();};
 ACT.cbuy=()=>{const F=FURN[CAT.sel];if(S.coins<F.p)return;S.coins-=F.p;SFX.coin();const it=shopItem(CAT.sel,CAT.col);CAT.sel=null;
