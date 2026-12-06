@@ -200,7 +200,7 @@ function shutBuy(id){if(shopOpen(id))return false;const s=SHUT[id],K=KEEPERS.fin
 function shutDoors(){for(const id in SHUT){const t=LOC.city.inter.find(t=>t.label==='Go into the '+SHUT[id][0]);if(!t||t.shut)continue;const a=t.act,ic=t.icon;t.shut=1;
   t.icon=()=>shopOpen(id)?ic:'🌙';t.say=()=>shopOpen(id)?'':`🌙 Closed · opens at ${opensAt(id)}:00`;t.act=()=>{if(shopOpen(id)){a();return;}SFX.no();toast(`🌙 The ${SHUT[id][0]} is closed now. It opens at ${opensAt(id)}:00 ☀️`,3.6);};}}
 let DAYW=null,DAYQ=null;
-function dayTick(){const d=isDaytime()+':'+longOpen();if(DAYW===null){DAYW=d;shutDoors();return;}if(d!==DAYW){DAYW=d;DAYQ=CUR&&SHUT[CUR.id]&&!shopOpen(CUR.id)?CUR.id:null;}   /* (a shop's own closing time: 20:00, or 23:00 for the long-hours six) */
+function dayTick(){const d=isDaytime()+':'+longOpen();if(DAYW===null){DAYW=d;shutDoors();return;}if(d!==DAYW){DAYW=d;DAYQ=CUR&&SHUT[CUR.id]&&!shopOpen(CUR.id)?CUR.id:null;const sell=UI.open&&$('card').querySelector('[data-a=fsell]');if(sell)sell.disabled=!shopOpen('market');}   /* (a shop's own closing time: 20:00, or 23:00 for the long-hours six) */
   if(DAYQ&&(fading||$('toast').classList.contains('show')))return;const q=DAYQ;DAYQ=null;   /* closing time waits for a fade or a message on screen */
   if(q&&CUR&&CUR.id===q&&!shopOpen(q)){const s=SHUT[CUR.id],K=KEEPERS.find(k=>k.name===s[1]);if(K)K.p.wave=1.2;SFX.talk();toast(`🌙 ${s[1]}: “It's closing time! Buying stops now. See you at ${opensAt(q)}:00 ☀️”`,4.2);}}
 /* 🏆 the Pet Show is on Saturdays from 8:00 to 20:00, like the shops (a show that already started always finishes) */
@@ -2932,7 +2932,7 @@ function farmExtra(a,pr){if(Array.isArray(pr.rh))for(const q of pr.rh.slice(0,4)
   const v=pr.rd;a.rd=Array.isArray(v)&&v.length===3&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<10&&typeof v[1]==='string'&&Number.isFinite(v[2])?v:null;
   if(a.rd&&P.horse&&!P.horse.lesson&&P.horse.h.i===a.rd[0]&&String(a.peer)<String(MP.me))farmOff(true,'🐴 A friend took this horse first. Pick another one!');}
 /* a friend on a horse: their horse under them, their body in the riding pose */
-function farmPeer(a,dt,vis){const on=!!(a.rd&&vis&&CUR&&CUR.id==='city');if(on&&!a.fh){a.fh=farmModel('fa.horse.adult.'+(a.rd[0]%4));scene.add(a.fh.root);}
+function farmPeer(a,dt,vis){const on=!!(a.rd&&vis&&CUR&&CUR.id==='city');if(on&&(!a.fh||a.fhc!==a.rd[0]%4)){if(a.fh){scene.remove(a.fh.root);mpFreeAv(a.fh.root);}a.fhc=a.rd[0]%4;a.fh=farmModel('fa.horse.adult.'+a.fhc);scene.add(a.fh.root);}
   if(a.fh)a.fh.root.visible=on;const H=a.rd?FARM.hs[a.rd[0]]:null;
   if(on)farmLiveAll();
   if(!on){if(a.fhOn&&!a.rd){a.fhOn=false;const B=FARM.hs[a.rdi];if(B&&B.st==='peer'){B.x=a.x;B.z=a.z;if(!hnAdd([B.i,Math.round(a.x*100)/100,Math.round(a.z*100)/100,Math.round(gameMs())]))B.st='back';B.m.root.visible=true;}}return;}   /* (a friend on an older version sends no rh: their horse walks home from where they got off) */a.fhOn=true;a.rdi=a.rd[0];if(H&&H.st!=='me'){H.st='peer';H.m.root.visible=false;if(H.far)H.far.visible=false;}
@@ -3164,5 +3164,5 @@ function farmTargets(out){if(!FARM.on){if(P.horse){const r=P.horse;out.push({x:P
 /* ---- the Market buys farm eggs and milk (screens-market-sell) ---- */
 function farmSellHTML(){const f=S.farm||{},e=f.eggs|0,m=f.milk|0;if(!e&&!m)return '';
   return `<div class="farmsell"><p class="note">🧺 <b>Sell farm goods</b>: Mr. Bun pays ${FARM_PAY} 🪙 each.</p><div class="row">${e?`<span class="chip">🥚 Farm eggs × ${e}</span>`:''}${m?`<span class="chip">🥛 Farm milk × ${m}</span>`:''}
-    <button class="btn mint" data-a="fsell">Sell all (${(e+m)*FARM_PAY} 🪙)</button></div></div>`;}
-function farmActSell(){const f=S.farm||{},n=(f.eggs|0)+(f.milk|0);if(!n)return;f.eggs=0;f.milk=0;S.coins+=n*FARM_PAY;SFX.coin();change();toast('🧺 Sold! +'+n*FARM_PAY+' 🪙',2.4);openShop(SHOP);}
+    <button class="btn mint" data-a="fsell" ${shopOpen('market')?'':'disabled'}>Sell all (${(e+m)*FARM_PAY} 🪙)</button></div></div>`;}
+function farmActSell(){if(shutBuy('market'))return;const f=S.farm||{},n=(f.eggs|0)+(f.milk|0);if(!n)return;f.eggs=0;f.milk=0;S.coins+=n*FARM_PAY;SFX.coin();change();toast('🧺 Sold! +'+n*FARM_PAY+' 🪙',2.4);openShop(SHOP);}

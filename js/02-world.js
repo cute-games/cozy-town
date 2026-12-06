@@ -872,7 +872,7 @@ function busTabRows(beach){const w=Math.floor((S.day-1)/7);   /* (hunt 10, C05: 
     if(beach){let L=busSess(d).filter(s=>s.p==='beach'&&s.go==='town').sort((x,y)=>x.l-y.l);const left=today?L.filter(s=>s.l>S.time):L;gone=d<S.day||!left.length;if(left.length)L=left;   /* at the beach: when the buses home leave (today only the ones still to come; 💛 Driver Dot's free bus too) */
       tm=(L.some(s=>s.dd)?'':'🏘️ ')+L.map(s=>s.dd?'💛 '+busHM(s.l)+' (free!)':s.wb?'until '+busHM(s.l):busHM(s.l)).join(' and ');}
     return`<div class="ph-row"${today?' style="background:#fff1b8"':''}><span>${today?'⭐ Today':wdName(d)}${gone?' ✔':''}</span><span>${tm}</span></div>`;};
-  const wk=k=>busDays(k*7+1,3).filter(d=>d<=k*7+7),left=wk(w).filter(d=>d>S.day||(d===S.day&&S.time<21)).length;
+  const wk=k=>busDays(k*7+1,7).filter(d=>d<=k*7+7),   /* (hunt r25 C01) every bus day of the week: a Welcome Bus can be a 4th */left=wk(w).filter(d=>d>S.day||(d===S.day&&S.time<21)).length;
   return`<div class="sec">This week</div>${wk(w).map(row).join('')}${left<2?`<div class="sec">Next week</div>${wk(w+1).map(row).join('')}`:''}`;}
 function openBusTable(){const beach=CUR.id==='beach';SFX.tap();
   openPanel(`<div class="hd"><h2>🚌 Beach Bus</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="line" style="margin-top:2px">${busHere(beach)}</p>
@@ -923,7 +923,7 @@ function busArrive(R){if(R&&R.s&&!R.s.dd)bch().r1=1;   /* 🎟️ the free first
     if(!busCur('park'))busSess(S.day).push({p:'park',a:S.time,l:S.time+BUS_D,go:null});}   /* (Driver Dot's extra bus: it drops you at the park, then drives off) */
   P.pitch=0;BUS.loc=null;BUS.arr={d:S.day,t:S.time};bringFollowers();saveLocal();
   if(R.to==='beach'){beachIn();setTimeout(()=>{if(CUR.id!=='beach'||BUS.ride)return;   /* (not if you already hopped on again: the Welcome Bus goes at once) */
-    toast(R.s.wb?'🚌 Driver Dot: “You can ride back to town until 12:00, and the bus home leaves at 21:00. Have fun! 👋”':busHomeSay(),4.4,1);},3400);}
+    toast(R.s.wb?'🚌 Driver Dot: “You can ride back to town until '+busHM(S.wb&&S.wb[2]||12)+', and the bus home leaves at 21:00. Have fun! 👋”':busHomeSay(),4.4,1);   /* (hunt r25 C02) the Welcome Bus's real last time, not always 12:00 */},3400);}
   else{SFX.yay();const nh=R.s.l>=21&&(!NAV||NAV.id==='home');if(nh&&!NAV)setNav('home',true);   /* the evening bus: bedtime, the pink arrow shows the way to your house on 🏡 Friends Lane */
     toast(nh?'🏘️ Home again! 🚌 Driver Dot: “Bye bye! Sleep tight!” 🏡 Follow the pink arrow home.':'🏘️ Home again! 🚌 Driver Dot: “Bye bye! See you soon!” 👋',nh?4.4:3.4,1);}}
 /* a friend's 🚀 Go (or any jump) can't skip the bus: a kind message instead */

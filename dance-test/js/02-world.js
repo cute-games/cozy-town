@@ -653,6 +653,7 @@ const BUS_OFF={icon:'🚪',label:'Get off the bus',act:()=>standUp()};
   +'body.bus #joy,body.bus #moveBtns{visibility:hidden}@media (max-width:600px){#busTip{font-size:15px}}'
   +'#busRide{position:fixed;inset:0;z-index:41;pointer-events:none;opacity:0;transition:opacity .28s;overflow:hidden;background:linear-gradient(#7cc8ff,#c4ecff 58%,#9fe486 58%,#9fe486 66%,#b9bcd6 66%,#b9bcd6 82%,#9fe486 82%)}'
   +'#busRide.night{background:linear-gradient(#1d2356,#463c7d 58%,#4f8a5a 58%,#4f8a5a 66%,#6d6f8f 66%,#6d6f8f 82%,#4f8a5a 82%)}#busRide.on{opacity:1}'
+  +'#busRide.snow{background:linear-gradient(#a6bacf,#e2eaf5 58%,#f6fbff 58%,#f6fbff 66%,#b9bcd6 66%,#b9bcd6 82%,#f6fbff 82%)}#busRide.night.snow{background:linear-gradient(#333b64,#626886 58%,#a4b2cb 58%,#a4b2cb 66%,#6d6f8f 66%,#6d6f8f 82%,#a4b2cb 82%)}'
   +'#busRide .brr{position:absolute;left:0;right:0;top:73.6%;border-top:4px dashed rgba(255,255,255,.85)}'
   +'#busRide .brb{position:absolute;top:calc(74% - .92em);left:0;font-size:clamp(64px,15vmin,140px);line-height:1;white-space:nowrap;animation:brGo 1.75s cubic-bezier(.35,.1,.4,1) both}#busRide .brb span{font-size:.5em}'
   +'@keyframes brGo{from{transform:translateX(100vw)}to{transform:translateX(-35vw)}}'
@@ -863,7 +864,7 @@ function busBoardDraw(B){const day=S?S.day:1,x=B.c.getContext('2d'),Wd=512,Ht=30
     const L=(today?'⭐ ':'')+wdName(d),R=B.bch?(busWB(d)?'🎉 until '+busHM(S.wb[2]):busHM(busArr(d)+2*BUS_W))+' · 21:00':busWB(d)?'🎉 '+busHM(S.wb[1])+'–'+busHM(S.wb[2]):busHM(busArr(d));   /* 🏖️ the board at the beach: when the buses home leave (the same times as its card and the pill) */
     x.fillStyle='#3d2c5e';x.font=`800 32px ${FONT}`;const lw=x.measureText(L).width;x.textAlign='left';x.fillText(L,28,y);x.textAlign='right';
     x.font=`800 ${Math.max(20,Math.min(32,Math.floor(32*(Wd-80-lw)/x.measureText(R).width)))}px ${FONT}`;x.fillText(R,Wd-28,y);});
-  x.fillStyle='#3d2c5e';x.textAlign='center';const ft=B.bch?`🌅 No trip that day? 9:30 to town · ${BUS_FARE} 🪙`:`🏖️ Bus home 21:00 · a ride is ${BUS_FARE} 🪙`;x.font=`700 25px ${FONT}`;x.font=`700 ${Math.min(25,Math.floor(25*(Wd-24)/x.measureText(ft).width))}px ${FONT}`;x.fillText(ft,Wd/2,Ht-26);B.t.needsUpdate=true;}
+  x.fillStyle='#3d2c5e';x.textAlign='center';const ft=B.bch?`🌅 No trip? 9:30 to town · first ride free, then ${BUS_FARE} 🪙`:`🏖️ Bus home 21:00 · first ride free, then ${BUS_FARE} 🪙`;x.font=`700 25px ${FONT}`;x.font=`700 ${Math.min(25,Math.floor(25*(Wd-24)/x.measureText(ft).width))}px ${FONT}`;x.fillText(ft,Wd/2,Ht-26);B.t.needsUpdate=true;}
 /* ---- the timetable card ---- */
 function busDays(from,n){const out=[];for(let d=from;out.length<n&&d<from+15;d++)if(busArr(d)!==undefined||busWB(d))out.push(d);return out;}
 function busTabRows(beach){const w=Math.floor((S.day-1)/7);   /* (hunt 10, C05: the rows of an open timetable follow the bus too) */
@@ -871,7 +872,7 @@ function busTabRows(beach){const w=Math.floor((S.day-1)/7);   /* (hunt 10, C05: 
     if(beach){let L=busSess(d).filter(s=>s.p==='beach'&&s.go==='town').sort((x,y)=>x.l-y.l);const left=today?L.filter(s=>s.l>S.time):L;gone=d<S.day||!left.length;if(left.length)L=left;   /* at the beach: when the buses home leave (today only the ones still to come; 💛 Driver Dot's free bus too) */
       tm=(L.some(s=>s.dd)?'':'🏘️ ')+L.map(s=>s.dd?'💛 '+busHM(s.l)+' (free!)':s.wb?'until '+busHM(s.l):busHM(s.l)).join(' and ');}
     return`<div class="ph-row"${today?' style="background:#fff1b8"':''}><span>${today?'⭐ Today':wdName(d)}${gone?' ✔':''}</span><span>${tm}</span></div>`;};
-  const wk=k=>busDays(k*7+1,3).filter(d=>d<=k*7+7),left=wk(w).filter(d=>d>S.day||(d===S.day&&S.time<21)).length;
+  const wk=k=>busDays(k*7+1,7).filter(d=>d<=k*7+7),   /* (hunt r25 C01) every bus day of the week: a Welcome Bus can be a 4th */left=wk(w).filter(d=>d>S.day||(d===S.day&&S.time<21)).length;
   return`<div class="sec">This week</div>${wk(w).map(row).join('')}${left<2?`<div class="sec">Next week</div>${wk(w+1).map(row).join('')}`:''}`;}
 function openBusTable(){const beach=CUR.id==='beach';SFX.tap();
   openPanel(`<div class="hd"><h2>🚌 Beach Bus</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="line" style="margin-top:2px">${busHere(beach)}</p>
@@ -911,7 +912,7 @@ function busGo(){const R=BUS.ride;if(!R||R.go)return;R.go=1;BUS.hold=1;const b=b
 let BUS_COVER=false;   /* the Next stop picture covers the whole screen: the 3D scene is not drawn under it (hunt 18 A02) */
 function busRideFx(to,fn){fading=true;let el=$('busRide');
   if(!el){el=document.createElement('div');el.id='busRide';el.setAttribute('aria-hidden','true');el.innerHTML='<div class="brs">☀️</div><div class="brc">☁️</div><div class="brt"></div><div class="brr"></div><div class="brd"></div><div class="brb">🚌<span>💨</span></div>';document.body.appendChild(el);}
-  const nt=nightF(S.time)>.5;el.querySelector('.brt').textContent=to==='beach'?'🏖️ Next stop: the beach!':'🏘️ Next stop: Cozy Town!';el.querySelector('.brd').textContent=to==='beach'?'🌴🏖️🌴':'🏡🌳🏡';el.querySelector('.brs').textContent=nt?'🌙':'☀️';el.classList.toggle('night',nt);
+  const nt=nightF(S.time)>.5,snow=WX.snow>.55;el.querySelector('.brt').textContent=to==='beach'?'🏖️ Next stop: the beach!':'🏘️ Next stop: Cozy Town!';el.querySelector('.brd').textContent=to==='beach'?'🌴🏖️🌴':'🏡🌳🏡';el.querySelector('.brs').textContent=snow?'🌨️':nt?'🌙':'☀️';el.classList.toggle('night',nt);el.classList.toggle('snow',snow);
   const b=el.querySelector('.brb');b.style.animation='none';void b.offsetWidth;b.style.animation='';el.classList.add('on');
   setTimeout(()=>{if(el.classList.contains('on'))BUS_COVER=true;},320);   /* (after its .28 s fade-in) */
   setTimeout(()=>{try{fn();}catch(e){console.error(e);}setTimeout(()=>{BUS_COVER=false;el.classList.remove('on');   /* (hunt r21: r18 A02) no 3D draw through the opaque hold after arrival either: drawing starts with the fade */
@@ -922,7 +923,7 @@ function busArrive(R){if(R&&R.s&&!R.s.dd)bch().r1=1;   /* 🎟️ the free first
     if(!busCur('park'))busSess(S.day).push({p:'park',a:S.time,l:S.time+BUS_D,go:null});}   /* (Driver Dot's extra bus: it drops you at the park, then drives off) */
   P.pitch=0;BUS.loc=null;BUS.arr={d:S.day,t:S.time};bringFollowers();saveLocal();
   if(R.to==='beach'){beachIn();setTimeout(()=>{if(CUR.id!=='beach'||BUS.ride)return;   /* (not if you already hopped on again: the Welcome Bus goes at once) */
-    toast(R.s.wb?'🚌 Driver Dot: “You can ride back to town until 12:00, and the bus home leaves at 21:00. Have fun! 👋”':busHomeSay(),4.4,1);},3400);}
+    toast(R.s.wb?'🚌 Driver Dot: “You can ride back to town until '+busHM(S.wb&&S.wb[2]||12)+', and the bus home leaves at 21:00. Have fun! 👋”':busHomeSay(),4.4,1);   /* (hunt r25 C02) the Welcome Bus's real last time, not always 12:00 */},3400);}
   else{SFX.yay();const nh=R.s.l>=21&&(!NAV||NAV.id==='home');if(nh&&!NAV)setNav('home',true);   /* the evening bus: bedtime, the pink arrow shows the way to your house on 🏡 Friends Lane */
     toast(nh?'🏘️ Home again! 🚌 Driver Dot: “Bye bye! Sleep tight!” 🏡 Follow the pink arrow home.':'🏘️ Home again! 🚌 Driver Dot: “Bye bye! See you soon!” 👋',nh?4.4:3.4,1);}}
 /* a friend's 🚀 Go (or any jump) can't skip the bus: a kind message instead */
@@ -1377,7 +1378,7 @@ function laneEndSet(L){const x=laneEnd(),[a,b,c,d,w]=L.laneC;L.laneE.position.x=
 /* a piece of the lane from xa to xb (xb is further west): road, pavements, hedges and street lamps */
 function laneRoad(L,g,xa,xb,lamps){const ROAD='#8c90b4',SIDE='#f3e7df',CURB='#ddcdd0',cx=(xa+xb)/2,len=xa-xb,hx=xa>-85?-80.3:xa-.9;
   flat(g,len,8,ROAD,cx,.02,0);
-  for(const s of[-1,1]){flat(g,len,3,SIDE,cx,.03,s*5.5);box(g,len,.16,.14,CURB,cx,-.08,s*4,{ol:.015});box(g,hx-xb+.9,1.1,.9,'#5fbf74',(hx+xb-.9)/2,0,s*37.5,{ol:.03,cap:.14,capDrop:.095});}
+  for(const s of[-1,1]){flat(g,len,3,SIDE,cx,.03,s*5.5);box(g,len,.16,.14,CURB,cx,-.08,s*4,{ol:.015});box(g,hx-xb+.9,1.1,.9,'#5fbf74',(hx+xb-.9)/2,0,s*37.5,{ol:.03,cap:.22,capDrop:.28});}
   for(let t=xb+2;t<=xa-1;t+=3.2)box(g,1.4,.012,.16,'#ffffff',t,.03,0,{ol:false});
   for(const x of lamps)for(const s of[-1,1]){lampPost(g,x,s*4.55);colC(L,x,s*4.55,.16);}}
 /* what every lot has: a front fence, a little path, a mailbox and a sign. A house, flower beds and a name come with an owner */
@@ -1818,7 +1819,7 @@ function buildSchool(){const {L,sh,pr}=room('school',1400,'#fff6dc','wood');
     box(pr,.45,1.9,.58,c,s*5.75,0,z,{ol:.012});for(let k=0;k<3;k++)box(pr,.02,.02,.3,'#3d2c5e',s*5.52,1.62+k*.07,z,{ol:false});sph(pr,.03,'#ffffff',s*5.52,1.05,z-s*.18,{ws:6,hs:5,ol:false});}
   for(const s of[-1,1])col(L,s*5.5,-2.25,s*6,2.3);
   box(pr,1.9,1.2,.06,'#a8714a',3.4,.8,4.44);const nb=signPlane('📌 Fun facts!',1.7,1.0,'#fff6c8','#3d2c5e');nb.position.set(3.4,1.4,4.39);   /* 2 cm in front of its board (run 4, job 5) */nb.rotation.y=Math.PI;L.g.add(nb);
-  inter(L,{x:3.4,z:3.5,r:1.7,icon:'✏️',label:'Learn something new',act:()=>{if(!isDaytime()){SFX.no();toast('🌙 School is closed now. Learning starts again at 8:00 ☀️',3.6);return;}SFX.pop();toast('✏️ '+pick(BOOK_FACTS),4.6);if(cool('learn',3))addXP('read',4);qEvent('read');}});
+  inter(L,{x:3.4,z:3.5,r:1.7,icon:'✏️',label:'Learn something new',act:()=>{if(!isDaytime()){SFX.no();toast('🌙 School is closed now. Learning starts again at 8:00 ☀️',3.6);return;}SFX.pop();toast('✏️ '+pick(BOOK_FACTS),4.6);if(cool('learn',3))addXP('read',4);}});
   box(pr,2.0,.95,.5,'#a8714a',-3.4,0,4.15);box(pr,2.06,.05,.56,'#ffffff',-3.4,.95,4.15,{ol:.01});col(L,-4.45,3.85,-2.35,4.5);
   for(const [x,h] of [[-4.0,.34],[-3.4,.46],[-2.8,.3]]){cyl(pr,.07,.09,.06,'#ffc93c',x,1.0,4.15,{seg:10,ol:.008});cyl(pr,.025,.025,h*.4,'#ffc93c',x,1.06,4.15,{seg:6,ol:false});cyl(pr,.13,.07,h*.5,'#ffc93c',x,1.06+h*.4,4.15,{seg:12,ol:.01});}
   const tb=signPlane('🏆 Our trophies',1.4,.3,'#ffffff','#3d2c5e');tb.position.set(-3.4,1.95,4.42);tb.rotation.y=Math.PI;L.g.add(tb);

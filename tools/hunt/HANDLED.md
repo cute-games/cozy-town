@@ -291,3 +291,15 @@ Rechecks: r22 C03, r22 A01, r19 C03, r22 B02, capybara pass. Round 23 fixes were
 | r24 A01 shoreline 20k tris mostly off-screen at the camp, r24 A02 Pet Shop shell 33.9k off-screen | yes | 1 (lag) | next-pass candidates (splitting adds pieces: kit E1/N40 limit, like the Market cut) |
 | r23 A01 Market, r23 A02 far scenery | yes | 1 (lag) | A02 partly done above (far trees); Market still waits for the owner's OK |
 | r23 B04 gifts, B05 sidestep, B06 sprint (watcher view) | yes | 1 | not fixed (grade 1) |
+
+## Round 25 (handled 6 Dec 03:xx Vilnius, stamp 2026120605) + Codex fix worker batch 1
+Rechecks: r23 B01-B03 stairs pass; r24 C01 campsite passes; r24 B02 partly (one blank star row: friend's result came late) and r24 B01 (note now under the banner) -> FIXLIST.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r25 C01 timetable misses a 4th (Welcome Bus) service day | yes: `busTabRows` asked `busDays` for 3 days | 2 | FIXED: the whole week |
+| r25 C02 Driver Dot says the free return ends at 12:00 | yes: fixed text | 2 | FIXED: says `S.wb[2]` |
+| r25 C03 Chef's Ciao! card over a dance | yes: `jobTick`/`dlAfter` ignored the dance | 2 | FIXED: waits for `DANCE.on`/`DANCE.res` |
+| r25 B01 horse through jump rails, A01 school furniture off-screen, A02 duplicate rail triangles, A03 jump field 1.04M tris facing town | yes | 1-2 | FIXLIST (B01, A02 sent to Codex batch 2) |
+| Codex batch 1 (11 commits) | reviewed diff by diff | 1 | TAKEN: r22 C01, r23 B04, r7 B04, r9 B01, r9 B02, r9 B03, r4 C03, r3 B03, r7 B03, r11 C05, r20 B03 |
+| Codex batch 1 r18 B03 sheep detour | rejected | 1 | path from each screen's own position: players could disagree; redo in batch 2 |
+| Fix list r22 C02 pet a friend's pet through floors | yes | 1 | FIXED (stamp 2026120604): same storey only |

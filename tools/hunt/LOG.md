@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 03:44 Vilnius
+- Codex: hunt round 25 done, round 26 working; fix worker batch 1 done (11 of 12 taken), batch 2 sent (13 items, mostly what friends see).
+- Fixed: claw at the daily limit, solid presents and Santa, bus boards/card/timetable/Driver Dot times, pet card food and toy, winter hedge, Market closed after hours, calendar sky, Bookworm, friend's horse coat, petting through floors, Chef no longer interrupts a dance.
+- Triangles saved: none this pass. Fix list (new, your rule): 96 open, 16 done.
+- For the main chat: Mafia tied night picks, Mafia felt vote, darts midair.
+- PR: https://github.com/cute-games/cozy-town/pull/97
+
 ## Sun 6 Dec, 03:18 Vilnius (lock-skip: another pass is working)
 - Codex hunt: round 25 done (school, obby, riding trail, bus stops: 7 finds; duet note and duet stars still wrong); round 26 sent (beach and sea, every phone app, town at night and in rain, home floors 2-6).
 - Codex fix worker: batch 1 done, all 12 small fixes pushed to claude/hunt-codex-fixes (2d3ac88); the working pass checks and takes them in.

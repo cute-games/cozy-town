@@ -151,7 +151,7 @@ ACT.pzrest=()=>{closePanel();if(!dlAsk())return;dl().end='rest';change();jobHud(
 ACT.pzmore=()=>{if(!dlAsk()){closePanel();return;}if(!pizzaOpen()){dlShut();return;}const d=dl();d.more=1;d.on=true;d.wait=Math.min(d.wait,8);change();jobHud(true);
   chefSay("You absolute maniac! Fine! I'll bake THREE more. Three! And not ONE more!",[['🛵 Yes, Chef!','close']]);};
 /* a delivery is done: the chef calls when the day's pizzas are done or the Pizzeria closed (waits until nothing else is on screen) */
-function dlAfter(bad,n=0){if(!S||S.job!=='delivery')return;if(UI.open||CUT||TUT||fading||$('toast').classList.contains('show')){if(n<150)setTimeout(()=>dlAfter(bad,n+1),800);return;}const d=dl();
+function dlAfter(bad,n=0){if(!S||S.job!=='delivery')return;if(UI.open||CUT||TUT||fading||DANCE.on||DANCE.res||$('toast').classList.contains('show')){if(n<150)setTimeout(()=>dlAfter(bad,n+1),800);return;}const d=dl();
   if(d.done>=DLV_DAY*2&&!d.end){d.end='six';change();jobHud(true);SFX.yay();chefSay("That's it, see ya!",[['👋 Bye, Chef!','close']]);}
   else if(d.on&&!d.end&&!d.o&&!pizzaOpen())dlShut();
   else if(dlAsk())chefAsk();
