@@ -992,7 +992,7 @@ function jobTick(dt){
   if(S.job==='photo'){ptTick(dt);if(HELD&&!CUT)HELD.visible=false;return;}   /* 📸 run 4, job 15 */
   if(S.job!=='delivery'){if(HELD&&!CUT)HELD.visible=false;return;}   /* (this line used to hide the whole HUD box, corner map included, every frame for everyone without the pizza job: run 4, item 10) */
   const d=dl(),o=d.o;
-  if(o&&o.st==='carry'&&!CUT&&!TUT&&!AW.on&&!NET.lost&&!(UI.open&&CUR.id==='pizza')){const was=o.left;o.left-=dt;
+  if(o&&o.st==='carry'&&!CUT&&!TUT&&!AW.on&&!NET.lost&&!(UI.open&&(CUR.id==='pizza'||o.flat&&PH.app==='msg'&&PH.chat==='pz'&&phoneOpen()))){const was=o.left;o.left-=dt;
     if(o.lim<1800&&was>30&&o.left<=30){toast('⏰ 30 seconds left! Hurry!',2.6);SFX.late();}
     if(was>0&&o.left<=0){toast("⏰ Oh no, you're late! Bring it anyway, quick!",3.4);SFX.late();}}
   /* waiting inside the Pizzeria when pizza time starts: the shift starts by itself */
