@@ -387,9 +387,9 @@ function openMap(){const narrow=window.matchMedia&&matchMedia(MAP_NARROW).matche
     <div class="mp-ctl"><button class="btn mpb me" data-a="mapme" aria-label="Show me where I am">📍 Me</button><button class="btn mpb" data-a="mapz:1" aria-label="Zoom in">+</button><button class="btn mpb" data-a="mapz:-1" aria-label="Zoom out">−</button></div>
     <div class="mp-card" id="mpCard" role="status"></div></div></div></div>`,{cls:'mapcard',onClose:()=>{mapOff();PH.app=null;PH.chat=null;PH.jobs=false;}});
   mapCtlPlace();mapEv($('mapc'));mapCard();mapDraw();setTimeout(()=>{if(MAPV.on)mapDraw(true);},0);const ml=document.querySelector('#card .mp-list');if(ml)ml.addEventListener('scroll',mapListMore,{passive:true});}
-function mapWorldDraw(){const cv=renderer.domElement;if(!MAPV.on||!$('mapc')){stairDraw();return;}
+function mapWorldDraw(){const cv=renderer.domElement;if(!MAPV.on||!$('mapc')){renderer.render(scene,camera);return;}
   let h=MAPV.hold;if(h&&h.width===cv.width&&h.height===cv.height){renderer.info.reset();return;}
-  stairDraw();if(!h){h=MAPV.hold=document.createElement('canvas');h.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none';h.setAttribute('aria-hidden','true');cv.after(h);}
+  renderer.render(scene,camera);if(!h){h=MAPV.hold=document.createElement('canvas');h.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none';h.setAttribute('aria-hidden','true');cv.after(h);}
   h.width=cv.width;h.height=cv.height;h.getContext('2d').drawImage(cv,0,0);}   /* the map stays live over the last town picture */
 function mapOff(){MAPV.hold?.remove();MAPV.hold=null;MAPV.on=false;MAPV.ptr.clear();MAPV.g=null;MAPV.bv=null;MAPV.lay=null;if(MAPV.base){MAPV.base.width=MAPV.base.height=0;MAPV.base=null;}}
 function mapCtlPlace(){const c=document.querySelector('.mp-ctl'),h=document.querySelector('.mp-hd');if(!c||!h)return;if(innerWidth>innerHeight&&innerHeight<520||innerWidth>=900){c.classList.add('inhd');h.insertBefore(c,h.querySelector('[data-a="close"]'));}}   /* 📍 on a phone held sideways the Me and zoom buttons move up into the title row, off the map's labels (run 4, stage 3) */

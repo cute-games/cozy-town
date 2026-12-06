@@ -1293,12 +1293,19 @@ function shaftAt(g,w,h,d,x,y,z,wallM,capC,top,open){const b=new THREE.BoxGeometr
   const c=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:capC}));c.rotation.x=top?Math.PI/2:-Math.PI/2;c.position.set(x,y+(top?h/2:-h/2),z);c.userData.keep=1;g.add(c);return m;}
 /* 🪜 the end of a flight opens onto a small landing of the next floor: a doorway the width of the stairwell, a landing floor, walls in the room's paint,
    a window for light (hunt 23 B01-B03, owner 6 Dec: the top of the stairs looked like walking into a wall). xe = the stairwell's end, s = which way the landing goes (+1 or -1 along x), y = the landing's floor, yt = the stairwell's top */
-function stairEnd(G,xe,s,y,yt,zc,zd,wm,own){const Dp=y>0?.65:1.6,Wl=zd+1.0,Hl=2.6,x=xe+s*Dp/2,g=new THREE.Group();G.add(g);   /* own: baked on its own (2 pieces), where the floor itself is not baked (the flats) */
+function stairEnd(G,xe,s,y,yt,zc,zd,wm,own,door){const Dp=1.6,Wl=zd+1.0,Hl=2.6,x=xe+s*Dp/2,g=new THREE.Group();G.add(g);   /* own: baked on its own (2 pieces), where the floor itself is not baked (the flats) */
   box(g,.1,yt-y-2.2,zd,null,xe,y+2.2,zc,{mat:wm,ol:false});   /* above the doorway */
   box(g,Dp,.04,Wl,'#d9a46c',x,y-.04,zc,{ol:false});box(g,Dp,.06,Wl,'#f7eef2',x,y+Hl,zc,{ol:false});
-  for(const k of[-1,1]){box(g,Dp,Hl,.1,null,x,y,zc+k*(Wl/2+.05),{mat:wm,ol:false});box(g,.1,Hl,(Wl-zd)/2,null,xe+s*.05,y,zc+k*(zd/2+(Wl-zd)/4),{mat:wm,ol:false});}
-  if(y<0){box(g,.1,Hl,Wl+.2,null,xe+s*(Dp+.05),y,zc,{mat:wm,ol:false});
-    const ww=Math.min(1.0,Wl-.7);box(g,.04,1.06,ww+.16,'#ffffff',xe+s*(Dp-.02),y+1.07,zc,{ol:false});box(g,.04,.9,ww,'#bde9ff',xe+s*(Dp-.05),y+1.15,zc,{ol:false});}if(own){bake(g,false);g.userData.keep=1;}}
+  for(const k of[-1,1]){const wz=zc+k*(Wl/2+.05);
+    if(k===door){const dw=1.1,sw=(Dp-dw)/2,L2=2.2,zz=wz+k*L2/2;   /* (owner 6 Dec: "they end into the wall") a doorway on the corridor side, and the next floor's hallway goes on past it, lit */
+      box(g,sw,Hl,.1,null,x-dw/2-sw/2,y,wz,{mat:wm,ol:false});box(g,sw,Hl,.1,null,x+dw/2+sw/2,y,wz,{mat:wm,ol:false});box(g,dw,Hl-2.2,.1,null,x,y+2.2,wz,{mat:wm,ol:false});
+      box(g,dw+.2,.04,L2,'#d9a46c',x,y-.04,zz,{ol:false});box(g,dw+.2,.06,L2,'#f7eef2',x,y+Hl,zz,{ol:false});
+      for(const j of[-1,1])box(g,.1,Hl,L2,null,x+j*(dw/2+.15),y,zz,{mat:wm,ol:false});box(g,dw+.4,Hl,.1,null,x,y,wz+k*(L2+.05),{mat:wm,ol:false});
+      box(g,.5,.05,.5,'#ffffff',x,y+Hl-.06,zz,{ol:false});}
+    else box(g,Dp,Hl,.1,null,x,y,wz,{mat:wm,ol:false});
+    box(g,.1,Hl,(Wl-zd)/2,null,xe+s*.05,y,zc+k*(zd/2+(Wl-zd)/4),{mat:wm,ol:false});}
+  box(g,.1,Hl,Wl+.2,null,xe+s*(Dp+.05),y,zc,{mat:wm,ol:false});
+  const ww=Math.min(1.0,Wl-.7);box(g,.04,1.06,ww+.16,'#ffffff',xe+s*(Dp-.02),y+1.07,zc,{ol:false});box(g,.04,.9,ww,'#bde9ff',xe+s*(Dp-.05),y+1.15,zc,{ol:false});if(own){bake(g,false);g.userData.keep=1;}}
 const CEILS=[],HOMEISH=id=>/^(home|apt\d|client|visit)$/.test(id);
 function shell(L,g,W,D,H,wallMat,floorMat,ceil,into,gap){const T=into||L.g;
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),floorMat);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;fl.userData.keep=1;T.add(fl);
@@ -1343,7 +1350,7 @@ function stairsIn(g,up,W,H,wm,both){const n=12,sd=4.2/n,sr=H/n,x0=-W/2,t=.3,a=Ma
   for(const k of[-1,1])box(g,.1,2.7,.1,'#ffffff',x0+.04,0,k*(UPG+.05),{ol:.015});box(g,.1,.1,2*UPG+.2,'#ffffff',x0+.04,2.6,0,{ol:.015});
   box(g,Math.hypot(4.2,H),.07,.08,'#ffffff',x0-2.1,(up?H:-H)/2+.95,zr,{rz:up?-a:a,center:true,ol:.01});for(const u of[.12,.5,.88])box(g,.07,.92,.07,'#ffffff',x0-u*4.2,up?u*H:-u*H,zr,{ol:.01});   /* the rail's three posts (run 4, stage 3: it floated) */
   const pg=new THREE.Group();pg.userData.keep=1;g.add(pg);plate(pg,up?'⬆️ Upstairs':'⬇️ Downstairs','#ffffff','#3d2c5e',both?.84:1.0,.26,x0+.03,(2.6+H)/2,both?(up?-.44:.44):0,Math.PI/2,false,'⬇️ Downstairs');   /* (both plates in one letter size: run 4, stage 3) */
-  {const y=up?H:-H;stairEnd(g,x0-4.2,-1,y,up?H+3.2:0,zc,zd,wm);plate(pg,up?'⬆️ Upstairs':'⬇️ Downstairs','#ffffff','#3d2c5e',both?.7:1.22,both?.24:.3,x0-4.2-(up?.025:1.55),y+(up?2.45:.72),zc,Math.PI/2,false,'⬇️ Downstairs');}}   /* 🪜 the stairs end on a landing with a window, the sign on its wall (hunt 23 B01: a closed door filled the view; before that, run 4 stage 3, a flat wall) */
+  {const y=up?H:-H;stairEnd(g,x0-4.2,-1,y,up?H+3.2:0,zc,zd,wm);plate(pg,up?'⬆️ Upstairs':'⬇️ Downstairs','#ffffff','#3d2c5e',both?.7:1.22,both?.24:.3,x0-4.2-1.55,y+.72,zc,Math.PI/2,false,'⬇️ Downstairs');}}   /* 🪜 the stairs end on a landing with a window, the sign on its wall (hunt 23 B01: a closed door filled the view; before that, run 4 stage 3, a flat wall) */
 /* every floor of a house (yours or a friend's): its own group, baked on its own, with its doors (floor 0), windows and stairs; flag = the inter tag ('hdoor' / 'vdoor') */
 function houseFloors(L,n,W,D,H,wm,fm,wide,flag){const hw=W/2,hd=D/2,gx=wide?6.6:4.4,fls=[];L.ceiling=H;
   for(let k=0;k<n;k++){const g=new THREE.Group(),sh=new THREE.Group();g.add(sh);g.position.set(0,0,UPZ*k);const F={k,g,sh,grid:null};fls.push(F);PANE_LV=k;
@@ -1382,8 +1389,7 @@ function floorVis(){const L=CUR;if(!L||!L.fls||L.fls.length<2||!L.items)return;c
 /* up or down the stairs: the same step-by-step climb as in the flats, from this floor to the next */
 function hclimb(dir){const L=CUR;if(CLIMB||CUT||fading||!L.fls||L.fls.length<2)return;const f=flOf(L,P.z),to=f+dir;if(to<0||to>=L.fls.length)return;if(DECO.on)decoEnd();P.sit=null;SFX.tap();
   const w=L===LOC.home?HOMEW:L.W,x0=L.ox-w,z0=L.oz+UPZ*f;
-  CLIMB={t:0,L,dir,x0:P.x,z0:P.z,y0:P.yaw,p0:P.pitch,x1:x0-(dir>0?4.04:3.3),z1:z0+(f>0&&f<L.fls.length-1?(dir>0?-UPG/2:UPG/2):0),ya:Math.PI/2,h:dir>0?(L===LOC.vet?3.2:L.ceiling):3,st:0,fd:false,
-    landing:dir>0?()=>({room:L.fls[to].g,parent:L.g,x:x0-4.85-w,y:L===LOC.vet?3.2:L.ceiling,z:CLIMB.z1+(to<L.fls.length-1&&L!==LOC.vet?UPG/2:0),edge:x0-4.85,side:-1,items:L.items,fl:to}):null,end:()=>{
+  CLIMB={t:0,L,dir,x0:P.x,z0:P.z,y0:P.yaw,p0:P.pitch,x1:x0-3.3,z1:z0+(f>0&&f<L.fls.length-1?(dir>0?-UPG/2:UPG/2):0),ya:Math.PI/2,h:3,st:0,fd:false,end:()=>{
     [P.x,P.z]=collideXZ(L.ox-w+2.6,L.oz+UPZ*to,.3,L);P.yaw=-Math.PI/2;P.pitch=0;P.cy=0;floorVis();bringFollowers(true);saveLocal();
     toast(dir<0?(to?'🏡 Down to floor '+(to+1):'🏡 Back downstairs'):L===LOC.home?(to===1?'🏡 Upstairs! Tap 🛋️ to decorate up here too.':'🏡 Floor '+(to+1)+'! Tap 🛋️ to decorate here too.'):L===LOC.pets?(dir>0?'🐾 Upstairs! Here are the animals 💗':'🛒 Downstairs: snacks, toys and pet clothes'):L===LOC.vet?(dir>0?'🩺 Upstairs: Dr. Rūta and the vet rooms':'🩺 Downstairs: Nurse Penny\'s desk'):'🏡 Upstairs!',2.6);}};}
 
@@ -1912,7 +1918,7 @@ function plateTex(t,bg,fg,w,h,fit){w=w||256;h=h||150;fit=fit||t;   /* fit: the t
 function plate(g,t,bg,fg,w,h,x,y,z,ry,two,fit){const M=new THREE.MeshBasicMaterial({map:plateTex(t,bg,fg,512,Math.round(512*h/w),fit)});
   for(const k of two?[0,1]:[0]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M);m.position.set(x,y,z);m.rotation.y=(ry||0)+k*Math.PI;g.add(m);}}
 function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=makeLoc('apt'+f,'in',1600+f*100,0,[-hx,-hz,hx,hz]),sh=new THREE.Group();L.g.add(sh);
-  const wm=mat(C.w),fm=toon({map:floorTex('wood')});fm.map.repeat.set(5,1.2);const cm=new THREE.MeshBasicMaterial({color:'#fffaf2'});
+  const wm=mat(C.w),fm=toon({map:floorTex('wood')});fm.map.repeat.set(5,1.2);const cm=mat('#f4ece2');   /* (owner 6 Dec: the ceiling glowed white at night) a ceiling takes the light like the walls */
   const flat=(w,d,x,z,m,y,down)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);p.rotation.x=down?Math.PI/2:-Math.PI/2;p.position.set(x,y||0,z);p.userData.keep=1;if(!down)p.receiveShadow=true;sh.add(p);};
   flat(15.1,D,-1.95,0,fm);flat(3.9,f>1?2.95:D,7.55,f>1?-.725:0,fm);
   flat(15.1,D,-1.95,0,cm,H,true);flat(3.9,f<3?2.95:D,7.55,f<3?.725:0,cm,H,true);
@@ -1923,7 +1929,7 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
   for(const x of[-6.5,-2,2.5]){cyl(sh,.42,.3,.16,'#ffffff',x,H-.16,0,{seg:16});sph(sh,.22,null,x,H-.2,0,{mat:GLOW,ol:false,ws:12,hs:8});}
   /* the 5 flats on this floor */
   for(let d=1;d<=5;d++){const [dx,side]=FLAT_POS[d-1],wz=side*hz,ry=side<0?0:Math.PI,num=f*10+d,dc=FLAT_DC[d-1];
-    doorAt(sh,dx,wz,ry,dc,false,true);plate(sh,String(num),'#ffffff','#3d2c5e',.5,.3,dx,1.98,wz-side*.1,ry);
+    doorAt(sh,dx,wz,ry,dc,false,true);plate(sh,String(num),'#ffffff','#3d2c5e',.42,.26,dx,1.95,wz-side*.095,ry);
     box(sh,1.0,.03,.6,'#c98f5e',dx,0,wz-side*.45,{ol:false});
     FLAT_SPOT[num]={x:L.ox+dx,z:L.oz+wz-side*.02,ry,dc,wc:C.w,sd:2.65,flat:num,wallT:.32,n:'flat '+num};
     inter(L,{x:dx,z:wz-side*1.1,r:1.5,icon:()=>mfDoor(f,d)?'🎩':dsFlat(num)&&!dlCarrying()?'🎨':'🚪',label:()=>mfDoor(f,d)?'Enter the Velvet Room (Mafia) 🎩':dlCarrying()?`Knock and deliver 🍕`:dsFlat(num)?'Go in and decorate 🎨':`Knock on door ${num}`,pri:()=>dlCarrying()||dsFlat(num)||mfDoor(f,d),act:()=>mfDoor(f,d)?mfEnter():knockFlat(f,d)});}
@@ -1932,14 +1938,14 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
   /* stairs going up (north side) */
   const wood='#d9a46c',swm={color:new THREE.Color(C.w)};   /* 🪜 the stairwells: hallway walls and a ceiling (they were a dark void with a floating lamp) */
   if(f<3){for(let i=0;i<12;i++)box(sh,.325,(i+1)*.25,1.45,wood,5.6+i*.325+.1625,0,-1.475,{ol:.012});
-    shaftAt(sh,3.9,3.2,1.45,7.55,H+1.6,-1.475,swm,'#fffaf2',1,0);stairEnd(sh,hx,1,H,H+3.2,-1.475,1.45,wm,1);cyl(sh,.3,.22,.12,'#ffffff',9.1,H+3.08,-1.475,{seg:14});sph(sh,.16,null,9.1,H+3.04,-1.475,{mat:GLOW,ol:false,ws:12,hs:8});
+    shaftAt(sh,3.9,3.2,1.45,7.55,H+1.6,-1.475,swm,'#fffaf2',1,0);stairEnd(sh,hx,1,H,H+3.2,-1.475,1.45,wm,1,1);cyl(sh,.3,.22,.12,'#ffffff',9.1,H+3.08,-1.475,{seg:14});sph(sh,.16,null,9.1,H+3.04,-1.475,{mat:GLOW,ol:false,ws:12,hs:8});
     for(let i=0;i<12;i+=2)box(sh,.05,.9,.05,'#ffffff',5.6+i*.325+.16,(i+1)*.25,-.78,{ol:false});
     box(sh,4.92,.07,.08,'#ffffff',7.55,.95+1.5,-.78,{rz:Math.atan2(3,3.9),center:true,ol:.01});
     plate(sh,`⬆️ Floor ${f+1}`,'#ffffff','#3d2c5e',1.0,.38,5.25,2.25,-1.475,-Math.PI/2,true);   /* low enough to show under the ceiling sign from the door */
     inter(L,{x:5.0,z:-1.4,r:1.5,icon:'⬆️',label:'Go up to floor '+(f+1),act:()=>climb(f,1)});}
   else{windowAt(sh,hx-.02,1.0,-1.475,-Math.PI/2,'#ffffff',1,1.25,{view:1});const pl=buildFurn('plant');pl.position.set(8.8,0,-1.6);sh.add(pl);const bn=buildFurn('sofa','#b79cff');bn.position.set(7.2,0,-1.75);bn.scale.setScalar(.8);sh.add(bn);}
   /* stairs going down (south side) */
-  if(f>1){shaftAt(sh,3.9,3.2,1.45,7.55,-1.6,1.475,swm,'#8f6b4c',0,0);stairEnd(sh,hx,1,-H,0,1.475,1.45,wm,1);
+  if(f>1){shaftAt(sh,3.9,3.2,1.45,7.55,-1.6,1.475,swm,'#8f6b4c',0,0);stairEnd(sh,hx,1,-H,0,1.475,1.45,wm,1,-1);
     for(let i=0;i<12;i++)box(sh,.325,3-(i+1)*.25,1.45,wood,5.6+i*.325+.1625,-3,1.475,{ol:.012});
     for(let i=0;i<5;i++)box(sh,.06,1.0,.06,'#ffffff',5.65+i*.95,0,.78,{ol:false});box(sh,3.9,.08,.1,'#ffffff',7.55,1.0,.78,{ol:.01});
     plate(sh,`⬇️ Floor ${f-1}`,'#ffffff','#3d2c5e',1.0,.38,5.25,2.25,1.475,-Math.PI/2,true);

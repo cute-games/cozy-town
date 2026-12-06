@@ -41,3 +41,6 @@
 - Hunt round 36 sent 6 Dec ~16:30 Vilnius (VERIFY r35 C01/B01, batch 11, batch 12 culling; beach/pier/camp + bus, Fire Station and Pizzeria with pizza job, Toy Store claw and toy train/Castle hill, farm and stables with riding).
 - Batch 13 sent 6 Dec ~16:30 Vilnius: owner's stairs tops (home 2-6, vet 2, apartments 2-3, friend's house 2-3), r35 B02, r35 B03, lag without new pieces (r4 A02 Map, r3 A03/A04 photo/bus, r13 A02/r15 A01 town views, r6 A02 stable road, r25 A03 jump field).
 
+- Hunt round 36 done (2ca6191c: 6 finds; all rechecks PASS). Batch 13 result (b795af7c): all 10 taken by merge (6 Dec ~17:30 Vilnius).
+- Hunt round 37 sent 6 Dec ~17:20 Vilnius (VERIFY r36 B01/B02 + batch 13 stairs/school/lag; Christmas square and winter garden, Duck Dock and Tree Park playground/obby, home garden and decorating, Flower Shop).
+- Batch 14 sent 6 Dec ~17:30 Vilnius: r36 C01, B03, B04, A01; Market split (owner OK) if still worth it; r20 A01, r7 A01, r24 A01 clip; stair climb hitch measure.

@@ -322,7 +322,7 @@ function peekRoom(g,H){const z0=-(H.wallT||.04),W=3.4,Dp=3.0,Ht=2.6,zc=z0-Dp/2,b
   const r=seeded([...String(H.flat||H.id)].reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000),kind=Math.floor(r()*3),pk=a=>a[Math.floor(r()*a.length)];
   const fm=toon({map:floorTex(pk(['wood','wood','dark','pink','mint']))});fm.map.repeat.set(2,1.8);tex.push(fm.map);
   const wm=toon({color:shade(H.wc||'#fff0e2',.04)}),pl=(w,h,m,x,y,z,rx,ry)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,0);R.add(q);};
-  pl(W,Dp,fm,0,.012,zc,-Math.PI/2);pl(W,Dp,new THREE.MeshBasicMaterial({color:'#fffaf2'}),0,Ht,zc,Math.PI/2);
+  pl(W,Dp,fm,0,.012,zc,-Math.PI/2);pl(W,Dp,mat('#f4ece2'),0,Ht,zc,Math.PI/2);
   pl(W,Ht,wm,0,Ht/2,back);pl(Dp,Ht,wm,-W/2,Ht/2,zc,0,Math.PI/2);pl(Dp,Ht,wm,W/2,Ht/2,zc,0,-Math.PI/2);
   box(R,W,.12,.04,'#ffffff',0,0,back+.02,{ol:false});box(R,.04,.12,Dp,'#ffffff',-W/2+.02,0,zc,{ol:false});box(R,.04,.12,Dp,'#ffffff',W/2-.02,0,zc,{ol:false});
   cyl(R,.3,.22,.12,'#ffffff',0,Ht-.12,zc,{seg:14});sph(R,.16,null,0,Ht-.15,zc,{mat:GLOW,ol:false,ws:10,hs:8});

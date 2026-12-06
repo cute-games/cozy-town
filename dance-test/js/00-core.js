@@ -490,13 +490,16 @@ function bake(root,shadow=true,chunk=0,frame=null,clip=0){const _v=new THREE.Vec
     if(coat)geo.setAttribute('snowCoat',new THREE.BufferAttribute(coat,1));
     if(lift){geo.setAttribute('snowLift',new THREE.BufferAttribute(lift,1));geo.setAttribute('snowLip',new THREE.BufferAttribute(lip,1));geo.boundingSphere.radius+=.25;}
     const mesh=new THREE.Mesh(geo,m);const isOL=m.side===THREE.BackSide;if(rel)rel.decompose(mesh.position,mesh.quaternion,mesh.scale);
-    if(spans.length){const F=new THREE.Frustum(),M=new THREE.Matrix4();mesh.onBeforeRender=(r,s,cam)=>{F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mesh.matrixWorld));let lo=n,hi=0;for(const q of spans)if(F.intersectsBox(q.box)){lo=Math.min(lo,q.start);hi=q.end;}geo.setDrawRange(lo,Math.max(0,hi-lo));};
-      mesh.onAfterRender=()=>geo.setDrawRange(0,Infinity);}   /* skip offscreen spans in the same mesh; shadow passes still see the whole mesh */
+    clipDrawRanges(mesh,spans);
     mesh.castShadow=shadow&&!isOL&&!m.transparent&&!m.userData.snowCap;mesh.receiveShadow=!isOL;root.add(mesh);out.push(mesh);
   }
   return out;
 }
 
+/* The camera gets a conservative range. Shadows and the next camera start with the whole mesh. */
+function clipDrawRanges(mesh,spans){if(spans.length<2)return;const geo=mesh.geometry,F=new THREE.Frustum(),M=new THREE.Matrix4(),n=geo.attributes.position.count;
+  mesh.onBeforeRender=(r,s,cam)=>{F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mesh.matrixWorld));let lo=n,hi=0;for(const q of spans)if(F.intersectsBox(q.box)){lo=Math.min(lo,q.start);hi=q.end;}geo.setDrawRange(lo,Math.max(0,hi-lo));};
+  mesh.onAfterRender=()=>geo.setDrawRange(0,Infinity);}
 /* ---- text: name tags, signs, floating numbers ---- */
 function rr(x,X,Y,W,H,R){R=Math.min(R,H/2,W/2);x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();}
 function textCanvas(text,o={}){

@@ -76,7 +76,7 @@ function buildSky(){
     {const ux=x/Math.hypot(x,z),uz=z/Math.hypot(x,z);for(let k=0;k<60&&Math.hypot(x-clamp(x,FARM_X1,-38),z-clamp(z,FARM_Z1,-37))<foot+4;k++){x+=ux*5;z+=uz*5;}}   /* 🐴 and step back behind the farm, the trail and the jump field (stage 6) */
     sph(hills,R,c,x,y,z,{ol:.9,ws:18,hs:10,s:[1,.5,1],snow:SNOW_HILL});HILLS.push({x,y,z,R});}
   for(let i=0;i<110;i++){const a=rand(0,TAU),r=rand(94,160);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<7||Math.abs(z)<7||(x<-78&&Math.abs(z)<38)||(Math.abs(Math.abs(x)-50)<7&&Math.abs(z)<95)||(Math.abs(Math.abs(z)-50)<7&&Math.abs(x)<95))continue;{const f=Math.random()<.5?pine:tree,sc=rand(1.3,2.2);if(FARMD.del.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){FARM.deln++;continue;}if(FAR_OUT.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){const n=TREES.length;f(VDUMP,x,z,sc);TREES.length=n;continue;}f(hills,x,z,sc,1);FAR_TREES.push([x,z]);}}   /* (🐴 stage 6: the ones on the farm's trail, roads and fields are taken out, the random order kept) */
-  bake(hills,false);}finally{Math.random=mr;}
+  bake(hills,false,0,null,16);}finally{Math.random=mr;}
 }
 
 /* 🌲 the forest belt and tree groups (night 3, job 12). Past the town barriers (and north and south of Friends Lane) a belt of round trees and
@@ -100,7 +100,7 @@ function buildForest(L,st){const F=new THREE.Group();L.g.add(F);const r=seeded(6
   const near=[];for(let i=0;i<900&&near.length<150;i++){const side=(r()*4)|0,u=(r()-.5)*2*91,v=85.5+r()*5.5,x=side<2?u:(side===2?v:-v),z=side<2?(side===0?v:-v):u;   /* a close row just past the barriers */
     if(laneFree(x,z)||beachFree(x,z)||near.some(([a,b])=>Math.hypot(a-x,b-z)<2.6))continue;near.push([x,z]);}
   for(const [x,z] of near){const R=1.6+r()*1.4;plant(x,z,R/1.5);mapTrees().push([x,z,R]);}
-  bake(F,false,96);   /* (96 m chunks: fewer pieces) */
+  bake(F,false,96,null,14);   /* (96 m chunks: fewer pieces) */
   /* tree groups in empty corners inside the town */
   const G=[],roadNear=(x,z)=>[-50,0,50].some(c=>Math.abs(x-c)<9||Math.abs(z-c)<9),bad=(x,z)=>Math.abs(x)>80||Math.abs(z)>80||roadNear(x,z)||(x>-42&&x<-6&&z>6&&z<43)||(x>-44&&x<-10&&z>53)||Math.hypot(x-69,z-69)<14||Math.hypot(x-36.2,z+36.2)<8||x<-76;
   for(let i=0;i<700&&G.length<9;i++){const x=(r()-.5)*160,z=(r()-.5)*160;if(Math.abs(x)<54&&Math.abs(z)<54)continue;if(bad(x,z)||!freeSpot(L,x,z,4.5)||G.some(g=>Math.hypot(g[0]-x,g[1]-z)<16))continue;
@@ -514,7 +514,7 @@ function buildCity(){
   {const g=new THREE.Group();g.position.set(14.2,0,-77.2);g.rotation.y=-Math.PI/2;st.add(g);vetClinic(g);   /* 🩺 the vet station (stage 4; Map x 14.2, z -77.2, door to the west) */
     for(let i=L.cols.length;i--;)if(L.cols[i].vd)L.cols.splice(i,1);   /* (the walls of the things not drawn there go too: they stood only so the rest are made in the same places) */
     col(L,9.6,-83.3,18.8,-71.1);col(L,8.4,-80.3,9.4,-79.3);col(L,8.4,-75.1,9.4,-74.1);inter(L,{x:8.6,z:-77.2,r:2.4,icon:'🩺',label:'Go into the Vet Station',act:()=>enter('vet')});}
-  bake(st,true,32);
+  bake(st,true,32,null,6);
   L.g.add(glowMesh(glowGeo(LAMPXZ.flatMap(([x,z])=>[[x,3.21,z,.8,[.5,.38,.18]],[x,.1,z,4.4,4.4,[.3,.23,.11]]]))));
   buildFlies(L);   /* ✨ fireflies in the park at night */
   // doors and things to use
@@ -1293,10 +1293,17 @@ function shaftAt(g,w,h,d,x,y,z,wallM,capC,top,open){const b=new THREE.BoxGeometr
   const c=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:capC}));c.rotation.x=top?Math.PI/2:-Math.PI/2;c.position.set(x,y+(top?h/2:-h/2),z);c.userData.keep=1;g.add(c);return m;}
 /* 🪜 the end of a flight opens onto a small landing of the next floor: a doorway the width of the stairwell, a landing floor, walls in the room's paint,
    a window for light (hunt 23 B01-B03, owner 6 Dec: the top of the stairs looked like walking into a wall). xe = the stairwell's end, s = which way the landing goes (+1 or -1 along x), y = the landing's floor, yt = the stairwell's top */
-function stairEnd(G,xe,s,y,yt,zc,zd,wm,own){const Dp=1.6,Wl=zd+1.0,Hl=2.6,x=xe+s*Dp/2,g=new THREE.Group();G.add(g);   /* own: baked on its own (2 pieces), where the floor itself is not baked (the flats) */
+function stairEnd(G,xe,s,y,yt,zc,zd,wm,own,door){const Dp=1.6,Wl=zd+1.0,Hl=2.6,x=xe+s*Dp/2,g=new THREE.Group();G.add(g);   /* own: baked on its own (2 pieces), where the floor itself is not baked (the flats) */
   box(g,.1,yt-y-2.2,zd,null,xe,y+2.2,zc,{mat:wm,ol:false});   /* above the doorway */
   box(g,Dp,.04,Wl,'#d9a46c',x,y-.04,zc,{ol:false});box(g,Dp,.06,Wl,'#f7eef2',x,y+Hl,zc,{ol:false});
-  for(const k of[-1,1]){box(g,Dp,Hl,.1,null,x,y,zc+k*(Wl/2+.05),{mat:wm,ol:false});box(g,.1,Hl,(Wl-zd)/2,null,xe+s*.05,y,zc+k*(zd/2+(Wl-zd)/4),{mat:wm,ol:false});}
+  for(const k of[-1,1]){const wz=zc+k*(Wl/2+.05);
+    if(k===door){const dw=1.1,sw=(Dp-dw)/2,L2=2.2,zz=wz+k*L2/2;   /* (owner 6 Dec: "they end into the wall") a doorway on the corridor side, and the next floor's hallway goes on past it, lit */
+      box(g,sw,Hl,.1,null,x-dw/2-sw/2,y,wz,{mat:wm,ol:false});box(g,sw,Hl,.1,null,x+dw/2+sw/2,y,wz,{mat:wm,ol:false});box(g,dw,Hl-2.2,.1,null,x,y+2.2,wz,{mat:wm,ol:false});
+      box(g,dw+.2,.04,L2,'#d9a46c',x,y-.04,zz,{ol:false});box(g,dw+.2,.06,L2,'#f7eef2',x,y+Hl,zz,{ol:false});
+      for(const j of[-1,1])box(g,.1,Hl,L2,null,x+j*(dw/2+.15),y,zz,{mat:wm,ol:false});box(g,dw+.4,Hl,.1,null,x,y,wz+k*(L2+.05),{mat:wm,ol:false});
+      box(g,.5,.05,.5,'#ffffff',x,y+Hl-.06,zz,{ol:false});}
+    else box(g,Dp,Hl,.1,null,x,y,wz,{mat:wm,ol:false});
+    box(g,.1,Hl,(Wl-zd)/2,null,xe+s*.05,y,zc+k*(zd/2+(Wl-zd)/4),{mat:wm,ol:false});}
   box(g,.1,Hl,Wl+.2,null,xe+s*(Dp+.05),y,zc,{mat:wm,ol:false});
   const ww=Math.min(1.0,Wl-.7);box(g,.04,1.06,ww+.16,'#ffffff',xe+s*(Dp-.02),y+1.07,zc,{ol:false});box(g,.04,.9,ww,'#bde9ff',xe+s*(Dp-.05),y+1.15,zc,{ol:false});if(own){bake(g,false);g.userData.keep=1;}}
 const CEILS=[],HOMEISH=id=>/^(home|apt\d|client|visit)$/.test(id);
@@ -1872,7 +1879,7 @@ function buildClassrooms(){const glass=toon({color:'#9fd4f2',emissive:new THREE.
   {const ch=buildFurn('chair','#7cc8ff');ch.position.set(0,0,-3.65);pr.add(ch);}
   col(L,-.9,-3.3,.9,-2.4);col(L,-.35,-4.05,.35,-3.35);
   SEATS.forEach(([x,z],i)=>{const c=['#ffd45c','#7fdcb5','#ff9ec4','#b79cff','#7cc8ff','#ffb36b'][i];box(pr,.84,.66,.52,c,x,0,z);box(pr,.9,.04,.58,'#ffffff',x,.66,z,{ol:.01});
-    const ch=buildFurn('chair',c);ch.position.set(x,0,z+.55);ch.rotation.y=Math.PI;pr.add(ch);col(L,x-.46,z-.3,x+.46,z+.82);box(pr,.22,.012,.3,'#ffffff',x+.14,.68,z,{ry:.2,ol:false});});
+    const ch=buildFurn('chair',c);ch.position.set(x,0,z+.55);ch.rotation.y=Math.PI;pr.add(ch);col(L,x-.46,z-.3,x+.46,z+.82);box(pr,.22,.012,.3,'#ffffff',x+.14,.701,z,{ry:.2,ol:false});});
   if(id==='math'){const a=signPlane('1  2  3  4  5  6  7  8  9  10',3.6,.5,'#ffffff','#5fa8ff');a.position.set(-5.95,2.2,0);a.rotation.y=Math.PI/2;L.g.add(a);
     const b=signPlane('△  □  ○  ☆',1.9,.55,'#fff6c8','#ff4d8d');b.position.set(-5.95,1.4,-2.4);b.rotation.y=Math.PI/2;L.g.add(b);
     box(pr,.05,.08,3.2,'#ffd45c',-5.95,1.0,1.4,{ol:.01});for(let k=0;k<17;k++)box(pr,.06,.04,.012,'#3d2c5e',-5.93,1.04,-.2+k*.2,{ol:false});
@@ -1911,7 +1918,7 @@ function plateTex(t,bg,fg,w,h,fit){w=w||256;h=h||150;fit=fit||t;   /* fit: the t
 function plate(g,t,bg,fg,w,h,x,y,z,ry,two,fit){const M=new THREE.MeshBasicMaterial({map:plateTex(t,bg,fg,512,Math.round(512*h/w),fit)});
   for(const k of two?[0,1]:[0]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M);m.position.set(x,y,z);m.rotation.y=(ry||0)+k*Math.PI;g.add(m);}}
 function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=makeLoc('apt'+f,'in',1600+f*100,0,[-hx,-hz,hx,hz]),sh=new THREE.Group();L.g.add(sh);
-  const wm=mat(C.w),fm=toon({map:floorTex('wood')});fm.map.repeat.set(5,1.2);const cm=new THREE.MeshBasicMaterial({color:'#fffaf2'});
+  const wm=mat(C.w),fm=toon({map:floorTex('wood')});fm.map.repeat.set(5,1.2);const cm=mat('#f4ece2');   /* (owner 6 Dec: the ceiling glowed white at night) a ceiling takes the light like the walls */
   const flat=(w,d,x,z,m,y,down)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);p.rotation.x=down?Math.PI/2:-Math.PI/2;p.position.set(x,y||0,z);p.userData.keep=1;if(!down)p.receiveShadow=true;sh.add(p);};
   flat(15.1,D,-1.95,0,fm);flat(3.9,f>1?2.95:D,7.55,f>1?-.725:0,fm);
   flat(15.1,D,-1.95,0,cm,H,true);flat(3.9,f<3?2.95:D,7.55,f<3?.725:0,cm,H,true);
@@ -1922,7 +1929,7 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
   for(const x of[-6.5,-2,2.5]){cyl(sh,.42,.3,.16,'#ffffff',x,H-.16,0,{seg:16});sph(sh,.22,null,x,H-.2,0,{mat:GLOW,ol:false,ws:12,hs:8});}
   /* the 5 flats on this floor */
   for(let d=1;d<=5;d++){const [dx,side]=FLAT_POS[d-1],wz=side*hz,ry=side<0?0:Math.PI,num=f*10+d,dc=FLAT_DC[d-1];
-    doorAt(sh,dx,wz,ry,dc,false,true);plate(sh,String(num),'#ffffff','#3d2c5e',.5,.3,dx,1.98,wz-side*.1,ry);
+    doorAt(sh,dx,wz,ry,dc,false,true);plate(sh,String(num),'#ffffff','#3d2c5e',.42,.26,dx,1.95,wz-side*.095,ry);
     box(sh,1.0,.03,.6,'#c98f5e',dx,0,wz-side*.45,{ol:false});
     FLAT_SPOT[num]={x:L.ox+dx,z:L.oz+wz-side*.02,ry,dc,wc:C.w,sd:2.65,flat:num,wallT:.32,n:'flat '+num};
     inter(L,{x:dx,z:wz-side*1.1,r:1.5,icon:()=>mfDoor(f,d)?'🎩':dsFlat(num)&&!dlCarrying()?'🎨':'🚪',label:()=>mfDoor(f,d)?'Enter the Velvet Room (Mafia) 🎩':dlCarrying()?`Knock and deliver 🍕`:dsFlat(num)?'Go in and decorate 🎨':`Knock on door ${num}`,pri:()=>dlCarrying()||dsFlat(num)||mfDoor(f,d),act:()=>mfDoor(f,d)?mfEnter():knockFlat(f,d)});}
@@ -1931,14 +1938,14 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
   /* stairs going up (north side) */
   const wood='#d9a46c',swm={color:new THREE.Color(C.w)};   /* 🪜 the stairwells: hallway walls and a ceiling (they were a dark void with a floating lamp) */
   if(f<3){for(let i=0;i<12;i++)box(sh,.325,(i+1)*.25,1.45,wood,5.6+i*.325+.1625,0,-1.475,{ol:.012});
-    shaftAt(sh,3.9,3.2,1.45,7.55,H+1.6,-1.475,swm,'#fffaf2',1,0);stairEnd(sh,hx,1,H,H+3.2,-1.475,1.45,wm,1);cyl(sh,.3,.22,.12,'#ffffff',9.1,H+3.08,-1.475,{seg:14});sph(sh,.16,null,9.1,H+3.04,-1.475,{mat:GLOW,ol:false,ws:12,hs:8});
+    shaftAt(sh,3.9,3.2,1.45,7.55,H+1.6,-1.475,swm,'#fffaf2',1,0);stairEnd(sh,hx,1,H,H+3.2,-1.475,1.45,wm,1,1);cyl(sh,.3,.22,.12,'#ffffff',9.1,H+3.08,-1.475,{seg:14});sph(sh,.16,null,9.1,H+3.04,-1.475,{mat:GLOW,ol:false,ws:12,hs:8});
     for(let i=0;i<12;i+=2)box(sh,.05,.9,.05,'#ffffff',5.6+i*.325+.16,(i+1)*.25,-.78,{ol:false});
     box(sh,4.92,.07,.08,'#ffffff',7.55,.95+1.5,-.78,{rz:Math.atan2(3,3.9),center:true,ol:.01});
     plate(sh,`⬆️ Floor ${f+1}`,'#ffffff','#3d2c5e',1.0,.38,5.25,2.25,-1.475,-Math.PI/2,true);   /* low enough to show under the ceiling sign from the door */
     inter(L,{x:5.0,z:-1.4,r:1.5,icon:'⬆️',label:'Go up to floor '+(f+1),act:()=>climb(f,1)});}
   else{windowAt(sh,hx-.02,1.0,-1.475,-Math.PI/2,'#ffffff',1,1.25,{view:1});const pl=buildFurn('plant');pl.position.set(8.8,0,-1.6);sh.add(pl);const bn=buildFurn('sofa','#b79cff');bn.position.set(7.2,0,-1.75);bn.scale.setScalar(.8);sh.add(bn);}
   /* stairs going down (south side) */
-  if(f>1){shaftAt(sh,3.9,3.2,1.45,7.55,-1.6,1.475,swm,'#8f6b4c',0,0);stairEnd(sh,hx,1,-H,0,1.475,1.45,wm,1);
+  if(f>1){shaftAt(sh,3.9,3.2,1.45,7.55,-1.6,1.475,swm,'#8f6b4c',0,0);stairEnd(sh,hx,1,-H,0,1.475,1.45,wm,1,-1);
     for(let i=0;i<12;i++)box(sh,.325,3-(i+1)*.25,1.45,wood,5.6+i*.325+.1625,-3,1.475,{ol:.012});
     for(let i=0;i<5;i++)box(sh,.06,1.0,.06,'#ffffff',5.65+i*.95,0,.78,{ol:false});box(sh,3.9,.08,.1,'#ffffff',7.55,1.0,.78,{ol:.01});
     plate(sh,`⬇️ Floor ${f-1}`,'#ffffff','#3d2c5e',1.0,.38,5.25,2.25,1.475,-Math.PI/2,true);
@@ -2166,7 +2173,7 @@ function buildFarm(L){const T0=performance.now();FARM.L=L;L.bounds.x1=Math.min(L
     if(k.startsWith('course.'))FARM.jumps[id]={x,z,ry,w:(k.startsWith('course.s.')?1.12:1.67)*s,d:(k.startsWith('course.o.')?.66:.12)*s};if(k.startsWith('flag.'))FARM.flags[k.slice(5)]={x,z};}
   /* the free feed bucket (economy-farm-feed) by the cows' trough */
   {const t=FARM.troughs[0],m=packBuild('farm.bucket');m.root.position.set(t.x+.75,0,t.z+1.05);sg.add(m.root);FARM.bucket={x:t.x+.75,z:t.z+1.05};}
-  bake(sg,true,160);
+  bake(sg,true,160,null,8);
   /* one draw per kind, with a bounding sphere round its own trees (the camera skips it when it looks away) */
   for(const k in inst){const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),C=new THREE.Color(),up=new THREE.Vector3(0,1,0),protos=farmProto(k);
     for(const side of [0]){const P=inst[k];
@@ -2196,7 +2203,8 @@ function buildFarm(L){const T0=performance.now();FARM.L=L;L.bounds.x1=Math.min(L
     q.forEach((t,i)=>{const o=i*9;const tri=[[t[0],t[1]],[t[2],t[3]],[t[4],t[5]]];const cw=(tri[1][0]-tri[0][0])*(tri[2][1]-tri[0][1])-(tri[1][1]-tri[0][1])*(tri[2][0]-tri[0][0])>0;if(cw){const s2=tri[1];tri[1]=tri[2];tri[2]=s2;}
       tri.forEach(([x,z],j)=>{P[o+j*3]=x;P[o+j*3+1]=y+(t[7]?.004*t[7]:0);P[o+j*3+2]=z;N[o+j*3+1]=1;C[o+j*3]=t[6].r;C[o+j*3+1]=t[6].g;C[o+j*3+2]=t[6].b;});});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.computeBoundingSphere();
-    const m=TOONVC.clone();m.polygonOffset=true;m.polygonOffsetFactor=-1-li;m.polygonOffsetUnits=-2-2*li;m.onBeforeCompile=TOONVC.onBeforeCompile;const me=new THREE.Mesh(g,m);me.receiveShadow=true;me.userData.keep=1;L.g.add(me);FARM.ground.push(me);});
+    const m=TOONVC.clone();m.polygonOffset=true;m.polygonOffsetFactor=-1-li;m.polygonOffsetUnits=-2-2*li;m.onBeforeCompile=TOONVC.onBeforeCompile;const me=new THREE.Mesh(g,m);me.receiveShadow=true;me.userData.keep=1;L.g.add(me);FARM.ground.push(me);
+    const spans=[],v=new THREE.Vector3();for(let start=0;start<n;start+=192){const box=new THREE.Box3(),end=Math.min(start+192,n);for(let i=start;i<end;i++)box.expandByPoint(v.fromBufferAttribute(g.attributes.position,i));spans.push({box,start,end});}clipDrawRanges(me,spans);});
   /* the forest belt on the map: the trees taken out vanish, the moved ones move */
   for(const t of mapTrees()){const mv=FARMD.mv.find(q=>Math.abs(q[0]-t[0])<.6&&Math.abs(q[1]-t[1])<.6);if(mv){t[0]=mv[2];t[1]=mv[3];}else if(FARMD.del.some(q=>Math.abs(q[0]-t[0])<.6&&Math.abs(q[1]-t[1])<.6))t[2]=0;
     if(t[2]&&farmZone(t[0],t[1]))farmCol(L,{cx:t[0],cz:t[1],cr:.45});}

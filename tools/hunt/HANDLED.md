@@ -424,3 +424,15 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r35 stairs table | home 2-6, vet 2, apartments 2-3, friend's house 2-3 still face a wall; Pet Shop fine | 2 | Codex fix worker batch 13 (owner's checklist) |
 | Codex batch 12 (6e041a11): bake clip on Market, café row, vet, Toy Store/Salon, club darts lane, Pet Shop shell | read every diff (one-argument changes; clip skips transparent and snow-cap materials); Codex: pixel-identical in 80 views per profile, kit E1/N40 inventory unchanged | 1 | TAKEN by merge (stamp 2026120619) |
 
+
+## Pass 6 Dec ~17:20 Vilnius (stamp stays 2026120619: the main chat uses 20+)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r36 rechecks (build 2026120619) | r35 C01/B01, batch 11, batch 12 culling (252 image pairs, 0 pixels different) all PASS | - | noted |
+| r36 B01 sideways iPhone claw card covers the tray | yes: measured 14/14 capsules under the card top (198 px) | 2 | FIXED: aim card `psc aim` (compact, like the Pet Show aim card) and a lower look point on short sideways screens: 0/14 under (card 233 px, capsules 184-210 px); iPad same as before |
+| r36 B02 friend in the aisle hides the claw tray | yes: `clawCut` hid nobody | 2 | FIXED: friends in the Toy Store and their pets hidden from your claw view each frame (presence untouched) |
+| r36 C01 no way out of a paid claw try | yes (grade 1) | 1 | Codex fix worker batch 14 |
+| r36 B03 fire engine tyre outline, B04 rider thighs in the horse, A01 Fire Station/Pizzeria props off-screen | likely | 1 | Codex fix worker batch 14 |
+| Codex batch 13 (b795af7c): r35 B02 teacher's pets (`a.tc`), r35 B03 papers, r4 A02 Map hold, r3 A03/A04, r13 A02, r15 A01, r6 A02, r25 A03 culls | read every diff; Map: the town picture is held while the Map is open | 1-2 | TAKEN by merge |
+| Codex batch 13 stairs (a2204fbe) | the main chat builds the stairs fix on claude/play-3 (owner 14:46: "Main chat fixed the flats/house/vet ones"), same lines (`stairEnd`, `hclimb`) | 2 | taken, then UNDONE (462a77dd) so the two fixes don't clash; stairs reports go to the main chat |
+| Owner 14:46 scuff checklist (unlit glowing ceilings, askew plates, stairs into walls) | noted | - | added to the round 38 message (round 37 was already sent) |

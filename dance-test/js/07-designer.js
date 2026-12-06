@@ -649,8 +649,8 @@ function clawWatch(dt){const K=clawK();if(!K)return;const local=CUT?.claw;
   if(!local){const k=v?Math.min(1,dt*14):1;K.x=lerp(K.x,v?v[0]:K.rx,k);K.y=lerp(K.y,v?clamp(v[1],K.lo,K.ry):K.ry,k);K.z=lerp(K.z,v?v[2]:K.rz,k);K.open=lerp(K.open,v?clamp(v[3],.1,.55):.1,k);clawPose(K);}
   if(K.showCap)K.showCap.g.position.set(K.x,clamp(v[5],.55,K.ry),K.z);K.watch=!!v;}
 function clawPanel(){const C=CUT;
-  if(C.stage==='x')openPanel(`<div class="hd"><h2>🕹️ Left or right?</h2><span class="psn">Step 1 of 2</span></div><p class="note">Tap <b>⏹ STOP</b> when the claw is right above a capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⏹ STOP</button></div>`,{bottom:true,lock:true});
-  else if(C.stage==='z')openPanel(`<div class="hd"><h2>🕹️ Front or back?</h2><span class="psn">Step 2 of 2</span></div><p class="note">Now tap <b>⬇️ DROP</b> when it's right above the capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⬇️ DROP</button></div>`,{bottom:true,lock:true});
+  if(C.stage==='x')openPanel(`<div class="hd"><h2>🕹️ Left or right?</h2><span class="psn">Step 1 of 2</span></div><p class="note">Tap <b>⏹ STOP</b> when the claw is right above a capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⏹ STOP</button></div>`,{bottom:true,lock:true,cls:'psc aim'});
+  else if(C.stage==='z')openPanel(`<div class="hd"><h2>🕹️ Front or back?</h2><span class="psn">Step 2 of 2</span></div><p class="note">Now tap <b>⬇️ DROP</b> when it's right above the capsule!</p><div class="row"><button class="btn butter psnow" data-a="clawtap">⬇️ DROP</button></div>`,{bottom:true,lock:true,cls:'psc aim'});
   else closePanel();}
 ACT.clawtap=()=>{const C=CUT;if(!C||!C.claw||C.t-C.st<.3)return;
   if(C.stage==='x'){C.stage='z';C.st=C.t;C.t0=performance.now();SFX.tap();clawPanel();}
@@ -660,7 +660,8 @@ function clawResolve(){const C=CUT,K=C.K;let best=null,bd=1e9;for(const c of K.c
   if(C.res!=='miss'){C.hold=best;K.caps.splice(K.caps.indexOf(best),1);C.won=best;SFX.tap();}
   else if(best&&bd<.2){best.x=clamp(best.x+(best.x-K.x)*.35,K.mx-.38,K.mx+.38);best.z=clamp(best.z+(best.z-K.z)*.35,K.mz-.44,K.mz+.44);best.g.position.set(best.x,best.y,best.z);}}
 function clawCut(dt){const C=CUT,K=C.K,L=LOC.toys,t=(C.t+=dt),u=t-C.st,sm=k=>k*k*(3-2*k);
-  psCamTo(L.ox+K.mx+1.75,L.oz+K.mz,L.ox+K.mx,1.3,L.oz+K.mz,dt,4);
+  psCamTo(L.ox+K.mx+1.75,L.oz+K.mz,L.ox+K.mx,innerHeight<=500&&innerWidth>innerHeight?1.1:1.3,L.oz+K.mz,dt,4);   /* (hunt r36 B01: on a sideways phone the tray sits higher, clear of the aim card) */
+  if(MP.peers)for(const a of MP.peers.values())if(a.loc==='toys'&&a.av){a.av.root.visible=false;for(const q of a.pets||[])q.g.visible=false;}   /* (hunt r36 B02) a friend in the aisle never hides the tray; they still see you */
   const el=(performance.now()-C.t0)/1000;
   if(C.stage==='x')K.z=lerp(K.mz+.42,K.mz-.42,tri(el/2.4));
   else if(C.stage==='z')K.x=lerp(K.mx+.36,K.mx-.36,tri(el/2.0));
