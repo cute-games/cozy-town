@@ -863,22 +863,7 @@ ACT.tbye=()=>{const C=CUT;if(!C||!C.tch||C.stage!=='done')return;tcEnd();};
 function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;for(const k of C.kids)L.g.remove(k.p.root);L.kids=null;for(const pl of C.planes)L.g.remove(pl.g);for(const pp of C.pile)L.g.remove(pp);
   CUT=null;document.body.classList.remove('cut','tch');tcBar(null);if(UI.open)closePanel();resize();P.cy=0;P.x=L.ox;P.z=L.oz-1.8;P.yaw=Math.PI;P.pitch=0;change();jobHud(true);
   const d=tc();setTimeout(()=>toast(d.done>=TC_MAX?'🌟 All your classes are done today! More tomorrow.':'📚 Great job! Mrs. Maple will message you about your next class.',3.6),500);}
-function calHolidayLine(){const d=realDate();let t='';   /* 🎉 the month's holiday, in a line a child understands (run 4, stage 3) */
-  const day=nyeParty(d)?'🎉 Happy New Year! Party hats and confetti for everyone today!':schoolParty(d)?'🎈 School party day! Balloons at the school: talk to a teacher for a little globe.':'';   /* (hunt 7 B02) the day's party comes first, the month's holiday (Santa, fireworks) stays */
-  if(HOL.cur==='halloween')t='🎃 Halloween month! Costumes at the Clothes Shop, little ghosts in town, and the spooky path at the Flower Corner after 18:00.';
-  else if(HOL.cur==='valentine')t="💝 Valentine's month! The heart fountain and pink petals are at the Flower Corner.";
-  else if(HOL.cur==='easter')t=`🐰 Easter month! The bunny hid 25 eggs around town. You found ${eggState().f.length} of 25.`;
-  else if(HOL.cur==='xmas')t='🎄 Christmas month! The big tree and Santa are at the Flower Corner. Santa has coins for you once a day!'+(nyeFireworks(d)?' 🎆 Fireworks tonight from 19:00!':'');
-  t=[day,t].filter(Boolean).join(' ');return t?`<p class="ph-sub hol">${t}</p>`:'';}
 function skyIc(){const n=nightF(S.time)>.5;return WX.rain>.55?'🌧️':WX.snow>.55?'🌨️':WX.sky>.5?'☁️':n?'🌙':'☀️';}   /* the sky as the clock chip shows it (the calendar's today too) */
-function calBody(){const i0=wdIdx(),n=daysToShow();   /* 🕰️ the week: weekday names only, no day numbers (run 4) */
-  let h=`<p class="ph-sub"><b>Today is ${wdName()}!</b> ${isShowDay()?(showDone()?'You did the 🏆 Pet Show today. The next one is next Saturday!':S.time>=PS_OFF?'Today\'s 🏆 Pet Show is over. The next one is next Saturday!':`🏆 It's Pet Show day! Bring your pet to the park from ${clockStr(PS_ON)} to ${clockStr(PS_OFF)}!`):`🏆 Pet Show in ${n} day${n>1?'s':''}: on Saturday, ${clockStr(PS_ON)} to ${clockStr(PS_OFF)}, in the park.`}</p>`;   /* ("Today is…" comes first, above the week: on a short screen it was below the fold; run 4, stage 3) */
-  h+='<div class="cal">';
-  for(let i=0;i<7;i++){h+=`<div class="cd${i===i0?' today':''}${i===5?' show':''}"><b>${WDAYS[i].slice(0,3)}</b><span>${i===i0?skyIc():i<i0?'✔':'<em>○</em>'}</span><i>${i===i0?'⭐':''}${i===5?'🏆':''}</i></div>`;}
-  h+='</div>'+calHolidayLine();
-  h+=`<div class="caltips">${PS_JUDGES.map(J=>`<div><span>${J.i}</span><span><b>${J.n}</b> loves ${J.love}</span></div>`).join('')}</div>`;
-  if(S.showLast)h+=`<p class="ph-sub">Last show: ${esc(S.showLast)}</p>`;if(S.showWins)h+=`<p class="ph-sub">🏆 Pet Show wins: ${S.showWins}</p>`;
-  return h;}
 
 let DISCOTEX=null;function discoTex(){if(DISCOTEX)return DISCOTEX;const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d'),r=seeded(31),G=['#f4f7ff','#c9d2e6','#9aa6c2','#ffffff','#e3e8f5'],K=['#ff9ec4','#7cc8ff','#ffd45c','#b79cff'];   /* 🪩 a mirror ball: little silver tiles with a few coloured glints (run 4, stage 3: it read as a white balloon) */
   x.fillStyle='#6d7894';x.fillRect(0,0,128,64);for(let j=0;j<8;j++)for(let i=0;i<16;i++){x.fillStyle=r()<.1?K[(r()*K.length)|0]:G[(r()*G.length)|0];x.fillRect(i*8+1,j*8+1,6,6);}DISCOTEX=new THREE.CanvasTexture(c);return DISCOTEX;}
@@ -990,28 +975,22 @@ function jobTick(dt){
   if(!o&&d.on&&!d.end&&d.done<DLV_DAY*2&&!pizzaOpen()&&!UI.open&&!CUT&&!TUT&&!CLIMB&&!fading&&!DECO.on&&!CR&&!$('toast').classList.contains('show'))dlShut();
   if(HELD&&!CUT){HELD.visible=!!(o&&o.st==='carry')&&!DECO.on&&!CR&&CUR.id!=='studio';if(HELD.visible)heldFit();}
 }
-function jobPhone(){let h;
-  if(!S.job)return`<div class="row"><button class="btn mint" data-a="phchat:ro">Message Rosie</button><button class="btn white" data-a="findrosie">Find Rosie</button></div>`;   /* (UI PHONE, 6 Dec: no hint lines) */
-  const J=JOBS[S.job];h=`<div class="qcard"><div class="qtop"><span class="qi">${J.i}</span><div><div class="qt">${J.n}</div><div class="qd">${J.d}</div></div></div></div>`;
-  if(S.job==='delivery'){const d=dl(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${dlMax()}</b> pizzas delivered<br>🕛 ${PZ_TIME} 🍕</p><div class="qcard"><div class="qtop"><span class="qi">🌟</span><div><div class="qt">Pizza stars: ${starsH(dlStars())}</div><div class="qd"><b>${STAR_T[dlStars()]}</b> · <b>${dlPay()} 🪙</b> for every pizza! Extra pizzas: <b>${dlHalf()} 🪙</b>. Be fast for ⭐ RARE customers to win stars. More stars = more coins!</div></div></div></div>`;
-    if(o){const H=HOUSE(o.h);h+=`<div class="qcard"><div class="qtop"><span class="qi">🍕</span><div><div class="qt">${o.r?'⭐ RARE · ':''}${esc(oWho(o).nm)}: ${o.pz} pizza</div><div class="qd">${o.st==='wait'?'Pick it up at the Pizzeria first!':`Take it to the <b>${esc(H.n)}</b>${o.flat?', flat <b>'+o.flat+'</b>':''}. ${o.left>0?'⏱️ '+mmss(o.left):'⏰ Late!'}`}</div></div></div></div>`;}
-    h+=`<div class="row"><button class="btn butter" data-a="nav:pizza">📍 Show me the Pizzeria</button></div>`;}
-  if(S.job==='designer'){const d=ds(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${DS_MAX}</b> clients<br>💰 <b>${DS_PAY(0)}–${DS_PAY(3)} 🪙</b> a room: more ⭐ = more coins!</p>`;
-    if(o){const T=dsTheme(o),H=HOUSE(o.h),W=dsWho(o);h+=`<div class="qcard"><div class="qtop"><span class="qi">${T.e}</span><div><div class="qt">${esc(W.nm)}: ${esc(dsThemeOf(o,0).n)}${o.r2?' and '+esc(dsThemeOf(o,1).n):''}</div><div class="qd">At the <b>${esc(H.n)}</b>${o.flat?', flat <b>'+o.flat+'</b>':''}. Follow the dot on your map!</div></div></div></div>`;}
-    else h+=`<p class="ph-sub">${d.done>=DS_MAX?'🌟 All done for today! More clients tomorrow.':!isDaytime()?workAt()+' Clients message you from 8:00 to 20:00.':'🎨 A client will message you soon!'}</p>`;
-    h+=`<div class="row"><button class="btn white" data-a="dtutgo">📖 Tips</button></div>`;}
-  if(S.job==='teacher'){const d=tc(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${TC_MAX}</b> classes taught<br>💰 <b>${TC_PAY(1)}–${TC_PAY(3)} 🪙</b> a class: more ⭐ = more coins!</p>`;
-    if(o){const S0=SUBJ[o.subj];h+=`<div class="qcard"><div class="qtop"><span class="qi">${S0.i}</span><div><div class="qt">Teach the ${S0.n} class</div><div class="qd">Go to <b>Cozy Town School</b>. In the hallway, it's ${tcDoor(S0)}.</div></div></div></div>`;}
-    else h+=`<p class="ph-sub">${d.done>=TC_MAX?'🌟 All classes done today! More tomorrow.':!isDaytime()?workAt()+' Classes are from 8:00 to 20:00.':'📱 Mrs. Maple will message you when a class needs you.'}</p>`;
-    h+=`<div class="row"><button class="btn butter" data-a="nav:school">📍 Show me the school</button><button class="btn sky" data-a="phchat:dr">💬 Messages</button></div>`;}
-  if(S.job==='photo'){const d=pt(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${PT_MAX}</b> photos<br>💰 <b>${PT_PAY[1]}–${PT_PAY[5]} 🪙</b> a photo: more ⭐ = more coins!</p>`;   /* 📸 the booking in the Job app too (hunt round 4 C04) */
-    if(o){const K=PT_KINDS[o.kind],Sp=ptSpotOf(o),W=WHO[o.who[0]];h+=`<div class="qcard"><div class="qtop"><span class="qi">${K.i}</span><div><div class="qt">${esc(W?W.nm:'')}: ${esc(K.n)}</div><div class="qd">At <b>${esc(Sp.n)}</b>. Follow the dot on your map!</div></div></div></div>`;}
-    else h+=`<p class="ph-sub">${d.done>=PT_MAX?`🌟 All ${PT_MAX} photos done today! More bookings tomorrow.`:!isDaytime()?workAt():'📸 A booking will come in a message soon!'}</p>`;
-    h+=`<div class="row"><button class="btn white" data-a="pttutgo">📖 Tips</button></div>`;}
-  if(S.job==='hair'){const d=hs();h+=`<p class="ph-sub">Today: <b>${d.done} / ${HS_MAX}</b> customers<br>💰 <b>${HS_PAY[1]}–${HS_PAY[5]} 🪙</b> a customer: more ⭐ = more coins!</p>
-    <p class="ph-sub">${d.done>=HS_MAX?'🌟 All customers done today! More tomorrow.':!isDaytime()?workAt()+' The salon is open from 8:00 to 20:00.':'✂️ Go to the Hair Salon on the west road. Customers come in and sit in your chair!'}</p>
-    <div class="row"><button class="btn butter" data-a="nav:salon">📍 Show me the salon</button><button class="btn white" data-a="hstutgo">📖 Tips</button></div>`;}
-  return h+`<div class="row"><button class="btn white" data-a="phchat:ro">Change job</button></div>`;}
+function jobPhone(){   /* 💼 UI PHONE (6 Dec, critic): one job card (today's progress, the current order) and one button; Tips and Change job as small links */
+  if(!S.job)return`<div class="uijob none"><button class="btn mint uijob-b" data-a="phchat:ro">Pick a job</button><div class="uilinks"><button class="uilnk" data-a="findrosie">Find Rosie</button></div></div>`;
+  const J=JOBS[S.job],day=isDaytime();let done=0,max=1,line='',x='',btn=null,links='';
+  if(S.job==='delivery'){const d=dl(),o=d.o;done=d.done;max=dlMax();x=`${starsH(dlStars())} · ${dlPay()} 🪙 · 12:00–21:00`;btn=['nav:pizza','Pizzeria'];
+    if(o){const H=HOUSE(o.h);line=`${o.r?'⭐ ':''}${esc(oWho(o).nm)} · ${o.st==='wait'?'Pizzeria':esc(H.n)+(o.flat?', flat '+o.flat:'')+' · '+(o.left>0?mmss(o.left):'⏰')}`;}}
+  else if(S.job==='designer'){const d=ds(),o=d.o;done=d.done;max=DS_MAX;x=`${DS_PAY(0)}–${DS_PAY(3)} 🪙`;links=`<button class="uilnk" data-a="dtutgo">Tips</button>`;
+    if(o){const H=HOUSE(o.h),W=dsWho(o);line=`${esc(W.nm)} · ${esc(dsThemeOf(o,0).n)}${o.r2?' + '+esc(dsThemeOf(o,1).n):''} · ${esc(H.n)}${o.flat?', flat '+o.flat:''}`;btn=['phapp:map','Map'];}else if(!day)line=workAt();}
+  else if(S.job==='teacher'){const d=tc(),o=d.o;done=d.done;max=TC_MAX;x=`${TC_PAY(1)}–${TC_PAY(3)} 🪙`;btn=['nav:school','School'];links=`<button class="uilnk" data-a="phchat:dr">Messages</button>`;
+    if(o){const S0=SUBJ[o.subj];line=`${S0.i} ${S0.n} · ${tcDoor(S0)}`;}else if(!day)line=workAt();}
+  else if(S.job==='photo'){const d=pt(),o=d.o;done=d.done;max=PT_MAX;x=`${PT_PAY[1]}–${PT_PAY[5]} 🪙`;links=`<button class="uilnk" data-a="pttutgo">Tips</button>`;
+    if(o){const K=PT_KINDS[o.kind],Sp=ptSpotOf(o),W=WHO[o.who[0]];line=`${esc(W?W.nm:'')} · ${esc(K.n)} · ${esc(Sp.n)}`;btn=['phapp:map','Map'];}else if(!day)line=workAt();}
+  else if(S.job==='hair'){const d=hs();done=d.done;max=HS_MAX;x=`${HS_PAY[1]}–${HS_PAY[5]} 🪙`;btn=['nav:salon','Hair Salon'];links=`<button class="uilnk" data-a="hstutgo">Tips</button>`;if(!day)line=workAt();}
+  if(!btn)btn=S.job==='designer'?['dtutgo','Tips']:['pttutgo','Tips'],links='';
+  return`<div class="uijob"><div class="uijob-t"><span class="uijob-i">${J.i}</span><b>${J.n}</b></div>
+    <div class="uijob-p"><span class="qprog"><i style="width:${Math.round(Math.min(1,done/max)*100)}%"></i></span><b>${done} / ${max}</b></div>${line?`<div class="uijob-o">${line}</div>`:''}${x?`<div class="uijob-x">${x}</div>`:''}
+    <button class="btn butter uijob-b" data-a="${btn[0]}">${btn[1]}</button></div><div class="uilinks">${links}<button class="uilnk" data-a="phchat:ro">Change job</button></div>`;}
 
 /* intro */
 let INTRO=0;const ROSIE=()=>FRIEND_ACTORS[0];

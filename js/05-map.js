@@ -440,7 +440,7 @@ function qCard(Q,st,k,hard){let foot;const p=hard?'h':'q',steps=Q.steps;
   else if(st.s==='on')foot=`<span class="qprog"><i style="width:${Math.round(done/total*100)}%"></i></span><span class="qn">${done}/${total}${steps?' steps':''}</span>`;
   else if(st.s==='ready')foot=`<button class="btn butter qbtn" data-a="${p}get:${k}">Get ${Q.r} 🪙</button>`;
   else foot=`<span class="qdone">✔ Done</span>`;
-  return`<div class="qcard${hard?' hard':''}"><div class="qtop"><span class="qi">${Q.i}</span><div><div class="qt">${esc(Q.t)}${hard?'<span class="qtag">🔥 Hard</span>':''}${steps?'<span class="qtag tricky">🧩 Tricky</span>':''}</div><div class="qd">${esc(Q.d)}</div></div></div>${list}<div class="qfoot"><span class="qr">${Q.r} 🪙</span>${foot}</div></div>`;}
+  return`<div class="qcard${hard?' hard':''}"><div class="qtop"><span class="qi">${Q.i}</span><div><div class="qt">${esc(Q.t)}${hard?'<span class="qtag">Hard</span>':''}${steps?'<span class="qtag tricky">Tricky</span>':''}</div><div class="qd">${esc(Q.d)}</div></div></div>${list}<div class="qfoot"><span class="qr">${Q.r} 🪙</span>${foot}</div></div>`;}
 function openPhone(app,chat){PH.app=app||null;PH.chat=chat||null;PH.jobs=false;if(chat){msgs().u[chat]=0;updPhoneBadge();}SFX.tap();renderPhone();}
 const phDate=()=>`${wdName()}${psLeft()?' · 🏆 Pet Show today!':''}`;
 /* 🕐 an open phone keeps its clock right: refreshed with the HUD clock */
@@ -460,10 +460,10 @@ function renderPhone(){if(PH.app==='map'){openMap();return;}if(PH.app==='me'){PH
     else if(SOCAPP[a]){body=SOCAPP[a]();}   /* 💌 a friend's thread, the world chat, a friend's card, the blocked list (25 Nov, js/08-hud.js) */
     else if(a==='job'){const j=jobPhone();body=uiphQTabs('job')+`<div class="ph-job" style="display:contents">${j}</div>`;PH.jobH=j;}
     else if(a==='furn'){body=hd('Furniture','shop')+furnPhone();setTimeout(thumbFill,0);}
-    else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh"><span class="cav hcav" style="background:${C.c}">${C.av}</span>${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
-    else if(a==='cal'){body=hd('Calendar')+calBody();}
+    else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh">${uiphAv(C.h||C.n.split(' · ')[0]).replace('class="uiav"','class="uiav uism"')}${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
+    else if(a==='cal'){body=hd('Calendar')+uiphCal();}
     else if(a==='skills'){body=uiphQTabs('skills')+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
-      return`<div class="qcard"><div class="qtop"><span class="qi">${K.i}</span><div style="flex:1"><div class="qt">${K.n}</div></div><div class="sklv">Level<b>${s.lv}</b></div></div><div class="qfoot"><span class="qprog" style="max-width:none"><i style="width:${pct}%"></i></span><span class="qn">${s.lv>=MAXLV?'Max!':s.xp+'/'+need}</span></div></div>`;}).join('');}
+      return`<div class="qcard"><div class="qtop">${uiphTile(K.n,UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length])}<div style="flex:1"><div class="qt">${K.n}</div></div><div class="sklv">Level<b>${s.lv}</b></div></div><div class="qfoot"><span class="qprog" style="max-width:none"><i style="width:${pct}%"></i></span><span class="qn">${s.lv>=MAXLV?'Max!':s.xp+'/'+need}</span></div></div>`;}).join('');}
     else if(a==='vet'){body=hd('Vet','pets')+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
     else{PH.app='pets';body=uiphPets();}}
   openPanel(`<div class="phone uiph" role="dialog" aria-label="Phone"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uicoins">🪙 ${S.coins}</span></div><div class="ph-screen${PH.app?'':' uihs'}">${body}</div><button class="ph-home" data-a="uihome" aria-label="${PH.app?'Home screen':'Close phone'}"></button></div></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;}});if(SOCAPP[PH.app])socAfter();uiphFit();{const ph=document.querySelector('#card .uiph');if(ph)uiphSwipe(ph);}

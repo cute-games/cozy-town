@@ -1362,22 +1362,22 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #dtBye{z-index:5;font-size:20px;min-height:52px}
 /* ===== UI PHONE (6 Dec) — one upright phone, the same shape on every screen (uiphFit sets --z), the backpack in the same frame style ===== */
 #card.phonecard{padding:0;width:auto;max-width:none;max-height:none;overflow:visible;background:transparent;border:0;box-shadow:none}
-#card .phone.uiph{--z:1;--uiS:linear-gradient(170deg,#ffe6f2 0%,#eee8ff 52%,#dcf5ec 100%);--uiT:#3d2c5e;--uiR:#ffffff;--uiL:rgba(61,44,94,.12);--uiM:rgba(61,44,94,.6);--uiA:#5b45a8;--uiB:#efeaff;
-  zoom:var(--z);width:300px;height:620px;min-height:0;max-height:none;box-sizing:border-box;padding:9px;gap:0;border-radius:48px;background:#1f1830;
-  box-shadow:inset 0 0 0 2px #4c3f6e,0 12px 30px rgba(20,12,40,.45);display:block;position:relative;font-size:max(15px,calc(9.5px / var(--z)))}
-:root[data-theme="dark"] #card .phone.uiph{--uiS:linear-gradient(170deg,#3a2d5e 0%,#2d2550 55%,#22304a 100%);--uiT:#fff1f8;--uiR:#41356c;--uiL:rgba(255,255,255,.12);--uiM:rgba(255,241,248,.65);--uiA:#e6dcff;--uiB:#57488c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .phone.uiph{--uiS:linear-gradient(170deg,#3a2d5e 0%,#2d2550 55%,#22304a 100%);--uiT:#fff1f8;--uiR:#41356c;--uiL:rgba(255,255,255,.12);--uiM:rgba(255,241,248,.65);--uiA:#e6dcff;--uiB:#57488c}}
+#card .phone.uiph{--z:1;--uiS:linear-gradient(170deg,#ffe6f2 0%,#eee8ff 52%,#dcf5ec 100%);--uiT:#3d2c5e;--uiR:#ffffff;--uiL:rgba(61,44,94,.12);--uiM:rgba(61,44,94,.6);--uiA:#5b45a8;--uiB:#efeaff;--uiH:#fbe9f4;
+  zoom:var(--z);width:300px;height:var(--ph,620px);min-height:0;max-height:none;box-sizing:border-box;padding:9px;gap:0;border-radius:48px;background:#1f1830;
+  box-shadow:inset 0 0 0 2px #4c3f6e,0 12px 30px rgba(20,12,40,.45);display:block;position:relative;font-size:15px}
+:root[data-theme="dark"] #card .phone.uiph{--uiS:linear-gradient(170deg,#3a2d5e 0%,#2d2550 55%,#22304a 100%);--uiT:#fff1f8;--uiR:#41356c;--uiL:rgba(255,255,255,.12);--uiM:rgba(255,241,248,.65);--uiA:#e6dcff;--uiB:#57488c;--uiH:#382c5c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .phone.uiph{--uiS:linear-gradient(170deg,#3a2d5e 0%,#2d2550 55%,#22304a 100%);--uiT:#fff1f8;--uiR:#41356c;--uiL:rgba(255,255,255,.12);--uiM:rgba(255,241,248,.65);--uiA:#e6dcff;--uiB:#57488c;--uiH:#382c5c}}
 #card .uiph .uiph-in{height:100%;border-radius:39px;overflow:hidden;background:var(--uiS);color:var(--uiT);display:flex;flex-direction:column;position:relative}
 #card .uiph .ph-status{flex:none;height:34px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;color:var(--uiT);position:relative}
 #card .uiph .uinotch{position:absolute;left:50%;top:8px;width:76px;height:20px;margin-left:-38px;border-radius:12px;background:#1f1830}
 #card .uiph .uicoins{font-size:13px}
-#card .uiph .ph-screen{flex:1;min-height:0;border-radius:0;background:transparent;padding:0 12px 14px;color:var(--uiT);overflow:auto;-webkit-overflow-scrolling:touch;font-size:inherit}
-#card .uiph .ph-screen.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
+#card .uiph .ph-screen{flex:1;min-height:0;border-radius:0;background:transparent;padding:0 12px 30px;scrollbar-width:thin;scrollbar-color:var(--uiL) transparent;color:var(--uiT);overflow:auto;-webkit-overflow-scrolling:touch;font-size:inherit}
+#card .uiph .ph-screen.more{-webkit-mask-image:none;mask-image:none}#card .uiph .ph-screen::-webkit-scrollbar{width:3px}#card .uiph .ph-screen::-webkit-scrollbar-thumb{background:var(--uiM);border-radius:3px}#card .uiph .ph-screen::-webkit-scrollbar-track{background:transparent}
 #card .uiph .ph-home{flex:none;align-self:center;display:block;width:110px;height:5px;margin:8px auto 9px;padding:0;border:0;border-radius:9px;background:var(--uiT);opacity:.75;cursor:pointer;position:relative}
 #card .uiph .ph-home::before{content:"";position:absolute;inset:-12px -20px}
-#card .uiph .ph-hd{margin:0 -12px 8px;padding:4px 12px 6px;border-radius:0;background:transparent;box-shadow:none;gap:6px;position:sticky;top:0;z-index:3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#card .uiph .ph-hd{margin:0 -12px 8px;padding:4px 12px 6px;border-radius:0;background:transparent;box-shadow:none;gap:6px;position:sticky;top:0;z-index:3;background:var(--uiH)}
 #card .uiph .ph-hd h3{font-size:19px;font-weight:800;color:var(--uiT)}
-#card .uiph .ph-back{width:32px;height:32px;min-height:0;min-width:0;border:0;box-shadow:none;background:transparent;color:var(--uiT);font-size:30px;line-height:1;padding:0 0 3px;font-weight:700;border-radius:50%}
+#card .uiph .ph-back{width:44px;height:44px;min-height:0;min-width:0;border:0;box-shadow:none;background:transparent;color:var(--uiT);font-size:30px;line-height:1;padding:0 0 3px;font-weight:700;border-radius:50%}
 #card .uiph .ph-coins{display:none}
 #card .uiph .ph-sub{font-size:13px;color:var(--uiT)}
 /* the home screen */
@@ -1400,7 +1400,7 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uiph .uisec{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--uiM);margin:12px 4px 4px}
 #card .uiph .uisec:empty{margin:6px 0}
 #card .uiph .uirow{display:flex;align-items:center;gap:6px;background:var(--uiR);border-radius:16px;margin:0 0 6px;padding:4px 6px 4px 4px}
-#card .uiph .uirow-m{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;text-align:left;color:var(--uiT);font:inherit;cursor:pointer;min-height:44px}
+#card .uiph .uirow-m{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;text-align:left;color:var(--uiT);font:inherit;cursor:pointer;min-height:50px}
 #card .uiph .uirow-t{display:flex;flex-direction:column;min-width:0}
 #card .uiph .uirow-t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #card .uiph .uirow-t small{font-size:12px;color:var(--uiM);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1413,17 +1413,17 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uiph .uidot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#b9b3c8;border:2px solid var(--uiR)}
 #card .uiph .uidot.on{background:#2fd16b}
 #card .uiph .uiav.uibig .uidot{width:20px;height:20px;border-width:3px}
-#card .uiph .uirb{width:38px;height:38px;min-height:0;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;border-width:0;box-shadow:none;background:var(--uiB)}
+#card .uiph .uirb{width:44px;height:44px;min-height:0;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;border-width:0;box-shadow:none;background:var(--uiB)}
 #card .uiph .uirb.mint{background:#c9f2e3}
 #card .uiph .uirb svg{width:20px;height:20px;fill:var(--uiA)}
 #card .uiph .uilink{display:block;width:100%;background:var(--uiR);border:0;border-radius:16px;padding:12px;font:inherit;font-weight:800;color:#e0485f;text-align:left;cursor:pointer}
 /* a person's page */
-#card .uiph .uipp{text-align:center;padding-top:4px}
+#card .uiph .uipp{text-align:center;min-height:calc(100% - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:20px}
 #card .uiph .uipp h4{margin:0;font-size:22px;color:var(--uiT)}
 #card .uiph .uipp>small{display:block;font-size:13px;color:var(--uiM);margin-top:2px}
 #card .uiph .uibigh{position:static;font-size:22px;margin-top:4px}
-#card .uiph .uiacts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;margin-top:18px}
-#card .uiph .uiact{width:74px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:800;color:var(--uiT);cursor:pointer}
+#card .uiph .uiacts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;margin-top:22px}
+#card .uiph .uiact{width:auto;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:800;color:var(--uiT);cursor:pointer}
 #card .uiph .uiact span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--uiB);box-shadow:0 2px 6px rgba(30,20,60,.15)}
 #card .uiph .uiact.pk span{background:#ff7aa8}
 #card .uiph .uiact svg{width:24px;height:24px;fill:var(--uiA)}
@@ -1434,8 +1434,8 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uiph .uicard-b{font-size:36px;line-height:1}
 #card .uiph .uicard-n{margin-top:auto;font-size:14px;font-weight:700;opacity:.9}
 /* Quests tabs */
-#card .uiph .uitabs{display:flex;gap:3px;background:var(--uiL);border-radius:12px;padding:3px;margin:0 0 10px;position:sticky;top:44px;z-index:2}
-#card .uiph .uitab{flex:1;min-width:0;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:800;color:var(--uiT);padding:7px 2px;cursor:pointer;min-height:34px;position:relative}
+#card .uiph .uitabs{display:flex;gap:3px;background:var(--uiH);box-shadow:inset 0 0 0 40px var(--uiL);border-radius:12px;padding:3px;margin:0 0 10px;position:sticky;top:54px;z-index:2}
+#card .uiph .uitab{flex:1;min-width:0;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:800;color:var(--uiT);padding:7px 2px;cursor:pointer;min-height:44px;position:relative}
 #card .uiph .uitab.on{background:var(--uiR);box-shadow:0 1px 4px rgba(30,20,60,.18)}
 #card .uiph .uitab i{font-style:normal;display:inline-block;margin-left:3px;min-width:16px;height:16px;border-radius:8px;background:#ff4d6d;color:#fff;font-size:10px;line-height:16px}
 #card .uiph .qcard{border-width:0;border-radius:16px;box-shadow:none;background:var(--uiR);color:var(--uiT)}
@@ -1482,3 +1482,44 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uiph .cal .cd{background:var(--uiR);color:var(--uiT);border-color:var(--uiL)}
 #card .uiph .cal .cd.show{background:#fff3c4;color:#3d2c5e;border-color:#ffb800}#card .uiph .cal .cd.today{background:#d9f7ea;color:#3d2c5e;border-color:#3d2c5e}
 #card .uiph .caltips>div{background:transparent}
+#card .uiph .uiact[disabled]{opacity:.35;cursor:default}
+#card .uiph .uiav.uibig{flex:none}
+#card .uiph .uichips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
+#card .uiph .uichip{border:0;border-radius:99px;padding:5px 12px;min-height:32px;font:inherit;font-size:13px;font-weight:800;background:var(--uiB);color:var(--uiT);display:inline-flex;align-items:center;cursor:pointer}
+#card .uiph span.uichip{cursor:default}
+#card .uiph .uichip.pk{background:#ff7aa8;color:#fff}
+#card .uiph .uichip.on{background:#c9f2e3;color:#1d6b4c}
+#card .uiph .ph-screen>.uichips{justify-content:flex-start;margin:0 0 8px}
+#card .uiph .uiav.uism{width:30px;height:30px;font-size:14px}
+#card .uiph .uiav.uitown{background:linear-gradient(150deg,#5fe08a,#25b858)}#card .uiph .uiav.uitown svg{width:60%;height:60%;fill:#fff}
+#card .uiph .uiav.sq svg{width:58%;height:58%;fill:#fff}#card .uiph .uiav.sq{color:#fff;font-size:18px}
+#card .uiph .uidot.sick{background:#ff4d6d}
+#card .uiph .uipl{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#card .uiph .uipet{padding:6px 12px 6px 6px;min-height:58px}#card .uiph .uipet .uirow-t{flex:1;padding-left:6px}#card .uiph .uipet .hearts{position:static;font-size:15px}
+#card .uiph .uist{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:#c9f2e3;color:#1d6b4c}#card .uiph .uist.sick{background:#ffd6de;color:#b3203d}
+#card .uiph .uichat{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;min-height:60px}
+#card .uiph .uichat .cmid{flex:1;min-width:0}#card .uiph .uichat .cmid small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--uiM)}
+#card .uiph .uichr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}#card .uiph .uichr i{font-style:normal;font-size:11px;color:var(--uiM)}
+#card .uiph .uiud{width:11px;height:11px;border-radius:50%;background:#ff3b5c;display:block}
+#card .uiph .uiempty{display:grid;place-items:center;padding:60px 0 30px;opacity:.25}#card .uiph .uiempty svg{width:64px;height:64px;fill:var(--uiT)}
+#card .uiph .uitray{display:none;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;padding:8px;border-radius:16px;background:var(--uiR)}
+#card .uiph .uitray.open{display:grid}
+#card .uiph .uisay{border:0;border-radius:12px;background:var(--uiB);color:var(--uiT);font:inherit;font-size:13px;font-weight:800;min-height:44px;padding:4px 6px;cursor:pointer}
+#card .uiph .uiweek .cd{padding:8px 0 6px;gap:5px;border-width:0}#card .uiph .uiweek .cd.today{box-shadow:inset 0 0 0 2px #3d2c5e}
+#card .uiph .uidd{display:block;width:7px;height:7px;border-radius:50%;background:transparent;min-height:0}#card .uiph .uidd.ev{background:#ffab2e}#card .uiph .cd.today .uidd{background:#3d2c5e}
+#card .uiph .uibk{display:flex;align-items:center;justify-content:space-between;background:var(--uiR);border-radius:14px;padding:8px 12px;margin-bottom:5px}
+#card .uiph .uibk span{display:flex;flex-direction:column}#card .uiph .uibk small{font-size:12px;color:var(--uiM)}#card .uiph .uibk .in{color:#1f9e5a}#card .uiph .uibk .out{color:#d0344e}
+#card .uiph .uijob{background:var(--uiR);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
+#card .uiph .uijob.none{background:transparent;align-items:stretch;padding-top:40px}
+#card .uiph .uijob-t{display:flex;align-items:center;gap:10px;font-size:18px}#card .uiph .uijob-i{font-size:30px}
+#card .uiph .uijob-p{display:flex;align-items:center;gap:10px}#card .uiph .uijob-p .qprog{flex:1;max-width:none}
+#card .uiph .uijob-o{font-size:14px;font-weight:700}#card .uiph .uijob-x{font-size:13px;color:var(--uiM);font-weight:700}
+#card .uiph .uijob-b{width:100%;min-height:48px;font-size:16px}
+#card .uiph .uilinks{display:flex;justify-content:center;gap:18px;margin-top:10px}
+#card .uiph .uilnk{border:0;background:none;font:inherit;font-size:14px;font-weight:800;color:#7a4fd6;min-height:44px;cursor:pointer}
+:root[data-theme="dark"] #card .uiph .uilnk{color:#d9ccff}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uiph .uilnk{color:#d9ccff}}
+#card .uiph.uishort .uiwid{margin:4px 0 0}#card .uiph.uishort .ph-clock{font-size:38px}#card .uiph.uishort .uiapps{margin-top:10px;gap:10px 6px}#card .uiph.uishort .uidock{padding:8px 6px 8px}
+#card .uibag-grid{max-height:calc(var(--ph,470px) - 70px)}
+#mlHint{display:none!important}   /* (UI PHONE, 6 Dec, owner: no hint texts) */
+#card .uiph .socbar{position:static;margin:8px -12px -30px}
+#card .uiph.uishort .uipp{min-height:0;justify-content:flex-start;padding-bottom:6px}#card .uiph.uishort .uiav.uibig{width:64px;height:64px;font-size:30px;margin:0 auto 4px}#card .uiph.uishort .uiacts{margin-top:10px}
