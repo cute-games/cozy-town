@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 06:42 Vilnius
+- Codex: hunt round 28 report is in (7 finds); its chat was still finishing, so round 29 goes next pass. Fix worker: batch 4 done, 9 taken; batch 5 sent (12).
+- Fixed: a friend walking in front of a photo now counts (no free 5 stars) and their name badge stays out of the photo; guest stands up when the host moves the sofa; friends see cows, pigs and hens being fed; 7 memory leaks freed.
+- Triangles saved: none this pass. Fix list: 81 open, 10 done this pass.
+- For the main chat: Mafia ghost "Vote time!", tied night picks, felt vote, darts midair.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (quick kit: no new fails vs main)
+
 ## Sun 6 Dec, 06:15 Vilnius
 - Codex: hunt round 27 done (5 finds), round 28 sent (shops and salon, Market Street, toy train and Castle hill, photographer job). Fix worker: batch 3 done, 11 of 12 taken; batch 4 sent (12).
 - Fixed: two friends can no longer book the same vet time; salon and dress-up cards no longer cover the customer or pet on a sideways phone; open shop card shows the right hours; 8 memory leaks freed; guest lamps switch without rebuilding the room.

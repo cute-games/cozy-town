@@ -368,7 +368,7 @@ function plotRefresh(rec){const st=S.garden[rec.pl.i],K=plotSeed(st),frozen=plot
   const sg=plotStage(st),key=sg+':'+(K?st.seed:'')+':'+frozen;
   if(key!==rec.key){rec.key=key;while(rec.grp.children.length){const c=rec.grp.children[0];rec.grp.remove(c);c.traverse(o=>{if(o.geometry)o.geometry.dispose();});}if(sg>=0){buildPlotCrop(rec.grp,st.seed,sg,frozen,rec.pl.i);bake(rec.grp,!frozen&&!K.winter);}}   /* one piece per bed (few draw calls: the garden is in view all down Friends Lane) */
   const lk=!open,need=lk||!K?'':frozen?'🌿':st.g>=1?'✨':st.w!==S.day?'💧':'';   /* (stage 3: a spot that is not open yet is not shown at all, so it has no lock plate) */
-  if(need!==rec.iconK){rec.iconK=need;if(rec.icon){YARD.gin.remove(rec.icon);rec.icon=null;}if(need){const s=label(need,.34);s.position.set(rec.pl.x,rec.pl.pot?.82:rec.grp.position.y+.83,rec.pl.z);YARD.gin.add(s);rec.icon=s;}   /* (the 💧 in a small bubble right over the spot) */}
+  if(need!==rec.iconK){rec.iconK=need;if(rec.icon){YARD.gin.remove(rec.icon);mpFreeAv(rec.icon);rec.icon=null;}if(need){const s=label(need,.34);s.position.set(rec.pl.x,rec.pl.pot?.82:rec.grp.position.y+.83,rec.pl.z);YARD.gin.add(s);rec.icon=s;}   /* (the 💧 in a small bubble right over the spot) */}
   rec.target.icon=lk?'🔒':!K?'🌱':frozen?'🌿':st.g>=1?'🧺':st.w!==S.day?'💧':'🌿';}
 function usePlot(rec){freezeGarden(realDate());const st=S.garden[rec.pl.i],K=plotSeed(st);
   if(!plotOpen(rec.pl.i)){SFX.no();toast('🔒 This pot opens at gardening level '+plotGate(rec.pl.i)+'. Plant, water and pick to level up! 🌱',3.2);return;}
@@ -1903,8 +1903,9 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
     if(shl)shelfShow(g,+sn.slice(1));   /* 🐚 their shells, not yours */
     if(F.use==='lamp'){L.visLamps.push([i,g]);setLamp({g,it:{on:on==='1'}});}
     const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat)L.dcols.push(rect);
-    if(F.use==='sit'){const yaw=r*Math.PI/2+Math.PI;L.inter.push({x:ox+x,z:oz+z,r:1.7,rect,icon:'🪑',label:'Sit down',
-      act:()=>{const tk=homeSeatBy(ox+x-VOX+LOC.home.ox,oz+z,false);if(tk){SFX.no();toast('🪑 Taken by '+dnNm(tk)+'!',2.4);return;}P.sit={x:ox+x,z:oz+z,yaw};P.x=P.sit.x;P.z=P.sit.z;P.yaw=yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}}}
+    if(F.use==='sit'){const yaw=r*Math.PI/2+Math.PI,seat=[t,fl,x,z,r];L.inter.push({x:ox+x,z:oz+z,r:1.7,rect,icon:'🪑',label:'Sit down',
+      act:()=>{const tk=homeSeatBy(ox+x-VOX+LOC.home.ox,oz+z,false);if(tk){SFX.no();toast('🪑 Taken by '+dnNm(tk)+'!',2.4);return;}P.sit={x:ox+x,z:oz+z,yaw,visitSeat:seat};P.x=P.sit.x;P.z=P.sit.z;P.yaw=yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}}
+  const seat=CUR===L&&P.sit?.visitSeat;if(seat&&!L.items.children.some(g=>{const r=g.userData.row;return r&&r.t===seat[0]&&r.fl===seat[1]&&r.x===seat[2]&&r.z===seat[3]&&r.r===seat[4];}))standUp();}
 /* 🪑 (hunt 8 C06) a friend already sitting there (home coordinates; home=true: my guests, else the host and the other guests) */
 function homeSeatBy(x,z,home){for(const [k,a] of MP.peers){if(!a.st)continue;const there=home?a.loc==='visit'&&a.ho===MP.me:(k===VIS.host&&a.loc==='home')||(a.loc==='visit'&&a.ho===VIS.host);
     if(there&&Math.hypot(a.rx-x,a.rz-z)<.4)return a.nm||'a friend';}return'';}
@@ -2122,7 +2123,7 @@ function updatePen(dt){for(const a of PEN){a.wt-=dt;const os=PEN.filter(b=>b!==a
   if(a.pen.pz!==undefined&&!a.moving)a.face=Math.PI;   /* 🦉 a perched owl faces the room (run 4 finish: it walked the pen in the air and stopped facing the wall) */const PL=LOC.pets,hy=a.pen.hill?a.pen.hill(a.x-PL.ox,a.z-PL.oz):0;a.m.root.position.set(a.x,(a.pen.y||0)+hy-(a.pen.swim&&!a.pen.mv?.12:0),a.z);a.m.root.rotation.y=angLerp(a.m.root.rotation.y,a.face,.12);
   if(a.pen.mv){if(a.m.root.visible)COZY_MOVES.play(a.m,a.pen.mv,gameMs()/1000%600,{kind:a.t,noGround:a.pen.swim});}else animPet(a.m,dt,a.moving&&!a.pen.swim);a.target.x=a.x;a.target.z=a.z;}}   /* 🦆 in their water the ducks swim: low in it, legs under the surface, no waddle (run 4 finish: they stood on it on orange legs) */
 function spawnLitter(){
-  for(const l of LITTER)LOC.city.dyn.remove(l.g);LITTER=[];
+  for(const l of LITTER){LOC.city.dyn.remove(l.g);mpFreeAv(l.g);}LITTER=[];
   if(S.litter.day!==S.day)S.litter={day:S.day,got:[]};
   const r=seeded(S.day*31+5),idx=LITTER_SPOTS.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
   for(const k of idx.slice(0,10)){if(S.litter.got.includes(k))continue;const [x,z]=LITTER_SPOTS[k];const g=new THREE.Group();g.position.set(x,0,z);
@@ -2134,7 +2135,7 @@ function spawnLitter(){
     const sp=label('✨',.32,{bg:null,bw:0,pad:4});sp.position.y=.45;g.add(sp);LOC.city.dyn.add(g);
     const it={g,k,x,z,sp};it.target={x,z,r:1.9,icon:'🗑️',label:'Pick up the litter',obj:g,act:()=>pickLitter(it)};LITTER.push(it);}
 }
-function pickLitter(it){LOC.city.dyn.remove(it.g);LITTER.splice(LITTER.indexOf(it),1);S.litter.got.push(it.k);S.coins+=3;S.picked++;SFX.coin();floatText('+3 🪙',it.x,1.2,it.z);qEvent('litter');addXP('clean',5);
+function pickLitter(it){LOC.city.dyn.remove(it.g);mpFreeAv(it.g);LITTER.splice(LITTER.indexOf(it),1);S.litter.got.push(it.k);S.coins+=3;S.picked++;SFX.coin();floatText('+3 🪙',it.x,1.2,it.z);qEvent('litter');addXP('clean',5);
   if(!LITTER.length)toast('The whole town is clean! You\'re a hero! 🌟');else if(S.picked===1)toast('Thanks for keeping Cozy Town clean! +3 🪙');
   if(S.picked>=5)doneTask('litter');change();}
 function checkMail(){if(S.mail===S.day){toast('No new mail today. Check again tomorrow! 📭');return;}S.mail=S.day;qEvent('mail');const n=pick([10,15,20]);S.coins+=n;SFX.coin();
@@ -2840,8 +2841,8 @@ $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b
    then every free horse is yours to ride (stable 7:00-21:00), one rider a horse; friends see you ride (presence rd = [horse, gait]). Eggs and milk once a game
    day (S.farm), sold at the Market for 10 each. Feeding (the free bucket) and petting any time.
    Speed (run doc guard 3): nothing here runs while you are far from the farm; near it, animals further than 70 m are hidden and those past 22 m move every 3rd frame */
-const FARM={L:null,on:false,st:null,inst:[],ground:[],stables:[],troughs:[],jumps:{},flags:{},trails:[],eggs:null,milk:null,bucket:null,an:[],hs:[],ppl:[],riders:[],dyn:null,
-  fr:0,feed:null,lesson:null,said:{},ln:{},townT:0,tick:0,ms:0,deln:0,mvn:0};
+const FARM={L:null,on:false,st:null,inst:[],ground:[],stables:[],troughs:[],jumps:{},flags:{},trails:[],eggs:null,milk:null,bucket:null,an:[],hs:[],ppl:[],riders:[],dyn:null,feeds:[],feedMine:[],
+  fr:0,lesson:null,said:{},ln:{},townT:0,tick:0,ms:0,deln:0,mvn:0};
 const FARM_GA={walk:.3,trot:.42,gallop:.55},FARM_OPEN=[7,21],FARM_SPD={w:3,t:6.5,g:13},FARM_LESSON=100,FARM_PAY=10,FARM_SEAT=1.63;
 const farmOpen=()=>S&&S.time>=FARM_OPEN[0]&&S.time<FARM_OPEN[1];
 const farmHash=(s)=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967296;};
@@ -2892,30 +2893,41 @@ function farmTick(dt){if(!FARM.L)return;const inCity=CUR&&CUR.id==='city',near=i
     a.fr+=dt;if(lo&&(FARM.tick+n)%3)continue;const ddt=a.fr;a.fr=0;farmAnimal(a,ddt,ms,now);if(lo&&a.far){a.far.position.set(a.x,0,a.z);a.far.rotation.y=a.ry;}}
   for(const p of FARM.ppl){const d=Math.hypot(p.x-cx,p.z-cz);p.m.root.visible=d<80;if(d>45&&FARM.tick%3)continue;farmPerson(p,now);}}
 /* sheep by the trough follow fixed routes from the shared clock, even after a late join */
-function farmSheepIdle(a,ms){const [x,z]=farmWanderSpot(a,ms),t=((ms/11000+farmHash(a.id)*7)%1+1)%1,k=Math.sin(Math.PI*t)**2;return [lerp(a.hx,x,k),lerp(a.hz,z,k),Math.atan2(x-a.hx,z-a.hz)+(t>.5?Math.PI:0),t>.06&&t<.94];}
-function farmSheepAt(a,ms,t){if(!t||ms<t||ms>=t+29000)return farmSheepIdle(a,ms);
+function farmClockIdle(a,ms){const [x,z]=farmWanderSpot(a,ms),t=((ms/11000+farmHash(a.id)*7)%1+1)%1,k=Math.sin(Math.PI*t)**2;return [lerp(a.hx,x,k),lerp(a.hz,z,k),Math.atan2(x-a.hx,z-a.hz)+(t>.5?Math.PI:0),t>.06&&t<.94];}
+function farmSheepAt(a,ms,t){if(!t||ms<t||ms>=t+29000)return farmClockIdle(a,ms);
   const F=FARM.troughs[0],A=FARM.an.filter(q=>q.type==='sheep'&&Math.hypot(q.hx-F.x,q.hz-F.z)<24),ang=(A.indexOf(a)+.5)/A.length*TAU;
-  const goal=[F.x+Math.cos(ang)*1.6,F.z+Math.sin(ang)*1.6],back=ms>=t+14000,via=a.id==='o33'?[[-134.4,-95.6],[-136.8,-101.8]]:[],start=farmSheepIdle(a,t),end=farmSheepIdle(a,t+29000),
+  const goal=[F.x+Math.cos(ang)*1.6,F.z+Math.sin(ang)*1.6],back=ms>=t+14000,via=a.id==='o33'?[[-134.4,-95.6],[-136.8,-101.8]]:[],start=farmClockIdle(a,t),end=farmClockIdle(a,t+29000),
     path=back?[goal,...via.slice().reverse(),end]:[start,...via,goal];
   let dist=(ms-t-(back?14000:0))/1000*1.35;
   for(let i=1;i<path.length;i++){const A=path[i-1],B=path[i],dx=B[0]-A[0],dz=B[1]-A[1],d=Math.hypot(dx,dz);if(dist<d){const u=dist/d;return [A[0]+dx*u,A[1]+dz*u,Math.atan2(dx,dz),true];}dist-=d;}
   return back?end:[goal[0],goal[1],Math.atan2(F.x-goal[0],F.z-goal[1]),false,true];}
+/* the feeder and watchers use the same path from the clock, even after joining late */
+function farmActiveFeed(a,ms,F){return F&&ms>=F[3]&&ms<F[3]+29000&&Math.hypot(a.hx-F[1],a.hz-F[2])<24?F:null;}
+function farmFeedPose(a,ms,F){if(!F)return farmClockIdle(a,ms);
+  const [kind,x,z,t]=F,A=FARM.an.filter(q=>q.type===a.type&&Math.hypot(q.hx-x,q.hz-z)<24),ang=A.indexOf(a)/A.length*TAU,r=FEED_R[kind];
+  const sx=x+Math.cos(ang)*r,sz=z+Math.sin(ang)*r,[hx,hz]=farmClockIdle(a,t),age=(ms-t)/1000,dx=sx-hx,dz=sz-hz,d=Math.hypot(dx,dz),sp=FA_SPD[a.type]*2.2,u=Math.min(1,Math.min(age,14)*sp/(d||1));
+  const gx=lerp(hx,sx,u),gz=lerp(hz,sz,u);
+  if(age<14)return [gx,gz,u<1?Math.atan2(dx,dz):Math.atan2(x-gx,z-gz),u<1,u===1];
+  const [ex,ez]=farmClockIdle(a,t+29000),k=clamp((age-14)*sp/(Math.hypot(ex-gx,ez-gz)||1),0,1);
+  const v=Math.max(k,(age-14)/15);return [lerp(gx,ex,v),lerp(gz,ez,v),Math.atan2(ex-gx,ez-gz),v<1];}
 function farmAnimal(a,dt,ms,now){const R=a.m.root,MV=a.lo?{play:()=>null}:COZY_MOVES;let mv=a.mv,t=now-a.mv0;
   if(a.type==='lab'){MV.play(a.m,'farmdog.sleep',now,{fast:true});return;}
   if(a.st==='back'){const dx=a.hx-a.x,dz=a.hz-a.z,dd=Math.hypot(dx,dz);if(dd<.2){a.st='home';a.ry=a.hry0??a.ry;}else{const s=Math.min(dd,1.5*dt);a.x+=dx/dd*s;a.z+=dz/dd*s;a.ry=angLerp(a.ry,Math.atan2(dx,dz),Math.min(1,dt*4));a.dist=(a.dist||0)+s;
       R.position.set(a.x,0,a.z);R.rotation.y=a.ry;MV.play(a.m,'horse.walk',now,{dist:a.dist,fast:true});return;}}
+  const kind=FEED_TYPES.indexOf(a.type);if(kind>=0){const F=farmActiveFeed(a,ms,FARM.feeds[kind]),[x,z,ry,moving,eat]=farmFeedPose(a,ms,F);a.x=x;a.z=z;a.ry=ry;R.position.set(x,0,z);R.rotation.y=ry;
+    if(a.act&&now>=a.act.t1)a.act=null;if(!F&&a.act){MV.play(a.m,a.act.mv,now-a.act.t0,Object.assign({kind:a.type,fast:true},a.act.o||{}));return;}
+    const I=FA_IDLE[a.type],k=Math.floor(now/12+farmHash(a.id)*5)%2,idle=a.type==='pig'&&k&&FARMD.ground.some(g=>g[0]===1&&Math.hypot(g[1]-x,g[2]-z)<g[3])?'pig.roll':I[k];MV.play(a.m,eat?FEED_MV[a.type]:moving?(a.type==='chicken'?(F&&ms>=F[3]&&ms<F[3]+14000?'chicken.run':'chicken.walk'):'farm.walk'):idle,eat?now-F[3]/1000:now%120,{kind:a.type,fast:true,lamb:a.baby,h:.55});return;}
   const trough=FARM.troughs[0];if(a.type==='sheep'&&trough&&Math.hypot(a.hx-trough.x,a.hz-trough.z)<24){const [x,z,ry,moving,eat]=farmSheepAt(a,ms,FARM.sheepAt);a.x=x;a.z=z;a.ry=ry;R.position.set(x,0,z);R.rotation.y=ry;
     if(a.act&&now>=a.act.t1)a.act=null;if(!moving&&!eat&&a.act){MV.play(a.m,a.act.mv,now-a.act.t0,{kind:'sheep',fast:true,lamb:a.baby});return;}
     MV.play(a.m,eat?'farm.troughEat':moving?'farm.walk':'sheep.graze',now,{kind:'sheep',fast:true,lamb:a.baby,h:.55});return;}
   if(a.act&&now<a.act.t1){R.position.set(a.x,0,a.z);R.rotation.y=a.ry=angLerp(a.ry,a.act.f??a.ry,.2);MV.play(a.m,a.act.mv,now-a.act.t0,Object.assign({kind:a.type,fast:true},a.act.o||{}));return;}
   a.act=null;
   if(a.kind==='stall'){R.position.set(a.x,0,a.z);R.rotation.y=a.ry;MV.play(a.m,'horse.overGate',now+a.i*1.3,{fast:true});return;}
-  const F=FARM.feed&&now<FARM.feed.t1&&FARM.feed.kinds.includes(a.type)&&Math.hypot(a.hx-FARM.feed.x,a.hz-FARM.feed.z)<24?FARM.feed:null;
-  const [tx,tz]=F?[F.x+Math.cos(a.fi=a.fi??farmHash(a.id)*TAU)*F.r,F.z+Math.sin(a.fi)*F.r]:a.kind==='lesson'?[a.hx,a.hz]:farmWanderSpot(a,ms);
-  const dx=tx-a.x,dz=tz-a.z,dd=Math.hypot(dx,dz),sp=(F?2.2:1)*(FA_SPD[a.type]||.6);
+  const [tx,tz]=a.kind==='lesson'?[a.hx,a.hz]:farmWanderSpot(a,ms);
+  const dx=tx-a.x,dz=tz-a.z,dd=Math.hypot(dx,dz),sp=FA_SPD[a.type]||.6;
   if(dd>.15){const s=Math.min(dd,sp*dt);a.x+=dx/dd*s;a.z+=dz/dd*s;a.ry=angLerp(a.ry,Math.atan2(dx,dz),Math.min(1,dt*3));a.dist=(a.dist||0)+s;R.position.set(a.x,0,a.z);R.rotation.y=a.ry;
-    MV.play(a.m,a.type==='chicken'?(F?'chicken.run':'chicken.walk'):a.type==='horse'?'horse.walk':'farm.walk',now,{kind:a.type,dist:a.dist,fast:true});return;}
-  R.position.set(a.x,0,a.z);if(F){a.ry=angLerp(a.ry,Math.atan2(F.x-a.x,F.z-a.z),.2);R.rotation.y=a.ry;MV.play(a.m,F.mv[a.type],now-F.t0,{kind:a.type,fast:true,h:F.h});return;}
+    MV.play(a.m,a.type==='horse'?'horse.walk':'farm.walk',now,{kind:a.type,dist:a.dist,fast:true});return;}
+  R.position.set(a.x,0,a.z);
   const I=FA_IDLE[a.type]||['farm.walk'],k=Math.floor(now/12+farmHash(a.id||a.key)*5)%2;MV.play(a.m,a.type==='pig'&&FARMD.ground.some(g=>g[0]===1&&Math.hypot(g[1]-a.x,g[2]-a.z)<g[3])&&k?'pig.roll':I[k],now%120,{kind:a.type,fast:true,lamb:a.baby});}
 function farmPerson(p,now){const R=p.m.root;
   if(p.who==='ieva'){const h=FARM.hs.find(q=>q.kind==='pad'&&q.st==='home'&&Math.hypot(q.x-p.x,q.z-p.z)<4);
@@ -2962,8 +2974,8 @@ function farmRide(dt){const r=P.horse,h=r.h,now=gameMs()/1000;
   {const lf=Math.max(0,(pl&&pl.lift)||0);r.cy=lerp(r.cy||0,r.g==='jump'?lf:0,Math.min(1,dt*(r.g==='jump'?12:5)));const ga={walk:.006,trot:.013,gallop:.033}[r.g]||0;   /* (24 Nov, horse joints: the strides are quicker now (the real rhythm for this speed), so the rocking is a little smaller: the view moves no faster than before) */r.ba=lerp(r.ba||0,ga,Math.min(1,dt*3));P.jy=r.cy+r.ba*(1+Math.sin(TAU*(r.ph||0)))*.5;P.hr=r.g==='gallop'?r.ba*.5*Math.sin(TAU*(r.ph||0)+.8):0;}   /* (24 Nov: a smooth rocking with each stride, like sitting on a real horse: soft at the walk, a big rocking-chair swing at the gallop) */   /* (riding fix 24 Nov: your eyes follow the saddle softly, not every hoof beat) */h.m.b.updateWorldMatrix(true,false);const e=h.m.b.matrixWorld.elements,fl=Math.hypot(e[8],e[9],e[10])||1;r.hp=lerp(r.hp||0,r.g==='jump'?1.6*Math.asin(Math.max(0,Math.min(1,e[9]/fl))):0,Math.min(1,dt*5));P.hp=r.hp;   /* (riding fix: the view tips up and back down gently, never snaps) */   /* (picture pass 3: as the horse takes off your view tips up with it (a bit more than its body: the neck rises too), so its neck stays at the bottom instead of filling the screen (picture pass 4: 1.7 -> 2.3, the neck still filled the lower half); landing nose down, the neck drops out of view by itself) */
   if(r.g!=='idle'&&r.g!=='jump'){r.clop=(r.clop||0)+r.sp*dt;if(r.clop>3.2){r.clop=0;SFX.clop();}}}
 function farmJump(){const r=P.horse;if(!r)return false;const now=gameMs()/1000;if(now-r.j<1.7||r.sp<1)return true;r.j=now;SFX.jump();return true;}
-function farmStamp(st){const r=P.horse;st.sf=gameMs()-(FARM.sheepMine||0)<29000?FARM.sheepMine:null;st.rh=HN.mine.length?HN.mine.map(q=>q.slice()):null;st.rd=r?[r.h.i,{idle:'i',walk:'w',trot:'t',gallop:'g',jump:'j'}[r.g]||'i',Math.round(r.ry*100)/100]:null;}   /* 🐴 riding: [horse, gait, its heading] (old versions ignore it) */
-function farmExtra(a,pr){const t=pr.sf;if(a.loc==='city'&&Number.isSafeInteger(t)&&t>(FARM.sheepAt||0)&&Math.abs(gameMs()-t)<29000&&t<=gameMs()+500)FARM.sheepAt=t;
+function farmStamp(st){const r=P.horse,f=FARM.feedMine.filter(v=>gameMs()-v[3]<29000);st.ff=f.length?f:null;st.sf=gameMs()-(FARM.sheepMine||0)<29000?FARM.sheepMine:null;st.rh=HN.mine.length?HN.mine.map(q=>q.slice()):null;st.rd=r?[r.h.i,{idle:'i',walk:'w',trot:'t',gallop:'g',jump:'j'}[r.g]||'i',Math.round(r.ry*100)/100]:null;}   /* 🐴 riding: [horse, gait, its heading] (old versions ignore it) */
+function farmExtra(a,pr){if(a.loc==='city'&&Array.isArray(pr.ff))for(const f of pr.ff.slice(0,3))farmFeedWire(f);const t=pr.sf;if(a.loc==='city'&&Number.isSafeInteger(t)&&t>(FARM.sheepAt||0)&&Math.abs(gameMs()-t)<29000&&t<=gameMs()+500)FARM.sheepAt=t;
   if(Array.isArray(pr.rh))for(const q of pr.rh.slice(0,4))hnAdd(q);   /* 🐴 rh: horses this friend let go, walking home ([horse, x, z, time]; old versions ignore it) */
   const v=pr.rd;a.rd=Array.isArray(v)&&v.length===3&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<10&&typeof v[1]==='string'&&Number.isFinite(v[2])?v:null;
   if(a.rd&&P.horse&&!P.horse.lesson&&P.horse.h.i===a.rd[0]&&String(a.peer)<String(MP.me))farmOff(true,'🐴 A friend took this horse first. Pick another one!');}
@@ -3173,9 +3185,12 @@ function farmMilk(){S.farm=S.farm||{eggs:0,milk:0};if(S.farm.md===S.day){toast('
   const c=FARM.an.filter(a=>a.type==='cow'&&!a.baby).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0],now=gameMs()/1000;if(c)c.act={mv:'cow.stand',t0:now,t1:now+5};
   toast('🥛 You milked a cow! Sell the milk at the Market for '+FARM_PAY+' 🪙.',3.2);}
 const FEED_MV={cow:'farm.troughEat',sheep:'farm.troughEat',pig:'pig.bucketEat',chicken:'chicken.grainPeck'};
-function farmFeed(x,z,kinds,r,msg){const ms=Math.round(gameMs()),now=ms/1000;if(kinds.includes('sheep')){FARM.sheepMine=ms;FARM.sheepAt=Math.max(FARM.sheepAt||0,ms);}FARM.feed={x,z,kinds,r,t0:now,t1:now+14,mv:FEED_MV,h:.55};
-  /* (picture pass 3: each kind spread evenly round the food; the ids' hash put every cow and sheep on one spot, one big brown heap) */
-  kinds.forEach((k,j)=>{const A=FARM.an.filter(a=>a.type===k&&Math.hypot(a.hx-x,a.hz-z)<24);A.forEach((a,i)=>{a.fi=(i+j*.5)/A.length*TAU;});});SFX.eat();toast(msg,2.6);}
+const FEED_TYPES=['cow','pig','chicken'],FEED_R=[1.6,1.1,.9];
+function farmFeedWire(f){if(!Array.isArray(f)||f.length!==4)return;const [k,x,z,t]=f,old=FARM.feeds[k],now=gameMs();
+  if(!Number.isInteger(k)||k<0||k>=FEED_TYPES.length||!Number.isFinite(x)||!Number.isFinite(z)||!farmZone(x,z)||!Number.isSafeInteger(t)||t<now-29000||t>now+500)return;
+  if(!old||t>old[3]||t===old[3]&&(x>old[1]||x===old[1]&&z>old[2]))FARM.feeds[k]=f;}
+function farmFeed(x,z,kinds,msg){const ms=Math.round(gameMs());
+  for(const a of kinds){const k=FEED_TYPES.indexOf(a);if(k<0)continue;const f=[k,Math.round(x*100)/100,Math.round(z*100)/100,ms];FARM.feedMine[k]=f;farmFeedWire(f);}if(kinds.includes('sheep')){FARM.sheepMine=ms;FARM.sheepAt=Math.max(FARM.sheepAt||0,ms);}SFX.eat();toast(msg,2.6);}
 function farmPet(a){const now=gameMs()/1000,M={cow:'cow.patLean',sheep:'sheep.patLean',chicken:'chicken.puff'};a.act={mv:M[a.type]||'farm.lookAtYou',t0:now,t1:now+(a.type==='chicken'?1.5:4),f:Math.atan2(P.x-a.x,P.z-a.z),o:{look:0}};
   const s=FA_SND[a.type];if(s&&SFX[s])SFX[s](a.baby?1.4:1);else SFX.pet();}
 function farmHandFeed(h){const now=gameMs()/1000;h.act={mv:'horse.handEat',t0:now,t1:now+6,f:Math.atan2(P.x-h.x,P.z-h.z),o:{h:1.35}};SFX.eat();toast('🥕 Crunch! The horse eats from your hand.',2.4);}
@@ -3191,9 +3206,9 @@ function farmTargets(out){if(!FARM.on){if(P.horse){const r=P.horse;out.push({x:P
       T.push({x:a.x,z:a.z,r:2.2,icon:'✋',label:a.type==='horse'?'Pet the foal':'Pet the '+(a.baby?{cow:'calf',sheep:'lamb',pig:'piglet',chicken:'chick'}[a.type]:FA_NAME[a.type]),act:()=>{farmPet(a);if(a.type==='horse')farmSay('Ieva',"She's too little to ride. You can pet her!");}});}
     if(FARM.eggs)T.push({x:FARM.eggs.x,z:FARM.eggs.z,r:2.4,icon:'🥚',label:'Collect eggs',act:farmEggs});
     if(FARM.milk)T.push({x:FARM.milk.x,z:FARM.milk.z,r:2.6,icon:'🥛',label:'Milk a cow',act:farmMilk});
-    if(FARM.bucket)T.push({x:FARM.bucket.x,z:FARM.bucket.z,r:2.4,icon:'🪣',label:'Feed the cows and sheep',act:()=>{const t=FARM.troughs[0];farmFeed(t.x,t.z,['cow','sheep'],1.6,'🪣 You filled the trough. Here they come!');}});
-    {const pg=FARM.an.find(a=>a.type==='pig');if(pg&&Math.hypot(P.x-pg.hx,P.z-pg.hz)<6)T.push({x:pg.hx,z:pg.hz,r:6,icon:'🪣',label:'Feed the pigs',act:()=>farmFeed(P.x,P.z,['pig'],1.1,'🪣 Snack time for the pigs!')});}
-    {const ch=FARM.an.find(a=>a.type==='chicken');if(ch&&Math.hypot(P.x-ch.x,P.z-ch.z)<5)T.push({x:ch.x,z:ch.z,r:5,icon:'🌾',label:'Feed the hens',act:()=>farmFeed(P.x,P.z,['chicken'],.9,'🌾 You scattered some grain.')});}}
+    if(FARM.bucket)T.push({x:FARM.bucket.x,z:FARM.bucket.z,r:2.4,icon:'🪣',label:'Feed the cows and sheep',act:()=>{const t=FARM.troughs[0];farmFeed(t.x,t.z,['cow','sheep'],'🪣 You filled the trough. Here they come!');}});
+    {const pg=FARM.an.find(a=>a.type==='pig');if(pg&&Math.hypot(P.x-pg.hx,P.z-pg.hz)<6)T.push({x:pg.hx,z:pg.hz,r:6,icon:'🪣',label:'Feed the pigs',act:()=>farmFeed(P.x,P.z,['pig'],'🪣 Snack time for the pigs!')});}
+    {const ch=FARM.an.find(a=>a.type==='chicken');if(ch&&Math.hypot(P.x-ch.x,P.z-ch.z)<5)T.push({x:ch.x,z:ch.z,r:5,icon:'🌾',label:'Feed the hens',act:()=>farmFeed(P.x,P.z,['chicken'],'🌾 You scattered some grain.')});}}
   for(const h of FARM.riders){if(!h.m.root.visible||Math.hypot(P.x-h.x,P.z-h.z)>4)continue;const w=h.rider.who;T.push({x:h.x,z:h.z,r:4,icon:'🤠',label:'Say hi to '+w[0].toUpperCase()+w.slice(1),act:()=>{FARM.said['r'+w]=performance.now()+5000;SFX.talk();
     toast('🤠 '+w[0].toUpperCase()+w.slice(1)+': “'+(P.horse?'Nice horse! Ride with us!':farmLine('r'+w,RIDER_SAY[w]))+'”',3);}});}
   for(const t of T)out.push(t);}

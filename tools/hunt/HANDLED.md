@@ -328,3 +328,13 @@ Rechecks: r24 B01 duet note, r24 B02 late stars, r26 B01 Places dark, r26 B02 se
 | r27 A01 vet, A02 café/bakery/ice cream furniture off-screen | yes | 1 (lag) | FIXLIST: splitting adds pieces (kit E1/N40, owner's OK like the Market) |
 | Codex batch 3 (12 commits, 86b6546) | reviewed diff by diff | 1-2 | TAKEN (11): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01, r5 A02, r5 A03, r6 A01, r8 A01, r12 B01 |
 | Codex batch 3 r13 B01 keep every chat photo | not taken | 2 | the save would carry up to 40 photos (~1 MB+) instead of 4; owner's choice (FIXLIST) |
+
+## Round 28 (handled 6 Dec 06:xx Vilnius, stamp 2026120608) + Codex fix worker batch 4
+Rechecks (played 2026120607, before batch 4): r27 C01 vet race pass; batch 3 pass except r3 B01 (Dress up card still clips the pet head close up) and r13 B01 (not taken, owner's choice); r26 C01 iPad tile still -> FIXLIST; r27 B01/B02 still there on that build (fixed by batch 4, verify in round 29).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r28 C01 a friend walking in front hides a photo client, 5 stars anyway; the friend's badge is in the JPEG | yes: `ptHid` only cast against the place and the clients, not friends; only client badges were hidden | 2 | FIXED: `ptHid` also casts against friends' bodies; friends' name badges hidden for the shot and shown again |
+| r28 A02 salon wish portrait not freed | yes | 1 | FIXED by Codex batch 4 (r10 A02, `hsPic` frees the model) |
+| r28 C02 hat tip cut at the top of a Jump, B03 floating pizza box for watchers, B02 salon customer gone for watchers when she stands, B01 sandcastle not shared | yes (code read: `ptPts` fixed offsets; `mpPose` box offset; `scut` ends at stand-up; `BEACH.stage` local) | 1 | FIXLIST |
+| r28 A01 Toy Store / Salon fixtures off-screen facing the exit | yes | 1 (lag) | FIXLIST: splitting adds pieces (kit E1/N40) |
+| Codex batch 4 (5f1c5ac) | reviewed diff by diff | 1 | TAKEN (9): r27 B01+r18 B02, r27 B02, r3 A05, r4 A01, r7 A02, r8 A02, r10 A01, r10 A02, r11 A01 (r2 A02, r9 A01, r9 A02 were done in batch 3) |
