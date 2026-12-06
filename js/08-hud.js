@@ -487,7 +487,7 @@ function uiphHome(){const d=realDate(),q=readyCount(),
     <div class="uidock">${uiphApp('ct','phapp:mp','Contacts','linear-gradient(150deg,#a9b4c8,#76819a)',socAskN()||'')}${uiphApp('msg','phapp:msg','Messages','linear-gradient(150deg,#5fe08a,#25b858)',(msgUnread()+(SET.wchat===false||!socOn()?0:socNewLines()))||'')}${uiphApp('map','phapp:map','Map','linear-gradient(150deg,#8fd6ff,#3fa3e8)')}</div>`;}
 /* the phone keeps one shape: 300 x 620 design pixels, zoomed to fit the screen (never more than 1.3x) */
 function uiphFit(){const el=document.querySelector('#card .uiph,#card .uibag');if(!el)return;const vv=window.visualViewport,H=(vv?vv.height:innerHeight),W=(vv?vv.width:innerWidth),bag=el.classList.contains('uibag');
-  const z=Math.max(.3,Math.min(1.3,(H-14)/(bag?470:UIPH_H),(W-14)/(bag?380:UIPH_W)));el.style.setProperty('--z',z.toFixed(3));}
+  const z=Math.max(.3,Math.min(1.3,(H-14)/(bag?470:UIPH_H),(W-14)/(bag?380:UIPH_W)));el.style.setProperty('--z',z.toFixed(3));try{toastPlace();}catch(e){}}   /* (a message moves off the phone once it has its size) */
 addEventListener('resize',()=>setTimeout(uiphFit,30));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(uiphFit,30));
 /* a swipe to the right goes back (like the arrow top-left) */
 function uiphSwipe(ph){let s=null;ph.addEventListener('pointerdown',e=>{s=[e.clientX,e.clientY,performance.now()];},{passive:true});
@@ -519,7 +519,7 @@ function uiphPerson(){const k=PH.pp||'',t=k[0],id=k.slice(1);let nm='',sub='',ac
     nm=f.n;av=uiphAv(nm,0);sub=f.s==='out'?'⏳':'';if(f.s==='ok')acts+=uiphAct('sms:'+id,'msg','Message');acts+=uiphAct('fc:'+id,'more','More');}
   else{const F=FRIENDS.find(x=>x.id===id);if(!F)return uiphHd('','mp')+uiphContacts([...MP.peers.values()]);nm=F.name;av=uiphAv(nm);ex=`<div class="hearts uibigh">${hearts(heartsOf(id))}</div>`;
     if(id==='rosie')acts+=uiphAct('phchat:ro','msg','Message');acts+=uiphAct('uifind:'+id,'find','Find');}
-  return uiphHd('','mp')+`<div class="uipp">${av.replace('class="uiav"','class="uiav big"')}<h4>${esc(nm)}</h4>${sub?`<small>${sub}</small>`:''}${ex}<div class="uiacts">${acts}</div></div>`;}
+  return uiphHd('','mp')+`<div class="uipp">${av.replace('class="uiav"','class="uiav uibig"')}<h4>${esc(nm)}</h4>${sub?`<small>${sub}</small>`:''}${ex}<div class="uiacts">${acts}</div></div>`;}
 ACT.uifind=id=>{const f=FRIEND_ACTORS.find(a=>a.d.id===id),F=FRIENDS.find(x=>x.id===id);if(!f||!F||f.mode==='away'){SFX.no();toast('😴 '+(F?F.name:'')+' is sleeping now.',3.2);return;}setNavTo({id,n:F.name,i:'📍',nt:1,door:[f.x,f.z],actor:f});};
 /* 🏦 Bank: your coins on a bank card */
 function uiphBank(){return uiphHd('Bank')+`<div class="uicard"><span class="uicard-l">Cozy Bank</span><b class="uicard-b">🪙 ${S.coins.toLocaleString('en')}</b><span class="uicard-n">${esc(S.name||'')}</span></div>`;}
@@ -551,10 +551,13 @@ ACT.uitray=()=>{PH.tray=!PH.tray;const t=document.querySelector('#card .uitray')
 function uiphStamp(st){st.ph=(phoneOpen()||MAPV.on)&&!CR?1:null;}
 function uiphPeer(a,pr){a.ph=pr.ph===1?1:0;}
 let UIPH_SIGN=null;
+/* the little phone over the name: drawn on a canvas (no emoji font needed), sized like a name tag */
+function uiphSign(){const c=document.createElement('canvas');c.width=72;c.height=100;const x=c.getContext('2d');x.lineJoin='round';
+  x.fillStyle='#ffffff';rr(x,4,4,64,92,18);x.fill();x.fillStyle='#3d2c5e';rr(x,10,10,52,80,13);x.fill();x.fillStyle='#8fd6ff';rr(x,16,20,40,58,6);x.fill();x.fillStyle='#ffffff';rr(x,26,82,20,4,2);x.fill();
+  const s=spriteOf(c,.26);s.material.depthTest=false;s.userData.w0=s.scale.x;s.userData.h0=.26;s.onBeforeRender=tagFit;return s;}
 function uiphPose(a,dt,vis){const p=a.av;if(!p)return;const on=vis&&!!a.ph;
-  if(on&&!p.uiPh){const g=new THREE.Group();box(g,.11,.18,.03,'#2e2347',0,-.09,0,{ol:.008});box(g,.085,.145,.004,'#9fd8ff',0,-.0725,.017,{ol:false});g.position.set(-.1,-.56,.07);g.rotation.set(1.25,0,0);p.arms[1].add(g);p.uiPh=g;
-    if(!UIPH_SIGN)UIPH_SIGN=label('📱',.3,{bg:null,bw:0,pad:8,stroke:'#ffffff',strokeW:10});p.uiPs=UIPH_SIGN.clone();p.root.add(p.uiPs);}
-  if(p.uiPh){p.uiPh.visible=on;p.uiPs.visible=on;p.uiPs.position.y=a.bub?2.95:2.42;}
-  if(on){const k=Math.min(1,dt*8);p.arms[1].rotation.x+=(-1.15-p.arms[1].rotation.x)*k;p.arms[1].rotation.z+=(-.32-p.arms[1].rotation.z)*k;p.arms[0].rotation.x+=(-1.0-p.arms[0].rotation.x)*k;p.arms[0].rotation.z+=(.42-p.arms[0].rotation.z)*k;
-    p.head.rotation.x+=(.36-p.head.rotation.x)*k;p.uiHd=1;}
-  else if(p.uiHd){p.head.rotation.x*=.8;p.arms[0].rotation.z*=.8;if(Math.abs(p.head.rotation.x)<.01){p.head.rotation.x=0;p.arms[0].rotation.z=0;p.uiHd=0;}}}
+  if(on&&!p.uiPh){const g=new THREE.Group();box(g,.14,.23,.03,'#2e2347',0,-.115,0,{ol:.008});box(g,.115,.19,.004,'#9fd8ff',0,-.095,.017,{ol:false});g.position.set(-.1,-.56,.07);g.rotation.set(1.25,0,0);p.arms[1].add(g);p.uiPh=g;
+    if(!UIPH_SIGN)UIPH_SIGN=uiphSign();p.uiPs=UIPH_SIGN.clone();p.root.add(p.uiPs);}
+  if(p.uiPh){p.uiPh.visible=on;p.uiPs.visible=on;p.uiPs.position.y=a.bub?2.85:2.34;}
+  p.uiK=(p.uiK||0)+((on?1:0)-(p.uiK||0))*Math.min(1,dt*8);const K=p.uiK;if(K<.005&&!on){p.uiK=0;return;}   /* (animPerson eases the arms down every frame: blend from its pose) */
+  const mix=(o,ax,v)=>{o.rotation[ax]+=(v-o.rotation[ax])*K;};mix(p.arms[1],'x',-1.2);mix(p.arms[1],'z',-.32);mix(p.arms[0],'x',-1.05);mix(p.arms[0],'z',.42);p.head.rotation.x=.45*K;}

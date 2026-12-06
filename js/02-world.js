@@ -1320,7 +1320,7 @@ function houseFloors(L,n,W,D,H,wm,fm,wide,flag){const hw=W/2,hd=D/2,gx=wide?6.6:
     if(k===0){doorAt(sh,0,hd-.02,Math.PI,'#5fd4b0',false,true);doorAt(sh,gx,-hd+.02,0,'#5fd4b0',false,true);
       for(const x of wide?[-6.5,-3,1.5]:[-3,1.5])windowIn(sh,x,1.0,-hd+.02,0);
       for(const z of wide?[-3.2,2.6]:[0])windowIn(sh,hw-.02,1.0,z,-Math.PI/2,'#7fdcb5');for(const z of wide?[-3.2,2.6]:(n>1?[-3,3]:[0]))windowIn(sh,-hw+.02,1.0,z,Math.PI/2,'#7fdcb5');   /* 🪟 with stairs no west window at z 0 (run 4, item 25) */
-      if(n>1)for(const x of(wide?[-5,5]:[-2.7,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);}
+      if(n>1)for(const x of(wide?[-5,5]:[-2.7,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);if(flag==='hdoor')homeMirrorIn(sh,hd);}
     else{{const RC=[['#ff9ec4','#ffd6e0'],['#7cc8ff','#dff3ff'],['#ffc95c','#fff2c4'],['#7fdcb5','#e2f7e6'],['#b79cff','#ead9ff']][k%5];box(sh,3.6,.008,2.5,RC[0],0,.002,0,{ol:.012});box(sh,3.0,.01,1.9,RC[1],0,.003,0,{ol:false});for(const zz of[-.55,0,.55])box(sh,2.4,.012,.12,RC[0],0,.004,zz,{ol:false});}   /* a striped rug with a border (it read as a big plate); flat under any rug you place (run 4 finish: a placed rug lay half under it) */for(const [bx,bz,bw,bd] of[[0,-hd+.04,W-.1,.07],[0,hd-.04,W-.1,.07],[hw-.04,0,.07,D-.1],[-hw+.04,-(hd+UPG)/2-.05,.07,hd-UPG-.1],[-hw+.04,(hd+UPG)/2+.05,.07,hd-UPG-.1]])box(sh,bw,.14,bd,'#ffffff',bx,0,bz,{ol:false});   /* a starter rug and white skirting on a new floor (run 4, stage 3: it looked bare) */
       for(const x of(W>13?[-6,-2,2,6]:[-4.5,-1.5,1.5,4.5]))windowIn(sh,x,1.0,-hd+.02,0);   /* (run 4, stage 3: evenly spaced) */for(const x of(W>13?[-5,0,5]:[-2.7,0,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);
       for(const z of(D>11?[-3.2,2.6]:[0]))windowIn(sh,hw-.02,1.0,z,-Math.PI/2,'#7fdcb5');for(const z of(D>11?[-3.2,2.6]:[-3,3]))windowIn(sh,-hw+.02,1.0,z,Math.PI/2,'#7fdcb5');}
@@ -1341,9 +1341,9 @@ function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.bi
   DOORS.home.inside=[0,HOMED-1.3,0];DOORS.homeback.inside=[HOMEGX,-HOMED+1.4,Math.PI];
   if(FLOOR_M.map)FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);}
 /* 🪞 the mirror by the front door (UI PHONE, 6 Dec; owner: "Change my look: a mirror at home AND an app on the phone"): look at it and tap to change your look */
-function homeMirror(L){const g=new THREE.Group();g.position.set(-1.45,0,HOMED-.04);g.rotation.y=Math.PI;
-  box(g,.6,1.46,.05,'#ffd45c',0,.5,0,{ol:.012});box(g,.48,1.32,.02,'#cfeaff',0,.57,.03,{ol:false});box(g,.07,.9,.004,'#ffffff',-.1,.78,.042,{ol:false,rz:.35});box(g,.04,.5,.004,'#ffffff',.02,1.0,.042,{ol:false,rz:.35});
-  L.fls[0].g.add(g);inter(L,{x:-1.45,z:HOMED-.9,y:1.25,r:1.5,icon:'🪞',label:'Change my look',act:()=>openCreator('edit'),hdoor:1});}
+function homeMirrorIn(sh,hd){const g=new THREE.Group();g.position.set(-1.45,0,hd-.04);g.rotation.y=Math.PI;sh.add(g);   /* (in the shell, baked with it: no extra drawing pieces) */
+  box(g,.6,1.46,.05,'#ffd45c',0,.5,0,{ol:.012});box(g,.48,1.32,.02,'#cfeaff',0,.57,.03,{ol:false});box(g,.07,.9,.004,'#ffffff',-.1,.78,.042,{ol:false,rz:.35});box(g,.04,.5,.004,'#ffffff',.02,1.0,.042,{ol:false,rz:.35});}
+function homeMirror(L){inter(L,{x:-1.45,z:HOMED-.9,y:1.25,r:1.5,icon:'🪞',label:'Change my look',act:()=>openCreator('edit'),hdoor:1});}
 /* the floor you stand on in your house: 0 = ground floor */
 const homeFl=()=>CUR===LOC.home?flOf(LOC.home,P.z):0;
 /* a floor as a place to decorate: the home with that floor's z and grid */
