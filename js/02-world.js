@@ -828,7 +828,7 @@ function buildBus(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);scene
      leans on the bus by the back wheel, where nobody walks (busSurf) */
   {const s=new THREE.Group();g.add(s);const m=new THREE.Mesh(surfGeo(.58,2.4,.12,.55),toon({map:surfTex()}));m.castShadow=m.receiveShadow=true;s.add(m);s.add(new THREE.Mesh(surfGeo(.58,2.4,.12,.55,.015),OL));
    const a=.12,c=Math.cos(a),sn=Math.sin(a),q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,c,-sn),new THREE.Vector3(0,sn,c),new THREE.Vector3(1,0,0)));
-   BUS.sf=s;BUS.sfP=[{x:1.35,y:yR+.06+.161,z:-1.15+.241,q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-aB)},{x:-.45,y:1.2*c+.012,z:W/2+.04+1.2*sn,q}];busSurf(0,false,true);}
+   BUS.sf=s;BUS.sfP=[{x:1.35,y:yR+.06+.161,z:-1.15+.241,q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-aB)},{x:-2.42,y:1.2*c+.012,z:W/2+.04+1.2*sn,q}];busSurf(0,false,true);}
   {const Wt=[1,.86,.58],Rd=[1,.16,.1];g.add(glowMesh(glowGeo([[xN+.09,.82,.6,.45,Wt],[xN+.09,.82,-.6,.45,Wt],[xN+3.6,.07,0,6,3.2,[.6,.49,.3]],[xB-.07,.86,.6,.3,Rd],[xB-.07,.86,-.6,.3,Rd],[xB-1.3,.07,0,1.8,2,[.28,.04,.03]]])));
    BUS.ins=glowMesh(glowGeo([[.3,1.75,0,1.5,[.5,.38,.18]]]));g.add(BUS.ins);}   /* warm lit windows at night */
   for(const t of BUS.tk)t.obj=g;for(const B of BUS.boards)busBoardDraw(B);}   /* tap the bus itself to get on; the stops' signs are painted now (for the title screen too) */
