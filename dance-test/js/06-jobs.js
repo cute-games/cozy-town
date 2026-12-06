@@ -306,7 +306,7 @@ function startCut(H,ok){const o=dl().o,rare=!!(ok&&o&&o.r),W=ok&&o?oWho(o):pickO
   const tex=peekRoom(g,H);
   const hinge=new THREE.Group();hinge.position.set(-.61,0,.13);g.add(hinge);const pc=shade(H.dc,.12);
   box(hinge,1.22,2.12,.08,H.dc,.61,.15,0,{ol:.015});box(hinge,.8,.55,.02,pc,.61,1.45,.05,{ol:false});box(hinge,.8,.55,.02,pc,.61,.5,.05,{ol:false});sph(hinge,.07,'#ffd45c',1.05,1.1,.07,{ol:.012});
-  if(H.flat){const pm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.28),new THREE.MeshBasicMaterial({map:plateTex(String(H.flat),'#ffffff','#3d2c5e',512,312)}));pm.position.set(.61,1.98,.09);hinge.add(pm);}
+  if(H.flat){const pm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.28),new THREE.MeshBasicMaterial({map:plateTex(String(H.flat),'#ffffff','#3d2c5e',512,312)}));pm.position.set(.61,1.98,.09);hinge.add(pm);tex.push(pm.material.map);}
   const p=makePerson(W.look);g.add(p.root);p.root.position.set(0,.15,-.6);p.root.traverse(o=>o.renderOrder=26);hinge.traverse(o=>o.renderOrder=26);
   if(rare){const tg=label('★ '+W.nm,.26,{bg:'#ffd45c',size:40});tg.position.y=2.02*(W.look.scale||1);tg.material.depthTest=false;tg.renderOrder=20;p.root.add(tg);}
   const sd=H.sd||(H.id==='ap1'?2.1:2.75),to={x:H.x+Math.sin(H.ry)*sd,z:H.z+Math.cos(H.ry)*sd,yaw:H.ry,pitch:-.2};
@@ -371,6 +371,6 @@ function cutSay(){const C=CUT,o=dl().o,W=C.W;let line,extra='',btn='';
   openPanel(`<div class="who" style="--c:${W.look.top}">${C.rare?'⭐ ':''}${esc(W.nm)}</div><p class="line">${esc(line)}</p>${extra}${btn}`,{bottom:true,lock:true});}
 ACT.cutbye=()=>{const C=CUT;if(!C||C.stage!==2)return;closePanel();C.stage=3;C.t3=C.t;C.p.wave=1.2;};
 function endCut(){const C=CUT;if(!C)return;if(C.rev){revEnd();return;}CUT=null;if(UI.open)closePanel();document.body.classList.remove('cut');
-  scene.remove(C.g);C.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});for(const t of C.tex||[])t.dispose();if(HELD){HELD.traverse(o=>o.renderOrder=0);heldHome();}P.pitch=0;[P.x,P.z]=collideXZ(P.x,P.z,.3,CUR);
+  if(HELD){HELD.traverse(o=>o.renderOrder=0);heldHome();}scene.remove(C.g);mpFreeAv(C.g);for(const t of C.tex||[])t.dispose();P.pitch=0;[P.x,P.z]=collideXZ(P.x,P.z,.3,CUR);
   if(C.ok){const bad=!!(C.rare&&C.late);setTimeout(()=>dlAfter(bad),400);}}
 
