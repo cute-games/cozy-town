@@ -173,10 +173,10 @@ function hsNewCust(){const look=Object.assign({},pick(TOWNFOLK),{scale:1});delet
   const c={name:pick(HS_NAMES),look,want,hair,p:null,x:0,z:3.4,sat:false,leaving:false,pic:'',t:0};c.p=makePerson(hsLookOf(c,c.hair));scene.add(c.p.root);return c;}
 function hsRebuild(c,standing){const r=c.p.root,ry=r.rotation.y;scene.remove(r);mpFreeAv(r);c.p=makePerson(hsLookOf(c,c.hair));c.p.root.rotation.y=ry;if(!standing&&c.sat)sitPose(c.p);scene.add(c.p.root);hsPlace(c);}
 function hsPlace(c){const L=LOC.salon;if(!L)return;c.p.root.position.set(L.ox+c.x,c.sat?.6-.62:0,L.oz+c.z);c.p.root.visible=!!CUR&&CUR.id==='salon';}
-function hsPeer(a,vis){const h=a.scut,show=vis&&CUR.id==='salon'&&h&&!HS.cust?.sat&&![...MP.peers.values()].some(p=>p.scut&&p.peer<a.peer),k=show?JSON.stringify(h):'';
+function hsPeer(a,vis,dt){const h=a.scut,show=vis&&CUR.id==='salon'&&h&&!HS.cust?.sat&&![...MP.peers.values()].some(p=>p.scut&&p.peer<a.peer),k=show?JSON.stringify(h):'';
   if(k!==(a.hck||'')){if(a.hcp){scene.remove(a.hcp.root);mpFreeAv(a.hcp.root);a.hcp=null;}a.hck=k;
     if(show){const l=cleanLook(h),style=['short','mid','long',...HS_STYLES.map(s=>s[0])].includes(h.style)?h.style:l.style,len=HS_LENS.includes(h.len)?h.len:'short';
-      const p=a.hcp=makePerson({...lookToPerson(l),style,len,hair2:null,swoop:false,hat:null});p.root.position.set(CUR.ox-2.4,.6-.62,CUR.oz-1.9);sitPose(p);scene.add(p.root);}}}
+      const p=a.hcp=makePerson({...lookToPerson(l),style,len,hair2:null,swoop:false,hat:null});p.root.position.set(CUR.ox-2.4,.6-.62,CUR.oz-1.9);sitPose(p);scene.add(p.root);}}const p=a.hcp;if(p&&a.sx!==null){p.root.position.set(CUR.ox+a.sx,0,CUR.oz+3.6+a.sx*5.5/2.4);p.root.rotation.y=.41;animPerson(p,dt,true);}}
 function hsClear(){if(HS.cust){scene.remove(HS.cust.p.root);mpFreeAv(HS.cust.p.root);HS.cust=null;}HS.wait=2;if(UI.open&&document.querySelector('#card [data-a="hsdone"],#card [data-a="hsbye"]'))closePanel();}
 const hsAsk=c=>{const s=c.want.style,how=s==='straight'||s==='curly'?' and '+s:s==='pigtails'?', in pigtails':', in a '+s;return`Hi! I'd like ${hsColN(c.want.col)} hair, ${hsLenN(c.want.len)}${how}, please! ${pick(['💇','✨','😊','💕'])}`;};   /* (run 4 finish: "long and straight", "short, in pigtails", "shoulder-length, in a bun"; it said "shoulder-length and bun") */
 /* the wish picture: the customer's own face with the hair they want */
