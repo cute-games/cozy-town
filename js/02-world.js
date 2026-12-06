@@ -615,9 +615,14 @@ function buildBeach(){
   buildBus();
   return L;}
 function castleShow(){const C=BEACH.castle;if(C){C.parts.forEach((p,i)=>p.visible=i<=BEACH.stage);C.col.cr=BEACH.stage>0?1.15:-1;}}   /* (hunt r19 C03, r22 recheck) the flat sand patch alone doesn't block walking (a radius below 0 never pushes anyone) */
+/* The latest beach event wins, including a reset to bare sand. */
+function castleWire(v){if(!Array.isArray(v)||v.length!==3||!Number.isInteger(v[0])||v[0]<0||v[0]>5||!Number.isSafeInteger(v[1])||v[1]>gameMs()+2000||typeof v[2]!=='string'||v[2].length>128)return;
+  const old=BEACH.castleAt;if(old&&(v[1]<old[1]||v[1]===old[1]&&(v[2]<old[2]||v[2]===old[2]&&v[0]<=old[0])))return;
+  BEACH.castleAt=v;BEACH.stage=v[0];castleShow();}
+function castleSet(n){castleWire([n,Math.max(Math.round(gameMs()),(BEACH.castleAt?.[1]||0)+1),MP.me||'']);}
 function castleTap(){const C=BEACH.castle;if(!C)return;if(!cool('castle',.3)){SFX.tap();return;}
-  if(BEACH.stage>=5){BEACH.stage=0;castleShow();SFX.pop();toast('🌊 Swoosh! A little wave made the sand smooth again. Build a new sand castle!',3);return;}
-  BEACH.stage++;castleShow();SFX.pop();addXP('sport',2);floatText(BEACH.stage>=5?'🏰':'+⭐',C.x,1.9,C.z,{h:.5});
+  if(BEACH.stage>=5){castleSet(0);SFX.pop();toast('🌊 Swoosh! A little wave made the sand smooth again. Build a new sand castle!',3);return;}
+  castleSet(BEACH.stage+1);SFX.pop();addXP('sport',2);floatText(BEACH.stage>=5?'🏰':'+⭐',C.x,1.9,C.z,{h:.5});
   if(BEACH.stage>=5){SFX.yay();toast('🏰 Your sand castle is finished! It looks amazing! 🚩',3.4);}
   else toast(['','🏖️ Pat pat! A big pile of sand.','🏖️ Four little towers!','🏖️ A tall tower in the middle!','🏖️ Walls and a tiny moat!'][BEACH.stage]+' Tap again!',2.4);}
 function shellsRefresh(){const b=bch(),L=LOC.beach;if(b.d!==S.day){b.d=S.day;b.got=[];}if(!Array.isArray(b.got))b.got=[];BEACH.day=S.day;
