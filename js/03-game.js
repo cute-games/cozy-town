@@ -2209,7 +2209,7 @@ const HP={pick:null};   /* the colour picked on the card (null = the lane's own)
 function hpCost(){return HP.pick&&HP.pick!==houseCol()?PAINT_PRICE:0;}   /* the lane's own colour is free */
 function hpPay(){const c=HP.pick;if(c===houseCol())return;const cost=hpCost();
   if(S.coins<cost){SFX.no();toast('Not enough coins yet! 🪙 '+earnTip(),3.6);return;}
-  S.coins-=cost;if(cost)SFX.coin();SFX.yay();setHouseCol(c);closePanel();toast('🎨 Painted!',2.4);}
+  S.coins-=cost;if(cost)SFX.coin();SFX.yay();setHouseCol(c);closePanel();toast('Painted!',2.4);}
 function laneOwnCol(){return LANE_PAL[hashStr((S.name||'').toLowerCase())%LANE_PAL.length][0];}
 function houseColNow(){return houseCol()||laneOwnCol();}   /* the colour the house shows right now (yours, or the lane's own for your name) */
 function setHouseCol(c){if(c&&!HEX.test(c))return;if(c)S.home.col=c;else delete S.home.col;change();laneRefresh(true);}   /* paints the house and saves it (the card's 🎨 Paint, after paying) */
@@ -2724,7 +2724,7 @@ const DX=()=>DECO.X||HOMEX;
 function decoStart(){const X=CUR.id==='home'&&!CLIMB?HOMEX:CUR.id==='client'&&dsHere()?CLX:null;if(!X)return;if(zzIn())standUp();DECO.X=X;DECO.on=true;P.sit=null;X.L().grid.visible=true;$('cross').classList.add('big');$('actWrap').hidden=true;renderBar();}
 function decoEnd(){if(DECO.placing)decoCancel();DECO.on=false;DX().L().grid.visible=false;if(DX()===HOMEX&&LOC.home.fls)for(const F of LOC.home.fls)F.grid.visible=false;$('cross').classList.remove('big');$('bar').hidden=true;selMark(null);change();}
 const MGB_IC={mag:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14"/>',move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',away:'<path d="M3 8l9-4 9 4v10l-9 4-9-4zM3 8l9 4 9-4M12 12v10"/>',
-  recolsel:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',sellsel:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a2 2 0 0 1 0 4h-4"/>',done:'<path d="M4 12l5 5 11-11"/>',
+  recolsel:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',sellsel:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',done:'<path d="M4 12l5 5 11-11"/>',
   turn:'<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>',place:'<path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',cancel:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const mgb=(d,l,c,x)=>`<button class="mgb ${c||''}" data-d="${d}" ${x||''}><i><svg viewBox="0 0 24 24">${MGB_IC[d]}</svg></i><span>${l}</span></button>`;   /* 📖 UI magazine (6 Dec): the slim decorating bar at home */
 function renderBar(){const b=$('bar');b.hidden=!DECO.on;if(!DECO.on)return;const home=DX()===HOMEX;b.classList.toggle('mgBar',home);
@@ -2734,7 +2734,7 @@ function renderBar(){const b=$('bar');b.hidden=!DECO.on;if(!DECO.on)return;const
   else{const it=DECO.sel,arm=it&&SELL.u===it.u&&performance.now()-SELL.t<3000;
     b.innerHTML=(it?`<div class="mgbName">${FURN[furnOf(it)].n}</div>`:'')+mgb('mag','Magazine','butter')+(it?mgb('move','Move','sky')+mgb('away','Put away','lilac')+(canRecol(it)?mgb('recolsel','Colour','white'):'')+(sellPrice(it)?mgb('sellsel',arm?'Sure?':'Sell',arm?'coral':'white'):''):'')+mgb('done','Done','mint');}}
 function startPlacing(it){DECO.placing=it;DECO.r=it.r||0;selMark(null);
-  const g=buildFurn(furnOf(it),it.c);g.traverse(o=>{if(!o.isMesh)return;if(o.material===OL||o.material.side===THREE.BackSide){o.visible=false;return;}const m=o.material.clone();m.userData={ghost:1};m.transparent=true;m.opacity=.72;if(m.emissive)m.emissive.set('#000000');o.material=m;});
+  const g=buildFurn(furnOf(it),it.c);g.traverse(o=>{if(!o.isMesh)return;if(o.material===OL||o.material.side===THREE.BackSide){o.visible=false;return;}const m=o.material.clone();m.userData={ghost:1};m.transparent=true;m.opacity=.9;if(m.emissive)m.emissive.set('#262626');o.material=m;});
   const F=FURN[it.t];const fp=new THREE.Mesh(new THREE.PlaneGeometry(F.w,F.d),new THREE.MeshBasicMaterial({color:'#5fd4b0',transparent:true,opacity:.45,depthWrite:false}));fp.rotation.x=-Math.PI/2;fp.position.y=.03;g.add(fp);g.userData.fp=fp;
   DECO.ghost=g;scene.add(g);renderBar();}
 function decoGhostOff(){const g=DECO.ghost;if(!g)return;scene.remove(g);DECO.ghost=null;   /* the preview's own copies are freed (r18 A01) */

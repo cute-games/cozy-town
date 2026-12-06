@@ -1339,15 +1339,16 @@ function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.bi
   inter(L,{x:0,z:HOMED-.7,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('home'),hdoor:1});
   inter(L,{x:HOMEGX,z:-HOMED+.7,r:1.8,icon:'🌱',label:'Go to your garden',act:()=>exitTo('home','back'),hdoor:1});
   DOORS.home.inside=[0,HOMED-1.3,0];DOORS.homeback.inside=[HOMEGX,-HOMED+1.4,Math.PI];
-  inter(L,{x:-1.6,z:HOMED-.7,r:1.8,y:1.1,icon:'📖',label:'Magazine',act:()=>openCatalog(),box:new THREE.Box3(new THREE.Vector3(L.ox-1.9,.78,L.oz+HOMED-.14),new THREE.Vector3(L.ox-1.3,1.45,L.oz+HOMED)),hdoor:1});   /* 📖 the magazine rack (magRack) */
+  {const t=inter(L,{x:-1.6,z:HOMED-.7,r:1.8,y:1.15,icon:'📖',label:'Magazine',act:()=>openCatalog(),box:new THREE.Box3(new THREE.Vector3(L.ox-2.05,.64,L.oz+HOMED-.16),new THREE.Vector3(L.ox-1.15,1.6,L.oz+HOMED)),hdoor:1});
+    t.pri=()=>{const dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz);return d>.01&&(-dx*Math.sin(P.yaw)-dz*Math.cos(P.yaw))/d>.85;};}   /* looked straight at, the magazine's button wins over a pet at your feet */   /* 📖 the magazine rack (magRack) */
   if(FLOOR_M.map)FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);}
 /* 📖 UI magazine (6 Dec, owner: "furniture is run from a magazine visible inside your home"): a little wall rack by the front door (floor 0 of your own house)
    with the furniture magazine in it, made of plain shapes baked with the room (no new piece to draw: kit E1). Tap it, or look at it and use the button: openCatalog */
-function magRack(g){const z=HOMED,x=-1.6,f=(w,h,c,y,d,o)=>box(g,w,h,.004,c,x+(o||0),y,z-d,{ol:false});
-  box(g,.56,.62,.03,'#c48552',x,.8,z-.015,{ol:.012});box(g,.42,.56,.012,'#ffe3ec',x,.86,z-.036,{ol:.006});   /* the board, the magazine */
-  f(.42,.13,'#ff8fb8',1.29,.044);f(.26,.035,'#ffffff',1.34,.048);f(.14,.018,'#ffffff',1.305,.048);   /* its cover: the pink top with the title */
-  f(.2,.06,'#d9c8ff',1.1,.044);f(.26,.06,'#b79cff',1.05,.046);f(.04,.09,'#b79cff',1.05,.048,-.13);f(.04,.09,'#b79cff',1.05,.048,.13);f(.05,.05,'#5fd4b0',1.2,.044,.13);f(.04,.04,'#ffd45c',1.21,.044,-.14);   /* a sofa, a plant, a lamp */
-  box(g,.56,.2,.08,'#a86b3c',x,.8,z-.07,{ol:.012});}   /* the pocket in front */
+function magRack(g){const z=HOMED,x=-1.63,f=(w,h,c,y,o)=>box(g,w,h,.004,c,x+(o||0),y,z-.064,{ol:false});
+  box(g,.84,.92,.03,'#c48552',x+.03,.66,z-.015,{ol:.014});box(g,.6,.8,.014,'#b79cff',x+.1,.8,z-.037,{ol:false});box(g,.63,.84,.018,'#ffe3ec',x,.74,z-.053,{ol:false});   /* the board, a magazine behind, the magazine (no outlines on the magazines: kit E1 home triangles) */
+  f(.63,.19,'#ff8fb8',1.39);f(.39,.05,'#ffffff',1.46);   /* its cover: the pink top with the title */
+  f(.3,.09,'#d9c8ff',1.08);f(.39,.09,'#b79cff',1.0);f(.06,.13,'#b79cff',1.0,-.195);f(.06,.13,'#b79cff',1.0,.195);f(.075,.075,'#5fd4b0',1.24,.195);f(.06,.06,'#ffd45c',1.25,-.2);   /* a sofa, a plant, a lamp */
+  box(g,.84,.3,.12,'#a86b3c',x+.03,.66,z-.08,{ol:.014});}   /* the pocket in front */
 /* the floor you stand on in your house: 0 = ground floor */
 const homeFl=()=>CUR===LOC.home?flOf(LOC.home,P.z):0;
 /* a floor as a place to decorate: the home with that floor's z and grid */
