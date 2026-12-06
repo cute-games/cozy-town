@@ -577,6 +577,8 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 #card.dnres .dnResultActions .btn.mint{animation:dnAgainGlow 1.1s ease-in-out infinite alternate}
 @keyframes dnAgainGlow{from{box-shadow:0 0 10px 2px rgba(95,212,176,.6),0 5px 0 rgba(30,20,50,.5)}to{box-shadow:0 0 26px 8px rgba(95,212,176,.95),0 5px 0 rgba(30,20,50,.5)}}
 @media (max-height:500px){#card.dnres .dnRB{top:calc(env(safe-area-inset-top,0px) + 12px)}#card.dnres .dnRB .dnSub{font-size:.4em}#card.dnres .dnResultActions{padding:5px 12px}}
+#card.dnres .dnRB .dnResultNote{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);translate:-50% 0;white-space:nowrap;max-width:96vw}#card.dnres .dnRB:has(.dnResultNote) .dnResultActions{bottom:calc(env(safe-area-inset-bottom,0px) + 44px)}   /* (hunt r24 B01) the ≥/dash note under the buttons on every screen: the buttons are fixed to the bottom, so the note goes below them */
+@media (max-height:500px){#card.dnres .dnRB .dnResultNote{bottom:calc(env(safe-area-inset-bottom,0px) + 3px)}#card.dnres .dnRB:has(.dnResultNote) .dnResultActions{bottom:calc(env(safe-area-inset-bottom,0px) + 34px)}}
 /* 🏆 last touch after critic round 6: bigger cards nearer the dancers on a big screen; a bit narrower on the iPad; the star burst centred on the banner */
 @media (min-width:1400px){#card.dnres .dnRC{width:340px}#card.dnres .dnRC.me{left:5vw}#card.dnres .dnRC.you{right:5vw}}
 @media (min-width:1000px) and (max-width:1300px){#card.dnres .dnRC{width:18vw}}
@@ -595,6 +597,7 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 /* 📦 My stuff cards (26 Nov, owner: the colour bubble was bigger than the thing; critic rounds): the thing's picture in its own colour, a 2-line name, and a sell chip at the bottom right (mint, coins, red −50% tag above it); unique gifts show a grey 🔒 pill in the same spot */
 .mcard{position:relative;display:flex;flex-direction:column;background:var(--paper2);border:3px solid var(--line);border-radius:20px;box-shadow:0 4px 0 var(--soft)}
 .mpl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 14px;background:none;border:0;color:var(--ink);font:800 16px/1.15 var(--font);cursor:pointer;touch-action:manipulation}
+.mp-hd .mpl{color:#3d2c5e}   /* (hunt r26 B01) the map's Places button keeps dark text on its white/yellow face in dark mode (the furniture .mpl rule set it to the pale ink) */
 .mthw{position:relative;display:flex;align-items:center;justify-content:center;width:116px;height:116px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0,#f4eefc 60%,#e9e0f7 100%)}.mthw.gift{background:radial-gradient(circle at 50% 45%,#fffbe6 0,#fff1c2 60%,#ffe08a 100%)}.mthw.gift::after{content:'✨';position:absolute;top:2px;right:4px;font-size:18px}.mth{width:110px;height:110px;object-fit:contain;transform:scale(1.3)}:root[data-theme="dark"] .mthw{background:radial-gradient(circle,#4a3d6b 0,#352a52 100%)}.mn{text-align:center;height:38px;display:flex;align-items:center}
 .mcard .sellb{position:relative;align-self:center;margin:auto 8px 10px;min-height:44px;min-width:72px;padding:4px 12px;font-size:17px;font-weight:900;border-width:2px;border-radius:14px;box-shadow:none;background:#c9f2df;color:#1d5e45;border-color:#1d5e45}
 .mcard .sellb.coral{background:#ff7a8a;color:#fff;border-color:#a3243a}

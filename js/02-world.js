@@ -581,7 +581,7 @@ function buildBeach(){
    const lr=new THREE.Mesh(new THREE.TorusGeometry(.24,.065,8,20),mat('#ff4d4d'));lr.position.set(24.98,.6,PZ+.6);lr.rotation.y=Math.PI/2;st.add(lr);
    cyl(st,.05,.06,1.5,'#5a5f8c',24.6,0,PZ-.9,{seg:6,ol:.012});sph(st,.15,null,24.6,1.6,PZ-.9,{mat:LAMP,ol:.015,ws:10,hs:8});
    col(L,11.6,-22,25,PZ-1.25);col(L,11.6,PZ+1.25,25,22);
-   inter(L,{x:24.2,z:PZ,r:2.2,icon:'🐬',label:'Look out to sea',act:()=>{SFX.pop();toast(pick(['🐬 A dolphin jumps far away! Splash!','⛵ A little sailboat glides by. Wave hello! 👋','🐟 Tiny silver fish swim under the pier.','🌊 Swish… swoosh… the waves are so calm.','🦀 A crab waves its claw at you from the rocks!']),3.2);}});}
+   inter(L,{x:24.2,z:PZ,r:2.2,icon:'🐬',label:'Look out to sea',act:()=>{SFX.pop();toast(pick(['🌊 Swish… swoosh… the waves are so calm.','🦀 A crab waves its claw at you from the rocks!','🐦 The seagulls glide over the waves.','☁️ Fluffy clouds drift over the sea.']),3.2);}});}   /* (hunt r26 B02) only things you can really see from the pier (the dolphin, sailboat and fish were never drawn) */
   /* rocks at both ends */
   for(const [x,z,s] of [[7.5,-19.5,1],[9.5,-20.6,.8],[10.8,-18.4,.6],[8.6,18.6,.9],[10.4,19.8,.7],[6.4,20.4,.5]]){sph(st,.7*s,pick(['#b8b4c4','#a7a3b5','#c8c4d6']),x,.15*s,z,{s:[1.3,.75,1.1],ws:10,hs:7,ol:.03});colC(L,x,z,.85*s);}
   /* a bench facing the sea */
