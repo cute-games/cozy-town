@@ -148,7 +148,7 @@ ACT.hpset=v=>{const [d,h]=v.split(':').map(Number);if(!Number.isFinite(d)||!Numb
 ACT.hpcancel=()=>{S.hp=null;S.rsvpIn=null;change();closePanel();toast('The party is called off. Maybe another day! 💛',3);};
 /* what I send: my party, my answer, my dance round (optional fields: old versions ignore them) */
 function hpStamp(st){const h=S.hp;st.py=h&&hpSoon(h)?{id:h.id,at:h.at,h:h.h}:null;st.pa=HPT.ans||null;st.dn=DANCE.mine?Object.assign({},DANCE.mine):null;st.dp=DN_PITCH?1:null;mfStamp(st);}
-function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);a.dp=pr.dp===1;mfFields(a,pr);}
+function hpFields(a,pr){const obj=v=>v&&typeof v==='object'?v:null;a.py=obj(pr.py);a.pa=obj(pr.pa);a.dn=obj(pr.dn);dnLateStars(a);a.dp=pr.dp===1;mfFields(a,pr);}
 /* 💌 the invitation card, like the knock card */
 function hpCard(){if(HPT.cur||!HPT.queue.length)return;const q=HPT.queue.shift();if(!hpLive(q)){hpCard();return;}HPT.cur=q;const when=hpWhen({at:q.at,h:q.h});
   SFX.ding();   /* (run 4, stage 3: the card says it all; the note that used to show behind it is gone) */
@@ -1505,6 +1505,9 @@ function dnResultCards(a,why){
   if(dnPractice())return card('You',D.sc,mine,ours.best,false,'me');   /* 🐾 practice: only your own score */
   return card('You',D.sc,mine,ours.best,D.result>0,'me')+card(nm,D.osc,yours,ob,D.result<0,'you',dnSolo()?undefined:finished&&Number.isInteger(wire.ss)&&wire.ss>=0&&wire.ss<=5?wire.ss:null);
 }
+function dnLateStars(a){const D=DANCE,v=a.dn;if(!D.res||!D.style||D.resultWhy||a.peer!==D.partner||v?.r!==D.r||v.st!=='done'||!Number.isInteger(v.k)||v.k<0||v.k>D.pat.length||!Number.isInteger(v.ss)||v.ss<0||v.ss>5)return;
+  const c=$('card'),row=UI.open&&c.classList.contains('dnres')&&c.querySelector('.dnRC.you .st[aria-hidden]');if(!row)return;
+  row.style.removeProperty('visibility');row.removeAttribute('aria-hidden');row.setAttribute('aria-label',v.ss+' of 5 stars');row.innerHTML='★'.repeat(v.ss)+'<i>'+'★'.repeat(5-v.ss)+'</i>';D.resultHtml=c.innerHTML;}
 function dnKeepResults(){
   if(!UI.open||!UI.lock||$('panel').hidden||!$('card').classList.contains('dnres')){
     openPanel(DANCE.resultHtml,{bottom:true,lock:true,cls:'dnres'});
@@ -1520,7 +1523,7 @@ function dnEnd(why){
   // dnTick runs before the camera update. This is still the rendered dance view, including any beat or hit punch.
   const {x,y,z}=camera.position;
   D.resultCamera={x,y,z,rotation:camera.quaternion.clone(),fov:camera.fov,zoom:camera.zoom};
-  D.on=false;D.res=true;D.ended=performance.now();D.resultAt=Infinity;dnStopTrack();
+  D.on=false;D.res=true;D.resultWhy=why;D.ended=performance.now();D.resultAt=Infinity;dnStopTrack();
   D.result=Math.sign(D.sc-D.osc);
   if(D.mine){D.mine.st='done';D.mine.sc=D.sc;if(D.style&&D.tallies)D.mine.ss=dnStars(D.tallies[0].counts);}   /* ⭐ my stars, so my friend's card shows the same */
   document.body.classList.remove('dancing');dnHud(false);
