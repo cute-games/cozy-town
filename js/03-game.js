@@ -1385,7 +1385,7 @@ function feedDucks(i){const k=['bread','bagel','croissant','pretzel'].find(b=>S.
   toast('Quack quack! The ducks love your '+FOODS[k].n.toLowerCase()+'! 🦆',3);addXP('pets',2);qEvent('ducks');change();}
 /* ---- the little arched bridge over the duck pond went in run 4 (item 3): the pond is solid water all round, the ducks stay; brY stays for the friends' and pets' heights (always 0 now) ---- */
 function brY(x,z){return 0;}
-const brAt=(loc,x,z)=>0;   /* how high someone stands at x,z in that place (nothing to climb in town any more) */
+const brAt=(loc,x,z)=>loc==='city'&&LAKEW.some(w=>{const dx=x-w.ax,dz=z-w.az,t=dx*w.ux+dz*w.uz;return t>=0&&t<=w.len&&Math.abs(dz*w.ux-dx*w.uz)<=w.hw;})?.13:0;   /* how high someone stands at x,z in that place (nothing to climb in town any more) */
 /* walking over it: your view goes up and down with the arch (P.cy, only while you are on it; cut scenes, rides and stairs set it themselves) */
 const BRP={on:false};
 function brTick(dt){if(!PLAYING||CUR.id!=='city'||CUT||CLIMB||P.ride){BRP.on=false;return;}const h=brY(P.x,P.z);if(!h&&!BRP.on)return;
