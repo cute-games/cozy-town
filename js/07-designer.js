@@ -239,7 +239,7 @@ function psRivals(){const r=seeded(S.day*53+7),pk=a=>a[Math.floor(r()*a.length)]
   const mine=new Set((S.pets||[]).map(d=>d.name));for(const o of out)if(mine.has(o.name)){const n=PET_TYPES[o.type].names.find(x=>!mine.has(x)&&!used.has(x));if(n){used.add(n);o.name=n;}}   /* (picture pass 3: a town pet never has the name of one of yours, so 'Splash' on the stage is your seal, not a capybara; no extra draw: the rest of the day's pets stay the same) */
   return out;}
 const psRot=i=>Math.PI/2+(i===0?-.35:i===3?.35:0);
-function psRefresh(){if(CUT&&CUT.show){PSX.dirty=true;return;}PSX.dirty=false;for(const r of PSX.rivals)scene.remove(r.m.root);PSX.rivals=[];if(!S)return;PSX.rv=psRivals();
+function psRefresh(){if(CUT&&CUT.show){PSX.dirty=true;return;}PSX.dirty=false;for(const r of PSX.rivals){scene.remove(r.m.root);mpFreeAv(r.m.root);}PSX.rivals=[];if(!S)return;PSX.rv=psRivals();
   PSX.rv.forEach((R,i)=>{const r=psModel(R);PSX.rivals.push(r);psHome(r,i);});}
 function psModel(R){const m=makePet(R.type,R.col);addOutfit(m,{outfit:Object.assign({},R.outfit)});m.root.visible=false;scene.add(m.root);
   const tg=label(R.name,.2);tg.position.y=petTagY(R.type);m.root.add(tg);return{R,m,tg,busy:false};}
