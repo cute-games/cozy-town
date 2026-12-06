@@ -2754,12 +2754,12 @@ function tpTick(dt){const T=TP;
   for(const p of T.pl){if(Math.abs(p.x-P.x)>4.5||Math.abs(p.z-P.z)>4.5)continue;
     const bot=p.h-p.th;if(bot>=T.pf+1.6-.001){if(feet+1.6>bot&&tpInside(p,P.x,P.z)){P.jy=Math.max(0,bot-1.6-c);P.vy=Math.min(P.vy,0);feet=c+P.jy;}   /* under it: you bump your head, and its posts are solid */
       for(const [x,z,rr] of p.posts){const q=pushOut(P.x,P.z,.3,{cx:x,cz:z,cr:rr});if(q){P.x=q[0];P.z=q[1];}}}
-    else if(p.h>feet+.36&&bot<feet+1.6){const q=p.r?pushOut(P.x,P.z,.3,{cx:p.x,cz:p.z,cr:p.r}):pushOut(P.x,P.z,.3,{x1:p.x-p.w/2,x2:p.x+p.w/2,z1:p.z-p.d/2,z2:p.z+p.d/2});if(q){P.x=q[0];P.z=q[1];}}}
+    else if(p!==T.on&&p.h>feet+.36&&bot<feet+1.6){const q=p.r?pushOut(P.x,P.z,.3,{cx:p.x,cz:p.z,cr:p.r}):pushOut(P.x,P.z,.3,{x1:p.x-p.w/2,x2:p.x+p.w/2,z1:p.z-p.d/2,z2:p.z+p.d/2});if(q){P.x=q[0];P.z=q[1];}}}
   /* the floor under you: the highest platform top you are over that you were above a moment ago (or can step up onto) */
-  let best=0,bp=null;for(const p of T.pl){if(Math.abs(p.x-P.x)>3.5||Math.abs(p.z-P.z)>3.5||p.h>f0+(grounded?.36:.02))continue;if(p.h>best&&tpInside(p,P.x,P.z)){best=p.h;bp=p;}}
+  let best=0,bp=null;for(const p of T.pl){if(Math.abs(p.x-P.x)>3.5||Math.abs(p.z-P.z)>3.5||!tpInside(p,P.x,P.z))continue;const r=p.th/2,u=p.w>p.d?P.z-p.z:P.x-p.x,h=p.t==='l'?p.h-r+Math.sqrt(Math.max(0,r*r-u*u)):p.h;if(h>best&&h<=f0+(grounded?.36:.02)){best=h;bp=p;}}
   if(best>c){if(grounded||feet<=best+.001){const air=P.jy>.05||P.vy<0;P.cy=best;P.jy=0;P.vy=0;if(air){P.dip=.07;SFX.land();}}else{P.jy=feet-best;P.cy=best;}}
-  else if(best<c){P.jy=feet-best;P.cy=best;}   /* walked off an edge (or the deck moved away): the same height, but a lower floor: down you go */
-  const on=P.jy<=0&&P.vy<=0&&bp&&Math.abs(bp.h-P.cy)<.01?bp:null;T.on=on;
+  else if(best<c){P.jy=grounded&&bp===T.on?0:feet-best;P.cy=best;}   /* walked off an edge (or the deck moved away): the same height, but a lower floor: down you go */
+  const on=P.jy<=0&&P.vy<=0?bp:null;T.on=on;
   const R=T.run;if(R&&!R.go&&on!==R.pad)R.go=true;   /* ⏱ the timer starts when you leave the start pad */
   if(on)tpLand(on);
   if(T.run&&T.run.go&&!on&&(P.cy||0)===0&&P.jy<=0)tpFall();
