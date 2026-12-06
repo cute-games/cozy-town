@@ -847,7 +847,7 @@ function tcPaper(){const C=CUT,k=C.kids[C.pi],mk=k.mk,all=mk.every(Boolean);
     <div class="paper">${rows}</div>${foot}`,{lock:true,cls:'tpaper'});}
 const tcOn=()=>{const C=CUT;return!!(C&&C.tch&&C.stage==='grade');};
 ACT.tmk=(i,v)=>{if(typeof i==='string'&&i.includes(':')){const p=i.split(':');i=p[0];v=p[1];}if(!tcOn())return;const C=CUT,k=C.kids[C.pi],q=k.hw[+i];if(!q||k.mk[+i])return;const right=q.ans===q.a;
-  if((v==='ok')!==right){C.oops++;SFX.no();k.hint[+i]=true;tcPaper();return;}
+  if((v==='ok')!==right){if(!k.hint[+i])C.oops++;SFX.no();k.hint[+i]=true;tcPaper();return;}
   k.mk[+i]=v;if(v==='ok')SFX.pop();else SFX.tap();tcPaper();};
 ACT.tkey=()=>{if(!tcOn())return;CUT.key=!CUT.key;SFX.tap();tcPaper();};
 ACT.tgm=()=>{if(!tcOn())return;const k=CUT.kids[CUT.pi];k.minus=!k.minus;SFX.tap();tcPaper();};
