@@ -32,7 +32,7 @@ async def main():
             for k,pg in enumerate([1,2,3,4,5,8,12,14,21]):
                 await g.ev(f"()=>magGo({pg})"); await shot(g,'mag-spread-%d'%pg)
                 r['size'].append(await g.ev("()=>{const b=$('mag').getBoundingClientRect();const c=$('card');return [Math.round(b.width),Math.round(b.height),c.scrollHeight>c.clientHeight+2,[...document.querySelectorAll('#mag .mgPg:not([hidden])')].map(p=>p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2)]}"))
-            await g.ev("()=>{ACT.csel('sofa');ACT.mdream();}"); await shot(g,'mag-detail-sofa')
+            await g.ev("()=>{ACT.csel('sofa');ACT.mdream('sofa');}"); await shot(g,'mag-detail-sofa')
             r['dream']=await g.ev("()=>({d:S.home.dream,saved:JSON.parse(saveJSON()).home.dream,top:magTop()})")
             await g.ev("()=>ACT.cback()")
             await g.ev("()=>{magGo(2);ACT.mni(newIn('home').findIndex(Boolean))}"); await shot(g,'mag-newin-detail')
@@ -56,7 +56,7 @@ async def main():
             await g.ev("()=>{if(DECO.placing)decoCancel();}")
             await g.ev("()=>{const L=LOC.home,it={u:'zzsel',t:'sofa',c:null,x:1,z:-1,r:0};S.home.items.push(it);addHomeItem(it);const x=L.ox+it.x,z=L.oz+it.z;let px=x,pz=z+2.2;if(pz>L.oz+HOMED-.5)pz=z-2.2;P.x=px;P.z=pz;P.yaw=Math.atan2(-(x-px),-(z-pz));P.pitch=-.45;}"); await g.step(6,True); await g.step(3,True); await shot(g,'decorate-selected')
             r['bar']=await g.ev("()=>$('bar').innerText")
-            await g.ev("()=>{selMark(null);renderBar();}"); await shot(g,'decorate-bar')
+            await g.ev("()=>{P.pitch=.7;}"); await g.step(4,True); await g.ev("()=>{selMark(null);renderBar();}"); await shot(g,'decorate-bar')
             await g.ev("()=>{document.querySelector('#bar [data-d=\"mag\"]').click();}"); await shot(g,'decorate-magazine-open')
             r['store']=await g.ev("()=>S.home.store.length")
             await g.ev("()=>{closePanel();decoEnd();}")
