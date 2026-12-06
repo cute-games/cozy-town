@@ -2724,7 +2724,7 @@ function buildTreePark(){
     if(p.cp)inter(L,{x,z,r:Math.max(w,d)/2+.4,icon:'🪜',label:'Climb down (stop the run)',when:()=>TP.on===p&&!P.ride,act:()=>tpDown(p)});});}
   bake(st,true);
   /* the zip-line handle you hang from (shows during a ride), and the turning star over your next platform */
-  const hd=new THREE.Group();box(hd,.6,.05,.05,'#5a5f8c',0,0,0,{ol:false});for(const s of[-.22,.22])box(hd,.04,.5,.04,'#e8d7b0',s,-.5,0,{ol:false});box(hd,.5,.04,.04,'#8f6244',0,-.5,0,{ol:false});bake(hd,false);hd.visible=false;hd.userData.keep=1;L.g.add(hd);TP.hand=hd;
+  const hd=tpHandle();hd.visible=false;hd.userData.keep=1;L.g.add(hd);TP.hand=hd;
   const mk=new THREE.Group();{const m=new THREE.Mesh(starGeo(.42,0,.12),STARM);mk.add(m);hull(mk,starGeo(.42,.042,.12),m,{});}mk.visible=false;mk.userData.keep=1;L.g.add(mk);TP.mark=mk;
   return LOC.treepark;}
 /* 🐾 the new Pet Shop's floors (stage 4b; js/02-world.js PSH): you walk up and down the stairs, the floor under you is your height (P.cy); a stair's side,
@@ -2782,10 +2782,14 @@ function tpFinish(R){const k=R.k,PA=TP_PATHS[k],s=tp(),first=!s.done[k],t=Math.r
   if(first){S.coins+=PA.coins;popText('+'+PA.coins+' 🪙','coin');}hardEvent('treepark',1);qEvent('treepark');change();
   const all=['easy','medium','hard'].every(q=>s.done[q]);
   toast('🏁 '+PA.n+' in '+tpTime(t)+'!'+(nb&&old>0?' A new best time! 🏆':'')+(first?' +'+PA.coins+' coins.':'')+(all?' All three paths done, you are a tree-top champion! 🏆':' Ride the zip line down! 🪢'),4.5);}
+function tpHandle(){const g=new THREE.Group();box(g,.6,.05,.05,'#5a5f8c',0,.5,0,{ol:false});for(const x of[-.22,.22])box(g,.04,.5,.04,'#e8d7b0',x,0,0,{ol:false});box(g,.5,.04,.04,'#8f6244',0,0,0,{ol:false});bake(g,false);return g;}
+function tpPeerZip(a,p,on){if(on){if(!p.zh){p.zh=tpHandle();p.b.add(p.zh);p.zh.position.y=1.53;}
+    const Z=TP.zips[a.zi];if(Z){const dx=Z.bx-Z.ax,dz=Z.bz-Z.az,u=clamp(((a.x-Z.ax)*dx+(a.z-Z.az)*dz)/(dx*dx+dz*dz),0,1),h=lerp(Z.ay,Z.by,u);p.zh.scale.y=clamp((h-p.root.position.y-p.b.position.y)/p.b.scale.y-1.53,.1,1.3)*2;}
+    for(const l of p.arms)l.rotation.set(-3.1,0,0);}if(p.zh)p.zh.visible=on;}
 function tpZipGo(Z){if(P.ride||!Z)return;TP.run=null;SFX.pop();P.ride={kind:'zip',Z,t:0};P.jy=0;P.vy=0;if(TP.hand)TP.hand.visible=true;toast('🪢 Hold on tight! Wheee!',1.8);}
 function tpZip(dt){const r=P.ride,Z=r.Z;r.t+=dt;const u=Math.min(1,r.t/Z.T),e=u<.15?u*u/.15*.5+u*.5:u;   /* a soft start */
   const x=lerp(Z.ax,Z.bx,e),z=lerp(Z.az,Z.bz,e),y=lerp(Z.ay,Z.by,e)-.35*4*e*(1-e);P.x=x;P.z=z;P.cy=y-2.05;P.jy=0;P.vy=0;P.yaw=Math.atan2(-(Z.bx-Z.ax),-(Z.bz-Z.az));P.moving=false;
-  if(TP.hand){TP.hand.position.set(x,y-.08,z);TP.hand.rotation.y=P.yaw;}
+  if(TP.hand){TP.hand.position.set(x,y-.58,z);TP.hand.rotation.y=P.yaw;}
   if(u>=1){P.ride=null;if(TP.hand)TP.hand.visible=false;const d=Z.to;P.x=d.x;P.z=d.z;P.cy=d.h;TP.on=d;P.dip=.07;SFX.land();TP.pf=d.h;qEvent('zip');}
   TP.pf=(P.cy||0)+P.jy;}
 /* the box at the top of the screen (like the riding lesson's): your path, the timer, checkpoints and your best time */
@@ -4304,7 +4308,7 @@ function mfNpcs(v,dt){const L=LOC.mafia,now=realMs();if(!L.npc){L.npc=[];MF_BOTS
         if(laugh){p.head.rotation.x=-.18+.08*Math.sin(t*14);p.b.position.y+=.015*Math.abs(Math.sin(t*14));}
         else if(talk){p.arms[0].rotation.x=-.7+.35*Math.sin(t*6.5);p.arms[1].rotation.x=-.4+.25*Math.sin(t*5.1+1);p.head.rotation.x=.06*Math.sin(t*7);}
         else{p.head.rotation.x=.05+.04*Math.sin(t*1.3+i);p.head.rotation.z=.08*Math.sin(t*.7+i);}}}}
-  if(L.barman){const B=L.barman,ph=performance.now()/1000,sv=performance.now()-(MF.served||-1e9)<2600;   /* he wipes the counter with a cloth, looks up at the room; serving, he holds the glass out */
+  if(L.barman){const B=L.barman,ph=performance.now()/1000,nowBar=gameMs(),sv=nowBar-(MF.served||0)<2600||[...MP.peers.values()].some(a=>a.loc==='mafia'&&a.bar&&nowBar-a.bar<2600);   /* he wipes the counter with a cloth, looks up at the room; serving, he holds the glass out */
     B.arms[0].rotation.x=sv?-1.5:-1.05+.06*Math.sin(ph*5);B.arms[0].rotation.z=sv?0:.32*Math.sin(ph*2.6);B.arms[1].rotation.x=sv?-1.2:-.25;B.arms[1].rotation.z=0;B.head.rotation.x=sv?0:.28+.05*Math.sin(ph*2.6);B.head.rotation.y=sv?0:.3*Math.sin(ph*.35);}   /* he wipes a glass; serving, he holds it up */
   /* 💬 now and then a regular who is not at the table says something (seeded, so everyone sees the same) */
   const k=Math.floor(now/4200);if(k!==MF.chatK){MF.chatK=k;const gs=MF.npcPos.map((q,j)=>q&&q.grp?j:-1).filter(j=>j>=0),i=gs.length&&mfHash('mfg'+k)%3?gs[Math.floor(now/2800+mfHash(MF.npcPos[gs[0]].grp)%7)%gs.length]:mfHash('mfchat'+k)%MF_BOTS.length,q=MF.npcPos[i];
@@ -4561,7 +4565,7 @@ function mfSeatTaken(sp){if((MF.npcPos||[]).some(q=>q&&q.sit&&Math.hypot(q.x-sp.
   for(const a of MP.peers.values())if(a.loc==='mafia'&&a.st&&Math.hypot(a.rx-(L.ox+sp.x),a.rz-(L.oz+sp.z))<.3)return a.nm;return'';}   /* (hunt 7 C01) a friend sitting there takes the seat too */
 function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;const fx=Math.sin(sp.ry),fz=Math.cos(sp.ry),bar=sp.grp==='bar';
     inter(L,{x:sp.x+(bar?0:fx*.45),z:sp.z+(bar?0:fz*.45),r:bar?.95:1.05,y:bar?.7:undefined,icon:'🪑',label:()=>{const w=mfSeatTaken(sp);return w?'Taken by '+w:'Sit down';},act:()=>{if(mfSeatTaken(sp)){SFX.no();toast('Somebody\'s sitting there! 🎩',2);return;}
-      const bk=sp.via&&sp.via.length?sp.via[0]:[sp.x+fx*.6,sp.z+fz*.6];P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined,bk:[L.ox+bk[0],L.oz+bk[1],sp.ry+Math.PI]};   /* (Codex N01) standing up puts you back in the aisle, never inside the counter */P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
+      const bk=sp.via&&sp.via.length?sp.via[0]:[sp.x+fx*.6,sp.z+fz*.6];P.sit={x:L.ox+sp.x,z:L.oz+sp.z,yaw:sp.ry+Math.PI,h:sp.h?1.4:undefined,lift:bar?.22:undefined,bk:[L.ox+bk[0],L.oz+bk[1],sp.ry+Math.PI]};   /* (Codex N01) standing up puts you back in the aisle, never inside the counter */P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();
       if(sp.grp==='bar'){toast('🍹 "What\'ll it be, kid?"',2.4);setTimeout(()=>{if(P.sit&&mfIn())mfMenu();},700);}else toast('Comfy! Move to stand up.',2);}});}
   inter(L,{x:12.5,z:0,r:2.8,y:1.7,icon:'🍹',label:'Order at the bar',act:()=>mfMenu()});
   dtSpots(L);   /* 🎯 Darts 2: two boards */
@@ -4573,7 +4577,7 @@ function mfMenu(msg=''){SFX.tap();openPanel(`<div class="mfMenu"><div class="mfM
   <p class="mfMenuSay">Tony the barman wipes a glass: <i>"What'll it be, kid?"</i></p><div class="mfMenuList">${MF_MENU.map(([k,i,n,d,p,f])=>{const poor=S.coins<p;return`<button class="mfMenuIt${poor?' poor':''}" data-a="mfbuy:${k}"><span class="mfMenuI">${i}</span><span class="mfMenuN"><b>${n}</b><small>${d}</small></span><span class="mfMenuDots"></span><span class="mfMenuP">${p} 🪙</span></button>`;}).join('')}</div>
   <p class="mfMenuFoot" role="status">${msg||'🍽️ Eat it right here · fills you up'} · you have ${S.coins} 🪙</p></div>`,{cls:'mfMenuCard'});}
 ACT.mfbuy=k=>{const it=MF_MENU.find(m=>m[0]===k);if(!it)return;const [,i,n,,p,f]=it;if(S.coins<p){SFX.no();toast('Not enough coins for '+n+' 🪙',2.4);return;}if(S.hunger>=99){toast("You're full! Maybe later. 😊",2.4);return;}
-  S.coins-=p;S.hunger=Math.min(100,S.hunger+f);SFX.eat();change();MF.served=performance.now();mfMenu('Yum! '+i+' '+n);$('card').scrollTop=$('card').scrollHeight;};
+  S.coins-=p;S.hunger=Math.min(100,S.hunger+f);SFX.eat();change();MF.served=Math.round(gameMs());mfMenu('Yum! '+i+' '+n);$('card').scrollTop=$('card').scrollHeight;};
 /* the new rooms' signs (pictures stay out of the piece merge) */
 function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.keep=1;sh.add(m);return m;};
   /* 🎷 Back Bar: a big neon over the bottles, fancy soda bottles, bar stools, paintings */

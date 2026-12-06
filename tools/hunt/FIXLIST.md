@@ -57,7 +57,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r9 A02 client reviewer meshes not freed | 1 | lag/leak | hunt loop | DONE (Codex batch 3, checked again in batch 4) |
 | r10 C03 reload during homework restarts the lesson | 1 (nothing lost but time; pay still comes) | bug | hunt loop | OPEN |
 | r10 C04 after the riding licence the paddock horse has Ride, no Feed | 1 (hand-feeding is a little extra; one action per horse) | bug | hunt loop | DONE 2026120612 (Codex batch 8: Ride or feed) |
-| r10 C06 reload mid-haircut brings a new client | 1 | bug | hunt loop | OPEN (batch 9: limit now 5.0 MB) |
+| r10 C06 reload mid-haircut brings a new client | 1 | bug | hunt loop | DONE 2026120615 (Codex batch 9)
 | r10 A01 scold sprite textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r10 A02 salon wish portrait geometry not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r11 C04 auto update reloads while on the swing | 2 | bug | hunt loop | DONE 2026120610 (already fixed (Codex batch 6 check)) |
@@ -91,7 +91,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r19 C02 two library shelves near the entrance can't be read | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
 | r19 B01 toy train cars overlap on bends, r19 B02 Hard obby flag at eye height | 1 | bug | hunt loop | B02 DONE 2026120611 (Codex batch 7); B01 OPEN |
 | r19 A01 Library 21.9k triangles facing the exit, r20 A01 farm ~25k triangles off-screen | 1 | lag/leak | hunt loop | OPEN |
-| r20 B01 teacher floats for watchers, B03 wrong horse coat for watchers, B04 vet dog on floor for watchers, B05 pizza box missing for watchers | 1 | bug | hunt loop | PART DONE 2026120605: B03 horse coat fixed (Codex batch 1); B01, B04, B05 OPEN |
+| r20 B01 teacher floats for watchers, B03 wrong horse coat for watchers, B04 vet dog on floor for watchers, B05 pizza box missing for watchers | 1 | bug | hunt loop | PART DONE 2026120605: B03 horse coat fixed (Codex batch 1); B01, B04, B05 DONE 2026120606 (batch 2) |
 | r21 B01 swing/slide riders stand still for watchers, B02 salon customer invisible for watchers, B03 floating on apartment stairs for watchers | 1 | bug | hunt loop | DONE 2026120606: r21 B01/B02/B03 (Codex batch 2) |
 | r22 C04 tied Mafia night picks favour the earlier seat, no explanation | 1 | bug | main chat (Mafia/darts branch) | OPEN |
 | r22 C01 claw Play button on at the daily cap (no coins taken, toast says empty) | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): claw Play off at the daily cap |
@@ -136,7 +136,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r28 C02 party hat tip cut at the top of a Jump, still 5 stars | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
 | r28 B03 watchers see the pizza box float in front of the chest, hands below it | 1 | bug | hunt loop | DONE 2026120610 (Codex batch 6) |
 | r28 B02 watchers lose the salon customer as soon as she stands (no walk out) | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
-| r28 B01 beach sandcastle stages not shared (friend walks through it) | 1 | bug | hunt loop | OPEN |
+| r28 B01 beach sandcastle stages not shared (friend walks through it) | 1 | bug | hunt loop | DONE 2026120615 (Codex batch 9)
 | r28 A01 Toy Store 16.1k / Salon 3.6k fixture triangles off-screen facing the exit | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
 | r28 A02 salon wish portrait not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (= r10 A02, Codex batch 4; round 28 played the build before it) |
 | r26 C01 (rest) iPad Calendar tile badge, r3 B01 (rest) Dress up card still clips the pet head close up (round 28 recheck) | 1 | bug | hunt loop | OPEN |
@@ -159,18 +159,28 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r31 C01 two friends tap the same Back Bar stool at once and both sit | 2 | bug | hunt loop | DONE 2026120612 (any seat: the bigger player id stands up, `mpTick`) |
 | r31 B01 host's overlapping rugs flicker after an earlier rug is put away | 2 | bug | hunt loop | DONE 2026120612 (rug levels re-set on remove, `removeHomeItem`) |
 | r31 A01 club darts lane: ~18k club triangles off-screen | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
-| r31 B02 friend's zip-line grip has no links to the cable | 1 | bug | hunt loop | OPEN (batch 9) |
-| r31 B03 beach tennis: watcher sees no racket, ball or coach | 1 | bug | hunt loop | OPEN (batch 9) |
-| r31 B04 Back Bar: friend doesn't see Tony serve | 1 | bug | hunt loop | OPEN (batch 9) |
-| r31 B05 friend sinks into the high bar stool | 1 | bug | hunt loop | OPEN (batch 9) |
-| r31 B06 beach surf: foam stripe detached from the water | 1 | bug | hunt loop | OPEN (batch 9) |
+| r31 B02 friend's zip-line grip has no links to the cable | 1 | bug | hunt loop | DONE 2026120615 (Codex batch 9) |
+| r31 B03 beach tennis: watcher sees no racket, ball or coach | 1 | bug | hunt loop | DONE 2026120615 (Codex batch 9) |
+| r31 B04 Back Bar: friend doesn't see Tony serve | 1 | bug | hunt loop | DONE 2026120615 (Codex batch 9) |
+| r31 B05 friend sinks into the high bar stool | 1 | bug | hunt loop | DONE 2026120615 (Codex batch 9) |
+| r31 B06 beach surf: foam stripe detached from the water | 1 | bug | hunt loop | DONE 2026120615 (Codex batch 9) |
 | r31 Mafia ghost sees "Vote time!" (r26 B04 again) | 1 | bug | main chat (Mafia/darts branch) | OPEN |
 | r32 C02 camp tent gone for a sleeping guest when the builder leaves | 2 | bug | hunt loop | DONE 2026120614 |
 | r32 C03 third camper in the same berth | 2 | bug | hunt loop | DONE 2026120614 |
 | r32 C04 door 31 blocked for a pizza carrier going elsewhere | 2 | bug | hunt loop | DONE 2026120614 |
-| r32 C01 fire pole: success message, nothing moves | 1 | bug | hunt loop | OPEN (batch 9) |
-| r32 B01 fire engine cab: no front windshield | 1 | bug | hunt loop | OPEN (batch 9) |
+| r32 C01 fire pole: success message, nothing moves | 1 | bug | hunt loop | DONE 2026120615 (Codex batch 9) |
+| r32 B01 fire engine cab: no front windshield | 1 | bug | hunt loop | DONE 2026120615 (Codex batch 9) |
 | r32 A01 Toy Store 16.1k triangles off-screen facing the door (= r28 A01) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
-| r31 C01/B01 fixes: picture verify on 2026120612+ (round 32 tested an older build) | - | verify | Codex | OPEN (round 33 VERIFY) |
-| r32 C02/C03/C04 fixes: verify | - | verify | Codex | OPEN (round 33 VERIFY) |
-| Lag cut this pass: none (time went to the 3 grade-2 fixes and the merged kit run) | - | lag | hunt loop | OPEN |
+| r31 C01/B01 fixes: picture verify on 2026120612+ (round 32 tested an older build) | - | verify | Codex | DONE (round 33: all PASS)
+| r32 C02/C03/C04 fixes: verify | - | verify | Codex | DONE (round 33: all PASS)
+| Lag cut this pass: none (time went to the 3 grade-2 fixes and the merged kit run) | - | lag | hunt loop | replaced by the row below
+| r33 C01 Darts 2: two friends press Play darts at once, both play the left board | 2 | bug | main chat (Mafia/darts branch) | OPEN |
+| r33 B02 darts gallery shows the last player's darts under the new name; Again keeps old hits | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r33 B03 Mafia sheep stars come back from the last match on the first tap | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r26 B04 Mafia ghost sees "Vote time!" (r33: partial, the subtitle says watch) | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r22 C04 tied Mafia night picks (r33: still reproduces on Mafia v3) | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r33 C02 two campers pick the same tent berth at the same moment | 2 | bug | hunt loop | DONE 2026120615 (`mpTick`: the bigger id moves to the free berth or hears "tent is full") |
+| r33 B01 bakery bread display: rolls hidden inside the brown slab | 1 | bug | hunt loop | OPEN (Codex batch 10) |
+| r33 A01 Market 31.8k shelf triangles off-screen facing the exit (= r23 A01; Café 12.1k, Bakery 5.9k, Ice Cream 4.5k) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
+| r33 C02 fix: verify (two campers at once) + Codex batch 9 pictures on 2026120615 | - | verify | Codex | OPEN (round 34 VERIFY) |
+| Lag cut 6 Dec ~12:20 pass: none (the kit was running; a lag measure next to it breaks its timing lines) | - | lag | hunt loop | OPEN |

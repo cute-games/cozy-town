@@ -961,11 +961,11 @@ $('dtSkip').addEventListener('click',()=>{SFX.tap();dtutEnd();});
 ACT.dtutgo=()=>{if(!PLAYING){toast('▶ Press Play first: the tips open in the game.',3);return;}closePanel();setTimeout(dtutStart,250);};
 /* ✂️ the hairstylist's buttons (job 15; here because ACT is made just above) */
 SFX.snip=()=>{tone(1800,.05,'square',.05);tone(1500,.05,'square',.05,.08);};
-ACT.hscut=()=>{const c=HS.cust;if(!c||!c.sat)return;const h=c.hair;if(h.len==='long')h.len='shoulder';else if(h.len==='shoulder')h.len='short';else return;SFX.snip();hsRebuild(c);floatText('✂️',c.p.root.position.x,1.6,c.p.root.position.z,{h:.5});hsCard();};
-ACT.hscomb=k=>{const c=HS.cust;if(!c||!c.sat||!HS_STYLES.some(s=>s[0]===k))return;c.hair.style=k;SFX.pop();hsRebuild(c);hsCard();};
-ACT.hsdye=k=>{const c=HS.cust;if(!c||!c.sat||!HS_COLS.some(x=>x[0]===k))return;c.hair.col=k;SFX.pop();hsRebuild(c);hsCard();};
-ACT.hsdone=()=>{const c=HS.cust;if(!c||!c.sat)return;const h=c.hair,w=c.want,d=hs();let st=5;if(h.len!==w.len)st--;if(h.style!==w.style)st--;if(h.col!==w.col)st--;if(HS_LENS.indexOf(h.len)>HS_LENS.indexOf(w.len))st--;st=Math.max(1,st);
-  const pay=HS_PAY[st];S.coins+=pay;d.done++;S.hsTotal=(S.hsTotal||0)+1;HS.last={stars:st,pay};hardEvent('hair',1);SFX.coin();if(st>=4)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');change();jobHud(true);
+ACT.hscut=()=>{const c=HS.cust;if(!c||!c.sat||c.paid)return;const h=c.hair;if(h.len==='long')h.len='shoulder';else if(h.len==='shoulder')h.len='short';else return;hsCheckpoint(c);SFX.snip();hsRebuild(c);floatText('✂️',c.p.root.position.x,1.6,c.p.root.position.z,{h:.5});hsCard();};
+ACT.hscomb=k=>{const c=HS.cust;if(!c||!c.sat||c.paid||!HS_STYLES.some(s=>s[0]===k))return;c.hair.style=k;hsCheckpoint(c);SFX.pop();hsRebuild(c);hsCard();};
+ACT.hsdye=k=>{const c=HS.cust;if(!c||!c.sat||c.paid||!HS_COLS.some(x=>x[0]===k))return;c.hair.col=k;hsCheckpoint(c);SFX.pop();hsRebuild(c);hsCard();};
+ACT.hsdone=()=>{const c=HS.cust;if(!c||!c.sat||c.paid)return;const h=c.hair,w=c.want,d=hs();let st=5;if(h.len!==w.len)st--;if(h.style!==w.style)st--;if(h.col!==w.col)st--;if(HS_LENS.indexOf(h.len)>HS_LENS.indexOf(w.len))st--;st=Math.max(1,st);
+  const pay=HS_PAY[st];c.paid=true;delete d.work;S.coins+=pay;d.done++;S.hsTotal=(S.hsTotal||0)+1;HS.last={stars:st,pay};hardEvent('hair',1);SFX.coin();if(st>=4)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');change();jobHud(true);
   const line=st===5?pick(["It's exactly what I wanted! 😍","Perfect! I love it! 💕","Wow, just like the picture! ✨"]):st>=3?pick(['Oh, that looks nice! Thank you! 😊','I like it! A bit different, but nice! 💕']):pick(["Hee hee, that's… different! But hair grows back! 😄","Oh my! Well, it's a new look! 😅 Thank you!"]);
   openPanel(`<div class="who" style="--c:#ff9ec4">✂️ ${esc(c.name)}</div><p class="line">${esc(line)}</p><p class="earn">${starsHalf5(st)}<br>You got <b>${pay} 🪙</b>!</p><div class="row"><button class="btn mint" data-a="hsbye">👋 Bye!</button></div>`,{bottom:true,lock:true});};
 ACT.hsbye=()=>{const c=HS.cust;if(!c)return;closePanel();c.sat=false;c.leaving=true;hsRebuild(c,true);c.p.wave=1.2;const d=hs();

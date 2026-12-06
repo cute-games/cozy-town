@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 12:55 Vilnius
+- Codex: round 33 done (6 finds, all my rechecks PASS); round 34 sent. Fix worker: batch 9 done and taken (9 fixes), batch 10 sent (~13 rows).
+- Fixed: two friends crawling into the beach tent at the same moment no longer lie in one spot (one moves over or hears "tent is full"); plus batch 9 (zip-line grip, beach tennis and sandcastle seen by friends, Tony serves for everyone, bar stools, surf foam, fire engine windshield, fire pole, haircut kept on reload).
+- Triangles saved: none this pass (the kit was running). Fix list: 61 open.
+- For the main chat: darts two players on one board at once (grade 2), darts old hits, Mafia sheep stars, ghost "Vote time!", tied night picks.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120615; quick kit: no new fails vs main; split check PASS)
+
 ## Sun 6 Dec, 11:41 Vilnius
 - Codex: round 32 done (6 finds); round 33 sent (Café row and jobs, Market Street, toy train and Castle hill, a friend's house; Mafia v3 recheck). Fix worker: batch 9 sent (12 small rows).
 - Fixed: beach tent no longer vanishes under a sleeping friend when the builder leaves; a full tent says so (no two in one spot); door 31 lets you into the club while carrying a pizza for someone else.

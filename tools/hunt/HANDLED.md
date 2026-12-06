@@ -382,3 +382,16 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r32 C01 fire pole message, nothing moves | yes per report | 1 | FIXLIST, Codex batch 9 |
 | r32 B01 fire engine cab no windshield | yes per report | 1 | FIXLIST, Codex batch 9 |
 | r32 A01 Toy Store 16.1k tris off-screen facing the door | yes (same as r28 A01) | 1 (lag) | FIXLIST (splitting adds pieces: E1/N40, owner's OK) |
+
+## Pass 6 Dec ~12:20 Vilnius (stamp 2026120615)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r33 rechecks R31 C01/B01, R32 C02/C03/C04 | PASS on 2026120614 | - | closed |
+| r33 rechecks Mafia v3: R20 C01, R30 C01, R21 C02 | PASS | - | closed (main chat rows) |
+| r33 rechecks R26 B04 ghost "Vote time!" (partial), R22 C04 tied night picks (still) | yes | 1 | main chat (FIXLIST) |
+| r33 C01 two friends start Darts 2 on one board at once | yes per report (`dtStart` checks the lane only before presence arrives) | 2 | main chat (darts), FIXLIST |
+| r33 C02 two campers take the same tent berth at once | yes: `tentSleep` `took` sees only presence that has arrived | 2 | FIXED: `mpTick` every 0.15 s: a sleeper in the tent sharing a berth with a smaller-id friend stands up and runs `tentSleep` again (free berth, or "The tent is full!") |
+| r33 B02 darts gallery old darts, B03 Mafia sheep stars carry over | yes per report | 1 | main chat, FIXLIST |
+| r33 B01 bakery rolls inside the slab | yes per report | 1 | FIXLIST, Codex batch 10 |
+| r33 A01 shop fixtures off-screen (Market 31.8k) | yes (= r23 A01) | 1 (lag) | FIXLIST (more pieces: owner's OK) |
+| Codex batch 9 (c77aa049): r31 B02-B06, r32 B01, r32 C01, r10 C06, r28 B01 | read the diff: small, shared clock (`gameMs`) for the sandcastle and bar | 1 | TAKEN (merge); r20 B01/B04/B05 already done in batch 2 |

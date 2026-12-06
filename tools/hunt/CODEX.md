@@ -27,3 +27,6 @@
 - Batch 9 not sent this pass (one tab per pass; then the 5.0 MB limit arrived with main): send next pass (r31 B02-B06, A01 + older FIXLIST rows, no byte cap now).
 - Hunt round 32 done (4563f57: 6 finds, tested 766db148 without my r31 fixes). Round 33 sent 6 Dec ~11:20 Vilnius (VERIFY r31 C01/B01 + r32 C02/C03/C04 on claude/hunt-fixes 2026120614; Mafia v3 old rows recheck; Café/Bakery/Ice Cream row and jobs, Market and Market Street, toy train and Castle hill, a friend's house on Friends Lane).
 - Batch 9 sent 6 Dec ~11:20 Vilnius (merge newest hunt-fixes first, no byte cap now): r31 B02-B06, r32 B01, r32 C01, r10 C06, r28 B01, r20 B01/B04/B05.
+- Batch 9 result (c77aa049): 9 taken by merge (stamp 2026120615); r20 B01/B04/B05 were already done (batch 2).
+- Hunt round 33 done (d628abff: 6 finds, all rechecks PASS but Mafia R26 B04 partial, R22 C04 still).
+- Batch 10 sent 6 Dec ~12:20 Vilnius: r33 B01, r19 B01, r10 C03, r12 B03-B06/A02, r13 C06/B02/B03, r14 C06/B01-B05, r15 B01/C02-C04, r16 B01-B03, r17 A02/A03/B02/B03, r23 B05/B06, r26 C01 rest, r1 A06.
