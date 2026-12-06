@@ -6,6 +6,12 @@
 - Triangles saved: open Map 500k -> 0; Duck Pond photo 608k -> 521k, Cozy Park photo 381k -> 271k, Duck Dock 888k -> 828k, bus 542k -> 504k.
 - Open: claw has no way out once paid, fire engine tyre, rider legs in the horse (batch 14); stairs reports -> main chat.
 - PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120621; quick kit: no new fails vs main; split check PASS)
+## Sun 6 Dec, 18:18 Vilnius
+- Lock-skip pass: another pass is still working (lock set 18:07). Codex round 36 done (6 finds: claw on sideways iPhone, friend blocks claw tray, no way out of a paid claw go, rider legs in the horse, fire engine tyre outline, hidden props at Fire Station/Pizzeria exits); round 37 is working, waiting for stamp 2026120620.
+- Fixed this pass: nothing (the running pass does the fixes).
+- Triangles saved: none this pass.
+- Open: stair tops (main chat builds them on claude/play-3); your choices on bowl rule and flower stands; main chat: Mafia rematch shows old chat, ghost "Vote time!", tied night picks, darts two players on one board.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120619)
 
 ## Sun 6 Dec, 16:45 Vilnius
 - Codex: round 35 done (5 finds, 10 rechecks PASS); round 36 sent. Fix worker: batch 12 done and taken (all 6); batch 13 sent (stairs tops first).
