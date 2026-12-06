@@ -2319,9 +2319,9 @@ function dnLaneDraw(now=performance.now()/1000){
   F.projector.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   dnProjectBody(F,F.sides[0],D.me);
   dnProjectBody(F,F.sides[1],(dnSolo()?D.bot:MP.peers.get(D.partner))?.av);
-  for(let side=1;side>=0;side--)dnLaneLabel(g,F,F.sides[side],side,now,calm);
+  for(let side=D.bot?.alone?0:1;side>=0;side--)dnLaneLabel(g,F,F.sides[side],side,now,calm);
   g.save();g.beginPath();g.rect(0,F.bandTop,F.width,Math.max(1,F.bandBottom-F.bandTop));g.clip();
-  dnLaneSide(g,F,F.sides[1],1,t,now,calm);dnLaneSide(g,F,F.sides[0],0,t,now,calm);
+  if(!D.bot?.alone)dnLaneSide(g,F,F.sides[1],1,t,now,calm);dnLaneSide(g,F,F.sides[0],0,t,now,calm);
   g.restore();
   for(let side=1;side>=0;side--){
     const L=F.sides[side];
@@ -2906,11 +2906,11 @@ ACT.ptsnap=()=>{if(!PHO.on||CUT||fading)return;const d=pt(),o=d.o;if(!o)return;c
   let pic='',big='';for(const q of PHO.group)if(q.lab)q.lab.visible=false;   /* (hunt round 3 B02: the name badges were in the photo) */try{const a=camera.aspect||1.6,w=a>=1?960:Math.round(960*a),h=clamp(Math.round(w/a),150,1800);const tg=[...MP.peers.values()].map(a=>a.av&&a.av.tag).filter(t=>t&&t.visible);for(const t of tg)t.visible=false;offShot(scene,camera,w,h,0x9fd8ff);for(const t of tg)t.visible=true;   /* (r28 C01: a friend's name badge was in the photo) */const vf=boxOf($('ptvf'));let sx=0,sy=0,sw=w,sh=h;if(vf){sx=clamp(vf.left/innerWidth*w,0,w-8);sy=clamp(vf.top/innerHeight*h,0,h-8);sw=Math.min(w-sx,vf.width/innerWidth*w);sh=Math.min(h-sy,vf.height/innerHeight*h);}
     const cut=(mw,mh,q)=>{const k=Math.min(1,mw/sw,mh/sh),cv=document.createElement('canvas');cv.width=Math.max(8,Math.round(sw*k));cv.height=Math.max(8,Math.round(sh*k));cv.getContext('2d').drawImage(THR.cv,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',q);};
     pic=cut(320,400,.7);big=cut(760,900,.86);}catch(e){}   /* (run 4 finish: the card shows a sharp copy, the phone keeps the small one: the photo was 400 px across for the whole screen, then blown up about four times on the card) */   /* the picture is what the dashed frame shows (run 4, stage 3: it was the whole screen) */
-  S.ptPics=(S.ptPics||[]).filter(p=>p&&p.id);S.ptPics.push({id:o.id,u:pic});if(pic){PT_DEC=new Image();PT_DEC.src=pic;}   /* (run 4 finish: the phone's copy decoded now, ready when the phone opens: the card shows the sharp one) */while(S.ptPics.length>4)S.ptPics.shift();
+  S.ptPics=(S.ptPics||[]).filter(p=>p&&p.id);S.ptPics.push({id:o.id,u:pic});if(pic){PT_DEC=new Image();PT_DEC.src=pic;}   /* (run 4 finish: the phone's copy decoded now, ready when the phone opens: the card shows the sharp one) */
   SFX.pop();ptFlash();S.coins+=pay;d.done++;S.ptTotal=(S.ptTotal||0)+1;PHO.last={stars:sc.st,pay,sc};o.st='done';hardEvent('photo',1);qEvent('photo');addXP('friends',3);popText('+'+pay+' 🪙','coin');if(sc.st>=4)setTimeout(()=>SFX.yay(),300);
   const W=WHO[o.who[0]],nm=W?W.nm:'Your client',why=[];if(sc.cut)why.push('someone was cut off');if(sc.hid)why.push('someone was hidden behind something');if(sc.back)why.push('someone was not facing you');if(sc.unposed)why.push('someone had no pose');if(!sc.fill&&!sc.cut)why.push('we are a bit small in the picture');if(!sc.bgOk)why.push('we wanted '+ptSpotOf(o).bgs.find(b=>b.id===o.bg).n+' behind us');
   const line=sc.st===5?pick(['Perfect! We love it! 😍','Wow, what a photo! Thank you! 💕','Just beautiful! Five stars! ✨']):sc.st>=3?'Thank you! Nice photo! 😊'+(why.length?' (Next time: '+why.join(', ')+'.)':''):'Thanks! Hmm… '+why.join(', ')+'. 😅';
-  addMsg('pc','pc',line,{t2:'📸 From '+nm,img:o.id});
+  addMsg('pc','pc',line,{t2:'📸 From '+nm,img:o.id});const keep=new Set(msgs().pc.map(m=>m.img));S.ptPics=S.ptPics.filter(p=>keep.has(p.id));
   openPanel(`<div class="who" style="--c:#ffd45c">📸 ${esc(nm)}</div>${pic?`<img class="ptpic" src="${big||pic}" alt="The photo">`:''}<p class="line">${esc(line).replace(/ (\S+)$/,'\u00a0$1')}</p><p class="earn">${starsHalf5(sc.st)}<br>You got <b>${pay} 🪙</b>!</p><div class="row"><button class="btn mint" data-a="ptbye">👋 Bye!</button></div>`,{bottom:true,lock:true,cls:'ptres'});PHO.res=1;
   $('ptvf').hidden=true;$('ptbar').hidden=true;toastOff();for(const q of PHO.group)if(q.lab)q.lab.visible=false;   /* 📸 the photo is taken: the frame, the bar and the background toast go, the result card has the screen (run 4, stage 3) */
   change();jobHud(true);};
@@ -4392,11 +4392,11 @@ function mfSitAndBar(L){for(const sp of MF_SPOTS){if(sp.pose!=='s')continue;cons
   inter(L,{x:10.6,z:-5.2,r:1.1,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+10.55,z:L.oz-5.15,yaw:-Math.PI*.75+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.1;SFX.pop();toast('Comfy! Move to stand up.',2);}});   /* the darts room armchair */}   /* look at the barman to order, at a stool to sit */
 const MF_MENU=[['soda','🥤','Fizzy Soda','Cherry, lime or grape',4,8],['lemonade','🍋','Lemonade','Fresh squeezed, lots of ice',5,12],['cocoa','☕','Hot Cocoa','With whipped cream',6,14],
   ['cannoli','🥐','Cannoli','Crispy shell, sweet filling',8,16],['gelato','🍨','Gelato','Pistachio & strawberry',9,18],['meatballs','🍝','Spaghetti & Meatballs','Nonna Rosa\'s recipe',14,32]];
-function mfMenu(){SFX.tap();openPanel(`<div class="mfMenu"><div class="mfMenuTop"><span class="mfMenuNeon">🎷 The Back Bar</span><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
+function mfMenu(msg=''){SFX.tap();openPanel(`<div class="mfMenu"><div class="mfMenuTop"><span class="mfMenuNeon">🎷 The Back Bar</span><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
   <p class="mfMenuSay">Tony the barman wipes a glass: <i>"What'll it be, kid?"</i></p><div class="mfMenuList">${MF_MENU.map(([k,i,n,d,p,f])=>{const poor=S.coins<p;return`<button class="mfMenuIt${poor?' poor':''}" data-a="mfbuy:${k}"><span class="mfMenuI">${i}</span><span class="mfMenuN"><b>${n}</b><small>${d}</small></span><span class="mfMenuDots"></span><span class="mfMenuP">${p} 🪙</span></button>`;}).join('')}</div>
-  <p class="mfMenuFoot">🍽️ Eat it right here · fills you up · you have ${S.coins} 🪙</p></div>`,{cls:'mfMenuCard'});}
+  <p class="mfMenuFoot" role="status">${msg||'🍽️ Eat it right here · fills you up'} · you have ${S.coins} 🪙</p></div>`,{cls:'mfMenuCard'});}
 ACT.mfbuy=k=>{const it=MF_MENU.find(m=>m[0]===k);if(!it)return;const [,i,n,,p,f]=it;if(S.coins<p){SFX.no();toast('Not enough coins for '+n+' 🪙',2.4);return;}if(S.hunger>=99){toast("You're full! Maybe later. 😊",2.4);return;}
-  S.coins-=p;S.hunger=Math.min(100,S.hunger+f);SFX.eat();toast('Yum! '+i+' '+n,2.4);change();MF.served=performance.now();mfMenu();};
+  S.coins-=p;S.hunger=Math.min(100,S.hunger+f);SFX.eat();change();MF.served=performance.now();mfMenu('Yum! '+i+' '+n);$('card').scrollTop=$('card').scrollHeight;};
 /* the new rooms' signs (pictures stay out of the piece merge) */
 function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.keep=1;sh.add(m);return m;};
   /* 🎷 Back Bar: a big neon over the bottles, fancy soda bottles, bar stools, paintings */
