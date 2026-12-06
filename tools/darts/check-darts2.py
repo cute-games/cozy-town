@@ -98,7 +98,7 @@ async def main():
             if i==4:
                 tk=await C.ev("()=>DT.ck")
                 note('ZZTEST-DON' in tk and 'ZZTEST-ROSE' in tk,'C: the chalkboard shows both players',tk[:200])
-                await C.ev(at(8.7,-6.3,1.5708,0)); await both(P,4,.2); await C.shot('C-chalkboard',both=True); await C.ev(at(8.8,-5.3,0,0)); await C.ev("()=>{TARGET=findTarget();useTarget();}"); await both(P,4,.2)
+                await C.ev(at(8.2,-6.0,1.41,0)); await both(P,4,.2); await C.shot('C-chalkboard',both=True); await C.ev(at(8.8,-5.3,0,0)); await C.ev("()=>{TARGET=findTarget();useTarget();}"); await both(P,4,.2)
         note(k==0,'all meters in the 2-player game stopped on the tap',k)
         await until(P,A,"()=>DT.ph==='e'",80,2,.05); await until(P,B,"()=>DT.ph==='e'",80,2,.05)
         await both(P,10,.4)
