@@ -889,7 +889,7 @@ function ironFence(g,x1,z1,x2,z2,L){const len=Math.hypot(x2-x1,z2-z1),ang=Math.a
   if(L)col(L,Math.min(x1,x2)-.1,Math.min(z1,z2)-.1,Math.max(x1,x2)+.1,Math.max(z1,z2)+.1);}
 function bldAt(g,x,z,rot,o){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=rot;g.add(p);building(p,Object.assign({},o,{x:0,z:0,face:1}));return p;}
 function fireTruck(g,x,z,ry){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);
-  box(p,2.0,1.1,5.2,'#ff4d4d',0,.45,0);box(p,1.9,1.0,1.6,'#ff4d4d',0,1.4,1.6);box(p,1.92,.5,1.2,'#a9dcff',0,1.75,1.75,{ol:false});
+  box(p,2.0,1.1,5.2,'#ff4d4d',0,.45,0);box(p,1.9,1.0,1.6,'#ff4d4d',0,1.4,1.6);box(p,1.92,.5,1.2,'#a9dcff',0,1.75,1.75,{ol:false});box(p,1.65,.5,.07,'#a9dcff',0,1.75,2.42,{ol:false});
   box(p,1.6,.12,3.2,'#d8dcea',0,1.6,-.9);for(let i=0;i<6;i++)box(p,1.4,.06,.08,'#ffffff',0,1.72,-2.3+i*.5,{ol:false});
   for(const sx of[-.95,.95])for(const sz of[-1.7,1.6])cyl(p,.42,.42,.3,'#3d3550',sx,.42,sz,{rz:Math.PI/2,center:true,seg:14});
   sph(p,.14,'#7cc8ff',-.5,2.45,1.6,{ws:8,hs:6,ol:.012});sph(p,.14,'#ff4d4d',.5,2.45,1.6,{ws:8,hs:6,ol:.012});box(p,1.7,.25,.05,'#ffffff',0,.75,2.62,{ol:false});}

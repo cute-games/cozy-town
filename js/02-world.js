@@ -167,22 +167,28 @@ function hs(){const d=S.hs||(S.hs={});if(d.day!==S.day){d.day=S.day;d.done=0;}re
 const hsColN=c=>(HS_COLS.find(x=>x[0]===c)||['','a new'])[1],hsStyleN=k=>(HS_STYLES.find(x=>x[0]===k)||[k,k])[1].toLowerCase(),hsLenN=l=>l==='shoulder'?'shoulder-length':l;
 /* the look of a customer with a given hair (the model's style comes from the style and the length) */
 function hsLookOf(c,h){const s=h.style==='straight'?(h.len==='long'?'long':h.len==='short'?'short':'mid'):h.style;return Object.assign({},c.look,{hair:h.col,hair2:null,style:s,len:h.len,swoop:false,hat:null,glasses:c.look.glasses});}
-function hsNewCust(){const look=Object.assign({},pick(TOWNFOLK),{scale:1});delete look.hat;delete look.hatc;
+function hsNewCust(){const i=Math.floor(Math.random()*TOWNFOLK.length);
   const want={len:pick(HS_LENS),style:pick(HS_STYLES)[0],col:pick(HS_COLS)[0]},li=HS_LENS.indexOf(want.len);
   const hair={len:HS_LENS[Math.floor(Math.random()*(li+1))],style:pick(HS_STYLES.filter(s=>s[0]!==want.style))[0],col:pick(HS_COLS.filter(k=>k[0]!==want.col))[0]};   /* never shorter than wanted: hair can't grow back */
-  const c={name:pick(HS_NAMES),look,want,hair,p:null,x:0,z:3.4,sat:false,leaving:false,pic:'',t:0};c.p=makePerson(hsLookOf(c,c.hair));scene.add(c.p.root);return c;}
+  return hsCustomer(i,pick(HS_NAMES),want,hair,false);}
+function hsCustomer(i,name,want,hair,sat){const look={...TOWNFOLK[i],scale:1};delete look.hat;delete look.hatc;
+  const c={i,name,look,want,hair,p:null,x:sat?-2.4:0,z:sat?-1.9:3.4,sat,leaving:false,pic:'',t:0};c.p=makePerson(hsLookOf(c,hair));if(sat)sitPose(c.p);scene.add(c.p.root);return c;}
+function hsCheckpoint(c){hs().work={i:c.i,name:c.name,want:c.want,hair:c.hair};change();}
+function hsResume(d){const w=d.work,valid=h=>h&&HS_LENS.includes(h.len)&&HS_STYLES.some(q=>q[0]===h.style)&&HS_COLS.some(q=>q[0]===h.col);
+  if(w&&Number.isInteger(w.i)&&TOWNFOLK[w.i]&&HS_NAMES.includes(w.name)&&valid(w.want)&&valid(w.hair))return hsCustomer(w.i,w.name,w.want,w.hair,true);
+  delete d.work;return null;}
 function hsRebuild(c,standing){const r=c.p.root,ry=r.rotation.y;scene.remove(r);mpFreeAv(r);c.p=makePerson(hsLookOf(c,c.hair));c.p.root.rotation.y=ry;if(!standing&&c.sat)sitPose(c.p);scene.add(c.p.root);hsPlace(c);}
 function hsPlace(c){const L=LOC.salon;if(!L)return;c.p.root.position.set(L.ox+c.x,c.sat?.6-.62:0,L.oz+c.z);c.p.root.visible=!!CUR&&CUR.id==='salon';}
 function hsPeer(a,vis,dt){const h=a.scut,show=vis&&CUR.id==='salon'&&h&&!HS.cust?.sat&&![...MP.peers.values()].some(p=>p.scut&&p.peer<a.peer),k=show?JSON.stringify(h):'';
   if(k!==(a.hck||'')){if(a.hcp){scene.remove(a.hcp.root);mpFreeAv(a.hcp.root);a.hcp=null;}a.hck=k;
     if(show){const l=cleanLook(h),style=['short','mid','long',...HS_STYLES.map(s=>s[0])].includes(h.style)?h.style:l.style,len=HS_LENS.includes(h.len)?h.len:'short';
       const p=a.hcp=makePerson({...lookToPerson(l),style,len,hair2:null,swoop:false,hat:null});p.root.position.set(CUR.ox-2.4,.6-.62,CUR.oz-1.9);sitPose(p);scene.add(p.root);}}const p=a.hcp;if(p&&a.sx!==null){p.root.position.set(CUR.ox+a.sx,0,CUR.oz+3.6+a.sx*5.5/2.4);p.root.rotation.y=.41;animPerson(p,dt,true);}}
-function hsClear(){if(HS.cust){scene.remove(HS.cust.p.root);mpFreeAv(HS.cust.p.root);HS.cust=null;}HS.wait=2;if(UI.open&&document.querySelector('#card [data-a="hsdone"],#card [data-a="hsbye"]'))closePanel();}
+function hsClear(){if(S?.hs)delete S.hs.work;if(HS.cust){scene.remove(HS.cust.p.root);mpFreeAv(HS.cust.p.root);HS.cust=null;}HS.wait=2;if(UI.open&&document.querySelector('#card [data-a="hsdone"],#card [data-a="hsbye"]'))closePanel();}
 const hsAsk=c=>{const s=c.want.style,how=s==='straight'||s==='curly'?' and '+s:s==='pigtails'?', in pigtails':', in a '+s;return`Hi! I'd like ${hsColN(c.want.col)} hair, ${hsLenN(c.want.len)}${how}, please! ${pick(['💇','✨','😊','💕'])}`;};   /* (run 4 finish: "long and straight", "short, in pigtails", "shoulder-length, in a bun"; it said "shoulder-length and bun") */
 /* the wish picture: the customer's own face with the hair they want */
 function hsPic(c){if(c.pic)return c.pic;let url='',p;try{const sc=shotScene();p=makePerson(hsLookOf(c,c.want));sc.add(p.root);p.root.updateMatrixWorld(true);const v=new THREE.Vector3();p.head.getWorldPosition(v);
     const cam=new THREE.PerspectiveCamera(30,1,.05,20);cam.position.set(v.x+.05,v.y+.42,v.z+1.95);cam.lookAt(v.x,v.y+.3,v.z);url=offShot(sc,cam,220,220,0xfff0f6);}catch(e){console.warn(e);}finally{if(p)mpFreeAv(p.root);}c.pic=url;return url;}
-function hsCard(){const c=HS.cust;if(!c||!c.sat||c.leaving)return;const h=c.hair;if(!(UI.open&&document.querySelector('#card [data-a="hsdone"]'))){HS.look=1.2;popDrop();}   /* 👀 a fresh card: the view turns to the customer (run 4 finish) */
+function hsCard(){const c=HS.cust;if(!c||!c.sat||c.leaving||c.paid)return;const h=c.hair;if(!(UI.open&&document.querySelector('#card [data-a="hsdone"]'))){HS.look=1.2;popDrop();}   /* 👀 a fresh card: the view turns to the customer (run 4 finish) */
   openPanel(`<div class="who" style="--c:#ff9ec4">✂️ ${esc(c.name)}</div><div class="hsrow"><img class="hspic" alt="The hair ${esc(c.name)} wants" src="${hsPic(c)}"><p class="line">“${esc(hsAsk(c)).replace(/ (\S+)$/,'\u00a0$1')}”<br><small>Now: <b>${hsLenN(h.len)}</b>, <b>${hsStyleN(h.style)}</b>, <b>${hsColN(h.col)}</b></small></p></div>
     <div class="hsgrid">${HS_STYLES.map(([k,n,i])=>`<button class="btn ${h.style===k?'mint':'white'}" data-a="hscomb:${k}">${i} ${n}</button>`).join('')}</div>
     <div class="swrow hsw">${HS_COLS.map(([k,n])=>`<button class="sw ${h.col===k?'on':''}" style="background:${k}" data-a="hsdye:${k}" aria-label="${n}"></button>`).join('')}</div>
@@ -192,14 +198,15 @@ const starsHalf5=n=>`<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5-n
 function hsTick(dt){const c=HS.cust;if(!S||!PLAYING)return;
   if(S.job!=='hair'){if(c)hsClear();return;}
   if(c&&c.p)c.p.root.visible=!!CUR&&CUR.id==='salon';
-  if(!c){if(!CUR||CUR.id!=='salon'||hs().done>=HS_MAX||!isDaytime())return;HS.wait-=dt;if(HS.wait<=0){HS.cust=hsNewCust();hsPlace(HS.cust);SFX.door();popText('🚪 '+HS.cust.name+' comes in!');}return;}
+  if(!c){if(!CUR||CUR.id!=='salon')return;const d=hs();if(d.work){HS.cust=hsResume(d);if(HS.cust){hsPlace(HS.cust);return;}}
+    if(d.done>=HS_MAX||!isDaytime())return;HS.wait-=dt;if(HS.wait<=0){HS.cust=hsNewCust();hsPlace(HS.cust);SFX.door();popText('🚪 '+HS.cust.name+' comes in!');}return;}
   c.t+=dt;const p=c.p;if(!CUR||CUR.id!=='salon')return;
   if(HS.look>0){HS.look-=dt;if(c.sat&&UI.open&&!P.sit&&p.head){const v=HS.v||(HS.v=new THREE.Vector3());p.head.getWorldPosition(v);const dx=v.x-P.x,dz=v.z-P.z,dh=Math.hypot(dx,dz);   /* (run 4 finish: the card covered the customer in the chair: the view turns so they show above it, head a bit above the middle of the space left) */
     if(dh>.4){const H=innerHeight,top=hudLow(),cr=$('card').getBoundingClientRect(),yT=hsSide()?H*.43:top+(Math.max(cr.top,top+80)-top)*.42,ny=1-2*yT/H,a=Math.atan2(v.y-camera.position.y,dh),k=Math.min(1,dt*5),side=hsSide()?Math.atan((cr.left/innerWidth-1)*camera.aspect*Math.tan(camera.fov*Math.PI/360)):0;
       P.yaw=angLerp(P.yaw,Math.atan2(-dx,-dz)+side,k);P.pitch=lerp(P.pitch,clamp(a-Math.atan(ny*Math.tan(camera.fov*Math.PI/360)),-1.2,.6),k);}}}   /* the customer waits in the chair while you are out */
   if(!c.sat&&!c.leaving){const tx=-2.4,tz=-1.9,dx=tx-c.x,dz=tz-c.z,dd=Math.hypot(dx,dz);
     if(dd>.05){const s=Math.min(dd,1.5*dt);c.x+=dx/dd*s;c.z+=dz/dd*s;p.root.rotation.y=Math.atan2(dx,dz);animPerson(p,dt,true);}
-    else{c.sat=true;c.x=tx;c.z=tz;p.root.rotation.y=0;sitPose(p);SFX.pop();if(!UI.open&&!CUT&&!TUT)hsCard();else popText('✂️ '+c.name+' sits down!');}}   /* (run 4 finish: the card's tab names who sat down; the big words lay across their face as the view turned to them) */
+    else{c.sat=true;c.x=tx;c.z=tz;p.root.rotation.y=0;sitPose(p);hsCheckpoint(c);SFX.pop();if(!UI.open&&!CUT&&!TUT)hsCard();else popText('✂️ '+c.name+' sits down!');}}   /* (run 4 finish: the card's tab names who sat down; the big words lay across their face as the view turned to them) */
   else if(c.leaving){const tx=0,tz=3.6,dx=tx-c.x,dz=tz-c.z,dd=Math.hypot(dx,dz);
     if(dd>.08){const s=Math.min(dd,1.5*dt);c.x+=dx/dd*s;c.z+=dz/dd*s;p.root.rotation.y=Math.atan2(dx,dz);animPerson(p,dt,true);}
     else{scene.remove(p.root);mpFreeAv(p.root);HS.cust=null;HS.wait=rand(5,9);SFX.door();jobHud(true);return;}}
@@ -615,9 +622,14 @@ function buildBeach(){
   buildBus();
   return L;}
 function castleShow(){const C=BEACH.castle;if(C){C.parts.forEach((p,i)=>p.visible=i<=BEACH.stage);C.col.cr=BEACH.stage>0?1.15:-1;}}   /* (hunt r19 C03, r22 recheck) the flat sand patch alone doesn't block walking (a radius below 0 never pushes anyone) */
+/* The latest beach event wins, including a reset to bare sand. */
+function castleWire(v){if(!Array.isArray(v)||v.length!==3||!Number.isInteger(v[0])||v[0]<0||v[0]>5||!Number.isSafeInteger(v[1])||v[1]>gameMs()+2000||typeof v[2]!=='string'||v[2].length>128)return;
+  const old=BEACH.castleAt;if(old&&(v[1]<old[1]||v[1]===old[1]&&(v[2]<old[2]||v[2]===old[2]&&v[0]<=old[0])))return;
+  BEACH.castleAt=v;BEACH.stage=v[0];castleShow();}
+function castleSet(n){castleWire([n,Math.max(Math.round(gameMs()),(BEACH.castleAt?.[1]||0)+1),MP.me||'']);}
 function castleTap(){const C=BEACH.castle;if(!C)return;if(!cool('castle',.3)){SFX.tap();return;}
-  if(BEACH.stage>=5){BEACH.stage=0;castleShow();SFX.pop();toast('🌊 Swoosh! A little wave made the sand smooth again. Build a new sand castle!',3);return;}
-  BEACH.stage++;castleShow();SFX.pop();addXP('sport',2);floatText(BEACH.stage>=5?'🏰':'+⭐',C.x,1.9,C.z,{h:.5});
+  if(BEACH.stage>=5){castleSet(0);SFX.pop();toast('🌊 Swoosh! A little wave made the sand smooth again. Build a new sand castle!',3);return;}
+  castleSet(BEACH.stage+1);SFX.pop();addXP('sport',2);floatText(BEACH.stage>=5?'🏰':'+⭐',C.x,1.9,C.z,{h:.5});
   if(BEACH.stage>=5){SFX.yay();toast('🏰 Your sand castle is finished! It looks amazing! 🚩',3.4);}
   else toast(['','🏖️ Pat pat! A big pile of sand.','🏖️ Four little towers!','🏖️ A tall tower in the middle!','🏖️ Walls and a tiny moat!'][BEACH.stage]+' Tap again!',2.4);}
 function shellsRefresh(){const b=bch(),L=LOC.beach;if(b.d!==S.day){b.d=S.day;b.got=[];}if(!Array.isArray(b.got))b.got=[];BEACH.day=S.day;
@@ -631,7 +643,7 @@ function pickShell(i){const b=bch(),s=BEACH.shells[i];if(!s||!s.g.visible)return
 function beachIn(){bch().seen=1;toast('🏖️ Welcome to the beach! 🌊 Tennis 🎾 is past the kiosk!',3,1);}
 function updBeach(dt){updBus(dt);if(!S||!PLAYING||!LOC.beach)return;
   if(CUR.id!=='beach'){if(TN.on)tnStop('gone');return;}const b=bch();if(BEACH.day!==S.day||b.d!==S.day)shellsRefresh();if(!b.seen)b.seen=1;
-  const t=BEACH.u.value+=dt;BEACH.seaM.emissiveIntensity=.28*(1-.8*nightF(S.time));BEACH.foam.position.x=11.2+Math.sin(t*.7)*.45;BEACH.foam.material.opacity=.38+Math.sin(t*.7+1)*.14;
+  const t=BEACH.u.value+=dt;BEACH.seaM.emissiveIntensity=.28*(1-.8*nightF(S.time));const edge=10.65+Math.sin(t*.7)*.45;BEACH.foam.position.x=(edge+11.75)/2;BEACH.foam.scale.x=(11.75-edge)/1.1;BEACH.foam.material.opacity=.38+Math.sin(t*.7+1)*.14;
   for(let i=0;i<BEACH.shells.length;i++){const k=1+Math.sin(t*3+i*1.3)*.07;BEACH.shells[i].g.scale.set(k,k,k);}
   for(const c of BEACH.crabs){c.ph+=dt;const z=c.z0+Math.sin(c.ph*.35)*6;c.c.position.set(c.x0+Math.sin(c.ph*.9)*.3,Math.abs(Math.sin(c.ph*9))*.03,z);c.c.rotation.y=-Math.PI/2;}
   for(const g of BEACH.gulls){g.a+=g.sp*dt;g.g.position.set(g.cx+Math.cos(g.a)*g.r,g.y+Math.sin(t*.8+g.r)*.4,g.cz+Math.sin(g.a)*g.r);g.g.rotation.y=-g.a;const f=Math.sin(t*5+g.r)*.35;g.w[0].rotation.z=-f;g.w[1].rotation.z=f;}
@@ -1171,7 +1183,22 @@ function tnReward(){const t=tnS(),n=TN.n;if(t.d!==S.day){t.d=S.day;t.xp=0;}
 function tnMiss(){const n=TN.n;TN.st='miss';TN.t=1.7;TN.n=0;tnHudUpd();SFX.aww();
   toast(n>=3?'🎾 A rally of '+n+'! Great job! Let\'s go again! 💪':pick(['Ooh, so close! 🎾','Almost! You can do it! 💪','Oopsie! The next one is yours! 🎾']),2.2);
   if(TN.C)floatText(pick(['💪','😊','👍']),TN.C.x,2.45,TN.C.z,{h:.45});}
+/* Optional rally visuals. Each player's own rally keeps its own rules and score. */
+function tnStamp(){if(CUR.id!=='beach'||!TN.on)return null;const p=TN.C.p,r=p.root,a=p.arms[0],B=TN.ball;
+  return [TN.s,r.position.x,r.position.z,r.rotation.y,a.rotation.x,a.rotation.z,...(B.visible?B.position.toArray():[])].map(v=>Math.round(v*100)/100);}
+function tnRead(a,v){a.tn=a.loc==='beach'&&Array.isArray(v)&&(v.length===6||v.length===9)&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<100)?v:null;}
+function tnPeerRacket(a,p,vis){const on=vis&&CUR.id==='beach'&&a.tn;if(on){if(!p.trk){const g=p.trk=new THREE.Group();racket(g,'#ff7aa8');g.position.set(0,-.56,.03);g.rotation.x=Math.PI-.7;p.arms[0].add(g);}
+    const s=clamp(a.tn[0],0,1);p.arms[0].rotation.set(-.65-s*1.35,0,.4-1.6*s);}
+  if(p.trk)p.trk.visible=!!on;}
+function tnWatch(dt,L,C){let a=null;for(const p of MP.peers.values())if(p.tn&&(!a||p.peer<a.peer))a=p;if(!a)return false;
+  const [,x,z,ry,ax,az,bx,by,bz]=a.tn,R=C.p.root,r=R.position,k=TN.watch===a.peer?Math.min(1,dt*18):1,mv=Math.hypot(x-r.x,z-r.z)>.04;
+  TN.watch=a.peer;r.set(lerp(r.x,x,k),0,lerp(r.z,z,k));R.rotation.y=angLerp(R.rotation.y,ry,k);animPerson(C.p,dt,mv,1.4);C.p.arms[0].rotation.x=ax;C.p.arms[0].rotation.z=az;
+  TN.cc.cx=TN.tk.x=L.ox+r.x;TN.cc.cz=TN.tk.z=L.oz+r.z;
+  const B=TN.ball,show=bx!==undefined;if(show){const f=B.visible?k:1;B.position.set(lerp(B.position.x,bx,f),lerp(B.position.y,by,f),lerp(B.position.z,bz,f));B.scale.setScalar(1);
+    TN.sh.position.set(B.position.x,.05,B.position.z);TN.sh.scale.setScalar(1+B.position.y*.18);}
+  B.visible=TN.sh.visible=show;return true;}
 function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
+  if(!TN.on&&tnWatch(dt,L,C))return;if(TN.watch&&!TN.on)TN.ball.visible=TN.sh.visible=false;TN.watch=null;
   /* Coach Sunny walks about; while you play she runs to the ball */
   let tx=C.x,tz=C.z;if(C.path.length)[tx,tz]=C.path[0];else if(TN.on){tx=TN.cx;tz=TN.cz;}
   const dx=tx-C.x,dz=tz-C.z,d=Math.hypot(dx,dz),mv=d>.05;
@@ -1864,7 +1891,7 @@ function buildClassrooms(){const glass=toon({color:'#9fd4f2',emissive:new THREE.
 function buildFireStation(){const {L,sh,pr}=room('fire',1500,'#f6dcd6','concrete');
   fireTruck(pr,-2.6,-.9,0);col(L,-3.7,-3.6,-1.5,1.85);
   cyl(pr,.07,.07,3.3,'#e6e6ef',3.8,0,-2.6,{seg:10,ol:.012});const ring=new THREE.Mesh(new THREE.TorusGeometry(.4,.06,6,20),mat('#2e2347'));ring.rotation.x=Math.PI/2;ring.position.set(3.8,3.28,-2.6);pr.add(ring);colC(L,3.8,-2.6,.2);
-  inter(L,{x:3.8,z:-1.8,r:1.6,icon:'🚒',label:'Slide down the fire pole',act:()=>{SFX.whee();floatText('Wheee! 🚒',L.ox+3.8,1.8,L.oz-2.6,{h:.7});toast('Zoooom! You slid down the fire pole! 🚒',2.8);qEvent('fire');}});
+  inter(L,{x:3.8,z:-1.8,r:1.6,icon:'🚒',label:'Pretend to slide down the fire pole',act:()=>{SFX.whee();floatText('Wheee! 🚒',L.ox+3.8,1.8,L.oz-2.6,{h:.7});toast('Wheee! A pretend fire-pole slide! 🚒',2.8);qEvent('fire');}});
   for(let i=0;i<4;i++){const z=-1+i*.75;box(pr,.55,1.9,.6,'#ff6b6b',5.65,0,z);box(pr,.02,.5,.04,'#ffffff',5.36,1.1,z+.12,{ol:false});sph(pr,.2,'#ffd45c',5.65,2.05,z,{s:[1,.6,1.1],ws:10,hs:6,ol:.012});}col(L,5.3,-1.35,6,2.0);
   cyl(pr,.32,.32,.7,'#ff4d4d',5.6,1.2,-3.6,{rz:Math.PI/2,center:true,seg:16});col(L,5.2,-4.0,6,-3.2);
   box(pr,.62,.62,.05,'#d3262f',1.7,2.3,-4.45,{ol:.012});cyl(pr,.07,.07,.2,'#8f6244',1.7,2.3,-4.38,{rx:Math.PI/2,center:true,seg:6,ol:false});sph(pr,.28,'#ffd45c',1.7,2.3,-4.28,{s:[1,1,.6],ws:12,hs:8});inter(L,{x:1.7,z:-3.5,r:1.7,icon:'🔔',label:'Ring the bell',act:()=>{SFX.honk();floatText('🔔',L.ox+1.7,2.6,L.oz-4.1,{h:.6});toast('DING DING DING! 🔔',2.4);}});
