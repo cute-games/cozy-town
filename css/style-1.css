@@ -1060,9 +1060,56 @@ body.mfGame:has(#mfHud .mfStamp) #mfTags .mfToks{visibility:hidden}
 #mfLids .ms{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:44px;font-weight:900;color:#ffe27a;text-shadow:0 3px 0 #1b1438;animation:mfMs 1.6s ease-out forwards;white-space:nowrap}
 @keyframes mfMs{0%{transform:translateX(-50%) scale(.3)}20%{transform:translateX(-50%) scale(1.3)}35%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-30px)}}
 #mfTags .mfTag em{font-size:17px}
-#mfLids b{display:none}
+#mfLids>b{display:none}
 #mfLids .cnt{font-size:34px;background:rgba(255,255,255,.14);padding:8px 22px;border-radius:24px}
 #mfHud .mfStamp{top:62%}
 @media (max-height:500px) and (orientation:landscape){#mfHud .mfStamp{font-size:24px;top:60%}#mfHud .mfStamp small{font-size:11px}#mfLids .cnt{font-size:20px}}
 #mfTags .mfTag.ghost em{background:#2c3a66;color:#fff;border-color:#9fd0ff}
 body.mfGame.mfNight::after{background:radial-gradient(ellipse at 50% 40%,rgba(40,70,170,.28),rgba(8,12,50,.66))}
+body.mfGame:not(.mfRevOn) #topbtns{opacity:0;pointer-events:none;transition:opacity .4s}
+#mfArr{z-index:54}
+#mfLids em{font-size:28px;color:#e6edff}
+body.mfGame #note,body.mfGame #toast,body.mfRevOn #note,body.mfRevOn #toast{visibility:hidden}
+body.mfRevOn #topbtns,body.mfRevOn #hud,body.mfRevOn #left,body.mfRevOn #mfHud{visibility:hidden}
+#mfHud .mfE{width:100px;height:100px}
+#mfTags .mfTag.can::before{content:'👇';position:absolute;left:0;right:0;text-align:center;bottom:100%;font-size:30px;animation:mfBob .8s ease-in-out infinite}
+#mfTags .mfTag.edge.can::before{content:none}
+@media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:62px;height:62px}#mfTags .mfTag.can::before{font-size:20px}}
+#mfBub{z-index:61}
+body.mfGame .mfB{font-size:16px}
+#mfLids .sheep{bottom:14%}#mfLids .cnt{bottom:3%}
+@media (max-height:500px) and (orientation:landscape){body.mfGame .mfB{font-size:13px}#mfLids .sheep{bottom:12%}#mfLids .cnt{bottom:2%}}
+@media (max-height:500px) and (orientation:landscape){body.mfGame #mfBanner,body.mfGame #mfBanner.show{bottom:104px}}
+#mfLids .aw{position:absolute;left:50%;top:calc(50% + 140px);transform:translateX(-50%);font-weight:800;font-size:18px;color:#c9d6ff;opacity:0;transition:opacity 1s;white-space:nowrap}
+body.mfSleep #mfLids .aw{opacity:.9}
+#mfLids .aw u{text-decoration:none;display:inline-block;margin:0 4px;animation:mfAw 1.8s ease-in-out infinite}#mfLids .aw u:nth-child(2){animation-delay:.6s}#mfLids .aw u:nth-child(3){animation-delay:1.2s}
+@keyframes mfAw{50%{transform:translateY(-6px) scale(1.2)}}
+@media (max-height:500px) and (orientation:landscape){#mfLids .aw{top:calc(50% + 74px);font-size:13px}}
+@media (max-height:500px) and (orientation:landscape){
+#mfLids em{font-size:16px;top:calc(50% + 4px)}
+#mfLids .aw{top:calc(50% + 52px);font-size:12px}
+#mfLids .mn{font-size:40px;top:calc(50% - 92px)}
+#mfLids .sheep{font-size:46px;bottom:3%;padding:4px}
+#mfLids .cnt{left:auto;right:12px;bottom:10px;transform:none;font-size:16px;padding:4px 12px}
+body.mfSleep #mfLids .sheep{animation-name:mfSheepS}
+@keyframes mfSheepS{0%{left:-60px;transform:translateY(0)}25%{transform:translateY(-14px)}50%{transform:translateY(0)}75%{transform:translateY(-14px)}100%{left:calc(100% + 20px);transform:translateY(0)}}}
+#mfLids em{text-shadow:0 2px 8px #120d26}
+#mfLids .aw{top:17%}
+@media (max-height:500px) and (orientation:landscape){#mfLids .aw{top:62px}}
+#mfLids .ms{top:36%}
+#mfLids .aw{color:#e6edff;font-size:20px;text-shadow:0 2px 6px #120d26}
+#mfLids .aw u{margin:0 10px}
+#mfLids .ms{top:auto;bottom:22%;font-size:40px}
+#mfRev .rw{font-size:20px;font-weight:800;color:#fff;text-shadow:0 2px 4px #000;max-width:80vw;text-align:center}
+body.mfGame #mfBanner .mfBS{white-space:normal}
+body.mfGame #mfBanner,body.mfGame #mfBanner.show{white-space:normal;text-overflow:clip;max-width:min(640px,86vw)}
+@media (max-height:500px) and (orientation:landscape){#mfRev .rw{font-size:13px}}
+#mfTags .mfTag.edge .mfToks{position:absolute;top:50%;transform:translateY(-50%);right:calc(100% + 6px)}
+#mfTags .mfTag.edge.el .mfToks{right:auto;left:calc(100% + 6px)}
+#mfTags .mfTag.edge .mfToks b{height:36px;font-size:22px}
+#mfRev{background:rgba(16,8,20,.9)}
+@media (max-height:500px) and (orientation:landscape){#mfRev .rc em{font-size:12px}#mfRev .rc b{font-size:13px}
+#mfLids .mn{top:calc(50% - 78px)}
+#mfLids .ms{top:auto;bottom:50px;left:auto;right:12px;font-size:20px;animation:mfMsS 1.6s ease-out forwards}
+#mfHud .mfE small{font-size:12px}}
+@keyframes mfMsS{0%{transform:scale(.3)}20%{transform:scale(1.2)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
