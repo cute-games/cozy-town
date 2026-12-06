@@ -1736,7 +1736,7 @@ function buildClothesShop(){
   for(const [x,z,lk] of [[-4.6,.6,{skin:'#f3e6f0',hair:'#f3e6f0',style:'short',top:'#ff7aa8',bottom:'#7cc8ff',shoes:'#ffffff',dress:true,hat:'flowers'}],[3.2,.9,{skin:'#f3e6f0',hair:'#f3e6f0',style:'short',top:'#5fd4b0',bottom:'#2e2347',shoes:'#ff6b6b',hat:'cap',glasses:'sunglasses'}]]){
     const p=makePerson(lk);p.root.position.set(L.ox+x,0,L.oz+z);p.root.rotation.y=Math.PI*.15*(x<0?1:-1);bakePerson(p);L.g.parent.add(p.root);p.root.userData.loc='clothes';L.manq=(L.manq||[]).concat(p.root);colC(L,x,z,.4);}
   cyl(pr,.04,.05,1.7,'#c98f5e',-5.3,0,3.3,{seg:6});for(const [y,c] of [[1.75,'#ff6b6b'],[1.45,'#7cc8ff'],[1.15,'#ffd45c']])sph(pr,.14,c,-5.3+.12,y,3.3,{s:[1,.6,1],ws:10,hs:6,ol:.012});colC(L,-5.3,3.3,.35);
-  box(pr,1.6,.5,.45,'#ffffff',-5.6,0,-1.6);for(let i=0;i<4;i++)box(pr,.16,.1,.28,['#ff7aa8','#ffffff','#ffd45c','#7cc8ff'][i],-6.1+i*.33,.5,-1.6,{ol:.01});col(L,-6,-1.85,-4.8,-1.35);
+  box(pr,1.6,.5,.45,'#ffffff',-5.6,0,-1.6);for(let i=0;i<4;i++)box(pr,.16,.1,.28,['#ff7aa8','#ffffff','#ffd45c','#7cc8ff'][i],-5.9+i*.27,.5,-1.6,{ol:.01});col(L,-6,-1.85,-4.8,-1.35);
   box(pr,2.6,1.0,.8,'#b79cff',3.6,0,3.0-.9);box(pr,2.7,.08,.9,'#ffffff',3.6,1.0,2.1);col(L,2.25,1.65,4.95,2.55);
   bake(sh,false);bake(pr,true);
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('clothes')});
