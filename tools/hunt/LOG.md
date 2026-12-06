@@ -1,6 +1,6 @@
 # Hunt loop log (newest first)
 
-## Sun 6 Dec, 11:57 Vilnius
+## Sun 6 Dec, 11:41 Vilnius
 - Codex: round 32 done (6 finds); round 33 sent (Café row and jobs, Market Street, toy train and Castle hill, a friend's house; Mafia v3 recheck). Fix worker: batch 9 sent (12 small rows).
 - Fixed: beach tent no longer vanishes under a sleeping friend when the builder leaves; a full tent says so (no two in one spot); door 31 lets you into the club while carrying a pizza for someone else.
 - Triangles saved: none this pass. Fix list: 3 done, 64 open.
