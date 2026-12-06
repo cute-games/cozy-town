@@ -1375,8 +1375,6 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card.shopUI .shHd{margin-bottom:10px;flex:0 0 auto}
 /* the painted sign, two nails */
 #card.shopUI .shSign{flex:0 1 auto;margin-right:auto;min-width:0;background:radial-gradient(circle at 9px 50%,#fff8 2.5px,#0004 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 9px) 50%,#fff8 2.5px,#0004 3px,transparent 3.5px),var(--shc);color:#fff;border:3px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--soft);padding:6px 24px 7px;font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.18);transform-origin:50% -20px}
-#card.shopUI.ring .shSign{animation:shRing .8s ease-out}
-@keyframes shRing{0%{transform:rotate(0)}15%{transform:rotate(-5deg)}30%{transform:rotate(4deg)}45%{transform:rotate(-3deg)}60%{transform:rotate(2deg)}80%{transform:rotate(-1deg)}100%{transform:rotate(0)}}
 /* messages and the closed sign: one chip style */
 #card.shopUI .shMsg,#card.shopUI .shShut{background:var(--bad);color:#fff;font-weight:900;font-size:16px;padding:4px 12px;border-radius:999px;border:2px solid #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 var(--soft)}
 #card.shopUI .shMsg{display:none;max-width:40%}#card.shopUI .shMsg.on{display:inline-block;animation:shNo .45s ease-in-out}
@@ -1441,10 +1439,6 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 @keyframes shGot{0%{box-shadow:0 0 0 0 var(--shc),0 4px 0 var(--soft)}40%{box-shadow:0 0 0 6px var(--shc),0 4px 0 var(--soft)}100%{box-shadow:0 0 0 0 transparent,0 4px 0 var(--soft)}}
 @keyframes shGrow{0%{transform:scale(1)}40%{transform:scale(1.6)}100%{transform:scale(1)}}
 @keyframes shNo{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
-/* a buy: a little paper receipt curls up out of the tile */
-#card.shopUI .shRcpt{position:absolute;transform:translateX(-50%);background:#fffdf6;color:#3d2c5e;font:900 15px/1.2 var(--font);padding:4px 10px 8px;border-radius:3px 3px 0 0;box-shadow:0 2px 4px rgba(0,0,0,.25);pointer-events:none;z-index:3;white-space:nowrap;
-  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/10px 5px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/10px 5px repeat-x;animation:shRcpt 1.1s ease-out forwards}
-@keyframes shRcpt{0%{opacity:0;transform:translate(-50%,0)}20%{opacity:1;transform:translate(-50%,-100%)}80%{opacity:1;transform:translate(-50%,-140%) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-170%) rotate(-8deg)}}
 /* a sale: the coins rise up under the coin pill */
 #card.shopUI .shFloat{position:absolute;background:#1f9c5f;color:#fff;border:3px solid #fff;border-radius:999px;padding:2px 14px;font:900 22px/1.2 var(--font);box-shadow:0 3px 0 rgba(0,0,0,.35);pointer-events:none;animation:shFloat 1.3s ease-out forwards;z-index:3;white-space:nowrap}
 @keyframes shFloat{0%{opacity:1;transform:scale(.6)}12%{transform:scale(1.1)}20%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
@@ -1452,7 +1446,7 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card.shopUI .shTint{position:relative;display:inline-block;font-size:84px;line-height:1.1}#card.shopUI .shTintC{color:transparent}#card.shopUI .shTintE{position:absolute;left:0;top:0;filter:grayscale(1) brightness(1.25);mix-blend-mode:multiply}
 #card.shopUI .shOne .sw{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--line)!important}#card.shopUI .shOne .sw.on{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--shc)!important}#card.shopUI .shOne .shPic img{width:120px;height:120px}
 #card.shopUI .shOne .shOneT{width:220px;height:190px;margin:0 auto;cursor:default;padding:12px 8px 10px}#card.shopUI .shOne .shOneT>span:not(.shTint){font-weight:800}#card.shopUI .shOne .swrow{justify-content:center;margin-top:14px}
-@media (prefers-reduced-motion:reduce){#card.shopUI.ring .shSign,#card.shopUI .shRcpt,#card.shopUI .shFloat{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){#card.shopUI .shFly,#card.shopUI .shFloat{animation-duration:.01s}}
 @media (max-height:500px){#card.shopUI{padding:17px 12px 5px;border-radius:22px}#card.shopUI::before{height:8px}#card.shopUI::after{top:8px;height:6px;background-size:56px 6px}#card.shopUI .shHd{margin-bottom:6px}#card.shopUI .shSign{font-size:20px;padding:3px 20px 4px;border-radius:12px}
   #card.shopUI .x{width:40px;height:40px;font-size:19px}#card.shopUI .chip{height:36px;font-size:16px}#card.shopUI .shTabs2{margin-bottom:6px}#card.shopUI .shTb{flex-basis:112px;height:28px;font-size:13px;border-width:2px}
   #card.shopUI .shBody:not(.det) .shT{display:grid;grid-template-columns:50px 1fr;grid-template-rows:1fr auto;column-gap:5px;row-gap:3px;align-items:center;justify-items:start;padding:6px 6px 7px 4px;border-radius:14px;border-width:2px;text-align:left}
@@ -1463,3 +1457,44 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
   #card.shopUI .shFoot{flex-basis:32px;margin-top:3px;padding-top:3px}#card.shopUI .shFoot .btn:not(.shArr){min-height:30px;font-size:14px;padding:2px 12px}#card.shopUI .shArr{width:32px;height:32px;font-size:22px}#card.shopUI .shArr::after{inset:-6px}#card.shopUI .shTabs2{flex-basis:28px}
   #card.shopUI .shMsg,#card.shopUI .shShut{font-size:13px;padding:2px 10px}#card.shopUI .shClk{width:15px;height:15px}
   #card.shopUI .shOne .shOneT{width:170px;height:120px;padding:6px}#card.shopUI .shTint{font-size:56px}#card.shopUI .shOne .swrow{margin-top:6px}#card.shopUI .shOne .row{margin-top:8px}}
+/* UI SHOPS round 8 (6 Dec): a fixed picture box over the name; emoji on a soft round plate; boards for the whole height with a front edge and
+   a shadow; one disabled look (fade + one corner badge: lock or coin); one owned mark (×N or ✓); the style chip; the colour view on its board;
+   the coin that flies to the coin pill; game messages wait while a shop is open */
+#card.shopUI .shT{padding:6px 4px 6px;gap:3px;justify-content:flex-start}
+#card.shopUI .shPic{flex:0 0 48px;height:48px;width:100%;overflow:hidden;margin-top:8px}
+#card.shopUI .shPic img{width:auto;height:auto;max-width:72px;max-height:48px}
+#card.shopUI .shT .pr{margin-top:auto}
+#card.shopUI .shPic .em{width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--shc) 15%,var(--paper));display:flex;align-items:center;justify-content:center;font-size:34px}
+#card.shopUI .shNm{font-size:14px;height:2.3em;flex:0 0 auto}
+#card.shopUI .shTabs2.none{flex-basis:38px;height:38px;border-radius:0;opacity:1;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--shc) 45%,transparent) 0 12px,transparent 12px 20px) 0 50%/100% 6px no-repeat}
+#card.shopUI .shBody{--bd:var(--plank);background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--th) + 1px),color-mix(in srgb,var(--bd) 60%,#fff) calc(var(--th) + 1px) calc(var(--th) + 3px),var(--bd) calc(var(--th) + 3px) calc(var(--th) + var(--gp) - 3px),color-mix(in srgb,var(--bd) 70%,#000) calc(var(--th) + var(--gp) - 3px) calc(var(--th) + var(--gp) - 1px),rgba(0,0,0,.12) calc(var(--th) + var(--gp) - 1px) calc(var(--th) + var(--gp))) 0 var(--pt,6px)/100% calc(var(--th) + var(--gp)),var(--wall)}   /* (boards for the whole height, with a light front edge and a shadow) */
+#card.shopUI .shPage{background:none}
+#card.shopUI .shT.shNo{outline:none}
+#card.shopUI .shT.poor:not(.lk)::after{content:'🪙';position:absolute;top:5px;left:6px;height:22px;line-height:18px;font-size:13px;background:#fff;border:2px solid #3d2c5e;border-radius:9px;padding:0 4px;z-index:1;box-shadow:0 2px 0 var(--soft)}
+#card.shopUI.shut .shT.poor:not(.lk)::after{content:'🔒';background:#3d2c5e;border-color:#fff;line-height:18px;padding:0 6px}
+#card.shopUI .shT[disabled] .pr{background-color:var(--shc);color:#fff;border:0;font-size:inherit}
+#card.shopUI .shAlt{top:auto;bottom:64px;right:6px;display:inline-flex;align-items:center;gap:3px;padding:0 6px 0 5px}
+#card.shopUI .shTwo{position:relative;width:11px;height:11px;border:2px solid currentColor;border-radius:2px;margin-right:3px}#card.shopUI .shTwo::after{content:'';position:absolute;left:3px;top:3px;width:9px;height:9px;border:2px solid currentColor;border-radius:2px;background:var(--paper)}
+#card.shopUI .shAlt[disabled] .shTwo::after{background:var(--shc)}
+#card.shopUI .shCnt{position:absolute;bottom:64px;left:6px;z-index:2;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 6px 0 3px;border-radius:999px;border:2px solid var(--shc);background:var(--paper);color:var(--ink);font:900 12px/1 var(--font)}
+#card.shopUI .shCnt i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+#card.shopUI .shGrp.pk .shVar{top:auto;bottom:64px;right:6px;left:auto}
+#card.shopUI .shBack{background:var(--paper2);color:var(--ink);border-color:color-mix(in srgb,var(--ink) 55%,transparent)}
+#card.shopUI .shArr[disabled]{background:transparent;color:color-mix(in srgb,var(--ink) 55%,transparent);border:2px solid color-mix(in srgb,var(--ink) 45%,transparent);box-shadow:none;opacity:1}
+#card.shopUI .shBody.det{background:var(--wall)}
+#card.shopUI .shOne .shOneT{position:relative;height:auto;min-height:190px;overflow:visible}
+#card.shopUI .shOne .shOneT::after{content:'';position:absolute;left:-70px;right:-70px;bottom:-15px;height:11px;border-radius:2px;background:linear-gradient(color-mix(in srgb,var(--plank) 60%,#fff) 0 2px,var(--plank) 2px 8px,color-mix(in srgb,var(--plank) 70%,#000) 8px 10px,rgba(0,0,0,.12) 10px)}   /* (the item stands on a board in front of the shop's wall) */
+#card.shopUI .shOne .shPic{flex-basis:120px;height:120px;margin-top:0}#card.shopUI .shOne .shPic img{max-width:150px;max-height:120px}
+#card.shopUI .shOne .swrow{margin-top:26px}
+#card.shopUI .shOne .sw,#card.shopUI .shOne .sw.on{outline:none;transform:none;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)!important}
+#card.shopUI .shOne .sw.on{box-shadow:0 0 0 1.5px var(--line),0 0 0 6px var(--ink)!important}
+#card.shopUI .shHd,#card.shopUI .shTabs2{position:relative;z-index:3}
+#card.shopUI .shFly{position:absolute;z-index:2;background:var(--paper);color:var(--ink);border:2px solid var(--shc);border-radius:999px;padding:2px 10px;font:900 16px/1.2 var(--font);white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 var(--soft);transform:translate(-50%,-50%)}
+body:has(#panel:not([hidden]) #card.shopUI) #toast{visibility:hidden!important}   /* (game messages wait while a shop is open, as in the furniture magazine) */
+@media (max-height:500px){#card.shopUI .shBody:not(.det) .shT{padding:6px 6px 7px 4px}#card.shopUI .shBody:not(.det) .shPic{flex:none;margin-top:0;height:100%;width:50px}
+  #card.shopUI .shPic .em{width:44px;height:44px;font-size:28px}#card.shopUI .shPic img{max-width:50px;max-height:50px}
+  #card.shopUI .shTabs2.none{flex-basis:28px;height:28px}#card.shopUI .shT .pr{font-size:15px}
+  #card.shopUI .shAlt{top:3px;bottom:auto;right:4px;height:20px}#card.shopUI .shGrp.hv>.shT .have{right:44px}#card.shopUI .shCnt{bottom:5px;left:4px;height:20px;font-size:11px}#card.shopUI .shGrp.pk .shVar{bottom:5px;right:4px}
+  #card.shopUI .shT.poor:not(.lk)::after{top:3px;left:3px;height:18px;line-height:14px;font-size:12px}
+  #card.shopUI .shOne{padding-top:2px}#card.shopUI .shOne .shOneT{min-height:104px;width:170px;padding:4px 6px}#card.shopUI .shOne .shPic{flex-basis:52px;height:52px}#card.shopUI .shOne .shPic img{max-width:70px;max-height:52px}#card.shopUI .shOne .swrow{margin-top:18px;gap:12px}#card.shopUI .shOne .sw{width:36px;height:36px}
+  #card.shopUI .shOne .shOneT::after{bottom:-12px;height:8px}}

@@ -50,7 +50,7 @@ let CLO={sel:null,col:null,ni:null};
 /* the clothes that come in colours: hats and glasses (one bought per colour) and the colour packs ("6 new sweater colors": one buy unlocks them
    all for the mirror). A New in! single colour is not a tile of its own: it is a swatch in its item's view (hat/glasses: the same item; a
    sweater, pants or shoes colour: that slot's pack), bought with the same nbuy button as before */
-const CLO_PACK={top:'sweaters',bottom:'pants',shoes:'shoes'};
+const CLO_PACK={top:'sweaters',bottom:'pants',shoes:'shoes'};const CLO_PACKN={sweaters:'Sweater colours',pants:'Pants colours',shoes:'Shoe colours'};   /* (the packs' short names on the shop tile) */
 function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
   /* (UI SHOPS, 6 Dec: in the shared shop frame, no hint lines; hats and glasses as little 3D pictures of their own models, tinted live) */
   const NI=NEWIN_SHOPS.clothes?newIn('clothes'):[],niOf=k=>NI.map((it,i)=>({it,i})).filter(x=>x.it&&(x.it.kind==='hat'?x.it.k===k:x.it.kind==='col'&&CLO_PACK[x.it.k]===k));
@@ -58,17 +58,18 @@ function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
   let detail='',back,right='',G=[];if(CLO.sel){const k=CLO.sel,C=CLOTHES[k],hg=!!(C.hat||C.gl),have=hg?variants(k).map(v=>v.c):[],V=niOf(k);
     if(CLO.ni!=null&&!V.some(x=>x.i===CLO.ni))CLO.ni=null;const nv=CLO.ni!=null?V.find(x=>x.i===CLO.ni):null,p=nv?niP(nv.it):C.p,col=nv?nv.it.c:CLO.col,img=hg?pic(k,col):'';
     const sw=hg?C.cols.map(c=>`<button class="sw ${c===CLO.col&&!nv?'on':''}" style="background:${c}" data-a="clocol:${c}" aria-label="Color">${have.includes(c)?'✔':''}</button>`).join('')
-      :`<button class="sw ${nv?'':'on'}" style="background:conic-gradient(${C.cols.join(',')},${C.cols[0]})" data-a="clopack" aria-label="All ${C.cols.length} colours"><i class="shStar">★</i></button>`;   /* (a pack: one swatch made of the colours it unlocks) */
-    detail=`<div class="it shT shOneT"><span class="shPic">${img?`<img src="${img}" alt="">`:nv&&!hg?`<span class="em" style="color:transparent;text-shadow:0 0 0 ${nv.it.c}">${C.i}</span>`:`<span class="em">${C.i}</span>`}</span><span class="shNm">${nv?esc(shopNewNm(nv.it)):C.n}</span><span class="pr">${p} 🪙</span></div>
-      <div class="swrow">${sw}${V.map(x=>`<button class="sw ${nv&&nv.i===x.i?'on':''}" style="background:${x.it.c}" data-a="clonew:${x.i}" aria-label="${colName(x.it.c)}"><i class="shNw"></i></button>`).join('')}</div>`;
+      :`<button class="sw ${nv?'':'on'}" style="background:conic-gradient(${C.cols.join(',')},${C.cols[0]})" data-a="clopack" aria-label="All ${C.cols.length} colours"></button>`;   /* (a pack: one swatch made of the colours it unlocks) */
+    detail=`<div class="it shT shOneT"><span class="shPic">${img?`<img src="${img}" alt="">`:nv&&!hg?`<span class="em" style="color:transparent;text-shadow:0 0 0 ${nv.it.c}">${C.i}</span>`:`<span class="em">${C.i}</span>`}</span><span class="shNm">${nv?esc(shopNewNm(nv.it)):CLO_PACKN[k]||C.n}</span><span class="pr">${p} 🪙</span></div>
+      <div class="swrow">${sw}${V.map(x=>`<button class="sw ${nv&&nv.i===x.i?'on':''}" style="background:${x.it.c}" data-a="clonew:${x.i}" aria-label="${colName(x.it.c)}"></button>`).join('')}</div>`;
     const mine=nv?false:hg?have.includes(CLO.col):owns(k);
     back='cloback';right=mine?'<button class="btn shAct" disabled>✔ You have it</button>':`<button class="btn shAct" data-a="${nv?'nbuy:clothes:'+nv.i:hg?'clobuy':'cloth:'+k}" ${S.coins<p?'disabled':''}>Buy · ${p} 🪙</button>`;}
   else{const L=Object.entries(CLOTHES).filter(([k,c])=>(!c.oct||HOL.cur==='halloween'||owns(k))&&(!c.gift||owns(k))),kind=c=>c.hat?0:c.gl?1:c.oct||c.gift?3:2,has=k=>L.some(([q])=>q===k);
     G=[['Hats',[]],['Glasses',[]],['Clothes',[]],['Costumes',[]]];
     NI.forEach((it,i)=>{if(it&&!(it.kind==='hat'?has(it.k):it.kind==='col'&&has(CLO_PACK[it.k])))G[it.kind==='col'?2:CLOTHES[it.k]&&CLOTHES[it.k].gl?1:0][1].push(shopNewTile('clothes',it,i));});
     for(const [k,c] of L){const hg=!!(c.hat||c.gl),pack=!hg&&!!c.cols,n=hg?variants(k).length:0,mine=!hg&&owns(k),V=niOf(k);
-      const T=shopTile({a:pack?'clopick:'+k:'cloth:'+k,img:pic(k),i:c.i,n:c.n,pr:mine?'✔ Yours':c.p+' 🪙',p:mine?null:c.p,have:n?'×'+n:''});
-      G[kind(c)][1].push(V.length?`<div class="shGrp${n?' hv':''}">${T}<span class="shVar" aria-hidden="true"><i style="background:${V[0].it.c}"></i>+${V.length}</span></div>`:T);}   /* (its New in! colours: a mark on the tile; the tile opens the view) */
+      const T=shopTile({a:pack?'clopick:'+k:'cloth:'+k,img:pic(k),i:c.i,n:pack?CLO_PACKN[k]:c.n,t:c.n,pr:c.p+' 🪙',p:mine?null:c.p,have:n?'×'+n:mine?'✓':''});   /* (owned: ×N for hats and glasses, ✓ for one-off things) */
+      const cnt=pack?`<span class="shCnt" aria-label="${c.cols.length} colours"><i style="background:conic-gradient(${c.cols.join(',')},${c.cols[0]})"></i>${c.cols.length}</span>`:'';   /* (a pack: how many colours, as a small chip) */
+      G[kind(c)][1].push(V.length||cnt?`<div class="shGrp${n||mine?' hv':''}${pack?' pk':''}">${T}${cnt}${V.length?`<span class="shVar" aria-hidden="true"><i style="background:${V[0].it.c}"></i>+${V.length}</span>`:''}</div>`:T);}   /* (its New in! colours: a mark on the tile; the tile opens the view) */
     if(HOL.cur==='halloween')G.unshift(G.pop());G=G.filter(g=>g[1].length);}
   shopFrame('clothes','Clothes Shop',G,{shut:'clothes',detail,back,right,onClose:()=>{CLO.sel=null;CLO.ni=null;}});}
 const TASKS=[
