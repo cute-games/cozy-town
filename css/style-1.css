@@ -1210,3 +1210,6 @@ body.mfGame #mfBanner,body.mfGame #mfBanner.show{white-space:normal;text-overflo
 #mfHud .mfTop{gap:12px}
 body.mfGame .mfB b{font-size:14px}
 @media (max-height:500px) and (orientation:landscape){body.mfGame .mfB b{font-size:12px}}
+#mfLids .ms{top:auto;bottom:auto;top:24%;left:auto;right:7%;transform:none;font-size:38px;animation:mfMsS 1.6s ease-out forwards}
+body.mfGame.mfNight .mfB{display:none}
+@media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:62px;height:62px}#mfLids .sheep .tp{font-size:15px}}

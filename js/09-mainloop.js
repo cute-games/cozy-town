@@ -4588,7 +4588,6 @@ function mfChat(v){if(!v)return;const add=(who,n,pi,tgt)=>{const key=who+'|'+n;i
     const txt=mfPhrase(pi,tgt,v);if(!txt)return;MF.log.push({who:s.nm,txt,ghost:!s.al,t:performance.now()});if(MF.log.length>40)MF.log.shift();
     if(tgt&&v.ph==='day'){const c=Math.floor(pi/100);if(c===0)MF.arrow={a:v.seats.indexOf(s),b:v.seats.findIndex(x=>x.k===tgt),t:performance.now()};if(c<=1)MF.react={k:tgt,t:performance.now(),e:c===0?['😱','😱','🙀'][pi%3]:['😊','🥹','😌'][pi%3]};}   /* the accused gasps, the defended smiles */
     if(!s.b&&tgt&&Math.floor(pi/100)===0)MF.hacc.push([v.d,tgt,pi%100===12?3:pi%100===13?-3:1]);   /* the regulars listen to real players too */
-    if(s.b){const bi=MF_BOTS.findIndex(b=>b[0]===s.nm),q=MF.npcPos&&MF.npcPos[bi];if(q&&q.p)q.p.wave=1.2;}   /* a regular waves a hand while talking */
     const i=v.seats.indexOf(s);MF.bubbles=MF.bubbles.filter(b=>b.i!==i);MF.bubbles.push({i,txt,t:performance.now()});if(MF.bubbles.length>3)MF.bubbles.shift();   /* one bubble per seat, 3 at most */if(who!==mfMe())SFX.talk();};
   for(const b of v.bc)add(b[1],'b'+b[0],b[2],b[3]);
   for(const s of v.seats){if(s.b)continue;const c=s.k===mfMe()?MF.mine.c:s.k===v.host?((MP.peers.get(v.host)||{}).mf||{}).c:((MP.peers.get(s.k)||{}).mf||{}).c;if(Array.isArray(c))for(const m of c)if(Array.isArray(m))add(s.k,m[0],m[1],m[2]);}}
@@ -4695,9 +4694,9 @@ function mfShutEyes(keys){const L=LOC.mafia;if(!L)return;const want=new Set(keys
   const lid=(p,on)=>{if(!p||!p.head)return;let g=p.head.userData.mfLid;if(!g&&on){g=new THREE.Group();const sk=p.skin||'#f2c4a0';for(const x of[-.11,.11]){const b=new THREE.Mesh(new THREE.BoxGeometry(.11,.135,.016),mat(sk));b.position.set(x,.23,.238);g.add(b);const l=new THREE.Mesh(new THREE.BoxGeometry(.085,.016,.01),mat('#1d1622'));l.position.set(x,.212,.249);g.add(l);}p.head.add(g);p.head.userData.mfLid=g;}if(g)g.visible=on;};
   if(L.npc)L.npc.forEach((p,i)=>lid(p,want.has('b'+i)));
   for(const a of MP.peers.values())if(a.av)lid(a.av,want.has(a.peer));}
-function mfPlay(v){const on=mfGameOn(v);document.body.classList.toggle('mfGame',on);
-  for(const q of PET_ACTORS)if(q.g){if(on&&q.loc==='mafia'){q.g.visible=false;q.mfHid=1;}else if(q.mfHid){q.g.visible=true;q.mfHid=0;}}   /* your pets wait out of view while you play */
-  for(const a of MP.peers.values()){if(a.av)a.av.root.children.forEach(c=>{if(c.userData&&c.userData.txt!=null)c.visible=!(on&&a.loc==='mafia');});if(on&&a.loc==='mafia'&&a.pets)for(const q of a.pets)if(q.g)q.g.visible=false;}   /* a friend's floating name and pets: out of the way while you play */   /* a friend's floating name: the game shows its own tag */
+function mfPlay(v){const on=mfGameOn(v);document.body.classList.toggle('mfGame',on);const hp=on||!!(v&&v.ph==='gather'&&v.seats.some(s=>s.k===mfMe()));   /* the gathering too: pets and their tags out of the way */
+  for(const q of PET_ACTORS)if(q.g){if(hp&&q.loc==='mafia'){q.g.visible=false;q.mfHid=1;}else if(q.mfHid){q.g.visible=true;q.mfHid=0;}}   /* your pets wait out of view while you play */
+  for(const a of MP.peers.values()){if(a.av)a.av.root.children.forEach(c=>{if(c.userData&&c.userData.txt!=null)c.visible=!(hp&&a.loc==='mafia');});if(hp&&a.loc==='mafia'&&a.pets)for(const q of a.pets)if(q.g)q.g.visible=false;}   /* a friend's floating name and pets: out of the way while you play */   /* a friend's floating name: the game shows its own tag */
   if(!on){if($('mfHud')||$('mfTags'))mfPlayOff();document.body.classList.remove('mfSleep');return;}
   if(document.pointerLockElement)document.exitPointerLock();   /* the mouse is for tapping people now */
   const me=v.seats.find(s=>s.k===mfMe()),ph=v.ph,L=LOC.mafia,now=realMs(),left=Math.max(0,Math.ceil((v.t-now)/1000)),R=me.r&&MF_ROLES[me.r],ghost=!me.al;
@@ -4715,6 +4714,8 @@ function mfPlay(v){const on=mfGameOn(v);document.body.classList.toggle('mfGame',
     let tip='';
     if(ph==='night')tip=ghost?'👻 Ghost: watch':me.r==='t'?'😴 Eyes closed':MF.act.np?'✅ Done':me.r==='m'?'👆 Tap who to catch':me.r==='d'?'👆 Tap who to protect':'👆 Tap who to check';
     else if(ph==='day')tip=MF.ui.need!=null?'👆 Tap who to accuse':ghost?'👻 You\'re out: say Boo!':MF.act.rd?'✅ Waiting…':'Talk!';
+    else if(ph==='verdict')tip='⚖️ The verdict';
+    else if(ph==='dawn')tip='🌅 Morning news';
     else if(ph==='vote')tip=ghost?'👻 Ghost: watch':MF.act.vt?'✅ Voted':'👆 Tap who to vote out';
     if(R)tip=`<span class="mfRole" style="color:${R.c}">${ph==='roles'?'Your role: ':''}${R.i} ${R.n}</span>`+(tip?' · '+tip:'');   /* your role always shows in the pill */
     let btns='';
