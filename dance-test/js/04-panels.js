@@ -109,11 +109,11 @@ ACT.pdress=msg=>{const p=PT;if(!p)return;const d=p.d,o=petOutfit(d),own=Object.k
     <p class="line">${typeof msg==='string'&&msg?esc(msg):st>=5?esc(d.name)+' looks AMAZING! ✨':'What should '+esc(d.name)+' wear? Fill all 4 spots!'}</p>
     <div class="slots">${slots}</div><p class="pstyle">Style ${starRow(st)}</p>
     ${own.length?`<div class="row">${own.map(k=>`<button class="btn lilac" data-a="pwear:${k}">${ACCS[k].i} ${ACCS[k].n}${S.bag[k]>1?' ×'+S.bag[k]:''}</button>`).join('')}</div>`:'<p class="note">The 🐾 Pet Shop sells hats, crowns, bow ties, glasses, capes and wings!</p>'}
-    <div class="row"><button class="btn white" data-a="pback">Back</button></div>`,{bottom:!pdressSide(),side:pdressSide(),cls:'pdress',onClose:petBye});if(pdressSide())pdressLook(p);};
+    <div class="row"><button class="btn white" data-a="pback">Back</button></div>`,{bottom:!pdressSide(),side:pdressSide(),cls:'pdress',onClose:petBye});};
 const pdressSide=()=>innerHeight<=500&&innerWidth>innerHeight;
-function pdressLook(p){if(P.sit||P.ride||CUT)return;const dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz),c=boxOf($('card'));if(!c||d<.25)return;const v=new THREE.Vector3();if(p.m.head){p.m.head.getWorldPosition(v);v.project(camera);const x=(v.x+1)*innerWidth/2,y=(1-v.y)*innerHeight/2;if(v.z<1&&x>65&&x<c.left-65&&y>65&&y<innerHeight-65)return;}
-  if(p.lk0==null)p.lk0=P.pitch;const f=Math.tan(camera.fov*Math.PI/360);P.yaw=Math.atan2(-dx,-dz)+Math.atan((c.left/innerWidth-1)*camera.aspect*f);
-  P.pitch=clamp(Math.atan2(p.g.position.y+petTagY(petKind(p.d))*.8-camera.position.y,d),-1.2,.3);}
+function pdressLook(p){if(P.sit||P.ride||CUT)return 0;const c=boxOf($('card'));if(!c)return 0;const v=new THREE.Vector3();if(p.m.head)p.m.head.getWorldPosition(v);else v.set(p.x,p.g.position.y+petTagY(petKind(p.d))*.8,p.z);
+  const dx=v.x-P.x,dz=v.z-P.z;if(p.lk0==null)p.lk0=P.pitch;P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2(v.y+.14-camera.position.y,Math.hypot(dx,dz));
+  return (1-c.left/innerWidth)*camera.getFilmWidth()*camera.aspect*Math.tan(camera.fov*Math.PI/360);}   /* aim at the hat, then shift the lens so it is centred in the open part of the screen */
 ACT.pwear=k=>{const p=PT;if(!p||!S.bag[k]||!ACCS[k])return;const d=p.d,o=petOutfit(d),sl=ACCS[k].s;if(o[sl])S.bag[o[sl]]=(S.bag[o[sl]]||0)+1;S.bag[k]--;o[sl]=k;addOutfit(p.m,d);SFX.pet();floatText('✨',p.x,1.1,p.z,{h:.55});qEvent('dress');
   change();ACT.pdress(d.name+' looks so cute in the '+ACCS[k].n.toLowerCase()+'!');};
 ACT.poff=sl=>{const p=PT;if(!p)return;const d=p.d,o=petOutfit(d);const list=sl?[sl]:PSLOTS.map(x=>x[0]);let any=false;for(const x of list)if(o[x]){S.bag[o[x]]=(S.bag[o[x]]||0)+1;delete o[x];any=true;}

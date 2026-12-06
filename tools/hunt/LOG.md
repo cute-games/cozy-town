@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 15:45 Vilnius
+- Codex: round 35 still working (left alone). Fix worker: batch 11 done and taken (all 8); batch 12 sent.
+- Fixed: Clothes Shop folded item clear of the wall, library visitors talk about books, friends no longer walk through the Christmas gifts, Dress up keeps the pet's head in view on a sideways phone, horse way home found 10x faster.
+- Triangles saved: classroom and library furniture out of view is skipped (no new pieces); batch 12 does the same for Market, cafés, vet, Toy Store, club.
+- Open: stair tops in home, vet and apartments still face a wall; your choices on bowl rule and flower stands; main chat: darts two players on one board, Mafia ghost "Vote time!", tied night picks.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120618; quick kit: no new fails vs main; split check PASS)
+
 ## Sun 6 Dec, 14:55 Vilnius
 - Codex: round 34 done (5 finds, all 10 rechecks PASS); round 35 sent. Fix worker: batch 11 sent (8 rows).
 - Fixed: vet booking on the phone now shows a time a friend just took, and a check-up that has started can't be cancelled (no more free slot + charge). Main's new darts and Mafia merged in.

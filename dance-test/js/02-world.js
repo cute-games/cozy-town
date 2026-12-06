@@ -1736,7 +1736,7 @@ function buildClothesShop(){
   for(const [x,z,lk] of [[-4.6,.6,{skin:'#f3e6f0',hair:'#f3e6f0',style:'short',top:'#ff7aa8',bottom:'#7cc8ff',shoes:'#ffffff',dress:true,hat:'flowers'}],[3.2,.9,{skin:'#f3e6f0',hair:'#f3e6f0',style:'short',top:'#5fd4b0',bottom:'#2e2347',shoes:'#ff6b6b',hat:'cap',glasses:'sunglasses'}]]){
     const p=makePerson(lk);p.root.position.set(L.ox+x,0,L.oz+z);p.root.rotation.y=Math.PI*.15*(x<0?1:-1);bakePerson(p);L.g.parent.add(p.root);p.root.userData.loc='clothes';L.manq=(L.manq||[]).concat(p.root);colC(L,x,z,.4);}
   cyl(pr,.04,.05,1.7,'#c98f5e',-5.3,0,3.3,{seg:6});for(const [y,c] of [[1.75,'#ff6b6b'],[1.45,'#7cc8ff'],[1.15,'#ffd45c']])sph(pr,.14,c,-5.3+.12,y,3.3,{s:[1,.6,1],ws:10,hs:6,ol:.012});colC(L,-5.3,3.3,.35);
-  box(pr,1.6,.5,.45,'#ffffff',-5.6,0,-1.6);for(let i=0;i<4;i++)box(pr,.16,.1,.28,['#ff7aa8','#ffffff','#ffd45c','#7cc8ff'][i],-6.1+i*.33,.5,-1.6,{ol:.01});col(L,-6,-1.85,-4.8,-1.35);
+  box(pr,1.6,.5,.45,'#ffffff',-5.6,0,-1.6);for(let i=0;i<4;i++)box(pr,.16,.1,.28,['#ff7aa8','#ffffff','#ffd45c','#7cc8ff'][i],-5.9+i*.27,.5,-1.6,{ol:.01});col(L,-6,-1.85,-4.8,-1.35);
   box(pr,2.6,1.0,.8,'#b79cff',3.6,0,3.0-.9);box(pr,2.7,.08,.9,'#ffffff',3.6,1.0,2.1);col(L,2.25,1.65,4.95,2.55);
   bake(sh,false);bake(pr,true);
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('clothes')});
@@ -1840,7 +1840,7 @@ function buildLibrary(){const {L,sh,pr}=room('library',1300,'#e8f0ff','dark');
   box(pr,2.0,.9,.7,'#a8714a',4.4,0,2.0);box(pr,2.1,.06,.8,'#c98f5e',4.4,.9,2.0);col(L,3.35,1.6,5.45,2.4);
   const b1=signPlane('📚 Library: shh, we are reading!',4.6,.5,'#5fa8ff','#ffffff');b1.position.set(0,2.75,-4.42);L.g.add(b1);
   for(const [x,z] of [[-3.7,-3.4],[-1.2,-3.4],[1.3,-3.4],[3.8,-3.4],[-4.9,-1.5],[4.9,-1.5],[-4.9,1.2],[4.9,1.2]])inter(L,{x,z,r:1.6,icon:'📖',label:'Read a book',act:readBook});
-  bake(sh,false);bake(pr,true);return L;}
+  bake(sh,false);bake(pr,true,0,null,1.5);return L;}
 /* 🏫 the school: you walk into a hallway with three classrooms (📐 Math, 📖 English, 🏛️ History) */
 const SUBJ={math:{n:'Math',i:'📐',ox:2200,wall:'#e6f3ff',c:'#5fa8ff',x:-3.8,pos:'left',board:'2 + 3 = 5      7 − 4 = 3      3 × 2 = 6'},
   english:{n:'English',i:'📖',ox:2300,wall:'#ffeaf3',c:'#ff7aa8',x:0,pos:'middle',board:'Aa  Bb  Cc      cat · dog · sun'},
@@ -1887,7 +1887,7 @@ function buildClassrooms(){const glass=toon({color:'#9fd4f2',emissive:new THREE.
     const b=signPlane('🏰 Knights & castles',2.0,.5,'#fff6c8','#3d2c5e');b.position.set(-5.95,1.5,-2.5);b.rotation.y=Math.PI/2;L.g.add(b);}
   inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Back to the hallway',act:()=>leaveClass(id)});
   inter(L,{x:0,z:-1.85,r:1.7,icon:()=>tcHere(id)?'📚':'🪑',label:()=>tcHere(id)?'Sit down and start the lesson!':"The teacher's desk",pri:()=>tcHere(id),act:()=>tcDesk(id)});
-  L.kids=null;bake(sh,false);bake(pr,true);}}
+  L.kids=null;bake(sh,false);bake(pr,true,0,null,1);}}
 function buildFireStation(){const {L,sh,pr}=room('fire',1500,'#f6dcd6','concrete');
   fireTruck(pr,-2.6,-.9,0);col(L,-3.7,-3.6,-1.5,1.85);
   cyl(pr,.07,.07,3.3,'#e6e6ef',3.8,0,-2.6,{seg:10,ol:.012});const ring=new THREE.Mesh(new THREE.TorusGeometry(.4,.06,6,20),mat('#2e2347'));ring.rotation.x=Math.PI/2;ring.position.set(3.8,3.28,-2.6);pr.add(ring);colC(L,3.8,-2.6,.2);
