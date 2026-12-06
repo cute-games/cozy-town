@@ -1198,3 +1198,6 @@ body.mfGame #mfBanner,body.mfGame #mfBanner.show{white-space:normal;text-overflo
 #mfLids .aw u{animation:none}
 #mfTags .mfTag.edge.on em,#mfTags .mfTag.edge.can.on em{background:#ff3d52;color:#fff}
 #mfHud .mfNote{font-size:13px;padding:5px 9px;top:64px;max-width:200px}
+#mfRev{background:rgba(10,5,14,.95)}
+#mfTags .mfTag.edge em{max-width:180px}
+#mfHud .mfTop{gap:12px}
