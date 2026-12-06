@@ -1939,6 +1939,7 @@ function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
   if(loc==='city')for(let i=0;i<LOC.city.swings.length;i++)if(P.ride?.kind!=='swing'||P.ride.i!==i){const s=LOC.city.swings[i];s.rotation.x=lerp(s.rotation.x,0,Math.min(1,dt*8));}
   for(const a of MP.peers.values()){if(!a.av)continue;let sp=peerSpot(a);const vis=!!sp,lie=vis&&!!a.zz;a.av.root.visible=vis;if(lie)sp=mpBedSpot(a,sp);if(sp){a.tx=sp[0];a.tz=sp[1];a.ry=sp[2];}
     const d=Math.hypot(a.tx-a.x,a.tz-a.z);if(d>8||lie!==!!a.lie){a.x=a.tx;a.z=a.tz;}else{const k=Math.min(1,dt*8);a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;}
+    if(vis&&loc==='city'&&a.loc==='city'&&HOL.cur==='xmas'&&Math.abs(a.x+18)<4&&Math.abs(a.z+13)<4)for(const c of HOL.cols)if(c.gift){const q=pushOut(a.x,a.z,.3,c);if(q)[a.x,a.z]=q;}
     mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);hsPeer(a,vis,dt);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&!(DANCE.res&&a.peer===DANCE.partner)&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
     if(a.bub){a.bubT-=dt;if(a.bubT<=0){a.av.root.remove(a.bub);a.bub=null;}}}clawWatch(dt);}
 /* 🦘🐾🛏️💤 more of a friend shows up (optional presence fields: old versions ignore them, and friends on old versions just don't send them):
