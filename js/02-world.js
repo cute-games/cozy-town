@@ -2197,7 +2197,8 @@ function buildFarm(L){const T0=performance.now();FARM.L=L;L.bounds.x1=Math.min(L
     q.forEach((t,i)=>{const o=i*9;const tri=[[t[0],t[1]],[t[2],t[3]],[t[4],t[5]]];const cw=(tri[1][0]-tri[0][0])*(tri[2][1]-tri[0][1])-(tri[1][1]-tri[0][1])*(tri[2][0]-tri[0][0])>0;if(cw){const s2=tri[1];tri[1]=tri[2];tri[2]=s2;}
       tri.forEach(([x,z],j)=>{P[o+j*3]=x;P[o+j*3+1]=y+(t[7]?.004*t[7]:0);P[o+j*3+2]=z;N[o+j*3+1]=1;C[o+j*3]=t[6].r;C[o+j*3+1]=t[6].g;C[o+j*3+2]=t[6].b;});});
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.computeBoundingSphere();
-    const m=TOONVC.clone();m.polygonOffset=true;m.polygonOffsetFactor=-1-li;m.polygonOffsetUnits=-2-2*li;m.onBeforeCompile=TOONVC.onBeforeCompile;const me=new THREE.Mesh(g,m);me.receiveShadow=true;me.userData.keep=1;L.g.add(me);FARM.ground.push(me);});
+    const m=TOONVC.clone();m.polygonOffset=true;m.polygonOffsetFactor=-1-li;m.polygonOffsetUnits=-2-2*li;m.onBeforeCompile=TOONVC.onBeforeCompile;const me=new THREE.Mesh(g,m);me.receiveShadow=true;me.userData.keep=1;L.g.add(me);FARM.ground.push(me);
+    const spans=[],v=new THREE.Vector3();for(let start=0;start<n;start+=192){const box=new THREE.Box3(),end=Math.min(start+192,n);for(let i=start;i<end;i++)box.expandByPoint(v.fromBufferAttribute(g.attributes.position,i));spans.push({box,start,end});}clipDrawRanges(me,spans);});
   /* the forest belt on the map: the trees taken out vanish, the moved ones move */
   for(const t of mapTrees()){const mv=FARMD.mv.find(q=>Math.abs(q[0]-t[0])<.6&&Math.abs(q[1]-t[1])<.6);if(mv){t[0]=mv[2];t[1]=mv[3];}else if(FARMD.del.some(q=>Math.abs(q[0]-t[0])<.6&&Math.abs(q[1]-t[1])<.6))t[2]=0;
     if(t[2]&&farmZone(t[0],t[1]))farmCol(L,{cx:t[0],cz:t[1],cr:.45});}
