@@ -501,3 +501,16 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r41 Mafia (2 games) | no new finds | - | main chat |
 | r41 stairs table | still wall-facing tops (home, vet, flats, friend's house) | - | main chat |
 | r41 lag | far hills lower halves under the grass | - | CUT (-9,072 tris, LAG.md) |
+
+## Pass 7 Dec ~01:20 Vilnius (stamp 2026120628)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r42 rechecks (build 2026120627) | r41 C01 lesson horse, B01 café glass, B03 mannequin: PASS | - | noted |
+| r42 B01 far hills: snowy slopes darker after the half-hill cut | yes: `bake` measured the snow weight from the half ball's own bottom (`boundingBox.min.y`) | 2 (my regression) | FIXED (`sph` top: `userData.snowLow=-r`, `bake` uses it: the same weight per point as the whole ball, checked on the baked mesh: same 167 weight/height pairs) |
+| r42 C01 saved two-room Designer order: no way to Room 2 while decorating | yes: the wall door is an `inter` target, no targets while `DECO.on` | 2 | FIXED (`renderBar`: Room 2 ➡️ / ⬅️ Room 1 button for `dsTwo()`, `dsGoRoom(...,renderBar)`; Finished text names the button) |
+| r42 A01 apartment floor many small draws (148 -> 106 with batching) | yes | 1 (lag) | FIXLIST |
+| r42 B02 Pizzeria oven mouth stands off the dome | yes (Codex probe 23 cm) | 1 | FIXLIST |
+| r42 B03 claw watcher sees a capsule lifted from an empty spot | yes: `clawWatch` draws its own replica | 1 | FIXLIST |
+| r42 Mafia (3 games) | no new finds; no human client reached the ghost view | - | main chat |
+| r42 stairs table | still wall-facing tops (flats, home, vet) | - | main chat |
+| lag this pass | beach far hills: top 4 of 9 rows (`sph` top:4) | - | CUT (-2,592 tris at the beach, LAG.md) |

@@ -423,7 +423,7 @@ function place(g,m,o,x,y,z){m.position.set(x,y,z);if(o.rx)m.rotation.x=o.rx;if(o
 function hull(g,geo,m,o){const h=new THREE.Mesh(geo,o.olMat||OL);h.position.copy(m.position);h.rotation.copy(m.rotation);h.scale.copy(m.scale);g.add(h);return h;}
 function box(g,w,h,d,c,x=0,y=0,z=0,o={}){const m=place(g,new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.BoxGeometry(w+2*t,h+2*t,d+2*t),m,o);}if(o.cap)snowRoof(m,o.cap,g,o.capDrop);return m;}
 function cyl(g,rt,rb,h,c,x=0,y=0,z=0,o={}){const n=o.seg||14;const m=place(g,new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.CylinderGeometry(rt+t,rb+t,h+2*t,n),m,o);}if(o.cap)snowRoof(m,o.cap);return m;}
-function sph(g,r,c,x=0,y=0,z=0,o={}){const a=o.ws||14,b=o.hs||10,G=(q)=>o.top?new THREE.SphereGeometry(q,a,b/2,0,TAU,0,Math.PI/2):new THREE.SphereGeometry(q,a,b);const m=place(g,new THREE.Mesh(G(r),o.mat||mat(c)),o,x,y,z);if(o.ol!==false){const t=o.ol||OT;hull(g,G(r+t),m,o);}return m;}   /* (o.top: the upper half only, the same rows as the whole ball; hunt lag 6 Dec: the far hills' buried halves) */
+function sph(g,r,c,x=0,y=0,z=0,o={}){const a=o.ws||14,b=o.hs||10,G=(q)=>o.top?new THREE.SphereGeometry(q,a,o.top,0,TAU,0,Math.PI*o.top/b):new THREE.SphereGeometry(q,a,b);const m=place(g,new THREE.Mesh(G(r),o.mat||mat(c)),o,x,y,z);if(o.top)m.userData.snowLow=-r;if(o.ol!==false){const t=o.ol||OT;hull(g,G(r+t),m,o);}return m;}   /* (o.top: only the top o.top rows of the hs rows, the same points as the whole ball; hunt lag 6 Dec: the far hills' buried halves. snowLow: winter snow still measured from the whole ball's bottom, hunt r42 B01) */
 function cone(g,r,h,c,x=0,y=0,z=0,o={}){const n=o.seg||12;const m=place(g,new THREE.Mesh(new THREE.ConeGeometry(r,h,n),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.ConeGeometry(r+t*1.6,h+t*3,n),m,o);}if(o.cap)snowRoof(m,o.cap);return m;}
 function flat(g,w,d,c,x,y,z,o={}){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),o.mat||mat(c));m.rotation.x=-Math.PI/2;if(o.ry)m.rotation.z=o.ry;m.position.set(x,y,z);g.add(m);return snowMark(m,o.snow);}
 function disc(g,r,c,x,y,z,o={}){const m=new THREE.Mesh(new THREE.CircleGeometry(r,o.seg||28),o.mat||mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);g.add(m);return snowMark(m,o.snow);}
@@ -460,7 +460,7 @@ function bake(root,shadow=true,chunk=0,frame=null,clip=0){const _v=new THREE.Vec
         else{
           if(!src.boundingBox)src.computeBoundingBox();
           const across=coat===SNOW_DECK,axis=across?'z':'y';
-          const low=src.boundingBox.min[axis],range=Math.max(.001,src.boundingBox.max[axis]-low);
+          const low=!across&&o.userData.snowLow!=null?o.userData.snowLow:src.boundingBox.min[axis],range=Math.max(.001,src.boundingBox.max[axis]-low);
           for(let i=0;i<n;i++)weights[i]=coat+.9*((across?p.getZ(i):p.getY(i))-low)/range;
         }
         g.setAttribute('snowCoat',new THREE.BufferAttribute(weights,1));

@@ -241,3 +241,8 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r41 B03 Clothes Shop green mannequin inside Ms. Stitch | 1 | scuff | hunt loop | DONE 2026120627 (mannequin moved (3.2,0.9) -> (2.0,-0.7)) |
 | r41 B02 a friend does not see the horse eat from your hand (`farmHandFeed` sets a local `h.act` only) | 1 | scuff | hunt loop | OPEN (needs a new presence field like `ff`; two-player test) |
 | r41 lag: buildSky far trees + hills batch 25k tris in park views; also farm static instances (189 x 52 tris) | 1 (lag) | lag | hunt loop | hills DONE 2026120627 (-9,072); far trees OPEN |
+| r42 B01 far hills snow darker after the half-hill cut | 2 | scuff (my regression) | hunt loop | DONE 2026120628 (`snowLow`: weights from the whole ball's bottom) |
+| r42 C01 saved two-room Designer order stuck in Room 1 while decorating | 2 | bug | hunt loop | DONE 2026120628 (bar button Room 2 ➡️ / ⬅️ Room 1) |
+| r42 A01 Apartments by the park floor 1: 148 draws, batching opaque fittings -> 106 (same tris, same pixels) | 1 (lag) | lag | hunt loop | OPEN (batch in `buildAptFloor`; check the stair camera too) |
+| r42 B02 Pizzeria oven mouth plate stands off the dome at the sides | 1 | scuff | hunt loop | OPEN (`buildPizzeria`: seat the rim into the dome) |
+| r42 B03 Toy Store claw: a watcher sees the capsule lifted from an empty spot of its own tray | 1 | scuff | hunt loop | OPEN (`clawWatch`: remove the nearest tray capsule on pickup) |

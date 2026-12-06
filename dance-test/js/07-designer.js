@@ -114,7 +114,7 @@ function exitClient(cb){if(DECO.on)decoEnd();const r=CLRET;SFX.door();
     else{setLoc('city');const H=HOUSE((r&&r.h)||(S.ds&&S.ds.o&&S.ds.o.h)||(S.ds&&S.ds.prevH)||'nb');P.x=H.x+Math.sin(H.ry)*1.7;P.z=H.z+Math.cos(H.ry)*1.7;P.yaw=H.ry+Math.PI;}
     P.pitch=0;P.sit=null;CLRET=null;bringFollowers();dcardUpd(true);jobHud(true);saveLocal();});}
 function dsFinishAsk(){const o=S.ds&&S.ds.o;if(!o)return;const W=dsWho(o),two=!!o.r2,n1=o.items.length,n2=two?(o.r2.items||[]).length:0,ok=n1>0&&(!two||n2>0);
-  const why=ok?'':!two?'The room is still empty! Tap 🛋️ Furniture and put some things in first.':!n1&&!n2?'Both rooms are still empty! Tap 🛋️ Furniture and put some things in each room.':!n2?'Room 2 is still empty! Go through the side door (Room 2 →) and put some things there too.':'Room 1 is still empty! Go back through the side door (← Room 1) and put some things there too.';
+  const why=ok?'':!two?'The room is still empty! Tap 🛋️ Furniture and put some things in first.':!n1&&!n2?'Both rooms are still empty! Tap 🛋️ Furniture and put some things in each room.':!n2?'Room 2 is still empty! Tap Room 2 ➡️ and put some things there too.':'Room 1 is still empty! Tap ⬅️ Room 1 and put some things there too.';
   openPanel(`<div class="who" style="--c:#b79cff">🎨 All done?</div><p class="line">${ok?`${esc(W.nm)} will come in and look at your ${two?'rooms':'room'}! 👀`:why}</p><div class="row">${ok?`<button class="btn mint" data-a="dsgo">🎉 Yes, call ${esc(W.nm)}!</button><button class="btn white" data-a="close">Not yet</button>`:'<button class="btn white" data-a="close">OK</button>'}</div>`,{bottom:true});}
 ACT.dsgo=()=>{closePanel();revStart();};
 
