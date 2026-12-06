@@ -1490,20 +1490,20 @@ function dnResultTable(a,why){
     <tbody>${row('You',1)}${dnPractice()?'':row(nm,2)}</tbody></table>`;
 }
 /* 🏆 (27 Nov 2026, owner: the score screen) a banner over the dancers' heads and one card each at the sides of the room, never over a face or a body */
+function dnStars(c){c=c.slice(0,5).map(v=>typeof v==='number'?v:parseInt(String(v).replace('≥',''))||0);const n=c.reduce((x,y)=>x+y,0);if(!n)return 0;const q=(c[0]+.7*c[1]+.4*c[2])/n;return q>=.9?5:q>=.75?4:q>=.55?3:q>=.35?2:1;}
 function dnResultCards(a,why){
   const D=DANCE,ours=D.tallies[0],other=D.tallies[1],nm=esc(dnNm(D.partnerNm));
   const wire=a?.dn,finished=!why&&wire?.r===D.r&&wire.st==='done'&&Number.isInteger(wire.k)&&wire.k>=0&&wire.k<=D.pat.length;
   const theirs=i=>{if(dnSolo())return other.counts[i];if(i===DN_DUDE&&finished&&D.profile)return D.pat.length-wire.k;if(i<DN_WHAT&&other.counts[i])return '≥'+other.counts[i];return '—';};
-  const stars=c=>{const n=c.slice(0,5).reduce((x,y)=>x+(+y||0),0);if(!n)return 0;const q=((+c[0]||0)+.7*(+c[1]||0)+.4*(+c[2]||0))/n;return q>=.9?5:q>=.75?4:q>=.55?3:q>=.35?2:1;};
-  const card=(who,score,counts,best,win,side)=>{
-    const st=stars(counts.map(v=>typeof v==='number'?v:parseInt(String(v).replace('≥',''))||0));
+  const card=(who,score,counts,best,win,side,ss)=>{
+    const st=ss===undefined?dnStars(counts):ss,hid=st===null;   /* (hunt r24 B02) a friend's stars come from their own game: partial counts (≥, —) gave 1 star on one screen and 5 on the other */
     const chips=DN_RATINGS.slice(0,5).map((r,i)=>`<span class="dnc${counts[i]===0?' zero':''}" style="--i:${r.ink};--d:${r.dark}"><b>${counts[i]}</b>${r.label}</span>`).join('');
     return `<div class="dnRC ${side}${win?' win':''}">${win?'<span class="ribbon">WINNER</span>':''}<div class="nm">${who}</div><div class="sc">${score}</div>
-      <div class="st" aria-label="${st} of 5 stars">${'★'.repeat(st)}<i>${'★'.repeat(5-st)}</i></div><div class="cb">🔥 Best combo <b>${best}</b></div><div class="chips">${chips}</div></div>`;};
+      <div class="st"${hid?' style="visibility:hidden" aria-hidden="true"':` aria-label="${st} of 5 stars"`}>${'★'.repeat(st||0)}<i>${'★'.repeat(5-(st||0))}</i></div><div class="cb">🔥 Best combo <b>${best}</b></div><div class="chips">${chips}</div></div>`;};
   const mine=ours.counts.slice(0,5),yours=[0,1,2,3,4].map(theirs);
   const ob=dnSolo()?other.best:other.best?'≥'+other.best:'—';
   if(dnPractice())return card('You',D.sc,mine,ours.best,false,'me');   /* 🐾 practice: only your own score */
-  return card('You',D.sc,mine,ours.best,D.result>0,'me')+card(nm,D.osc,yours,ob,D.result<0,'you');
+  return card('You',D.sc,mine,ours.best,D.result>0,'me')+card(nm,D.osc,yours,ob,D.result<0,'you',dnSolo()?undefined:finished&&Number.isInteger(wire.ss)&&wire.ss>=0&&wire.ss<=5?wire.ss:null);
 }
 function dnKeepResults(){
   if(!UI.open||!UI.lock||$('panel').hidden||!$('card').classList.contains('dnres')){
@@ -1522,7 +1522,7 @@ function dnEnd(why){
   D.resultCamera={x,y,z,rotation:camera.quaternion.clone(),fov:camera.fov,zoom:camera.zoom};
   D.on=false;D.res=true;D.ended=performance.now();D.resultAt=Infinity;dnStopTrack();
   D.result=Math.sign(D.sc-D.osc);
-  if(D.mine){D.mine.st='done';D.mine.sc=D.sc;}
+  if(D.mine){D.mine.st='done';D.mine.sc=D.sc;if(D.style&&D.tallies)D.mine.ss=dnStars(D.tallies[0].counts);}   /* ⭐ my stars, so my friend's card shows the same */
   document.body.classList.remove('dancing');dnHud(false);
   const fin=()=>{
     if(!D.res||D.r!==id)return;
@@ -1546,7 +1546,7 @@ function dnEnd(why){
     const limits=!dnSolo()&&D.style?'<p class="dnResultNote">≥ counts the hits your game saw. A dash means the detail wasn’t shared.</p>':'';
     SFX.yay();
     D.resultHtml=`<div class="dnResultHeader dnRB ${D.result>0?'win':D.result<0?'lose':'tie'}"><div><div class="who${D.result>0&&!dnCalm()?' dnResultsWin':''}${pr?' dnPr':''}" style="--c:${D.result>0?'#ffe08a':'#ffb7d6'}">${title}<small class="dnSub">${why==='gone'?esc(nm)+' had to go. ':D.result<0?'💛 Nice try! ':''}${note}</small></div></div>
-      ${dnCalm()?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(18)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dnagain">↻ Again</button><button class="btn butter" data-a="dnother">🎵 Other song</button><button class="btn white" data-a="dnbye">👋 Done</button></div></div>${details}${limits}`;
+      ${dnCalm()?'':'<i class="dnConf" aria-hidden="true">'+'<i></i>'.repeat(18)+'</i>'}<div class="row dnResultActions"><button class="btn mint" data-a="dnagain">↻ Again</button><button class="btn butter" data-a="dnother">🎵 Other song</button><button class="btn white" data-a="dnbye">👋 Done</button></div>${limits}</div>${details}`;   /* (hunt r24 B01) the ≥/dash note sits under the buttons, where its style is, not in the screen corner */
     openPanel(D.resultHtml,{bottom:true,lock:true,cls:'dnres'});
     setTimeout(()=>{if(D.mine?.r===id&&D.mine.st==='done')D.mine=null;},5000);
   };

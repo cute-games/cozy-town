@@ -75,7 +75,7 @@ function buildSky(){
     const foot=R*Math.sqrt(Math.max(0,1-(2*y/R)**2));if(x<-60&&Math.abs(z)<44+foot)z=(z<0?-1:1)*(44+foot);   /* 🏡 Friends Lane runs west through a valley: hills step aside */
     {const ux=x/Math.hypot(x,z),uz=z/Math.hypot(x,z);for(let k=0;k<60&&Math.hypot(x-clamp(x,FARM_X1,-38),z-clamp(z,FARM_Z1,-37))<foot+4;k++){x+=ux*5;z+=uz*5;}}   /* 🐴 and step back behind the farm, the trail and the jump field (stage 6) */
     sph(hills,R,c,x,y,z,{ol:.9,ws:18,hs:10,s:[1,.5,1],snow:SNOW_HILL});HILLS.push({x,y,z,R});}
-  for(let i=0;i<110;i++){const a=rand(0,TAU),r=rand(94,160);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<7||Math.abs(z)<7||(x<-78&&Math.abs(z)<38)||(Math.abs(Math.abs(x)-50)<7&&Math.abs(z)<95)||(Math.abs(Math.abs(z)-50)<7&&Math.abs(x)<95))continue;{const f=Math.random()<.5?pine:tree,sc=rand(1.3,2.2);if(FARMD.del.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){FARM.deln++;continue;}if(FAR_OUT.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){const n=TREES.length;f(VDUMP,x,z,sc);TREES.length=n;continue;}f(hills,x,z,sc);FAR_TREES.push([x,z]);}}   /* (🐴 stage 6: the ones on the farm's trail, roads and fields are taken out, the random order kept) */
+  for(let i=0;i<110;i++){const a=rand(0,TAU),r=rand(94,160);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<7||Math.abs(z)<7||(x<-78&&Math.abs(z)<38)||(Math.abs(Math.abs(x)-50)<7&&Math.abs(z)<95)||(Math.abs(Math.abs(z)-50)<7&&Math.abs(x)<95))continue;{const f=Math.random()<.5?pine:tree,sc=rand(1.3,2.2);if(FARMD.del.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){FARM.deln++;continue;}if(FAR_OUT.some(q=>Math.abs(q[0]-x)<.6&&Math.abs(q[1]-z)<.6)){const n=TREES.length;f(VDUMP,x,z,sc);TREES.length=n;continue;}f(hills,x,z,sc,1);FAR_TREES.push([x,z]);}}   /* (🐴 stage 6: the ones on the farm's trail, roads and fields are taken out, the random order kept) */
   bake(hills,false);}finally{Math.random=mr;}
 }
 
@@ -595,7 +595,7 @@ function buildBeach(){
    {const m=new THREE.Mesh(new THREE.RingGeometry(1.32,1.55,28),WATER);m.rotation.x=-Math.PI/2;m.position.y=.03;parts[4].add(m);m.userData.keep=1;}
    cyl(parts[5],.02,.02,.7,'#9a6a43',0,1.7,0,{seg:5,ol:false});box(parts[5],.36,.22,.02,'#ff4d6d',.19,2.15,0,{ol:.01});
    for(const [x,z,c] of [[0,-.8,'#ffc2d6'],[-.8,0,'#fff4ea'],[.8,0,'#e6dbff']])sph(parts[5],.07,c,x,.7,z,{s:[1,.5,1],ws:8,hs:5,ol:.01});
-   for(const p of parts)bake(p,true);colC(L,-2,3,1.15);BEACH.castle={C,parts,x:L.ox-2,z:L.oz+3};castleShow();
+   for(const p of parts)bake(p,true);colC(L,-2,3,1.15);BEACH.castle={C,parts,x:L.ox-2,z:L.oz+3,col:L.cols[L.cols.length-1]};castleShow();
    inter(L,{x:-2,z:3,r:2.7,icon:()=>BEACH.stage>=5?'🌊':'🏰',label:()=>BEACH.stage>=5?'Start a new sand castle':BEACH.stage?'Build the sand castle':'Build a sand castle',act:castleTap});}
   /* shells: a few new ones every day */
   for(let i=0;i<5;i++){const g=new THREE.Group();L.g.add(g);const c=['#ffc2d6','#fff4ea','#ffd9b8','#e6dbff','#ffe27a'][i];
@@ -609,7 +609,7 @@ function buildBeach(){
     sph(g,.09,'#ffffff',0,0,0,{s:[1,1,2.2],ws:8,hs:6,ol:.01});BEACH.gulls.push({g,w,a:i*2.1,r:9+i*4,cx:30+i*6,cz:-4+i*5,y:7+i*1.4,sp:.22+i*.05});}
   buildBus();
   return L;}
-function castleShow(){const C=BEACH.castle;if(C)C.parts.forEach((p,i)=>p.visible=i<=BEACH.stage);}
+function castleShow(){const C=BEACH.castle;if(C){C.parts.forEach((p,i)=>p.visible=i<=BEACH.stage);C.col.cr=BEACH.stage>0?1.15:-1;}}   /* (hunt r19 C03, r22 recheck) the flat sand patch alone doesn't block walking (a radius below 0 never pushes anyone) */
 function castleTap(){const C=BEACH.castle;if(!C)return;if(!cool('castle',.3)){SFX.tap();return;}
   if(BEACH.stage>=5){BEACH.stage=0;castleShow();SFX.pop();toast('🌊 Swoosh! A little wave made the sand smooth again. Build a new sand castle!',3);return;}
   BEACH.stage++;castleShow();SFX.pop();addXP('sport',2);floatText(BEACH.stage>=5?'🏰':'+⭐',C.x,1.9,C.z,{h:.5});
@@ -914,7 +914,8 @@ function busRideFx(to,fn){fading=true;let el=$('busRide');
   const nt=nightF(S.time)>.5;el.querySelector('.brt').textContent=to==='beach'?'🏖️ Next stop: the beach!':'🏘️ Next stop: Cozy Town!';el.querySelector('.brd').textContent=to==='beach'?'🌴🏖️🌴':'🏡🌳🏡';el.querySelector('.brs').textContent=nt?'🌙':'☀️';el.classList.toggle('night',nt);
   const b=el.querySelector('.brb');b.style.animation='none';void b.offsetWidth;b.style.animation='';el.classList.add('on');
   setTimeout(()=>{if(el.classList.contains('on'))BUS_COVER=true;},320);   /* (after its .28 s fade-in) */
-  setTimeout(()=>{BUS_COVER=false;try{fn();}catch(e){console.error(e);}setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{fading=false;},300);},300);},1450);}
+  setTimeout(()=>{try{fn();}catch(e){console.error(e);}setTimeout(()=>{BUS_COVER=false;el.classList.remove('on');   /* (hunt r21: r18 A02) no 3D draw through the opaque hold after arrival either: drawing starts with the fade */
+    setTimeout(()=>{fading=false;},300);},300);},1450);}
 function busArrive(R){if(R&&R.s&&!R.s.dd)bch().r1=1;   /* 🎟️ the free first ride is used up when you arrive, so a reload on the way keeps it (hunt 12 C01) */BUS.ride=null;BUS.hold=0;document.body.classList.remove('bus');P.sit=null;P.ride=null;closePanel();if(DECO.on)decoEnd();
   if(R.to==='beach'){setLoc('beach');const L=LOC.beach,d=DOORS.beach.inside;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];}
   else{if(S.beach){delete S.beach.camp;delete S.beach.dd;}setLoc('city');const b=busXZ('park',0),[x,z]=busW(3.2,3.6,b),[fx,fz]=busW(1.2,0,b);P.x=x;P.z=z;P.yaw=Math.atan2(-(fx-x),-(fz-z));   /* on the pavement, waving the bus goodbye */
@@ -953,7 +954,7 @@ function busLoad(){const b=S.beach;if(b&&Array.isArray(b.dd)){const [d,a]=b.dd;i
     toast(n&&n.s.dd?'🚌 Driver Dot is waiting for you! 💛 Her free bus home leaves the “To town” gate at '+busHM(n.s.l)+'.':(first?'🚌 New: a Beach Bus takes you home! It leaves ':'🚌 The bus home leaves ')+busWhen(n,1)+' from the “To town” gate 🏘️',5,1);},3800);}
 /* ---- ⛺ the campsite ---- */
 function campOn(){if(!S||!CUR||CUR.id!=='beach')return false;if(S.beach&&S.beach.camp)return true;const L=LOC.beach;   /* yours, or a friend's who is asleep in it */
-  for(const a of MP.peers.values())if(a.loc==='beach'&&a.zz&&Math.hypot(a.rx-L.ox-CAMP.x,a.rz-L.oz-CAMP.z)<2.6)return true;return false;}
+  for(const a of MP.peers.values())if(a.loc==='beach'&&(a.cp||a.zz&&Math.hypot(a.rx-L.ox-CAMP.x,a.rz-L.oz-CAMP.z)<2.6))return true;return false;}   /* (hunt r24 C01) a friend's built campsite (cp), not only while they sleep in it */
 function campOK(){const t=S.time;if(t>=21||t<7)return true;for(const s of busSess(S.day))if(s.p==='beach'&&s.go==='town'&&s.l>t)return false;return true;}   /* only when no bus home comes today */
 function campTap(){if(campOn()){tentSleep();return;}
   if(!campOK()){SFX.pop();toast('⛺ A cozy camping spot! 🚌 The bus home leaves '+busWhen(busNext('beach','town'),1)+'. If you miss it, you can camp here.',4.4);return;}
@@ -1247,12 +1248,20 @@ function floorTex(kind){const c=document.createElement('canvas');c.width=c.heigh
   else{const [a,b]=kind==='pink'?['#ffd1e0','#ffeaf2']:kind==='mint'?['#c4f0df','#e8fbf3']:kind==='pizza'?['#fff7ee','#ffcdbf']:['#ffffff','#d9cbff'];for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?a:b;x.fillRect(i*64,j*64,64,64);}x.strokeStyle='rgba(61,44,94,.22)';x.lineWidth=3;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,256);x.stroke();x.beginPath();x.moveTo(0,i*64);x.lineTo(256,i*64);x.stroke();}}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2.5);t.anisotropy=4;return t;}
 /* 🪜 an open stairwell: 4 walls seen from inside (sharing the colour of the room's wall paint) and a ceiling on top (top=1) or a floor at the bottom */
-function shaftAt(g,w,h,d,x,y,z,wallM,capC,top){const b=new THREE.BoxGeometry(w,h,d),ix=b.index.array,keep=[];
-  for(const gr of b.groups)if(gr.materialIndex!==2&&gr.materialIndex!==3)for(let i=gr.start;i<gr.start+gr.count;i++)keep.push(ix[i]);
+function shaftAt(g,w,h,d,x,y,z,wallM,capC,top,open){const b=new THREE.BoxGeometry(w,h,d),ix=b.index.array,keep=[];   /* open: the end left open (0 = +x, 1 = -x) where a landing goes on */
+  for(const gr of b.groups)if(gr.materialIndex!==2&&gr.materialIndex!==3&&gr.materialIndex!==open)for(let i=gr.start;i<gr.start+gr.count;i++)keep.push(ix[i]);
   b.setIndex(keep);b.clearGroups();const ps=b.attributes.position,C=new Float32Array(ps.count*3);   /* a soft shade: a pit gets darker going down, a shaft a little darker going up */
   for(let i=0;i<ps.count;i++){const t=ps.getY(i)/h+.5,k=top?1-.2*t:.55+.45*t;C[i*3]=C[i*3+1]=C[i*3+2]=k;}b.setAttribute('color',new THREE.BufferAttribute(C,3));
   const sm=toon({side:THREE.BackSide,vertexColors:true});sm.color=wallM.color;const m=new THREE.Mesh(b,sm);m.position.set(x,y,z);m.userData.keep=1;g.add(m);
   const c=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:capC}));c.rotation.x=top?Math.PI/2:-Math.PI/2;c.position.set(x,y+(top?h/2:-h/2),z);c.userData.keep=1;g.add(c);return m;}
+/* 🪜 the end of a flight opens onto a small landing of the next floor: a doorway the width of the stairwell, a landing floor, walls in the room's paint,
+   a window for light (hunt 23 B01-B03, owner 6 Dec: the top of the stairs looked like walking into a wall). xe = the stairwell's end, s = which way the landing goes (+1 or -1 along x), y = the landing's floor, yt = the stairwell's top */
+function stairEnd(G,xe,s,y,yt,zc,zd,wm,own){const Dp=1.6,Wl=zd+1.0,Hl=2.6,x=xe+s*Dp/2,g=new THREE.Group();G.add(g);   /* own: baked on its own (2 pieces), where the floor itself is not baked (the flats) */
+  box(g,.1,yt-y-2.2,zd,null,xe,y+2.2,zc,{mat:wm,ol:false});   /* above the doorway */
+  box(g,Dp,.04,Wl,'#d9a46c',x,y-.04,zc,{ol:false});box(g,Dp,.06,Wl,'#f7eef2',x,y+Hl,zc,{ol:false});
+  for(const k of[-1,1]){box(g,Dp,Hl,.1,null,x,y,zc+k*(Wl/2+.05),{mat:wm,ol:false});box(g,.1,Hl,(Wl-zd)/2,null,xe+s*.05,y,zc+k*(zd/2+(Wl-zd)/4),{mat:wm,ol:false});}
+  box(g,.1,Hl,Wl+.2,null,xe+s*(Dp+.05),y,zc,{mat:wm,ol:false});
+  const ww=Math.min(1.0,Wl-.7);box(g,.04,1.06,ww+.16,'#ffffff',xe+s*(Dp-.02),y+1.07,zc,{ol:false});box(g,.04,.9,ww,'#bde9ff',xe+s*(Dp-.05),y+1.15,zc,{ol:false});if(own){bake(g,false);g.userData.keep=1;}}
 const CEILS=[],HOMEISH=id=>/^(home|apt\d|client|visit)$/.test(id);
 function shell(L,g,W,D,H,wallMat,floorMat,ceil,into,gap){const T=into||L.g;
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),floorMat);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;fl.userData.keep=1;T.add(fl);
@@ -1291,13 +1300,13 @@ const flOf=(L,z)=>L&&L.fls&&L.fls.length>1?clamp(Math.round((z-L.oz)/UPZ),0,L.fl
 function stairsIn(g,up,W,H,wm,both){const n=12,sd=4.2/n,sr=H/n,x0=-W/2,t=.3,a=Math.atan2(H,4.2),zc=both?(up?-UPG/2:UPG/2):0,zd=both?UPG:2*UPG,zr=both&&!up?UPG-.07:-UPG+.07;   /* a floor with stairs both ways: the way up on the left half of the doorway, the way down on the right, each under its own plate (run 4, stage 3: the flight up hid the flight down) */
   for(const k of[-1,1])box(g,4.2,H,t,null,x0-2.1,0,k*(UPG+t/2),{mat:wm,ol:false});box(g,t,H,2*UPG+2*t,null,x0-4.2-t/2,0,0,{mat:wm,ol:false});
   for(let i=0;i<n-1+up;i++)box(g,sd,up?(i+1)*sr:H-(i+1)*sr,zd,'#d9a46c',x0-(i+.5)*sd,up?0:-H,zc,{ol:.012});
-  shaftAt(g,4.2,up?3.2:H,zd,x0-2.1,up?H+1.6:-H/2,zc,wm,up?'#f7eef2':'#8f6b4c',up);   /* 🪜 walls in the room's paint (repainting changes them too) */
+  shaftAt(g,4.2,up?3.2:H,zd,x0-2.1,up?H+1.6:-H/2,zc,wm,up?'#f7eef2':'#8f6b4c',up,1);   /* 🪜 walls in the room's paint (repainting changes them too) */
   if(!up)box(g,4.2,.1,zd,'#f7eef2',x0-2.1,H,zc,{ol:false});
   if(both&&!up){box(g,4.2,H+.95,.1,null,x0-2.1,-H,0,{mat:wm,ol:false});box(g,4.2,.08,.16,'#ffffff',x0-2.1,.95,0,{ol:.01});}   /* the low wall between the two ways, a white rail on top */
   for(const k of[-1,1])box(g,.1,2.7,.1,'#ffffff',x0+.04,0,k*(UPG+.05),{ol:.015});box(g,.1,.1,2*UPG+.2,'#ffffff',x0+.04,2.6,0,{ol:.015});
   box(g,Math.hypot(4.2,H),.07,.08,'#ffffff',x0-2.1,(up?H:-H)/2+.95,zr,{rz:up?-a:a,center:true,ol:.01});for(const u of[.12,.5,.88])box(g,.07,.92,.07,'#ffffff',x0-u*4.2,up?u*H:-u*H,zr,{ol:.01});   /* the rail's three posts (run 4, stage 3: it floated) */
   const pg=new THREE.Group();pg.userData.keep=1;g.add(pg);plate(pg,up?'⬆️ Upstairs':'⬇️ Downstairs','#ffffff','#3d2c5e',both?.84:1.0,.26,x0+.03,(2.6+H)/2,both?(up?-.44:.44):0,Math.PI/2,false,'⬇️ Downstairs');   /* (both plates in one letter size: run 4, stage 3) */
-  {const y=up?H:-H,dw=both?.74:1.3;box(g,.07,2.1,dw,'#5fd4b0',x0-4.2+.04,y,zc,{ol:.015});box(g,.09,.5,both?.36:.5,'#bde9ff',x0-4.2+.05,y+1.35,zc,{ol:.012});sph(g,.045,'#ffd45c',x0-4.2+.1,y+1.0,zc+(both?.25:.42),{ws:6,hs:5,ol:false});plate(pg,up?'⬆️ Upstairs':'⬇️ Downstairs','#ffffff','#3d2c5e',both?.7:1.22,both?.24:.3,x0-4.2+.1,y+.72,zc,Math.PI/2,false,'⬇️ Downstairs');}}   /* 🚪 the stairs end at a door with a window and a knob (run 4, stage 3: they ran into a flat wall) */
+  {const y=up?H:-H;stairEnd(g,x0-4.2,-1,y,up?H+3.2:0,zc,zd,wm);plate(pg,up?'⬆️ Upstairs':'⬇️ Downstairs','#ffffff','#3d2c5e',both?.7:1.22,both?.24:.3,x0-4.2-1.55,y+.72,zc,Math.PI/2,false,'⬇️ Downstairs');}}   /* 🪜 the stairs end on a landing with a window, the sign on its wall (hunt 23 B01: a closed door filled the view; before that, run 4 stage 3, a flat wall) */
 /* every floor of a house (yours or a friend's): its own group, baked on its own, with its doors (floor 0), windows and stairs; flag = the inter tag ('hdoor' / 'vdoor') */
 function houseFloors(L,n,W,D,H,wm,fm,wide,flag){const hw=W/2,hd=D/2,gx=wide?6.6:4.4,fls=[];L.ceiling=H;
   for(let k=0;k<n;k++){const g=new THREE.Group(),sh=new THREE.Group();g.add(sh);g.position.set(0,0,UPZ*k);const F={k,g,sh,grid:null};fls.push(F);PANE_LV=k;
@@ -1336,7 +1345,7 @@ function floorVis(){const L=CUR;if(!L||!L.fls||L.fls.length<2||!L.items)return;c
 /* up or down the stairs: the same step-by-step climb as in the flats, from this floor to the next */
 function hclimb(dir){const L=CUR;if(CLIMB||CUT||fading||!L.fls||L.fls.length<2)return;const f=flOf(L,P.z),to=f+dir;if(to<0||to>=L.fls.length)return;if(DECO.on)decoEnd();P.sit=null;SFX.tap();
   const w=L===LOC.home?HOMEW:L.W,x0=L.ox-w,z0=L.oz+UPZ*f;
-  CLIMB={t:0,L,dir,x0:P.x,z0:P.z,y0:P.yaw,p0:P.pitch,x1:x0-3.3,z1:z0,ya:Math.PI/2,h:3,st:0,fd:false,end:()=>{
+  CLIMB={t:0,L,dir,x0:P.x,z0:P.z,y0:P.yaw,p0:P.pitch,x1:x0-3.3,z1:z0+(f>0&&f<L.fls.length-1?(dir>0?-UPG/2:UPG/2):0),ya:Math.PI/2,h:3,st:0,fd:false,end:()=>{
     [P.x,P.z]=collideXZ(L.ox-w+2.6,L.oz+UPZ*to,.3,L);P.yaw=-Math.PI/2;P.pitch=0;P.cy=0;floorVis();bringFollowers(true);saveLocal();
     toast(dir<0?(to?'🏡 Down to floor '+(to+1):'🏡 Back downstairs'):L===LOC.home?(to===1?'🏡 Upstairs! Tap 🛋️ to decorate up here too.':'🏡 Floor '+(to+1)+'! Tap 🛋️ to decorate here too.'):L===LOC.pets?(dir>0?'🐾 Upstairs! Here are the animals 💗':'🛒 Downstairs: snacks, toys and pet clothes'):L===LOC.vet?(dir>0?'🩺 Upstairs: Dr. Rūta and the vet rooms':'🩺 Downstairs: Nurse Penny\'s desk'):'🏡 Upstairs!',2.6);}};}
 
@@ -1621,8 +1630,8 @@ function buildMarket(){
 }
 function flowerStand(g,x,z,cols){
   for(let t=0;t<3;t++){const zz=z-t*.36,top=(t+1)*.34;box(g,2.7,top,.38,'#c98f5e',x,0,zz,{ol:.02});
-    for(let k=0;k<5;k++){const bx=x-1.04+k*.52;cyl(g,.15,.12,.28,'#c8cde0',bx,top,zz,{seg:10,ol:.015});sph(g,.14,'#5fbf74',bx,top+.33,zz,{ws:10,hs:8,ol:.012});
-      const c=cols[(t*5+k)%cols.length];for(let f=0;f<5;f++)sph(g,.075,c,bx+(f%3-1)*.09,top+.42+(f>2?.07:0),zz+(f>2?-.05:.05),{ws:8,hs:6,ol:.012});}}}
+    for(let k=0;k<5;k++){const bx=x-1.04+k*.52;cyl(g,.15,.12,.28,'#c8cde0',bx,top,zz,{seg:10,ol:.015});sph(g,.14,'#5fbf74',bx,top+.33,zz,{ws:8,hs:6,ol:.012});
+      const c=cols[(t*5+k)%cols.length];for(let f=0;f<5;f++)sph(g,.075,c,bx+(f%3-1)*.09,top+.42+(f>2?.07:0),zz+(f>2?-.05:.05),{ws:6,hs:5,ol:.012});}}}   /* (hunt lag 5 Dec) fewer segments on the small leaf balls and blossoms: 45 pots */
 function buildFlowerShop(){
   const L=makeLoc('flowers','in',600,0,[-6,-4.5,6,4.5]);const sh=new THREE.Group(),pr=new THREE.Group();L.g.add(sh,pr);
   shell(L,sh,12,9,3.3,mat('#efe6ff'),toon({map:floorTex('pink')}),'#f6f0ff');
@@ -1665,7 +1674,7 @@ function buildCafe(){
   const mb=menuBoard(2.6,1.6,'Café menu',[['☕ Hot cocoa',fpr('cocoa')],['🍪 Cookie',fpr('cookie')],['🧁 Muffin',fpr('muffin')],['🍩 Donut',fpr('donut')],['🍰 Cake',fpr('cake')]]);mb.position.set(-2,2.3,-4.44);L.g.add(mb);
   // tables and chairs you can sit on
   const seat=(x,z,rot,c)=>{const ch=buildFurn('chair',c);ch.position.set(x,0,z);ch.rotation.y=rot;pr.add(ch);colC(L,x,z,.3);
-    inter(L,{x,z,r:1.4,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');qEvent('cafesit');}});};
+    inter(L,{x,z,r:1.4,icon:'🪑',label:()=>pubSeatLbl(L,x,z),act:()=>{if(pubSeatNo(L,x,z))return;P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');qEvent('cafesit');}});};
   for(const [tx,tz,c] of [[2.6,-2.2,'#ffffff'],[2.6,1.4,'#ff9ec4'],[-2.6,1.2,'#7fdcb5']]){const t=buildFurn('table',c);t.position.set(tx,0,tz);pr.add(t);colC(L,tx,tz,.62);
     seat(tx-1.05,tz,Math.PI/2,WOOD);seat(tx+1.05,tz,-Math.PI/2,WOOD);
     const v=buildFurn('flowers',pick(['#ff7aa8','#ffd45c','#b79cff']));v.position.set(tx,.77,tz);v.scale.setScalar(.6);pr.add(v);
@@ -1702,7 +1711,11 @@ function room(id,ox,wallC,floorKind,ceil){const L=makeLoc(id,'in',ox,0,[-6,-4.5,
   shell(L,sh,12,9,3.3,mat(wallC),floorKind==='concrete'?mat('#cfccdb'):toon({map:floorTex(floorKind)}),ceil||'#fffaf2');
   doorAt(sh,0,4.5-.02,Math.PI,null,true,true);inter(L,{x:0,z:3.8,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo(id)});return{L,sh,pr};}
 function seatAt(L,pr,x,z,rot,c,kind){const ch=buildFurn(kind||'chair',c);ch.position.set(x,0,z);ch.rotation.y=rot;pr.add(ch);colC(L,x,z,.3);
-  inter(L,{x,z,r:1.4,icon:'🪑',label:'Sit down',act:()=>{P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}
+  inter(L,{x,z,r:1.4,icon:'🪑',label:()=>pubSeatLbl(L,x,z),act:()=>{if(pubSeatNo(L,x,z))return;P.sit={x:L.ox+x,z:L.oz+z,yaw:rot+Math.PI};P.x=P.sit.x;P.z=P.sit.z;P.yaw=P.sit.yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}
+/* (hunt r19 C01) a friend already sitting on a shop/café/library chair takes it, like home seats and the club */
+function pubSeatBy(L,x,z){for(const a of MP.peers.values())if(a.loc===L.id&&a.st&&Math.hypot(a.rx-(L.ox+x),a.rz-(L.oz+z))<.4)return a.nm||'a friend';return'';}
+function pubSeatLbl(L,x,z){const w=pubSeatBy(L,x,z);return w?'Taken by '+w:'Sit down';}
+function pubSeatNo(L,x,z){const w=pubSeatBy(L,x,z);if(!w)return false;SFX.no();toast('🪑 Taken by '+w+'!',2.4);return true;}
 function bookcase(g,x,z,ry,w){w=w||2.4;const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);const W='#a8714a';
   box(p,w,2.2,.05,W,0,0,-.2);box(p,.06,2.2,.45,W,-w/2+.03,0,0);box(p,.06,2.2,.45,W,w/2-.03,0,0);box(p,w,.06,.45,W,0,2.14,0);const cols=['#ff7aa8','#7cc8ff','#ffd45c','#5fd4b0','#b79cff','#ff8a6b','#ffffff','#3d2c5e'],r=seeded(Math.round(x*7+z*13));
   for(let row=0;row<4;row++){const y=.12+row*.52;box(p,w-.1,.04,.4,'#c98f5e',0,y,0,{ol:false});let bx=-w/2+.12;while(bx<w/2-.18){const bw=.06+r()*.05,bh=.28+r()*.15;box(p,bw,bh,.3,cols[Math.floor(r()*cols.length)],bx+bw/2,y+.04,-.02,{ol:.006});bx+=bw+.012;}}}
@@ -1881,14 +1894,14 @@ function buildAptFloor(f){const W=19,D=4.4,H=3,hx=W/2,hz=D/2,C=FLOOR_C[f],L=make
   /* stairs going up (north side) */
   const wood='#d9a46c',swm={color:new THREE.Color(C.w)};   /* 🪜 the stairwells: hallway walls and a ceiling (they were a dark void with a floating lamp) */
   if(f<3){for(let i=0;i<12;i++)box(sh,.325,(i+1)*.25,1.45,wood,5.6+i*.325+.1625,0,-1.475,{ol:.012});
-    shaftAt(sh,3.9,3.2,1.45,7.55,H+1.6,-1.475,swm,'#fffaf2',1);cyl(sh,.3,.22,.12,'#ffffff',9.1,H+3.08,-1.475,{seg:14});sph(sh,.16,null,9.1,H+3.04,-1.475,{mat:GLOW,ol:false,ws:12,hs:8});
+    shaftAt(sh,3.9,3.2,1.45,7.55,H+1.6,-1.475,swm,'#fffaf2',1,0);stairEnd(sh,hx,1,H,H+3.2,-1.475,1.45,wm,1);cyl(sh,.3,.22,.12,'#ffffff',9.1,H+3.08,-1.475,{seg:14});sph(sh,.16,null,9.1,H+3.04,-1.475,{mat:GLOW,ol:false,ws:12,hs:8});
     for(let i=0;i<12;i+=2)box(sh,.05,.9,.05,'#ffffff',5.6+i*.325+.16,(i+1)*.25,-.78,{ol:false});
     box(sh,4.92,.07,.08,'#ffffff',7.55,.95+1.5,-.78,{rz:Math.atan2(3,3.9),center:true,ol:.01});
     plate(sh,`⬆️ Floor ${f+1}`,'#ffffff','#3d2c5e',1.0,.38,5.25,2.25,-1.475,-Math.PI/2,true);   /* low enough to show under the ceiling sign from the door */
     inter(L,{x:5.0,z:-1.4,r:1.5,icon:'⬆️',label:'Go up to floor '+(f+1),act:()=>climb(f,1)});}
   else{windowAt(sh,hx-.02,1.0,-1.475,-Math.PI/2,'#ffffff',1,1.25,{view:1});const pl=buildFurn('plant');pl.position.set(8.8,0,-1.6);sh.add(pl);const bn=buildFurn('sofa','#b79cff');bn.position.set(7.2,0,-1.75);bn.scale.setScalar(.8);sh.add(bn);}
   /* stairs going down (south side) */
-  if(f>1){shaftAt(sh,3.9,3.2,1.45,7.55,-1.6,1.475,swm,'#8f6b4c',0);
+  if(f>1){shaftAt(sh,3.9,3.2,1.45,7.55,-1.6,1.475,swm,'#8f6b4c',0,0);stairEnd(sh,hx,1,-H,0,1.475,1.45,wm,1);
     for(let i=0;i<12;i++)box(sh,.325,3-(i+1)*.25,1.45,wood,5.6+i*.325+.1625,-3,1.475,{ol:.012});
     for(let i=0;i<5;i++)box(sh,.06,1.0,.06,'#ffffff',5.65+i*.95,0,.78,{ol:false});box(sh,3.9,.08,.1,'#ffffff',7.55,1.0,.78,{ol:.01});
     plate(sh,`⬇️ Floor ${f-1}`,'#ffffff','#3d2c5e',1.0,.38,5.25,2.25,1.475,-Math.PI/2,true);

@@ -1,5 +1,33 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 02:44 Vilnius
+- Codex: round 24 done (camp, garden, dance-off, stairs); round 25 sent (school, obby/playground, riding trail, bus stops + rechecks).
+- Fixed this pass: a friend's campsite now shows on the beach while they are awake; duet stars the same on both screens; duet note under the buttons.
+- Triangles saved: far trees around town -21.9k (looks the same).
+- Still open: grade 1s (gifts walk-through, friend's sidestep/sprint); Market and Pet Shop cuts need your OK (more pieces). For the main chat: Mafia tied night picks.
+- PR: https://github.com/cute-games/cozy-town/pull/97
+
+## Sun 6 Dec, 02:20 Vilnius
+- Codex: round 23 done (stairs, side walk, Market, toy castle/train, farm shop, Christmas Square); round 24 sent (Zoo, Camp, home garden, club dance floor).
+- Fixed this pass: your stairs item: every staircase now ends in an open doorway onto a landing with a window; no more black half-view on middle floors.
+- Triangles saved: none kept. Market shelves -32.7k facing the door looked the same, but the kit allows only +10% pieces: undone, needs your OK.
+- Still open: grade 1s (gifts you can walk into, a friend's sidestep/sprint). For the main chat: Mafia tied night picks.
+- PR: https://github.com/cute-games/cozy-town/pull/97
+
+## Sun 6 Dec, 00:52 Vilnius
+- Codex: round 22 done (Pet Shop, Toy Store, Pizzeria, decorating, Duck Dock); round 23 sent (stairs of every building, side-on walking, Market, Castle/train, farm shop, Christmas tree square).
+- Fixed this pass: Friends Go in the Pet Shop now lands on your friend's floor; claw capsules freed; sand patch centre walkable; second-floor card wording.
+- Triangles saved: capybara 42.8k -> 22.4k each (-20.4k, looks the same).
+- Still open: small watcher-view ones, claw button at the daily cap. For the main chat: Mafia tied night picks favour the earlier seat.
+- PR: https://github.com/cute-games/cozy-town/pull/97
+
+## Sat 5 Dec, 23:43 Vilnius
+- Codex: round 21 done (salon, clothes, Flower Shop, Tree park, apartments); round 22 sent (Pet Shop, Toy Store, Pizzeria, house decorating, Duck Dock).
+- Fixed this pass (rounds 19-21): two players on one café/library chair; friends in other apartment buildings seen, Friends Go wrong building; friend's old body kept after outfit change; bus picture arrival draw; sand patch blocking.
+- Triangles saved: Flower Shop 71.3k -> 48.8k (-22.5k, looks the same).
+- Still open: watcher-view small ones, library shelves, lag library/farm. For the main chat: Mafia felt-tap vote, Mafia stop icon no confirm, darts player midair.
+- PR: https://github.com/cute-games/cozy-town/pull/97
+
 ## Sat 5 Dec, 22:18 Vilnius
 - Codex: round 20 done (6 bots, 2 full Mafia games, 7 finds: Mafia vote by tapping bare table felt, watcher sees darts player sitting in midair, wrong horse coat, teacher floating, pizza box missing, farm draws ~25k off-screen triangles, vet dog on table vs floor). Round 21 sent (salon/clothes shops, Flower Shop, Tree park, apartments).
 - Fixed this pass: nothing. Lock-skip pass: the main chat still holds the lock (full check for your merge).

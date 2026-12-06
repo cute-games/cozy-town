@@ -233,3 +233,61 @@ Rechecks: r17 C01 and A01 pass; r17 C02 passes for different kinds, not for two 
 | r18 B01 two ceiling lamps at one spot | yes | 1 | not fixed (grade 1) |
 | r18 B02 guest stays seated when the host puts the sofa away | yes | 1 | not fixed (grade 1) |
 | r18 B03 lamb walks through the combine | yes | 1 | not fixed (grade 1) |
+
+## Rounds 19-21 (handled 5 Dec 23:xx Vilnius, stamp 2026120517)
+Rechecks (round 20): r18 C01, C02, A01 pass; r18 A02 partly (drawing came back during the opaque hold after arrival) -> fixed below.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r19 C01 two players can sit on the same café/library/ice cream/bakery chair | yes: `seatAt` and the café `seat` never asked who sits there | 2 | FIXED: a friend sitting there takes the chair ("Taken by …", like home seats and the club; `pubSeatBy`) |
+| r21 C01 players in different apartment buildings see each other on the same floor; Friends → Go keeps your building | yes: all buildings share the room ids apt1-3, the building was not sent | 2 | FIXED: presence sends the building (`ab`); a friend in another building is not drawn; Go takes you into the friend's building (older friends: as before) |
+| r21 A01 a friend's old body (60 shapes, name tag picture) kept after each outfit change | yes: `mpDropAv` only removed it | 2 | FIXED: `mpFreeAv` frees the old shapes and the tag/bubble pictures (5 rebuilds: 571 geometries, 28 textures each time) |
+| r18 A02 rest: 3D drawn during the opaque hold after arrival | yes | 1 | FIXED (lag): drawing starts with the fade |
+| r19 C03 the flat sand patch blocks walking | yes: collider always on | 1 | FIXED: solid only once a sand stage is built |
+| r21 lag: Flower Shop stands ~67k of 71k triangles | yes | 2 | FIXED (lag): leaf balls 10x8 -> 8x6, blossoms 8x6 -> 6x5 segments: 71,342 -> 48,834 triangles (tools/hunt/LAG.md) |
+| r20 C01 tapping bare Mafia table felt casts a vote | yes | 2 | MAIN CHAT (Mafia rework, claude/mafia-v3): not fixed here |
+| r21 C02 one tap on the Mafia stop icon ends the match, no confirm | yes | 2 | MAIN CHAT (Mafia rework) |
+| r20 B02 watcher sees the darts player sitting in midair | yes | 1 | MAIN CHAT (darts rebuild, claude/darts2) |
+| r19 C02 two library shelves near the entrance can't be read | to check | 1 | not fixed (grade 1), next pass |
+| r19 B01 toy train cars overlap on bends, r19 B02 Hard obby flag at eye height | yes | 1 | not fixed (grade 1) |
+| r19 A01 Library 21.9k triangles facing the exit, r20 A01 farm ~25k triangles off-screen | yes | 1 | lag candidates, next passes |
+| r20 B01 teacher floats for watchers, B03 wrong horse coat for watchers, B04 vet dog on floor for watchers, B05 pizza box missing for watchers | yes (watcher view) | 1 | not fixed (grade 1), next passes: B03 first (`farmPeer` keeps `a.fh`) |
+| r21 B01 swing/slide riders stand still for watchers, B02 salon customer invisible for watchers, B03 floating on apartment stairs for watchers | yes (watcher view) | 1 | not fixed (grade 1), next passes |
+
+## Round 22 (handled 6 Dec 00:xx Vilnius, stamp 2026120601)
+Rechecks: r19 C01, r21 C01, r21 A01 pass; Flower Shop stands look the same; r18 A02 arrival hold passes (fade edges still draw, grade 1); r19 C03 partly (0.31 m block at the centre) -> fixed below.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r22 C03 Friends Go in the Pet Shop lands on floor 1 when the friend is upstairs | yes: `warpTo` never used the friend's height (`a.tcy`) | 2 | FIXED: in the Pet Shop you land on the friend's floor, on a spot of that floor (`psSupport`), else at the friend's spot |
+| r22 A01 claw machine: opened capsule and won capsule shapes kept after Done | yes: `clawTidy` only removed them | 2 | FIXED: `clawTidy` frees their shapes (`mpFreeAv`; colours are shared) |
+| r19 C03 rest: flat sand patch still blocks 0.31 m at its centre | yes: radius .01 + body radius | 1 | FIXED: radius -1 at stage 0 (never pushes) |
+| r22 B02 second-floor card promises "nothing moves" but stair-spot furniture goes to My stuff | yes: wrong words | 1 | FIXED (text): "anything standing where the stairs go is put in My stuff" |
+| r22 lag: capybara 34 spheres of 30x22 segments (42,840 tris per capybara) | yes | 2 | FIXED (lag): 22x16 segments, 22,440 tris per capybara (-20.4k; tools/hunt/LAG.md) |
+| r22 C04 tied Mafia night picks favour the earlier seat, no explanation | yes | 1 | MAIN CHAT (Mafia rework, claude/mafia-v3) |
+| r22 C01 claw Play button on at the daily cap (no coins taken, toast says empty) | yes | 1 | not fixed (grade 1) |
+| r22 C02 Pet a friend's pet through the Pet Shop floors | yes | 1 | not fixed (grade 1) |
+| r22 B01 claw idle for watchers, B04 ducks feed only for the feeder, B03 shoes in the Duck Dock deck for watchers | yes (watcher view) | 1 | not fixed (grade 1) |
+| r18 A02 fade edges still draw while opaque | yes | 1 | not fixed (grade 1, lag only) |
+
+## Round 23 (handled 6 Dec 01:xx Vilnius, stamp 2026120602)
+Rechecks: r22 C03, r22 A01, r19 C03, r22 B02 fixed; capybara looks the same.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r23 B01 home/vet stairs end at a closed door filling the view (owner's checklist) | yes: `stairsIn` ends each flight at a door | 2 | FIXED: every house/vet/friend's-house flight (up and down) ends in an open doorway onto a small landing with a window and the Upstairs/Downstairs sign (`stairEnd`). At night the apartment landings are dim like the stairwell (grade 1) |
+| r23 B02 middle house floors: black area fills half the view on the climb | yes: `hclimb` camera at the seam between the up and down flights | 2 | FIXED: the camera climbs on its own flight (`z1` ±UPG/2 on floors with both) |
+| r23 B03 apartment stairs end at a blank wall | yes: `shaftAt` closed end | 2 | FIXED: apartment flights (up and down) end on the same open landing (`shaftAt` open end + `stairEnd`) |
+| r23 A01 Market draws all 31.8k shelf triangles facing the door | yes: one baked piece | 1 (lag) | WAITS FOR THE OWNER: 7 m pieces cut facing the door 57.3k -> 24.6k and looked the same, but kit E1/N40 allow +10% pieces (10 -> 18); undone |
+| r23 A02 town distant scenery 73k tris mostly off-screen | yes | 1 (lag) | next pass candidate |
+| r23 B04 Christmas Square gifts walk-through | yes | 1 | not fixed (grade 1) |
+| r23 B05 sidestep seen by friends as a forward walk; B06 sprint seen with walk step rate | yes (watcher view) | 1 | not fixed (grade 1); owner's "stiff side walk" item: Codex found the forward gait fine |
+
+## Round 24 (handled 6 Dec 02:xx Vilnius, stamp 2026120603)
+Rechecks: r22 C03, r22 A01, r19 C03, r22 B02, capybara pass. Round 23 fixes were not in the tested build (2026120601): re-check in round 25.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r24 C01 a friend on the beach sees no campsite until the builder sleeps; it vanishes when the builder gets up | yes: `campOn` counted a friend's camp only while they lay in it (`zz`) | 2 | FIXED: presence sends `cp` while my campsite stands; friends see tent, fire, collision and the Sleep/marshmallow actions (old versions still via `zz`) |
+| r24 B02 the same dancer gets 1 star on one duet screen and 5 on the other | yes: the friend's card computed stars from partial counts (≥, —) | 2 | FIXED: each dancer sends their own stars (`dn.ss`, `dnStars`); the friend's card shows those, or no stars row if not known |
+| r24 B01 duet "≥ / dash" note in the top-left corner on a sideways iPhone | yes: the note was outside the header its style targets | 1 | FIXED (one-line move): the note sits under the result buttons |
+| r24 lag: far trees (94-160 m) at town quality | yes | 1 (lag) | FIXED (lag): far trees' leaf balls 12x9/10x8 -> 8x6/7x6 segments; garden spot -21.9k tris (tools/hunt/LAG.md) |
+| r24 A01 shoreline 20k tris mostly off-screen at the camp, r24 A02 Pet Shop shell 33.9k off-screen | yes | 1 (lag) | next-pass candidates (splitting adds pieces: kit E1/N40 limit, like the Market cut) |
+| r23 A01 Market, r23 A02 far scenery | yes | 1 (lag) | A02 partly done above (far trees); Market still waits for the owner's OK |
+| r23 B04 gifts, B05 sidestep, B06 sprint (watcher view) | yes | 1 | not fixed (grade 1) |
