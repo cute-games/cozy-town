@@ -1208,3 +1208,5 @@ body.mfGame #mfBanner,body.mfGame #mfBanner.show{white-space:normal;text-overflo
 #mfRev{background:rgba(10,5,14,.95)}
 #mfTags .mfTag.edge em{max-width:180px}
 #mfHud .mfTop{gap:12px}
+body.mfGame .mfB b{font-size:14px}
+@media (max-height:500px) and (orientation:landscape){body.mfGame .mfB b{font-size:12px}}

@@ -4142,7 +4142,7 @@ function mfResolveNight(G){const al=G.seats.filter(s=>s.al),maf=al.filter(s=>s.r
   else{G.out=null;G.ev='A quiet night. Nobody was caught.';}}
 function mfResolveVote(G){const tally={};for(const [v,t] of Object.entries(G.vt)){const vs=mfSeat(G,v);if(vs&&vs.al&&t!=='skip')tally[t]=(tally[t]||0)+1;}
   let tgt=null,best=0,tie=false;for(const k in tally){if(tally[k]>best){best=tally[k];tgt=k;tie=false;}else if(tally[k]===best)tie=true;}
-  if(!tgt||tie){G.out=null;G.ev=tie?'A tie! Nobody is voted out.':'Nobody is voted out.';return;}
+  if(!tgt||tie){G.out=null;const tn=Object.keys(tally).filter(k=>tally[k]===best).map(k=>{const q=mfSeat(G,k);return q?dnNm(q.nm).split(' ')[0]:'';}).filter(Boolean);G.ev=tie?'A tie between '+tn.join(' and ')+'! Nobody is voted out.':'Nobody is voted out.';return;}
   const s=mfSeat(G,tgt);s.al=false;s.how='v';(G.hi=G.hi||[]).push('🗳️ Round '+G.d+', vote: '+dnNm(s.nm)+' voted out'+(s.r==='m'?' (Mafia!)':' (not Mafia)'));G.out=tgt;G.ev=dnNm(s.nm)+' is voted out… and was '+(s.r==='m'?'MAFIA! 🎩':'NOT Mafia. 😬');}
 function mfWin(G){const al=G.seats.filter(s=>s.al),m=al.filter(s=>s.r==='m').length,o=al.length-m;
   if(m===0)G.win='town';else if(m>=o)G.win='mafia';else return false;
@@ -4586,7 +4586,7 @@ function mfRoomSigns(sh){const own=(m,x,y,z,ry)=>{m.position.set(x,y,z);m.rotati
 function mfPhrase(pi,tgt,v){const cat=MF_PH[Math.floor(pi/100)],t=cat&&cat[1][pi%100];if(!t)return'';const s=tgt&&v.seats.find(x=>x.k===tgt);return t.replace('{p}',s?dnNm(s.nm):'someone');}
 function mfChat(v){if(!v)return;const add=(who,n,pi,tgt)=>{const key=who+'|'+n;if(MF.seen.has(key))return;MF.seen.add(key);const s=v.seats.find(x=>x.k===who);if(!s)return;
     const txt=mfPhrase(pi,tgt,v);if(!txt)return;MF.log.push({who:s.nm,txt,ghost:!s.al,t:performance.now()});if(MF.log.length>40)MF.log.shift();
-    if(tgt){const c=Math.floor(pi/100);if(c===0)MF.arrow={a:v.seats.indexOf(s),b:v.seats.findIndex(x=>x.k===tgt),t:performance.now()};if(c<=1)MF.react={k:tgt,t:performance.now(),e:c===0?['😱','😱','🙀'][pi%3]:['😊','🥹','😌'][pi%3]};}   /* the accused gasps, the defended smiles */
+    if(tgt&&v.ph==='day'){const c=Math.floor(pi/100);if(c===0)MF.arrow={a:v.seats.indexOf(s),b:v.seats.findIndex(x=>x.k===tgt),t:performance.now()};if(c<=1)MF.react={k:tgt,t:performance.now(),e:c===0?['😱','😱','🙀'][pi%3]:['😊','🥹','😌'][pi%3]};}   /* the accused gasps, the defended smiles */
     if(!s.b&&tgt&&Math.floor(pi/100)===0)MF.hacc.push([v.d,tgt,pi%100===12?3:pi%100===13?-3:1]);   /* the regulars listen to real players too */
     if(s.b){const bi=MF_BOTS.findIndex(b=>b[0]===s.nm),q=MF.npcPos&&MF.npcPos[bi];if(q&&q.p)q.p.wave=1.2;}   /* a regular waves a hand while talking */
     const i=v.seats.indexOf(s);MF.bubbles=MF.bubbles.filter(b=>b.i!==i);MF.bubbles.push({i,txt,t:performance.now()});if(MF.bubbles.length>3)MF.bubbles.shift();   /* one bubble per seat, 3 at most */if(who!==mfMe())SFX.talk();};
