@@ -1217,3 +1217,13 @@ body.mfGame #mfBanner,body.mfGame #mfBanner.show{white-space:normal;text-overflo
 #mfHud .mfTop{gap:12px}
 body.mfGame .mfB b{font-size:14px}
 @media (max-height:500px) and (orientation:landscape){body.mfGame .mfB b{font-size:12px}}
+#mfLids .ms{top:auto;bottom:auto;top:24%;left:auto;right:7%;transform:none;font-size:38px;animation:mfMsS 1.6s ease-out forwards}
+body.mfGame.mfNight .mfB{display:none}
+@media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:62px;height:62px}#mfLids .sheep .tp{font-size:15px}}
+#mfHud .mfNote{top:auto;left:auto;right:12px;bottom:140px;font-size:15px}
+@media (max-height:500px) and (orientation:landscape){#mfHud .mfNote{bottom:84px;right:8px;font-size:11px}}
+/* Mafia round 69: the reveal sits over everything; bigger cards; long names wrap */
+#mfRev{z-index:9990;background:#0a050e}
+#mfRev .rc{width:140px;padding:12px 6px}#mfRev .rc i{font-size:52px}#mfRev .rc b{font-size:18px;white-space:normal;overflow-wrap:anywhere;line-height:1.1}#mfRev .rc s{font-size:15px;padding:1px 8px}
+@media (max-height:500px) and (orientation:landscape){#mfRev .rc{width:86px;padding:4px 3px}#mfRev .rc i{font-size:28px}#mfRev .rc b{font-size:11px}#mfRev .rc s{font-size:10px;white-space:normal}}
+#mfTags .mfTag.edge i.rx{left:50%;right:auto;top:100%;transform:translateX(-50%)}   /* (critic 68) a side player's gasp sits under its own chip, not over the next person */
