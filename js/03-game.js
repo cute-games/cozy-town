@@ -44,7 +44,7 @@ function lookOpts(k){let base=LOOK_OPTS[k];if(k==='top'&&owns('sweaters'))base=b
 const LOOK_OPTS={eyes:[['round','Round'],['happy','Happy'],['sleepy','Sleepy'],['sparkle','Sparkly']],skin:['#fdc991','#d5914c'],
   mouth:[['smile','Smile'],['grin','Big grin'],['small','Small'],['cat','Kitty']],
   style:[['long','Long'],['bob','Bob'],['short','Short'],['ponytail','Ponytail'],['bun','Bun'],['pigtails','Pigtails'],['curly','Curly']],
-  hair:['#704d2d','#8d6238','#c5874a','#ffa760'],top:['#fdc1fa','#fe8cf8','#34bffc','#36a4fe'],bottom:['#37a4fc','#35bffb'],shoes:['#8c6137','#232028']};
+  hair:['#704d2d','#8d6238','#c5874a','#ffa760','#1f1a2e','#f2d16b','#e8734a','#ff9ec4','#7cc8ff','#b79cff','#7fdcb5'],top:['#fdc1fa','#fe8cf8','#34bffc','#36a4fe'],bottom:['#37a4fc','#35bffb'],shoes:['#8c6137','#232028']};
 function lookToPerson(l){l=Object.assign({},DEFAULT_LOOK,l||{});return{co:COSTUMES[l.co]?l.co:null,hatc:l.hatc,glc:l.glc,skin:l.skin,hair:l.hair,hair2:shade(l.hair,-.1),style:l.style,eyes:l.eyes,mouth:l.mouth,top:l.top,sleeve:shade(l.top,-.11),bottom:l.bottom,shoes:l.shoes,round:true,swoop:l.style==='long'||l.style==='bob',dress:l.outfit==='dress',hat:l.hat,glasses:l.glasses};}
 let CLO={sel:null,col:null};
 function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
@@ -911,7 +911,7 @@ if(!b)return;const now=gameMs();
     if(PLAYING)showNote('🩺 Vet time soon!',`Bring ${nm} to the vet station between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`,false,'🩺');}}
 function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;   /* (UI PHONE, 6 Dec: chips, the pets as rows, no hint lines) */
   let h=`<div class="uichips"><span class="uichip">${uiphCoin(VET.price)}</span><span class="uichip">${uiphSvg(UIPH_G.clock)}${clockStr(VET.open)}–${clockStr(VET.close)}</span></div>`
-    +S.pets.map(d=>`<div class="uirow uipet" data-pet="${esc(String(d.id||''))}">${uiphPetAv(d)}<span class="uirow-t"><b>${esc(d.name)}</b><small>${uiphKind(d)}</small></span><span class="uist${d.sick?' sick':''}" aria-label="${d.sick?'Sick':'Well'}">${d.sick?'!':'✓'}</span></div>`).join('');
+    +S.pets.map(d=>`<div class="uirow uipet" data-pet="${esc(String(d.id||''))}">${uiphPetAv(d)}<span class="uirow-t"><b>${esc(d.name)}</b><small>${uiphKind(d)}</small></span><span class="uist${d.sick?' sick':''}" aria-label="${d.sick?'Sick':'Well'}">${d.sick?'!':'✓'}</span><span class="uistw${d.sick?' sick':''}">${d.sick?'Sick':'Healthy'}</span>${d.sick&&!b?'<button class="btn mint uivbk" data-a="uivbk">Book</button>':''}</div>`).join('');
   if(b){const L=S.pets.filter(d=>b.ids.includes(d.id));return h+`<div class="qcard vetbk"><div class="qt">Your time: ${vetWhen(b.d,b.h)}</div><div class="qd">${L.map(d=>esc(d.name)).join(', ')}</div>
     <div class="row"><button class="btn white" data-a="vetx">Cancel</button></div></div>`;}
   if(!sick.length)return h;   /* (owner 6 Dec: no sentence, every well pet has its green tick) */

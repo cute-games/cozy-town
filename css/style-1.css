@@ -1727,3 +1727,44 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uiph.uimap .ph-hd .mpb.me{font-size:0}
 #card .uiph.uiland .uitray{grid-template-columns:repeat(3,1fr)}#card .uiph.uiland .uisay{min-height:36px}
 #card .uiph .uict .uirb{width:36px;height:36px}#card .uiph .uict .uirb svg{width:17px;height:17px}#card .uiph .uict .uirow-b{gap:3px}
+/* UI PHONE round 8 */
+#card .uiph .ph-screen{scroll-snap-type:y proximity}#card .uiph .ph-screen>:is(.qcard,.uirow,.chat,.uibk){scroll-snap-align:start;scroll-margin-top:56px}
+#card .uiph .ph-screen.more:not(.socsc):not(.uihs){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),rgba(0,0,0,.6));mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),rgba(0,0,0,.6))}
+#card .uiph.uiland .ph-hd{padding-top:0;padding-bottom:0;min-height:36px}#card .uiph.uiland .ph-hd h3{font-size:16px}#card .uiph.uiland .ph-back{width:36px;height:36px}
+#card .uiph.uiland .uirow-m{min-height:40px}#card .uiph.uiland .uiav{width:30px;height:30px}#card .uiph.uiland .uitabs{top:36px;margin-bottom:4px}#card .uiph.uiland .uitab{min-height:34px;padding:4px 2px}
+#card .uiph.uiland .qcard{padding:6px 8px}#card .uiph.uiland .qcard .qd{font-size:11px}#card .uiph.uiland .qsteps li{font-size:11px;line-height:1.25}#card .uiph.uiland .qbtn{min-height:34px;font-size:13px}
+/* contacts: the name on its own full line */
+#card .uiph .uict .uirow{flex-wrap:nowrap}#card .uiph .uict .uirow-t b{white-space:normal;word-break:break-word;font-size:14px;line-height:1.15}
+#card .uiph .uict .uirb{width:32px;height:32px;position:relative}#card .uiph .uict .uirb::before{content:"";position:absolute;inset:-6px -2px}#card .uiph .uict .uirb svg{width:15px;height:15px}
+/* skills: a ring with the level */
+#card .uiph .uisk{display:flex;align-items:center;gap:12px}#card .uiph .uiring{position:relative;flex:none;width:48px;height:48px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--uiL) 0);display:grid;place-items:center}
+#card .uiph .uiring>span{width:38px;height:38px;border-radius:50%;background:var(--uiR);display:grid;place-items:center}#card .uiph .uiring>span svg{width:18px;height:18px;fill:var(--c);margin-top:-8px}
+#card .uiph .uiring>b{position:absolute;bottom:7px;left:0;right:0;text-align:center;font-size:12px;line-height:1}#card .uiph .uiring.top{background:conic-gradient(#ffc83d 100%,#ffc83d 0)}
+#card .uiph .uisk-t{flex:1;min-width:0}#card .uiph .uiline{display:block;height:5px;border-radius:3px;background:var(--uiL);margin-top:6px;overflow:hidden}#card .uiph .uiline i{display:block;height:100%;background:var(--c,#ffab2e);border-radius:3px}
+#card .uiph .uisk .uiline i{background:#ffab2e}
+/* calendar days are buttons; the picked day */
+#card .uiph .uiweek .cd{font:inherit;cursor:pointer;min-height:44px}#card .uiph .uiweek .cd.sel{background:#7a4fd6;color:#fff;box-shadow:none}#card .uiph .uiweek .cd.sel .uidd.ev{background:#fff}
+/* the home widget */
+#card .uiph .uiwg{display:flex;align-items:center;gap:10px;width:100%;margin:auto 0 10px;padding:8px 10px;border:0;border-radius:18px;background:var(--uiR);color:var(--uiT);font:inherit;text-align:left;cursor:pointer}#card .uiph .uiwg+.uidock{margin-top:0}
+#card .uiph.uishort .uiwg,#card .uiph.uiland .uiwg{display:none}
+/* vet rows: face, word, Book */
+#card .uiph .uipa{background:transparent;overflow:visible}#card .uiph .uipa svg{width:100%;height:100%;fill:initial;filter:none}
+#card .uiph .uistw{font-size:12px;font-weight:800;color:#1f9e5a;margin-left:6px}#card .uiph .uistw.sick{color:#d0344e}#card .uiph .uivbk{min-height:36px;padding:2px 12px;margin-left:8px;font-size:13px}
+/* Me header: room for the whole picture */
+#card .uiph .uime{padding-top:6px;padding-bottom:8px}#card .uiph .uime+.uimer{margin-top:2px}
+/* chat rows: unread number */
+#card .uiph .uiud{width:auto;min-width:18px;height:18px;border-radius:9px;padding:0 5px;color:#fff;font-size:11px;line-height:18px;text-align:center}
+/* map: no empty band before a place is picked */
+#card .uiph.uimap .uimapbar:has(.mp-card:empty),#card .uiph.uimap .uimapbar:has(.mp-card.tipgone){display:none}
+/* job: Find Rosie, a filled button with her face */
+#card .uiph .uifind{display:flex;align-items:center;justify-content:center;gap:8px;background:#ffd6e8;color:#3d2c5e;border-color:transparent}
+/* the backpack: one canvas bag, a flap with stitching and a buckle; dark mode just darker */
+#card .uibag{--bagC:#c8743f;padding-top:58px}
+#card .uibag::before{left:0;right:0;top:0;height:50px;border-radius:40px 40px 18px 18px;background:#b5652f;box-shadow:inset 0 0 0 5px #b5652f,inset 0 0 0 7px rgba(255,236,210,.55),0 4px 0 rgba(0,0,0,.15);border:0}
+#card .uibag::after{content:"";position:absolute;left:50%;top:34px;width:40px;height:26px;margin-left:-20px;border-radius:7px;background:#6b4426;box-shadow:inset 0 0 0 4px #e8c15a,inset 0 0 0 7px #6b4426;z-index:2}
+:root[data-theme="dark"] #card .uibag{--bagC:#9a5530}:root[data-theme="dark"] #card .uibag::before{background:#8a4a28;box-shadow:inset 0 0 0 5px #8a4a28,inset 0 0 0 7px rgba(255,236,210,.35),0 4px 0 rgba(0,0,0,.15)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uibag{--bagC:#9a5530}:root:not([data-theme="light"]) #card .uibag::before{background:#8a4a28;box-shadow:inset 0 0 0 5px #8a4a28,inset 0 0 0 7px rgba(255,236,210,.35),0 4px 0 rgba(0,0,0,.15)}}
+:root[data-theme="dark"] #card .uibag-in{background:#4a3226}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uibag-in{background:#4a3226}}
+#card .uibag .uibag-strap{top:-16px;z-index:0}
+#card .uiph .ph-screen{scroll-snap-type:none}
+#card .uiph .uiopts.uiswr{flex-wrap:wrap}#card .uiph .uiopts.uiswr:has(.uiwp){flex-wrap:nowrap}

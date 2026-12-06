@@ -517,11 +517,12 @@ function label(text,h=.3,o){const s=spriteOf(textCanvas(text,o),h);if(h<=.45&&!(
 /* 🏷️ name tags and bubbles: never taller on screen than a HUD button (close up they grew huge and covered the buttons),
    and they fade away when you stand right next to someone, and when they are too far away to read (a line under 15 px tall; gone under 11 px: run 4 finish,
    far tags piled into unreadable stacks, and a far grandma's bubble, drawn over everything, sat on a near face). Worked out just before drawing: no extra drawing work */
+let UIPH_HIDE=false;   /* (UI PHONE, 6 Dec) speech bubbles wait while the phone or the backpack is open */
 function tagFit(r,sc,cam){const u=this.userData,e=this.matrixWorld.elements,c=cam.matrixWorld.elements,d=Math.max(.05,Math.hypot(e[12]-c[12],e[13]-c[13],e[14]-c[14]));
   const nat=u.h0*innerHeight/(2*d*Math.tan((cam.fov||70)*Math.PI/360)),mx=clamp(Math.min(innerWidth,innerHeight)*.065,26,48)*(u.lines||1),k=nat>mx?mx/nat:1;
   if(k!==u.k){u.k=k;this.scale.set(u.w0*k,u.h0*k,1);this.updateMatrix();if(this.parent)this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);}
   const ln=nat/(u.lines||1);this.material.opacity=Math.min(d<1.4?clamp((d-.95)/.45,0,1):1,clamp((ln-11)/4,0,1));
-  if(u.top===undefined)u.top=!this.material.depthTest;if(u.top)this.material.depthTest=d>10||ln<15;if(u.bub)bubDodge(this,cam);}   /* (run 4 finish: one drawn over everything, a grandma's bubble or a photo family's tag, is so only within 10 m and while it can be read: further, a wall in front hides it; a far grandma's bubble floated over the bus shelter, she stood behind it) */
+  if(u.top===undefined)u.top=!this.material.depthTest;if(u.top)this.material.depthTest=d>10||ln<15;if(u.bub){bubDodge(this,cam);if(UIPH_HIDE)this.material.opacity=0;}}   /* (run 4 finish: one drawn over everything, a grandma's bubble or a photo family's tag, is so only within 10 m and while it can be read: further, a wall in front hides it; a far grandma's bubble floated over the bus shelter, she stood behind it) */
 /* 🏠 a house's name label on Friends Lane: it fades out far away (with many friends online the far labels piled up)
    and slides down from under the HUD (the clock, the buttons, the map column) onto its house */
 function laneTagR(r,sc,cam){const e=this.matrixWorld.elements,c=cam.matrixWorld.elements,d=Math.hypot(e[12]-c[12],e[14]-c[14]);   /* (along the ground: a six-floor house's tag hangs 24 m up and faded out from anywhere the whole house shows; run 4, stage 3) */

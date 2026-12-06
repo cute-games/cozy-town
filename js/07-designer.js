@@ -976,7 +976,7 @@ function jobTick(dt){
   if(HELD&&!CUT){HELD.visible=!!(o&&o.st==='carry')&&!DECO.on&&!CR&&CUR.id!=='studio';if(HELD.visible)heldFit();}
 }
 function jobPhone(){   /* 💼 UI PHONE (6 Dec, critic): one job card (today's progress, the current order) and one button; Tips and Change job as small links */
-  if(!S.job)return uiphJobs()+`<div class="uilinks"><button class="btn white uijob-b" data-a="findrosie">Find Rosie</button></div>`;
+  if(!S.job)return uiphJobs()+`<div class="uilinks"><button class="btn uijob-b uifind" data-a="findrosie">${uiphFace(FRIENDS[0].look).replace('class="uiav uiface"','class="uiav uiface uism"')}Find Rosie</button></div>`;
   const J=JOBS[S.job],day=isDaytime();let done=0,max=1,line='',x='',btn=null,links='';
   if(S.job==='delivery'){const d=dl(),o=d.o;done=d.done;max=dlMax();x=`${starsH(dlStars())} · ${dlPay()} 🪙 · 12:00–21:00`;btn=['nav:pizza','Pizzeria'];
     if(o){const H=HOUSE(o.h);line=`${o.r?'⭐ ':''}${esc(oWho(o).nm)} · ${o.st==='wait'?'Pizzeria':esc(H.n)+(o.flat?', flat '+o.flat:'')+' · '+(o.left>0?mmss(o.left):'Late')}`;}}
@@ -988,7 +988,7 @@ function jobPhone(){   /* 💼 UI PHONE (6 Dec, critic): one job card (today's p
     if(o){const K=PT_KINDS[o.kind],Sp=ptSpotOf(o),W=WHO[o.who[0]];line=`${esc(W?W.nm:'')} · ${esc(K.n)} · ${esc(Sp.n)}`;btn=['phapp:map','Map'];}else if(!day)line=workAt();}
   else if(S.job==='hair'){const d=hs();done=d.done;max=HS_MAX;x=`${HS_PAY[1]}–${HS_PAY[5]} 🪙`;btn=['nav:salon','Hair Salon'];links=`<button class="uilnk" data-a="hstutgo">Tips</button>`;if(!day)line=workAt();}
   if(!btn)btn=S.job==='designer'?['dtutgo','Tips']:['pttutgo','Tips'],links='';
-  return`<div class="uijob"><div class="uijob-t">${uiphGlyph('job','#7a4fd6')}<b>${J.n}</b></div>
+  return`<div class="uijob"><div class="uijob-t">${uiphGlyph((UIPH_JOBG[S.job]||['job'])[0],(UIPH_JOBG[S.job]||[0,'#7a4fd6'])[1])}<b>${J.n}</b></div>
     <div class="uijob-p"><span class="qprog"><i style="width:${Math.round(Math.min(1,done/max)*100)}%"></i></span><b>${done} / ${max}</b></div>${line?`<div class="uijob-o">${line}</div>`:''}${x?`<div class="uijob-x">${x}</div>`:''}
     <button class="btn butter uijob-b" data-a="${btn[0]}">${btn[1]}</button></div><div class="uilinks">${links}<button class="uilnk" data-a="phchat:ro">Change job</button></div>`;}
 

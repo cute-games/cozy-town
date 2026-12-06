@@ -401,7 +401,7 @@ function socChats(){if(!socOn())return'';const fr=S.soc.fr;return Object.keys(fr
   .map(o=>{const u=socUnreadOf(o.k),x=o.m?(o.m.f===o.T.slot?'You: ':'')+(o.T.txt[o.m.id]||'🙈'):'';
     return uiphChat('sms:'+o.k,uiphAv(fr[o.k].n),esc(fr[o.k].n),esc(x),o.m?socTime(o.m.at):'',u);}).join('');}
 /* one chat row (UI PHONE, 6 Dec): picture, name, the last message, its time, a red dot while unread */
-const uiphChat=(act,av,nm,last,tm,u)=>`<button class="chat uichat" data-a="${act}">${av}<span class="cmid"><b>${nm}</b><small>${last}</small></span><span class="uichr"><i>${tm}</i>${u?'<b class="uiud" aria-label="'+u+' new"></b>':''}</span></button>`;
+const uiphChat=(act,av,nm,last,tm,u)=>`<button class="chat uichat" data-a="${act}">${av}<span class="cmid"><b>${nm}</b><small>${last}</small></span><span class="uichr"><i>${tm}</i>${u?'<b class="uiud" aria-label="'+u+' new">'+u+'</b>':''}</span></button>`;
 const socHd=(back,lbl,t,more)=>`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:${back}" aria-label="${lbl}">‹</button><h3 class="chh">${t}</h3>${more||''}</div>`;
 const socBar=(max,ph,act)=>`<div class="socbar"><input class="inp" id="socIn" maxlength="${max}" placeholder="${ph}" autocomplete="off" enterkeyhint="send" aria-label="${ph}"><button class="btn mint sm" data-a="${act}" aria-label="Send">➤</button></div>`;
 function socBubs(){if(PH.app==='gc'){const L=socShown();return L.length?L.map(m=>{const me=m.s===SOC.me.sid,n=esc(m.n);
@@ -499,6 +499,10 @@ const UIPH_G={ct:'<circle cx="12" cy="8.6" r="4.2"/><path d="M3.6 20.5c.4-4.4 4-
   ball:'<circle cx="12" cy="12" r="9"/>',
   note:'<path d="M9 4.5 20 2v13.5a3 3 0 1 1-2-2.8V6.6l-7 1.6v9.3A3 3 0 1 1 9 14.7z"/>',
   book:'<path d="M3 5c3-1.3 6-1.3 8.2.5V20C9 18.4 6 18.4 3 19.6zM21 5c-3-1.3-6-1.3-8.2.5V20c2.2-1.6 5.2-1.6 8.2-.4z"/>',
+  scissors:'<path fill-rule="evenodd" d="M6.5 3a3.5 3.5 0 0 1 2.9 5.5L12 11.1l6.6-6.6 1.9.6-7 7 7 7-1.9.6-6.6-6.6-2.6 2.6A3.5 3.5 0 1 1 7.6 14l2.5-2.5-2.5-2.5A3.5 3.5 0 1 1 6.5 3zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm0 11a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>',
+  camera:'<path fill-rule="evenodd" d="M8.5 4h7l1.5 2.5h3A1.5 1.5 0 0 1 21.5 8v10.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 4 6.5h3zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/>',
+  pizza:'<path fill-rule="evenodd" d="M12 22 3.2 5.6C5.8 4 8.8 3 12 3s6.2 1 8.8 2.6zM9 8.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm5.5 1.3a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM11.4 14a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/>',
+  palette:'<path fill-rule="evenodd" d="M12 2.5c5.5 0 9.5 3.8 9.5 8.3 0 2.9-2.2 4.4-4.6 4.4h-1.6c-1 0-1.6.9-1.2 1.8l.4.8c.6 1.4-.4 3.7-2.5 3.7-5.2 0-9.5-4.3-9.5-9.5S6.8 2.5 12 2.5zM7.5 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm3.5-3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>',
   chev:'<path d="M9 5.5 15.5 12 9 18.5l-1.6-1.6 4.9-4.9-4.9-4.9z"/>',
   phone:'<path fill-rule="evenodd" d="M7.5 2h9A2.5 2.5 0 0 1 19 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5v-15A2.5 2.5 0 0 1 7.5 2zM7 5v13h10V5zm3.5 14.5v1h3v-1z"/>',
   bag:'<path fill-rule="evenodd" d="M9 5V4a3 3 0 0 1 6 0v1h1.5A3.5 3.5 0 0 1 20 8.5V19a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8.5A3.5 3.5 0 0 1 7.5 5zm1.5 0h3V4a1.5 1.5 0 0 0-3 0zM8 12v3h8v-3z"/>',
@@ -528,6 +532,7 @@ function uiphHome(){const d=realDate(),q=readyCount(),
     <div class="apps uiapps">${uiphApp('bank','phapp:bank','Bank','linear-gradient(150deg,#4f8cff,#2c5bd6)')}${uiphApp('shop','phapp:shop','Shop','linear-gradient(150deg,#ffb36b,#ff7f50)')}${uiphApp('cal','phapp:cal','Calendar','#ffffff','',cal)}
     ${uiphApp('pets','phapp:pets','Pets','linear-gradient(150deg,#6fdcb0,#2fb88a)')}${uiphApp('vet','phapp:vet','Vet','linear-gradient(150deg,#ff8f8f,#e8475f)',sick||'')}${uiphApp('me','phapp:me','Me','linear-gradient(150deg,#ff9ec4,#e45f9b)')}
     ${uiphApp('quest','phapp:quest','Quests','linear-gradient(150deg,#ffd45c,#ffab2e)',q||'')}${uiphApp('job','phapp:job','Job','linear-gradient(150deg,#a98bff,#7a4fd6)',job?'!':'')}</div>
+    ${(()=>{const i0=wdIdx(),E=uiphEvents(),e=E.find(x=>x[0]===i0)||E.find(x=>x[0]!=='all')||E[0];return e?`<button class="uiwg" data-a="phapp:cal"><span class="uiav sq" style="background:${e[1]}">${uiphSvg(UIPH_G[e[2]])}</span><span class="uirow-t"><b>${e[3]}</b><small>${e[4]}</small></span></button>`:'';})()}
     <div class="uidock">${uiphApp('ct','phapp:mp','Contacts','linear-gradient(150deg,#a9b4c8,#76819a)',socAskN()||'')}${uiphApp('msg','phapp:msg','Messages','linear-gradient(150deg,#5fe08a,#25b858)',(msgUnread()+(SET.wchat===false||!socOn()?0:socNewLines()))||'')}${uiphApp('map','phapp:map','Map','linear-gradient(150deg,#8fd6ff,#3fa3e8)')}</div>`;}
 /* the phone keeps one shape: 300 x 620 design pixels, zoomed to fit the screen (never more than 1.3x) */
 /* (critic 6 Dec: on a sideways iPhone the text was 7-8 px) never below 0.92: a short screen gets a phone as tall as the screen, a bit shorter in itself, same layout */
@@ -535,7 +540,7 @@ function uiphHome(){const d=realDate(),q=readyCount(),
 const uiphLand=()=>{const vv=window.visualViewport,H=vv?vv.height:innerHeight,W=vv?vv.width:innerWidth;return H<500&&W>H;};
 function uiphFit(){const el=document.querySelector('#card .uiph,#card .uibag');if(!el)return;$('panel').scrollTop=0;$('card').scrollTop=0;const vv=window.visualViewport,H=(vv?vv.height:innerHeight),W=(vv?vv.width:innerWidth),bag=el.classList.contains('uibag'),mir=el.classList.contains('uimir'),land=!bag&&uiphLand();
   el.classList.toggle('uiland',land);const DH=land?(mir?340:300):bag?470:mir?700:UIPH_H,DW=land?(mir?660:620):bag?380:mir?340:UIPH_W;el.style.setProperty('--pw',DW+'px');
-  const z=Math.min(1.3,(W-10)/DW,land?(H-10)/DH:Math.max(H<520?.85:.92,(H-14)/DH)),h=land?DH:Math.min(DH,(H-8)/z);el.style.setProperty('--z',z.toFixed(3));el.style.setProperty('--ph',Math.floor(h)+'px');el.classList.toggle('uishort',h<560);try{toastPlace();}catch(e){}}   /* (a message moves off the phone once it has its size) */
+  const z=Math.min(1.3,(W-10)/DW,land?(H-10)/DH:Math.max(H<520?.85:.92,(H-14)/DH)),h=land?DH:Math.min(DH,(H-8)/z);el.style.setProperty('--z',z.toFixed(3));el.style.setProperty('--ph',Math.floor(h)+'px');el.classList.toggle('uishort',h<560);{const m=el.querySelector('.uime'),hd=el.querySelector('.ph-screen>.ph-hd');if(m&&hd)m.style.top=hd.offsetHeight+'px';}requestAnimationFrame(()=>uiphSnap(el));try{toastPlace();}catch(e){}}   /* (a message moves off the phone once it has its size) */
 addEventListener('resize',()=>setTimeout(()=>{const ph=document.querySelector('#card .uiph');if(ph&&!PH.shopIn&&ph.classList.contains('uiland')!==uiphLand())renderPhone();else uiphFit();},30));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(uiphFit,30));
 /* a swipe to the right goes back (like the arrow top-left) */
 function uiphSwipe(ph){let s=null;ph.addEventListener('pointerdown',e=>{s=[e.clientX,e.clientY,performance.now()];},{passive:true});
@@ -626,7 +631,11 @@ function uiphQTabs(on){const dr=Object.values(S.q.st).filter(s=>s.s==='ready').l
   return uiphHd(on==='skills'?'Skills':'Quests')+`<div class="uitabs">${b('daily','uiq:daily','Daily',dr)}${b('hard','uiq:hard','Hard',hr)}${b('skills','phapp:skills','Skills')}</div>`;}
 ACT.uiq=t=>{PH.tab=t;PH.app='quest';renderPhone();};
 /* 🐾 Pets: each pet with its hearts, then the vet */
-const uiphPetAv=d=>`<span class="uiav uipa" style="background:${HEX.test(d.col)?d.col:'#b79cff'}">${uiphSvg(UIPH_G.pets)}${d.sick?'<i class="uidot sick"></i>':''}</span>`;
+/* 🐶 a pet's little face in its coat colour, ears by kind */
+function uiphPetFace(d){const k=petKind(d),T=PET_TYPES[k]||{},b=T.base||k,c=HEX.test(d.col)?d.col:(T.cols&&T.cols[0])||'#e8b765',e=shade(c,-.25);
+  const ears=/cat|seal/.test(b)&&b!=='seal'?`<path d="M9 14 11 4l7 7zM31 14 29 4l-7 7z" fill="${c}"/>`:/dog|pug|pomchi|sausage/.test(b)?`<ellipse cx="9" cy="17" rx="4.5" ry="8" fill="${e}"/><ellipse cx="31" cy="17" rx="4.5" ry="8" fill="${e}"/>`:b==='bunny'?`<ellipse cx="14" cy="7" rx="3.5" ry="8" fill="${c}"/><ellipse cx="26" cy="7" rx="3.5" ry="8" fill="${c}"/>`:/hamster|bear|capybara|monkey/.test(b)?`<circle cx="11" cy="12" r="4.5" fill="${e}"/><circle cx="29" cy="12" r="4.5" fill="${e}"/>`:'';
+  return`<svg viewBox="0 0 40 40" aria-hidden="true">${ears}<circle cx="20" cy="22" r="12.5" fill="${c}"/><circle cx="15.5" cy="20" r="1.9" fill="#1d1622"/><circle cx="24.5" cy="20" r="1.9" fill="#1d1622"/>${b==='duck'||b==='owl'?'<path d="M17 24.5h6l-3 3.5z" fill="#ffab2e"/>':'<ellipse cx="20" cy="25" rx="2.2" ry="1.5" fill="#1d1622"/>'}</svg>`;}
+const uiphPetAv=d=>`<span class="uiav uipa">${uiphPetFace(d)}${d.sick?'<i class="uidot sick"></i>':''}</span>`;
 const uiphKind=d=>{const T=PET_TYPES[petKind(d)];return T?T.name.charAt(0).toUpperCase()+T.name.slice(1):'';};
 function uiphPets(){return uiphHd('Pets')+(S.pets.map(d=>`<div class="uirow uipet">${uiphPetAv(d)}<span class="uirow-t"><b>${esc(d.name)}</b><small>${uiphKind(d)}</small></span><span class="hearts">${hearts(clamp(Math.round(d.happy/20),0,5))}</span></div>`).join('')
   +(S.pets.length?`<button class="btn vetgo uivet" data-a="phapp:vet"><span class="uiav sq" style="background:#ff7a7a">${uiphSvg(UIPH_G.vet)}</span>Book the vet<i>›</i></button>`:''));}
@@ -635,16 +644,20 @@ const UIPH_SAY=[0,1,2,3,10,11];   /* six quick phrases (the whole list and the e
 function uiphTray(){const on=!!MP.grp;return`<div class="uitray${PH.tray||!socOn()||SET.wchat===false||!socShown().length?' open':''}">${on?UIPH_SAY.map(i=>`<button class="uisay" data-a="mpsay:${i}">${esc(QUICK[i].replace(/^\S+\s+/,''))}</button>`).join(''):''}</div>`;}
 const uiphEmpty=()=>`<div class="uiempty">${uiphSvg(UIPH_G.msg)}</div>`;
 /* 📅 Calendar: the week, then the events as rows (the Pet Show row shows the way to the park) */
-function uiphCal(){const i0=wdIdx(),d=realDate(),n=daysToShow();let h='<div class="cal uiweek">';
-  for(let i=0;i<7;i++)h+=`<div class="cd${i===i0?' today':''}${i===5?' show':''}"><b>${WDAYS[i].slice(0,3)}</b><i class="uidd${i===5?' ev':''}"></i></div>`;h+='</div>';
-  const ev=(c,ic,nm,sub,act)=>uiphRow(`<span class="uiav sq" style="background:${c}">${uiphSvg(UIPH_G[ic])}</span>`,nm,sub,'',act||'');
+/* the calendar's events: [day of the week, or 'all' for the whole month; colour, icon, name, when, tap] */
+function uiphEvents(){const i0=wdIdx(),d=realDate(),n=daysToShow(),E=[],mon=MON[d.getMonth()];
   const ps=isShowDay()?(showDone()?'Today · done':S.time>=PS_OFF?'Next Saturday · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF):'Today · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF)):(n===1?'Tomorrow':'Saturday')+' · '+clockStr(PS_ON)+'–'+clockStr(PS_OFF);
-  const mon=['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()];
-  h+=ev('#ffab2e','trophy','Pet Show',ps+(S.showWins?' · '+S.showWins+' win'+(S.showWins>1?'s':''):''),'nav:park');
-  if(nyeParty(d))h+=ev('#ff7aa8','burst','New Year party','Today · all day');else if(schoolParty(d))h+=ev('#4f8cff','burst','School party','Today · all day','nav:school');
-  if(HOL.cur==='halloween')h+=ev('#ff7f50','pumpkin','Halloween',mon+' · from 18:00');else if(HOL.cur==='valentine')h+=ev('#e45f9b','heart',"Valentine's",mon+' · all month');
-  else if(HOL.cur==='easter')h+=ev('#5fc46a','egg','Easter eggs',mon+' · '+eggState().f.length+' of 25');else if(HOL.cur==='xmas'){h+=ev('#2fb88a','tree','Santa',mon+' · every day');if(nyeFireworks(d))h+=ev('#7a4fd6','burst','Fireworks','Tonight · 19:00');}
-  if(S.showLast)h+=ev('#b79cff','ribbon','Last show',esc(S.showLast));
+  E.push([5,'#ffab2e','trophy','Pet Show',ps+(S.showWins?' · '+S.showWins+' win'+(S.showWins>1?'s':''):''),'nav:park']);
+  if(nyeParty(d))E.push([i0,'#ff7aa8','burst','New Year party','Today · all day']);else if(schoolParty(d))E.push([i0,'#4f8cff','burst','School party','Today · all day','nav:school']);
+  if(HOL.cur==='halloween')E.push(['all','#ff7f50','pumpkin','Halloween',mon+' · from 18:00']);else if(HOL.cur==='valentine')E.push(['all','#e45f9b','heart',"Valentine's",mon+' · all month']);
+  else if(HOL.cur==='easter')E.push(['all','#5fc46a','egg','Easter eggs',mon+' · '+eggState().f.length+' of 25']);else if(HOL.cur==='xmas'){E.push(['all','#2fb88a','tree','Santa',mon+' · every day']);if(nyeFireworks(d))E.push([i0,'#7a4fd6','burst','Fireworks','Tonight · 19:00']);}
+  if(S.showLast)E.push([5,'#b79cff','ribbon','Last show',esc(S.showLast)]);return E;}
+const uiphEv=e=>uiphRow(`<span class="uiav sq" style="background:${e[1]}">${uiphSvg(UIPH_G[e[2]])}</span>`,e[3],e[4],'',e[5]||'');
+ACT.uicd=i=>{PH.cd=+i;renderPhone();};
+function uiphCal(){const i0=wdIdx(),sel=PH.cd==null?i0:PH.cd,E=uiphEvents();let h='<div class="cal uiweek">';
+  for(let i=0;i<7;i++)h+=`<button class="cd${i===i0?' today':''}${i===sel?' sel':''}" data-a="uicd:${i}" aria-pressed="${i===sel}"><b>${WDAYS[i].slice(0,3)}</b><i class="uidd${E.some(e=>e[0]===i)?' ev':''}"></i></button>`;h+='</div>';
+  const on=E.filter(e=>e[0]===sel||e[0]==='all');h+=on.map(uiphEv).join('');
+  if(sel===i0){const up=E.filter(e=>e[0]!=='all'&&e[0]!==i0);if(up.length)h+='<div class="uisec">Coming up</div>'+up.map(uiphEv).join('');}
   return h;}
 ACT.uitray=()=>{PH.tray=!PH.tray;const t=document.querySelector('#card .uitray');if(t)t.classList.toggle('open',!!PH.tray);const b=$('socBubs');if(b)b.scrollTop=b.scrollHeight;};
 /* 📱 others see you on the phone: presence field ph (old versions ignore it); their phone in hand, head down, a little 📱 over the name */
@@ -657,7 +670,7 @@ function uiphSign(){const c=document.createElement('canvas');c.width=120;c.heigh
   x.fillStyle='#ffffff';rr(x,32,8,56,104,16);x.fill();x.save();x.translate(60,60);x.scale(.86,.86);x.translate(-60,-60);x.fillStyle='#1f1830';rr(x,33,7,54,106,14);x.fill();const g=x.createLinearGradient(0,14,0,104);g.addColorStop(0,'#ffe6f2');g.addColorStop(1,'#cfeaff');x.fillStyle=g;rr(x,37,14,46,90,9);x.fill();
   x.fillStyle='#1f1830';rr(x,51,17,18,5,3);x.fill();const C=['#4f8cff','#ffb36b','#2fb88a','#ffd45c','#ff7aa8','#a98bff'];for(let i=0;i<6;i++){x.fillStyle=C[i];rr(x,42+(i%3)*13.5,32+Math.floor(i/3)*16,10,10,3);x.fill();}
   x.fillStyle='#25b858';rr(x,42,84,10,10,3);x.fill();x.fillStyle='#3fa3e8';rr(x,55.5,84,10,10,3);x.fill();x.fillStyle='#76819a';rr(x,69,84,10,10,3);x.fill();x.restore();
-  const s=spriteOf(c,.42);s.center.set(0,.5);s.material.depthTest=false;s.userData.w0=s.scale.x;s.userData.h0=.42;s.onBeforeRender=tagFit;return s;}
+  const s=spriteOf(c,.54);s.center.set(0,.5);s.material.depthTest=false;s.userData.w0=s.scale.x;s.userData.h0=.54;s.onBeforeRender=tagFit;return s;}
 function uiphPose(a,dt,vis){const p=a.av;if(!p)return;const on=vis&&!!a.ph;
   if(on&&!p.uiPh){const g=new THREE.Group();box(g,.2,.34,.035,'#1f1830',0,-.17,0,{ol:.012});box(g,.17,.29,.006,null,0,-.155,.02,{ol:false,mat:UIPH_GLOW||(UIPH_GLOW=new THREE.MeshBasicMaterial({color:'#dff6ff'}))});g.position.set(-.17,-.6,.08);g.rotation.set(1.1,0,0);p.arms[1].add(g);p.uiPh=g;
     if(!UIPH_SIGN)UIPH_SIGN=uiphSign();p.uiPs=UIPH_SIGN.clone();p.root.add(p.uiPs);}
@@ -711,6 +724,14 @@ const uiphMapKeep=it=>!document.querySelector('#card .uimap')||MAPV.s>=4||UIPH_K
 const UIPH_SPLIT={mp:'ct',pp:'ct',fc:'ct',blk:'ct',nb:'ct',msg:'ms',gc:'ms',sms:'ms'};
 function uiphLeft(g){if(g==='ct')return uiphHd('Contacts')+mpPhone();const c=PH.chat;PH.chat=null;const h=uiphHd('Messages')+msgPhone();PH.chat=c;return h;}
 /* 💼 no job yet: the jobs you can pick, with what they pay; a tap asks Rosie for it */
-function uiphJobs(){const pay={delivery:()=>dlPay()+' 🪙',designer:()=>DS_PAY(0)+'–'+DS_PAY(3)+' 🪙',teacher:()=>TC_PAY(1)+'–'+TC_PAY(3)+' 🪙',hair:()=>HS_PAY[1]+'–'+HS_PAY[5]+' 🪙',photo:()=>PT_PAY[1]+'–'+PT_PAY[5]+' 🪙'},G={delivery:'slice',designer:'sofa',teacher:'book',hair:'shirt',photo:'burst'},C={delivery:'#ff7a4f',designer:'#b56bff',teacher:'#4f8cff',hair:'#e45f9b',photo:'#2fb88a'};
+function uiphJobs(){const pay={delivery:()=>dlPay()+' 🪙',designer:()=>DS_PAY(0)+'–'+DS_PAY(3)+' 🪙',teacher:()=>TC_PAY(1)+'–'+TC_PAY(3)+' 🪙',hair:()=>HS_PAY[1]+'–'+HS_PAY[5]+' 🪙',photo:()=>PT_PAY[1]+'–'+PT_PAY[5]+' 🪙'},G={delivery:'pizza',designer:'palette',teacher:'book',hair:'scissors',photo:'camera'},C={delivery:'#ff7a4f',designer:'#b56bff',teacher:'#4f8cff',hair:'#e45f9b',photo:'#2fb88a'};
   return Object.keys(JOBS).filter(k=>!JOBS[k].soon).map(k=>{let p='';try{p=pay[k]?pay[k]().replace(' 🪙',''):'';}catch(e){}return uiphRow(uiphGlyph(G[k]||'job',C[k]||'#7a4fd6'),esc(JOBS[k].n),p?`${uiphCoin(p)}`:'','','uijob:'+k);}).join('');}
 ACT.uijob=k=>{if(!JOBS[k]||JOBS[k].soon)return;JOBCTX='msg';ACT.job(k);PH.app='job';renderPhone();};
+
+const UIPH_JOBG={delivery:['pizza','#ff7a4f'],designer:['palette','#b56bff'],teacher:['book','#4f8cff'],hair:['scissors','#e45f9b'],photo:['camera','#2fb88a']};
+/* 📏 a list that does not fit stops on a whole row at rest (the next row peeks by a little) */
+function uiphSnap(el){const sc=el&&el.querySelector('.uibody>.ph-screen');if(!sc||sc.classList.contains('uihs')||sc.classList.contains('socsc'))return;sc.style.flex='';sc.style.height='';if(sc.scrollHeight-sc.clientHeight<8)return;
+  const R=sc.getBoundingClientRect(),z=R.height/sc.clientHeight||1,bot=R.bottom-2*z;let cut=Infinity;
+  for(const it of sc.querySelectorAll('.qcard,.uirow,.chat,.uibk,.grid>.it,.ph-row,.uivet,.vetslots>.btn,.uicard')){const r=it.getBoundingClientRect();if(r.top<bot&&r.bottom>bot)cut=Math.min(cut,r.top);}
+  if(cut===Infinity||cut-R.top<90*z)return;sc.style.flex='none';sc.style.height=Math.round((cut-R.top)/z+14)+'px';}   /* (the next row peeks by 14 px) */
+ACT.uivbk=()=>{const s=document.querySelector('#card .vetslots');if(s)s.scrollIntoView({block:'center',behavior:'smooth'});};   /* a sick pet's Book: to the times */
