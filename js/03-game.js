@@ -3046,11 +3046,11 @@ function hnOpen(x,z,max){const k0=hnI(x,z);if(k0>=0&&HN.g[k0]&&HN.g[k0]!==3)retu
   for(let rr=1;rr<=(max||30)&&best<0;rr++)for(let dj=-rr;dj<=rr;dj++)for(let di=-rr;di<=rr;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==rr)continue;const i=i0+di,j=j0+dj;if(i<0||j<0||i>=HN.W||j>=HN.H)continue;const k=j*HN.W+i;if(!HN.g[k]||HN.g[k]===3)continue;const d=di*di+dj*dj;if(d<bd){bd=d;best=k;}}
   return best;}
 /* "how far to the source" for every square (Dijkstra, 8 ways, no corner cutting past a shut square). win keeps it to a box; open: squares opened for it (round a stall) */
-function hnField(src,win,open){const W=HN.W,N=W*HN.H,D=new Float64Array(N).fill(Infinity),H=[],Hk=[],C=HN.cost,ok=k=>C[k]<Infinity||!!open&&open.has(k);
+function hnField(src,win,open,stop=-1){const W=HN.W,N=W*HN.H,D=(stop<0?new Float64Array(N):HN.tmp||(HN.tmp=new Float64Array(N))).fill(Infinity),H=[],Hk=[],C=HN.cost,ok=k=>C[k]<Infinity||!!open&&open.has(k);
   const push=(d,k)=>{let i=H.length;H.push(d);Hk.push(k);while(i>0){const p=(i-1)>>1;if(H[p]<=d)break;H[i]=H[p];Hk[i]=Hk[p];i=p;}H[i]=d;Hk[i]=k;};
   let pd=0;const pop=()=>{const d=H[0],k=Hk[0],ld=H.pop(),lk=Hk.pop();if(H.length){let i=0;const n=H.length;for(;;){const l=2*i+1,r=l+1;if(l>=n)break;const m=r<n&&H[r]<H[l]?r:l;if(H[m]>=ld)break;H[i]=H[m];Hk[i]=Hk[m];i=m;}H[i]=ld;Hk[i]=lk;}pd=d;return k;};
   const DI=[1,0,-1,0,1,1,-1,-1],DJ=[0,1,0,-1,1,-1,1,-1];if(src>=0){D[src]=0;push(0,src);}
-  const run=(budget,max)=>{const t0=performance.now();let n=0;while(H.length){const k=pop(),d=pd;if(d>D[k])continue;const i=k%W,j=(k-i)/W;
+  const run=(budget,max)=>{const t0=performance.now();let n=0;while(H.length){const k=pop(),d=pd;if(d>D[k])continue;if(k===stop)return true;const i=k%W,j=(k-i)/W;
       for(let q=0;q<8;q++){const ii=i+DI[q],jj=j+DJ[q];if(ii<0||jj<0||ii>=W||jj>=HN.H)continue;if(win&&(ii<win[0]||jj<win[1]||ii>win[2]||jj>win[3]))continue;const kk=jj*W+ii;if(!ok(kk))continue;
         if(q>3&&(!ok(j*W+ii)||!ok(jj*W+i)))continue;const nd=d+(C[kk]<Infinity?C[kk]:1)*(q>3?1.41421356:1);if(nd<D[kk]){D[kk]=nd;push(nd,kk);}}
       n++;if(max&&n>=max)return !H.length;if(budget&&!(n&1023)&&performance.now()-t0>budget)return false;}return true;};
@@ -3058,18 +3058,18 @@ function hnField(src,win,open){const W=HN.W,N=W*HN.H,D=new Float64Array(N).fill(
 /* work on the map for up to ms milliseconds (0 = finish it now); true when it is ready */
 function hnStep(ms){if(HN.done)return true;if(!HN.it){if(!FARM.L||!LOC.city)return false;HN.it=hnGen();}const t0=performance.now();
   for(;;){const r=HN.it.next();if(r.done){HN.done=true;HN.it=null;HN.ms+=performance.now()-t0;return true;}if(ms&&performance.now()-t0>ms){HN.ms+=performance.now()-t0;return false;}}}
-/* the last bit, from the yard to the horse's own spot: a small field round the yard, made once per horse (3 m round its spot is open: stall walls and the paddock fence stand right by it) */
+/* the last bit, from the yard to the horse's own spot: a short route cached per horse, rounding distances as before (3 m round its spot is open: stall walls and the paddock fence stand right by it) */
 function hnHomeField(h){if(HN.home[h.i])return HN.home[h.i];const k=hnI(h.hx,h.hz),open=new Set(),i0=k%HN.W,j0=(k-i0)/HN.W;
   for(let dj=-6;dj<=6;dj++)for(let di=-6;di<=6;di++)open.add((j0+dj)*HN.W+i0+di);
-  const ri=HN.root%HN.W,rj=(HN.root-ri)/HN.W,f=hnField(k,[Math.min(i0,ri)-60,Math.min(j0,rj)-60,Math.max(i0,ri)+60,Math.max(j0,rj)+60],open);f.run(0);
-  return HN.home[h.i]={D:Float32Array.from(f.D),open};}
+  const ri=HN.root%HN.W,rj=(HN.root-ri)/HN.W,f=hnField(k,[Math.min(i0,ri)-60,Math.min(j0,rj)-60,Math.max(i0,ri)+60,Math.max(j0,rj)+60],open,HN.root);f.run(0);
+  return HN.home[h.i]=f.D[HN.root]<Infinity?hnDown(f.D,HN.root,open,true):[HN.root];}
 /* walk down a field from square k: the squares to its source */
-function hnDown(D,k,open){const W=HN.W,out=[k],DI=[1,0,-1,0,1,1,-1,-1],DJ=[0,1,0,-1,1,-1,1,-1],ok=kk=>HN.cost[kk]<Infinity||!!open&&open.has(kk);
-  for(let n=0;n<20000&&D[k]>0;n++){const i=k%W,j=(k-i)/W;let b=-1,bd=D[k];for(let q=0;q<8;q++){const ii=i+DI[q],jj=j+DJ[q];if(ii<0||jj<0||ii>=W||jj>=HN.H)continue;const kk=jj*W+ii;
-      if(D[kk]<bd&&ok(kk)&&(q<4||ok(j*W+ii)&&ok(jj*W+i))){bd=D[kk];b=kk;}}if(b<0)break;k=b;out.push(k);}return out;}
+function hnDown(D,k,open,round){const at=round?i=>Math.fround(D[i]):i=>D[i],W=HN.W,out=[k],DI=[1,0,-1,0,1,1,-1,-1],DJ=[0,1,0,-1,1,-1,1,-1],ok=kk=>HN.cost[kk]<Infinity||!!open&&open.has(kk);
+  for(let n=0;n<20000&&at(k)>0;n++){const i=k%W,j=(k-i)/W;let b=-1,bd=at(k);for(let q=0;q<8;q++){const ii=i+DI[q],jj=j+DJ[q];if(ii<0||jj<0||ii>=W||jj>=HN.H)continue;const kk=jj*W+ii;
+      const dk=at(kk);if(dk<bd&&ok(kk)&&(q<4||ok(j*W+ii)&&ok(jj*W+i))){bd=dk;b=kk;}}if(b<0)break;k=b;out.push(k);}return out;}
 /* a horse's whole way home: points about 0.5 m apart, softened where that keeps them on the way; F = metres left to the yard at each point (the same for every horse on
    that line, because the line from a square on is always the same: horses can be compared along it); zn = a zebra crossing within 8 m ahead or 4 m behind */
-function hnPath(h,x,z){hnStep(0);let s=hnOpen(x,z);if(s<0||!(HN.D[s]<Infinity))s=HN.root;const a=hnDown(HN.D,s),F=hnHomeField(h),b=F.D[HN.root]<Infinity?hnDown(F.D,HN.root,F.open):[HN.root];
+function hnPath(h,x,z){hnStep(0);let s=hnOpen(x,z);if(s<0||!(HN.D[s]<Infinity))s=HN.root;const a=hnDown(HN.D,s),b=hnHomeField(h);
   const raw=[[x,z]].concat(a.map(k=>[hnX(k),hnZ(k)]),b.slice(1).map(k=>[hnX(k),hnZ(k)]),[[h.hx,h.hz]]),n=raw.length,cut=a.length,p=[];
   for(let i=0;i<n;i++){if(i===0||i===n-1||i>cut){p.push(raw[i]);continue;}let sx=0,sz=0,c=0;for(let j=Math.max(1,i-3);j<=Math.min(cut,i+3);j++){sx+=raw[j][0];sz+=raw[j][1];c++;}
     const q=[sx/c,sz/c],cq=hnCode(q[0],q[1]),c0=hnCode(raw[i][0],raw[i][1]);p.push(cq&&cq!==5&&(cq!==3||c0===3)?q:raw[i]);}
