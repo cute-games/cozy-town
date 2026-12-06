@@ -447,3 +447,8 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r37 B01 watcher sees the dog in mid-air on the obby, B02 Easy sign in the view | likely | 1 | Codex fix worker batch 15 |
 | r37 C03 pizza shift-end call covers the darts aim | yes (`dlAfter` guard has no darts) | 1 | main chat (darts) - FIXLIST |
 | Codex batch 14 (d4ca04cb): r36 C01 claw Give up, r36 A01/r7 A01/r24 A01 culls, r36 B04 rider legs, r36 B03 tyre outline | read every diff | 1 | TAKEN (cherry-pick); 7cb235d6 stairs NOT taken (main chat owns stairs) |
+| r38 C01 two walk-ins in one vet slot: both exams run, both pay | yes: `vetStep` never looked at a friend's walk-in once the exam ran | 2 | FIXED: the bigger id's exam stops before paying ("came in first") (`vetStep`) |
+| r38 C02 Flower house: a plant placed before gives no credit | yes (`it.pq`, by design since r37 C02); card text unclear | 1 | FIXLIST (text only) |
+| r38 B01 pastries hover, B02 glass case ink band, B03 unlit vet/salon ceilings, A01 mannequin crown | likely (from Codex's probes) | 1 | FIXLIST (batch 16) |
+| r38 B04 Mafia Detective notes repeat | yes (`mfResolveNight` appends) | 1 | main chat (Mafia) - FIXLIST |
+| Codex batch 15 (cf7dd35a): r37 B01, r37 B02, r34 A01, r18 A02 | read every diff | 1 | TAKEN (cherry-pick, stamp 2026120623); r23 A02 skipped by Codex (already culled) |

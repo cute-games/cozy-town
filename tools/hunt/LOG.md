@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 21:15 Vilnius
+- Codex: round 38 done (7 finds, all rechecks pass); round 39 sent. Fix worker: batch 15 taken (4 of 5; 1 needed no change). Batch 16 NOT sent: my session was not allowed to type in the fix worker chat (your task prompt names only the hunt chat).
+- Fixed: two players walking in to the vet at the same moment no longer both get a check-up and both pay; a friend's dog no longer floats on the obby; the Easy sign no longer blocks the view.
+- Triangles saved: farm hidden when out of view, e.g. Tree Park entrance 100k -> 67k, Duck Dock approach 95k -> 61k; nothing drawn under a full black fade (482k -> 0).
+- Open: bakery pastries float, glass case dark band, vet/salon ceilings glow at night, Flower house card text, mannequin crown; stairs tops -> main chat; Mafia Detective notes repeat -> main chat. Fix list: 50 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120623; quick kit: same 9 fails as main; split check PASS)
+
 ## Sun 6 Dec, 19:58 Vilnius
 - Codex: round 37 done (5 finds, all rechecks pass); round 38 sent. Fix worker: batch 14 taken (6 of 7; its stairs part left to the main chat); batch 15 sent.
 - Fixed: two players can no longer sit on one swing; moving a plant no longer counts as a second plant for Flower house (or gives garden XP again); claw has a Give up button; rider legs outside the horse; fire engine tyre outline.

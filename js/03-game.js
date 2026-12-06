@@ -952,6 +952,8 @@ let VX=null;
 const VXT=[[0,'listen'],[2.2,'Ears... fine.'],[4.2,'Teeth... fine.'],[6.2,'Ah, a little cold.'],[8,'treat'],[11,'off']];
 /* once a frame: the pet on the table, the vet's and the nurse's moves, their lines on time */
 function vetStep(dt){if(!VX)return;const e=VX.L[VX.i],R=VK('Dr. Rūta'),N=VK('Vet nurse Leo'),Lc=LOC.vet;
+  if(!S.vet.bk&&MP.me){const c=clockNow(),h=VET.open+2*Math.floor((c.time-VET.open)/2),tw=[...MP.peers.values()].find(a=>Array.isArray(a.vb)&&a.vb[0]===c.day&&a.vb[1]===h&&a.peer<MP.me);
+    if(tw){toast(`🩺 Nurse Penny: “Oh! ${tw.nm||'A friend'} came in first. Please book a time at my desk!”`,4.5);vetEnd(false);return;}}   /* (hunt r38 C01) two walk-ins in one slot at once: the smaller player id keeps Dr. Rūta, the other stops before paying */
   if(CUR!==Lc||Math.abs(P.x-Lc.ox)>6||Math.abs(P.z-(Lc.oz+UPZ))>4.5||!e){if(e)toast('🩺 The check-up stopped: stay upstairs with your pet.');vetEnd(false);return;}   /* anywhere on the upper floor counts, both exam spots (hunt 16 C02) */
   const big=['bear','seal'].includes(petKind(e.d)),T=big?[3.2,.54,-2.6]:[-2.2,.99,-2.6];VX.t+=dt;
   while(VX.said<VXT.length&&VX.t>=VXT[VX.said][0]){const s=VXT[VX.said++][1],nm=e.d.name;

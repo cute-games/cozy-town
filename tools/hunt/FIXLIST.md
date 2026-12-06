@@ -104,9 +104,9 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r22 C01 claw Play button on at the daily cap (no coins taken, toast says empty) | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): claw Play off at the daily cap |
 | r22 C02 Pet a friend's pet through the Pet Shop floors | 1 | bug | hunt loop | DONE 2026120604 (same storey only) |
 | r22 B01 claw idle for watchers, B04 ducks feed only for the feeder, B03 shoes in the Duck Dock deck for watchers | 1 | bug | hunt loop | DONE 2026120606: r22 B01/B04/B03 (Codex batch 2) |
-| r18 A02 fade edges still draw while opaque | 1 | lag/leak | hunt loop | OPEN |
+| r18 A02 fade edges still draw while opaque | 1 | lag/leak | hunt loop | DONE 2026120623 (Codex batch 15: no world draw under a fully opaque fade) |
 | r23 A01 Market draws all 31.8k shelf triangles facing the door | 1 (lag) | bug | hunt loop | DONE 2026120619 (batch 12: bake clip, no new pieces) |
-| r23 A02 town distant scenery 73k tris mostly off-screen | 1 (lag) | bug | hunt loop | OPEN |
+| r23 A02 town distant scenery 73k tris mostly off-screen | 1 (lag) | bug | hunt loop | DONE (batch 15: already culled by the draw range; tighter span saved 0 more) |
 | r23 B04 Christmas Square gifts walk-through | 1 | bug | hunt loop | DONE 2026120605 (Codex fix worker batch 1, reviewed): presents solid |
 | r23 B05 sidestep seen by friends as a forward walk; B06 sprint seen with walk step rate | 1 | bug | hunt loop | DONE 2026120611 (Codex batch 7) |
 | r24 A01 shoreline 20k tris mostly off-screen at the camp, r24 A02 Pet Shop shell 33.9k off-screen | 1 (lag) | bug | hunt loop | r24 A02 DONE 2026120619 (batch 12); r24 A01 DONE 2026120622 (batch 14) |
@@ -192,7 +192,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r33 C02 fix: verify (two campers at once) + Codex batch 9 pictures on 2026120615 | - | verify | Codex | OPEN (round 34 VERIFY) |
 | Lag cut 6 Dec ~12:20 pass: none (the kit was running; a lag measure next to it breaks its timing lines) | - | lag | hunt loop | OPEN |
 | r34 C01 vet picker stale after a friend books; r34 C02 cancel during a check-up | 2 | bug | hunt loop | DONE 2026120617 |
-| r34 A01 Tree Park: 33.4k farm instance triangles off-screen (9 draws) | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
+| r34 A01 Tree Park: 33.4k farm instance triangles off-screen (9 draws) | 1 (lag) | lag | hunt loop | DONE 2026120623 (Codex batch 15: farm instance bounds, e.g. Tree Park entrance 100.5k -> 67.1k) (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
 | r34 B01 Clothes Shop pink folded item hidden by the west wall; r34 B02 library visitors greet with shop lines | 1 | bug | Codex fix worker | DONE 2026120618 (batch 11) |
 | r34 owner's stairs item: home, vet, apartment stair tops still face a wall before the next floor shows (Pet Shop OK) | 2 | bug | hunt loop | MAIN CHAT (claude/play-3, owner 14:46: stairs, flats/house/vet): Codex batch 13's own stairs fix was taken, then UNDONE the same pass so the two fixes do not clash; the hunt only reports stairs now |
 | Lag cut 6 Dec ~14:20 pass: none (the only big costs left need more pieces: owner's OK) | - | lag | hunt loop | OPEN |
@@ -213,5 +213,14 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r36 A01 Fire Station 2.7k / Pizzeria 3.8k prop triangles off-screen | 1 (lag) | lag | hunt loop | DONE 2026120622 (batch 14) |
 | Batch 13 stair view: possible hitch on each climb | - | lag | hunt loop | DROPPED: batch 13 stairs undone (main chat builds the stairs) |
 | Stamp: the hunt stays at 2026120619 (the main chat uses 20+; 19 is still bigger than main's 15, so players update when #97 is merged) | - | process | hunt loop | NOTE || r37 C03 pizza shift-end call (`dlAfter` -> `dlShut`) covers the darts aim; next tap stays in the sway phase | 1 | bug | main chat (Mafia/darts branch) | OPEN |
-| r37 B01 obby pet mid-air for watchers, r37 B02 Easy sign across the view, r34 A01 farm bounds, r18 A02, r23 A02 | 1 | bug/lag | Codex batch 15 | OPEN |
+| r37 B01 obby pet mid-air for watchers, r37 B02 Easy sign across the view, r34 A01 farm bounds, r18 A02, r23 A02 | 1 | bug/lag | Codex batch 15 | DONE 2026120623 (Codex batch 15, all four; r23 A02 no change needed) |
 | Codex batch 14 stairs commit 7cb235d6 (landing clip materials reused) | - | stairs | main chat (claude/play-3) | NOT TAKEN: main chat owns stairs |
+
+| r38 C01 two walk-ins in one vet slot both get an exam and both pay | 2 | bug | hunt loop | DONE 2026120623 (`vetStep`: smaller id keeps Dr. Rūta, the other stops before paying) |
+| r38 C02 Flower house card: a plant placed before does not count (card text does not say so) | 1 | text | hunt loop | OPEN (Codex batch 16 not sent: see LOG) |
+| r38 B01 Bakery pastries hover ~40 mm over the case | 1 | scuff | hunt loop | OPEN (batch 16) |
+| r38 B02 Bakery/Ice Cream glass case: dark ink band from the outline hull | 1 | scuff | hunt loop | OPEN (batch 16) |
+| r38 B03 Vet (both floors) and Salon ceilings unlit, glow white at night (owner checklist item 1) | 1 | scuff | hunt loop | OPEN (batch 16; sweep other interiors too) |
+| r38 A01 Clothes Shop mannequin flower crown 9.2k tris | 1 (lag) | lag | hunt loop | OPEN (batch 16) |
+| r38 B04 Mafia Detective notes repeat the same check line | 1 | bug | main chat (Mafia/darts branch) | OPEN |
+| r38 stairs: home 2-6, vet 2, apartments 2-3, friend's house 2-3 still show a wall at the top (Pet Shop ramps fine) | 2 | stairs | main chat (claude/play-3) | OPEN |
