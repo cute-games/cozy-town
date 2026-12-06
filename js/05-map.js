@@ -453,7 +453,7 @@ function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();
       body=uiphQTabs(tab==='hard'?'hard':'daily');
       if(tab==='daily')body+=q.list.filter(k=>getQ(k)).map(k=>qCard(getQ(k),q.st[k],k,false)).join('');
       else{const ord=k=>{const st=S.hard[k];return !st?2:st.s==='ready'?0:st.s==='on'?1:3;};body+=Object.keys(HARD).sort((a,b)=>ord(a)-ord(b)).map(k=>qCard(hq(k)||HARD[k],S.hard[k],k,true)).join('');}}
-    else if(a==='mp'){body=hd('Contacts')+mpPhone();}
+    else if(a==='mp'){PH.newPeer=0;body=hd('Contacts')+mpPhone();}
     else if(a==='pp'){body=uiphPerson();}
     else if(a==='bank'){body=uiphBank();}
     else if(a==='me'){body=uiphMe();}
