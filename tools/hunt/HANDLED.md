@@ -414,3 +414,4 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r34 B01 Clothes Shop wall hides a pink folded item | likely | 1 | sent to Codex fix worker batch 11 |
 | r34 B02 library visitors greet with shop lines | likely | 1 | sent to Codex fix worker batch 11 |
 | r34 stairs: home, vet, apartment tops still face a wall (Pet Shop fine) | owner's checklist item, open since r23 | 2 | NOT FIXED this pass; FIXLIST; round 35 asked per staircase |
+| Codex batch 11 (671c83f0): r34 B01, r34 B02, r23 B04, r3 B01 rest, r14 A01, r25 A01, r19 A01, r6 A03 | read every diff (bake clip: non-indexed geometry, r128 shadow pass draws the whole mesh, range reset after render; horse home path stops at the yard with the same float rounding) | 1 | TAKEN by merge (stamp 2026120618); quick kit no new fails vs main |

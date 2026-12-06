@@ -34,3 +34,6 @@
 - Batch 10 result (f08ba213): taken last pass (stamp 2026120616) except r17 A03.
 - Hunt round 34 done (0986fc66: 5 finds, all 10 rechecks PASS). Round 35 sent 6 Dec ~14:20 Vilnius (VERIFY r34 C01/C02 fixes, batch 10, full-check fixes, darts Coolmath + Mafia look-around; stairs per staircase; Zoo, Pet Shop and Pet Show, school and homework, club dance floor and dance-off).
 - Batch 11 sent 6 Dec ~14:20 Vilnius: r34 B01, r34 B02, r23 B04, r3 B01 rest, r14 A01, r25 A01, r19 A01, r6 A03 (no new E1 pieces).
+- Batch 11 result (671c83f0): all 8 taken by merge (stamp 2026120618).
+- Batch 12 sent 6 Dec ~15:20 Vilnius: bake clip draw range on the waiting lag rows (Market, Café/Bakery/Ice Cream, vet, Toy Store/Salon, club darts lane, Pet Shop shell, town batches), r23 B05/B06, r26 C01 rest.
+- Hunt round 35 still Working at ~15:20 Vilnius (left alone).
