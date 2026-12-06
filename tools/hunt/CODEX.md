@@ -22,3 +22,6 @@
 - Batch 7 result (a8d392f): 10 taken (stamp 2026120611); r10 C06 skipped (bytes).
 - Hunt round 30 done (68a374b: 7 finds). Round 31 sent 6 Dec ~09:40 Vilnius (VERIFY batch 7 + r30 A02; Flower Shop, beach and pier, Zoo, club dance floor and bar).
 - Batch 8 (sent 6 Dec ~09:40 Vilnius, on top of 2eb8cc16, net <= +450 bytes): r30 A01, r30 B03, r30 B04, r30 B02, r30 B01, r19 C02, r10 C04, r23 B04.
+- Batch 8 result (766db148): 7 taken (stamp 2026120612); r23 B04 already done.
+- Hunt round 31 done (d3af42b: 8 finds). Round 32 sent 6 Dec ~10:25 Vilnius (VERIFY batch 8 + r31 C01/B01; Fire Station, Toy Store, Pizzeria and pizza job, beach camp).
+- Batch 9 not sent: 51 bytes left under 3.0 MB (owner's call).

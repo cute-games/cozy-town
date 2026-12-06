@@ -56,7 +56,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r9 A01 selection marker geometry not freed | 1 | lag/leak | hunt loop | DONE (Codex batch 3, checked again in batch 4) |
 | r9 A02 client reviewer meshes not freed | 1 | lag/leak | hunt loop | DONE (Codex batch 3, checked again in batch 4) |
 | r10 C03 reload during homework restarts the lesson | 1 (nothing lost but time; pay still comes) | bug | hunt loop | OPEN |
-| r10 C04 after the riding licence the paddock horse has Ride, no Feed | 1 (hand-feeding is a little extra; one action per horse) | bug | hunt loop | OPEN |
+| r10 C04 after the riding licence the paddock horse has Ride, no Feed | 1 (hand-feeding is a little extra; one action per horse) | bug | hunt loop | DONE 2026120612 (Codex batch 8: Ride or feed) |
 | r10 C06 reload mid-haircut brings a new client | 1 | bug | hunt loop | OPEN (batch 7 skipped it: needs a save checkpoint, no bytes left under 3.0 MB) |
 | r10 A01 scold sprite textures not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
 | r10 A02 salon wish portrait geometry not freed | 1 | lag/leak | hunt loop | DONE 2026120608 (Codex batch 4) |
@@ -88,7 +88,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r20 C01 tapping bare Mafia table felt casts a vote | 2 | bug | main chat (Mafia/darts branch) | OPEN |
 | r21 C02 one tap on the Mafia stop icon ends the match, no confirm | 2 | bug | main chat (Mafia/darts branch) | OPEN |
 | r20 B02 watcher sees the darts player sitting in midair | 1 | bug | main chat (Mafia/darts branch) | OPEN |
-| r19 C02 two library shelves near the entrance can't be read | 1 | bug | hunt loop | OPEN |
+| r19 C02 two library shelves near the entrance can't be read | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
 | r19 B01 toy train cars overlap on bends, r19 B02 Hard obby flag at eye height | 1 | bug | hunt loop | B02 DONE 2026120611 (Codex batch 7); B01 OPEN |
 | r19 A01 Library 21.9k triangles facing the exit, r20 A01 farm ~25k triangles off-screen | 1 | lag/leak | hunt loop | OPEN |
 | r20 B01 teacher floats for watchers, B03 wrong horse coat for watchers, B04 vet dog on floor for watchers, B05 pizza box missing for watchers | 1 | bug | hunt loop | PART DONE 2026120605: B03 horse coat fixed (Codex batch 1); B01, B04, B05 OPEN |
@@ -149,9 +149,19 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | Codex batch 7 + r30 A02: picture verify | - | verify | Codex | OPEN (round 31 VERIFY) |
 | r30 C01 Mafia body tap on someone who can't be picked picks a different person | 2 | bug | main chat (Mafia/darts branch) | OPEN |
 | r30 A02 a friend's planting/picking rebuilt their whole house (also while you are indoors) | 2 | lag | hunt loop | DONE 2026120611 (crops in their own group, `laneCrops`) |
-| r30 B01 Tree Park Easy/Medium finish: support tree blocks the straight-ahead view | 1 | bug | hunt loop | OPEN |
-| r30 B02 shared Pet Show: town rival named differently on two screens when you own a pet with its default name | 1 | bug | hunt loop | OPEN |
-| r30 B03 parasol placed under a chandelier goes into it (the other order is blocked) | 1 | bug | hunt loop | OPEN |
-| r30 B04 sideways iPhone: after the bus moves you to another seat, the camera still faces the old window | 1 | bug | hunt loop | OPEN |
-| r30 A01 Christmas tree bulb materials not freed at New Year | 1 | leak | hunt loop | OPEN |
-| Joined file 2,999,376 bytes after stamp 2026120611 (~600 bytes left under 3.0 MB): further fixes must save bytes; owner's call to raise the limit or trim | - | size | owner | OPEN |
+| r30 B01 Tree Park Easy/Medium finish: support tree blocks the straight-ahead view | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
+| r30 B02 shared Pet Show: town rival named differently on two screens when you own a pet with its default name | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
+| r30 B03 parasol placed under a chandelier goes into it (the other order is blocked) | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
+| r30 B04 sideways iPhone: after the bus moves you to another seat, the camera still faces the old window | 1 | bug | hunt loop | DONE 2026120612 (Codex batch 8) |
+| r30 A01 Christmas tree bulb materials not freed at New Year | 1 | leak | hunt loop | DONE 2026120612 (Codex batch 8) |
+| Joined file 2,999,949 bytes after stamp 2026120612 (51 bytes left under 3.0 MB): no more fixes fit; batch 9 not sent. Owner's call: raise the limit, or allow trimming old code comments | - | size | owner | OPEN |
+| Codex batch 8 + r31 C01/B01: picture verify | - | verify | Codex | OPEN (round 32 VERIFY) |
+| r31 C01 two friends tap the same Back Bar stool at once and both sit | 2 | bug | hunt loop | DONE 2026120612 (any seat: the bigger player id stands up, `mpTick`) |
+| r31 B01 host's overlapping rugs flicker after an earlier rug is put away | 2 | bug | hunt loop | DONE 2026120612 (rug levels re-set on remove, `removeHomeItem`) |
+| r31 A01 club darts lane: ~18k club triangles off-screen | 1 (lag) | lag | hunt loop | OPEN (splitting adds pieces: kit E1/N40, owner's OK like the Market) |
+| r31 B02 friend's zip-line grip has no links to the cable | 1 | bug | hunt loop | OPEN (no bytes left) |
+| r31 B03 beach tennis: watcher sees no racket, ball or coach | 1 | bug | hunt loop | OPEN (no bytes left) |
+| r31 B04 Back Bar: friend doesn't see Tony serve | 1 | bug | hunt loop | OPEN (no bytes left) |
+| r31 B05 friend sinks into the high bar stool | 1 | bug | hunt loop | OPEN (no bytes left) |
+| r31 B06 beach surf: foam stripe detached from the water | 1 | bug | hunt loop | OPEN (no bytes left) |
+| r31 Mafia ghost sees "Vote time!" (r26 B04 again) | 1 | bug | main chat (Mafia/darts branch) | OPEN |

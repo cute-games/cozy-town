@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 10:44 Vilnius
+- Codex: round 31 done (8 finds); round 32 sent (Fire Station, Toy Store, Pizzeria and pizza job, beach camp). Fix worker: batch 8 taken (7 fixes); batch 9 NOT sent: no bytes left.
+- Fixed: two friends sitting on one seat at the same moment (Back Bar stool, any chair): one stands up and sees "Taken by"; host's overlapping rugs no longer flicker; plus batch 8 (Ride or feed at paddock horses, 2 more library shelves, bus window on phones, Pet Show names match, obby finish view, chandelier check, holiday lights freed).
+- Triangles saved: none this pass. Fix list: 9 rows done, 6 new open. Game file 2,999,949 bytes: 51 bytes left under 3.0 MB. YOUR CALL: raise the limit or allow trimming old comments.
+- For the main chat: Mafia ghost "Vote time!" (seen again), body tap picks another person, tied night picks, felt vote, stop icon, darts midair.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (quick kit: no new fails vs main; N15 failed once on timing, passed alone)
+
 ## Sun 6 Dec, 09:41 Vilnius
 - Codex: round 30 done (7 finds); round 31 sent (Flower Shop, beach and pier, Zoo, club dance floor and bar). Fix worker: batch 7 done, 10 taken; batch 8 sent (8 rows, must fit ~450 bytes).
 - Fixed: a friend planting or picking crops no longer rebuilds their whole house (only the crops); plus batch 7 (log footing in Tree Park, school class waits for 8:00, Hard flag raised, one wrong homework mark counts once, rugs don't flicker, friends see sidestep/sprint, salon customer walks out, zip-line handle, shelf boards).

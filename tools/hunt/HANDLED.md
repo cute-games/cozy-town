@@ -363,3 +363,11 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r30 C01 Mafia body tap on someone who can't be picked locks in another person | likely (Codex: `mfTapScene` falls back to nearest pickable) | 2 | main chat (claude/mafia-v3): FIXLIST |
 | r30 A02 a friend's crop change rebuilds their whole house | yes: `gd` is part of the house key in `laneRefresh` | 2 | FIXED: crops in their own baked group (`laneCrops`); a crop change rebuilds only that group |
 | r30 B01, B02, B03, B04, A01 | real per report (code paths named) | 1 | FIXLIST |
+
+## Pass 6 Dec ~10:20 Vilnius (stamp 2026120612)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| Codex batch 8 (766db148) | reviewed diff by diff | 1 | TAKEN (7): r30 A01 bulb materials freed, r30 B03 ceiling check both orders, r30 B04 bus reseat looks out the window (`busLook`), r30 B02 Pet Show rival names same on both screens (removed the rename), r30 B01 finish trees off the landing line, r19 C02 two more library shelves, r10 C04 Ride or feed panel (`ACT.fhorse`). r23 B04 skipped (already fixed) |
+| r31 C01 two friends sit on one Back Bar stool at the same moment | yes: `mfSeatTaken` only checks before sitting; both saw it free | 2 | FIXED: every 0.15 s, if a friend with a smaller id sits on my spot (<0.3 m, `peerSpot`), I stand up with "Taken by" (any seat, not the bus) |
+| r31 B01 host's overlapping rugs flicker | yes: rug height = (index+1)*0.0004 set only when added; putting an earlier item away shifts indexes, so a new rug lands on a kept rug's height | 2 | FIXED: `removeHomeItem` re-sets every rug's height from its index (same as the guest's) |
+| r31 A01, B02-B06 | real per report | 1 | FIXLIST (no bytes left under 3.0 MB) |
