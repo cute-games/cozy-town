@@ -476,3 +476,15 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r39 B02 Pet Shop top ceiling bright at night | same as r38 B03 | 1 | NO CHANGE (owner's call) - FIXLIST |
 | r39 B03 shop ducks under the bridge deck | yes: the bridge deck (y 4.0-4.06, z -3.85..-3.15) crosses the duck pen (z -4.1..-2.9) | 1 | FIXED: one duck in a lane each side (`lanes` on the pen; 240 samples, 0 under the deck) |
 | r39 A01 lower-floor pen animals behind the storey | yes (2.2-2.6k tris) | 1 | OPEN (line-of-sight per wing) - FIXLIST |
+
+
+## Pass 6 Dec ~23:20 Vilnius (stamp 2026120626)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r40 rechecks (build 2026120624/25) | r38 B02 glass band, C02 card text, r39 C01 vet slot, r39 B03 ducks: PASS. r38 B01: buns/cupcakes PASS, donuts still 4.7 mm up (torus segments) | 1 | noted (donuts: grade 1, left) |
+| r40 C01 knock accepted after the visitor went home | yes: `visTick` kept the knock while the visitor was anywhere; the host card stayed up | 2 | FIXED: knock off when the visitor leaves the city or is 8 m from the door (`visTick`); the host's card and queue drop a knock the visitor no longer sends (`hostSeeKnock`) |
+| r40 B01 two bus riders on one arrival spot | yes: `busArrive` used one spot per stop | 1 | FIXED: spot per seat (`BUS.ride.k`, 3 x 2 grid, 0.9 m apart, `collideXZ`) |
+| r40 B02 Market freezer scoops sunk | yes: centres at .95, top at 1.0 | 1 | FIXED: centres at 1.07 |
+| r40 A01 guest rebuilds all furniture on one move | yes (`visFill` clears `L.items`) | 1 | OPEN - FIXLIST |
+| r40 Mafia (2 games) | no new finds; r39 C02 swipe vote still with the main chat | - | main chat |
+| r40 stairs table | still wall-facing tops (home, vet, flats) | - | main chat |

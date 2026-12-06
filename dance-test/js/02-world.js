@@ -916,7 +916,7 @@ function busBoard(p){if(BUS.ride||fading||!PLAYING)return;if(!busReady(p)){busIn
   if(fare){S.coins-=fare;SFX.coin();const [fx,fz]=busW(BSEAT[k][0]+1.9,BSEAT[k][1],b);floatText('-'+fare+' 🪙',fx,1.75,fz,{h:.3,top:1});BUS.ff=FLOATS[FLOATS.length-1];}else SFX.pop();   /* (in front of your seat, inside the bus) */
   P.sit={x:sx,z:sz,yaw:Math.atan2(-Math.cos(b[2]),Math.sin(b[2])),h:1.6,bus:1,bk:[P.x,P.z,P.yaw]};P.x=sx;P.z=sz;P.yaw=P.sit.yaw;P.pitch=-.04;
   busLook(k);   /* 📱 a phone's narrow view: you look out of your window (the bus stop, the park, the street), not at the ceiling or the door pole */
-  BUS.ride={p,s,to:s.go,fare,d:S.day,t0:performance.now()};document.body.classList.add('bus');BUS.dot.wave=1.4;
+  BUS.ride={p,s,to:s.go,fare,d:S.day,t0:performance.now(),k};document.body.classList.add('bus');BUS.dot.wave=1.4;
   toast(s.wb?`🚌 Driver Dot: “Welcome to Cozy Town, ${nm}! 🎉 Your first ride is free. Off we go!”`:s.dd?`🚌 Driver Dot: “There you are, ${nm}! 💛 Hop in, I'll take you home!”`:first?`🚌 Driver Dot: “Hello, ${nm}! 🎟️ Your first ride is free! Find a seat 😊 We leave at ${busHM(s.l)}!”`:home&&!fare?'🚌 Driver Dot: “No coins? This one\'s on me! 💛 Find a seat!”':`🚌 Driver Dot: “Hello, ${nm}! Find a seat 😊 We leave at ${busHM(s.l)}!”`,s.wb||s.dd?2.6:4,1);
   change();}
 function busOff(why){const R=BUS.ride;if(!R||R.go)return;const b=P.sit&&P.sit.bk;P.sit=null;BUS.ride=null;document.body.classList.remove('bus');   /* off again before it leaves: your coins back */
@@ -936,8 +936,9 @@ function busRideFx(to,fn){fading=true;let el=$('busRide');
   setTimeout(()=>{try{fn();}catch(e){console.error(e);}setTimeout(()=>{BUS_COVER=false;el.classList.remove('on');   /* (hunt r21: r18 A02) no 3D draw through the opaque hold after arrival either: drawing starts with the fade */
     setTimeout(()=>{fading=false;},300);},300);},1450);}
 function busArrive(R){if(R&&R.s&&!R.s.dd)bch().r1=1;   /* 🎟️ the free first ride is used up when you arrive, so a reload on the way keeps it (hunt 12 C01) */BUS.ride=null;BUS.hold=0;document.body.classList.remove('bus');P.sit=null;P.ride=null;closePanel();if(DECO.on)decoEnd();
-  if(R.to==='beach'){setLoc('beach');const L=LOC.beach,d=DOORS.beach.inside;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];}
-  else{if(S.beach){delete S.beach.camp;delete S.beach.dd;}setLoc('city');const b=busXZ('park',0),[x,z]=busW(3.2,3.6,b),[fx,fz]=busW(1.2,0,b);P.x=x;P.z=z;P.yaw=Math.atan2(-(fx-x),-(fz-z));   /* on the pavement, waving the bus goodbye */
+  const sk=(R.k|0)%6,sl=(sk%3-1)*.9,sb=sk>2?.9:0;   /* 🚏 (hunt r40 B01) each seat steps off to its own spot, so two riders don't stand inside each other */
+  if(R.to==='beach'){setLoc('beach');const L=LOC.beach,d=DOORS.beach.inside,y=d[2];[P.x,P.z]=collideXZ(L.ox+d[0]+Math.cos(y)*sl+Math.sin(y)*sb,L.oz+d[1]-Math.sin(y)*sl+Math.cos(y)*sb,.3,L);P.yaw=y;}
+  else{if(S.beach){delete S.beach.camp;delete S.beach.dd;}setLoc('city');const b=busXZ('park',0),[x,z]=busW(3.2-(sk%3)*.9,3.6+sb,b),[fx,fz]=busW(1.2,0,b);[P.x,P.z]=collideXZ(x,z,.3,LOC.city);P.yaw=Math.atan2(-(fx-x),-(fz-z));   /* on the pavement, waving the bus goodbye */
     if(!busCur('park'))busSess(S.day).push({p:'park',a:S.time,l:S.time+BUS_D,go:null});}   /* (Driver Dot's extra bus: it drops you at the park, then drives off) */
   P.pitch=0;BUS.loc=null;BUS.arr={d:S.day,t:S.time};bringFollowers();saveLocal();
   if(R.to==='beach'){beachIn();setTimeout(()=>{if(CUR.id!=='beach'||BUS.ride)return;   /* (not if you already hopped on again: the Welcome Bus goes at once) */
@@ -1665,7 +1666,7 @@ function buildMarket(){
   shelfUnit(pr,-6.5,-.6,Math.PI/2,3.4,['banana','jar','bread']);col(L,-7,-2.4,-6.05,1.2);
   box(pr,4.2,.7,1.4,'#c98f5e',-.6,0,0);for(let i=0;i<3;i++){box(pr,1.2,.25,1.1,'#e0a874',-1.95+i*1.35,.7,0,{ol:.02});for(let k=0;k<5;k++)sph(pr,.13,['#ff5d6c','#ffb547','#9bdc5a'][i],-2.25+i*1.35+(k%3)*.28,1.07,-.2+(k>2?.35:0),{ws:10,hs:8,ol:.015});}col(L,-2.8,-.8,1.6,.8);
   box(pr,3,1.0,.8,'#ff9ec4',4.9,0,2.0);box(pr,3.1,.08,.9,'#ffffff',4.9,1.0,2.0);box(pr,.6,.35,.45,'#7cc8ff',5.6,1.08,1.9,{rx:-.2});col(L,3.35,1.55,6.45,2.45);
-  box(pr,1.6,.9,.9,'#ffffff',6.1,0,-1.6);box(pr,1.5,.1,.8,'#bfe6ff',6.1,.9,-1.6,{ol:false});for(let k=0;k<6;k++)sph(pr,.08,['#ffc9dc','#fff1b8','#c9f2e3'][k%3],5.6+(k%3)*.3,.95,-1.8+(k>2?.3:0),{ws:8,hs:6,ol:.012});col(L,5.25,-2.1,7,-1.1);
+  box(pr,1.6,.9,.9,'#ffffff',6.1,0,-1.6);box(pr,1.5,.1,.8,'#bfe6ff',6.1,.9,-1.6,{ol:false});for(let k=0;k<6;k++)sph(pr,.08,['#ffc9dc','#fff1b8','#c9f2e3'][k%3],5.6+(k%3)*.3,1.07,-1.8+(k>2?.3:0),{ws:8,hs:6,ol:.012});col(L,5.25,-2.1,7,-1.1);   /* 🍨 (hunt r40 B02) the scoops sit on the freezer top (1.0), not sunk in it */
   const s1=signPlane('Fresh & yummy!',3,.6,'#ff7aa8','#ffffff');s1.position.set(0,2.85,-4.94);L.g.add(s1);
   bake(sh,false);bake(pr,true,0,null,1);
   inter(L,{x:0,z:4.3,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('market')});

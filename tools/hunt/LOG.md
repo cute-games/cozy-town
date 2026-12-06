@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Sun 6 Dec, 23:41 Vilnius
+- Codex: round 40 done (4 finds, rechecks pass); round 41 sent (farm and stables, Library and café row, Clothes Shop, Duck Pond and Cozy Park).
+- Fixed: a knock is cancelled when the visitor walks away or goes home (no more being pulled into a friend's house later); two bus riders no longer step off on one spot; Market freezer ice cream sits on top.
+- Triangles saved: none this pass (kit was running; new idea: friend's furniture rebuild).
+- Open: Mafia swipe-vote and stairs tops -> main chat; your call: shop ceilings bright at night, friend sees empty classroom. Fix list: 50 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120626; quick kit: same 9 fails as main; split check PASS)
+
 ## Sun 6 Dec, 22:45 Vilnius
 - Codex: round 39 done (7 finds, all rechecks pass); round 40 sent (Market Street, beach and bus, Christmas square, Friends Lane).
 - Fixed: a walk-in vet check-up no longer stops at 13:00 when a friend booked 13:00; the Pet Shop ducks no longer swim through the bridge.

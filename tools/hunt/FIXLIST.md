@@ -232,3 +232,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r39 B01 a friend in the classroom sees the teacher facing empty desks | 1 | new feature | owner's call | OPEN (needs a watcher's copy of the class or a "lesson on" sign: a new feature) |
 | r39 B02 Pet Shop top ceiling stays bright at night (unlit plane) | 1 | scuff | owner's call | NO CHANGE, same as r38 B03: shops keep daytime light at night; say if shops should darken at night |
 | r39 A01 lower-floor pen animals drawn behind the solid storey (2.2-2.6k tris) | 1 (lag) | lag | hunt loop | OPEN (needs a line-of-sight test per floor wing: the atrium shows them) |
+| r40 C01 a knock is accepted after the visitor went home: the host's late "Come in!" pulls them into the host's house | 2 | bug | hunt loop | DONE 2026120626 (`visTick`: knock off when you leave the lane or walk 8 m from the door; `hostSeeKnock`: the host's card closes) |
+| r40 B01 two bus riders step off onto one spot (park and beach) | 1 | scuff | hunt loop | DONE 2026120626 (`busArrive`: each seat has its own spot, `BUS.ride.k`) |
+| r40 B02 Market freezer scoops sunk in the blue top | 1 | scuff | hunt loop | DONE 2026120626 (scoops at 1.07, on the top) |
+| r40 A01 a friend moving one item rebuilds all the guest's furniture (`visFill`) | 1 (lag) | lag | hunt loop | OPEN (keep unchanged pieces by row key; needs a two-player test of seats, lamps and collisions) |

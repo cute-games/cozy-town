@@ -51,3 +51,4 @@
 - Hunt round 38 done (36e89b90: 7 finds; all rechecks pass; stairs still wall-facing). Batch 15 result (cf7dd35a): 4 taken by cherry-pick (stamp 2026120623); r23 A02 skipped (already culled).
 - Hunt round 39 sent 6 Dec ~20:25 Vilnius (VERIFY r38 C01 + batch 15; Zoo, Pet Shop and Pet Show, school and homework, club dance floor and dance-off).
 - Batch 16 NOT sent 6 Dec ~20:25: typing into the fix worker chat was refused by this session's permission check (the scheduled task's prompt names only the hunt chat). Planned rows: r38 B02, B01, B03 (+ ceiling sweep), A01, C02 text, signs askew sweep.
+- Hunt round 40 done (4b9a88fe: 4 finds; rechecks pass, donuts 4.7 mm up). Hunt round 41 sent 6 Dec ~23:20 Vilnius (VERIFY r40 C01/B01/B02; farm and stables, Library and café row, Clothes Shop, Duck Pond and Cozy Park).

@@ -1874,6 +1874,7 @@ function visTick(dt){if(!VIS.st)return;const now=performance.now(),a=MP.peers.ge
   if(VIS.st==='knock'||VIS.st==='enter'){
     if(!a){toast('🏠 '+VIS.nm+' left the game.',2.6);visReset();return;}
     const an=a.an;
+    if(!fading&&!CUT){const d=laneHostDoor();if(CUR.id!=='city'||Math.hypot(P.x-d[0],P.z-d[1])>8){visReset();return;}}   /* 🚪 (hunt r40 C01) walked away or went somewhere else: the knock is off, so a late "Come in!" no longer pulls you into their house */
     if(VIS.st==='knock'&&an&&an.to===MP.me&&an.id===VIS.id){if(an.ok){VIS.st='enter';VIS.t=now;}else{SFX.no();toast('💛 '+a.nm+" can't have visitors right now. Maybe later!",3.2);visReset();return;}}
     if(VIS.st==='knock'&&now-VIS.t>45000){toast('🔔 '+a.nm+" didn't open the door. Maybe they are busy!",3.2);visReset();return;}
     if(VIS.st==='enter'){if(a.hm)visEnter(a);else if(now-VIS.t>12000){toast('Hmm, the door is stuck. Try knocking again!',3);visReset();}}
@@ -1916,7 +1917,10 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
 /* 🪑 (hunt 8 C06) a friend already sitting there (home coordinates; home=true: my guests, else the host and the other guests) */
 function homeSeatBy(x,z,home){for(const [k,a] of MP.peers){if(!a.st)continue;const there=home?a.loc==='visit'&&a.ho===MP.me:(k===VIS.host&&a.loc==='home')||(a.loc==='visit'&&a.ho===VIS.host);
     if(there&&Math.hypot(a.rx-x,a.rz-z)<.4)return a.nm||'a friend';}return'';}
-function hostSeeKnock(a){const kn=a.kn;if(!kn||!MP.me||kn.to!==MP.me||typeof kn.id!=='string')return;const key=a.peer+'|'+kn.id;if(HOST.seen.has(key))return;HOST.seen.add(key);
+function hostSeeKnock(a){const kn=a.kn;
+  if(HOST.queue.length)HOST.queue=HOST.queue.filter(q=>q.peer!==a.peer||(kn&&kn.id===q.id));   /* 🔔 (hunt r40 C01) a knock the visitor gave up on goes: no card for it, and the open card closes */
+  if(HOST.cur&&HOST.cur.peer===a.peer&&(!kn||kn.id!==HOST.cur.id)){HOST.cur=null;const el=$('knockCard');if(el)el.hidden=true;document.body.classList.remove('kc');clearTimeout(HOST.ct);setTimeout(hostCard,300);}
+if(!kn||!MP.me||kn.to!==MP.me||typeof kn.id!=='string')return;const key=a.peer+'|'+kn.id;if(HOST.seen.has(key))return;HOST.seen.add(key);
   HOST.queue.push({peer:a.peer,id:kn.id,nm:a.nm});hostCard();}
 function hostCard(){if(HOST.cur||!HOST.queue.length)return;const q=HOST.queue.shift();if(!MP.peers.has(q.peer)){hostCard();return;}HOST.cur=q;
   if(hpOn()&&CUR.id==='home'&&!CUT){hostAnswer(true,true);toast('🎉 '+q.nm+' came to your party!',2.8);return;}   /* 🎉 a party: the door opens by itself (run 4, job 17) */
