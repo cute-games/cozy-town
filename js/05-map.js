@@ -264,7 +264,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
   const cw=cv.clientWidth,ch=cv.clientHeight;if(cw<40||ch<40)return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cw*dpr),H=Math.round(ch*dpr);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
   if(cw!==MAPV.W||ch!==MAPV.H||dpr!==MAPV.dpr){const first=!MAPV.W;MAPV.W=cw;MAPV.H=ch;MAPV.dpr=dpr;MAPV.bv=null;if(first){mapHome(true);mapShow();}mapClampV();mapZui();}   /* opened: centred on you (and the way, if it is long) */
-  if(force)MAPV.lay=null;const x=cv.getContext('2d'),dark=mapDark(),key=dark+'|'+mapKey(),s=MAPV.s,k=s*dpr,v=[MAPV.cx-cw/2/s,MAPV.cz-ch/2/s,MAPV.cx+cw/2/s,MAPV.cz+ch/2/s];let b=MAPV.bv;
+  if(force)MAPV.lay=null;const x=cv.getContext('2d'),dark=mapDark(),key=dark+'|'+mapKey()+'|'+HOL.cur,s=MAPV.s,k=s*dpr,v=[MAPV.cx-cw/2/s,MAPV.cz-ch/2/s,MAPV.cx+cw/2/s,MAPV.cz+ch/2/s];let b=MAPV.bv;
   const pz=MAPV.g&&MAPV.g.n===2&&b&&s/b.s>.7&&s/b.s<1.45;   /* while pinching, the cache picture is stretched a little and painted again when the fingers let go */
   if(force||!b||b.key!==key||(b.s!==s&&!pz)||v[0]<b.x1||v[1]<b.z1||v[2]>b.x2||v[3]>b.z2){const m=MAP_M/s,B=MAPV.base||(MAPV.base=document.createElement('canvas')),bw=Math.round((cw+2*MAP_M)*dpr),bh=Math.round((ch+2*MAP_M)*dpr);
     b={x1:v[0]-m,z1:v[1]-m,x2:v[2]+m,z2:v[3]+m,s,key};if(B.width!==bw||B.height!==bh){B.width=bw;B.height=bh;}try{mapPaint(B.getContext('2d'),b.x1,b.z1,k,bw,bh,{dark,u:dpr});}catch(e){console.warn('map',e);}MAPV.bv=b;}   /* a slip in one layer never leaves the map one flat colour (run 4, item 10) */
@@ -317,7 +317,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
     taken.push([cx-tw/2,cy-13*dpr,cx+tw/2,cy+13*dpr]);rr(x,cx-tw/2,cy-13*dpr,tw,26*dpr,13*dpr);x.fillStyle='#ff4d8d';x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ffffff';x.fillText('You!',cx,cy+dpr);}
   x.font=`800 ${13*dpr}px ${FONT}`;
   for(const [f,fx,fy,r,own] of fl){const tw=x.measureText(f.n).width/2,tk=taken.filter(o=>o!==own);   /* (run 4 finish: not tested against its own dot: with the air round it every side touched the dot, so no friend's name was drawn since stage 3) */   /* a friend's name above the dot, or below, right or left: where it covers nothing (else no name) */
-    for(const [qx,qy] of[[fx,fy-17*dpr],[fx,fy+17*dpr],[fx+r+5*dpr+tw,fy],[fx-r-5*dpr-tw,fy]]){const q=[qx-tw,qy-9*dpr,qx+tw,qy+9*dpr];if(hit([q[0]-7*dpr,q[1]-2*dpr,q[2]+7*dpr,q[3]+2*dpr],tk))continue;taken.push(q);   /* with a little air round it (run 4, stage 3: "Finn" ran into "Duck Pond" and read as one name) */
+    for(const [qx,qy] of[[fx,fy-17*dpr],[fx,fy+17*dpr],[fx+r+5*dpr+tw,fy],[fx-r-5*dpr-tw,fy]]){const q=[qx-tw,qy-9*dpr,qx+tw,qy+9*dpr];if(!inC(q)||hit([q[0]-7*dpr,q[1]-2*dpr,q[2]+7*dpr,q[3]+2*dpr],tk))continue;taken.push(q);   /* with a little air round it (run 4, stage 3: "Finn" ran into "Duck Pond" and read as one name) */
       x.lineWidth=4*dpr;x.strokeStyle=P2.halo;x.strokeText(f.n,qx,qy);x.fillStyle=P2.txt;x.fillText(f.n,qx,qy);break;}}}
 /* the card at the bottom: the place you picked (how far, 🚶 Let's go!, ✕), or a tip */
 function mapCard(){const el=$('mpCard');if(!el)return;let h;
@@ -502,14 +502,14 @@ ACT.qget=k=>{const st=S.q.st[k],Q=getQ(k);if(!st||st.s!=='ready'||!Q)return;st.s
 
 /* recipe book */
 function recipeInfo(r){const F=FOODS[r.id];return{n:r.n||F.n,i:r.i||F.i,out:r.makes?r.makes:[r.id,1]};}
-function openRecipes(){S.cooked=S.cooked||{};
-  const rows=RECIPES.map(r=>{const R=recipeInfo(r),can=Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n),O=FOODS[R.out[0]];
-    return`<div class="rc"><div class="qtop"><span class="qi">${R.i}</span><div style="flex:1"><div class="qt">${esc(R.n)}${S.cooked[r.id]?' ✔':''}</div><div>${Object.entries(r.need).map(([k,n])=>{const it=itemInfo(k),ok=(S.bag[k]||0)>=n;return`<span class="ing ${ok?'ok':''}">${it.i} ${n>1?n+' ':''}${esc(it.n)}</span>`;}).join('')}</div></div></div>
+function openRecipes(note){S.cooked=S.cooked||{};
+  const winter=gardenWinter(),rows=RECIPES.map(r=>{const R=recipeInfo(r),can=Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n),O=FOODS[R.out[0]];
+    return`<div class="rc"><div class="qtop"><span class="qi">${R.i}</span><div style="flex:1"><div class="qt">${esc(R.n)}${S.cooked[r.id]?' ✔':''}</div><div>${Object.entries(r.need).map(([k,n])=>{const it=itemInfo(k),ok=(S.bag[k]||0)>=n;return`<span class="ing ${ok?'ok':''}">${it.i} ${n>1?n+' ':''}${esc(it.n)}${k==='strawberry'&&!ok&&winter?' · grows outside winter':''}</span>`;}).join('')}</div></div></div>
       <div class="qfoot"><span class="qr">Makes ${R.out[1]>1?R.out[1]+' ':''}${O.i}</span><button class="btn ${can?'mint':'white'} qbtn" data-a="cookr:${r.id}" ${can?'':'disabled'}>Cook</button></div></div>`;}).join('');
-  openPanel(`<div class="hd"><h2>📖 Recipes</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">Buy ingredients at the market, or grow them in your garden!</p>${rows}`);}
+  openPanel(`<div class="hd"><h2>📖 Recipes</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">Buy ingredients at the market, or grow them in your garden!</p>${note?`<p class="note" role="status">${esc(note)}</p>`:''}${rows}`);}
 ACT.cookr=id=>{const r=RECIPES.find(x=>x.id===id);if(!r)return;if(!Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n))return;
   for(const [k,n] of Object.entries(r.need))S.bag[k]-=n;const R=recipeInfo(r);S.bag[R.out[0]]=(S.bag[R.out[0]]||0)+R.out[1];S.cooked=S.cooked||{};S.cooked[id]=1;
-  SFX.pop();SFX.yay();toast('You made '+R.n.toLowerCase()+'! '+R.i+' It\'s in your bag 🎒',3.2);addXP('cook',6);qEvent('cook');qEvent('cook:'+id);change();openRecipes();};
+  SFX.pop();SFX.yay();const note='You made '+R.n.toLowerCase()+'! '+R.i+' It\'s in your bag 🎒';addXP('cook',6);qEvent('cook');qEvent('cook:'+id);change();openRecipes(note);};
 
 /* settings */
 function openSettings(){const fromTitle=!PLAYING;
@@ -534,7 +534,7 @@ function openSettings(){const fromTitle=!PLAYING;
     ${socOn()?`<div class="opt"><span>🌍 World chat</span><button class="btn ${SET.wchat!==false?'mint':'white'}" data-a="swchat" aria-pressed="${SET.wchat!==false}">${SET.wchat!==false?'💬 On':'Off'}</button></div>`:''}
     ${MV.on?'<div class="opt"><span>📱 Another iPad or phone</span><button class="btn sky" data-a="mvopen">📦 Move my game</button></div>':''}
     ${mvBefore()?'<div class="opt"><span>↩️ Your old game</span><button class="btn white" data-a="mvundo">↩️ Bring it back</button></div>':''}
-    <p class="note">${TOUCHY?'Walk: drag on the left side. Look: drag on the right side. Jump: ⬆️. Run: 🏃. Tap things to use them.':'Walk: WASD. Look: drag with the mouse. Jump: Space. Run: hold Shift. Use things: E or click. Bag: B.'}<br>✏️ Notepad: draw on it! Tap it 2× for a new page, 3× to go back, 4× to delete.</p>
+    <p class="note">${TOUCHY?'Walk: drag on the left side. Look: drag on the right side. Jump: ⬆️. Run: 🏃. Tap things to use them.':'Walk: WASD. Look: drag with the mouse. Jump: Space. Run: hold Shift. Use things: E or click. Bag: B.'}</p>
     <div class="row"><button class="btn coral" data-a="wipe">🗑️ Start a new game</button></div>`,{cls:'setcard',onClose:()=>{WIPE=false;}});
   const delay=$('danceLatency'),value=$('danceLatencyValue');
   delay.oninput=()=>{value.textContent=delay.value+' ms';};

@@ -83,7 +83,7 @@ function msgs(){const m=S.msg||(S.msg={pz:[],ro:[]});if(!m.pz)m.pz=[];if(!m.ro)m
 const msgUnread=()=>S?Object.values(msgs().u).reduce((a,b)=>a+(b|0),0)+socUnread():0;   /* (and unread texts from friends, 25 Nov) */
 const phoneOpen=()=>UI.open&&!!document.querySelector('#card .phone');
 function addMsg(ch,from,text,o){const m=msgs(),L=m[ch];L.push(Object.assign({f:from,x:text,d:S.day,h:+S.time.toFixed(2)},o||{}));if(L.length>40)L.splice(0,L.length-40);
-  const looking=phoneOpen()&&PH.app==='msg'&&PH.chat===ch;if(from!=='me'&&!(o&&o.q)&&!looking)m.u[ch]=Math.min(L.length,(m.u[ch]|0)+1);change();updPhoneBadge();if(looking)renderPhone();else if(phoneOpen()&&PH.app==='msg'&&!PH.chat){const q=document.querySelector('#card .ph-screen'),y=q?q.scrollTop:0;renderPhone();const r=document.querySelector('#card .ph-screen');if(r&&y)r.scrollTop=y;}}   /* (hunt 10, C05) an open chat list shows the new message and badge, and keeps its scroll */
+  const looking=phoneOpen()&&PH.app==='msg'&&PH.chat===ch;if(from!=='me'&&!(o&&o.q)&&!looking)m.u[ch]=Math.min(L.length,(m.u[ch]|0)+1);change();updPhoneBadge();if(looking)renderPhone();else if(phoneOpen()&&!PH.app){const b=document.querySelector('[data-a="phapp:msg"] .badge'),n=msgUnread();if(b){if(n)b.textContent=n;else b.remove();}else if(n)document.querySelector('[data-a="phapp:msg"]').insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`);}else if(phoneOpen()&&PH.app==='msg'&&!PH.chat){const q=document.querySelector('#card .ph-screen'),y=q?q.scrollTop:0;renderPhone();const r=document.querySelector('#card .ph-screen');if(r&&y)r.scrollTop=y;}}   /* (hunt 10, C05) an open chat list shows the new message and badge, and keeps its scroll */
 const CHATS={pz:{n:'Pizzeria · Chef Blaze',av:'👨‍🍳',c:'#ffb36b'},ro:{n:'Rosie',av:'👧',c:'#ff9ec4'},cl:{n:'Clients',av:'🎨',c:'#b79cff'},dr:{n:'School · Mrs. Maple',av:'👩‍🏫',c:'#7fdcb5'},pc:{n:'Photo bookings',h:'Photos',av:'📸',c:'#ffd45c'}};
 function msgPhone(){const m=msgs(),c=PH.chat;
   if(!c)return`<p class="ph-sub">Your chats. Orders from the Pizzeria are saved here!</p><div class="chats">${socChats()}${Object.keys(CHATS).map(k=>{const C=CHATS[k],L=m[k],last=L[L.length-1],u=m.u[k]|0;
@@ -123,7 +123,7 @@ function chefSay(line,btns,lock,wait){const K=KEEPERS.find(k=>k.name==='Chef Bla
 ACT.pzshop=()=>openShop('pizza');
 function chefTalk(){if(S.job!=='delivery'){chefSay("WELCOME to my kitchen! 🔥 I'm Chef Blaze. The BEST pizza in town — I promise! Hungry?",[['🛒 Buy food','pzshop'],['Bye!','close']]);return;}
   const d=dl(),o=d.o;
-  if(o&&o.st==='wait'){pickUp();return;}
+  if(o&&o.st==='wait'){if(!pizzaOpen()){chefSay(pzShutLine());return;}pickUp();return;}
   if(o){const W=oWho(o);chefSay(o.r?`What are you doing back here?! ⭐ ${W.nm} is WAITING! Go, go, GO! 🛵`:`Why are you still here?! ${W.nm} is waiting for that ${o.pz} pizza! GO, GO, GO! 🛵`,[['🛵 Yes, Chef!','close']]);return;}
   if(d.fb){const f=d.fb;d.fb=null;change();chefSay(f==='bad'?"A BAD review?! 😱 Come ON! I know you can be faster than that! Next time: run, run, RUN! 🏃":"A FIVE-star review! 🌟 BEAUTIFUL! That's how we do it in MY kitchen!",[['🔥 Yes, Chef!','close']]);return;}
   if(dlAsk()){chefAsk();return;}
@@ -236,7 +236,7 @@ function jobHud(force){const el=$('job'),job=!!(PLAYING&&S&&(S.job==='delivery'|
 const MINI={c:null,key:'',kt:-1e9,B:null,k:4,dark:false,items:[],spr:new Map(),ms:0,cost:0,n:0,F:{c:null,key:'',kt:-1e9,B:null,k:2},G:{c:null,key:'',kt:-1e9,B:null,k:2},cur:null};let MINI_R=32;const MINI_ZS=[16,32,64,96];   /* 🔍 how many metres from you to the map's edge: − and + change it (24 Nov, owner); remembered on this device */
 try{const z=+localStorage.getItem('cozyMiniR');if(MINI_ZS.includes(z))MINI_R=z;else if(z>96)MINI_R=96;}catch(e){}   /* (26 Nov: the widest step is 96 m (it was 256): the town fills the square; a device that kept 128 or 256 gets 96) */
 function miniZoom(d){const i=clamp(MINI_ZS.indexOf(MINI_R)+d,0,MINI_ZS.length-1);MINI_R=MINI_ZS[i];try{localStorage.setItem('cozyMiniR',MINI_R);}catch(e){}SFX.tap();drawMini();$('mmIn').disabled=i===0;$('mmOut').disabled=i===MINI_ZS.length-1;}
-for(const [id,d] of [['mmIn',-1],['mmOut',1]]){const b=document.getElementById(id);if(b)b.addEventListener('click',e=>{e.stopPropagation();miniZoom(d);});}
+for(const [id,d] of [['mmIn',-1],['mmOut',1]]){const b=document.getElementById(id);if(b){b.disabled=MINI_R===(d<0?MINI_ZS[0]:MINI_ZS[MINI_ZS.length-1]);b.addEventListener('click',e=>{e.stopPropagation();miniZoom(d);});}}
 function miniBase(){const far=MINI_R>=64,wide=MINI_R>=96,L=wide?MINI.G:far?MINI.F:MINI,now=performance.now();MINI.cur=L;if(L.c&&now-L.kt<1500)return L.c;L.kt=now;   /* (26 Nov: zoomed out (64 m and more) a second, plainer picture: painted at 2 px a metre, the painter leaves out the small things (street trees, fences, dots), which turned to noise) */
   const dark=mapDark(),k=far?2:(devicePixelRatio||1)>1.4?5:4,key=dark+'|'+k+'|'+mapKey()+'|'+(HOL.cur||'');if(L.c&&L.key===key)return L.c;
   const B=mapB(),w=Math.ceil((B.x2-B.x1)*k),h=Math.ceil((B.z2-B.z1)*k),c=L.c||document.createElement('canvas'),t0=performance.now();c.width=w;c.height=h;
