@@ -1613,3 +1613,28 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #card .uiph.uishort.uishop .it{padding:4px 2px;min-height:0}#card .uiph.uishort.uishop .it .em{font-size:22px}
 #card .uiph.uishort .uiwid{display:none}
 #card .uibag.uishort .uislot{min-height:64px}#card .uibag-grid{max-height:calc(var(--ph,470px) - 96px)}#card .uibag.uishort .uibag-hd{padding:6px 8px 2px 16px}#card .uibag.uishort .uibag-x{width:38px;height:38px}
+/* UI PHONE round 5 (critic 6 Dec) */
+#card .uiph .uisig{margin-left:0}#card .uiph .ph-status{padding:0 18px 0 24px}
+#card .uiph .uiwid{margin:10px 0 0}#card .uiph .uiwd{font-size:20px}#card .uiph.uishort .uiwid{display:block;margin:2px 0 0}#card .uiph.uishort .uiwd{font-size:16px}
+#card .uiph .uichip svg{width:14px;height:14px;fill:currentColor;margin-right:4px}
+#card .uiph .uiacts{grid-template-columns:repeat(var(--n,4),minmax(0,60px))}#card .uiph .uiact.pk span{background:#ff7aa8}#card .uiph .uiact.pk svg{fill:#fff}
+/* the call screen */
+#card .uiph .uicall{min-height:calc(100% - 20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-top:20px}
+#card .uiph .uicall h4{margin:0;font-size:22px}#card .uiph .uicallt{font-size:14px;color:var(--uiM);font-variant-numeric:tabular-nums}
+#card .uiph .uicline{max-width:86%;margin:10px 0}
+#card .uiph .uiend{margin-top:auto;width:62px;height:62px;border-radius:50%;border:0;background:#ff4d5e;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(255,77,94,.45)}#card .uiph .uiend svg{width:30px;height:30px;fill:#fff;transform:rotate(135deg)}
+/* short screens: a bit smaller still (text stays 12-13 px), a small sticky Me header, the map keeps two rows of places */
+#card .uiph.uishort .uime{position:sticky;top:34px;z-index:2;background:var(--uiH);margin:0 -12px 6px;padding:2px 12px 4px}#card .uiph.uishort .uimepic{width:48px;height:48px}#card .uiph.uimir.uishort .uimepic{width:56px;height:56px}
+#card .uiph.uishort.uimap .mp-list{flex:0 0 96px;min-height:96px}#card .uiph.uishort.uimap .mp-wrap{min-height:100px}
+#card .uiph.uimap .mpb{background:var(--uiR);color:var(--uiT)}#card .uiph.uimap .mpb.me::before{background:#3fa3e8;box-shadow:0 0 0 2px var(--uiR),0 0 0 3px #3fa3e8}
+/* the backpack: the phone's case, status bar and home bar at its own size; quieter empty slots */
+#card .uibag .uibst{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 20px 0 24px;font-size:13px;font-weight:800;position:relative}
+#card .uibag .uinotch{position:absolute;left:50%;top:7px;width:64px;height:18px;margin-left:-32px;border-radius:12px;background:#1f1830}
+#card .uibag .uisig{display:flex;align-items:flex-end;gap:1.5px;height:11px}#card .uibag .uisig i{width:3px;border-radius:1px;background:currentColor;opacity:.25}#card .uibag .uisig i.on{opacity:1}
+#card .uibag .uistat,#card .uibag .uibar{display:flex;align-items:center;gap:5px}
+#card .uibag .uibat{position:relative;width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;padding:1px;box-sizing:border-box}#card .uibag .uibat i{display:block;height:100%;background:currentColor;border-radius:1px}
+#card .uibag .uibhome{display:block;width:110px;height:5px;margin:2px auto 9px;border:0;border-radius:9px;background:currentColor;opacity:.7;cursor:pointer;padding:0;min-height:0;position:relative}#card .uibag .uibhome::before{content:"";position:absolute;inset:-12px -20px}
+#card .uislot.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(61,44,94,.1)}
+:root[data-theme="dark"] #card .uislot.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uislot.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08)}}
+/* the HUD's round buttons with the phone's icons */
+.btn.ib.uihud svg{width:56%;height:56%;fill:currentColor;display:block;margin:auto}.btn.ib.uihud{color:#3d2c5e}

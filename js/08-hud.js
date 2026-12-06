@@ -499,7 +499,11 @@ const UIPH_G={ct:'<circle cx="12" cy="8.6" r="4.2"/><path d="M3.6 20.5c.4-4.4 4-
   ball:'<circle cx="12" cy="12" r="9"/>',
   note:'<path d="M9 4.5 20 2v13.5a3 3 0 1 1-2-2.8V6.6l-7 1.6v9.3A3 3 0 1 1 9 14.7z"/>',
   book:'<path d="M3 5c3-1.3 6-1.3 8.2.5V20C9 18.4 6 18.4 3 19.6zM21 5c-3-1.3-6-1.3-8.2.5V20c2.2-1.6 5.2-1.6 8.2-.4z"/>',
-  chev:'<path d="M9 5.5 15.5 12 9 18.5l-1.6-1.6 4.9-4.9-4.9-4.9z"/>'};
+  chev:'<path d="M9 5.5 15.5 12 9 18.5l-1.6-1.6 4.9-4.9-4.9-4.9z"/>',
+  phone:'<path fill-rule="evenodd" d="M7.5 2h9A2.5 2.5 0 0 1 19 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5v-15A2.5 2.5 0 0 1 7.5 2zM7 5v13h10V5zm3.5 14.5v1h3v-1z"/>',
+  bag:'<path fill-rule="evenodd" d="M9 5V4a3 3 0 0 1 6 0v1h1.5A3.5 3.5 0 0 1 20 8.5V19a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8.5A3.5 3.5 0 0 1 7.5 5zm1.5 0h3V4a1.5 1.5 0 0 0-3 0zM8 12v3h8v-3z"/>',
+  gear:'<path fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/>',
+  clock:'<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM11 7h2v4.6l3.2 1.9-1 1.7L11 12.7z"/>'};
 const UIPH_SKG={garden:'leaf',cook:'pan',pets:'pets',friends:'heart',clean:'burst',sport:'ball',decor:'sofa',music:'note',read:'book'};
 const uiphGlyph=(g,c)=>`<span class="uiav sq" style="background:${c}">${uiphSvg(UIPH_G[g]||UIPH_G.quest)}</span>`;
 const uiphPlace=a=>placeOf(a).replace(/^\S+\s+/,'');   /* the place without its emoji */
@@ -515,7 +519,7 @@ function uiphApp(k,act,n,bg,badge,ic){return`<button class="app uiapp" data-a="$
 function uiphHome(){const d=realDate(),q=readyCount(),
     job=hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)||(S.job==='photo'&&S.pt&&S.pt.o),sick=typeof vetSick==='function'?vetSick().length:0;
   const cal=`<span class="uical"><b>${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]}</b><i>${d.getDate()}</i></span>`;
-  return`<div class="uiwid"><div class="uiwd">${wdName()}</div><div class="ph-date">${psLeft()?'Pet Show today':MON[d.getMonth()]+' '+d.getDate()}</div></div>
+  return`<div class="uiwid"><div class="uiwd">${psLeft()?'Pet Show today':wdName().slice(0,3)+' '+d.getDate()+' '+MON[d.getMonth()].slice(0,3)}</div></div>
     <div class="apps uiapps">${uiphApp('bank','phapp:bank','Bank','linear-gradient(150deg,#4f8cff,#2c5bd6)')}${uiphApp('shop','phapp:shop','Shop','linear-gradient(150deg,#ffb36b,#ff7f50)')}${uiphApp('cal','phapp:cal','Calendar','#ffffff',psLeft()?'!':'',cal)}
     ${uiphApp('pets','phapp:pets','Pets','linear-gradient(150deg,#6fdcb0,#2fb88a)')}${uiphApp('vet','phapp:vet','Vet','linear-gradient(150deg,#ff8f8f,#e8475f)',sick||'')}${uiphApp('me','phapp:me','Me','linear-gradient(150deg,#ff9ec4,#e45f9b)')}
     ${uiphApp('quest','phapp:quest','Quests','linear-gradient(150deg,#ffd45c,#ffab2e)',q||'')}${uiphApp('job','phapp:job','Job','linear-gradient(150deg,#a98bff,#7a4fd6)',job?'!':'')}</div>
@@ -523,7 +527,7 @@ function uiphHome(){const d=realDate(),q=readyCount(),
 /* the phone keeps one shape: 300 x 620 design pixels, zoomed to fit the screen (never more than 1.3x) */
 /* (critic 6 Dec: on a sideways iPhone the text was 7-8 px) never below 0.92: a short screen gets a phone as tall as the screen, a bit shorter in itself, same layout */
 function uiphFit(){const el=document.querySelector('#card .uiph,#card .uibag');if(!el)return;$('panel').scrollTop=0;$('card').scrollTop=0;const vv=window.visualViewport,H=(vv?vv.height:innerHeight),W=(vv?vv.width:innerWidth),bag=el.classList.contains('uibag'),mir=el.classList.contains('uimir'),DH=bag?470:mir?660:UIPH_H,DW=bag?380:mir?380:UIPH_W;
-  const z=Math.min(1.3,(W-10)/DW,Math.max(.92,(H-14)/DH)),h=Math.min(DH,(H-8)/z);el.style.setProperty('--z',z.toFixed(3));el.style.setProperty('--ph',Math.floor(h)+'px');el.classList.toggle('uishort',h<560);try{toastPlace();}catch(e){}}   /* (a message moves off the phone once it has its size) */
+  const z=Math.min(1.3,(W-10)/DW,Math.max(H<520?.85:.92,(H-14)/DH)),h=Math.min(DH,(H-8)/z);el.style.setProperty('--z',z.toFixed(3));el.style.setProperty('--ph',Math.floor(h)+'px');el.classList.toggle('uishort',h<560);try{toastPlace();}catch(e){}}   /* (a message moves off the phone once it has its size) */
 addEventListener('resize',()=>setTimeout(uiphFit,30));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(uiphFit,30));
 /* a swipe to the right goes back (like the arrow top-left) */
 function uiphSwipe(ph){let s=null;ph.addEventListener('pointerdown',e=>{s=[e.clientX,e.clientY,performance.now()];},{passive:true});
@@ -547,8 +551,8 @@ ACT.uipp=k=>{PH.app='pp';PH.pp=k;PH.ask='';renderPhone();};
 const uiphAct=(act,g,t)=>act?`<button class="uiact" data-a="${act}"><span>${uiphSvg(UIPH_G[g])}</span>${t}</button>`:'';   /* (critic 6 Dec: hide what can't be used) */
 /* a person's page (critic 6 Dec): always the same row of four round buttons (Message, Call, Go to, Visit; greyed when not possible), Add / Added as a chip under the name */
 function uiphPerson(){const k=PH.pp||'',t=k[0],id=k.slice(1),back=()=>uiphHd('Contacts','mp')+uiphContacts([...MP.peers.values()]);let nm='',sub='',av='',chip='',ex='',m=null,c=null,g=null,v=null;
-  const fchip=(r,addAct)=>{const f=r&&r.f;if(!r||r.bl)return'';if(!f)return addAct?`<button class="uichip pk" data-a="${addAct}">+ Add</button>`:'';
-    return(f.s==='ok'?'<span class="uichip on">✓ Added</span>':f.s==='out'?'<span class="uichip">Asked</span>':`<button class="uichip pk" data-a="fyes:${r.sid}">+ Add</button>`)+`<button class="uichip" data-a="fc:${r.sid}" aria-label="More">•••</button>`;};
+  let add=null,more=null;const fchip=(r,addAct)=>{const f=r&&r.f;if(!r||r.bl)return'';if(!f){add=addAct;return'';}
+    if(f.s==='in')add='fyes:'+r.sid;more='fc:'+r.sid;return f.s==='ok'?'<span class="uichip on">✓ Friends</span>':f.s==='out'?'<span class="uichip">Asked</span>':'';};
   if(t==='p'){const L=MP.list=[...MP.peers.values()],a=MP.peers.get(id),i=L.indexOf(a);if(!a)return back();const r=uiphFr(a),f=r&&r.f;nm=a.nm;av=uiphAv(nm,1);sub=uiphPlace(a)+(a.old?' · older version':'');
     if(f&&f.s==='ok'){m='sms:'+r.sid;c='fcall:'+r.sid;}g='mpgo:'+i;v='mpvisit:'+i;chip=fchip(r,'fadd:'+i);}
   else if(t==='f'){const f=socOn()&&S.soc.fr[id];if(!f)return back();const on=socPeerOf(id);if(on)return(PH.pp='p'+on.peer,uiphPerson());
@@ -556,9 +560,16 @@ function uiphPerson(){const k=PH.pp||'',t=k[0],id=k.slice(1),back=()=>uiphHd('Co
   else{const F=FRIENDS.find(x=>x.id===id);if(!F)return back();nm=F.name;av=uiphAv(nm);ex=`<div class="hearts uibigh">${hearts(heartsOf(id))}</div>`;
     if(id==='rosie')m='phchat:ro';c='uicall:'+id;g='uifind:'+id;}
   return uiphHd('','mp')+`<div class="uipp">${av.replace('class="uiav"','class="uiav uibig"')}<h4>${esc(nm)}</h4>${sub?`<small>${sub}</small>`:''}${ex}${chip?`<div class="uichips">${chip}</div>`:''}
-    <div class="uiacts" style="--n:${[m,c,g,v].filter(Boolean).length}">${uiphAct(m,'msg','Message')}${uiphAct(c,'call','Call')}${uiphAct(g,'go','Go to')}${uiphAct(v,'home','Visit')}</div></div>`;}
-ACT.uicall=id=>{const F=FRIENDS.find(x=>x.id===id),f=FRIEND_ACTORS.find(a=>a.d.id===id);if(!F)return;SFX.ding();
-  toast(f&&f.mode==='away'?'📞 '+F.name+' is sleeping. 😴':'📞 '+F.name+': “'+pick(F.lines)+'”',4);};   /* 📞 the town's kids pick up and say one of their lines (only on your screen) */
+    <div class="uiacts" style="--n:${[m,c,g,v,add,more].filter(Boolean).length}">${uiphAct(m,'msg','Message')}${uiphAct(c,'call','Call')}${uiphAct(g,'go','Go to')}${uiphAct(v,'home','Visit')}${add?uiphAct(add,'add','Add').replace('class="uiact"','class="uiact pk"'):''}${uiphAct(more,'more','More')}</div></div>`;}
+/* 📞 calling the town's kids: a call screen in the phone (picture, name, the time, the red button); after a moment they say one of their lines (only on your screen) */
+let UIPH_CT=0;
+ACT.uicall=id=>{const F=FRIENDS.find(x=>x.id===id),f=FRIEND_ACTORS.find(a=>a.d.id===id);if(!F)return;PH.call={id,t0:performance.now(),line:pick(F.lines),away:!!(f&&f.mode==='away')};PH.app='call';SFX.ding();renderPhone();
+  clearInterval(UIPH_CT);UIPH_CT=setInterval(()=>{if(PH.app!=='call'||!PH.call||!phoneOpen()){clearInterval(UIPH_CT);return;}const s=Math.floor((performance.now()-PH.call.t0)/1000),el=document.querySelector('#card .uicallt');
+    if(s>=2&&!PH.call.on){PH.call.on=1;renderPhone();return;}if(el&&PH.call.on){const u=s-2,v=Math.floor(u/60)+':'+String(u%60).padStart(2,'0');if(el.textContent!==v)el.textContent=v;}},500);};
+function uiphCall(){const c=PH.call,F=c&&FRIENDS.find(x=>x.id===c.id);if(!F){PH.app='mp';return uiphHd('Contacts','mp')+uiphContacts([...MP.peers.values()]);}
+  return`<div class="uicall">${uiphAv(F.name).replace('class="uiav"','class="uiav uibig"')}<h4>${esc(F.name)}</h4><small class="uicallt">${c.on?'0:00':'Calling…'}</small>${c.on?`<div class="bub them uicline">${esc(c.away?'Zzz…':c.line)}</div>`:''}
+    <button class="uiend" data-a="uicallx" aria-label="End the call">${uiphSvg(UIPH_G.call)}</button></div>`;}
+ACT.uicallx=()=>{clearInterval(UIPH_CT);const id=PH.call&&PH.call.id;PH.call=null;PH.app=id?'pp':'mp';PH.pp='n'+id;renderPhone();};
 /* 🏦 Bank: your coins on a bank card */
 ACT.uifind=id=>{const f=FRIEND_ACTORS.find(a=>a.d.id===id),F=FRIENDS.find(x=>x.id===id);if(!f||!F||f.mode==='away'){SFX.no();toast('😴 '+(F?F.name:'')+' is sleeping now.',3.2);return;}setNavTo({id,n:F.name,i:'📍',nt:1,door:[f.x,f.z],actor:f});};
 function uiphBank(){const now=S.day*24+S.time,L=(Array.isArray(S.bank)?S.bank:[]).filter(e=>e.d*24+e.h<=now+.01).sort((a,b)=>(b.d*24+b.h)-(a.d*24+a.h)).slice(0,14);
@@ -584,7 +595,7 @@ function uiphMapIn(){if(!MAPV.list&&document.querySelector('#card .uishop .mp'))
 /* a shop's card drawn inside the phone frame (openPanel calls this while PH.shopIn is set) */
 function uiphWrap(html,o){const k=PH.shopIn,oc=o.onClose;
   html=html.replace(/<p class="note">Furniture and decorations go to[^<]*(<[^p][^>]*>[^<]*)*<\/p>/,'').replace(/<small class="nisub">[^<]*<\/small>/,'').replace('✨ New in!','New in');   /* (no hint lines in the phone; the shops' own cards are another builder's) */
-  return[`<div class="phone uiph uishop${k==='map'?' uimap':''}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span><span class="uicoins">${uiphCoin(S.coins)}</span></span></div><div class="ph-screen">`
+  return[`<div class="phone uiph uishop${k==='map'?' uimap':''}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span></span></div><div class="ph-screen">`
     +`<div class="ph-hd"><button class="btn ph-back" data-a="uishopx" aria-label="Back">‹</button><h3>${esc(uiphShopN(k))}</h3></div>${html}</div><button class="ph-home" data-a="uihome" aria-label="Home"></button></div></div>`,
     Object.assign({},o,{cls:'phonecard'+(o.cls?' '+o.cls:''),onClose:()=>{PH.shopIn=null;PH.app=null;PH.chat=null;if(oc)oc();}})];}
 /* 📋 Quests: Daily · Hard · Job · Skills */
@@ -621,16 +632,17 @@ function uiphPeer(a,pr){a.ph=pr.ph===1?1:0;}
 let UIPH_SIGN=null,UIPH_GLOW=null;
 /* the little phone over the name: drawn on a canvas (no emoji font needed), sized like a name tag */
 function uiphSign(){const c=document.createElement('canvas');c.width=120;c.height=120;const x=c.getContext('2d');
-  x.fillStyle='#ffffff';rr(x,28,2,64,116,18);x.fill();x.fillStyle='#1f1830';rr(x,33,7,54,106,14);x.fill();const g=x.createLinearGradient(0,14,0,104);g.addColorStop(0,'#ffe6f2');g.addColorStop(1,'#cfeaff');x.fillStyle=g;rr(x,37,14,46,90,9);x.fill();
+  {const gl=x.createRadialGradient(60,60,10,60,60,60);gl.addColorStop(0,'rgba(190,240,255,.95)');gl.addColorStop(.55,'rgba(150,220,255,.45)');gl.addColorStop(1,'rgba(150,220,255,0)');x.fillStyle=gl;x.fillRect(0,0,120,120);}
+  x.fillStyle='#ffffff';rr(x,32,8,56,104,16);x.fill();x.save();x.translate(60,60);x.scale(.86,.86);x.translate(-60,-60);x.fillStyle='#1f1830';rr(x,33,7,54,106,14);x.fill();const g=x.createLinearGradient(0,14,0,104);g.addColorStop(0,'#ffe6f2');g.addColorStop(1,'#cfeaff');x.fillStyle=g;rr(x,37,14,46,90,9);x.fill();
   x.fillStyle='#1f1830';rr(x,51,17,18,5,3);x.fill();const C=['#4f8cff','#ffb36b','#2fb88a','#ffd45c','#ff7aa8','#a98bff'];for(let i=0;i<6;i++){x.fillStyle=C[i];rr(x,42+(i%3)*13.5,32+Math.floor(i/3)*16,10,10,3);x.fill();}
-  x.fillStyle='#25b858';rr(x,42,84,10,10,3);x.fill();x.fillStyle='#3fa3e8';rr(x,55.5,84,10,10,3);x.fill();x.fillStyle='#76819a';rr(x,69,84,10,10,3);x.fill();
-  const s=spriteOf(c,.26);s.center.set(.5,0);s.material.depthTest=false;s.userData.w0=s.scale.x;s.userData.h0=.26;s.onBeforeRender=tagFit;return s;}
+  x.fillStyle='#25b858';rr(x,42,84,10,10,3);x.fill();x.fillStyle='#3fa3e8';rr(x,55.5,84,10,10,3);x.fill();x.fillStyle='#76819a';rr(x,69,84,10,10,3);x.fill();x.restore();
+  const s=spriteOf(c,.5);s.center.set(.5,0);s.material.depthTest=false;s.userData.w0=s.scale.x;s.userData.h0=.5;s.userData.lines=2;s.onBeforeRender=tagFit;return s;}
 function uiphPose(a,dt,vis){const p=a.av;if(!p)return;const on=vis&&!!a.ph;
   if(on&&!p.uiPh){const g=new THREE.Group();box(g,.2,.34,.035,'#1f1830',0,-.17,0,{ol:.012});box(g,.17,.29,.006,null,0,-.155,.02,{ol:false,mat:UIPH_GLOW||(UIPH_GLOW=new THREE.MeshBasicMaterial({color:'#dff6ff'}))});g.position.set(-.16,-.6,.08);g.rotation.set(1.5,0,0);p.arms[1].add(g);p.uiPh=g;
     if(!UIPH_SIGN)UIPH_SIGN=uiphSign();p.uiPs=UIPH_SIGN.clone();p.root.add(p.uiPs);}
-  if(p.uiPh){p.uiPh.visible=on;p.uiPs.visible=on;p.uiPs.position.y=a.bub?2.62:2.2;}
+  if(p.uiPh){p.uiPh.visible=on;p.uiPs.visible=on;p.uiPs.position.y=a.bub?2.62:2.16;}
   p.uiK=(p.uiK||0)+((on?1:0)-(p.uiK||0))*Math.min(1,dt*8);const K=p.uiK;if(K<.005&&!on){p.uiK=0;return;}   /* (animPerson eases the arms down every frame: blend from its pose) */
-  const mix=(o,ax,v)=>{o.rotation[ax]+=(v-o.rotation[ax])*K;};mix(p.arms[1],'x',-1.95);mix(p.arms[1],'z',-.42);mix(p.arms[0],'x',-1.9);mix(p.arms[0],'z',.55);p.head.rotation.x=.62*K;}
+  const mix=(o,ax,v)=>{o.rotation[ax]+=(v-o.rotation[ax])*K;};mix(p.arms[1],'x',-1.8);mix(p.arms[1],'z',-.5);mix(p.arms[0],'x',-1.75);mix(p.arms[0],'z',.6);p.head.rotation.x=.38*K;}
 
 /* 👗 Me (critic 6 Dec): your look in a little picture on top, then each part of your look as a row; tap a row for its choices. The mirror at home keeps the big editor (name, costumes too) */
 const UIPH_LK=new Map();
@@ -666,3 +678,9 @@ ACT.uimename=()=>{const n=$('uimeN'),v=(n&&n.value||'').trim().slice(0,14);if(!v
 function uiphMeRe(){const sc=document.querySelector('#card .ph-screen'),y=sc?sc.scrollTop:0;renderPhone();const s2=document.querySelector('#card .ph-screen');if(s2)s2.scrollTop=y;}
 /* 🪞 the mirror at home (and mirrors, wardrobes, vanities): the same Me page, bigger, in a mirror frame */
 function uiphMirror(){if(CR)return;PH.mirror=1;PH.me='';PH.app='me';PH.chat=null;renderPhone();}
+
+/* 🗺️ the Map in the phone: only the main places as pins while zoomed out (all of them when you zoom in); the full list stays under the map */
+const UIPH_KEYP=new Set(['home','market','pets','park','school','toys','bus','pizza','cafe']);
+const uiphMapKeep=it=>!document.querySelector('#card .uimap')||MAPV.s>=4||UIPH_KEYP.has(it.k)||it.sel;
+/* the round buttons at the top of the screen: the phone's flat icons instead of emojis */
+(()=>{for(const [id,g] of [['bChat','msg'],['bPhone','phone'],['bBag','bag'],['bDeco','sofa'],['bMenu','gear']]){const b=$(id);if(!b)continue;for(const n of [...b.childNodes])if(n.nodeType===3)n.remove();b.insertAdjacentHTML('afterbegin',uiphSvg(UIPH_G[g]));b.classList.add('uihud');}})();
