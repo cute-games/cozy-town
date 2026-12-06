@@ -1220,3 +1220,18 @@ body.mfGame.mfNight .mfB{display:none}
 #mfRev .rc{width:140px;padding:12px 6px}#mfRev .rc i{font-size:52px}#mfRev .rc b{font-size:18px;white-space:normal;overflow-wrap:anywhere;line-height:1.1}#mfRev .rc s{font-size:15px;padding:1px 8px}
 @media (max-height:500px) and (orientation:landscape){#mfRev .rc{width:86px;padding:4px 3px}#mfRev .rc i{font-size:28px}#mfRev .rc b{font-size:11px}#mfRev .rc s{font-size:10px;white-space:normal}}
 #mfTags .mfTag.edge i.rx{left:50%;right:auto;top:100%;transform:translateX(-50%)}   /* (critic 68) a side player's gasp sits under its own chip, not over the next person */
+/* Mafia round 70: the winning side's cards glow with a trophy, the other side fades */
+#mfRev .rc.w{box-shadow:0 0 0 3px #ffd21f,0 0 26px 6px rgba(255,210,31,.75),0 5px 0 rgba(0,0,0,.3);transform-origin:50% 100%}
+#mfRev .rc.w::after{content:'🏆';position:absolute;top:-16px;right:-12px;font-size:28px;animation:mfRc .6s .9s cubic-bezier(.2,1.4,.4,1) both}
+#mfRev .rc.l{opacity:.62;filter:grayscale(.55)}
+#mfRev .rc{width:160px}#mfRev .rc i{font-size:60px}#mfRev .rc b{font-size:20px}#mfRev .rc em{font-size:17px}#mfRev .rh b{font-size:42px}#mfRev .rh i{font-size:66px}
+#mfRev .rc.m{background:#3a1c2c}#mfRev .rc.m em{color:#ffb3bd}
+@media (max-height:500px) and (orientation:landscape){#mfRev .rc{width:86px}#mfRev .rc i{font-size:28px}#mfRev .rc b{font-size:11px}#mfRev .rc em{font-size:10px}#mfRev .rc s{font-size:8.5px;white-space:nowrap;padding:0 3px}#mfRev .rh b{font-size:24px}#mfRev .rh i{font-size:34px}#mfRev .rc.w::after{font-size:18px;top:-10px;right:-7px}#mfRev .rc u{top:-12px}}
+@media (max-height:500px) and (orientation:landscape){body.mfGame #mfBanner.dawn .mfBB{display:none}body.mfGame #mfBanner.dawn,body.mfGame #mfBanner.dawn.show{bottom:auto;top:66px;padding:2px 12px}body.mfGame #mfBanner.dawn .mfBI{font-size:18px}#mfLids .sheep{bottom:24%}}   /* (critic 69) on a phone the morning news is a slim strip at the top, the table stays in view */
+/* Mafia round 71: the losing side is clearly dimmed (filter, since the flip animation owns opacity); all cards on one row; readable Mafia badges */
+#mfRev .rc.l{filter:grayscale(.85) brightness(.5)}
+#mfRev .rr{flex-wrap:nowrap;max-width:98vw}#mfRev .rc{width:min(150px,calc((96vw - 70px)/7));flex:0 1 auto}
+#mfRev .rc.w::after{top:-20px;right:-14px;font-size:38px}
+#mfRev .rc.m s{background:#fff3dc;color:#3a1f26}#mfRev .rc.m s.in{background:#1f7a49;color:#fff}
+#mfRev .rw{font-size:26px}
+@media (max-height:500px) and (orientation:landscape){#mfRev .rc.w::after{font-size:20px;top:-11px;right:-8px}#mfRev .rw{font-size:15px}}
