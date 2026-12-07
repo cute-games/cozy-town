@@ -87,8 +87,8 @@ function addMsg(ch,from,text,o){const m=msgs(),L=m[ch];L.push(Object.assign({f:f
 const CHATS={pz:{n:'Pizzeria · Chef Blaze',av:'👨‍🍳',c:'#ffb36b'},ro:{n:'Rosie',av:'👧',c:'#ff9ec4'},cl:{n:'Clients',av:'🎨',c:'#b79cff'},dr:{n:'School · Mrs. Maple',av:'👩‍🏫',c:'#7fdcb5'},pc:{n:'Photo bookings',h:'Photos',av:'📸',c:'#ffd45c'}};
 function msgPhone(){const m=msgs(),c=PH.chat;
   if(!c){const g=socOn()&&SET.wchat!==false?socShown():[],gl=g[g.length-1],gn=g.length?socNewLines():0;   /* 💬 UI PHONE (6 Dec): Town pinned on top, then friends' threads, then the town's chats that have messages (Rosie always): picture, last message, time, a red dot */
-    const tm=b=>b?(b.d===S.day?'':wdName(b.d).slice(0,3)+' ')+clockStr(b.h):'';
-    return`<div class="chats">${uiphChat('phapp:gc',uiphTownFace(),'Town chat',gl?esc(gl.n+': '+gl.t):'',gl?socTime(gl.at):'',gn)}${socChats()}${Object.keys(CHATS).filter(k=>k==='ro'||m[k].length).map(k=>{const C=CHATS[k],L=m[k],last=L[L.length-1],n=C.h||C.n.split(' · ')[0];
+    const tm=b=>b?uiphWhen(b.d,b.h):'';
+    return`<div class="chats">${uiphChat('phapp:gc',uiphTownFace(),'Town chat',gl?esc(gl.n+': '+gl.t):'No messages yet',gl?uiphWhenAt(gl.at):'',gn)}${socChats()}${Object.keys(CHATS).filter(k=>k==='ro'||m[k].length).map(k=>{const C=CHATS[k],L=m[k],last=L[L.length-1],n=C.h||C.n.split(' · ')[0];
       return uiphChat('chat:'+k,uiphChatFace(k),esc(n),last?esc((last.f==='me'?'You: ':'')+last.x):'',tm(last),m.u[k]|0);}).join('')}</div>`;}
   const C=CHATS[c],L=m[c];let h=`<div class="bubs">`;
   h+=L.length?L.map(b=>`<div class="bub ${b.f==='me'?'me':'them'}${b.r?' r':''}">${b.t2?`<b>${esc(b.t2)}</b><br>`:''}${b.img?ptImg(b.img):''}${esc(b.x)}<span class="tm">${b.d===S.day?'':wdName(b.d).slice(0,3)+' · '}${clockStr(b.h)}</span></div>`).join(''):'';h+='</div>';
