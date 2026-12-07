@@ -1980,3 +1980,18 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph .vetslots .btn.mint{background:rgba(122,79,214,.16)!important;color:var(--uiT)!important}
 #card .uiph .uihs [hidden]{display:none!important}#card .uiph .uidock{margin-top:6px}
 #card .uiph.uiland .uiacts{grid-template-columns:repeat(auto-fit,50px)!important;gap:4px!important;margin-top:6px;padding:0 6px}#card .uiph.uiland .uiact span{width:36px;height:36px}#card .uiph.uiland .uiact svg{width:18px;height:18px}#card .uiph.uiland .uiact{font-size:9px;gap:2px}#card .uiph.uiland .uipp .uiav.uibig{width:42px;height:42px}#card .uiph.uiland .uipp{gap:0;padding-top:0}#card .uiph.uiland .uipp h4{font-size:14px}
+/* UI PHONE round 16 */
+#card .uiph .uirgs{grid-template-columns:repeat(4,1fr)}#card .uiph .uirgs .uisay{border-radius:99px;background:var(--uiR);box-shadow:inset 0 0 0 1.5px var(--uiL);color:var(--uiT)}#card .uiph .uirgs .uisay.on{background:var(--uiR);color:var(--uiT);box-shadow:inset 0 0 0 3px #7a4fd6}
+#card .uiph .uivinfo2{display:flex;gap:16px;align-items:center;margin:0 4px 8px;font-size:14px;font-weight:800;color:var(--uiM)}#card .uiph .uivinfo2>span{display:flex;align-items:center;gap:5px}#card .uiph .uivinfo2 svg{width:16px;height:16px;fill:currentColor}
+#card .uiph .vetslots{grid-template-columns:1fr 1fr!important;gap:8px!important}#card .uiph .vetslots .btn{min-height:48px!important;height:48px!important;font-size:15px!important}
+#card .uiph.uiland .ph-screen:has(.uivslot)>.uivinfo2{grid-column:2!important;grid-row:1!important;margin:0}
+#card .uiph .uidock{margin-top:10px}
+#card .uiph.uimap .mp-wrap{margin:0 12px 0 0}#card .uiph.uimap .uimapbar{min-height:40px;margin:2px 0}#card .uiph.uimap .mp-body{gap:4px}
+#card .uiph .uimev{color:var(--uiT);opacity:.8}
+#card .uibag .uibag-x{background:transparent!important;box-shadow:none}
+#card .uiph .uilock{background:linear-gradient(var(--uiWp,transparent),var(--uiWp,transparent)),linear-gradient(170deg,#3a2d5e 0%,#7a4fd6 55%,#e45f9b 100%)}
+#card .uiph .qbtn{min-height:36px;height:36px;font-size:13px;padding:0 14px}#card .uiph .uivbk{min-height:36px!important;height:36px!important;font-size:13px}
+#card .uiph .uiweek .cd.sel .uidd{background:#fff}
+#card .uiph .uibat.chg::before{width:11px;height:15px;top:-3px;left:4px}
+#card .uiph .uidnd svg{width:13px;height:13px;fill:currentColor;margin-right:2px}#card .uiph.uinight .uiph-in:has(.uihs){filter:brightness(.88)}
+#card .uiph .ph-screen,#card .uiph .uipane-l{padding-bottom:12px}#card .uiph .ph-screen:has(.uimer.open){padding-bottom:12px}

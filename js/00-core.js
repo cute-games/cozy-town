@@ -660,7 +660,7 @@ const toastWith=m=>m.ev?m.ev===TQ.cev:Math.abs(TQ.card-m.at)<100;   /* made toge
    somewhere else (a door, a bus ride), so it never pops up at the other end of a bus ride; here = 2 ("📍 You found …") also when it could not be
    shown within 12 s (by then you walked on) */
 const T_HERE=12000,toastGone=(m,now)=>m.here!=null&&(m.here!==(CUR&&CUR.id)||m.spot&&now-m.at>T_HERE);
-function toast(msg,sec=2.8,here){msg=String(msg);const t=$('toast'),on=t.classList.contains('show'),now=performance.now();
+function toast(msg,sec=2.8,here){msg=String(msg).replace(/\s*(\p{Extended_Pictographic}|\uFE0F|\u200D)+/gu,' ').replace(/\s{2,}/g,' ').trim();   /* (UI PHONE, 6 Dec: messages without emojis) */const t=$('toast'),on=t.classList.contains('show'),now=performance.now();
   if(on&&t.textContent===msg){clearTimeout(toastT);toastT=setTimeout(toastEnd,sec*1000);return;}   /* the same words again: they stay longer */
   if(TQ.q.some(m=>m.m===msg))return;const ev=toastEv(),m={m:msg,s:sec,at:now,ev,news:!ev&&now-TQ.card>100,gd:S?S.day:-1,gt:S?S.time:0,here:here?(CUR&&CUR.id)||'':null,spot:here===2,talk:/^\S+\s+“/.test(msg)};   /* talk: someone in front of you says it ("🐰 “Happy Easter!…”") */   /* (right with a card that opens: its answer) */
   if(!m.news&&!TQ.hold&&!TQ.line&&!(on&&ev&&TQ.cur&&TQ.cur.ev===ev)){toastShow(m);return;}   /* the answer to a new tap: at once */
