@@ -1,7 +1,7 @@
 # Hunt loop log (newest first)
 
 ## Mon 7 Dec, 15:5x Vilnius
-- Codex: round 54 done (4 small finds; round 53 fixes pass, lamp shade left); round 55 sent (Zoo, farm and stables, School and Library, Pet Shop and Pet Show).
+- Codex: round 54 done (4 small finds; round 53 fixes pass, lamp shade left); round 55 sent (farm and stables, Pet Shop and Pet Show, own house and garden, Apartment homes).
 - Fixed: a cleared pet name stays cleared at closing; claw Play button goes off at 23:00; the Salon waiting bench can be sat on; pizza doorstep lamp freed from memory.
 - Triangles saved: none this pass (kit was running).
 - Open: friends' shoe outlines (fix list); stairs tops -> main chat. Fix list: 75 open.
