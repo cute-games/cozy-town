@@ -3404,3 +3404,20 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgCurl{right:var(--future,37px)}
 .mag .mg-toc.R>.mgToc{margin-top:calc(1.885em + var(--mh)*.02)}
 @media (max-height:500px) and (orientation:landscape){.mag{--ar:1.84}}
+.mag .mgDet .mgPg{justify-content:flex-start}
+.mag .mgDet .sGoes{flex:0 0 auto;min-height:96px;max-height:none}
+.mag .mgDet .mgGoesI{height:70px;padding:1px}
+.mag .mgDet .mgGoesPic{height:64px;width:64px;flex:none}
+.mag .mgDet .mgGoes3 .row{margin:0}
+.mgGoesHead{display:flex;align-items:center;margin-bottom:2px}
+.mgGoesHead .mgMark,.mgSub .mgMark{width:24px;height:24px;flex:none}
+.mag .mgDet .sCols .mgSub{display:flex;gap:4px;align-items:center;margin:0}
+.mag .mgDet .sCols:not(.none){padding:0 0 3px}
+.mag .mgDet .sCols .mgDot.on{outline-offset:-3px}
+@media (max-height:500px){
+  .mag .mgDet{grid-template-columns:42% 58%}
+  .mag .mgDet .mgPg.R{gap:4px;padding-inline:8px}
+  .mag .mgDet .mgPg.L .mgDetPic{flex:0 1 61%}
+  .mag .mgDet .sCols .mgCols,.mag .mgDet .sCols .mgCols:has(>:nth-child(4)):not(:has(>:nth-child(5))){margin:0;max-width:100%;flex-wrap:wrap}
+  .mag .mgDet .sBtns3{margin:0}
+}
