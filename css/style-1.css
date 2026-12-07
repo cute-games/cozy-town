@@ -3574,3 +3574,7 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
  .mag .mgDet .mgGoesPic{height:64px;width:64px}
  .mag .mgGoesHead .mgArt{width:24px;height:24px}
 }
+@media (max-height:500px) and (orientation:landscape){
+ .mag{margin-top:36px}
+ .mag .mg-quiz .mgHd{display:flex;position:absolute;top:11px;left:62px;right:13px;font-size:15px;line-height:1.15;height:24px}
+}
