@@ -3328,3 +3328,16 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag.det .mgCurl:not([hidden]){display:none}
 .mgDet .sHead{min-height:44px}
 .mgRoom>.mgNum{top:8%;transform:translateX(-50%);width:44px;height:44px}
+
+/* On a short screen the nearby bookmarks stay tappable; the coloured index takes you to Contents. */
+.mgFar{display:none}
+@media (max-height:500px) and (orientation:landscape){
+  .mag{width:min(calc(var(--mh)*var(--ar)),calc(100vw - 130px))}
+  .mgTabs{top:36px;display:flex;flex-direction:column;gap:3px;width:44px}
+  .mag .mgX{right:-55px}
+  .mgTabs.l{right:100%;margin-right:4px}.mgTabs.r{left:100%;margin-left:4px}
+  .mgTabs .mgEdgeTab:not(.near){display:none}
+  .mgFar:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;order:2;width:44px;min-height:44px;padding:4px 0;border:0;background:none;cursor:pointer}
+  .mgTabs.l .mgFar{order:-1}
+  .mgFar i{display:block;width:11px;height:4px;border-radius:2px;box-shadow:0 0 0 1px #3d2c5e55}
+}
