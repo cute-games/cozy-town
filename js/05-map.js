@@ -301,7 +301,8 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
   for(const o of vis){const {it,bx,by,R}=o;
     x.beginPath();x.arc(bx,by+1.5*dpr,R,0,TAU);x.fillStyle=P2.shade;x.fill();
     x.beginPath();x.arc(bx,by,R,0,TAU);x.fillStyle=it.sel?'#ffe5f2':P2.badge;x.fill();x.lineWidth=(it.sel||it.me?3:2)*dpr;x.strokeStyle=it.sel||it.me?'#ff4d8d':P2.badgeE;x.stroke();
-    x.font=`${Math.round(R*1.17)}px ${FONT}`;x.fillStyle='#3d2c5e';x.fillText(it.i,bx,by+R*.07);
+    if(document.querySelector('#card .uimap')){const p=uiphPinPath(it.k);x.save();x.translate(bx-R*.62,by-R*.62);x.scale(R*1.24/24,R*1.24/24);x.fillStyle='#7a4fd6';x.fill(p);x.restore();}   /* (the phone's map: its drawn icons) */
+    else{x.font=`${Math.round(R*1.17)}px ${FONT}`;x.fillStyle='#3d2c5e';x.fillText(it.i,bx,by+R*.07);}
     if(o.l)name(o);}
   /* you: a pink arrow with a white outline and a soft pulse */
   x.beginPath();x.arc(mx,my,(big?22+26*ph:15+15*ph)*dpr,0,TAU);x.fillStyle=`rgba(255,77,141,${(big?.45:.3)*(1-ph)})`;x.fill();
@@ -317,7 +318,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
     taken.push([cx-tw/2,cy-13*dpr,cx+tw/2,cy+13*dpr]);rr(x,cx-tw/2,cy-13*dpr,tw,26*dpr,13*dpr);x.fillStyle='#ff4d8d';x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ffffff';x.fillText('You!',cx,cy+dpr);}
   x.font=`800 ${13*dpr}px ${FONT}`;
   for(const [f,fx,fy,r,own] of fl){const tw=x.measureText(f.n).width/2,tk=taken.filter(o=>o!==own);   /* (run 4 finish: not tested against its own dot: with the air round it every side touched the dot, so no friend's name was drawn since stage 3) */   /* a friend's name above the dot, or below, right or left: where it covers nothing (else no name) */
-    for(const [qx,qy] of[[fx,fy-17*dpr],[fx,fy+17*dpr],[fx+r+5*dpr+tw,fy],[fx-r-5*dpr-tw,fy]]){const q=[qx-tw,qy-9*dpr,qx+tw,qy+9*dpr];if(hit([q[0]-7*dpr,q[1]-2*dpr,q[2]+7*dpr,q[3]+2*dpr],tk))continue;taken.push(q);   /* with a little air round it (run 4, stage 3: "Finn" ran into "Duck Pond" and read as one name) */
+    for(const [qx,qy] of[[fx,fy-17*dpr],[fx,fy+17*dpr],[fx+r+5*dpr+tw,fy],[fx-r-5*dpr-tw,fy]]){const q=[qx-tw,qy-9*dpr,qx+tw,qy+9*dpr];if(hit([q[0]-7*dpr,q[1]-2*dpr,q[2]+7*dpr,q[3]+2*dpr],tk)||q[0]<6*dpr||q[1]<6*dpr||q[2]>W-6*dpr||q[3]>H-6*dpr)continue;   /* (names stay inside the map) */taken.push(q);   /* with a little air round it (run 4, stage 3: "Finn" ran into "Duck Pond" and read as one name) */
       x.lineWidth=4*dpr;x.strokeStyle=P2.halo;x.strokeText(f.n,qx,qy);x.fillStyle=P2.txt;x.fillText(f.n,qx,qy);break;}}}
 /* the card at the bottom: the place you picked (how far, 🚶 Let's go!, ✕), or a tip */
 function mapCard(){const el=$('mpCard');if(!el)return;let h;
@@ -466,12 +467,12 @@ function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();
     else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh">${uiphChatFace(PH.chat).replace('class="uiav uiface"','class="uiav uiface uism"')}${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
     else if(a==='cal'){body=hd('Calendar')+uiphCal();}
     else if(a==='skills'){body=uiphQTabs('skills')+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
-      const top=s.lv>=MAXLV,c=UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length];return`<div class="qcard uisk"><span class="uiring${top?' top':''}" style="--p:${top?100:Math.round(s.lv/MAXLV*100)};--c:${c}"><span>${uiphSvg(UIPH_G[UIPH_SKG[k]])}</span><b>${s.lv}</b></span><div class="uisk-t"><div class="qt">${K.n}</div></div></div>`;}).join('');}
+      const top=s.lv>=MAXLV,c=UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length];return`<div class="qcard uisk"><span class="uiring${top?' top':''}" style="--p:${top?100:Math.round(s.lv/MAXLV*100)};--c:${c}"><span>${uiphSvg(UIPH_G[UIPH_SKG[k]])}</span><b>${s.lv}</b></span><div class="uisk-t"><div class="qt">${K.n}</div><small class="uilv">Lv ${s.lv}</small></div></div>`;}).join('');}
     else if(a==='vet'){body=hd('Vet')+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
     else{PH.app='pets';body=uiphPets();}}
   const bo=(PH.app||'')!==(PH.lastA||'');PH.lastA=PH.app||'';const fr=(!phoneOpen()?' uifresh':'')+(PH.mirror&&PH.app==='me'?' uimir':'');if(PH.mirror&&PH.app!=='me')PH.mirror=0;   /* 🫧 a little bounce when an app opens (UI PHONE, 6 Dec) */
   openPanel(`<div class="phone uiph${fr}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span></span></div><div class="uibody">${uiphLand()&&UIPH_SPLIT[PH.app]?`<div class="uipane-l">${uiphLeft(UIPH_SPLIT[PH.app])}</div>`:''}<div class="ph-screen${PH.app?'':' uihs'}${bo?' uibo':''}${uiphLand()&&(PH.app==='mp'||(PH.app==='msg'&&!PH.chat))?' uipick'+(PH.app==='mp'?' uipickc':''):''}">${uiphLand()&&(PH.app==='mp'||(PH.app==='msg'&&!PH.chat))?'':body}</div></div><button class="ph-home" data-a="uihome" aria-label="${PH.app?'Home screen':'Close phone'}"></button></div></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;PH.mirror=0;}});if(SOCAPP[PH.app])socAfter();uiphFit();{const ph=document.querySelector('#card .uiph');if(ph){uiphSwipe(ph);uiphLock(ph);}}
-  if(PH.app==='msg'&&PH.chat){const sc=document.querySelector('#card .ph-screen');if(sc){sc.scrollTop=sc.scrollHeight;const q=PH.jobs&&[...sc.querySelectorAll('.bub.them')].pop(),hd=sc.querySelector(':scope>.ph-hd');const l=q||[...sc.querySelectorAll('.bub')].pop();if(l){const t=l.getBoundingClientRect().top-sc.getBoundingClientRect().top-(hd?hd.offsetHeight:0)-6;if(q||t<0)sc.scrollTop+=t-8;}}}}   /* (run 4 finish: a newest message taller than the screen opens at its top: the thank-you photo's top was under the header on a sideways phone) */   /* (the job cards: from Rosie's question down, so on a short screen the first jobs are in view; run 4, stage 3) */
+  updPhoneBadge();if(PH.app==='msg'&&PH.chat){const sc=document.querySelector('#card .uibody .ph-screen');if(sc){sc.scrollTop=sc.scrollHeight;const q=PH.jobs&&[...sc.querySelectorAll('.bub.them')].pop(),hd=sc.querySelector(':scope>.ph-hd');const l=q||[...sc.querySelectorAll('.bub')].pop();if(l){const t=l.getBoundingClientRect().top-sc.getBoundingClientRect().top-(hd?hd.offsetHeight:0)-6;if(q||t<0)sc.scrollTop+=t-8;}uiphSnapAll(document.querySelector('#card .uiph'));}}}   /* (run 4 finish: a newest message taller than the screen opens at its top: the thank-you photo's top was under the header on a sideways phone) */   /* (the job cards: from Rosie's question down, so on a short screen the first jobs are in view; run 4, stage 3) */
 function jobPhoneLive(){if(PH.app!=='job'||!phoneOpen())return;const b=document.querySelector('#card .ph-job');if(!b)return;const j=jobPhone();if(j!==PH.jobH){PH.jobH=j;b.innerHTML=j;}}   /* an open Job card follows a new booking and the pizza clock; the screen keeps its scroll (hunt r18 C02) */
 ACT.phapp=a=>{PH.app=a||null;PH.chat=null;PH.jobs=false;renderPhone();};
 ACT.nav=id=>setNav(id);
@@ -482,11 +483,11 @@ ACT.mpgo=i=>{const a=MP.list[+i];if(!a)return;if(a.loc==='home'){goKnock(a.peer)
 ACT.mpvisit=i=>{const a=MP.list[+i];if(a)goKnock(a.peer);};
 ACT.mpsay=i=>{mpSay(+i);if(!PH.app)closePanel();};ACT.mpemo=i=>{mpSay(undefined,+i);if(!PH.app)closePanel();};
 ACT.qtab=t=>{PH.tab=t;renderPhone();};
-ACT.hsign=k=>{S.hard[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+hq(k).t+'! 🔥',2.6);change();renderPhone();};
+ACT.hsign=k=>{S.hard[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+hq(k).t+'!',2.6);change();renderPhone();};
 ACT.hget=k=>{const st=S.hard[k],H=hq(k);if(!st||st.s!=='ready'||!H)return;S.coins+=H.r;SFX.coin();SFX.yay();
   const lv=(st.lv|0)+1,N=hq(k,lv);if(N){S.hard[k]={s:'on',n:0,lv};setTimeout(()=>{SFX.pop();toast('🔥 New challenge: '+N.t+'! '+N.d,4.2);},800);}else st.s='done';
   updPhoneBadge();change();renderPhone();hardCheck();};
-ACT.qsign=k=>{const Q=getQ(k);if(!Q||!S.q.list.includes(k)){renderPhone();return;}   /* a card from yesterday: redraw today's list (hunt 11 C03) */S.q.st[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+Q.t+'! '+Q.i,2.6);change();renderPhone();};
+ACT.qsign=k=>{const Q=getQ(k);if(!Q||!S.q.list.includes(k)){renderPhone();return;}   /* a card from yesterday: redraw today's list (hunt 11 C03) */S.q.st[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+Q.t+'!',2.6);change();renderPhone();};
 ACT.qget=k=>{const st=S.q.st[k],Q=getQ(k);if(!st||st.s!=='ready'||!Q)return;st.s='done';S.coins+=Q.r;SFX.coin();SFX.yay();uiphThanks(k);
   const idx=S.q.list.indexOf(k),C=questCandidates(Math.random),hist=new Set(S.qhist||[]),base=(Q.steps?C.tricky:C.simple).filter(q=>!S.q.used.includes(q));
   const pool=base.filter(q=>!hist.has(q)).length?base.filter(q=>!hist.has(q)):base;
