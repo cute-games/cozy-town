@@ -3562,3 +3562,15 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag svg.mgArt{stroke:#69476d;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .mag .mgHeart:not(.on) .mgArt{opacity:.68}
 .mag .mgHeart.on .mgArt{opacity:1}
+.mag .mgDet .sBtns3 .btn:has(.mgArt){flex-direction:row;gap:4px;padding-inline:4px}
+.mag .mgPaint,.mag .mgGoesHead{display:flex;align-items:center;gap:6px}
+.mag .mgDet .mgPg.R{padding-bottom:26px}
+.mag .mgDet .sGoes{margin-top:5px}
+.mag .mgDet .mgGoesI{min-height:64px}
+@media (max-height:500px){
+ .mag .mgDet .mgPg.R{padding-top:43px;padding-bottom:26px;gap:3px}
+ .mag .mgDet .sGoes{min-height:84px;margin-top:1px}
+ .mag .mgDet .mgGoesI{height:70px}
+ .mag .mgDet .mgGoesPic{height:64px;width:64px}
+ .mag .mgGoesHead .mgArt{width:24px;height:24px}
+}
