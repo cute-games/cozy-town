@@ -606,7 +606,7 @@ function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg
   const pages=m.P.map((pg,i)=>{const page=magPage(pg,i,m.sec);return `<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${page}${page.includes('class="mgFoot"')?'':magFooter(null)}</section>`;}).join('');
 
   openPanel(`<div class="mag${CAT.sel||CAT.mu||CAT.ni!=null?' det':''}" id="mag"><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
-    <button class="mgContents" data-a="mgo:1" aria-label="Contents">${magMark('toc')}</button><nav class="mgTabs l" aria-label="Read and current sections"></nav><nav class="mgTabs r" aria-label="Upcoming sections">${MAG_GROUPS.map(([nm,col,ids,id],i)=>{const p=m.sec.find(c=>ids.includes(c.id)).p;return `<button class="mgEdgeTab" style="--mark:${col};--slot:${i+1}" data-p="${p}" data-a="mgo:${p>>1}" aria-label="${nm}">${magMark(id)}</button>`;}).join('')}</nav><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button><button class="mgCurl" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg&&CAT.pg<ns-1?'':'hidden'}></button>
+    <button class="mgContents" data-a="mgo:1" aria-label="Contents">${magMark('toc')}</button><nav class="mgTabs l" aria-label="Read and current sections"></nav><nav class="mgTabs r" aria-label="Upcoming sections">${MAG_GROUPS.map(([nm,col,ids,id],i)=>{const p=m.sec.find(c=>ids.includes(c.id)).p;return `<button class="mgEdgeTab" style="--mark:${col};--slot:${i+1}" data-p="${p}" data-a="mgo:${p>>1}" aria-label="${nm}">${magMark(id)}</button>`;}).join('')}</nav><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button>
     <div class="mgSp">${pages}${magDetail()}</div></div>`,{cls:'magCard'});
   magTabs($('mag'),CAT.pg);magShow();magBind();}
 /* the magazine's own pictures: a 3/4 view, a strong key light from the side and a soft fill, so light pieces show their shape; some pieces get their own camera */
@@ -622,7 +622,7 @@ function magGo(n,dir){const mg=$('mag');if(!mg)return;const ps=[...mg.querySelec
   if(det){CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.pg=n;renderCatalog();return;}
   const fw=dir!=null?dir>0:n>CAT.pg;CAT.pg=n;SFX.swish();ps.forEach((p,i)=>{p.hidden=i>>1!==n;p.classList.remove('turn');});
   const t=ps[fw?2*n:2*n+1];if(t){void t.offsetWidth;t.classList.add('turn');setTimeout(()=>t.classList.remove('turn'),360);}
-  const a=mg.querySelector('.mgArr.l'),b=mg.querySelector('.mgArr.r');a.dataset.a='mgo:'+(n-1);a.disabled=!n;b.dataset.a='mgo:'+(n+1);b.disabled=n>=ns-1;const cu=mg.querySelector('.mgCurl');cu.dataset.a='mgo:'+(n+1);cu.hidden=!n||n>=ns-1;magTabs(mg,n);magShow();}
+  const a=mg.querySelector('.mgArr.l'),b=mg.querySelector('.mgArr.r');a.dataset.a='mgo:'+(n-1);a.disabled=!n;b.dataset.a='mgo:'+(n+1);b.disabled=n>=ns-1;magTabs(mg,n);magShow();}
 function magBind(){const mg=$('mag');if(!mg)return;
   mg.addEventListener('click',e=>{if(SELL.u&&!e.target.closest('.mgSell,.mgSellX')){SELL.u=null;setTimeout(()=>{if(UI.open&&$('mag'))renderCatalog();},0);}});   /* "Sure?" goes back to Sell on a tap anywhere else */
   let sx=null,sy=0;mg.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});   /* a swipe turns the page */

@@ -3518,3 +3518,16 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag svg.mgFriendly{fill:#fff0c8;stroke:#59416c;stroke-width:1.55}
 .mag .mgEdgeTab img.mgMark{width:37px;height:37px;object-fit:contain}
 .mag .mgGrouped .mgTi img.mgMark{max-height:calc(100% - 15px);max-width:100%;width:48px;object-fit:contain}
+.mag{width:min(calc(var(--mh)*var(--ar)),calc(100vw - 106px))}
+.mag .mgX,.mag .mgContents{top:0;width:46px;height:46px;min-height:44px;box-shadow:none}
+.mag .mgX{right:calc(var(--future) + 10px);border-radius:0 12px 12px 12px;background:#ffe4ec}
+.mag .mgContents{left:calc(var(--past) + 10px);border-radius:0;background:none;border:0;isolation:isolate}
+.mag .mgContents::before{content:"";position:absolute;inset:0;z-index:-1;background:#ffe078;clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%)}
+.mag .mgArr{display:grid;place-items:center;overflow:hidden;line-height:1;bottom:0!important;height:46px;min-height:44px;padding:0 0 4px;background:linear-gradient(135deg,#fff1d2 55%,#dccaab 56%);box-shadow:none}
+.mag .mgArr.l{right:auto;left:var(--past);border-radius:0 12px 0 12px}.mag .mgArr.r{left:auto;right:var(--future);border-radius:12px 0 12px 0}
+.mag .mgFoot{padding-inline:52px}
+.mag .mgPg:not(.mg-cover):not(.mg-back){padding-top:48px;padding-bottom:48px}
+.mag .mgPoster{top:46px;bottom:46px}
+@media (max-height:500px) and (orientation:landscape){
+ .mag{--mh:min(calc(100dvh - 44px),640px);--ar:2.16;margin-top:24px}
+}
