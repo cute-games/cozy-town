@@ -947,13 +947,18 @@ function vetStart(){if(VX)return;const b=S.vet.bk,c=clockNow(),L=vetHere();
   if(!vetOpenNow()){VSAY('Dr. Rūta',`Sorry, we're closed! Come back at ${clockStr(VET.open)}.`);return;}
   if(!L.length){const s=vetSick();VSAY('Dr. Rūta',s.length?`Where is ${s[0].name}? Bring your sick pet with you!`:'Your pets look healthy! No need for a visit.');return;}
   if(b?gameMs()<msAt(b.d,b.h):vetTaken(c.day,VET.open+2*Math.floor((c.time-VET.open)/2))){VSAY('Nurse Penny',b?`Dr. Rūta is busy. Please wait here. Your time is ${vetWhen(b.d,b.h)}.`:'Dr. Rūta is busy. Please book a time at my desk!');return;}
-  VX={L,i:0,t:0,said:0,vd:c.day,vh:VET.open+2*Math.floor((c.time-VET.open)/2)};}   /* (hunt r39 C01) a walk-in keeps the slot it started in, also across the hour */
+  const on=vetPeerExam();if(on){VSAY('Dr. Rūta',`I'm with ${on.nm||'a friend'}'s pet right now. Please wait a moment!`);return;}   /* (hunt r48 C01) one check-up at a time for the whole clinic, also when a friend's started in the last time slot */
+  VX={L,i:0,t:0,said:0,vd:c.day,vh:VET.open+2*Math.floor((c.time-VET.open)/2),s:Math.round(gameMs())};}   /* (hunt r39 C01) a walk-in keeps the slot it started in, also across the hour */
 let VX=null;
+/* a friend whose check-up is running (vx: when it started; older versions only show their pet on the table, ve) */
+const vetPeerExam=()=>[...MP.peers.values()].find(a=>a.loc==='vet'&&(a.vx||a.ve));
 const VXT=[[0,'listen'],[2.2,'Ears... fine.'],[4.2,'Teeth... fine.'],[6.2,'Ah, a little cold.'],[8,'treat'],[11,'off']];
 /* once a frame: the pet on the table, the vet's and the nurse's moves, their lines on time */
 function vetStep(dt){if(!VX)return;const e=VX.L[VX.i],R=VK('Dr. Rūta'),N=VK('Vet nurse Leo'),Lc=LOC.vet;
   if(!S.vet.bk&&MP.me){const tw=[...MP.peers.values()].find(a=>Array.isArray(a.vb)&&a.vb[0]===VX.vd&&a.vb[1]===VX.vh&&a.peer<MP.me);
-    if(tw){toast(`🩺 Nurse Penny: “Oh! ${tw.nm||'A friend'} came in first. Please book a time at my desk!”`,4.5);vetEnd(false);return;}}   /* (hunt r38 C01) two walk-ins in one slot at once: the smaller player id keeps Dr. Rūta, the other stops before paying */
+    if(tw){toast(`🩺 Nurse Penny: “Oh! ${tw.nm||'A friend'} came in first. Please book a time at my desk!”`,4.5);vetEnd(false);return;}}
+  {const f=[...MP.peers.values()].find(a=>a.loc==='vet'&&a.vx&&(a.vx<VX.s||a.vx===VX.s&&a.peer<MP.me));
+    if(f){toast(`🩺 Nurse Penny: “Oh! ${f.nm||'A friend'} came in first. Please wait a moment!”`,4.5);vetEnd(false);return;}}   /* (hunt r48 C01) two check-ups started at once (other time slots): the earlier one keeps Dr. Rūta, the other stops before paying */   /* (hunt r38 C01) two walk-ins in one slot at once: the smaller player id keeps Dr. Rūta, the other stops before paying */
   if(CUR!==Lc||Math.abs(P.x-Lc.ox)>6||Math.abs(P.z-(Lc.oz+UPZ))>4.5||!e){if(e)toast('🩺 The check-up stopped: stay upstairs with your pet.');vetEnd(false);return;}   /* anywhere on the upper floor counts, both exam spots (hunt 16 C02) */
   const big=['bear','seal'].includes(petKind(e.d)),T=big?[3.2,.54,-2.6]:[-2.2,.99,-2.6];VX.t+=dt;
   while(VX.said<VXT.length&&VX.t>=VXT[VX.said][0]){const s=VXT[VX.said++][1],nm=e.d.name;
@@ -970,8 +975,8 @@ function vetBigStaff(on){const L=LOC.vet;for(const [n,x,z] of[['Dr. Rūta',1.75,
     const [X,Z]=on?[L.ox+x,L.oz+UPZ+z]:k.home||[k.x,k.z];if(!on)k.home=null;k.x=X;k.z=Z;k.p.root.position.set(X,0,Z);}}
 function vetOff(e){const L=LOC.vet,big=['bear','seal'].includes(petKind(e.d));e.ps=false;vetBigStaff(false);if(VX)VX.cl=0;e.x=L.ox+(big?3.2:-2.2);e.z=L.oz+UPZ+(big?-1.35:-1.4);e.g.position.set(e.x,0,e.z);e.tag.visible=true;}   /* 🐻🦭 a bear or a seal gets off at the foot of its platform (picture pass 2: put on the small pets' spot, a metre in front of you, it filled the view) */
 function vetEnd(done){const R=VK('Dr. Rūta'),N=VK('Vet nurse Leo');for(const k of[R,N])if(k){if(k.mv)COZY_MOVES.play(k.p,k.mv,0,{kind:'person'});k.mv=null;k.lk=null;}
-  const L=VX.L;for(const e of L)if(e.ps)vetOff(e);VX=null;if(!done)return;
-  const c=vetCure(L.map(e=>e.d)),n=L.length;for(const e of L){e.sm=null;petMove(e,'pet.happyDance');}SFX.yay();
+  const L=VX.L;for(const e of L)if(e.ps)vetOff(e);VX=null;if(!done){if(PH.app==='vet'&&phoneOpen())renderPhone();return;}
+  const c=vetCure(L.map(e=>e.d)),n=L.length;if(PH.app==='vet'&&phoneOpen())renderPhone();   /* (hunt r48 C02) an open Vet app shows the end of the check-up and the new coins */for(const e of L){e.sm=null;petMove(e,'pet.happyDance');}SFX.yay();
   VSAY('Vet nurse Leo',`Don't let ${L.map(e=>e.d.name).join(' and ')} get sad. Play, cuddles, toys every day!`);
   VSAY('Nurse Penny',c?`That's ${c} coins for ${n} pet${n>1?'s':''}, please.`:"Don't worry, it's free today.");}
 /* Nurse Penny's free tip about any pet (rules-mech-nurse-tip, stage 4's desk) */
@@ -1962,12 +1967,12 @@ function mpStamp(st){st.tn=tnStamp();st.cs=CUR.id==='beach'?BEACH.castleAt||null
   const c=HS.cust;st.scut=CUR.id==='salon'&&(c?.sat||c?.leaving)?hsLookOf(c,c.hair):null;st.sx=c?.leaving?Math.round(c.x*100)/100:null;
   st.ay=CLIMB?.L===CUR&&/^apt[1-3]$/.test(CUR.id)?Math.round(P.cy*100)/100:null;
   st.cm=clawWire();st.pz=dlCarrying()?1:null;st.tc=CUT?.tch&&CUR.id.startsWith('cl_')?1:null;st.pw=pw||null;st.pt=pt.length?pt:null;st.pti=pt.length?pi:null;psStampMine(st);   /* 🐾 pti: each walking pet's own id, so a friend's Pet/Play reaches that very pet (hunt 18 C01) */   /* 🏆 ps: my place in a shared Pet Show (stage 5) */
-  st.pc=PBR.pc&&performance.now()-PBR.pcT<6000?PBR.pc:null;const b=S.vet&&S.vet.bk;st.vb=b?[b.d,b.h]:VX?[VX.vd,VX.vh]:null;farmStamp(st);}   /* 💗 I petted or played with a friend's pet; 🩺 my vet time (one list for the room) */
+  st.pc=PBR.pc&&performance.now()-PBR.pcT<6000?PBR.pc:null;const b=S.vet&&S.vet.bk;st.vb=b?[b.d,b.h]:VX?[VX.vd,VX.vh]:null;st.vx=CUR.id==='vet'&&VX?VX.s:null;farmStamp(st);}   /* 💗 I petted or played with a friend's pet; 🩺 my vet time (one list for the room) */
 function mpExtra(a,pr,fresh){tnRead(a,pr.tn);if(a.loc==='beach')castleWire(pr.cs);a.bar=a.loc==='mafia'&&Number.isSafeInteger(pr.bar)&&pr.bar<=gameMs()+500?pr.bar:0;const df=pr.df;if(a.loc==='city'&&Array.isArray(df)&&df.length===4&&(df[0]===0||df[0]===1)&&df.every(Number.isFinite))duckFeedAt(df);
   const jp=Number.isInteger(pr.jp)?pr.jp:null;if(!fresh&&jp!==null&&jp!==a.jp)mpHop(a);a.jp=jp;
   const pk=JSON.stringify(Array.isArray(pr.pt)?pr.pt.slice(0,3).map(x=>Array.isArray(x)?x.slice(0,5):x):null);if(pk!==a.pk){mpPetsBuild(a,pr.pt);a.pk=pk;}if(a.pets){const I=Array.isArray(pr.pti)?pr.pti:null;for(const q of a.pets)q.pid=I&&typeof I[q.i]==='string'?I[q.i].slice(0,16):'';}   /* (a pet's code [5] changes often: never a rebuild) */
   if(a.pets)for(const q of a.pets)petUncode(q,Array.isArray(pr.pt)&&Array.isArray(pr.pt[q.i])?pr.pt[q.i][5]:null);
-  a.sy=a.loc==='mafia'&&pr.sy===.22?.22:0;a.pw=pr.pw|0;const ve=pr.ve;a.ve=a.loc==='vet'&&Array.isArray(ve)&&Number.isInteger(ve[0])&&ve[0]>=0&&ve[0]<3&&(ve[1]===.99||ve[1]===.54)?ve:null;
+  a.sy=a.loc==='mafia'&&pr.sy===.22?.22:0;a.pw=pr.pw|0;a.vx=a.loc==='vet'&&Number.isSafeInteger(pr.vx)&&pr.vx>0?pr.vx:0;const ve=pr.ve;a.ve=a.loc==='vet'&&Array.isArray(ve)&&Number.isInteger(ve[0])&&ve[0]>=0&&ve[0]<3&&(ve[1]===.99||ve[1]===.54)?ve:null;
   const pg=pr.pg;a.pg=a.loc==='city'&&Array.isArray(pg)&&Number.isInteger(pg[0])&&pg[0]>=-1&&pg[0]<LOC.city.swings.length&&Number.isFinite(pg[1])&&Math.abs(pg[1])<=2&&
     (pg[0]>=0||Number.isInteger(pg[2])&&pg[2]>=0&&pg[2]<=4)?pg:null;
   a.sx=Number.isFinite(pr.sx)?clamp(pr.sx,-2.4,0):null;a.scut=a.loc==='salon'&&pr.scut&&typeof pr.scut==='object'?pr.scut:null;a.ay=/^apt[1-3]$/.test(a.loc)&&Number.isFinite(pr.ay)&&Math.abs(pr.ay)<=2.7?pr.ay:null;a.cm=a.loc==='toys'?pr.cm:null;a.pz=pr.pz===1;a.tc=pr.tc===1&&a.loc.startsWith('cl_');{const o=String(a.vb);a.vb=Array.isArray(pr.vb)&&pr.vb.length===2&&pr.vb.every(Number.isInteger)?pr.vb:null;if(o!==String(a.vb)&&PH.app==='vet'&&phoneOpen()&&!(S.vet&&S.vet.bk))renderPhone();}   /* (hunt r34 C01) an open vet picker shows a friend's new time as taken */psExtra(a,pr);farmExtra(a,pr);

@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 07:45 Vilnius
+- Codex: round 48 done (4 finds; all round 47 fixes pass); round 49 sent (Flower Shop and Flower Corner, Fire Station and Pizzeria, your own house and Designer, Christmas square).
+- Fixed: two friends can no longer get Dr. Rūta at the same time (one check-up at a time, the other waits); the Vet app updates when the check-up ends.
+- Triangles saved: none this pass (kit was running).
+- Open: school after 21:00 says "start the lesson" then "closed"; friend sees Dr. Rūta standing idle; Mafia 2 games, no new finds -> main chat. Fix list: 64 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120634; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 06:40 Vilnius
 - Codex: round 47 done (4 finds; round 46 fixes pass, one partial); round 48 sent (Vet both floors, School/homework and Library, Zoo, Tree Park zip-lines/obby/playground).
 - Fixed: your dog coming down in the Pet Shop no longer lands in the stair hole or over the open middle; feet stay on the ground before the Duck Dock planks.

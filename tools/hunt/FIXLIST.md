@@ -273,3 +273,9 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r47 B03 a friend's bunny jumps 3-6 m when its owner pauses on the Pet Shop floor 2 west landing (the 2.5 s friend-pet recovery fires) | 1 | scuff (multiplayer) | hunt loop | OPEN (Codex: follow the trail round the rail on ordinary floor changes, hard reset only for Friends Go; needs care in `mpPetsTick`) |
 | r47 apartment stairs: climb to floors 2 and 3 still fills the view with the stairwell wall before the fade | 2 | stairs | main chat | OPEN (stairs belong to the main chat) |
 | r47 Mafia (3 games, 19/19 body taps hit) | - | Mafia | main chat | no new finds |
+| r48 C01 two vet check-ups at once when one starts just before the hour and the other just after (different time slots) | 2 | multiplayer | hunt loop | DONE 2026120634 (presence `vx` = start time; `vetStart` waits while a friend's check-up runs, `vetStep` keeps the earlier one; verify in round 49) |
+| r48 C02 an open Vet app still says "seeing your pets now" and shows old coins after the check-up | 1 | UI | hunt loop | DONE 2026120634 (`vetEnd` re-draws the open Vet app; verify in round 49) |
+| r48 C03 School after 21:00: arrival says start the lesson, the desk then says closed | 1 | text | hunt loop | OPEN (use one opening-hours check in `enterClass` and `tcDesk`) |
+| r48 B01 a friend watching the vet sees the pet on the table but Dr. Rūta idle (and in the bear room at her small-pet spot) | 1 | multiplayer look | hunt loop | OPEN (needs the exam phase in presence) |
+| r48 Mafia (2 games, 16/16 body taps hit) | - | Mafia | main chat | no new finds |
+| r48 lag: Tree Park logs from below 616k tris / playground slide 603k (town batches seen from inside the park) | 1 | lag | hunt loop | OPEN |

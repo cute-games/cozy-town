@@ -567,3 +567,13 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r47 B03 friend's bunny jump on the landing | yes: r46 C02 recovery fires on a pause | 1 | FIXLIST |
 | r47 Mafia (3 games) | no new finds; 19/19 body taps hit | - | main chat |
 | r47 apartment stairs wall | still | 2 | main chat |
+
+## Pass 7 Dec ~07:20 Vilnius (stamp 2026120634)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r48 rechecks (build 2026120633) | r47 C01, B01, B02: PASS | - | noted |
+| r48 C01 two vet check-ups across the hour | yes: `vetTaken` only looks at the current slot; a walk-in from 11-13 keeps vb [d,11] so a 13:00 walk-in saw no one | 2 | FIXED (presence `vx`, `vetPeerExam`) |
+| r48 C02 open Vet app stale after the check-up | yes: `vetEnd` never re-draws the phone | 1 | FIXED |
+| r48 C03 school after hours: arrival vs desk | yes (text) | 1 | FIXLIST |
+| r48 B01 friend sees Dr. Rūta idle | yes: only the pet spot is sent (`ve`) | 1 | FIXLIST |
+| r48 Mafia (2 games) | no new finds; 16/16 body taps hit | - | main chat |
