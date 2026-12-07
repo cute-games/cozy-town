@@ -5,7 +5,7 @@
 - Fixed (stamp 2026120705): Pet Show "Just watch" after your own show; Vet app says "50 a pet"; phone weather badge follows snow/rain; Vet waiting benches let you sit; Market sale named right in the Bank.
 - Triangles saved: none. Traffic-light bulbs share 3 materials (fewer draws, same look; Codex verifies).
 - Open: a friend crossing can show inside a car (multiplayer job); 10 small rows on the fix list; darts best score -> main chat.
-- PR: PRLINK
+- PR: https://github.com/cute-games/cozy-town/pull/105
 
 ## Mon 7 Dec, 19:5x Vilnius (main chat: the hunt goes live)
 - The main chat merged this branch at **859a613** into main as PR #103 (`claude/hunt-live-1`, stamp 2026120704). PR #97 closed as superseded.
