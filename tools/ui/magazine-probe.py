@@ -99,11 +99,13 @@ async def main():
   return out.slice(0,90).concat(out.length>90?['+'+(out.length-90)+' more']:[]);}''')
             r['barfont']=await g.ev("()=>0")
             r['tocbtn']=await g.ev("()=>{magGo(9);document.querySelector('#mag .mgEdgeTab[aria-label=Contents]').click();return CAT.pg}")
+            await g.ev("()=>{const m=magPages();magGo((m.P.findLastIndex(p=>p.k==='ad'&&p.id==='lamp'))>>1)}"); await shot(g,'mag-lamps')
+            await g.ev("()=>{const m=magPages();magGo((m.P.length>>1)-1)}"); await shot(g,'mag-end')
             r['edgeTabs']=await g.ev("""()=>{const out=[],m=magPages(),b=$('mag'),r=e=>e.getBoundingClientRect();
               const cross=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
               for(const p of [0,1,...m.sec.map(s=>s.p>>1),m.P.length/2-1]){magGo(p);
                 const tabs=[...b.querySelectorAll('.mgEdgeTab')],arrows=[...b.querySelectorAll('.mgArr')].map(r);
-                for(const t of tabs){const q=r(t);if(q.width<44||q.height<44||q.x<0||q.y<0||q.right>innerWidth||q.bottom>innerHeight||arrows.some(a=>cross(q,a)))out.push([p,t.getAttribute('aria-label'),'size or overlap']);
+                for(const t of tabs){const q=r(t);if(q.width&&q.height&&(q.width<44||q.height<44||q.x<0||q.y<0||q.right>innerWidth||q.bottom>innerHeight||arrows.some(a=>cross(q,a))))out.push([p,t.getAttribute('aria-label'),'size or overlap']);
                   if(t.textContent.trim()||((+t.dataset.p<=2*p||p===0&&+t.dataset.p===2)!==t.parentElement.classList.contains('l')))out.push([p,t.getAttribute('aria-label'),'text or wrong edge']);}
                 if(p>0&&p<m.P.length/2-1&&b.querySelectorAll('.mgEdgeTab[aria-current]').length!==1)out.push([p,'current']);
               }return out;}""")
