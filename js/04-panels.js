@@ -497,8 +497,8 @@ function magPage(pg,n,sec){const hd=t=>n%2?'':`<div class="mgHd">${t}</div>`,no=
   if(pg.k==='letter')return magLetter(pg.h,n,hd)+no;
   if(pg.k==='quiz'||pg.k==='quizr')return magQuiz(pg.k==='quizr',n,hd)+no;
   if(pg.k==='end')return`<div class="mgInside end"></div>`;
-  if(pg.k==='toc'){const L=sec.slice(pg.h?Math.ceil(sec.length/2):0,pg.h?sec.length:Math.ceil(sec.length/2));
-    return hd(pg.h?'':'Contents')+`<div class="mgToc">${L.map(c=>`<button class="mgTi" style="--mark:${magGroup(c.id)[1]}" data-a="mgo:${c.p>>1}" aria-label="${esc(c.nm)}, page ${c.p}">${magMark(c.id)}<span class="pn">${c.p}</span></button>`).join('')}</div>`+no;}
+  if(pg.k==='toc'){const groups=MAG_GROUPS.slice(pg.h?4:0,pg.h?7:4);
+    return `<div class="mgHd${pg.h?' mgBlank':''}">${pg.h?'':'Contents'}</div><div class="mgToc mgGrouped">${groups.map(([nm,col,ids])=>`<div class="mgTocGroup" aria-label="${nm}" style="--mark:${col}">${sec.filter(c=>ids.includes(c.id)).map(c=>`<button class="mgTi" style="--mark:${col}" data-a="mgo:${c.p>>1}" aria-label="${esc(c.nm)}, page ${c.p}">${magMark(c.id)}<span class="pn">${c.p}</span></button>`).join('')}</div>`).join('')}</div>`+no;}
   if(pg.k==='walls')return hd('Walls <small class="mgFree">free</small>')+`<div class="mgSw">${WALLS.map(c=>`<button class="mgSwb${c===S.home.wall?' on':''}" data-a="wall:${c}"><span class="mgDot" style="background:${c}"></span><span class="nm">${MAG_WALLN[c]||''}</span></button>`).join('')}</div>${magFan(WALLS)}`+no;
   if(pg.k==='floor')return hd('Floor <small class="mgFree">free</small>')+`<div class="mgFl">${Object.entries(FLOORS).map(([k,f])=>`<button class="mgSwb${k===S.home.floor?' on':''}" data-a="floor:${k}"><span class="mgDot" style="background-image:url(${magFloorPic(k)});background-size:140px"></span><span class="nm">${({wood:'Light',dark:'Dark',pink:'Pink',mint:'Mint',check:'Check',carpet:'Carpet'})[k]||f}</span></button>`).join('')}</div>`+no;
   const lane=laneOwnCol(),pick=HP.pick,show=pick||lane,now=houseColNow();

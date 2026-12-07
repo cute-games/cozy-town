@@ -3459,3 +3459,9 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgSp::before,.mag .mgSp::after{top:0;bottom:0;background:repeating-linear-gradient(90deg,#9b8365 0 1px,#fff0d3 1px 3px);border-color:#5f4b65}
 .mag .mgSp::before{width:var(--past,4px)}.mag .mgSp::after{width:var(--future,24px)}
 .mag .mgDet{inset-inline:var(--past,4px) var(--future,24px)}
+.mag .mgGrouped{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.mag .mgTocGroup{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;border-top:4px solid var(--mark);padding-top:2px}
+.mag .mgGrouped .mgTi{height:clamp(44px,calc(var(--mh)*.14),88px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1px;gap:1px}
+.mag .mgGrouped .mgTi .mgMark{width:clamp(24px,calc(var(--mh)*.07),43px);height:auto}
+.mag .mgGrouped .mgTi .pn{position:static;font-size:14px;line-height:15px;padding:0 3px}
+.mag .mg-toc.R>.mgToc{margin-top:0}
