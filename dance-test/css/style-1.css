@@ -2106,7 +2106,7 @@ body:has(#panel:not([hidden]) #card.shopUI) #stats>.chip[title="Coins"]{visibili
 .sc-p1-bone>i:nth-child(1){filter:drop-shadow(1.5px 0 0 #3d2c5e) drop-shadow(-1.5px 0 0 #3d2c5e) drop-shadow(0 1.5px 0 #3d2c5e) drop-shadow(0 -1.5px 0 #3d2c5e)}
 /* ===== UI MAGAZINE (6 Dec) the furniture magazine: one fixed-size magazine (two pages side by side), pages turn, nothing scrolls */
 #card.magCard{background:none;border:0;box-shadow:none;padding:0;width:auto;max-width:none;max-height:none;overflow:visible;margin:0}
-body:has(#panel:not([hidden]) #card.magCard) :is(#joy,#moveBtns,#bar,#toast,#note,#actWrap,#stats){visibility:hidden}
+body:has(#panel:not([hidden]) #card.magCard) :is(#joy,#moveBtns,#bar,#toast,#note,#actWrap){visibility:hidden}
 body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 .mag{--ar:1.5;--mh:min(calc(100dvh - 40px),calc((100vw - 150px)/var(--ar)),640px);--f:clamp(13px,calc(var(--mh)*.034),19px);
   --paper:#fffaf2;--card:#fff;--ink:#3d2c5e;--ink2:#7a5f9e;--ln:#e9d6e6;--gut:#e9dccb;--pic:radial-gradient(ellipse at 50% 45%,#fff 0,#ffeef4 60%,#ffe0ea 100%);--pink:#ff8fb8;--hot:#ff5d97;--cov:#ffe3ec;--band:#ff8fb8;--str1:#d9c8ff;--str2:#e6dbff;
@@ -3438,10 +3438,6 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgGrid{grid-template-rows:repeat(2,minmax(0,1fr))}
 .mag .mgGrid>.mgCard{align-self:stretch;height:100%;aspect-ratio:auto}
 @media (max-height:500px){.mag .mgGrid{grid-template-rows:minmax(0,1fr)}}
-.mag{--roomH:clamp(72px,calc(var(--mh)*.22),130px)}
-.mag .mgPg.mgHasRoom{padding-bottom:calc(var(--roomH) + 35px)!important}
-.mag .mgPanorama{position:absolute;inset-inline:calc(var(--past) + 39px) calc(var(--future) + 39px);bottom:28px;height:var(--roomH);display:flex;border:3px solid #fff;box-shadow:0 0 0 1px var(--ln);border-radius:8px;overflow:hidden}
-.mag.det .mgPanorama,.mag .mgPanorama[hidden]{display:none}
 .mag .mg-ad .mgOb .mgNum{top:50%!important;left:50%!important;right:auto;transform:translate(-50%,-50%)!important;width:44px;height:44px;background:none;border:0;box-shadow:none}
 .mag .mg-ad .mgOb .mgNum::after{display:none}
 .mag .mg-ad .mgNum span{display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid #3d2c5e;font-size:14px}
@@ -3468,9 +3464,7 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgFoot .mgNo{position:static;font-size:14px;line-height:18px}
 .mag .mgFoot:empty{background:transparent;pointer-events:none}
 .mag .mgPg:not(.mg-cover):not(.mg-back){padding-bottom:26px}
-.mag .mgPg.mgHasRoom{padding-bottom:calc(var(--roomH) + 35px)}
 .mag .mgPoster{bottom:24px}
-.mag:has(.mgPanorama:not([hidden])) .mgCurl{display:none}
 .mag .mgCurl:not([hidden]){bottom:27px}
 .mag .mgCoins{top:5px;height:29px}
 .mag .mgDet .mgPg{padding-top:38px}
@@ -3518,3 +3512,48 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 #card .uiph .uipane-l .uichat[aria-current]::after,#card .uiph .uipane-l .uict .uirow:has([aria-current])::after{left:82px}
 #card .uiph .uipane-l .uichat[aria-current] .uiudot{left:14px}
 #card .uiph .uict .uirow-b:empty{display:none}
+body:has(#panel:not([hidden]) #card.magCard) #hud{z-index:21;visibility:hidden}
+body:has(#panel:not([hidden]) #card.magCard) #stats{visibility:hidden}
+body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility:visible;pointer-events:none;background:var(--paper);border:2px solid var(--line);border-radius:999px;box-shadow:0 3px 0 var(--soft)}
+.mag svg.mgFriendly{fill:#fff0c8;stroke:#59416c;stroke-width:1.55}
+.mag .mgEdgeTab img.mgMark{width:37px;height:37px;object-fit:contain}
+.mag .mgGrouped .mgTi img.mgMark{max-height:calc(100% - 15px);max-width:100%;width:48px;object-fit:contain}
+.mag{width:min(calc(var(--mh)*var(--ar)),calc(100vw - 106px))}
+.mag .mgX,.mag .mgContents{top:0;width:46px;height:46px;min-height:44px;box-shadow:none}
+.mag .mgX{right:calc(var(--future) + 10px);border-radius:0 12px 12px 12px;background:#ffe4ec}
+.mag .mgContents{left:calc(var(--past) + 10px);border-radius:0;background:none;border:0;isolation:isolate}
+.mag .mgContents::before{content:"";position:absolute;inset:0;z-index:-1;background:#ffe078;clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%)}
+.mag .mgArr{display:grid;place-items:center;overflow:hidden;line-height:1;bottom:0!important;height:46px;min-height:44px;padding:0 0 4px;background:linear-gradient(135deg,#fff1d2 55%,#dccaab 56%);box-shadow:none}
+.mag .mgArr.l{right:auto;left:var(--past);border-radius:0 12px 0 12px}.mag .mgArr.r{left:auto;right:var(--future);border-radius:12px 0 12px 0}
+.mag .mgFoot{padding-inline:52px}
+.mag .mgPg:not(.mg-cover):not(.mg-back){padding-top:48px;padding-bottom:48px}
+.mag .mgPoster{top:46px;bottom:46px}
+@media (max-height:500px) and (orientation:landscape){
+ .mag{--mh:min(calc(100dvh - 44px),640px);--ar:2.16;margin-top:24px}
+}
+.mag svg.mgStuffMark{width:34px;height:34px;stroke:#59416c;stroke-width:1.55}
+.mgStuffRows{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;flex:1;min-height:0}
+.mgStuffRow{display:grid;grid-template-columns:clamp(54px,calc(var(--mh)*.14),92px) 1fr;gap:8px;min-height:0;padding:4px;background:var(--card);border:2px solid var(--ln);border-radius:11px}
+.mgStuffPic{min-width:44px;min-height:44px;display:grid;place-items:center;background:var(--pic);border:0;border-radius:8px;cursor:pointer}
+.mgStuffInfo{min-width:0;display:grid;align-content:center;gap:3px}
+.mgStuffInfo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgStuffActions{display:flex;align-items:center;gap:5px}
+.mag .mgStuffActions .btn{min-height:44px;margin:0;padding:2px 8px;white-space:nowrap}
+@media (max-height:500px){.mgStuffRows{grid-template-rows:repeat(2,minmax(0,1fr))}}
+.mag .sellb .off50{font-size:12px}
+.mag .sellb.lock{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
+.mag .mgQz{display:grid;grid-template-rows:repeat(6,minmax(44px,1fr));gap:1px;flex:1;min-height:0}
+.mag .mgQr{display:grid;grid-template-columns:minmax(47px,.85fr) repeat(4,minmax(44px,1fr));gap:4px}
+.mag .mgQlabel{align-self:center;font-size:clamp(12px,calc(var(--mh)*.025),16px);line-height:1.04}
+.mag .mgQb{min-height:44px;min-width:44px;font-size:clamp(12px,calc(var(--mh)*.028),16px);border-radius:10px;padding:0 2px;box-shadow:none}
+.mag .mgQb:disabled{opacity:.42;cursor:default;border:2px dashed #aa94b6;background:#eee3e7}
+.mag .mgQwait{display:grid;justify-items:center;align-content:center;gap:12px;flex:1}
+.mag .mgQwait .mgMark{width:60px;height:60px}
+.mag .mgQres{padding:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.35fr 1fr;gap:6px;flex:1;min-height:0}
+.mag .mgQres .mgQc{max-width:none;width:100%;margin:0}
+.mag .mgQres .mgQc:first-child{grid-column:1/-1}
+.mag .mgQres .mgQc .mgCap{height:auto}
+@media (max-height:500px){
+ .mag .mgPg.mg-quiz:not([hidden]){padding:43px 38px 24px}
+ .mag .mg-quiz .mgHd{display:none}
+}
