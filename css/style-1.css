@@ -2012,11 +2012,12 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph.uimap .uimapbar:has(.mp-card:empty),#card .uiph.uimap .uimapbar:has(.mp-card.tipgone){display:none!important}
 #card .uiph.uimap .uimapbar .mp-card{box-shadow:0 4px 14px rgba(20,12,40,.28)!important}
 #card .uiph.uiland.uimap .mp-wrap{grid-row:1/3}
-/* night (owner 7 Dec): the home screen clearly darker and bluer, a moon by the greeting */
-#card .uiph.uinight .uiph-in:has(.uihs){filter:brightness(.75)}
-#card .uiph.uinight .uiph-in:has(.uihs)::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(24,34,96,.24);pointer-events:none;z-index:6}
-#card .uiph .uiph-in{position:relative}
-#card .uiph .uimoon{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:8px;border-radius:50%;background:#2b3570;vertical-align:3px}#card .uiph .uimoon svg{width:15px;height:15px;fill:#ffe9a8}
+/* night (owner 7 Dec, round 18): a real dark phone, not a dim film: navy wallpaper, solid dark cards, light words, the icons keep their colours */
+#card .phone.uiph.uinight{--uiS:linear-gradient(170deg,#1b2350 0%,#141b3d 60%,#0f1630 100%);--uiT:#eef2ff;--uiR:#262f5c;--uiL:rgba(255,255,255,.14);--uiM:rgba(226,232,255,.72);--uiA:#dfe4ff;--uiB:#36407a;--uiH:#1f2752}
+#card .uiph.uinight .uiph-in{background:var(--uiS)!important}
+#card .uiph.uinight .uiph-in:has(.uihs){filter:none!important}#card .uiph.uinight .uiph-in::after{content:none!important}
+#card .uiph.uinight .uidock{background:#262f5c!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#card .uiph.uinight .uiapp-n{color:#eef2ff}
 /* pickers (owner 7 Dec): one grid everywhere: colours 5 to a row, words 3 to a row, all the same size; the picked one has a tick */
 #card .uiph .uiopts.uiswr,#card .uiph .uiopts.uiswr:has(.uiwp),#card .uiph .uiopts.uiswr:not(:has(.uiwp)){display:grid!important;grid-template-columns:repeat(5,40px)!important;justify-content:center;gap:10px!important;max-width:none;margin:0;padding:6px 8px 12px}
 #card .uiph .uiswr .uisw,#card .uiph .uiswr .uiwp{width:40px!important;height:40px!important;border:0!important;box-shadow:inset 0 0 0 1.5px rgba(40,28,70,.38)!important;position:relative}
@@ -2025,10 +2026,9 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph .uiswr .uisw.on::after{content:"✓";position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;background:#7a4fd6;color:#fff;font:800 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--uiR)}
 #card .uiph .uiopts:not(.uiswr):not(.uiname){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
 #card .uiph .uiopts:not(.uiswr):not(.uiname)>.uisay{width:auto;min-width:0;min-height:40px;margin:0}
-/* the Town phrases: one row that slides sideways */
-#card .uiph .uisays{grid-column:1/-1;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;scrollbar-width:none;padding-bottom:2px}
-#card .uiph .uisays::-webkit-scrollbar{display:none}
-#card .uiph .uisays .uisay{flex:0 0 auto;width:auto;white-space:nowrap;padding:0 14px;min-height:40px}
+/* the Town phrases (round 18): two rows, the same reply buttons as the other chats, nothing cut */
+#card .uiph .uisays{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#card .uiph .uisays .uisay{white-space:normal;min-height:40px;line-height:1.15}
 /* call screen (owner 7 Dec): 16px above the buttons, bigger buttons */
 #card .uiph .uicall .uiacts{margin-top:16px!important;gap:16px!important}
 #card .uiph .uicall .uiact span{width:60px!important;height:60px!important}#card .uiph .uicall .uiact svg{width:26px;height:26px}
@@ -2056,3 +2056,57 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph .uipethap{margin-top:10px;font-size:14px;color:var(--uiT)}#card .uiph .uipethap small{color:var(--uiM);font-weight:700;margin-right:4px}#card .uiph .uipethap .uihearts{color:#ff6fa0;letter-spacing:1px}
 #card .uiph .uibody:has(.uitray){padding-bottom:14px}
 #card .uiph.uimir .uisec{font-size:13px}
+/* the wide backpack on a sideways phone (round 18): 10 slots a row, two rows in view, bigger names and counts */
+#card .uibag.uibagw{width:720px;padding-top:40px}
+#card .uibag.uibagw::before{height:32px}#card .uibag.uibagw::after{top:20px;height:20px;width:32px;margin-left:-16px}
+#card .uibag.uibagw .uibag-grid{grid-template-columns:repeat(10,minmax(0,1fr))!important;max-height:calc(var(--ph,330px) - 92px)!important;gap:8px}
+#card .uibag.uibagw .uislot{min-height:96px}#card .uibag.uibagw .uislot .em{font-size:34px}
+#card .uibag.uibagw .uislot-n{font-size:13px}#card .uibag.uibagw .uislot .uicnt{font-size:13px;min-width:22px;height:22px;line-height:22px}
+#card .uibag.uibagw .uibag-pocket{display:none}#card .uibag.uibagw .uibag-hd{padding:6px 10px 2px 16px}
+/* sideways Vet / Calendar / Pets (round 18) */
+#card .uiph .uipetv{flex-direction:row!important;justify-content:center!important;gap:10px;padding:0 0 4px!important}#card .uiph .uipetv .uiav.uibig{width:40px!important;height:40px!important;margin:0!important}#card .uiph .uipetv .uichips{margin:0}
+#card .uiph .uipaner .uivslot .uisec{margin-top:2px}
+#card .uiph .uicdl{display:grid;grid-template-columns:1fr 1fr;gap:5px}#card .uiph .uicdl .uirow{margin:0!important;min-height:0;height:auto}#card .uiph .uicdl .uirow-m{padding:5px 6px;gap:6px;min-height:44px}
+#card .uiph .uicdl .uicdi{width:30px;height:30px;font-size:12px}#card .uiph .uicdl .uirow-t b{font-size:13px}#card .uiph .uicdl .uirow-t small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .uiph.uiland .uipetr:not(.uipetv) .uiav.uibig{width:84px!important;height:84px!important}
+#card .uiph .uipetr .uiacts{margin-top:10px!important}
+/* Me pickers (round 18): the row count comes from the number of choices, so rows are even */
+#card .uiph .uiopts.uiswr[style*="--c"]{grid-template-columns:repeat(var(--c),40px)!important}
+#card .uiph .uiopts:not(.uiswr):not(.uiname)[style*="--c"]{grid-template-columns:repeat(var(--c),1fr)!important}
+#card .uiph .uiopts[style*="--c"]>:last-child:nth-child(odd){justify-self:auto}
+/* sideways Me (round 18): the settings in two fixed columns beside the picture; titles and pickers span both */
+#card .uiph.uiland .uicol:has(>.uime)>.ph-screen{display:grid!important;grid-template-columns:1fr 1fr;column-gap:8px;align-content:start}
+#card .uiph.uiland .uicol:has(>.uime)>.ph-screen>*{grid-column:1/-1}
+#card .uiph.uiland .uicol:has(>.uime)>.ph-screen>.uirow{grid-column:auto}
+#card .uiph.uiland .uicol:has(>.uime) .uirow.uimer .uimev{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#card .uiph.uimir .uimev,#card .uiph.uimir small,#card .uiph.uimir .uisay,#card .uiph.uimir .uisec{font-size:14px!important}
+#act svg{width:58%;height:58%;fill:none;color:#3d2c5e}
+#act:has(svg){display:grid;place-items:center}
+/* skills (round 18): the level number with "Lv" under it inside the ring; the skill's picture by its name */
+#card .uiph .uiring{width:52px;height:52px}#card .uiph .uiring>span{width:42px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+#card .uiph .uiring>span b{position:static;font-size:17px;font-weight:800;color:var(--uiT)}#card .uiph .uiring .uilvt{font-style:normal;font-size:10px;font-weight:800;color:var(--uiM);margin-top:1px}
+#card .uiph .uiskic{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;vertical-align:-5px}#card .uiph .uiskic svg{width:18px;height:18px;fill:var(--c)}
+/* calendar strip (round 18): day numbers; one picked style (purple); today only by its bold number */
+#card .uiph .uiweek .cd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#card .uiph .uiweek .cd .uidn{font-size:15px;font-weight:800;line-height:1}
+#card .uiph .uiweek .cd.today:not(.sel){box-shadow:none!important;background:transparent!important}#card .uiph .uiweek .cd.today:not(.sel) .uidn{color:#8a63ea}
+#card .uiph .uirc{margin-left:auto}#card .uiph .uichat .uirc{margin-left:6px}
+/* quest steps (round 18): a small dot, a green tick when done (nothing that looks like a button) */
+#card .uiph .qsteps li i.uistep{display:inline-grid;place-items:center;flex:none;width:16px!important;height:16px;font-style:normal}
+#card .uiph .uistep:not(.ok)::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--uiM)}
+#card .uiph .uistep.ok{border-radius:50%;background:#2fd16b;color:#fff;font-size:11px;font-weight:900}
+/* Contacts (round 18): names end in "…", the buttons sit in the same slots on every row */
+#card .uiph .uict .uirow-t{min-width:0}#card .uiph .uict .uirow-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .uiph:not(.uiland) .uict .uirow-b{display:grid;grid-template-columns:repeat(3,38px);gap:6px;justify-items:center;flex:none}
+#card .uiph .uist{background:#1f9d55!important}#card .uiph .uist.sick{background:#d93654!important}#card .uiph .uistw{color:#178048}#card .uiph .uistw.sick{color:#c22a48}
+:root[data-theme="dark"] #card .uiph .uistw{color:#5fe39a}:root[data-theme="dark"] #card .uiph .uistw.sick{color:#ff8aa0}
+#card .uiph .uipetr .uichip:not(.on){background:#f6c3cf;color:#8f1630}#card .uiph .uipetr .uichip.on{background:#b6ebd0;color:#145c3a}
+#card .uiph.uimap .place[aria-pressed="true"],#card .uiph.uimap .place.on{box-shadow:inset 0 0 0 2px #7a4fd6!important;background:rgba(122,79,214,.18)!important;color:var(--uiT)!important}
+/* a real object (round 18): a soft shadow under the phone and a short rise when it opens */
+#card.phonecard,#card.bagcard{filter:drop-shadow(0 14px 22px rgba(20,12,40,.38))}
+#card .phone.uiph.uifresh,#card .uibag{animation:uiphrise .26s cubic-bezier(.2,.9,.3,1)}
+@keyframes uiphrise{from{transform:translateY(28px);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#card .phone.uiph.uifresh,#card .uibag{animation:none}}
+#card .uiph.uiland .uicdl .uirow-m{min-height:40px;padding:2px 6px}#card .uiph.uiland .uicdl .uirow-t small{display:none}#card .uiph.uiland .uicdl .uicdi{width:26px;height:26px}
+#card .uiph.uiland .uipane-l:has(.uicdl)>.uisec{margin:2px 0 4px}#card .uiph.uiland .uicdl{gap:4px}
+#card .uiph.uiland .uicdl .uirow{height:auto!important;min-height:0!important;padding:0!important}#card .uiph.uiland .uicdl .uirow-m{min-height:40px!important;height:40px!important}

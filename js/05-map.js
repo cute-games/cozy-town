@@ -288,7 +288,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
   /* Keep the same safe name positions while panning. A name under your arrow waits until it clears. */
   const me=mapMe(),[mx,my]=S2(me.x,me.z),ph=(t%1.6)/1.6,big=t-MAPV.you<2.2,A=21*dpr,meB=[mx-A,my-A,mx+A,my+A],vis=[],
     hit=(r,L)=>L.some(o=>o!==r&&mapOverlap(r,o)),inC=r=>r[0]>=0&&r[1]>=0&&r[2]<=W&&r[3]<=H,rects=()=>vis.flatMap(o=>o.l?[o.b,o.l]:[o.b]);
-  for(const it of items){const [bx,by]=S2(it.x,it.z),R=it.R*dpr;it.showLab=false;
+  for(const it of items){const [bx,by]=S2(it.x,it.z),R=it.R*dpr;it.showLab=false;it._tap=null;
     if(bx<-120*dpr||bx>W+120*dpr||by<-60*dpr||by>H+60*dpr)continue;const o={it,bx,by,R,b:[bx-R,by-R,bx+R,by+R],l:null};
     if(it.lab){const [lx,ly,tw,th]=it.lab,r=[bx+lx*dpr,by+ly*dpr,bx+(lx+tw)*dpr,by+(ly+th)*dpr];
       const pad=3*dpr,a=[r[0]-pad,r[1]-pad,r[2]+pad,r[3]+pad];
@@ -296,7 +296,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
     vis.push(o);}
   const fl=[];for(const f of mapFriends()){const [fx,fy]=S2(f.x,f.z),r=(f.on?8:6.5)*dpr;if(fx>=-50&&fx<=W+50&&fy>=-50&&fy<=H+50)fl.push([f,fx,fy,r,[fx-r,fy-r,fx+r,fy+r]]);}
   if(document.querySelector('#card .uimap')){const put=vis.filter(o=>!mapOverlap(o.b,meB)).map(o=>o.b),ring=(cx,cy,r,R0)=>{const a0=Math.atan2(cy-my,cx-mx)||-Math.PI/2;for(let k=0;k<18;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.45,px=mx+Math.cos(a)*(A+R0+r),py=my+Math.sin(a)*(A+R0+r),q=[px-r,py-r,px+r,py+r];if(!put.some(o=>mapOverlap(q,o)))return[px,py,q];}return[cx,cy,[cx-r,cy-r,cx+r,cy+r]];};   /* (owner 7 Dec) pins and friends under or on top of your arrow move to a ring round it, a thin line back to where they are */
-    for(const o of vis){if(!mapOverlap(o.b,meB))continue;const [px,py,q]=ring(o.bx,o.by,o.R,4*dpr);o.lead=[o.bx,o.by];o.bx=px;o.by=py;o.b=q;o.l=null;put.push(q);}
+    for(const o of vis){if(!mapOverlap(o.b,meB))continue;const [px,py,q]=ring(o.bx,o.by,o.R,4*dpr);o.lead=[o.bx,o.by];o.bx=px;o.by=py;o.b=q;o.l=null;o.it._tap=[px/dpr,py/dpr];put.push(q);}
     for(const q of fl){const hitO=mapOverlap(q[4],meB)||put.some(o=>mapOverlap(q[4],o));if(hitO){const [px,py,b]=ring(q[1],q[2],q[3],4*dpr);q.push([q[1],q[2]]);q[1]=px;q[2]=py;q[4]=b;}put.push(q[4]);}}
   const name=o=>{const it=o.it,Y=(o.l[1]+o.l[3])/2;x.font=`800 ${it.lab[4]*dpr}px ${FONT}`;x.textAlign='left';x.lineWidth=4.5*dpr;x.strokeStyle=P2.halo;x.strokeText(it.n,o.l[0],Y);x.fillStyle=it.sel?(dark?'#ffb3cf':'#d6286a'):P2.txt;x.fillText(it.n,o.l[0],Y);x.textAlign='center';};
   x.strokeStyle=dark?'rgba(234,225,249,.58)':'rgba(61,44,94,.48)';x.lineWidth=1.5*dpr;x.beginPath();
@@ -336,7 +336,7 @@ function mapBounce(sel){const b=document.querySelector(sel);if(!b)return;MAPV.ho
 function mapTap(px,py){const me=mapMe(),[mx,my]=mapSP(me.x,me.z);
   const items=MAPV.lay?.items||[],[wx,wz]=mapWP(px,py);
   let best=null,near=null,nearName=null,bd=1e9;
-  for(const it of items){const [bx,by]=mapSP(it.x,it.z),d=Math.hypot(bx-px,by-py);
+  for(const it of items){const [bx,by]=it._tap||mapSP(it.x,it.z),d=Math.hypot(bx-px,by-py);   /* (a pin moved off your arrow is tapped where it is drawn) */
     if(d<=it.R+2){best=it;break;}
     if(d<=Math.max(22,it.R+10)&&d<bd){bd=d;near=it;}
     if(it.showLab){const [lx,ly,tw,th]=it.lab,dx=px-bx-lx,dy=py-by-ly;
@@ -439,7 +439,7 @@ function navBeach(){const [x,z]=busW(2.2,1.9,busXZ('beach',0)),dx=x-P.x,dz=z-P.z
 $('navX').addEventListener('click',()=>{SFX.tap();clearNav();});
 function qCard(Q,st,k,hard){let foot;const p=hard?'h':'q',ne=s=>String(s).replace(/\s*(\p{Extended_Pictographic}\uFE0F?)+/gu,'').trim();Q=Object.assign({},Q,{t:ne(Q.t),d:ne(Q.d),steps:Q.steps&&Q.steps.map(sp=>Object.assign({},sp,{d:ne(sp.d)}))});const steps=Q.steps;   /* (UI PHONE, 6 Dec: words, no emojis inside the quest's text) */
   const total=steps?steps.length:Q.n,done=steps?(st?steps.filter((sp,i)=>((st.c||[])[i]||0)>=sp.n).length:0):Math.floor(st&&st.n||0);
-  const list=steps?`<ul class="qsteps">${steps.map((sp,i)=>{const c=st&&st.c?(st.c[i]||0):0,ok=c>=sp.n;return`<li class="${ok?'ok':''}"><i>${ok?'✔':'○'}</i><span>${esc(sp.d).replace(/ at the (.+)$/,(m,a)=>' at the '+a.replace(/ /g,'\u00a0'))}${sp.n>1&&!ok&&st?' ('+Math.floor(c)+'/'+sp.n+')':''}</span></li>`;}).join('')}</ul>`:'';
+  const list=steps?`<ul class="qsteps">${steps.map((sp,i)=>{const c=st&&st.c?(st.c[i]||0):0,ok=c>=sp.n;return`<li class="${ok?'ok':''}"><i class="uistep${ok?' ok':''}" aria-hidden="true">${ok?'✓':''}</i><span>${esc(sp.d).replace(/ at the (.+)$/,(m,a)=>' at the '+a.replace(/ /g,'\u00a0'))}${sp.n>1&&!ok&&st?' ('+Math.floor(c)+'/'+sp.n+')':''}</span></li>`;}).join('')}</ul>`:'';
   if(!st)foot=`<button class="btn mint qbtn" data-a="${p}sign:${k}">Sign up</button>`;
   else if(st.s==='on')foot=`<span class="qprog"><i style="width:${Math.round(done/total*100)}%"></i></span><span class="qn">${done}/${total}${steps?' steps':''}</span>`;
   else if(st.s==='ready')foot=`<button class="btn butter qbtn" data-a="${p}get:${k}">Get ${Q.r} 🪙</button>`;
@@ -470,7 +470,7 @@ function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();
     else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh">${uiphChatFace(PH.chat).replace('class="uiav uiface"','class="uiav uiface uism"')}${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
     else if(a==='cal'){body=uiphLand()?uiphCalR():hd('Calendar')+uiphCal();}
     else if(a==='skills'){body=uiphQTabs('skills')+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
-      const top=s.lv>=MAXLV,c=UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length];return`<div class="qcard uisk"><span class="uiring${top?' top':''}" style="--p:${top?100:Math.round(s.lv/MAXLV*100)};--c:${c}"><span>${uiphSvg(UIPH_G[UIPH_SKG[k]])}</span><b>${s.lv}</b></span><div class="uisk-t"><div class="qt">${K.n}</div></div></div>`;}).join('');}
+      const top=s.lv>=MAXLV,c=UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length];return`<div class="qcard uisk"><span class="uiring${top?' top':''}" style="--p:${top?100:Math.round(s.lv/MAXLV*100)};--c:${c}"><span><b>${s.lv}</b><i class="uilvt">Lv</i></span></span><div class="uisk-t"><div class="qt"><span class="uiskic" style="--c:${c}">${uiphSvg(UIPH_G[UIPH_SKG[k]])}</span>${K.n}</div></div></div>`;}).join('');}
     else if(a==='vet'){body=uiphLand()?uiphPetR(1):hd('Vet')+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
     else{PH.app='pets';body=uiphLand()?uiphPetR(0):uiphPets();}}
   const bo=(PH.app||'')!==(PH.lastA||'');PH.lastA=PH.app||'';const fr=(!phoneOpen()?' uifresh':'')+(PH.mirror&&PH.app==='me'?' uimir':'');if(PH.mirror&&PH.app!=='me')PH.mirror=0;   /* 🫧 a little bounce when an app opens (UI PHONE, 6 Dec) */

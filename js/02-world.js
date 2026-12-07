@@ -1344,8 +1344,11 @@ function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.bi
 function homeMirrorIn(sh,hd){const g=new THREE.Group();g.position.set(-1.45,0,hd-.04);g.rotation.y=Math.PI;sh.add(g);   /* (in the shell, baked with it: no extra drawing pieces) */
   box(g,.6,1.46,.05,'#ffd45c',0,.5,0,{ol:.012});{const G=new THREE.PlaneGeometry(.48,1.32,12,1),p=G.attributes.position,C=new Float32Array(p.count*3),top=new THREE.Color('#eef8ff'),bot=new THREE.Color('#8fbfe0'),wh=new THREE.Color('#ffffff'),c=new THREE.Color();
     for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),t=(y+.66)/1.32,d=x+.06;c.copy(bot).lerp(top,t);c.lerp(wh,Math.min(1,Math.max(0,1-Math.abs(d-.03)/.05)*.6+Math.max(0,1-Math.abs(d+.1)/.04)*.45));C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b;}
-    G.setAttribute('color',new THREE.BufferAttribute(C,3));const m=new THREE.Mesh(G,TOONVC);m.userData.frostTips=true;m.position.set(0,1.23,.041);g.add(m);}}   /* (owner 7 Dec: a clear sky-blue gradient with two soft upright glass shines, no blurry figure) */
-function homeMirror(L){inter(L,{x:-1.45,z:HOMED-.9,y:1.25,r:1.5,icon:'🪞',label:'Mirror',act:()=>uiphMirror(),hdoor:1});}
+    G.setAttribute('color',new THREE.BufferAttribute(C,3));const m=new THREE.Mesh(G,TOONVC);m.userData.frostTips=true;m.position.set(0,1.23,.041);g.add(m);}
+  {const sil=new THREE.Color('#a9c6dc'),sh=new THREE.Shape();sh.absarc(0,.22,.085,0,Math.PI*2,false);const bd=new THREE.Shape();bd.moveTo(-.15,-.2);bd.lineTo(.15,-.2);bd.quadraticCurveTo(.15,.1,0,.11);bd.quadraticCurveTo(-.15,.1,-.15,-.2);
+    const G=new THREE.ShapeGeometry([sh,bd],6),n=G.attributes.position.count,C=new Float32Array(n*3);for(let i=0;i<n;i++){C[i*3]=sil.r;C[i*3+1]=sil.g;C[i*3+2]=sil.b;}G.setAttribute('color',new THREE.BufferAttribute(C,3));
+    const m=new THREE.Mesh(G,TOONVC);m.userData.frostTips=true;m.position.set(0,1.28,.043);g.add(m);}}   /* (round 18) a soft figure in the glass: your shape, a shade darker than the glass (baked with the shell: no extra drawing piece) */
+function homeMirror(L){inter(L,{x:-1.45,z:HOMED-.9,y:1.25,r:1.5,icon:'🪞',svg:'<rect x="6.5" y="2" width="11" height="17" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 6.5l-1.6 3.2M13.2 6.8l-3.6 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 20.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',label:'Mirror',act:()=>uiphMirror(),hdoor:1});}
 /* the floor you stand on in your house: 0 = ground floor */
 const homeFl=()=>CUR===LOC.home?flOf(LOC.home,P.z):0;
 /* a floor as a place to decorate: the home with that floor's z and grid */
