@@ -291,3 +291,9 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r51 B02 farm: the standing "Milk a cow" prompt gives milk with the nearest cow 7 m away (avatar stays standing, far cow plays the standing clip) | 1 | look | hunt loop | DONE 2026120638 (`farmMilk`: only a cow within 3.5 m plays along and "You milked a cow!"; else "You took the fresh pail of milk!") |
 | r51 lag: Trail Far Wood 882k tris (town batches seen from the trail, same as r45 A01) | 1 | lag | hunt loop | OPEN |
 | r51 stairs tops (same as r49/r50) | 2 | look | main chat | OPEN (claude/play-3) |
+| r53 C01 vet: a booked player is told "go upstairs" while a friend's exam runs over | 1 | not working | hunt loop | DONE 2026120640 (`vetDesk`: booked + `vetPeerExam()` -> "Dr. Rūta is with ...'s pet; your time is kept") |
+| r53 C02 Adopt name: caret jumps to the end at closing time | 1 | not working | hunt loop | DONE 2026120640 (`dayTick` keeps selectionStart/End/Direction around `renderAdopt`) |
+| r53 A01 pizza doorstep room: floor/wall/plate materials never freed | 1 | lag | hunt loop | DONE 2026120640 (`peekRoom` + `startCut` put them in `tex`; `endCut` disposes) |
+| r53 B01 a standing friend's shoe outlines dip 24-42 mm into the floor (dark tabs at the toes) | 1 | scuff | hunt loop | OPEN (`makePerson` shoes: people model = shared part, needs a whole-game picture pass) |
+| r53 Mafia: 2 of 16 body taps on sideways iPhone at (700,233) picked Pip, not Big Sal | 1 | not working | main chat | OPEN (claude/mafia-v3) |
+| r53 lag: Flower Shop stands 23.7k tris (+23.6k outline) in one view, 45 pots; Xmas Tree Gifts Side 479k (city 427k) | 1 | lag | hunt loop | OPEN |

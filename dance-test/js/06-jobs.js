@@ -306,7 +306,7 @@ function startCut(H,ok){const o=dl().o,rare=!!(ok&&o&&o.r),W=ok&&o?oWho(o):pickO
   const tex=peekRoom(g,H);
   const hinge=new THREE.Group();hinge.position.set(-.61,0,.13);g.add(hinge);const pc=shade(H.dc,.12);
   box(hinge,1.22,2.12,.08,H.dc,.61,.15,0,{ol:.015});box(hinge,.8,.55,.02,pc,.61,1.45,.05,{ol:false});box(hinge,.8,.55,.02,pc,.61,.5,.05,{ol:false});sph(hinge,.07,'#ffd45c',1.05,1.1,.07,{ol:.012});
-  if(H.flat){const pm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.28),new THREE.MeshBasicMaterial({map:plateTex(String(H.flat),'#ffffff','#3d2c5e',512,312)}));pm.position.set(.61,1.98,.09);hinge.add(pm);tex.push(pm.material.map);}
+  if(H.flat){const pm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.28),new THREE.MeshBasicMaterial({map:plateTex(String(H.flat),'#ffffff','#3d2c5e',512,312)}));pm.position.set(.61,1.98,.09);hinge.add(pm);tex.push(pm.material.map,pm.material);}
   const p=makePerson(W.look);g.add(p.root);p.root.position.set(0,.15,-.6);p.root.traverse(o=>o.renderOrder=26);hinge.traverse(o=>o.renderOrder=26);
   if(rare){const tg=label('★ '+W.nm,.26,{bg:'#ffd45c',size:40});tg.position.y=2.02*(W.look.scale||1);tg.material.depthTest=false;tg.renderOrder=20;p.root.add(tg);}
   const sd=H.sd||(H.id==='ap1'?2.1:2.75),to={x:H.x+Math.sin(H.ry)*sd,z:H.z+Math.cos(H.ry)*sd,yaw:H.ry,pitch:-.2};
@@ -321,7 +321,8 @@ function peekRoom(g,H){const z0=-(H.wallT||.04),W=3.4,Dp=3.0,Ht=2.6,zc=z0-Dp/2,b
   const hole=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.24),holeMat());hole.position.set(0,1.14,.115);hole.renderOrder=24;g.add(hole);
   const r=seeded([...String(H.flat||H.id)].reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000),kind=Math.floor(r()*3),pk=a=>a[Math.floor(r()*a.length)];
   const fm=toon({map:floorTex(pk(['wood','wood','dark','pink','mint']))});fm.map.repeat.set(2,1.8);tex.push(fm.map);
-  const wm=toon({color:shade(H.wc||'#fff0e2',.04)}),pl=(w,h,m,x,y,z,rx,ry)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,0);R.add(q);};
+  const wm=toon({color:shade(H.wc||'#fff0e2',.04)});tex.push(fm,wm);   /* (hunt r53 A01) the room's own materials are freed by endCut too */
+  const pl=(w,h,m,x,y,z,rx,ry)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,0);R.add(q);};
   pl(W,Dp,fm,0,.012,zc,-Math.PI/2);pl(W,Dp,mat('#f4ece2'),0,Ht,zc,Math.PI/2);
   pl(W,Ht,wm,0,Ht/2,back);pl(Dp,Ht,wm,-W/2,Ht/2,zc,0,Math.PI/2);pl(Dp,Ht,wm,W/2,Ht/2,zc,0,-Math.PI/2);
   box(R,W,.12,.04,'#ffffff',0,0,back+.02,{ol:false});box(R,.04,.12,Dp,'#ffffff',-W/2+.02,0,zc,{ol:false});box(R,.04,.12,Dp,'#ffffff',W/2-.02,0,zc,{ol:false});

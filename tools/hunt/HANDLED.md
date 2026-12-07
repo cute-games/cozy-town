@@ -630,3 +630,13 @@ Round 51 rechecks by Codex: B01, C01, A01 fixed; r50 C01 fixed.
 | C02 Nurse Penny says nobody is waiting during a friend's exam across 13:00 | yes: `vetDesk` did not ask `vetPeerExam` | 1 | FIXED: desk checks `vetPeerExam()` first |
 | C03 Adopt name field stops taking keys when the shop closes | yes: `renderAdopt` replaces the input | 1 | FIXED: focus and caret put back after the redraw |
 | A01 healthy-week ribbon pieces never freed | yes: `petRibbon` removed without dispose | 1 | FIXED: ribbon geometries disposed (shared colours kept) |
+
+## Round 53 (handled 7 Dec ~14:2x Vilnius, stamp 2026120640)
+Round 52 rechecks by Codex: B01, C01, C02, C03, A01 all fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 booked player sent upstairs during a friend's over-running exam | yes: `vetDesk` booked branch skipped `vetPeerExam` | 1 | FIXED: desk says Dr. Rūta is busy, your time is kept |
+| C02 Adopt caret moves to the end at 20:00 | yes: `dayTick` set the caret to the end | 1 | FIXED: caret and selection put back where they were |
+| B01 friend's shoe outlines dip into the floor | yes (shoe sizes in `makePerson`) | 1 | FIXLIST (shared people model: whole-game pictures) |
+| A01 pizza doorstep materials not freed | yes: `toon()` makes new materials; only textures freed | 1 | FIXED: `endCut` disposes them |
+| Mafia tap mismatch (2/16 on sideways iPhone) | unclear | 1 | main chat |
