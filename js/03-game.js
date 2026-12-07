@@ -44,7 +44,7 @@ function lookOpts(k){let base=LOOK_OPTS[k];if(k==='top'&&owns('sweaters'))base=b
 const LOOK_OPTS={eyes:[['round','Round'],['happy','Happy'],['sleepy','Sleepy'],['sparkle','Sparkly']],skin:['#fdc991','#d5914c'],
   mouth:[['smile','Smile'],['grin','Big grin'],['small','Small'],['cat','Kitty']],
   style:[['long','Long'],['bob','Bob'],['short','Short'],['ponytail','Ponytail'],['bun','Bun'],['pigtails','Pigtails'],['curly','Curly']],
-  hair:['#704d2d','#8d6238','#c5874a','#ffa760','#1f1a2e','#f2d16b','#e8734a','#ff9ec4','#7cc8ff','#b79cff','#7fdcb5'],top:['#fdc1fa','#fe8cf8','#34bffc','#36a4fe'],bottom:['#37a4fc','#35bffb'],shoes:['#8c6137','#232028']};
+  hair:['#704d2d','#c5874a','#8d6238','#ffa760','#1f1a2e','#f2d16b','#e8734a','#ff9ec4','#7cc8ff','#b79cff','#7fdcb5'],top:['#fdc1fa','#fe8cf8','#34bffc','#36a4fe'],bottom:['#37a4fc','#35bffb'],shoes:['#8c6137','#232028']};
 function lookToPerson(l){l=Object.assign({},DEFAULT_LOOK,l||{});return{co:COSTUMES[l.co]?l.co:null,hatc:l.hatc,glc:l.glc,skin:l.skin,hair:l.hair,hair2:shade(l.hair,-.1),style:l.style,eyes:l.eyes,mouth:l.mouth,top:l.top,sleeve:shade(l.top,-.11),bottom:l.bottom,shoes:l.shoes,round:true,swoop:l.style==='long'||l.style==='bob',dress:l.outfit==='dress',hat:l.hat,glasses:l.glasses};}
 let CLO={sel:null,col:null};
 function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
@@ -919,7 +919,7 @@ function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;   /* (UI PHONE, 6 De
 function vetTail(){const sick=vetSick(),b=S.vet&&S.vet.bk;
   if(b){const L=S.pets.filter(d=>b.ids.includes(d.id));return`<div class="qcard vetbk"><div class="qt">Your time: ${vetWhen(b.d,b.h)}</div><div class="qd">${L.map(d=>esc(d.name)).join(', ')}</div>
     <div class="row"><button class="btn white" data-a="vetx">Cancel</button></div></div>`;}
-  if(!sick.length)return'';   /* (owner 6 Dec: no sentence, every well pet has its green tick) */
+  if(!sick.length)return S.pets.length?`<div class="uiallok">${uiphPetAv(S.pets[0],1)}<b>All pets healthy</b></div>`:'';   /* (owner 6 Dec: every well pet has its green tick; round 19: and a short all-well line with a pet's face) */
   return`<div class="uivslot"><div class="uisec">Book</div><div class="vetslots">${vetSlots().map(([day,hh],i)=>vetTaken(day,hh)?
     `<button class="btn white" disabled>${vetWhen(day,hh)} · taken</button>`:`<button class="btn mint" data-a="vetbk:${day},${hh}">${msAt(day,hh)<=gameMs()?'Now':wdName(day).slice(0,3)+' '+clockStr(hh)}</button>`).join('')}</div></div>`;}
 function openVetBook(){PH.app='vet';PH.chat=null;PH.jobs=false;renderPhone();}   /* (Nurse Penny's desk opens the same screen: stage 4) */

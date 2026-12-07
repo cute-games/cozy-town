@@ -2055,7 +2055,6 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph .uipetr .uichip:not(.on){background:#ffe1e7;color:#b3203d}#card .uiph .uipetr .uichip.on{background:#d3f5e4}
 #card .uiph .uipethap{margin-top:10px;font-size:14px;color:var(--uiT)}#card .uiph .uipethap small{color:var(--uiM);font-weight:700;margin-right:4px}#card .uiph .uipethap .uihearts{color:#ff6fa0;letter-spacing:1px}
 #card .uiph .uibody:has(.uitray){padding-bottom:14px}
-#card .uiph.uimir .uisec{font-size:13px}
 /* the wide backpack on a sideways phone (round 18): 10 slots a row, two rows in view, bigger names and counts */
 #card .uibag.uibagw{width:720px;padding-top:40px}
 #card .uibag.uibagw::before{height:32px}#card .uibag.uibagw::after{top:20px;height:20px;width:32px;margin-left:-16px}
@@ -2079,7 +2078,6 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph.uiland .uicol:has(>.uime)>.ph-screen>*{grid-column:1/-1}
 #card .uiph.uiland .uicol:has(>.uime)>.ph-screen>.uirow{grid-column:auto}
 #card .uiph.uiland .uicol:has(>.uime) .uirow.uimer .uimev{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#card .uiph.uimir .uimev,#card .uiph.uimir small,#card .uiph.uimir .uisay,#card .uiph.uimir .uisec{font-size:14px!important}
 #act svg{width:58%;height:58%;fill:none;color:#3d2c5e}
 #act:has(svg){display:grid;place-items:center}
 /* skills (round 18): the level number with "Lv" under it inside the ring; the skill's picture by its name */
@@ -2092,12 +2090,11 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph .uiweek .cd.today:not(.sel){box-shadow:none!important;background:transparent!important}#card .uiph .uiweek .cd.today:not(.sel) .uidn{color:#8a63ea}
 #card .uiph .uirc{margin-left:auto}#card .uiph .uichat .uirc{margin-left:6px}
 /* quest steps (round 18): a small dot, a green tick when done (nothing that looks like a button) */
-#card .uiph .qsteps li i.uistep{display:inline-grid;place-items:center;flex:none;width:16px!important;height:16px;font-style:normal}
-#card .uiph .uistep:not(.ok)::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--uiM)}
-#card .uiph .uistep.ok{border-radius:50%;background:#2fd16b;color:#fff;font-size:11px;font-weight:900}
+#card .uiph .qsteps li i.uiqstep{display:inline-grid;place-items:center;flex:none;width:16px!important;height:16px;font-style:normal}
+#card .uiph .uiqstep:not(.ok)::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--uiM)}
+#card .uiph .uiqstep.ok{border-radius:50%;background:#2fd16b;color:#fff;font-size:11px;font-weight:900}
 /* Contacts (round 18): names end in "…", the buttons sit in the same slots on every row */
-#card .uiph .uict .uirow-t{min-width:0}#card .uiph .uict .uirow-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#card .uiph:not(.uiland) .uict .uirow-b{display:grid;grid-template-columns:repeat(3,38px);gap:6px;justify-items:center;flex:none}
+
 #card .uiph .uist{background:#1f9d55!important}#card .uiph .uist.sick{background:#d93654!important}#card .uiph .uistw{color:#178048}#card .uiph .uistw.sick{color:#c22a48}
 :root[data-theme="dark"] #card .uiph .uistw{color:#5fe39a}:root[data-theme="dark"] #card .uiph .uistw.sick{color:#ff8aa0}
 #card .uiph .uipetr .uichip:not(.on){background:#f6c3cf;color:#8f1630}#card .uiph .uipetr .uichip.on{background:#b6ebd0;color:#145c3a}
@@ -2110,3 +2107,56 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph.uiland .uicdl .uirow-m{min-height:40px;padding:2px 6px}#card .uiph.uiland .uicdl .uirow-t small{display:none}#card .uiph.uiland .uicdl .uicdi{width:26px;height:26px}
 #card .uiph.uiland .uipane-l:has(.uicdl)>.uisec{margin:2px 0 4px}#card .uiph.uiland .uicdl{gap:4px}
 #card .uiph.uiland .uicdl .uirow{height:auto!important;min-height:0!important;padding:0!important}#card .uiph.uiland .uicdl .uirow-m{min-height:40px!important;height:40px!important}
+
+/* ===== UI PHONE round 19 (7 Dec) ===== */
+/* Contacts and Messages: whole names and whole previews (two lines when needed), no chevron; the buttons keep the same three slots */
+#card .uiph .uict .uirc,#card .uiph .chats .uirc,#card .uiph .uipane-l .uichat .uirc{display:none}
+#card .uiph .uict .uirow{height:auto!important;min-height:58px!important;align-items:center}
+#card .uiph .uict .uirow-m{min-width:0;flex:1}
+#card .uiph .uict .uirow-t{min-width:0;flex:1}
+#card .uiph .uict .uirow-t b,#card .uiph .uict .uirow-t small{display:block;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.2}
+#card .uiph .uict .uirow-t b{font-size:14px}
+#card .uiph:not(.uiland) .uict .uirow-b{display:grid;grid-template-columns:repeat(3,34px);gap:4px;justify-items:center;flex:none}
+#card .uiph .uict .uirow-b .btn.sm{width:34px;height:34px;min-width:34px;min-height:34px;padding:0}
+#card .uiph .uichat{height:auto!important;min-height:62px}
+#card .uiph .uichat .cmid b,#card .uiph .uichat .cmid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;display:block}
+#card .uiph .uiringw{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}#card .uiph .uixp{font-size:12px;font-weight:800;color:var(--uiM);line-height:1}
+/* one chat layout (round 19): replies are white buttons with a purple edge, all the same width; the same typing row in every chat */
+#card .uiph .uitray{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
+#card .uiph .uitray>.socbar,#card .uiph .uitray>.uisays{grid-column:1/-1}
+#card .uiph .uitray .uisay{background:#fff!important;color:#5b3bb0!important;box-shadow:inset 0 0 0 2px #7a4fd6!important;border:0!important;border-radius:14px;font-weight:800;width:100%;min-height:40px;white-space:normal;line-height:1.15}
+#card .uiph .uitray .uisay:active{background:#efe8ff!important}
+#card .uiph .uiswr .uisw[style*="#ffffff"]{box-shadow:inset 0 0 0 2px rgba(40,28,70,.55)!important}#card .uiph .uiswr .uisw.on[style*="#ffffff"]{box-shadow:inset 0 0 0 2px rgba(40,28,70,.55),0 0 0 3px #7a4fd6!important}
+#card .uiph .uiswv[style*="#ffffff"]{box-shadow:inset 0 0 0 2px rgba(40,28,70,.5)}
+/* map upright (round 19): the Go bar between the map and the list; the list ends on whole rows with a soft fade */
+#card .uiph.uimap:not(.uiland) .uimapbar{position:static!important;margin:6px 0 0!important}
+#card .uiph.uimap:not(.uiland) .uimapbar .mp-card{box-shadow:none!important}
+#card .uiph.uimap .mp-list.uimore{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
+/* calendar (round 19): the picked day is filled purple; today has a dot */
+#card .uiph .uiweek .cd .uidd{visibility:hidden}#card .uiph .uiweek .cd .uidd.ev{visibility:visible;background:var(--uiM)!important;opacity:.55}
+#card .uiph .uiweek .cd.today .uidd{visibility:visible;background:#7a4fd6!important;opacity:1;width:6px;height:6px}#card .uiph .uiweek .cd.sel .uidd{background:#fff!important;opacity:1}
+#card .uiph .uiweek .cd.today:not(.sel) .uidn{color:var(--uiT)}
+#card .uiph .uicdl .uirow:has([aria-current]){background:#7a4fd6!important;box-shadow:none!important}#card .uiph .uicdl .uirow:has([aria-current]) *{color:#fff!important}
+#card .uiph .uicdl .uicdi.today{background:var(--uiB)!important;color:var(--uiA)!important;position:relative}#card .uiph .uicdl .uicdi.today::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#ff7aa8;box-shadow:0 0 0 2px var(--uiR)}
+#card .uiph.uiland .uipetr:not(.uipetv) .uiav.uibig{width:60px!important;height:60px!important}#card .uiph.uiland .uipetr h4{font-size:15px;margin-top:2px}#card .uiph.uiland .uipetr .uipethap{margin-top:4px}#card .uiph.uiland .uipetr .uiacts{margin-top:4px!important}
+#card .uiph .uiallok{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 4px;padding:10px;border-radius:16px;background:var(--uiR);font-weight:800;color:#178048}
+:root[data-theme="dark"] #card .uiph .uiallok{color:#5fe39a}
+#card .uiph .vetslots .btn.mint,#card .uiph .vetslots .btn{background:#7a4fd6!important;color:#fff!important;box-shadow:none!important;border:0!important}
+#card .uiph .vetslots .btn[disabled]{background:var(--uiB)!important;color:var(--uiM)!important}
+#card .uibag .uibag-x{width:max(44px,calc(44px / var(--z,1)))!important;height:max(44px,calc(44px / var(--z,1)))!important}
+/* secondary words (round 19): darker and at least 12px */
+#card .phone.uiph{--uiM:rgba(61,44,94,.78)}
+:root[data-theme="dark"] #card .phone.uiph{--uiM:rgba(255,241,248,.8)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .phone.uiph{--uiM:rgba(255,241,248,.8)}}
+#card .phone.uiph.uinight{--uiM:rgba(226,232,255,.82)}
+#card .uiph .uicardw small,#card .uiph .uichr i{font-size:12px;color:var(--uiM)}
+#card .uiph .uisec{font-size:12px}#card .uiph .uilvt{font-size:12px!important}#card .uiph .uihap small{font-size:12px}
+#card .uiph .uilockq{display:flex;align-items:center;gap:10px;margin:14px 16px 0;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.2);color:#fff;text-align:left}
+#card .uiph .uilockq .uiav.sq{width:34px;height:34px;flex:none}#card .uiph .uilockq .uiav svg{width:20px;height:20px;fill:#fff}
+#card .uiph .uilockq>span:nth-child(2){flex:1;display:flex;flex-direction:column;line-height:1.2}#card .uiph .uilockq b{font-size:14px}#card .uiph .uilockq i{font-style:normal;font-size:12px;opacity:.9}
+#card .uiph .uilockqb{width:64px;height:8px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden;flex:none}#card .uiph .uilockqb i{display:block;height:100%;background:#fff;border-radius:4px}
+/* sideways chats (round 19): a compact reply area, so the newest message has room */
+#card .uiph.uiland .uitray{gap:4px!important;padding-top:4px!important}#card .uiph.uiland .uitray .uisay{min-height:34px!important;padding:2px 8px;font-size:12px}
+#card .uiph.uiland .uitray .socbar{margin:0!important;padding:0!important}#card .uiph.uiland .uitray .socbar .inp{height:36px;min-height:36px}#card .uiph.uiland .uitray .socbar .btn{width:38px;height:38px;min-height:38px}
+#card .uiph.uiland .uipetr:not(.uipetv) .uiav.uibig{width:50px!important;height:50px!important}#card .uiph.uiland .uipetr:not(.uipetv)>small{display:none}
+#card .uiph.uiland .uipetr .uichips{margin-top:4px}#card .uiph.uiland .uipetr .uiacts .uiact span{width:40px!important;height:40px!important}
