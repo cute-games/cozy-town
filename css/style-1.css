@@ -3581,3 +3581,9 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgQr{grid-template-columns:minmax(64px,.85fr) repeat(4,minmax(44px,1fr))}
 @media (max-height:500px){.mag .mgPg.mg-quiz:not([hidden]){padding-right:17px}}
 .mag .mgQlabel{overflow-wrap:anywhere}
+.mag .mgX{top:5px;border-radius:10px 12px 12px 12px}
+.mag .mgBackC2>.mgArt{width:clamp(74px,40%,155px);height:auto;stroke:#69476d}
+.mag .mgStartOver{display:flex;align-items:center;gap:6px}
+.mag .mgStartOver .mgArt{width:24px;height:24px}
+.mag .mgEndPicks{margin:auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mag .mgEndPicks img{aspect-ratio:1;border:2px solid #e8c298;border-radius:12px;background:#fff2db}

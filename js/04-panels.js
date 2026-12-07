@@ -495,11 +495,11 @@ function magPage(pg,n,sec){const hd=t=>n%2?'':`<div class="mgHd">${t}</div>`,no=
   if(pg.k==='board')return magBoard(hd)+no;
   if(pg.k==='pinned')return magPinned(hd)+no;
   if(pg.k==='spot')return magSpot(pg.h,hd)+no;
-  if(pg.k==='back')return`<div class="mgBackC2">${magIcon('outside')}</div>`;
+  if(pg.k==='back')return`<div class="mgBackC2">${magIcon('outside')}<button class="btn mint mgStartOver" data-a="mgo:1">${magIcon('toc')}Contents</button></div>`;
   if(pg.k==='plan'||pg.k==='planl')return magPlan(pg.k==='planl',hd)+no;
   if(pg.k==='letter')return magLetter(pg.h,n,hd)+no;
   if(pg.k==='quiz'||pg.k==='quizr')return magQuiz(pg.k==='quizr',n,hd)+no;
-  if(pg.k==='end')return`<div class="mgInside end"></div>`;
+  if(pg.k==='end')return `<div class="mgEndPicks">${['sofa','floorlamp','monstera'].map(t=>magImg(t,shopCol(t))).join('')}</div>`;
   if(pg.k==='toc'){const groups=MAG_GROUPS.slice(pg.h?4:0,pg.h?7:4);
     return `<div class="mgHd${pg.h?' mgBlank':''}">${pg.h?'':'Contents'}</div><div class="mgToc mgGrouped">${groups.map(([nm,col,ids])=>`<div class="mgTocGroup" aria-label="${nm}" style="--mark:${col}">${sec.filter(c=>ids.includes(c.id)).map(c=>`<button class="mgTi" style="--mark:${col}" data-a="mgo:${c.p>>1}" aria-label="${esc(c.nm)}, page ${c.p}">${magMark(c.id)}<span class="pn">${c.p}</span></button>`).join('')}</div>`).join('')}</div>`+no;}
   if(pg.k==='walls')return hd('Walls <small class="mgFree">free</small>')+`<div class="mgSw">${WALLS.map(c=>`<button class="mgSwb${c===S.home.wall?' on':''}" data-a="wall:${c}"><span class="mgDot" style="background:${c}"></span><span class="nm">${MAG_WALLN[c]||''}</span></button>`).join('')}</div>${magFan(WALLS)}`+no;
