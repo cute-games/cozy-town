@@ -577,3 +577,16 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r48 C03 school after hours: arrival vs desk | yes (text) | 1 | FIXLIST |
 | r48 B01 friend sees Dr. Rūta idle | yes: only the pet spot is sent (`ve`) | 1 | FIXLIST |
 | r48 Mafia (2 games) | no new finds; 16/16 body taps hit | - | main chat |
+
+## Round 49 (handled 7 Dec 08:xx Vilnius, stamp 2026120635)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r49 rechecks (build 2026120634) | r48 C01 across the hour PASS, same window PARTIAL (= r49 C03); r48 C02 PASS | - | noted |
+| r49 C03 two walk-ins in one window both stop | yes: the old same-window check (`tw`, smaller id) stopped the earlier starter while the `vx` check stopped the later one | 2 | FIXED (`tw` skips a friend whose check-up already runs, `!a.vx`) |
+| r49 C01 Friends Go to a Designer worker: empty client room, odd exit | yes: `client` had no place label (In town) and `ACT.mpgo` warped into the shared client room | 2 | FIXED (place "On a Designer job"; Go says busy, like the changing room) |
+| r49 C02 Move it, then Cancel sends a home piece to My stuff | yes: `decoCancel` stored every home piece | 1 | FIXED (`decoMove` keeps where it stood; Cancel puts it back; a reload still saves it in My stuff) |
+| r49 B02 long pizza alert covers its footer on a sideways iPhone | yes: line clamp without `overflow:hidden` | 1 | FIXED (css) |
+| r49 B01 apartment pizza recipient 8-12 cm above the doorstep | yes (look) | 1 | FIXLIST |
+| r48 C03 school after hours (fix list) | yes | 1 | FIXED (`enterClass` gives the desk's "School is closed") |
+| r49 Mafia (2 games, 17/17 body taps) | no new finds | - | main chat |
+| r49 stairs (home, vet, apartments): window/sign or shaft wall fills the view at the top | known (owner's checklist) | 2 | main chat (claude/play-3) |

@@ -487,8 +487,8 @@ ACT.phapp=a=>{PH.app=a||null;PH.chat=null;PH.jobs=false;renderPhone();};
 ACT.nav=id=>setNav(id);
 ACT.mpretry=()=>{MP.tries=Math.max(MP.tries,1);clearTimeout(MP.rt);mpConnect();};ACT.mphelp=()=>{MP.help=!MP.help;renderPhone();};
 ACT.mpgo=i=>{const a=MP.list[+i];if(!a)return;if(a.loc==='home'){goKnock(a.peer);return;}if(a.loc==='visit'){if(MP.me&&a.ho===MP.me)ACT.gohome();else if(a.ho&&MP.peers.has(a.ho))goKnock(a.ho);else toast('🏠 '+a.nm+' is visiting a friend. Try again soon!',3);return;}
-  if(a.loc!=='studio'&&busWarp(a.loc==='beach'?'beach':'city',a.nm))return;   /* 🚌 the beach and back: only by bus */
-  if(a.loc==='studio'){toast('👗 '+a.nm+' is changing clothes. Try again soon!',3);return;}if(a.loc==='city'){const sp=citySpot(a);warpTo('city',sp[0],sp[1],a.nm);return;}if(a.ab&&a.loc.startsWith('apt'))APT.b=a.ab;   /* (hunt r21 C01) the friend's building, so the exit leads out of it */
+  if(a.loc!=='studio'&&a.loc!=='client'&&busWarp(a.loc==='beach'?'beach':'city',a.nm))return;   /* 🚌 the beach and back: only by bus */
+  if(a.loc==='studio'){toast('👗 '+a.nm+' is changing clothes. Try again soon!',3);return;}if(a.loc==='client'){toast('🛋️ '+a.nm+' is busy on a Designer job. Try again soon!',3);return;}   /* (hunt r49 C01) the client room is the worker's own: Go put you in an empty copy */if(a.loc==='city'){const sp=citySpot(a);warpTo('city',sp[0],sp[1],a.nm);return;}if(a.ab&&a.loc.startsWith('apt'))APT.b=a.ab;   /* (hunt r21 C01) the friend's building, so the exit leads out of it */
   warpTo(a.loc,a.rx,a.rz,a.nm);};
 ACT.mpvisit=i=>{const a=MP.list[+i];if(a)goKnock(a.peer);};
 ACT.mpsay=i=>{mpSay(+i);if(!PH.app)closePanel();};ACT.mpemo=i=>{mpSay(undefined,+i);if(!PH.app)closePanel();};

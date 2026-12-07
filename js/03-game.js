@@ -93,7 +93,7 @@ function safeSpot(loc){const L=LOC[loc];if(!L||loc==='studio')return null;const 
 /* 🚌 sitting in the bus before it leaves: the fare is only lent. A game saved now (closing the app, an update, 📦 Move my game) starts again
    standing at the bus stop, so it keeps your coins as if you got off */
 function saveJSON(){snap();const R=BUS.ride,f=R&&R.fare&&P.sit&&P.sit.bus?R.fare:0;
-  const hp=DECO.placing&&DX()===HOMEX?Object.assign({},DECO.placing):null;if(hp)delete hp.f;   /* (hunt 2, C01) a thing held in the placing preview at home is saved in 📦 My stuff, so a reload never loses it */
+  const hp=DECO.placing&&DX()===HOMEX?Object.assign({},DECO.placing):null;if(hp){delete hp.f;delete hp._from;}   /* (hunt 2, C01) a thing held in the placing preview at home is saved in 📦 My stuff, so a reload never loses it */
   const cp=DECO.placing&&DECO.placing._from&&DX()===CLX?Object.assign({},DECO.placing,DECO.placing._from):null,cL=cp?dsItems():null;if(cp){delete cp._from;delete cp.mv;}   /* (hunt 9, C01) a client piece held during Move is saved where it stood */
   if(!f&&!hp&&!cp)return JSON.stringify(S);S.coins+=f;if(hp)S.home.store.push(hp);if(cp)cL.push(cp);try{return JSON.stringify(S);}finally{S.coins-=f;if(hp)S.home.store.pop();if(cp)cL.pop();}}
 function saveLocal(){if(!S||!PLAYING||SAVEOFF)return;try{localStorage.setItem(LS,saveJSON());}catch(e){}}
@@ -955,7 +955,7 @@ const vetPeerExam=()=>[...MP.peers.values()].find(a=>a.loc==='vet'&&(a.vx||a.ve)
 const VXT=[[0,'listen'],[2.2,'Ears... fine.'],[4.2,'Teeth... fine.'],[6.2,'Ah, a little cold.'],[8,'treat'],[11,'off']];
 /* once a frame: the pet on the table, the vet's and the nurse's moves, their lines on time */
 function vetStep(dt){if(!VX)return;const e=VX.L[VX.i],R=VK('Dr. Rūta'),N=VK('Vet nurse Leo'),Lc=LOC.vet;
-  if(!S.vet.bk&&MP.me){const tw=[...MP.peers.values()].find(a=>Array.isArray(a.vb)&&a.vb[0]===VX.vd&&a.vb[1]===VX.vh&&a.peer<MP.me);
+  if(!S.vet.bk&&MP.me){const tw=[...MP.peers.values()].find(a=>Array.isArray(a.vb)&&a.vb[0]===VX.vd&&a.vb[1]===VX.vh&&a.peer<MP.me&&!a.vx);   /* (hunt r49 C03) a friend whose check-up already runs (vx) is compared by start time below, never here: both could stop */
     if(tw){toast(`🩺 Nurse Penny: “Oh! ${tw.nm||'A friend'} came in first. Please book a time at my desk!”`,4.5);vetEnd(false);return;}}
   {const f=[...MP.peers.values()].find(a=>a.loc==='vet'&&a.vx&&(a.vx<VX.s||a.vx===VX.s&&a.peer<MP.me));
     if(f){toast(`🩺 Nurse Penny: “Oh! ${f.nm||'A friend'} came in first. Please wait a moment!”`,4.5);vetEnd(false);return;}}   /* (hunt r48 C01) two check-ups started at once (other time slots): the earlier one keeps Dr. Rūta, the other stops before paying */   /* (hunt r38 C01) two walk-ins in one slot at once: the smaller player id keeps Dr. Rūta, the other stops before paying */
@@ -1766,7 +1766,7 @@ function mpBubble(a,txt){if(!a.av)return;if(a.bub&&a.bub.parent)a.bub.parent.rem
   if(a.loc===CUR.id)a.av.wave=1.2;toast('⭐ '+a.nm+': '+txt,3.4);}
 function mpSay(m,e){if(!MP.grp)return;const say={id:(++MP.said)+'-'+(Date.now()%1e6)};if(m!==undefined)say.m=m;else say.e=e;MP.grp.presence({say}).catch(()=>{});
   const txt=m!==undefined?QUICK[m]:EMOS[e];floatText(txt,P.x-Math.sin(P.yaw)*1.2,2.0,P.z-Math.cos(P.yaw)*1.2,{h:.5});SFX.pop();if(MP.peers.size)qEvent('mproom');}
-const PLACE_OF={city:'📍 In town',home:'🏠 At home',studio:'👗 Changing clothes',market:'🍎 At the Market',cafe:'☕ At the Café',pets:'🐾 At the Pet Shop',flowers:'🌷 At the Flower Shop',clothes:'👗 At the Clothes Shop',toys:'🧸 At the Toy Store',bakery:'🥐 At the Bakery',icecream:'🍦 At the Ice Cream Shop',library:'📚 At the Library',school:'🏫 At School',fire:'🚒 At the Fire Station',treepark:'🌲 At the Tree Park'};
+const PLACE_OF={city:'📍 In town',home:'🏠 At home',studio:'👗 Changing clothes',client:'🛋️ On a Designer job',market:'🍎 At the Market',cafe:'☕ At the Café',pets:'🐾 At the Pet Shop',flowers:'🌷 At the Flower Shop',clothes:'👗 At the Clothes Shop',toys:'🧸 At the Toy Store',bakery:'🥐 At the Bakery',icecream:'🍦 At the Ice Cream Shop',library:'📚 At the Library',school:'🏫 At School',fire:'🚒 At the Fire Station',treepark:'🌲 At the Tree Park'};
 /* ===================== 🏡 Friends Lane: everyone gets a house, and you can visit if they let you in ===================== */
 PLACE_OF.beach='🏖️ At the Beach';PLACE_OF.mafia='🎩 At the Velvet Room';PLACE_OF.salon='✂ At the Hair Salon';PLACE_OF.vet='🩺 At the Vet Station';   /* hunt C04 5 Dec: these showed "In town" */
 const LANE={own:[],slotOf:new Map(),mine:null,t:9,free:null};   /* mine: your lot (always there, also when you play alone) */
@@ -2852,9 +2852,10 @@ function decoPlace(){if(!DECO.placing||!DECO.valid)return;const X=DX(),it=DECO.p
   if(X===HOMEX){doneTask('decor');qEvent('decor');qEvent('place:'+furnOf(it));if(FLOWER_TYPES.includes(it.t)){if(!it.pq){it.pq=1;qEvent('placeflower');addXP('garden',4);}}else addXP('decor',3);}   /* hunt r37 C02: a plant counts (and gives garden XP) the first time it is put in the house, not again on a move */
   else{addXP('decor',2);dcardUpd();jobHud(true);}change();renderBar();}
 function decoCancel(){if(!DECO.placing)return;const X=DX(),it=DECO.placing;
-  if(X===HOMEX){delete it.f;S.home.store.push(it);}else if(it._from){Object.assign(it,it._from);delete it._from;X.list().push(it);X.add(it);}
+  if(X===HOMEX&&it._from){const o=it._from;delete it._from;it.x=o.x;it.z=o.z;it.r=o.r;if(o.f)it.f=o.f;else delete it.f;const L=X.list();L.splice(Math.min(o.i,L.length),0,it);X.add(it);}   /* (hunt r49 C02) Move it, then Cancel: back where it stood (it went to My stuff) */
+  else if(X===HOMEX){delete it.f;S.home.store.push(it);}else if(it._from){Object.assign(it,it._from);delete it._from;X.list().push(it);X.add(it);}
   decoGhostOff();DECO.placing=null;DECO.valid=false;change();renderBar();}
-function decoMove(){const X=DX(),it=DECO.sel;if(!it)return;const L=X.list();L.splice(L.indexOf(it),1);X.rm(it.u);if(X===CLX)it._from={x:it.x,z:it.z,r:it.r};startPlacing(it);}
+function decoMove(){const X=DX(),it=DECO.sel;if(!it)return;const L=X.list(),i=L.indexOf(it);L.splice(i,1);X.rm(it.u);if(X===CLX)it._from={x:it.x,z:it.z,r:it.r};else if(X===HOMEX)it._from={x:it.x,z:it.z,r:it.r,f:it.f|0,i};startPlacing(it);}
 function decoAway(){const X=DX(),it=DECO.sel;if(!it)return;const L=X.list();L.splice(L.indexOf(it),1);X.rm(it.u);selMark(null);SFX.pop();
   if(X===HOMEX){delete it.f;S.home.store.push(it);toast('Put away. Find it in 🛍️ Shop → My stuff.');}else{dcardUpd();jobHud(true);}change();renderBar();}
 $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;SFX.tap();

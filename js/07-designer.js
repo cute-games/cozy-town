@@ -744,7 +744,7 @@ function tcClear(room){for(const id in SUBJ){const L=LOC['cl_'+id];if(L&&L.kids&
 function enterClass(id){const L=LOC['cl_'+id];if(!L||fading)return;SFX.door();
   fade(()=>{setLoc('cl_'+id);P.x=L.ox;P.z=L.oz+3.4;P.yaw=0;P.pitch=0;P.sit=null;if(tcGoing(id))tcSpawn(id);bringFollowers();saveLocal();
     const o=S.job==='teacher'&&S.tc&&S.tc.o;
-    if(tcGoing(id))setTimeout(()=>toast('📚 Your class is here! Sit down at your desk to start the lesson.',3.4),500);
+    if(tcGoing(id))setTimeout(()=>toast(isDaytime()?'📚 Your class is here! Sit down at your desk to start the lesson.':'School is closed. Come back at 8:00.',3.4),500);   /* (hunt r48 C03) after hours: the same answer as the desk */
     else if(o)setTimeout(()=>toast(`This is the ${SUBJ[id].n} room. Your class today is ${SUBJ[o.subj].n}! ${SUBJ[o.subj].i}`,3.6),500);});}
 function leaveClass(id){const L=LOC.school;if(!L||fading)return;SFX.door();
   fade(()=>{setLoc('school');P.x=L.ox+SUBJ[id].x;P.z=L.oz-3.2;P.yaw=Math.PI;P.pitch=0;P.sit=null;bringFollowers();saveLocal();});}
