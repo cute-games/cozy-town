@@ -78,6 +78,7 @@ async def main():
             await g.ev("()=>{const m=magPages();magGo((m.P.findIndex(p=>p.k==='board'))>>1)}"); await shot(g,'mag-pin-board')
             r['board']=await g.ev("()=>[...document.querySelectorAll('#mag .mgBoard img')].map(i=>i.dataset.t+':'+i.dataset.c)+' dream '+S.home.dream+':'+S.home.dreamC")
             await g.ev("()=>{const m=magPages();magGo(m.sec.find(x=>x.id==='poster').p>>1)}"); await shot(g,'mag-poster')
+            await g.ev("()=>{const m=magPages();magGo(m.sec.find(x=>x.id==='cotw').p>>1)}"); await shot(g,'mag-colour-of-week')
             r['quiz']=await g.ev("()=>{const b=document.querySelector('#mag .mgQres .mgCard');return b&&b.dataset.a}")
             r['audit']=await g.ev('''()=>{const out=[];const vis=e=>{const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
   const ix=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
@@ -87,6 +88,7 @@ async def main():
     const nm=b=>(b.className||b.tagName).toString().slice(0,18)+':'+b.textContent.trim().slice(0,12);
     for(const [b,pg] of btns){const r=b.getBoundingClientRect();for(let a=b.parentElement;a&&a!==mg;a=a.parentElement){const cs=getComputedStyle(a);if(cs.overflow!=='visible'||a===pg){const A=a.getBoundingClientRect();if(r.left<A.left-1||r.right>A.right+1||r.top<A.top-1||r.bottom>A.bottom+1){out.push(tag+' clip '+nm(b)+' in '+a.className.toString().slice(0,14));break;}}if(a===pg)break;}
       if(cr&&!b.classList.contains('mgCurl')&&ix(r,cr)>4)out.push(tag+' curl '+nm(b));if(b.scrollWidth>b.clientWidth+1)out.push(tag+' textover '+nm(b));if(b.classList.contains('btn')){const rg=document.createRange();rg.selectNodeContents(b);const tops=new Set([...rg.getClientRects()].filter(q=>q.width>1).map(q=>Math.round(q.top/6)));if(tops.size>1&&b.getBoundingClientRect().height>0){const lh=[...rg.getClientRects()].map(q=>q.top);if(Math.max(...lh)-Math.min(...lh)>8)out.push(tag+' wrap '+nm(b));}}for(const n of nos)if(ix(r,n)>2)out.push(tag+' pageno '+nm(b));}
+    for(const pg of P)for(const e of pg.querySelectorAll('.mgTi .nm,.mgSwb .nm,.mgPlanI b,.mgPinI b'))if(vis(e)&&e.scrollHeight>e.clientHeight+1)out.push(tag+' descender '+e.textContent.slice(0,14));
     for(let i=0;i<btns.length;i++)for(let j=i+1;j<btns.length;j++){const a=btns[i][0],c=btns[j][0];if(a.contains(c)||c.contains(a))continue;if(ix(a.getBoundingClientRect(),c.getBoundingClientRect())>4)out.push(tag+' overlap '+nm(a)+' / '+nm(c));}};
   const m=magPages(),ns=m.P.length>>1;CAT.sel=null;CAT.mu=null;CAT.ni=null;renderCatalog();for(let n=0;n<ns;n++){magGo(n);document.querySelectorAll('#mag .turn').forEach(e=>e.classList.remove('turn'));check('spread'+n);}
   for(const t of ['sofa','armchair','lamp','bed']){ACT.csel(t);check('detail-'+t);ACT.cback();}
