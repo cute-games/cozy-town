@@ -3578,3 +3578,6 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
  .mag{margin-top:36px}
  .mag .mg-quiz .mgHd{display:flex;position:absolute;top:11px;left:62px;right:13px;font-size:15px;line-height:1.15;height:24px}
 }
+.mag .mgQr{grid-template-columns:minmax(64px,.85fr) repeat(4,minmax(44px,1fr))}
+@media (max-height:500px){.mag .mgPg.mg-quiz:not([hidden]){padding-right:17px}}
+.mag .mgQlabel{overflow-wrap:anywhere}

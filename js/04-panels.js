@@ -544,7 +544,7 @@ function magPinned(hd){const m=magPages(),L=magPins();   /* the pins as a list, 
 const MAG_QZ=[
   ['Mood','Cosy','Bright','Calm','Silly'],['Size','Tiny','Small','Big','Huge'],
   ['Pass the time','Read','Play','Make','Rest'],['Colour','Pink','Blue','Green','Gold'],
-  ['Favourite spot','Window','Corner','Garden','Centre'],['With friends','Chat','Share','Show','Nap']
+  ['Favourite place','Window','Corner','Garden','Centre'],['With friends','Chat','Share','Show','Nap']
 ];
 const MAG_QUIZ_PIECES={sofa:'022303',beanbag:'011013',armchair:'010013',teddy:'303003',floorlamp:'110110',discofloor:'331331',tablelamp:'200310',toytrain:'311132',monstera:'212220',easel:'122012',picnictable:'232221',bed:'233113',rug:'123030',shelf:'220101',piano:'322332',coffeetable:'021301'};
 function magQuizPicks(A){return Object.entries(MAG_QUIZ_PIECES).filter(([t])=>FURN[t]&&BUY_FURN.includes(t)).map(([t,s])=>[t,[...s].reduce((d,v,i)=>d+(+v!==A[i]),0),hashStr(A.join('')+t)]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).slice(0,3).map(x=>x[0]);}
