@@ -3357,3 +3357,10 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgAct{display:flex;align-items:center;justify-content:center;gap:3px}
 .mag .mgAct .mgMark,.mag .mgMain>.mgMark{width:24px;height:24px;flex:none}
 .mag .mgDet .sYours .mgYours{font-size:15px;line-height:1;border-radius:20px;padding:2px 6px}
+.mgDet .sGoes .mgGoesI{background:var(--card);border:2px solid var(--ln);border-radius:12px}
+.mgDet .sGoes .mgGoesI:hover{border-color:var(--pink)}
+@media (max-height:500px){
+  .mgDet .sCols .mgCols{display:grid;grid-template-columns:repeat(3,44px);gap:4px 8px;justify-content:start}
+  .mgDet .sCols .mgCols:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-template-columns:repeat(4,44px)}
+  .mgDet .sGoes{flex:1 1 44px;min-height:44px;height:auto!important;max-height:62px}
+}
