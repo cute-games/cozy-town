@@ -3559,3 +3559,6 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 }
 .mag .mgCoverPicks{margin:auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .mag .mgCoverPicks img{aspect-ratio:1;border:2px solid var(--ln);border-radius:11px;background:var(--pic)}
+.mag svg.mgArt{stroke:#69476d;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.mag .mgHeart:not(.on) .mgArt{opacity:.68}
+.mag .mgHeart.on .mgArt{opacity:1}

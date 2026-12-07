@@ -495,7 +495,7 @@ function magPage(pg,n,sec){const hd=t=>n%2?'':`<div class="mgHd">${t}</div>`,no=
   if(pg.k==='board')return magBoard(hd)+no;
   if(pg.k==='pinned')return magPinned(hd)+no;
   if(pg.k==='spot')return magSpot(pg.h,hd)+no;
-  if(pg.k==='back')return`<div class="mgBackC2">${magIcon('place')}</div>`;
+  if(pg.k==='back')return`<div class="mgBackC2">${magIcon('outside')}</div>`;
   if(pg.k==='plan'||pg.k==='planl')return magPlan(pg.k==='planl',hd)+no;
   if(pg.k==='letter')return magLetter(pg.h,n,hd)+no;
   if(pg.k==='quiz'||pg.k==='quizr')return magQuiz(pg.k==='quizr',n,hd)+no;
@@ -561,7 +561,7 @@ function magGoes(t){const sec=magSecOf(t),L=BUY_FURN.filter(k=>FURN[k]&&magSecOf
 const magSecOf=t=>{const c=shopCats().find(c=>c[3].includes(t));return c?c[0]:'mine';};
 function magOwned(){const o=new Map(),col=it=>{const F=FURN[furnOf(it)];return it.sh?null:it.c||(F&&F.cols&&F.cols[0])||null;};S.home.store.forEach((it,i)=>{const t=furnOf(it);if(!o.has(t))o.set(t,{c:col(it),i});});for(const it of S.home.items){const t=furnOf(it);if(!o.has(t))o.set(t,{c:col(it),i:-1});}return o;}   /* pieces you have: their colour, and one waiting in My stuff (i) */
 /* the feature spread: the big picture on the left page; on the right the name, the price, the colours with their label, the big action, then Sell / Back */
-const magHeart=(t,own)=>t&&!own?`<button class="mgHeart pic${S.home.dream===t?' on':''}" data-a="mdream:${t}" aria-label="Dream pick"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button>`:'';
+const magHeart=(t,own)=>t&&!own?`<button class="mgHeart pic${S.home.dream===t?' on':''}" data-a="mdream:${t}" aria-label="Dream pick">${magIcon('quiz')}</button>`:'';
 function magFeature(o){const pn=2*CAT.pg,dr=o.t&&!o.ownAny&&S.home.dream===o.t;   /* the insert: the same rows in the same places on every detail page */
   return`<div class="mgDet"><div class="mgPg L"><div class="mgDetPic">${o.pic}${o.own?`<span class="mgOwnedPic" role="img" aria-label="Owned">${magIcon('tick')}</span>`:''}${dr?MAG_NOTE:''}${magHeart(o.t,o.ownAny)}</div>${magFooter(pn)}</div><div class="mgPg R">
     <div class="sl sHead"><button class="mgBackC" data-a="cback" aria-label="Back">‹</button><div class="mgHT"><div class="mgHd"><span class="tt">${o.title}</span></div></div></div>
@@ -581,11 +581,25 @@ function magDetail(){
     more:o?`<button class="btn white" data-a="cbuy" aria-label="Buy for ${F.p} coins" ${poor?'disabled':''}>${magIcon('buy')}${magCoin(F.p)}</button>`+(o.i>=0?sellBtn(S.home.store[o.i],'csell:','data-a',o.i):''):''});}
 function openCatalog(tab){if(tab==='mine'||tab==='room'){const m=magPages();const c=m.sec.find(x=>x.id===tab);if(c)CAT.pg=c.p>>1;}else if(CAT.pg==null)CAT.pg=0;
   CAT.tab='buy';CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.qz=[];CAT.qgo=0;HP.pick=houseCol();renderCatalog();}
-const MAG_ACT={paint:'M4 10h16l-2 11H6z M7 10V7a5 5 0 0 1 10 0v3 M4 10h16',match:'M3 13v-3h10v3m-10 0H2v6h12v-6h-1m-9 6v2m8-2v2m4-10 2-7h3l2 7z m-3 0v9m-3 0h6',place:'M2 11l10-9 10 9 M5 10v11h14V10 M9 15h6m-2-2 2 2-2 2',buy:'M2 3h3l3 12h11l3-9H6 M9 20h1m8 0h1',sell:'M4 13h16v8H4z M12 2v8m-4-4 4 4 4-4 M8 17h8',tick:'M4 13l5 5L20 6'};
-const magIcon=id=>`<svg class="mgMark" viewBox="0 0 24 24" aria-hidden="true"><path d="${MAG_ACT[id]}"/></svg>`;
-const MAG_MARK={toc:'M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3z M12 7v14 M6 9h3m-3 4h3m6-4h3m-3 4h3',new:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',seat:'M4 13V9q0-2 2-2h12q2 0 2 2v4 M4 11H2v7h20v-7h-2v4H4z M5 18v2m14-2v2',table:'M2 7h20v4H2z M5 11v9m14-9v9 M8 11l-2 4m10-4 2 4',bed:'M3 19V5m18 14v-7H3m0 4h18 M5 12V8h5v4m0-4h8q3 0 3 4',store:'M4 3h16v18H4z M4 12h16 M8 5v5m4-5v5m4 4v5m-4-5v5',kitchen:'M5 3h14v18H5z M5 10h14m-11-4v2m0 5v4',bath:'M2 11h20l-2 6q-1 2-4 2H8q-3 0-4-2z M6 20l-1 2m13-2 1 2M5 11V5q0-3 4-2v2',lamp:'M5 12l3-9h8l3 9z M12 12v9m-5 0h10m0-8v4',rug:'M4 6h16v12H4z M2 7v2m0 2v2m0 2v2m20-10v2m0 2v2m0 2v2 M8 12l4-3 4 3-4 3z',plant:'M8 16h8l-1 6H9z M12 16V9M12 12Q2 12 4 4q8-1 8 8 M12 9q0-7 8-7 0 7-8 7',play:'M6 8a3 3 0 1 1 2-5m8 0a3 3 0 1 1 2 5 M12 4a6 5 0 1 1 0 10 6 5 0 1 1 0-10z M8 14l-2 3q0 4 6 4t6-4l-2-3 M10 8h.1m3.9 0h.1M11 11h2',decor:'M9 10h6l-1 4q5 3 3 8H7q-2-5 3-8z M12 10V4m0 0 4-2m-4 3L8 3',pet:'M4 14q-4 1-2 5 10 4 20 0 2-4-2-5z M5 14q0-6 7-6t7 6 M8 5h.1m3.9-2h.1m3.9 2h.1',garden:'M2 10q8-12 20 0z M12 10v10m-5 1h10 M7 10l5-8 5 8',quiz:'M12 21L3 13C-2 7 6 1 12 8c6-7 14-1 9 5z',letters:'M2 5h20v14H2z M2 6l10 8L22 6',plan:'M3 3h18v18H3z M12 3v10H3m9 0h9m-5 0v8',room:'M3 3h14v8H3z M17 7h4v8h-9v7',outside:'M2 11l10-9 10 9 M5 9v12h14V9 M10 21v-7h4v7',mine:'M2 8l3-5h14l3 5v12H2z M2 8h20m-13 4h6',board:'M4 3h16v18H4z M12 6v11m-4-7h8l-1 4H9z',poster:'M3 4h18v16H3z M4 17l5-6 4 4 3-3 4 5 M15 8h2',spot:'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M15 15l6 6'};
-const MAG_PICS={seat:'sofa',table:'table',bed:'bed',store:'shelf',kitchen:'fridge',bath:'bath',lamp:'floorlamp',rug:'rug',plant:'monstera',play:'teddy',decor:'bigvase',pet:'petbed',garden:'parasol',poster:'poster',new:'gift'};
-const magMark=id=>id==='mine'?'<svg class="mgMark mgStuffMark" viewBox="0 0 32 32" aria-hidden="true"><path fill="#b995ed" d="M6 17v-6h10v6z"/><path fill="#8ae0ae" d="M18 17V8l3 2 3-2v9z"/><path fill="#f3bd76" d="M3 16h26l-3 12H6z"/><path fill="none" d="M12 21h8"/></svg>':FURN[MAG_PICS[id]]?magImg(MAG_PICS[id],shopCol(MAG_PICS[id]),'mgMark'):`<svg class="mgMark mgFriendly" viewBox="0 0 24 24" aria-hidden="true"><path d="${MAG_MARK[id]}"/></svg>`;
+const MAG_ART={
+  toc:'<path fill="#fff3c9" d="M3 5q5-2 9 2 4-4 9-2v14q-5-2-9 2-4-4-9-2z"/><path fill="none" d="M12 7v14M6 9h3m-3 4h3m6-4h3m-3 4h3"/>',
+  new:'<path fill="#ffd45c" d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path stroke="#fff9cd" d="m8 10 3-1 1-3"/>',
+  quiz:'<path fill="#ff83ab" d="M12 21 4 14C-2 9 4 1 10 5l2 2 2-2c6-4 12 4 6 9z"/><path fill="none" stroke="#fff4e8" d="M5 10q0-3 3-3"/>',
+  letters:'<rect x="2" y="5" width="20" height="14" rx="3" fill="#ffdab1"/><path fill="#ffa8ba" d="m3 7 9 7 9-7"/>',
+  plan:'<rect x="3" y="3" width="18" height="18" rx="3" fill="#aee1fb"/><path fill="#fff4cb" d="M12 3v18M3 12h18"/><path stroke="#eaf9ff" d="m6 11 4-5m4 10 3-3"/>',
+  room:'<rect x="2" y="3" width="15" height="8" rx="3" fill="#d2a4f6"/><path fill="none" d="M17 7h4v8h-9v5"/><path stroke="#f59d76" stroke-width="4" d="M12 17v4"/>',
+  outside:'<path fill="#fed8a9" d="M5 10h14v11H5z"/><path fill="#eb83aa" d="m2 11 10-9 10 9z"/><rect x="10" y="13" width="5" height="8" rx="1" fill="#a5dfb9"/>',
+  board:'<rect x="3" y="3" width="18" height="18" rx="3" fill="#efc693"/><path fill="#ffe391" d="M7 14l2-6h6l2 6z"/><path d="M12 14v4m-3 0h6"/>',
+  spot:'<circle cx="10" cy="10" r="6" fill="#aee1fb"/><path stroke="#ef9b76" stroke-width="4" d="m15 15 6 6"/><path fill="none" stroke="#fff" d="M7 9q0-2 2-2"/>',
+  mine:'<path fill="#c69eed" d="M4 13V6h8v7z"/><path fill="#8ae0ae" d="M13 13V3l3 2 3-2v10z"/><path fill="#f3bd76" d="M2 12h20l-3 9H5z"/><path fill="none" d="M9 16h6"/>',
+  buy:'<path fill="#82d8b8" d="M4 7h16l2 14H2z"/><path fill="none" d="M8 9V6a4 4 0 0 1 8 0v3"/><circle cx="13" cy="15" r="3" fill="#ffd46a"/>',
+  paint:'<path fill="#ffa0bc" d="M4 9h16l-2 12H6z"/><path fill="none" d="M7 9V7a5 5 0 0 1 10 0v2"/><ellipse cx="12" cy="9" rx="8" ry="3" fill="#fff0bd"/><path fill="#ffa0bc" d="M12 10v4q2 2 3-1v-3"/>',
+  match:'<path fill="#ffd674" d="m9 2 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path fill="#c8a9fa" d="m18 11 1 4 4 1-4 1-1 5-2-5-4-1 4-1z"/>',
+  tick:'<circle cx="12" cy="12" r="9" fill="#94dfb0"/><path fill="none" d="m7 12 3 3 6-7"/>'
+};
+const magIcon=id=>`<svg class="mgMark mgArt" viewBox="0 0 24 24" aria-hidden="true">${MAG_ART[id]}</svg>`;
+const MAG_PICS={seat:'sofa',table:'table',bed:'bed',store:'shelf',kitchen:'fridge',bath:'bath',lamp:'floorlamp',rug:'rug',plant:'monstera',play:'teddy',decor:'bigvase',pet:'petbed',garden:'parasol',poster:'poster'};
+const magMark=id=>MAG_PICS[id]?magImg(MAG_PICS[id],shopCol(MAG_PICS[id]),'mgMark'):magIcon(id);
 const MAG_GROUPS=[
   ['Seats & tables','#f47d8b',['new','seat','table'],'seat'],
   ['Beds & storage','#73b7f4',['bed','store'],'bed'],
