@@ -84,20 +84,21 @@ function openPet(p){PT=p;p.face=Math.atan2(P.x-p.x,P.z-p.z);p.g.rotation.y=p.fac
 function petLook(p){const c=boxOf($('card'));if(!c||P.sit||P.ride||CUT)return;const v=new THREE.Vector3(p.x,.35,p.z).project(camera),W=innerWidth,H=innerHeight,sx=(v.x+1)/2*W,sy=(1-v.y)/2*H;
   if(v.z<1&&sx>W*.1&&sx<W*.9&&sy>H*.12&&sy<c.top-20)return;
   const dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);if(d<.25)return;const f=Math.tan(camera.fov*Math.PI/360),yT=Math.max(H*.22,c.top*.55),a=Math.atan((1-2*yT/H)*f);
-  p.lk0=P.pitch;P.yaw=Math.atan2(-dx,-dz);P.pitch=clamp(Math.atan2(.35-1.5,d)-a,-1.2,.3);}
+  if(p.lk0==null)p.lk0=P.pitch;P.yaw=Math.atan2(-dx,-dz);P.pitch=clamp(Math.atan2(.35-1.5,d)-a,-1.2,.3);}
 function petBye(){if(PT&&PT.lk0!=null){if(!CUT&&!P.sit)P.pitch=PT.lk0;PT.lk0=null;}PT=null;}
-function renderPet(msg){const p=PT,d=p.d,h=Math.round(d.happy/20);
+const petFeedItem=fav=>[fav,'treat',...PET_FOODS].find(k=>S.bag[k]>0),petToyItem=fav=>S.bag[fav]?fav:['ball','yarn','squeaky','frisbee','mouse'].find(k=>S.bag[k]);
+function renderPet(msg){const p=PT,d=p.d,h=Math.round(d.happy/20),food=petFood(petKind(d)),toy=PET_TOY[petKind(d)]||PET_TOY[d.type];
   openPanel(`<div class="who" style="--c:${d.col}">${PET_TYPES[petKind(d)].icon} ${esc(d.name)}</div><div class="hearts">${hearts(clamp(h,0,5))}</div>
     <p class="line">${esc(msg||(d.happy>70?d.name+' is super happy!':d.happy>35?d.name+' wags happily at you.':d.name+' looks a little lonely. Some love would help!'))}</p>
-    <div class="row"><button class="btn mint" data-a="ppet">💗 Pet</button>${(()=>{const n=PET_FOODS.reduce((s,k)=>s+(S.bag[k]||0),0);return`<button class="btn butter" data-a="pfeed">${PET_ITEMS[petFood(petKind(d))].i} Feed${n?' ('+n+')':''}</button>`;})()}
-    <button class="btn sky" data-a="pplay">${PET_ITEMS[(PET_TOY[petKind(d)]||PET_TOY[d.type])].i} Play</button><button class="btn coral" data-a="pdress">🎀 Dress up</button><button class="btn lilac" data-a="pstay">${d.stay?'🐾 Follow me':'🏠 Stay here'}</button>${S.pets.length>PET_FOLLOW?'<button class="btn sky" data-a="mypets">🐾 My pets</button>':''}<button class="btn white" data-a="close">Bye!</button></div><p class="note trk">🎩 ${trLine(d)}</p>`,{bottom:true,onClose:petBye});}
+    <div class="row"><button class="btn mint" data-a="ppet">💗 Pet</button>${(()=>{const n=PET_FOODS.reduce((s,k)=>s+(S.bag[k]||0),0);return`<button class="btn butter" data-a="pfeed">${PET_ITEMS[petFeedItem(food)||food].i} Feed${n?' ('+n+')':''}</button>`;})()}
+    <button class="btn sky" data-a="pplay">${PET_ITEMS[petToyItem(toy)||toy].i} Play</button><button class="btn coral" data-a="pdress">🎀 Dress up</button><button class="btn lilac" data-a="pstay">${d.stay?'🐾 Follow me':'🏠 Stay here'}</button>${S.pets.length>PET_FOLLOW?'<button class="btn sky" data-a="mypets">🐾 My pets</button>':''}<button class="btn white" data-a="close">Bye!</button></div><p class="note trk">🎩 ${trLine(d)}</p>${d.sick?`<p class="note">🤧 ${esc(d.name)} feels sick. <button class="btn sky" data-a="phapp:vet">🩺 Vet</button></p>`:''}`,{bottom:true,onClose:petBye});}
 ACT.ppet=()=>{const d=PT.d;d.happy=Math.min(100,d.happy+10);if(!PT.nap)petMove(PT,'pet.happyDance');qEvent('pet');if(cool('pet'+d.id,3))addXP('pets',2);SFX.pet();floatText('💗',PT.x,1.1,PT.z,{h:.55});renderPet(pick([d.name+' loves that!',d.name+' wiggles happily!','So soft!']));change();};
-ACT.pfeed=()=>{const p=PT,d=p.d,fav=petFood(petKind(d)),k=[fav,'treat',...PET_FOODS].find(f=>S.bag[f]>0);   /* 🥩 its own group's food first, then a treat, then any food (stage 2: every pet eats every food) */
+ACT.pfeed=()=>{const p=PT,d=p.d,fav=petFood(petKind(d)),k=petFeedItem(fav);   /* 🥩 its own group's food first, then a treat, then any food (stage 2: every pet eats every food) */
   if(!k){SFX.no();renderPet('No food in your bag. Ms. Paws sells meat, fish, fruit & veggies.');return;}
   const love=k===fav;S.bag[k]--;d.happy=Math.min(100,d.happy+(love?40:30));qEvent('pet');qEvent('feed');addXP('pets',3);petCare();SFX.eat();floatText(love?PET_ITEMS[k].i:'😋',p.x,1.1,p.z,{h:.55});
   if(!p.nap)petMove(p,'pet.takeFood',null,love?'pet.happyDance':null);   /* takes it from your hand; its favourite food: a happy dance after */
   renderPet(love?d.name+' LOVES '+PET_ITEMS[k].n.toLowerCase()+'! Yum yum!':'Munch munch! '+d.name+' loved it!');change();};
-ACT.pplay=()=>{const d=PT.d,fav=(PET_TOY[petKind(d)]||PET_TOY[d.type]),toy=S.bag[fav]?fav:['ball','yarn','squeaky','frisbee','mouse'].find(k=>S.bag[k]);if(!toy){SFX.no();renderPet('You need a toy! The pet shop has '+PET_ITEMS[fav].i+' '+PET_ITEMS[fav].n.toLowerCase()+'s.');return;}
+ACT.pplay=()=>{const d=PT.d,fav=(PET_TOY[petKind(d)]||PET_TOY[d.type]),toy=petToyItem(fav);if(!toy){SFX.no();renderPet('You need a toy! The pet shop has '+PET_ITEMS[fav].i+' '+PET_ITEMS[fav].n.toLowerCase()+'s.');return;}
   petCare();if(!PT.nap)petMove(PT,toy===fav?'pet.veryHappy':'pet.happyDance');
   if(toy===fav){d.happy=Math.min(100,d.happy+30);if(TOY_MV[petKind(d)])petMove(PT,TOY_MV[petKind(d)]);SFX[PET_TYPES[petKind(d)].snd]();floatText(PET_ITEMS[toy].i,PT.x,1.2,PT.z,{h:.55});qEvent('pet');qEvent('play');addXP('pets',3);renderPet(d.name+' LOVES the '+PET_ITEMS[toy].n.toLowerCase()+'! So much fun!');change();return;}
   d.happy=Math.min(100,d.happy+20);qEvent('pet');qEvent('play');addXP('pets',3);SFX[PET_TYPES[petKind(d)].snd]();floatText(PET_ITEMS[toy].i,PT.x,1.2,PT.z,{h:.55});renderPet(d.name+' plays with the '+PET_ITEMS[toy].n.toLowerCase()+'!');change();};
@@ -109,12 +110,16 @@ ACT.pdress=msg=>{const p=PT;if(!p)return;const d=p.d,o=petOutfit(d),own=Object.k
     <p class="line">${typeof msg==='string'&&msg?esc(msg):st>=5?esc(d.name)+' looks AMAZING! ✨':'What should '+esc(d.name)+' wear? Fill all 4 spots!'}</p>
     <div class="slots">${slots}</div><p class="pstyle">Style ${starRow(st)}</p>
     ${own.length?`<div class="row">${own.map(k=>`<button class="btn lilac" data-a="pwear:${k}">${ACCS[k].i} ${ACCS[k].n}${S.bag[k]>1?' ×'+S.bag[k]:''}</button>`).join('')}</div>`:'<p class="note">The 🐾 Pet Shop sells hats, crowns, bow ties, glasses, capes and wings!</p>'}
-    <div class="row"><button class="btn white" data-a="pback">Back</button></div>`,{bottom:true,onClose:petBye});};
-ACT.pwear=k=>{const p=PT;if(!p||!S.bag[k]||!ACCS[k])return;const d=p.d,o=petOutfit(d),sl=ACCS[k].s;if(o[sl])S.bag[o[sl]]=(S.bag[o[sl]]||0)+1;S.bag[k]--;o[sl]=k;rebuildPet(p);SFX.pet();floatText('✨',p.x,1.1,p.z,{h:.55});qEvent('dress');
+    <div class="row"><button class="btn white" data-a="pback">Back</button></div>`,{bottom:!pdressSide(),side:pdressSide(),cls:'pdress',onClose:petBye});};
+const pdressSide=()=>innerHeight<=500&&innerWidth>innerHeight;
+function pdressLook(p){if(P.sit||P.ride||CUT)return 0;const c=boxOf($('card'));if(!c)return 0;const v=new THREE.Vector3();if(p.m.head)p.m.head.getWorldPosition(v);else v.set(p.x,p.g.position.y+petTagY(petKind(p.d))*.8,p.z);
+  const dx=v.x-P.x,dz=v.z-P.z;if(p.lk0==null)p.lk0=P.pitch;P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2(v.y+.14-camera.position.y,Math.hypot(dx,dz));
+  return (1-c.left/innerWidth)*camera.getFilmWidth()*camera.aspect*Math.tan(camera.fov*Math.PI/360);}   /* aim at the hat, then shift the lens so it is centred in the open part of the screen */
+ACT.pwear=k=>{const p=PT;if(!p||!S.bag[k]||!ACCS[k])return;const d=p.d,o=petOutfit(d),sl=ACCS[k].s;if(o[sl])S.bag[o[sl]]=(S.bag[o[sl]]||0)+1;S.bag[k]--;o[sl]=k;addOutfit(p.m,d);SFX.pet();floatText('✨',p.x,1.1,p.z,{h:.55});qEvent('dress');
   change();ACT.pdress(d.name+' looks so cute in the '+ACCS[k].n.toLowerCase()+'!');};
 ACT.poff=sl=>{const p=PT;if(!p)return;const d=p.d,o=petOutfit(d);const list=sl?[sl]:PSLOTS.map(x=>x[0]);let any=false;for(const x of list)if(o[x]){S.bag[o[x]]=(S.bag[o[x]]||0)+1;delete o[x];any=true;}
-  if(!any)return;rebuildPet(p);SFX.pop();change();ACT.pdress('Taken off!');};
-ACT.pback=()=>renderPet();
+  if(!any)return;addOutfit(p.m,d);SFX.pop();change();ACT.pdress('Taken off!');};
+ACT.pback=()=>{renderPet();petLook(PT);};
 ACT.pstay=()=>{const p=PT,d=p.d;if(d.stay&&petFollowers()>=PET_FOLLOW){SFX.no();renderPet(`${PET_FOLLOW} pets follow you already! Send one home in 🐾 My pets, then ${d.name} can come along.`);return;}d.stay=!d.stay;delete d.home;p.far=0;if(d.stay){[d.sx,d.sz]=toSave(p.loc,p.x,p.z);renderPet(d.name+' will stay here and wait for you.');}else renderPet(d.name+' will follow you!');change();};
 
 /* adopting */
@@ -127,12 +132,14 @@ function renderAdopt(){const T=PET_TYPES[AD.type];
   openPanel(`<div class="hd"><h2>${T.icon} Adopt ${anA(T.name)}</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div>${shutNote('pets')}
     <p class="note">Pick a color</p><div class="swrow">${T.cols.map(c=>`<button class="sw ${c===AD.col?'on':''}" style="background:${c}" data-a="acol:${c}" aria-label="Color"></button>`).join('')}</div>
     <p class="note">Give your ${T.name} a name</p><input class="inp" id="petName" maxlength="14" value="${esc(AD.name)}" autocomplete="off">
-    <div class="row"><button class="btn mint" data-a="adopt" ${S.coins<adoptCost(AD.type)?'disabled':''}>💗 Adopt for ${adoptCost(AD.type)} 🪙</button></div>${S.coins<adoptCost(AD.type)?`<p class="note">You need ${adoptCost(AD.type)} 🪙. ${earnTip()}</p>`:''}`);}
+    <div class="row"><button class="btn mint" data-a="adopt" ${S.coins<adoptCost(AD.type)||!shopOpen('pets')?'disabled':''}>💗 Adopt for ${adoptCost(AD.type)} 🪙</button></div>${S.coins<adoptCost(AD.type)?`<p class="note">You need ${adoptCost(AD.type)} 🪙. ${earnTip()}</p>`:''}`);}
 const adoptCost=t=>PET_TYPES[t]&&PET_TYPES[t].big?400:ADOPT_COST;   /* (economy-pfu-prices: monkey, seal, bear, snake 400) */
-ACT.acol=c=>{AD.name=($('petName').value||AD.name);AD.col=c;renderAdopt();};
+ACT.acol=c=>{const v=$('petName').value;AD.name=(v||AD.name);AD.col=c;renderAdopt();$('petName').value=v;};   /* (hunt r54 C01) a cleared name stays cleared; Adopt still falls back to the suggestion */
 /* 🐾 a spot in front of you, a little to the side, with room for a pet (not inside a pen or a shelf) */
-function petSpot(){for(const d of [1.7,1.4,1.1])for(const a of [.35,-.35,.7,-.7]){const x=P.x-Math.sin(P.yaw+a)*d,z=P.z-Math.cos(P.yaw+a)*d,q=collideXZ(x,z,.3,CUR);if(Math.hypot(q[0]-x,q[1]-z)<.02)return q;}
-  for(const a of [1.2,-1.2,1.6,-1.6,2.2,-2.2]){const x=P.x-Math.sin(P.yaw+a)*1.2,z=P.z-Math.cos(P.yaw+a)*1.2,q=collideXZ(x,z,.3,CUR);if(Math.hypot(q[0]-x,q[1]-z)<.02)return q;}   /* no room in front (right at a pen): beside you */
+function petSpot(){const c=P.cy||0,ok=(q,x,z)=>{if(Math.hypot(q[0]-x,q[1]-z)>=.02)return false;if(!CUR.psh)return true;const h=psSupport(q[0]-CUR.ox,q[1]-CUR.oz,c);return h!==null&&Math.abs(h-c)<.3;};   /* (hunt r51 B01) Pet Shop: only a spot on your own floor, never over the atrium */
+  for(const d of [1.7,1.4,1.1])for(const a of [.35,-.35,.7,-.7]){const x=P.x-Math.sin(P.yaw+a)*d,z=P.z-Math.cos(P.yaw+a)*d,q=collideXZ(x,z,.3,CUR);if(ok(q,x,z))return q;}
+  for(const a of [1.2,-1.2,1.6,-1.6,2.2,-2.2]){const x=P.x-Math.sin(P.yaw+a)*1.2,z=P.z-Math.cos(P.yaw+a)*1.2,q=collideXZ(x,z,.3,CUR);if(ok(q,x,z))return q;}   /* no room in front (right at a pen): beside you */
+  if(CUR.psh)return [P.x,P.z];
   return collideXZ(P.x+Math.sin(P.yaw)*1.2,P.z+Math.cos(P.yaw)*1.2,.3,CUR);}
 ACT.adopt=()=>{if(shutBuy('pets')||S.pets.length>=PET_MAX)return;if(PET_TYPES[AD.type].big&&bigLock(AD.type)){bigPaws(AD.type);return;}const nm=($('petName').value||'').trim().slice(0,14)||AD.name,cost=adoptCost(AD.type);if(S.coins<cost)return;S.coins-=cost;
   const T=PET_TYPES[AD.type],[nx,nz]=petSpot(),full=petFollowers()>=PET_FOLLOW,d={id:uid(),type:T.base||AD.type,col:AD.col,name:nm,happy:80,stay:false,loc:CUR.id,x:nx,z:nz,sx:0,sz:0,sick:0,sad:0,tr:1,tp:0};   /* (sick, sad, tr, tp: save version 2, see saveMigrate) */if(T.base)d.kind=AD.type;S.pets.push(d);const pa=addPetActor(d);pa.cy=P.cy||0;   /* 🐾 saved as the old kind + the real kind */
@@ -256,7 +263,7 @@ function shopBhomeTiles(){return BHOME_IDS.map(id=>{const H=BHOME[id],own=S.yard
 function shopSellTiles(){const f=S.farm||{},e=f.eggs|0,m=f.milk|0,T=[];
   if(e)T.push(shopTile({a:'fsell1:eggs',cls:'sell',i:'🥚',n:'Farm eggs',sr:`Farm eggs × ${e}`,have:'×'+e,pr:`Sell · ${e*FARM_PAY} 🪙`}));
   if(m)T.push(shopTile({a:'fsell1:milk',cls:'sell',i:'🥛',n:'Farm milk',sr:`Farm milk × ${m}`,have:'×'+m,pr:`Sell · ${m*FARM_PAY} 🪙`}));return T;}
-ACT.fsell1=w=>{const f=S.farm||{},n=(w==='eggs'||w==='milk')?f[w]|0:0;if(!n)return;f[w]=0;S.coins+=n*FARM_PAY;SFX.coin();change();toast('🧺 Sold! +'+n*FARM_PAY+' 🪙',2.4);
+ACT.fsell1=w=>{if(shutBuy('market'))return;const f=S.farm||{},n=(w==='eggs'||w==='milk')?f[w]|0:0;if(!n)return;f[w]=0;S.coins+=n*FARM_PAY;SFX.coin();change();toast('🧺 Sold! +'+n*FARM_PAY+' 🪙',2.4);
   const t=shopOn()&&$('card').querySelector(`[data-a="fsell1:${w}"]`);if(t){t.classList.add('sold');t.disabled=true;{const h=t.querySelector('.have');if(h)h.textContent='';}{const r=((f.eggs|0)+(f.milk|0))*FARM_PAY,sa=$('card').querySelector('[data-a="fsell"]');if(sa){if(r)sa.innerHTML=`Sell all · ${r} 🪙`;else sa.disabled=true;}}setTimeout(()=>{if(shopOn()&&SHOP==='market')openShop('market');},700);}else openShop(SHOP);};   /* (the tile says SOLD for a moment, then the shelf closes up) */
 /* the shop's tiles by kind: [[kind name, tiles, page class, page extra, keep when empty], ...]; anything without a kind goes to the last kind */
 function shopGroups(k){const sh=SHOPS[k],winter=k==='seeds'&&gardenWinter();
@@ -273,8 +280,10 @@ function shopGroups(k){const sh=SHOPS[k],winter=k==='seeds'&&gardenWinter();
   for(const g of out)g[1]=g[1].map((h,i)=>[/ lk[ "]/.test(h.slice(0,220))?1:0,i,h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);   /* (things you can buy first, locked ones after) */
   return out.filter(g=>g[1].length||g[4]);}
 function openShop(k){const sh=SHOPS[k],f=S.farm||{},tot=((f.eggs|0)+(f.milk|0))*FARM_PAY;if(!(SHUI.k===k&&shopOn()))SHUI.pick=null;SHOP=k;
+  if(k==='seeds')SHUI.ssn=gardenWinter();   /* (the season the seed shelves show: seedShopTick re-draws them when winter starts or ends; hunt r12 B03) */
   if(SHUI.pick&&FURN[SHUI.pick.t]){shopFrame(k,sh.title,[],{shut:k,tab:k==='pets'?'Furniture':SHOPUI_TAB1[k]||sh.title,tabs:SHOPUI_CATS[k]?SHOPUI_CATS[k].map(c=>c[0]):null,...shopPickView(k,SHUI.pick.t)});return;}
   shopFrame(k,sh.title,shopGroups(k),{shut:k,right:k==='market'&&tot?{tab:'Sell',html:`<button class="btn shAct" data-a="fsell">Sell all · ${tot} 🪙</button>`}:''});}
+function seedShopTick(){if(SHOP==='seeds'&&SHUI.k==='seeds'&&shopOn()&&SHUI.ssn!==gardenWinter())openShop('seeds');}   /* (an open seed shop follows the season; it stays on its page, no sound) */
 /* one piece of furniture and its colour versions: the big picture in the picked colour; the first swatch is today's colour (what you get),
    then one per New in! colour; Buy on the right of the footer (buy:… or nbuy:…, the same buttons as on the tiles) */
 function shopPickView(k,t){const F=FURN[t],V=shopVars(k,t);let sel=SHUI.pick.sel;if(sel!=='base'&&!V.some(x=>x.i===+sel))sel=SHUI.pick.sel='base';
@@ -692,14 +701,14 @@ function openBig(){SFX.talk();openPanel(`<div class="who" style="--c:#ffd45c">�
   return`<button class="btn ${l?'white':'mint'}" data-a="bigp:${k}">${BIGP[k][0]} ${l?'🔒 '+l[0]:'Ready!'}</button>`;}).join('')}<button class="btn white" data-a="close">Bye!</button></div>`,{bottom:true});}
 function bigPaws(k){const l=bigLock(k),K=KEEPERS.find(q=>q.name==='Ms. Paws');if(K)K.p.wave=1.2;SFX.talk();toast(`🐾 Ms. Paws: “${l?l[1]:`Everything is ready. A ${BIGP[k][1]} will love your home!`}”`,4);if(!l)openAdopt(k,PET_TYPES[k].cols[0]);}   /* (stage 4b: everything ready: the adoption card opens) */
 /* 💗 a friend's pet, 🩺 the vet booking (the pet brain, stage 2: js/03-game.js) */
-ACT.fpet=k=>{if(!FPT)return;const {a,q}=FPT;if(!MP.peers.has(a.peer)){closePanel();return;}PBR.pc={to:a.peer,i:q.i,nm:String(q.wn||'').slice(0,14),kd:q.kind,c:q.col,k:k==='y'?'y':'p',n:++PBR.pcN};if(q.pid)PBR.pc.id=q.pid;   /* the pet's own id when the owner sends one (hunt 18 C01) */   /* the pet's name goes too: the owner's follower list can change while the card is open (hunt 16 C01) */PBR.pcT=performance.now();
+ACT.fpet=k=>{if(!FPT)return;const {a,q:old}=FPT,q=a.pets?.find(p=>old.pid?p.pid===old.pid:p.i===old.i&&p.wn===old.wn&&p.kind===old.kind&&p.col===old.col);if(!MP.peers.has(a.peer)||!q?.g.visible){closePanel();toast('That pet has gone.');return;}PBR.pc={to:a.peer,i:q.i,nm:String(q.wn||'').slice(0,14),kd:q.kind,c:q.col,k:k==='y'?'y':'p',n:++PBR.pcN};if(q.pid)PBR.pc.id=q.pid;   /* the pet's own id when the owner sends one (hunt 18 C01) */   /* the pet's name goes too: the owner's follower list can change while the card is open (hunt 16 C01) */PBR.pcT=performance.now();
   if(cool('fpet'+a.peer,4))addXP('pets',1);SFX[k==='y'?PET_TYPES[q.kind].snd:'pet']();floatText(k==='y'?PET_ITEMS[PET_TOY[q.kind]||'ball'].i:'💗',q.x,1.1,q.z,{h:.55});
   renderFPet(k==='y'?q.nm+' plays with you! So much fun!':pick([q.nm+' loves that!',q.nm+' wiggles happily!','So soft!']));};
 ACT.vetbk=i=>{const k=String(i).split(','),sl=vetSlots(),s=k.length>1?sl.find(q=>q[0]===+k[0]&&q[1]===+k[1]):sl[+i],sick=vetSick();   /* (hunt 10, C02) the button books the time it shows; a time that has gone meanwhile is not swapped for the next one */
-  if(!s&&k.length>1){SFX.no();toast('🩺 That time has gone. Pick another one!',3);renderPhone();return;}if(!s||!sick.length||vetTaken(s[0],s[1]))return;S.vet.bk={d:s[0],h:s[1],ids:sick.map(d=>d.id)};SFX.ding();change();
+  if(!s&&k.length>1){SFX.no();toast('🩺 That time has gone. Pick another one!',3);renderPhone();return;}if(!s||!sick.length||VX){renderPhone();return;}if(vetTaken(s[0],s[1])){SFX.no();toast('🩺 A friend just took that time. Pick another one!',3);renderPhone();return;}S.vet.bk={d:s[0],h:s[1],ids:sick.map(d=>d.id)};SFX.ding();change();
   toast(`🩺 Nurse Penny: “Come back between ${clockStr(s[1])} and ${clockStr(s[1]+2)}. Dr. Rūta will see you!”`,4);renderPhone();};
 ACT.tank=k=>{if(!TK)return;const it=TK.it,F=FURN.snaketank;let c=it.c;if(k==='off'){if(c!=='#5a5f72')it.lc=c;c='#5a5f72';}else if(k==='on')c=it.lc&&it.lc!=='#5a5f72'?it.lc:F.cols[0];else c=F.cols[+k]||c;
   if(c===it.c){SFX.click();return;}it.c=c;removeHomeItem(it.u);TK=addHomeItem(it);SFX.click();change();renderTank();};
 ACT.vdesk=k=>vetDesk(k);ACT.bigp=k=>bigPaws(k);
-ACT.vetx=()=>{S.vet.bk=null;SFX.tap();change();renderPhone();};
+ACT.vetx=()=>{if(VX)return;S.vet.bk=null;SFX.tap();change();renderPhone();};
 shopWrapActs();   /* (UI SHOPS, 6 Dec: after every shop action above is defined) */

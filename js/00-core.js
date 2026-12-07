@@ -423,7 +423,7 @@ function place(g,m,o,x,y,z){m.position.set(x,y,z);if(o.rx)m.rotation.x=o.rx;if(o
 function hull(g,geo,m,o){const h=new THREE.Mesh(geo,o.olMat||OL);h.position.copy(m.position);h.rotation.copy(m.rotation);h.scale.copy(m.scale);g.add(h);return h;}
 function box(g,w,h,d,c,x=0,y=0,z=0,o={}){const m=place(g,new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.BoxGeometry(w+2*t,h+2*t,d+2*t),m,o);}if(o.cap)snowRoof(m,o.cap,g,o.capDrop);return m;}
 function cyl(g,rt,rb,h,c,x=0,y=0,z=0,o={}){const n=o.seg||14;const m=place(g,new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.CylinderGeometry(rt+t,rb+t,h+2*t,n),m,o);}if(o.cap)snowRoof(m,o.cap);return m;}
-function sph(g,r,c,x=0,y=0,z=0,o={}){const a=o.ws||14,b=o.hs||10;const m=place(g,new THREE.Mesh(new THREE.SphereGeometry(r,a,b),o.mat||mat(c)),o,x,y,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.SphereGeometry(r+t,a,b),m,o);}return m;}
+function sph(g,r,c,x=0,y=0,z=0,o={}){const a=o.ws||14,b=o.hs||10,G=(q)=>o.top?new THREE.SphereGeometry(q,a,o.top,0,TAU,0,Math.PI*o.top/b):new THREE.SphereGeometry(q,a,b);const m=place(g,new THREE.Mesh(G(r),o.mat||mat(c)),o,x,y,z);if(o.top)m.userData.snowLow=-r;if(o.ol!==false){const t=o.ol||OT;hull(g,G(r+t),m,o);}return m;}   /* (o.top: only the top o.top rows of the hs rows, the same points as the whole ball; hunt lag 6 Dec: the far hills' buried halves. snowLow: winter snow still measured from the whole ball's bottom, hunt r42 B01) */
 function cone(g,r,h,c,x=0,y=0,z=0,o={}){const n=o.seg||12;const m=place(g,new THREE.Mesh(new THREE.ConeGeometry(r,h,n),o.mat||mat(c)),o,x,o.center?y:y+h/2,z);if(o.ol!==false){const t=o.ol||OT;hull(g,new THREE.ConeGeometry(r+t*1.6,h+t*3,n),m,o);}if(o.cap)snowRoof(m,o.cap);return m;}
 function flat(g,w,d,c,x,y,z,o={}){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),o.mat||mat(c));m.rotation.x=-Math.PI/2;if(o.ry)m.rotation.z=o.ry;m.position.set(x,y,z);g.add(m);return snowMark(m,o.snow);}
 function disc(g,r,c,x,y,z,o={}){const m=new THREE.Mesh(new THREE.CircleGeometry(r,o.seg||28),o.mat||mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);g.add(m);return snowMark(m,o.snow);}
@@ -436,7 +436,7 @@ function starOn(g,x,y,z,r,c){for(const ry of[0,Math.PI/2]){const m=new THREE.Mes
 function prism(g,len,base,height,c,x,y,z,o={}){const m=place(g,new THREE.Mesh(prismGeo(len,base,height),o.mat||mat(c)),o,x,y,z);if(o.ol!==false)hull(g,prismGeo(len,base,height,o.ol||OT),m,o);if(o.cap)snowRoof(m,o.cap);return m;}
 
 /* ---- merge all static meshes of a group into one mesh per material (few draw calls on iPad) ---- */
-function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();   /* frame: bake the shapes in that object's frame (the merged piece sits in root, moved back by the frame's offset: 24 Nov, the horse's joints look exactly as before) */
+function bake(root,shadow=true,chunk=0,frame=null,clip=0){const _v=new THREE.Vector3();   /* frame: bake the shapes in that object's frame (the merged piece sits in root, moved back by the frame's offset: 24 Nov, the horse's joints look exactly as before) */
   root.updateMatrixWorld(true);
   const inv=new THREE.Matrix4().copy((frame||root).matrixWorld).invert(),rel=frame?new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(frame.matrixWorld):null;
   const buckets=new Map(),kill=[];
@@ -460,7 +460,7 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
         else{
           if(!src.boundingBox)src.computeBoundingBox();
           const across=coat===SNOW_DECK,axis=across?'z':'y';
-          const low=src.boundingBox.min[axis],range=Math.max(.001,src.boundingBox.max[axis]-low);
+          const low=!across&&o.userData.snowLow!=null?o.userData.snowLow:src.boundingBox.min[axis],range=Math.max(.001,src.boundingBox.max[axis]-low);
           for(let i=0;i<n;i++)weights[i]=coat+.9*((across?p.getZ(i):p.getY(i))-low)/range;
         }
         g.setAttribute('snowCoat',new THREE.BufferAttribute(weights,1));
@@ -474,6 +474,9 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
   for(const o of kill){o.parent.remove(o);o.geometry.dispose();}
   const out=[];
   for(let {m,l,vc} of buckets.values()){
+    const spans=[];
+    if(clip&&!m.transparent&&!m.userData.snowCap){const cells=new Map();for(const g of l){g.computeBoundingBox();const b=g.boundingBox,k=Math.floor((b.min.z+b.max.z)/(2*clip))*100+Math.floor((b.min.x+b.max.x)/(2*clip));if(!cells.has(k))cells.set(k,[]);cells.get(k).push(g);}
+      l=[];let start=0;for(const k of [...cells.keys()].sort((a,b)=>a-b)){const box=new THREE.Box3(),items=cells.get(k);let end=start;for(const g of items){box.union(g.boundingBox);end+=g.attributes.position.count;l.push(g);}spans.push({box,start,end});start=end;}}
     let n=0;for(const g of l)n+=g.attributes.position.count;
     const seasonal=vc&&l.some(g=>g.attributes.snowCoat);
     const coat=seasonal?new Float32Array(n):null,lift=m.userData.snowCap?new Float32Array(n):null,lip=lift?new Float32Array(n):null;
@@ -487,11 +490,16 @@ function bake(root,shadow=true,chunk=0,frame=null){const _v=new THREE.Vector3();
     if(coat)geo.setAttribute('snowCoat',new THREE.BufferAttribute(coat,1));
     if(lift){geo.setAttribute('snowLift',new THREE.BufferAttribute(lift,1));geo.setAttribute('snowLip',new THREE.BufferAttribute(lip,1));geo.boundingSphere.radius+=.25;}
     const mesh=new THREE.Mesh(geo,m);const isOL=m.side===THREE.BackSide;if(rel)rel.decompose(mesh.position,mesh.quaternion,mesh.scale);
+    clipDrawRanges(mesh,spans);
     mesh.castShadow=shadow&&!isOL&&!m.transparent&&!m.userData.snowCap;mesh.receiveShadow=!isOL;root.add(mesh);out.push(mesh);
   }
   return out;
 }
 
+/* The camera gets a conservative range. Shadows and the next camera start with the whole mesh. */
+function clipDrawRanges(mesh,spans){if(spans.length<2)return;const geo=mesh.geometry,F=new THREE.Frustum(),M=new THREE.Matrix4(),n=geo.attributes.position.count;
+  mesh.onBeforeRender=(r,s,cam)=>{F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mesh.matrixWorld));let lo=n,hi=0;for(const q of spans)if(F.intersectsBox(q.box)){lo=Math.min(lo,q.start);hi=q.end;}geo.setDrawRange(lo,Math.max(0,hi-lo));};
+  mesh.onAfterRender=()=>geo.setDrawRange(0,Infinity);}
 /* ---- text: name tags, signs, floating numbers ---- */
 function rr(x,X,Y,W,H,R){R=Math.min(R,H/2,W/2);x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();}
 function textCanvas(text,o={}){

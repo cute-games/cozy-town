@@ -264,7 +264,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
   const cw=cv.clientWidth,ch=cv.clientHeight;if(cw<40||ch<40)return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cw*dpr),H=Math.round(ch*dpr);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
   if(cw!==MAPV.W||ch!==MAPV.H||dpr!==MAPV.dpr){const first=!MAPV.W;MAPV.W=cw;MAPV.H=ch;MAPV.dpr=dpr;MAPV.bv=null;if(first){mapHome(true);mapShow();}mapClampV();mapZui();}   /* opened: centred on you (and the way, if it is long) */
-  if(force)MAPV.lay=null;const x=cv.getContext('2d'),dark=mapDark(),key=dark+'|'+mapKey(),s=MAPV.s,k=s*dpr,v=[MAPV.cx-cw/2/s,MAPV.cz-ch/2/s,MAPV.cx+cw/2/s,MAPV.cz+ch/2/s];let b=MAPV.bv;
+  if(force)MAPV.lay=null;const x=cv.getContext('2d'),dark=mapDark(),key=dark+'|'+mapKey()+'|'+HOL.cur,s=MAPV.s,k=s*dpr,v=[MAPV.cx-cw/2/s,MAPV.cz-ch/2/s,MAPV.cx+cw/2/s,MAPV.cz+ch/2/s];let b=MAPV.bv;
   const pz=MAPV.g&&MAPV.g.n===2&&b&&s/b.s>.7&&s/b.s<1.45;   /* while pinching, the cache picture is stretched a little and painted again when the fingers let go */
   if(force||!b||b.key!==key||(b.s!==s&&!pz)||v[0]<b.x1||v[1]<b.z1||v[2]>b.x2||v[3]>b.z2){const m=MAP_M/s,B=MAPV.base||(MAPV.base=document.createElement('canvas')),bw=Math.round((cw+2*MAP_M)*dpr),bh=Math.round((ch+2*MAP_M)*dpr);
     b={x1:v[0]-m,z1:v[1]-m,x2:v[2]+m,z2:v[3]+m,s,key};if(B.width!==bw||B.height!==bh){B.width=bw;B.height=bh;}try{mapPaint(B.getContext('2d'),b.x1,b.z1,k,bw,bh,{dark,u:dpr});}catch(e){console.warn('map',e);}MAPV.bv=b;}   /* a slip in one layer never leaves the map one flat colour (run 4, item 10) */
@@ -322,7 +322,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
     taken.push([cx-tw/2,cy-13*dpr,cx+tw/2,cy+13*dpr]);rr(x,cx-tw/2,cy-13*dpr,tw,26*dpr,13*dpr);x.fillStyle='#ff4d8d';x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ffffff';x.fillText('You!',cx,cy+dpr);}
   x.font=`800 ${13*dpr}px ${FONT}`;
   for(const [f,fx,fy,r,own] of fl){const tw=x.measureText(f.n).width/2,tk=taken.filter(o=>o!==own);   /* (run 4 finish: not tested against its own dot: with the air round it every side touched the dot, so no friend's name was drawn since stage 3) */   /* a friend's name above the dot, or below, right or left: where it covers nothing (else no name) */
-    for(const [qx,qy] of[[fx,fy-17*dpr],[fx,fy+17*dpr],[fx+r+5*dpr+tw,fy],[fx-r-5*dpr-tw,fy]]){const q=[qx-tw,qy-9*dpr,qx+tw,qy+9*dpr];if(hit([q[0]-7*dpr,q[1]-2*dpr,q[2]+7*dpr,q[3]+2*dpr],tk)||q[0]<6*dpr||q[1]<6*dpr||q[2]>W-6*dpr||q[3]>H-6*dpr)continue;   /* (names stay inside the map) */taken.push(q);   /* with a little air round it (run 4, stage 3: "Finn" ran into "Duck Pond" and read as one name) */
+    for(const [qx,qy] of[[fx,fy-17*dpr],[fx,fy+17*dpr],[fx+r+5*dpr+tw,fy],[fx-r-5*dpr-tw,fy]]){const q=[qx-tw,qy-9*dpr,qx+tw,qy+9*dpr];if(!inC(q)||hit([q[0]-7*dpr,q[1]-2*dpr,q[2]+7*dpr,q[3]+2*dpr],tk)||q[0]<6*dpr||q[1]<6*dpr||q[2]>W-6*dpr||q[3]>H-6*dpr)continue;   /* (names stay inside the map) */taken.push(q);   /* with a little air round it (run 4, stage 3: "Finn" ran into "Duck Pond" and read as one name) */
       x.lineWidth=4*dpr;x.strokeStyle=P2.halo;x.strokeText(f.n,qx,qy);x.fillStyle=P2.txt;x.fillText(f.n,qx,qy);break;}}}
 /* the card at the bottom: the place you picked (how far, 🚶 Let's go!, ✕), or a tip */
 function mapCard(){const el=$('mpCard');if(!el)return;let h;
@@ -392,7 +392,11 @@ function openMap(){const narrow=window.matchMedia&&matchMedia(MAP_NARROW).matche
     <div class="mp-ctl"><button class="btn mpb me" data-a="mapme" aria-label="Show me where I am">📍 Me</button><button class="btn mpb" data-a="mapz:1" aria-label="Zoom in">+</button><button class="btn mpb" data-a="mapz:-1" aria-label="Zoom out">−</button></div>
     <div class="mp-card" id="mpCard" role="status"></div></div></div></div>`,{cls:'mapcard',onClose:()=>{mapOff();PH.app=null;PH.chat=null;PH.jobs=false;}});
   mapCtlPlace();mapEv($('mapc'));mapCard();mapDraw();setTimeout(()=>{if(MAPV.on)mapDraw(true);},0);const ml=document.querySelector('#card .mp-list');if(ml)ml.addEventListener('scroll',mapListMore,{passive:true});}
-function mapOff(){MAPV.on=false;MAPV.ptr.clear();MAPV.g=null;MAPV.bv=null;MAPV.lay=null;if(MAPV.base){MAPV.base.width=MAPV.base.height=0;MAPV.base=null;}}
+function mapWorldDraw(){if(fading&&Number(getComputedStyle($('fade')).opacity)===1)return;const cv=renderer.domElement;if(!MAPV.on||!$('mapc')){renderer.render(scene,camera);return;}
+  let h=MAPV.hold;if(h&&h.width===cv.width&&h.height===cv.height){renderer.info.reset();return;}
+  renderer.render(scene,camera);if(!h){h=MAPV.hold=document.createElement('canvas');h.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none';h.setAttribute('aria-hidden','true');cv.after(h);}
+  h.width=cv.width;h.height=cv.height;h.getContext('2d').drawImage(cv,0,0);}   /* the map stays live over the last town picture */
+function mapOff(){MAPV.hold?.remove();MAPV.hold=null;MAPV.on=false;MAPV.ptr.clear();MAPV.g=null;MAPV.bv=null;MAPV.lay=null;if(MAPV.base){MAPV.base.width=MAPV.base.height=0;MAPV.base=null;}}
 function mapCtlPlace(){const c=document.querySelector('.mp-ctl'),h=document.querySelector('.mp-hd');if(!c||!h||document.querySelector('#card .uishop'))return;if(innerWidth>innerHeight&&innerHeight<520||innerWidth>=900){c.classList.add('inhd');h.insertBefore(c,h.querySelector('[data-a="close"]'));}}   /* 📍 on a phone held sideways the Me and zoom buttons move up into the title row, off the map's labels (run 4, stage 3) */
 function mapTick(){if(!$('mapc')){mapOff();return;}mapCard();mapDraw();mapListMore();}
 /* 🧹 glitch fixes, pass 2 (the map on small phones): held upright, the card's buttons go under its words (the words had ~150 px: 5 lines);
@@ -450,8 +454,11 @@ function openPhone(app,chat){PH.app=app||null;PH.chat=chat||null;PH.jobs=false;i
 const phDate=()=>wdName();   /* (owner 7 Dec: the Pet Show is the Today card's, not a line under the greeting) */
 /* 🕐 an open phone keeps its clock right: refreshed with the HUD clock */
 function phClock(){const ph=UI.open&&$('card').querySelector('.phone');if(!ph)return;const c=clockStr(S.time),set=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v;};
-  set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);{const e=ph.querySelector('.uicoins');if(e&&e.dataset.c!==String(S.coins)){e.dataset.c=S.coins;e.innerHTML=uiphCoin(S.coins);}const b=ph.querySelector('.uibar'),bh=uiphBar();if(b&&b.dataset.h!==bh){b.dataset.h=bh;b.innerHTML=bh;}}set(ph.querySelector('.uiwd'),uiphGreet());{const w=ph.querySelector('.uiwxc'),k=w&&uiphWx().match(/uiwx-(\w+)/);if(w&&k&&!w.classList.contains('uiwx-'+k[1])){const d=document.createElement('div');d.innerHTML=uiphWxCard();if(d.firstChild)w.replaceWith(d.firstChild);}}   /* (the weather card changes with the sky while the phone is open) */set(ph.querySelector('.ph-date'),phDate());}
-function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();return;}uiphPaneFirst();if(MAPV.on)mapOff();hardCheck();PH.shopIn=null;const a=PH.app==='furn'&&!dsHere()?'shop':PH.app,q=S.q;let body='';PH.app=a;   /* 📱 UI PHONE (6 Dec): the home screen and every app's header (uiphHome, uiphHd: no coins pill, the status bar has them) */
+  set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);{const e=ph.querySelector('.uicoins');if(e&&e.dataset.c!==String(S.coins)){e.dataset.c=S.coins;e.innerHTML=uiphCoin(S.coins);}const b=ph.querySelector('.uibar'),bh=uiphBar();if(b&&b.dataset.h!==bh){b.dataset.h=bh;b.innerHTML=bh;}}set(ph.querySelector('.uiwd'),uiphGreet());{const w=ph.querySelector('.uiwxc'),k=w&&uiphWx().match(/uiwx-(\w+)/);if(w&&k&&!w.classList.contains('uiwx-'+k[1])){const d=document.createElement('div');d.innerHTML=uiphWxCard();if(d.firstChild)w.replaceWith(d.firstChild);}}   /* (the weather card changes with the sky while the phone is open) */set(ph.querySelector('.ph-date'),phDate());
+  const k=wdIdx()+','+(isShowDay()?showDone()?2:S.time>=PS_OFF?3:1:0)+','+(psLeft()?1:0);if(ph.dataset.ck&&ph.dataset.ck!==k&&(PH.app==='cal'||!PH.app)){   /* (hunt r26 C01, on the new phone) a new day or the Pet Show closing redraws the open Calendar or the home screen (scroll kept) */
+    const sc=ph.querySelector('.uibody .ph-screen'),top=sc?sc.scrollTop:0;renderPhone();const p2=$('card').querySelector('.phone'),s2=p2&&p2.querySelector('.uibody .ph-screen');if(s2)s2.scrollTop=top;if(p2)p2.dataset.ck=k;return;}
+  ph.dataset.ck=k;}
+function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();return;}uiphPaneFirst();if(MAPV.on)mapOff();hardCheck();PH.shopIn=null;const a=PH.app==='furn'&&!dsHere()?null:PH.app,q=S.q;let body='';PH.app=a;   /* 📱 UI PHONE (6 Dec): the home screen and every app's header (uiphHome, uiphHd: no coins pill, the status bar has them) */
   if(!a){body=uiphHome();}
   else{const hd=uiphHd;
     if(a==='quest'){const tab=PH.tab;
@@ -464,10 +471,9 @@ function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();
     else if(a==='me'){body=uiphMe();}
     else if(a==='call'){body=uiphCall();}
     else if(a==='nb'){body=uiphNb();}
-    else if(a==='shop'){body=uiphShop();}
     else if(SOCAPP[a]){body=SOCAPP[a]();}   /* 💌 a friend's thread, the world chat, a friend's card, the blocked list (25 Nov, js/08-hud.js) */
     else if(a==='job'){const j=jobPhone();body=hd('Job')+`<div class="ph-job" style="display:contents">${j}</div>`;PH.jobH=j;}
-    else if(a==='furn'){body=hd('Furniture','shop')+furnPhone();setTimeout(thumbFill,0);}
+    else if(a==='furn'){body=hd('Furniture')+furnPhone();setTimeout(thumbFill,0);}
     else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh">${uiphChatFace(PH.chat).replace('class="uiav uiface"','class="uiav uiface uism"')}${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
     else if(a==='cal'){body=uiphLand()?uiphCalR():hd('Calendar')+uiphCal();}
     else if(a==='skills'){body=uiphQTabs('skills')+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
@@ -475,15 +481,16 @@ function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();
     else if(a==='vet'){body=uiphLand()?uiphPetR(1):hd('Vet')+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
     else{PH.app='pets';body=uiphLand()?uiphPetR(0):uiphPets();}}
   const bo=(PH.app||'')!==(PH.lastA||'');PH.lastA=PH.app||'';const fr=(!phoneOpen()?' uifresh':'')+(PH.mirror&&PH.app==='me'?' uimir':'');if(PH.mirror&&PH.app!=='me')PH.mirror=0;   /* 🫧 a little bounce when an app opens (UI PHONE, 6 Dec) */
-  openPanel(`<div class="phone uiph${fr}${nightF(S.time)>.5?' uinight':''}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span></span></div><div class="uibody">${uiphLand()&&UIPH_SPLIT[PH.app]?`<div class="uipane-l">${uiphLeft(UIPH_SPLIT[PH.app])}</div>`:''}<div class="ph-screen${PH.app?'':' uihs'}${bo?' uibo':''}${uiphLand()&&(PH.app==='mp'||(PH.app==='msg'&&!PH.chat))?' uipick'+(PH.app==='mp'?' uipickc':''):''}">${uiphLand()&&(PH.app==='mp'||(PH.app==='msg'&&!PH.chat))?'':body}</div></div><button class="ph-home" data-a="uihome" aria-label="${PH.app?'Home screen':'Close phone'}"></button></div></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;PH.mirror=0;}});if(SOCAPP[PH.app])socAfter();uiphNpcIn();uiphFit();{const ph=document.querySelector('#card .uiph');if(ph){uiphSwipe(ph);uiphLock(ph);}}
+  openPanel(`<div class="phone uiph${fr}${nightF(S.time)>.5?' uinight':''}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span></span></div><div class="uibody">${uiphLand()&&UIPH_SPLIT[PH.app]?`<div class="uipane-l">${uiphLeft(UIPH_SPLIT[PH.app])}</div>`:''}<div class="ph-screen${PH.app?'':' uihs'}${bo?' uibo':''}${uiphLand()&&(PH.app==='mp'||(PH.app==='msg'&&!PH.chat))?' uipick'+(PH.app==='mp'?' uipickc':''):''}">${uiphLand()&&(PH.app==='mp'||(PH.app==='msg'&&!PH.chat))?'':body}</div></div><button class="ph-home" data-a="uihome" aria-label="${PH.app?'Home screen':'Close phone'}"></button></div></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;PH.mirror=0;}});phClock();if(SOCAPP[PH.app])socAfter();uiphNpcIn();uiphFit();{const ph=document.querySelector('#card .uiph');if(ph){uiphSwipe(ph);uiphLock(ph);}}
   updPhoneBadge();if(PH.app==='msg'&&PH.chat){const sc=document.querySelector('#card .uibody .ph-screen');if(sc){sc.scrollTop=sc.scrollHeight;const q=PH.jobs&&[...sc.querySelectorAll('.bub.them')].pop(),hd=sc.querySelector(':scope>.ph-hd');const l=q||[...sc.querySelectorAll('.bub')].pop();if(l){const t=l.getBoundingClientRect().top-sc.getBoundingClientRect().top-(hd?hd.offsetHeight:0)-6;if(q||t<0)sc.scrollTop+=t-8;}uiphSnapAll(document.querySelector('#card .uiph'));}}}   /* (run 4 finish: a newest message taller than the screen opens at its top: the thank-you photo's top was under the header on a sideways phone) */   /* (the job cards: from Rosie's question down, so on a short screen the first jobs are in view; run 4, stage 3) */
 function jobPhoneLive(){if(PH.app!=='job'||!phoneOpen())return;const b=document.querySelector('#card .ph-job');if(!b)return;const j=jobPhone();if(j!==PH.jobH){PH.jobH=j;b.innerHTML=j;}}   /* an open Job card follows a new booking and the pizza clock; the screen keeps its scroll (hunt r18 C02) */
 ACT.phapp=a=>{PH.app=a||null;PH.chat=null;PH.jobs=false;renderPhone();};
 ACT.nav=id=>setNav(id);
 ACT.mpretry=()=>{MP.tries=Math.max(MP.tries,1);clearTimeout(MP.rt);mpConnect();};ACT.mphelp=()=>{MP.help=!MP.help;renderPhone();};
 ACT.mpgo=i=>{const a=MP.list[+i];if(!a)return;if(a.loc==='home'){goKnock(a.peer);return;}if(a.loc==='visit'){if(MP.me&&a.ho===MP.me)ACT.gohome();else if(a.ho&&MP.peers.has(a.ho))goKnock(a.ho);else toast('🏠 '+a.nm+' is visiting a friend. Try again soon!',3);return;}
-  if(a.loc!=='studio'&&busWarp(a.loc==='beach'?'beach':'city',a.nm))return;   /* 🚌 the beach and back: only by bus */
-  if(a.loc==='studio'){toast('👗 '+a.nm+' is changing clothes. Try again soon!',3);return;}if(a.loc==='city'){const sp=citySpot(a);warpTo('city',sp[0],sp[1],a.nm);return;}warpTo(a.loc,a.rx,a.rz,a.nm);};
+  if(a.loc!=='studio'&&a.loc!=='client'&&busWarp(a.loc==='beach'?'beach':'city',a.nm))return;   /* 🚌 the beach and back: only by bus */
+  if(a.loc==='studio'){toast('👗 '+a.nm+' is changing clothes. Try again soon!',3);return;}if(a.loc==='client'){toast('🛋️ '+a.nm+' is busy on a Designer job. Try again soon!',3);return;}   /* (hunt r49 C01) the client room is the worker's own: Go put you in an empty copy */if(a.loc==='city'){const sp=citySpot(a);warpTo('city',sp[0],sp[1],a.nm);return;}if(a.ab&&a.loc.startsWith('apt'))APT.b=a.ab;   /* (hunt r21 C01) the friend's building, so the exit leads out of it */
+  warpTo(a.loc,a.rx,a.rz,a.nm);};
 ACT.mpvisit=i=>{const a=MP.list[+i];if(a)goKnock(a.peer);};
 ACT.mpsay=i=>{mpSay(+i);if(!PH.app)closePanel();};ACT.mpemo=i=>{mpSay(undefined,+i);if(!PH.app)closePanel();};
 ACT.qtab=t=>{PH.tab=t;renderPhone();};
@@ -500,14 +507,14 @@ ACT.qget=k=>{const st=S.q.st[k],Q=getQ(k);if(!st||st.s!=='ready'||!Q)return;st.s
 
 /* recipe book */
 function recipeInfo(r){const F=FOODS[r.id];return{n:r.n||F.n,i:r.i||F.i,out:r.makes?r.makes:[r.id,1]};}
-function openRecipes(){S.cooked=S.cooked||{};
-  const rows=RECIPES.map(r=>{const R=recipeInfo(r),can=Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n),O=FOODS[R.out[0]];
-    return`<div class="rc"><div class="qtop"><span class="qi">${R.i}</span><div style="flex:1"><div class="qt">${esc(R.n)}${S.cooked[r.id]?' ✔':''}</div><div>${Object.entries(r.need).map(([k,n])=>{const it=itemInfo(k),ok=(S.bag[k]||0)>=n;return`<span class="ing ${ok?'ok':''}">${it.i} ${n>1?n+' ':''}${esc(it.n)}</span>`;}).join('')}</div></div></div>
+function openRecipes(note){S.cooked=S.cooked||{};
+  const winter=gardenWinter(),rows=RECIPES.map(r=>{const R=recipeInfo(r),can=Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n),O=FOODS[R.out[0]];
+    return`<div class="rc"><div class="qtop"><span class="qi">${R.i}</span><div style="flex:1"><div class="qt">${esc(R.n)}${S.cooked[r.id]?' ✔':''}</div><div>${Object.entries(r.need).map(([k,n])=>{const it=itemInfo(k),ok=(S.bag[k]||0)>=n;return`<span class="ing ${ok?'ok':''}">${it.i} ${n>1?n+' ':''}${esc(it.n)}${k==='strawberry'&&!ok&&winter?' · grows outside winter':''}</span>`;}).join('')}</div></div></div>
       <div class="qfoot"><span class="qr">Makes ${R.out[1]>1?R.out[1]+' ':''}${O.i}</span><button class="btn ${can?'mint':'white'} qbtn" data-a="cookr:${r.id}" ${can?'':'disabled'}>Cook</button></div></div>`;}).join('');
-  openPanel(`<div class="hd"><h2>📖 Recipes</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">Buy ingredients at the market, or grow them in your garden!</p>${rows}`);}
+  openPanel(`<div class="hd"><h2>📖 Recipes</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">Buy ingredients at the market, or grow them in your garden!</p>${note?`<p class="note" role="status">${esc(note)}</p>`:''}${rows}`);}
 ACT.cookr=id=>{const r=RECIPES.find(x=>x.id===id);if(!r)return;if(!Object.entries(r.need).every(([k,n])=>(S.bag[k]||0)>=n))return;
   for(const [k,n] of Object.entries(r.need))S.bag[k]-=n;const R=recipeInfo(r);S.bag[R.out[0]]=(S.bag[R.out[0]]||0)+R.out[1];S.cooked=S.cooked||{};S.cooked[id]=1;
-  SFX.pop();SFX.yay();toast('You made '+R.n.toLowerCase()+'! '+R.i+' It\'s in your bag 🎒',3.2);addXP('cook',6);qEvent('cook');qEvent('cook:'+id);change();openRecipes();};
+  SFX.pop();SFX.yay();const note='You made '+R.n.toLowerCase()+'! '+R.i+' It\'s in your bag 🎒';addXP('cook',6);qEvent('cook');qEvent('cook:'+id);change();openRecipes(note);};
 
 /* settings */
 function openSettings(){const fromTitle=!PLAYING;
@@ -532,7 +539,7 @@ function openSettings(){const fromTitle=!PLAYING;
     ${socOn()?`<div class="opt"><span>🌍 World chat</span><button class="btn ${SET.wchat!==false?'mint':'white'}" data-a="swchat" aria-pressed="${SET.wchat!==false}">${SET.wchat!==false?'💬 On':'Off'}</button></div>`:''}
     ${MV.on?'<div class="opt"><span>📱 Another iPad or phone</span><button class="btn sky" data-a="mvopen">📦 Move my game</button></div>':''}
     ${mvBefore()?'<div class="opt"><span>↩️ Your old game</span><button class="btn white" data-a="mvundo">↩️ Bring it back</button></div>':''}
-    <p class="note">${TOUCHY?'Walk: drag on the left side. Look: drag on the right side. Jump: ⬆️. Run: 🏃. Tap things to use them.':'Walk: WASD. Look: drag with the mouse. Jump: Space. Run: hold Shift. Use things: E or click. Bag: B.'}<br>✏️ Notepad: draw on it! Tap it 2× for a new page, 3× to go back, 4× to delete.</p>
+    <p class="note">${TOUCHY?'Walk: drag on the left side. Look: drag on the right side. Jump: ⬆️. Run: 🏃. Tap things to use them.':'Walk: WASD. Look: drag with the mouse. Jump: Space. Run: hold Shift. Use things: E or click. Bag: B.'}</p>
     <div class="row"><button class="btn coral" data-a="wipe">🗑️ Start a new game</button></div>`,{cls:'setcard',onClose:()=>{WIPE=false;}});
   const delay=$('danceLatency'),value=$('danceLatencyValue');
   delay.oninput=()=>{value.textContent=delay.value+' ms';};
@@ -546,7 +553,7 @@ ACT.fetchpets=()=>{if(!S||!S.pets.length){toast('You don\'t have any pets yet! A
   for(const p of PET_ACTORS)if(!go.includes(p)&&!petAtHome(p.d))petGoHome(p);
   SFX.yay();change();saveLocal();const nm=go.length===1?go[0].d.name:go.length+' pets';toast('🐾 '+nm+' '+(go.length===1?'is':'are')+' right here with you!'+(S.pets.length>go.length?' The others wait at home 🏡':''),3);closePanel();};
 ACT.gohome=()=>{if(CUR.id==='beach'&&!CR){closePanel();if(DECO.on)decoEnd();fade(()=>{const L=LOC.beach,d=DOORS.beach.inside;P.sit=null;P.ride=null;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];P.pitch=0;bringFollowers();saveLocal();busWarp('city');setNav('home',true);});return;}   /* at the beach: back to the boardwalk (home is by bus), and the pink arrow shows the way to your house */
-  closePanel();if(DECO.on)decoEnd();fade(()=>{if(P.horse)farmOff(true);   /* off the horse first: it walks back to the farm (hunt 14 C01) */if(CR){if(CR.av)scene.remove(CR.av.root);CR=null;camera.clearViewOffset();}setLoc('home');const L=LOC.home;P.x=L.ox;P.z=L.oz+DOORS.home.inside[1];P.yaw=0;P.pitch=0;P.sit=null;P.ride=null;
+  closePanel();if(DECO.on)decoEnd();fade(()=>{if(P.horse)farmOff(true);   /* off the horse first: it walks back to the farm (hunt 14 C01) */if(CR){if(CR.av){scene.remove(CR.av.root);mpFreeAv(CR.av.root);}CR=null;camera.clearViewOffset();}setLoc('home');const L=LOC.home;P.x=L.ox;P.z=L.oz+DOORS.home.inside[1];P.yaw=0;P.pitch=0;P.sit=null;P.ride=null;
   $('hud').hidden=false;resize();bringFollowers();saveLocal();toast('Home sweet home! 🏡',2.6);});};
 let WIPE=false;
 ACT.dnopt=v=>{
@@ -732,7 +739,7 @@ function openCreator(mode){if(CR)return;
 function crAvatar(){const old=CR.av;const p=makePerson(lookToPerson(CR.look));p.root.position.set(LOC.studio.ox,0,0);p.root.rotation.y=CR.rot;
   p.root.traverse(o=>{if(o.isMesh&&o.material.side!==THREE.BackSide)o.castShadow=true;});scene.add(p.root);CR.av=p;
   if(CR.tag){if(CR.tag.parent)CR.tag.parent.remove(CR.tag);p.root.add(CR.tag);}
-  if(old)scene.remove(old.root);}
+  if(old){scene.remove(old.root);mpFreeAv(old.root);}}
 function crTag(){if(CR.tag){if(CR.tag.parent)CR.tag.parent.remove(CR.tag);CR.tag.material.map.dispose();CR.tag.material.dispose();}
   const t=label(CR.name||'Your name',.34,CR.name?{fit:false}:{fg:'#a08bb5',fit:false});t.position.y=1.95;CR.tag=t;if(CR.av)CR.av.root.add(t);}
 function renderCreator(){const L=CR.look;
@@ -757,7 +764,7 @@ ACT.crdone=()=>{const n=$('crName'),nm=(n.value||'').trim().slice(0,14);if(!nm){
   closeCreator(()=>{buildPlayerBody();change();if(mode==='intro'){INTRO=2;introStep();}else toast('Looking great, '+S.name+'! ✨');});};
 ACT.crcancel=()=>{closePanel();closeCreator();};
 ACT.mylook=()=>openCreator('edit');
-function closeCreator(cb){if(!CR||CR.closing)return;CR.closing=true;fade(()=>{if(!CR)return;if(CR.av)scene.remove(CR.av.root);camera.clearViewOffset();const pv=CR.prev;CR=null;setLoc(pv.loc);P.x=pv.x;P.z=pv.z;P.yaw=pv.yaw;P.pitch=pv.pitch;$('hud').hidden=false;resize();if(cb)cb();});}
+function closeCreator(cb){if(!CR||CR.closing)return;CR.closing=true;fade(()=>{if(!CR)return;if(CR.av){scene.remove(CR.av.root);mpFreeAv(CR.av.root);}camera.clearViewOffset();const pv=CR.prev;CR=null;setLoc(pv.loc);P.x=pv.x;P.z=pv.z;P.yaw=pv.yaw;P.pitch=pv.pitch;$('hud').hidden=false;resize();if(cb)cb();});}
 function crCam(dt){const w=innerWidth,h=innerHeight,port=w/h<.95,th=Math.tan(15*Math.PI/180);
   const cx=port?w/2:w*.27,cy=port?h*.23:h*.5,W2=2*Math.max(cx,w-cx),H2=2*Math.max(cy,h-cy),frac=port?.36:.64,d=2.3*(H2/h)/(2*th*frac);
   camera.fov=30;camera.aspect=W2/H2;camera.setViewOffset(W2,H2,W2/2-cx,H2/2-cy,w,h);

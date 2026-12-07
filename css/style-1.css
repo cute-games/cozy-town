@@ -104,6 +104,8 @@ button{font-family:inherit}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px dashed var(--soft);font-size:20px;font-weight:700}@media (max-width:430px){.setcard .opt{font-size:16px;gap:8px;padding:8px 0}.setcard .opt .btn{padding:8px 9px;font-size:15px;min-height:44px;white-space:nowrap}}   /* (run 4, stage 3: on an upright phone the Look speed row wrapped and the tips buttons broke into two lines) */
 #panel.side{justify-content:flex-end;background:transparent;touch-action:none}
 #panel.side .card{width:min(540px,58vw);touch-action:pan-y}
+#panel.side #card.hscard{padding:10px 14px}#panel.side #card.hscard>.who{position:static;display:inline-block;font-size:17px;margin:0 0 4px}
+#panel.side #card.pdress{padding:10px 14px}#panel.side #card.pdress>.who{position:static;display:inline-block;font-size:17px;margin:0 0 4px}
 @media (orientation:portrait){#panel.side{justify-content:center;align-items:flex-end}#panel.side .card{width:100%;max-height:58%}}
 .crname{font-size:26px;text-align:center;margin-bottom:4px}
 .crhint{color:var(--coral);text-align:center;margin:2px 0 4px}
@@ -475,6 +477,7 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 /* 💌 friends, texting, calls and the world chat (25 Nov 2026): rows and the typing bar in the phone, and the call card */
 .socn{min-width:0;overflow-wrap:anywhere}.socb{display:flex;gap:6px;flex:none;margin-left:6px}
 .socbar{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;align-items:center;margin:10px -14px -18px;padding:8px 10px 10px;background:#fff;border-top:3px solid #3d2c5e}
+.socbar:has(#socWait){flex-wrap:wrap}#socWait{flex-basis:100%}
 .socbar .inp{flex:1;min-width:0;min-height:44px;font-size:17px;padding:6px 12px}
 .ph-screen.socsc{display:flex;flex-direction:column;-webkit-mask-image:none;mask-image:none}.ph-screen.socsc>*{flex:none}.ph-screen.socsc>.bubs{flex:1 0 auto}   /* (a short thread: the typing bar still sits at the bottom of the phone) */
 .bub.gcl{min-width:64px;min-height:44px;cursor:pointer}.bubs+.creply,.bubs .creply{margin:4px 0 10px}.bubs .creply .ph-sub{flex:1 1 100%;margin:0}
@@ -577,6 +580,8 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 #card.dnres .dnResultActions .btn.mint{animation:dnAgainGlow 1.1s ease-in-out infinite alternate}
 @keyframes dnAgainGlow{from{box-shadow:0 0 10px 2px rgba(95,212,176,.6),0 5px 0 rgba(30,20,50,.5)}to{box-shadow:0 0 26px 8px rgba(95,212,176,.95),0 5px 0 rgba(30,20,50,.5)}}
 @media (max-height:500px){#card.dnres .dnRB{top:calc(env(safe-area-inset-top,0px) + 12px)}#card.dnres .dnRB .dnSub{font-size:.4em}#card.dnres .dnResultActions{padding:5px 12px}}
+#card.dnres .dnRB .dnResultNote{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);translate:-50% 0;white-space:nowrap;max-width:96vw}#card.dnres .dnRB:has(.dnResultNote) .dnResultActions{bottom:calc(env(safe-area-inset-bottom,0px) + 44px)}   /* (hunt r24 B01) the ≥/dash note under the buttons on every screen: the buttons are fixed to the bottom, so the note goes below them */
+@media (max-height:500px){#card.dnres .dnRB .dnResultNote{bottom:calc(env(safe-area-inset-bottom,0px) + 3px)}#card.dnres .dnRB:has(.dnResultNote) .dnResultActions{bottom:calc(env(safe-area-inset-bottom,0px) + 34px)}}
 /* 🏆 last touch after critic round 6: bigger cards nearer the dancers on a big screen; a bit narrower on the iPad; the star burst centred on the banner */
 @media (min-width:1400px){#card.dnres .dnRC{width:340px}#card.dnres .dnRC.me{left:5vw}#card.dnres .dnRC.you{right:5vw}}
 @media (min-width:1000px) and (max-width:1300px){#card.dnres .dnRC{width:18vw}}
@@ -595,6 +600,7 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 /* 📦 My stuff cards (26 Nov, owner: the colour bubble was bigger than the thing; critic rounds): the thing's picture in its own colour, a 2-line name, and a sell chip at the bottom right (mint, coins, red −50% tag above it); unique gifts show a grey 🔒 pill in the same spot */
 .mcard{position:relative;display:flex;flex-direction:column;background:var(--paper2);border:3px solid var(--line);border-radius:20px;box-shadow:0 4px 0 var(--soft)}
 .mpl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 14px;background:none;border:0;color:var(--ink);font:800 16px/1.15 var(--font);cursor:pointer;touch-action:manipulation}
+.mp-hd .mpl{color:#3d2c5e}   /* (hunt r26 B01) the map's Places button keeps dark text on its white/yellow face in dark mode (the furniture .mpl rule set it to the pale ink) */
 .mthw{position:relative;display:flex;align-items:center;justify-content:center;width:116px;height:116px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0,#f4eefc 60%,#e9e0f7 100%)}.mthw.gift{background:radial-gradient(circle at 50% 45%,#fffbe6 0,#fff1c2 60%,#ffe08a 100%)}.mthw.gift::after{content:'✨';position:absolute;top:2px;right:4px;font-size:18px}.mth{width:110px;height:110px;object-fit:contain;transform:scale(1.3)}:root[data-theme="dark"] .mthw{background:radial-gradient(circle,#4a3d6b 0,#352a52 100%)}.mn{text-align:center;height:38px;display:flex;align-items:center}
 .mcard .sellb{position:relative;align-self:center;margin:auto 8px 10px;min-height:44px;min-width:72px;padding:4px 12px;font-size:17px;font-weight:900;border-width:2px;border-radius:14px;box-shadow:none;background:#c9f2df;color:#1d5e45;border-color:#1d5e45}
 .mcard .sellb.coral{background:#ff7a8a;color:#fff;border-color:#a3243a}
@@ -792,6 +798,8 @@ body.mfSleep #mfLids i{height:51%}body.mfSleep #mfLids b{opacity:1}
 @media (max-height:500px) and (orientation:landscape){#mfHud .mfE{width:50px;height:50px;font-size:25px}#mfHud .mfPill{font-size:19px;top:8px}#mfHud .mfNews{top:52px;font-size:13px}}
 body.mfGame #mfBanner{left:50%}
 @media (max-height:500px) and (orientation:landscape){body.mfGame .mfB{font-size:12px;max-width:150px;padding:2px 7px}#mfTags .mfTag em{font-size:11px;padding:0 6px}#mfTags .mfTag{min-width:44px;min-height:40px}#mfTags .mfTag span{font-size:17px}}
+@media (orientation:landscape) and (max-height:500px){#note{width:min(340px,50vw);gap:8px;padding:6px 10px}#note .ni{font-size:26px}#note b,#note.rare #noteT{font-size:15px}#note span#noteX{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px}#note small{font-size:11px}}
+#panel.bottom .tcres{overflow:auto;max-height:calc(100% - 8px)}
 
 #mfHud .mfE{width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:30px}
 #mfHud .mfE small{font-size:12px;font-weight:800;color:#f6e9d6;line-height:1}
@@ -2581,12 +2589,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 #card .uiph .uiemo{display:flex;flex-wrap:wrap;gap:3px;width:100%}
 #card .uiph .uiemo{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}#card .uiph .uiemo .emo{font-size:17px;min-height:30px;min-width:0;padding:0;border-width:0;box-shadow:none;background:transparent}
 /* a shop opened from the Shop app: its own screen inside the phone */
-#card .uiph.uishop .ph-screen>.hd{display:none}
-#card .uiph.uishop .grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
-#card .uiph.uishop .it{min-height:0;padding:8px 4px;font-size:12px;border-radius:14px}
-#card .uiph.uishop .it .em{font-size:26px}
-#card .uiph.uishop .note,#card .uiph.uishop .line{font-size:12px}
-#card .uiph.uishop .it~.btn,#card .uiph.uishop .row .btn{font-size:14px}
 /* the backpack: a fixed grid of slots in the same frame */
 #card.bagcard{padding:0;width:auto;max-width:none;max-height:none;overflow:visible;background:transparent;border:0;box-shadow:none}
 #card .uibag{--z:1;zoom:var(--z);width:380px;box-sizing:border-box;padding:9px;border-radius:34px;background:#1f1830;box-shadow:inset 0 0 0 2px #4c3f6e,0 12px 30px rgba(20,12,40,.45);font-size:15px}
@@ -2736,7 +2738,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 #card .uiph.uishort .uibk{padding:4px 10px}
 #card .uiph.uishort .uime{flex-direction:row;gap:10px;justify-content:center}#card .uiph.uishort .uimepic{width:80px;height:80px}#card .uiph.uimir.uishort .uimepic{width:96px;height:96px}
 #card .uiph.uishort .uimer{margin-bottom:3px}
-#card .uiph.uishort.uishop .it{padding:4px 2px;min-height:0}#card .uiph.uishort.uishop .it .em{font-size:22px}
 #card .uiph.uishort .uiwid{display:none}
 #card .uibag.uishort .uislot{min-height:64px}#card .uibag-grid{max-height:calc(var(--ph,470px) - 96px)}#card .uibag.uishort .uibag-hd{padding:6px 8px 2px 16px}#card .uibag.uishort .uibag-x{width:38px;height:38px}
 /* UI PHONE round 5 (critic 6 Dec) */
@@ -2819,7 +2820,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 #card .uiph.uiland .ph-screen:not(.uihs):not(.socsc):not(:has(.uime)):not(:has(.uicall)){display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:start}
 #card .uiph.uiland .ph-screen:not(.uihs):not(.socsc):not(:has(.uime)):not(:has(.uicall))>*{grid-column:1/-1}
 #card .uiph.uiland .ph-screen:not(.uihs):not(.socsc):not(:has(.uime)):not(:has(.uicall))>:is(.uirow,.qcard,.uipet,.uibk){grid-column:auto;margin-bottom:6px}
-#card .uiph.uiland.uishop .grid{grid-template-columns:repeat(5,1fr)}
 #card .uiph.uiland .uime{position:static;float:none}
 /* the map sideways: map left, places right */
 #card .uiph.uiland.uimap .mp-body{display:grid;grid-template-columns:1fr 40%;grid-template-rows:1fr auto;gap:6px 8px}
@@ -3244,8 +3244,6 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph .uict .uirow-t b{font-size:14px}
 #card .uiph:not(.uiland) .uict .uirow-b{display:grid;grid-template-columns:repeat(2,36px);gap:6px;justify-items:center;flex:none}
 #card .uiph .uict .uirow-b .btn.sm{width:36px;height:36px;min-width:36px;min-height:36px;padding:0}
-#card .uiph .uichat{height:auto!important;min-height:62px}
-#card .uiph .uichat .cmid b,#card .uiph .uichat .cmid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;display:block}
 #card .uiph .uiringw{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}#card .uiph .uixp{font-size:12px;font-weight:800;color:var(--uiM);line-height:1}
 /* one chat layout (round 19): replies are white buttons with a purple edge, all the same width; the same typing row in every chat */
 #card .uiph .uitray{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
@@ -3483,3 +3481,40 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
   .mag .mgDet .mgGoesI{height:clamp(74px,calc(var(--mh)*.18),118px)}
   .mag .mgDet .mgGoesPic{width:clamp(64px,calc(var(--mh)*.16),106px);height:clamp(64px,calc(var(--mh)*.16),106px)}
 }
+/* (8 Dec, no Shop app) the Map moved up into the grid, so the dock holds two: centred */
+#card .uiph .uidock{grid-template-columns:repeat(2,72px)!important;gap:10px 44px!important}
+
+/* ===== UI PHONE (8 Dec): Messages and Contacts like a real phone: plain rows on the screen, hairlines after the picture, no cards ===== */
+#card .uiph .chats{display:block!important;gap:0!important}
+#card .uiph .uichat{position:relative;display:flex!important;align-items:center;gap:10px;width:100%;height:64px!important;min-height:64px!important;margin:0!important;padding:0 2px 0 14px!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--uiT);text-align:left}
+#card .uiph .uichat::after{content:"";position:absolute;left:68px;right:0;bottom:0;height:1px;background:var(--uiL);transform:scaleY(.6);transform-origin:bottom}
+#card .uiph .uichat:last-child::after{display:none}
+#card .uiph .uichat[aria-current]{background:rgba(122,79,214,.14)!important;box-shadow:none!important;border-radius:12px!important}
+#card .uiph .uichat .uiudot{position:absolute;left:2px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#0a84ff;visibility:hidden}
+#card .uiph .uichat.unread .uiudot{visibility:visible}
+#card .uiph .uichat>.uiav{width:44px!important;height:44px!important;flex:none;font-size:20px}
+#card .uiph .uichat .cmid{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+#card .uiph .uichat .cl1{display:flex;align-items:baseline;gap:8px;min-width:0}
+#card .uiph .uichat .cl1 b{flex:1 1 auto;font-size:15px;font-weight:700;white-space:nowrap;color:var(--uiT)}
+#card .uiph .uichat.unread .cl1 b{font-weight:900}
+#card .uiph .uichat .ctm{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--uiM)}
+#card .uiph .uichat .cmid small{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important;font-size:13px;font-weight:600;line-height:1.3;color:var(--uiM)}
+#card .uiph .uict .uirow{position:relative;height:64px!important;min-height:64px!important;margin:0!important;padding:0 2px 0 14px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#card .uiph .uict .uirow::after{content:"";position:absolute;left:68px;right:0;bottom:0;height:1px;background:var(--uiL);transform:scaleY(.6);transform-origin:bottom}
+#card .uiph .uict .uirow:has(+.uirow)::after{display:block}#card .uiph .uict .uirow:not(:has(+.uirow))::after{display:none}
+#card .uiph .uict .uirow-m{padding:0!important;gap:10px;background:transparent!important}
+#card .uiph .uict .uirow .uiav{width:44px!important;height:44px!important}
+#card .uiph .uict .uirow-t b{white-space:nowrap!important;overflow-wrap:normal!important}
+#card .uiph .uict .uirow-t small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;color:var(--uiM)}
+#card .uiph .uict .uirow:has([aria-current]){background:rgba(122,79,214,.14)!important;border-radius:12px!important}
+@media (orientation:landscape) and (max-height:500px){#panel.bottom .card.psc{margin-left:auto;margin-right:0;width:min(320px,38vw);max-height:calc(100vh - 24px);overflow:auto;padding:8px 10px}#card.psc .psrow{padding:2px 4px;gap:6px}#card.psc .pji{font-size:22px;width:28px}#card.psc .psrow b{font-size:14px}#card.psc .psrow i{font-size:12px}#card.psc .hd h2{font-size:17px}#card.psc .note{font-size:13px;margin:2px 0}}   /* the Pet Show cards at the right on a sideways phone: the pet on the stage stays in sight (hunt r44 B01) */
+/* (8 Dec, critic) the unread dot sits in from the edge; no hairline after the last row; the picked row in the sideways list is a flat grey band, like a real phone */
+#card .uiph .uichat,#card .uiph .uict .uirow{padding-left:20px!important}
+#card .uiph .uichat .uiudot{left:6px}
+#card .uiph .uichat::after,#card .uiph .uict .uirow::after{left:74px}
+#card .uiph .chats>.uichat:last-child::after,#card .uiph .uict>.uirow:last-child::after,#card .uiph .uict>.uirow:not(:has(+.uirow))::after{display:none!important}
+#card .uiph .uipane-l .uichat[aria-current],#card .uiph .uipane-l .uict .uirow:has([aria-current]){border-radius:0!important;background:rgba(120,120,128,.2)!important;box-shadow:none!important;margin-left:-8px!important;margin-right:-8px!important;width:calc(100% + 16px)!important;padding-left:28px!important}
+#card .uiph .uipane-l .uichat[aria-current]::after,#card .uiph .uipane-l .uict .uirow:has([aria-current])::after{left:82px}
+#card .uiph .uipane-l .uichat[aria-current] .uiudot{left:14px}
+#card .uiph .uict .uirow-b:empty{display:none}
