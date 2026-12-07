@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 04:37 Vilnius
+- Codex: round 45 done (3 finds; all round 44 fixes pass); round 46 sent (beach/pier/bus, School and Library, Toy Store and Salon, Fire Station and Pizzeria).
+- Fixed: a friend's dog no longer hangs in the air over the Pet Shop's open middle.
+- Triangles saved: none this pass (kit was running).
+- Open: friend doesn't see your pet play on yard gear (your call), riding trail toward town 884k triangles; stairs tops -> main chat. Fix list: 58 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120631; quick kit: same fails as main; split check PASS)
+
 ## Mon 7 Dec, 03:45 Vilnius
 - Codex: round 44 done (4 finds, rechecks pass); round 45 sent (Pet Shop and pet yard, bakery/ice cream/café row, Market, stables and riding trail).
 - Fixed: Pet Show watchers get a Leave button; show cards move to the right on a sideways phone so the pet stays in sight; a no-pet friend can still pick Just watch; no invisible lamp blockers in Flower Corner outside October.
