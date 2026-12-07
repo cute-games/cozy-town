@@ -44,18 +44,34 @@ function lookOpts(k){let base=LOOK_OPTS[k];if(k==='top'&&owns('sweaters'))base=b
 const LOOK_OPTS={eyes:[['round','Round'],['happy','Happy'],['sleepy','Sleepy'],['sparkle','Sparkly']],skin:['#fdc991','#d5914c'],
   mouth:[['smile','Smile'],['grin','Big grin'],['small','Small'],['cat','Kitty']],
   style:[['long','Long'],['bob','Bob'],['short','Short'],['ponytail','Ponytail'],['bun','Bun'],['pigtails','Pigtails'],['curly','Curly']],
-  hair:['#704d2d','#8d6238','#c5874a','#ffa760'],top:['#fdc1fa','#fe8cf8','#34bffc','#36a4fe'],bottom:['#37a4fc','#35bffb'],shoes:['#8c6137','#232028']};
+  hair:['#704d2d','#c5874a','#8d6238','#ffa760','#1f1a2e','#f2d16b','#e8734a','#ff9ec4','#7cc8ff','#b79cff','#7fdcb5'],top:['#fdc1fa','#fe8cf8','#34bffc','#36a4fe'],bottom:['#37a4fc','#35bffb'],shoes:['#8c6137','#232028']};
 function lookToPerson(l){l=Object.assign({},DEFAULT_LOOK,l||{});return{co:COSTUMES[l.co]?l.co:null,hatc:l.hatc,glc:l.glc,skin:l.skin,hair:l.hair,hair2:shade(l.hair,-.1),style:l.style,eyes:l.eyes,mouth:l.mouth,top:l.top,sleeve:shade(l.top,-.11),bottom:l.bottom,shoes:l.shoes,round:true,swoop:l.style==='long'||l.style==='bob',dress:l.outfit==='dress',hat:l.hat,glasses:l.glasses};}
-let CLO={sel:null,col:null};
+let CLO={sel:null,col:null,ni:null};
+/* the clothes that come in colours: hats and glasses (one bought per colour) and the colour packs ("6 new sweater colors": one buy unlocks them
+   all for the mirror). A New in! single colour is not a tile of its own: it is a swatch in its item's view (hat/glasses: the same item; a
+   sweater, pants or shoes colour: that slot's pack), bought with the same nbuy button as before */
+const CLO_PACK={top:'sweaters',bottom:'pants',shoes:'shoes'};const CLO_PACKN={sweaters:'Sweater',pants:'Pants',shoes:'Shoes'};   /* (the packs' short names on the shop tile) */
 function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
-  let body;if(CLO.sel){const C=CLOTHES[CLO.sel],have=variants(CLO.sel).map(v=>v.c);
-    body=`<div class="it" style="cursor:default;max-width:240px;margin:8px auto 0"><span class="em">${C.i}</span><span>${C.n}</span><span class="pr">${C.p} 🪙</span></div>
-      <p class="note" style="text-align:center">Pick a color${have.length?' (✔ = you have it)':''}</p><div class="swrow" style="justify-content:center">${C.cols.map(c=>`<button class="sw ${c===CLO.col?'on':''}" style="background:${c}" data-a="clocol:${c}" aria-label="Color">${have.includes(c)?'✔':''}</button>`).join('')}</div>
-      <div class="row" style="justify-content:center">${have.includes(CLO.col)?'<button class="btn mint" disabled>✔ You have it</button>':`<button class="btn mint" data-a="clobuy" ${S.coins<C.p?'disabled':''}>Buy it</button>`}<button class="btn white" data-a="cloback">Back</button></div>${S.coins<C.p&&!have.includes(CLO.col)?'<p class="note" style="text-align:center">Not enough coins yet.</p>':''}`;}
-  else body=newInHTML('clothes')+`<div class="sec">All clothes</div><p class="note">Hats and glasses come in lots of colors. Try them on at the 🪞 mirror.</p>
-    ${HOL.cur==='halloween'?'<p class="note">🎃 Costumes are here for October! Wear one over your clothes at the 🪞 mirror.</p>':''}<div class="grid" style="margin-top:10px">${Object.entries(CLOTHES).filter(([k,c])=>(!c.oct||HOL.cur==='halloween'||owns(k))&&(!c.gift||owns(k))).sort((a,b)=>HOL.cur==='halloween'?(b[1].oct?1:0)-(a[1].oct?1:0):0).map(([k,c])=>{const n=(c.hat||c.gl)?variants(k).length:0,mine=!(c.hat||c.gl)&&owns(k);
-      return`<button class="it" data-a="cloth:${k}"><span class="em">${c.i}</span><span>${c.n}</span><span class="pr">${mine?'✔ Yours':c.p+' 🪙'}</span>${n?`<span class="have">You have ${n}</span>`:''}</button>`;}).join('')}</div>`;
-  openPanel(`<div class="hd"><h2>👗 Clothes Shop</h2><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>${shutNote('clothes')}${body}`,{onClose:()=>{CLO.sel=null;}});}
+  /* (UI SHOPS, 6 Dec: in the shared shop frame, no hint lines; hats and glasses as little 3D pictures of their own models, tinted live) */
+  const NI=NEWIN_SHOPS.clothes?newIn('clothes'):[],niOf=k=>NI.map((it,i)=>({it,i})).filter(x=>x.it&&(x.it.kind==='hat'?x.it.k===k:x.it.kind==='col'&&CLO_PACK[x.it.k]===k));
+  const pic=(k,c)=>{const C=CLOTHES[k];return C&&(C.hat||C.gl)?hatThumb(k,c||C.cols.find(x=>!variants(k).some(v=>v.c===x))||C.cols[0]):'';};   /* (the shelf shows the colour its view opens on) */
+  let detail='',back,right='',G=[];if(CLO.sel){const k=CLO.sel,C=CLOTHES[k],hg=!!(C.hat||C.gl),have=hg?variants(k).map(v=>v.c):[],V=niOf(k);
+    if(CLO.ni!=null&&!V.some(x=>x.i===CLO.ni))CLO.ni=null;const nv=CLO.ni!=null?V.find(x=>x.i===CLO.ni):null,p=nv?niP(nv.it):C.p,col=nv?nv.it.c:CLO.col,img=hg?pic(k,col):'';
+    const SW=shopSwatches((hg?C.cols.map(c=>({k:'c'+c,c,mark:have.includes(c)?'<i class="shOwnD" aria-label="yours"></i>':''})):[{k:'pack',c:`conic-gradient(${C.cols.join(',')},${C.cols[0]})`,name:C.cols.length+' colours'}])
+      .concat(V.map(x=>({k:'n'+x.i,c:x.it.c,name:colName(x.it.c)}))));   /* (the same colour once, each with its own name) */
+    detail=`<div class="it shT shOneT"><span class="shPic">${img?`<img src="${img}" alt="">`:nv&&!hg?`<span class="em" style="color:transparent;text-shadow:0 0 0 ${nv.it.c}">${C.i}</span>`:`<span class="em">${C.i}</span>`}</span><span class="shNm">${CLO_PACKN[k]||C.n}</span><span class="pr">${p} 🪙</span></div>`+
+      shopSwatchRow(SW,nv?'n'+nv.i:hg?'c'+CLO.col:'pack',x=>x.k[0]==='n'?'clonew:'+x.k.slice(1):x.k==='pack'?'clopack':'clocol:'+x.c);
+    const mine=nv?false:hg?have.includes(CLO.col):owns(k);
+    back='cloback';right=mine?'<button class="btn shAct" disabled>✔ You have it</button>':`<button class="btn shAct" data-a="${nv?'nbuy:clothes:'+nv.i:hg?'clobuy':'cloth:'+k}" ${S.coins<p?'disabled':''}>Buy · ${p} 🪙</button>`;}
+  else{const L=Object.entries(CLOTHES).filter(([k,c])=>(!c.oct||HOL.cur==='halloween'||owns(k))&&(!c.gift||owns(k))),kind=c=>c.hat?0:c.gl?1:c.oct||c.gift?3:2,has=k=>L.some(([q])=>q===k);
+    G=[['Hats',[]],['Glasses',[]],['Clothes',[]],['Costumes',[]]];
+    NI.forEach((it,i)=>{if(it&&!(it.kind==='hat'?has(it.k):it.kind==='col'&&has(CLO_PACK[it.k])))G[it.kind==='col'?2:CLOTHES[it.k]&&CLOTHES[it.k].gl?1:0][1].push(shopNewTile('clothes',it,i));});
+    for(const [k,c] of L){const hg=!!(c.hat||c.gl),pack=!hg&&!!c.cols,n=hg?variants(k).length:0,mine=!hg&&owns(k),V=niOf(k);
+      const T=shopTile({a:pack?'clopick:'+k:'cloth:'+k,img:pic(k),i:c.i,n:pack?CLO_PACKN[k]:c.n,t:c.n,pr:c.p+' 🪙',p:mine?null:c.p,have:n?'×'+n:mine?'×1':''});   /* (owned: ×N; one-off things ×1) */
+      const cb=c.cols&&c.cols.length>1||V.length?shopCb({sw:shopSwatches(((c.cols||[]).map(q=>({c:q}))).concat(V.map(x=>({c:x.it.c})))),l:'More colours'}):'';   /* (dots = the swatches its view offers: a pack is one swatch, plus its New in! colours) */   /* (comes in more colours: three dots) */
+      G[kind(c)][1].push(cb?`<div class="shGrp">${T}${cb}</div>`:T);}
+    if(HOL.cur==='halloween')G.unshift(G.pop());G=G.filter(g=>g[1].length);}
+  shopFrame('clothes','Clothes Shop',G,{shut:'clothes',tabs:['Hats','Glasses','Clothes'].concat(HOL.cur==='halloween'||Object.keys(CLOTHES).some(k=>(CLOTHES[k].oct||CLOTHES[k].gift)&&owns(k))?['Costumes']:[]),tab:CLO.sel?(CLOTHES[CLO.sel].hat?'Hats':CLOTHES[CLO.sel].gl?'Glasses':CLOTHES[CLO.sel].oct||CLOTHES[CLO.sel].gift?'Costumes':'Clothes'):null,detail,back,right,onClose:()=>{CLO.sel=null;CLO.ni=null;}});}
 const TASKS=[
   {id:'home',t:'Go inside your new house',r:10},{id:'buy',t:'Buy food at the market',r:10},{id:'eat',t:'Eat a snack from your bag',r:5},
   {id:'friend',t:'Make a friend',r:20},{id:'pet',t:'Adopt a pet',r:20},{id:'decor',t:'Decorate your house',r:20},
@@ -222,7 +238,7 @@ const MAXLV=50,xpNeed=lv=>10*lv,lvPay=lv=>2*lv+(lv%10===0?100:0);   /* 🪙 econ
 function sk(k){S.skills=S.skills||{};return S.skills[k]||(S.skills[k]={lv:1,xp:0});}
 function addXP(k,n){if(!S||!SKILLS[k])return;const s=sk(k);if(s.lv>=MAXLV)return;s.xp+=n;let up=false;
   while(s.lv<MAXLV&&s.xp>=xpNeed(s.lv)){s.xp-=xpNeed(s.lv);s.lv++;up=true;}if(s.lv>=MAXLV)s.xp=0;
-  if(up){const r=lvPay(s.lv);S.coins+=r;SFX.yay();setTimeout(()=>toast(SKILLS[k].i+' '+SKILLS[k].n+' level '+s.lv+'! +'+r+' 🪙',3.6),300);floatText('⭐',P.x-Math.sin(P.yaw)*1.4,1.9,P.z-Math.cos(P.yaw)*1.4,{h:.6});if(k==='garden')yardLv();change();}}   /* (🪴 a new gardening level can open pots: they appear) */
+  if(up){const r=lvPay(s.lv);uiphWhy('Level up');S.coins+=r;SFX.yay();setTimeout(()=>toast(SKILLS[k].i+' '+SKILLS[k].n+' level '+s.lv+'! +'+r+' 🪙',3.6),300);floatText('⭐',P.x-Math.sin(P.yaw)*1.4,1.9,P.z-Math.cos(P.yaw)*1.4,{h:.6});if(k==='garden')yardLv();change();}}   /* (🪴 a new gardening level can open pots: they appear) */
 function bumpLevel(k,n=1,noPay){if(!S||!SKILLS[k])return;const s=sk(k);for(let i=0;i<n&&s.lv<MAXLV;i++){s.lv++;const r=lvPay(s.lv);if(!noPay)S.coins+=r;}
   if(s.lv>=MAXLV)s.xp=0;   /* (a given level keeps the XP already earned toward the next one; it used to reset it to 0) */SFX.yay();setTimeout(()=>toast(SKILLS[k].i+' '+SKILLS[k].n+' is now level '+s.lv+'! ⭐',3.6),300);
   floatText('⭐',P.x-Math.sin(P.yaw)*1.4,1.9,P.z-Math.cos(P.yaw)*1.4,{h:.6});if(k==='garden')yardLv();change();}
@@ -488,6 +504,8 @@ const PAIR=new Set(['fairy wings','bunny ears','cat ears','headphones','glasses'
 ['fries','noodles','dumplings','chocolate cookies','hot chocolate'].forEach(n=>SOME.add(n));   /* (run 4 finish: the recipes cooked in a quest: "Cook some chocolate cookies") */
 const aAn=n=>{const l=n.toLowerCase();return(PAIR.has(l)?'a pair of ':SOME.has(l)?'some ':/^[aeiou]/.test(l)?'an ':'a ')+l;};
 const onePl=K=>K.pl==='pumpkin'?'a pumpkin':K.pl;
+/* 🛍️ a spree's three things come from three different shops: each step names its own shop (ice cream: the Market or the Ice Cream Shop) */
+function spreeShops(ids){const S4=['icecream','bakery','cafe','market'],go=(j,used)=>{if(j===ids.length)return[];for(const s of S4)if(!used.includes(s)&&SHOPS[s].items.includes(ids[j])){const r=go(j+1,used.concat(s));if(r)return[s].concat(r);}return null;};return go(0,[])||[];}
 function shopOf(id){for(const k in SHOPS){const s=SHOPS[k];if((s.items||[]).includes(id)||(s.furn||[]).includes(id))return s.title;}return'shop';}
 function getQ(k){return QUESTS[k]||(k in QCACHE?QCACHE[k]:(QCACHE[k]=genQuest(k)));}
 function genQuest(k){try{const p=k.split(':'),kind=p[0],a=p[1];
@@ -508,7 +526,7 @@ function genQuest(k){try{const p=k.split(':'),kind=p[0],a=p[1];
     if(sub==='friend'){const f=FRIENDS.find(x=>x.id===arg);return{i:'💗',t:'A day with '+f.name,d:'Be a super friend!',r:45,steps:[{d:'Chat with '+f.name,ev:'chat:'+arg,n:1},{d:'Give '+f.name+' a present',ev:'gift:'+arg,n:1},{d:'Hang out with '+f.name,ev:'hang:'+arg,n:1}]};}
     if(sub==='grow'){const K=SEEDS[arg];return{i:K.i,t:'Grow '+onePl(K),d:'From a seed to a harvest!',r:50,steps:[{d:'Buy '+K.n.toLowerCase()+' seeds',ev:'buy:seed_'+arg,n:1},{d:'Plant them',ev:'plant:'+arg,n:1},{d:'Water your garden',ev:'waterplot',n:1},{d:'Pick your '+K.pl,ev:'harvest:'+arg,n:1}]};}
     if(sub==='tour'){const ids=arg.split('|');return{i:'🗺️',t:'Town tour',d:'Visit 3 places with your map',r:40,steps:ids.map(id=>{const pl=PLACES.find(x=>x.id===id);return{d:'Find '+theN(pl)+' '+pl.i,ev:'find:'+id,n:1};})};}
-    if(sub==='spree'){const ids=arg.split('|');return{i:'🛍️',t:'Shopping spree',d:'Buy 3 different treats',r:35,steps:ids.map(id=>{const it=itemInfo(id);return{d:'Buy '+aAn(it.n)+' '+it.i+' at the '+shopOf(id),ev:'buy:'+id,n:1};})};}}
+    if(sub==='spree'){const ids=arg.split('|');return{i:'🛍️',t:'Shopping spree',d:'Buy 3 different treats',r:35,steps:ids.map((id,j)=>{const it=itemInfo(id),sk=spreeShops(ids)[j];return{d:(ids.indexOf(id)<j?'Buy another '+it.n.toLowerCase():'Buy '+aAn(it.n))+' '+it.i+' at the '+(sk?SHOPS[sk].title:shopOf(id)),ev:'buy:'+id,n:1};})};}}   /* (6 Dec: a saved spree with the same thing twice, e.g. ice cream from the Market and the Ice Cream Shop, says "another" the second time) */
   return null;}catch(e){return null;}}
 /* 🪙 a quest never costs much more than it pays: "Buy a …" only for everyday things (20 🪙 or less: food, pet food and toys), "Put a … in your
    house" only for furniture already waiting in 📦 My stuff. old = the way it was before (a saved game's first day after loading keeps exactly the
@@ -529,7 +547,7 @@ function questCandidates(r,old){const ok=k=>{const Q=getQ(k);return !!Q&&(!Q.nee
     ...FRIENDS.map(f=>'trk:friend:'+f.id),...seeds.map(s=>'trk:grow:'+s)];
   const pl=PLACES.filter(q=>!q.nq).map(q=>q.id),pk=a=>a[Math.floor(r()*a.length)];
   for(let i=0;i<8;i++){const a=[];while(a.length<3){const id=pk(pl);if(!a.includes(id))a.push(id);}tricky.push('trk:tour:'+a.join('|'));}
-  for(let i=0;i<6;i++){const sh=['market','cafe','bakery','icecream'].sort(()=>r()-.5).slice(0,3);tricky.push('trk:spree:'+sh.map(s=>pk(SHOPS[s].items)).join('|'));}
+  for(let i=0;i<6;i++){const sh=['market','cafe','bakery','icecream'].sort(()=>r()-.5).slice(0,3),got=[];for(const s of sh){let it=pk(SHOPS[s].items);if(got.includes(it)){const left=SHOPS[s].items.filter(x=>!got.includes(x));if(left.length)it=left[SHOPS[s].items.indexOf(it)%left.length];}got.push(it);}tricky.push('trk:spree:'+got.join('|'));}   /* (new sprees: three different things; the swap takes no extra seeded number, so every other quest of the day stays the same as before) */
   return{simple,tricky:tricky.filter(ok)};}
 function qHist(keys){S.qhist=(S.qhist||[]).concat(keys).slice(-260);}
 function qNewDay(old){let paid=0;if(S.q&&S.q.st)for(const k in S.q.st){const Q=getQ(k);if(S.q.st[k].s==='ready'&&Q)paid+=Q.r;}
@@ -547,7 +565,7 @@ function qEvent(type,amt=1,key){hardEvent(type,amt);if(!S||!S.q)return;let dirty
     else if((Q.ev||k)===type){if(key){st.seen=st.seen||[];if(st.seen.includes(key))continue;st.seen.push(key);}st.n=Math.min(Q.n,(st.n||0)+amt);dirty=true;if(st.n>=Q.n)qReady(Q,st);}}
   if(dirty){if(type!=='run')change();if(PH.app==='quest'&&!$('panel').hidden)renderPhone();}}
 function readyCount(){if(!S)return 0;return(S.q?Object.values(S.q.st).filter(s=>s.s==='ready').length:0)+(S.hard?Object.values(S.hard).filter(s=>s.s==='ready').length:0);}
-function updPhoneBadge(){const n=readyCount()+msgUnread()+socAskN();const b=$('phBadge');b.hidden=!n;b.textContent=n;}
+function updPhoneBadge(){const n=readyCount()+msgUnread()+socAskN()+(typeof PH!=='undefined'?PH.newPeer|0:0)+(typeof vetSick==='function'&&S&&S.pets?vetSick().length:0)+(socOn()&&SET.wchat!==false?socNewLines():0);const b=$('phBadge');b.hidden=!n;b.textContent=n;}
 
 /* ---- tasks ---- */
 function doneTask(id){return;if(!S||S.tasks[id])return;const T=TASKS.find(t=>t.id===id);if(!T)return;S.tasks[id]=1;S.coins+=T.r;SFX.yay();toast('✅ '+T.t+'  +'+T.r+' 🪙',3.2);change();}
@@ -909,15 +927,20 @@ if(!b)return;const now=gameMs();
   if(now>msAt(b.d,b.h+2)&&!VX){S.vet.bk=null;change();if(PLAYING)toast("🩺 You missed your vet time. Let's book a new one! No coins lost.",4);return;}
   if(!b.rm&&now>=msAt(b.d,b.h)-(msAt(b.d,b.h)-msAt(b.d,b.h-1))){b.rm=1;change();const nm=S.pets.filter(d=>b.ids.includes(d.id)).map(d=>d.name).join(', ')||'your pets';
     if(PLAYING)showNote('🩺 Vet time soon!',`Bring ${nm} to the vet station between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`,false,'🩺');}}
-function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;let h=`<p class="ph-sub">🩺 Dr. Rūta, open ${clockStr(VET.open)}-${clockStr(VET.close)}. ${VET.price} 🪙 a pet, paid at the vet. Free if you can't pay.</p>`;
-  if(b){const L=S.pets.filter(d=>b.ids.includes(d.id));return h+`<div class="qcard vetbk"><div class="qt">🗓️ Your time: ${vetWhen(b.d,b.h)}</div><div class="qd">Bring ${L.map(d=>PET_TYPES[petKind(d)].icon+' '+esc(d.name)).join(', ')||'your pets'} to the vet station.</div>
-    <div class="row"><button class="btn white" data-a="vetx">✕ Cancel</button></div></div>`;}
-  if(!sick.length)return h+'<p class="ph-sub vetok">💚 All your pets are well</p>';
-  return h+`<p class="ph-sub">To bring: ${sick.map(d=>PET_TYPES[petKind(d)].icon+' '+esc(d.name)).join(', ')}. Pick a time:</p><div class="vetslots">${vetSlots().map(([day,hh],i)=>vetTaken(day,hh)?
-    `<button class="btn white" disabled>${vetWhen(day,hh)} · taken</button>`:`<button class="btn mint" data-a="vetbk:${day},${hh}">${vetWhen(day,hh)}</button>`).join('')}</div>`;}
+function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;   /* (UI PHONE, 6 Dec: chips, the pets as rows, no hint lines) */
+  let h=`<div class="uivinfo2"><span>${uiphSvg(UIPH_G.clock)}${clockStr(VET.open)}–${clockStr(VET.close)}</span><span><span class="uicoin"></span>${VET.price} a visit</span></div>`
+    +S.pets.map(d=>`<div class="uirow uipet${d.sick?' uisickr':''}" data-pet="${esc(String(d.id||''))}">${uiphPetAv(d,1)}<span class="uirow-t"><b>${esc(d.name)}</b><small><span class="uist${d.sick?' sick':''}" aria-label="${d.sick?'Sick':'Well'}">${d.sick?'!':'✓'}</span><span class="uistw${d.sick?' sick':''}">${d.sick?'Sick':'Healthy'}</span></small></span>${d.sick&&!b?'<button class="btn mint uivbk" data-a="uivbk">Book</button>':''}</div>`).join('');
+  return h+vetTail();}
+/* the booked time, or the times to book while a pet is sick (the sideways phone shows it next to the pet) */
+function vetTail(){const sick=vetSick(),b=S.vet&&S.vet.bk;
+  if(b){const L=S.pets.filter(d=>b.ids.includes(d.id));return`<div class="qcard vetbk"><div class="qt">Your time: ${vetWhen(b.d,b.h)}</div><div class="qd">${L.map(d=>esc(d.name)).join(', ')}</div>
+    <div class="row"><button class="btn white" data-a="vetx">Cancel</button></div></div>`;}
+  if(!sick.length)return S.pets.length?`<div class="uiallok">${uiphPetAv(S.pets[0],1)}<b>All pets healthy</b></div>`:'';   /* (owner 6 Dec: every well pet has its green tick; round 19: and a short all-well line with a pet's face) */
+  return`<div class="uivslot"><div class="uisec">Book</div><div class="vetslots">${vetSlots().map(([day,hh],i)=>vetTaken(day,hh)?
+    `<button class="btn white" disabled>${vetWhen(day,hh)} · taken</button>`:`<button class="btn mint" data-a="vetbk:${day},${hh}">${msAt(day,hh)<=gameMs()?'Now':wdName(day).slice(0,3)+' '+clockStr(hh)}</button>`).join('')}</div></div>`;}
 function openVetBook(){PH.app='vet';PH.chat=null;PH.jobs=false;renderPhone();}   /* (Nurse Penny's desk opens the same screen: stage 4) */
 /* at the vet (stage 4 calls this): every sick pet with you is cured, mood normal; pay per pet, free if you can't pay. Gives the coins paid */
-function vetCure(list){const n=list.length,cost=S.coins>=VET.price*n?VET.price*n:0;S.coins-=cost;for(const d of list){d.sick=0;d.sad=0;d.happy=40;}
+function vetCure(list){const n=list.length,cost=S.coins>=VET.price*n?VET.price*n:0;uiphWhy('Vet');S.coins-=cost;for(const d of list){d.sick=0;d.sad=0;d.happy=40;}
   const b=S.vet.bk;if(b){b.ids=b.ids.filter(id=>S.pets.some(d=>d.id===id&&d.sick));if(!b.ids.length)S.vet.bk=null;}change();return cost;}   /* (hunt 2, C02) a booked pet that stayed home keeps the booking */
 /* 🩺 the visit (stage 4, rules-vet-visit, story-vet-nurse, moves-vet-exam): Nurse Penny books at her desk (the phone's screen) and gives a free tip; upstairs
    Dr. Rūta checks every sick pet that came with you, one by one on the exam table (bear and seal on the big-pet platform): ears, teeth, a little cold; then
@@ -1727,7 +1750,7 @@ async function mpConnect(){if(MP.grp||MP.state==='connecting')return;MP.state='c
   if(!PLAYING){MP.state='idle';try{g.onPeers(()=>{},()=>{})();}catch(e){}mpUI();return;}   /* went to the title meanwhile */
   MP.grp=g;MP.jt=MP.jt||Date.now();MP.ready=false;MP.lastKey='';MP.state='on';MP.tries=1;   /* connected: the next drop retries soon again */
   MP.unsub=g.onPeers(ch=>mpPeers(ch),()=>mpLost());setTimeout(()=>{MP.ready=true;},2500);$('bChat').hidden=false;
-  toast('🟢 You are online! Friends who play will show up here.',3);mpUI();change();}
+  toast('You are online',2);mpUI();change();}
 function mpRetryLater(){clearTimeout(MP.rt);MP.rt=setTimeout(()=>{if(!MP.grp&&PLAYING)mpConnect();},[4,10,20,40,60][Math.min(MP.tries-1,4)]*1000);}
 function mpLost(){ballOwnerGone();if(MP.unsub){try{MP.unsub();}catch(e){}MP.unsub=null;}MP.grp=null;for(const a of MP.peers.values())mpDropAv(a);MP.peers.clear();$('bChat').hidden=true;MP.state='off';mpUI();mpRetryLater();}
 function mpPeers(ch){for(const p of ch.left){const a=MP.peers.get(p.peer);if(HOST.cur&&HOST.cur.peer===p.peer)hostAnswer(false,true);if(a){if(BS.own===p.peer)ballOwnerGone();mpDropAv(a);MP.peers.delete(p.peer);if(MP.ready)toast(a.twin?'📱 Your other iPad or phone closed the game.':'👋 '+a.nm+' left.',2.6);}}
@@ -1735,13 +1758,13 @@ function mpPeers(ch){for(const p of ch.left){const a=MP.peers.get(p.peer);if(HOS
 function mpTwin(pr){try{return!!S&&cleanName(pr.nm)===cleanName(S.name)&&JSON.stringify(cleanLook(pr.lk))===JSON.stringify(cleanLook(packLook()));}catch(e){return false;}}   /* my own name and look: my own game (moved), open on another iPad or phone */
 function mpUpsert(p){const pr=p.presence||{};if(!pr.nm)return;let a=MP.peers.get(p.peer);const nm=cleanName(pr.nm),fresh=!a;
   if(!a){a={peer:p.peer,nm,lk:'',x:0,z:0,tx:0,tz:0,ry:0,rx:0,rz:0,rry:0,mv:false,loc:'city',av:null,bub:null,bubT:0,sayId:pr.say&&pr.say.id,twin:mpTwin(pr)};MP.peers.set(p.peer,a);
-    if(MP.ready){SFX.yay();toast(a.twin?'📱 Your game is open on your other iPad or phone too!':'👋 '+nm+' is here! Open 👫 Friends to go to them.',3.4);}}
+    if(MP.ready){SFX.yay();toast(a.twin?'📱 Your game is open on your other iPad or phone too!':nm+' is here!',3.4);PH.newPeer=(PH.newPeer|0)+1;}}
   a.loc=(typeof pr.loc==='string'&&LOC[pr.loc])?pr.loc:'city';const ok=v=>Number.isFinite(v)&&Math.abs(v)<20000;   /* (4 Dec) the salon, vet and club sit past x 2000: friends there were never drawn */if(ok(pr.x))a.rx=pr.x;if(ok(pr.z))a.rz=pr.z;if(ok(pr.ry))a.rry=pr.ry;a.mv=!!pr.mv;laneFields(a,pr,fresh);
   const lk=JSON.stringify(pr.lk||{}),old=!(Number.isFinite(pr.v)&&pr.v>=COZY_BUILD);a.v=Number.isFinite(pr.v)?pr.v:0;if(lk!==a.lk||nm!==a.nm||!a.av||old!==a.old){a.lk=lk;a.nm=nm;a.old=old;mpBuildAv(a,cleanLook(pr.lk));if(fresh){const sp=peerSpot(a)||[a.rx,a.rz,a.rry];a.x=a.tx=sp[0];a.z=a.tz=sp[1];a.ry=sp[2];}}
   const s=pr.say;if(s&&typeof s==='object'&&s.id!==a.sayId){a.sayId=s.id;const txt=Number.isInteger(s.m)&&QUICK[s.m]?QUICK[s.m]:Number.isInteger(s.e)&&EMOS[s.e]?EMOS[s.e]:null;if(txt&&!fresh)mpBubble(a,txt);}
   const bk=JSON.stringify(pr.bl||null);if(bk!==a.bk){a.bk=bk;if(pr.bl)ballFrom(a,pr.bl);else if(!BS.mine&&BS.own===a.peer)ballOwnerGone();}
   const ck=JSON.stringify(pr.sc||null);if(ck!==a.ck){a.ck=ck;if(pr.sc)scoreFrom(a,pr.sc);}
-  a.zz=pr.zz===1?1:0;a.ob=pr.ob===1?1:0;a.aw=pr.aw===1?1:0;a.st=pr.st===1?1:0;mpExtra(a,pr,fresh);socPeer(a,pr);}
+  a.zz=pr.zz===1?1:0;a.ob=pr.ob===1?1:0;a.aw=pr.aw===1?1:0;a.st=pr.st===1?1:0;uiphPeer(a,pr);mpExtra(a,pr,fresh);socPeer(a,pr);}
 /* 🕰️ run 4, job 1: there is one clock for everyone (clockNow), so nobody takes a friend's clock any more and presence carries no ck */
 function mpBuildAv(a,look){mpDropAv(a);const p=makePerson(lookToPerson(look));bakePerson(p);const txt='⭐ '+a.nm+(a.old?' · ⏳ older version':''),tg=label(txt,.3);tg.userData.txt=txt;tg.position.y=2.0;p.root.add(tg);p.tag=tg;scene.add(p.root);a.av=p;a.av.root.position.set(a.x,0,a.z);}
 function mpDropAv(a){if(a.av){scene.remove(a.av.root);a.av=null;}a.bub=null;a.lie=false;a.lieK='';if(a.zzs){a.zzs.material.map.dispose();a.zzs.material.dispose();a.zzs=null;}mpPetsDrop(a);}
@@ -1917,7 +1940,7 @@ function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
     st.zz=zzIn()?1:null;st.ob=nsMine()?1:null;st.aw=AW.on?1:null;   /* 🌙 ob: in my own bed at home (the night skip) */
     st.st=P.sit&&!P.sit.bed&&!P.sit.bus&&!P.sit.stand?1:null;st.cy=(P.cy||0)>.02&&!P.horse?Math.round(P.cy*100)/100:null;   /* 🪜 how high I stand (Pet Shop floors, stairs, climbs; 24 Nov: friends saw you on the ground floor) */   /* 🪑 sitting on a bench or a chair; 😴 zz: in bed (optional; null clears them: presence merges) */
     mpStamp(st);socStamp(st);   /* 🦘 jumps, 🐾 pets with me (optional); 💌 so: my key for friend requests (25 Nov) */
-    laneStamp(st);hpStamp(st);const key=JSON.stringify(st);if(key!==MP.lastKey){MP.lastKey=key;MP.grp.presence(st).catch(()=>{});}}
+    laneStamp(st);hpStamp(st);uiphStamp(st);const key=JSON.stringify(st);if(key!==MP.lastKey){MP.lastKey=key;MP.grp.presence(st).catch(()=>{});}}
   for(const a of MP.peers.values()){if(!a.av)continue;let sp=peerSpot(a);const vis=!!sp,lie=vis&&!!a.zz;a.av.root.visible=vis;if(lie)sp=mpBedSpot(a,sp);if(sp){a.tx=sp[0];a.tz=sp[1];a.ry=sp[2];}
     const d=Math.hypot(a.tx-a.x,a.tz-a.z);if(d>8||lie!==!!a.lie){a.x=a.tx;a.z=a.tz;}else{const k=Math.min(1,dt*8);a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;}
     mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&!(DANCE.res&&a.peer===DANCE.partner)&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
@@ -1958,7 +1981,7 @@ function mpPose(a,dt,vis,lie,d){const p=a.av,R=p.root;
   if(vis&&!lie){animPerson(p,dt,a.mv&&d>.02&&!a.st);if(a.jy>0){p.legs[0].rotation.x=.55;p.legs[1].rotation.x=-.25;}if(a.st&&!a.mv){sitPose(p);p.b.position.y=0;}}   /* 🪑 sitting: legs forward, a little lower */
   const zz=vis&&(lie||!!a.aw);if(zz&&!a.zzs){a.zzs=label('💤',.42,{bg:null,bw:0,pad:8,stroke:'#ffffff',strokeW:10});R.add(a.zzs);}
   if(a.zzs){a.zzs.visible=zz;if(zz){a.zzT=(a.zzT||0)+dt;const b=Math.sin(a.zzT*2.4)*.07;if(lie)a.zzs.position.set(p.bunk?.72:0,(p.bunk?.42:.7)+b,-.1);else a.zzs.position.set(0,(a.bub?2.95:2.5)+b,0);}}
-  mpPetsTick(a,dt,vis);}
+  uiphPose(a,dt,vis&&!lie);mpPetsTick(a,dt,vis);}   /* 📱 phone in hand (UI PHONE, 6 Dec) */
 const mpOwn=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);   /* only real kinds and outfits from a friend's data (never "constructor" and such) */
 function mpPetsBuild(a,pt){mpPetsDrop(a);if(!Array.isArray(pt))return;const L=[];
   for(const x of pt.slice(0,3)){if(!Array.isArray(x)||!mpOwn(PET_TYPES,x[0]))continue;const T=PET_TYPES[x[0]];
@@ -1996,12 +2019,8 @@ function mpPhone(){
   if(MP.state!=='on'){const c=MP.state==='connecting'||MP.state==='idle';
     return`<div style="font-size:54px;text-align:center;margin-top:14px">${c?'⏳':'😕'}</div><p class="ph-sub" style="text-align:center">${c?'Connecting to your friends...':'Can\'t connect to friends right now.'}</p>
       ${c?'':`<div class="row" style="justify-content:center;margin-top:8px"><button class="btn mint" data-a="mpretry">🔄 Try again</button><button class="btn white" data-a="mphelp">❓ How to fix</button></div>`}
-      ${MP.help&&!c?`<p class="ph-sub" style="margin-top:12px">${window.WEBNET&&WEBNET.on?'Check that this iPad is online, then tap <b>Try again</b>. Still not working? Ask a grown-up to check the game\'s online setup.':'Friends can only play together if they were invited by email in the <b>Share</b> menu. In Share, <b>Anyone with the link</b> must be turned off, because people who open a plain link can\'t play together.'}</p>`:''}`;}
-  const list=MP.list=[...MP.peers.values()];
-  const say=`<p class="ph-sub" style="margin-top:12px">Say something:</p><div class="qmsg">${QUICK.map((q,i)=>`<button class="pill" data-a="mpsay:${i}">${esc(q)}</button>`).join('')}</div><div class="qmsg">${EMOS.map((e,i)=>`<button class="emo" data-a="mpemo:${i}">${e}</button>`).join('')}</div>`;
-  return`${socTabs('mp')}<p class="ph-sub">🟢 You are online! Everyone who opens Cozy Town plays in this world with you.</p>${socAsks()}
-    <p class="ph-sub" style="margin-top:10px">${list.length?'Playing now:':'No friends are playing right now. When they open Cozy Town, they will show up here! 💗'}</p>
-    ${list.map((a,i)=>`<div class="ph-row"><span class="socn">⭐ ${esc(a.nm)}${a.old?' <small>⏳ older version</small>':''}<br><small>${placeOf(a)}</small></span><span style="display:flex;gap:6px;flex:none"><button class="btn mint sm" data-a="mpgo:${i}">🚀 Go</button><button class="btn sm" data-a="mpvisit:${i}" aria-label="Visit their house">🏠</button>${socRow(a,i)}</span></div>`).join('')}${list.length?say:''}${socMine()}`;}   /* 💌 25 Nov: the two tabs, friend requests, ➕ next to a player and my friends (js/08-hud.js) */
+      ${MP.help&&!c?`<p class="ph-sub" style="margin-top:12px">${window.WEBNET&&WEBNET.on?'Check that this iPad is online, then tap <b>Try again</b>. Still not working? Ask a grown-up to check the game\'s online setup.':'Friends can only play together if they were invited by email in the <b>Share</b> menu. In Share, <b>Anyone with the link</b> must be turned off, because people who open a plain link can\'t play together.'}</p>`:''}${uiphNpcs()}`;}
+  return uiphContacts(MP.list=[...MP.peers.values()]);}   /* 👥 UI PHONE (6 Dec): Contacts (js/08-hud.js); the quick phrases live in Messages › Town */
 function openChat(){if(!MP.grp)return;openPanel(`<div class="hd"><h2>💬 Say something</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
   <div class="qmsg">${QUICK.map((q,i)=>`<button class="pill" data-a="mpsay:${i}">${esc(q)}</button>`).join('')}</div><div class="qmsg">${EMOS.map((e,i)=>`<button class="emo" data-a="mpemo:${i}">${e}</button>`).join('')}</div>`,{bottom:true});}
 
@@ -2107,7 +2126,7 @@ function spawnLitter(){
     const sp=label('✨',.32,{bg:null,bw:0,pad:4});sp.position.y=.45;g.add(sp);LOC.city.dyn.add(g);
     const it={g,k,x,z,sp};it.target={x,z,r:1.9,icon:'🗑️',label:'Pick up the litter',obj:g,act:()=>pickLitter(it)};LITTER.push(it);}
 }
-function pickLitter(it){LOC.city.dyn.remove(it.g);LITTER.splice(LITTER.indexOf(it),1);S.litter.got.push(it.k);S.coins+=3;S.picked++;SFX.coin();floatText('+3 🪙',it.x,1.2,it.z);qEvent('litter');addXP('clean',5);
+function pickLitter(it){LOC.city.dyn.remove(it.g);LITTER.splice(LITTER.indexOf(it),1);S.litter.got.push(it.k);uiphWhy('Litter pick-up');S.coins+=3;S.picked++;SFX.coin();floatText('+3 🪙',it.x,1.2,it.z);qEvent('litter');addXP('clean',5);
   if(!LITTER.length)toast('The whole town is clean! You\'re a hero! 🌟');else if(S.picked===1)toast('Thanks for keeping Cozy Town clean! +3 🪙');
   if(S.picked>=5)doneTask('litter');change();}
 function checkMail(){if(S.mail===S.day){toast('No new mail today. Check again tomorrow! 📭');return;}S.mail=S.day;qEvent('mail');const n=pick([10,15,20]);S.coins+=n;SFX.coin();
@@ -2189,7 +2208,6 @@ function houseShrink(){const h=S.home;if(!S.bighouse||h.shrunk||!Array.isArray(h
   h.items=kept;h.store=(h.store||[]).concat(moved);h.shrunk=1;h.shrinkN=moved.length;
   if(S.loc==='home'){const ox=LOC.home.ox,oz=LOC.home.oz,dx=S.px-ox,dz=S.pz-oz;if(dx>W||dx<-W||Math.abs(dz)>D){S.px=ox-3.4;S.pz=oz;S.yaw=-Math.PI/2;}}   /* saved upstairs or in the old big room: you start by the stairs */
   return moved.length;}
-const storeWaiting=()=>S&&S.home&&S.home.store?S.home.store.filter(it=>it.mv).length:0;
 const cozierLine=n=>`Your house got cozier! 🏡 ${n?`${n} thing${n>1?'s are':' is'} waiting in 📦 My stuff to be placed again.`:'Everything still fits!'}`;
 function openBigHouse(){const n=homeFloors();if(n>=6){toast('🏡 Six floors! Your house is as tall as it gets 🎉',3);return;}
   const need=10*n,lv=sk('decor').lv,ok=lv>=need&&S.coins>=BIG_PRICE;   /* 🏡 run 4, item 22: floor 2 at decorating 10, 3 at 20 … 6 at 50, the same price each time */
@@ -2202,31 +2220,17 @@ function openBigHouse(){const n=homeFloors();if(n>=6){toast('🏡 Six floors! Yo
 /* 🎨 the outside of your house, any colour (run 4, item 23): 12 ready colours and a "pick any colour" slider; everyone sees it through the lane fields (hc).
    24 Nov (the owner): painting costs PAINT_PRICE coins. A colour button or the slider only picks (the card shows it next to the colour you have);
    🎨 Paint pays and paints. Closing the card without paying keeps the old colour. Going back to the lane's own colour is free */
-const HOUSE_COLS=[['#b79cff','Purple'],['#ffd6e0','Pink'],['#bfe6ff','Blue'],['#b5e3a1','Green'],['#fff1b8','Yellow'],['#ffe0c4','Peach'],['#e6dbff','Lilac'],['#bff0dc','Mint'],['#ffb3a7','Coral'],['#9fd0ff','Sky'],['#fff7e6','Cream'],['#ffffff','White']];   /* (run 4, stage 3: Green and Sky were almost Mint and Blue) */
+const HOUSE_COLS=[['#9f7bff','Purple'],['#ffd6e0','Pink'],['#bfe6ff','Blue'],['#b5e3a1','Green'],['#fff1b8','Yellow'],['#ffe0c4','Peach'],['#e4c4ff','Lilac'],['#bff0dc','Mint'],['#ffb3a7','Coral'],['#6fb4ff','Sky'],['#fff7e6','Cream'],['#ffffff','White']];   /* (run 4, stage 3: Green and Sky were almost Mint and Blue) */
 const PAINT_PRICE=150;   /* about a mid-price piece of furniture (the furniture's middle price is 100, a bed 200) */
 const houseCol=()=>S&&S.home&&HEX.test(S.home.col||'')?S.home.col:null;
 const HP={pick:null};   /* the colour picked on the card (null = the lane's own), not paid yet */
-function openHousePaint(){const cur=houseCol();HP.pick=cur;
-  openPanel(`<div class="hd"><h2>🎨 House colour</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div><p class="note">Paint the outside of your house. Everyone on Friends Lane sees it!</p>
-    <div class="dots">${HOUSE_COLS.map(([c,n])=>`<button class="dotb${houseColNow()===c?' on':''}" data-a="hcol:${c}" aria-label="${n}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>
-    <div class="opt" style="margin-top:10px"><span>Pick any colour</span><input type="range" id="hcHue" min="0" max="360" value="${Math.round(hexHue(houseColNow()))}" aria-label="Any colour" style="flex:1;min-width:140px"></div>
-    <div class="opt"><span>Your house now</span><i id="hcNow" class="hcNow" style="background:${houseColNow()}" aria-hidden="true"></i><span aria-hidden="true">➜</span><i id="hcNew" class="hcNow" style="background:${houseColNow()}" aria-hidden="true"></i></div>
-    <div class="row" style="justify-content:center;margin-top:8px"><button class="dotb lane${cur?'':' on'}" id="hcLane" data-a="hcol:" aria-label="The lane's own colour"><i style="background:${laneOwnCol()}"></i>🏡 The lane's own colour</button></div>
-    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn mint" id="hcPay" data-a="hpaint" disabled>🎨 Paint!</button></div><p class="note" id="hcCost" style="text-align:center">🪙 ${PAINT_PRICE} to paint · the lane's own colour is free</p>`,{cls:'setcard hpaint'});   /* (run 4, stage 3: the colour the house has now is marked, the lane's own colour is a colour like the others, not a button with a tick that read as a status) */
-  const sl=$('hcHue');if(sl)sl.addEventListener('input',()=>hpPick(hslHex(+sl.value,.72,.82)),{passive:true});hpShow();}
 function hpCost(){return HP.pick&&HP.pick!==houseCol()?PAINT_PRICE:0;}   /* the lane's own colour is free */
-function hpPick(c){if(c&&!HEX.test(c))return;HP.pick=c||null;hpShow();}
-function hpShow(){const c=HP.pick,now=c||laneOwnCol(),sw=$('hcNow'),nw=$('hcNew'),pay=$('hcPay'),same=c===houseCol();if(sw)sw.style.background=houseColNow();if(nw)nw.style.background=now;
-  for(const b of document.querySelectorAll('#card .dotb'))b.classList.toggle('on',b.id==='hcLane'?!c:b.dataset.a==='hcol:'+now);const sl=$('hcHue');if(sl&&document.activeElement!==sl)sl.value=Math.round(hexHue(now));
-  if(pay){pay.disabled=same;pay.textContent=same?'🎨 Your house is this colour':hpCost()?`🎨 Paint! 🪙 ${PAINT_PRICE}`:'🎨 Paint! (free)';}}
 function hpPay(){const c=HP.pick;if(c===houseCol())return;const cost=hpCost();
   if(S.coins<cost){SFX.no();toast('Not enough coins yet! 🪙 '+earnTip(),3.6);return;}
-  S.coins-=cost;if(cost)SFX.coin();SFX.yay();setHouseCol(c);closePanel();toast('🎨 Your house is painted! Everyone on Friends Lane sees it.',3.2);}
-function hexHue(h){const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(!d)return 0;let hu=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (hu*60+360)%360;}
-function hslHex(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let r=0,g=0,b=0;if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}return'#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');}
+  S.coins-=cost;if(cost)SFX.coin();SFX.yay();setHouseCol(c);closePanel();toast('House painted!',2.4);}
 function laneOwnCol(){return LANE_PAL[hashStr((S.name||'').toLowerCase())%LANE_PAL.length][0];}
 function houseColNow(){return houseCol()||laneOwnCol();}   /* the colour the house shows right now (yours, or the lane's own for your name) */
-function setHouseCol(c){if(c&&!HEX.test(c))return;if(c)S.home.col=c;else delete S.home.col;change();laneRefresh(true);if($('hcNow'))hpShow();}   /* paints the house and saves it (the card's 🎨 Paint, after paying) */
+function setHouseCol(c){if(c&&!HEX.test(c))return;if(c)S.home.col=c;else delete S.home.col;change();laneRefresh(true);}   /* paints the house and saves it (the card's 🎨 Paint, after paying) */
 function setFloor(k){if(FLOOR_M.map)FLOOR_M.map.dispose();FLOOR_M.map=floorTex(k);FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);FLOOR_M.needsUpdate=true;}
 let tvT=0,tvLast=-1;
 function useFurn(rec,fx,fz){const F=FURN[furnOf(rec.it)];
@@ -2237,7 +2241,7 @@ function useFurn(rec,fx,fz){const F=FURN[furnOf(rec.it)];
     case 'lamp':rec.it.on=rec.it.on?0:1;setLamp(rec);SFX.tap();change();return;
     case 'piano':if(cool('piano',2.5))addXP('music',3);playTune();floatText('🎵',rec.g.position.x,1.6,rec.g.position.z,{h:.6});toast('🎶 La la la!');return;
     case 'fridge':return openBag();
-    case 'dress':return openCreator('edit');
+    case 'dress':return uiphMirror();   /* (UI PHONE, 6 Dec: the same look page as the phone's Me) */
     case 'bath':SFX.splash();floatText('🫧',rec.g.position.x,1.2,rec.g.position.z,{h:.7});toast('Splish splash! So many bubbles! 🫧');return;
     case 'cook':return openRecipes();
     case 'bowl':{if(S.yard.bw>0){SFX.tap();toast('🥣 The bowl is full! Your pets at home have food for the day.',3);return;}const k=PET_FOODS.find(f=>S.bag[f]>0);   /* 🥣 one food fills it for one game day of play (stage 2) */
@@ -2341,10 +2345,10 @@ function climb(f,dir){if(CLIMB||CUT||!LOC['apt'+(f+dir)])return;const L=LOC['apt
     const nf=f+dir,L=LOC['apt'+nf];setLoc('apt'+nf);P.x=L.ox+5;P.z=L.oz+(dir>0?1.4:-1.4);P.yaw=Math.PI/2;P.pitch=0;bringFollowers();saveLocal();
     toast(`🏢 Floor ${nf} · flats ${nf}1–${nf}5`,2.6);}};}
 /* the climb (flats and the big house): walk onto the stairs, step by step up (or down), then the next floor. Stops if something else moved you away */
-function climbUpdate(dt){const C=CLIMB;if(CUR!==C.L){CLIMB=null;P.cy=0;return;}C.t+=dt;const T=1.6,k=clamp(C.t/T,0,1),e=k*k*(3-2*k),a=clamp(C.t/.45,0,1);
-  P.yaw=angLerp(C.y0,C.ya,a);P.pitch=lerp(C.p0,C.dir>0?.3:-.45,a);if(C.turn){const b=clamp((k-.62)/.38,0,1),bs=b*b*(3-2*b);P.yaw+=C.turn*bs;P.pitch=lerp(P.pitch,0,bs);}   /* (owner 6 Dec) near the top you turn into the hallway of the next floor, not into a wall */P.x=lerp(C.x0,C.x1,e);P.z=lerp(C.z0,C.z1,clamp(e*2.2,0,1));
+function climbUpdate(dt){const C=CLIMB;if(CUR!==C.L){CLIMB=null;P.cy=0;return;}C.t+=dt;const T=1.6,k=clamp(C.t/T,0,1),e=k*k*(3-2*k),TT=C.turn?2.3:T,a=clamp(C.t/.45,0,1);
+  P.yaw=angLerp(C.y0,C.ya,a);P.pitch=lerp(C.p0,C.dir>0?.3:-.45,a);if(C.turn){const b=clamp((C.t-1.45)/.75,0,1),bs=b*b*(3-2*b);P.yaw+=C.turn*bs;P.pitch=lerp(P.pitch,0,bs);}   /* (owner 6 Dec) near the top you turn into the hallway of the next floor, not into a wall */P.x=lerp(C.x0,C.x1,e);P.z=lerp(C.z0,C.z1,clamp(e*2.2,0,1));
   P.cy=C.dir*C.h*clamp((e-.12)/.88,0,1);P.moving=false;C.st-=dt;if(C.st<=0&&k<1){C.st=.2;SFX.step();}
-  if(k>=1&&!C.fd){C.fd=true;fade(()=>{if(CLIMB!==C)return;CLIMB=null;C.end();});}}
+  if(C.t>=TT&&!C.fd){C.fd=true;fade(()=>{if(CLIMB!==C)return;CLIMB=null;C.end();});}}
 /* ✏️ notepad: draw notes. Tap it 2× = new page, 3× = go back, 4× = delete (Settings can bring the last one back) */
 const PADK='cozytown-notes-1';
 const PAD=(()=>{try{const o=JSON.parse(localStorage.getItem(PADK));if(o&&Array.isArray(o.pages)&&o.pages.length)return{pages:o.pages,i:clamp(o.i|0,0,o.pages.length-1),del:o.del||null};}catch(e){}return{pages:[[]],i:0,del:null};})();
@@ -2599,6 +2603,7 @@ const RAY=new THREE.Raycaster(),NDC=new THREE.Vector2();
 function mlCan(){return PLAYING&&!UI.open&&!CUT&&!DECO.on&&!document.body.classList.contains('away')&&!document.body.classList.contains('mfGame')&&!DT.on;}   /* 🖱️ when the mouse may look around (PC): not over a card, a mini-game, decorating or the away screen */
 function tapAt(cx,cy){if(CUT){if(CUT.tch)tcTap(cx,cy);return;}if(DECO.on){decoTap(cx,cy);return;}if(TN.on){tnSwing();return;}
   NDC.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);RAY.setFromCamera(NDC,camera);
+  for(const t of CUR.inter)if(t.box&&RAY.ray.intersectsBox(t.box)&&Math.hypot(t.x-P.x,t.z-P.z)<t.r+2.2){TARGET=t;useTarget();return;}   /* 📖 a target baked into the room answers to a tap on its box (the magazine rack) */
   const ts=targets().filter(t=>t.obj&&t.obj.visible!==false);if(!ts.length)return;
   const hits=RAY.intersectObjects(ts.map(t=>t.obj),true);
   for(const h of hits){if(h.distance>9)break;let o=h.object;const t=ts.find(t=>{let p=o;while(p){if(p===t.obj)return true;p=p.parent;}return false;});
@@ -2617,7 +2622,7 @@ function findTarget(){if(TN.on)return TN.tg;if(P.ride)return P.ride.kind==='swin
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let best=null,bs=1e9;
   for(const t of targets()){if(t.when&&!t.when())continue;if(PHO.on&&!t.pt)continue;   /* 📸 during a shoot only its own buttons (run 4 finish: "Pick up the litter" sat inside the photo frame) */let tx=t.x,tz=t.z;if(t.rect){tx=clamp(P.x,t.rect.x1,t.rect.x2);tz=clamp(P.z,t.rect.z1,t.rect.z2);}const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);if(d>t.r)continue;const c=d<.01?1:(dx*fx+dz*fz)/d;if(c<.25&&d>1)continue;let s=d*(1.7-c);if(t.y!=null&&!P.sit){const va=Math.atan2(t.y-1.5,Math.max(d,.3));s*=1+6*Math.max(0,Math.abs(va-(P.pitch||0))-.25);}   /* (4 Dec) targets with a height: look up or down at them (the bar: barman vs stool) */if(t.pri&&t.pri())s*=.25;if(s<bs){bs=s;best=t;}}
   return best;}
-function useTarget(){if(!TARGET)return;SFX.tap();try{TARGET.act();}catch(e){console.error(e);}}
+function useTarget(){if(!TARGET)return;SFX.tap();{const l=typeof TARGET.label==='function'?TARGET.label():TARGET.label;if(l)uiphWhy(String(l));}try{TARGET.act();}catch(e){console.error(e);}}
 function standUp(){if(!P.sit)return;if(P.sit.bus){busOff();return;}if(P.sit.bk){const b=P.sit.bk;P.sit=null;[P.x,P.z]=collideXZ(b[0],b[1],.3,CUR);P.yaw=b[2];P.pitch=0;return;}const fx=Math.sin(P.yaw+Math.PI),fz=Math.cos(P.yaw+Math.PI);P.sit=null;[P.x,P.z]=collideXZ(P.x-fx*0,P.z,.3,CUR);
   const nx=P.x-Math.sin(P.yaw)*.55,nz=P.z-Math.cos(P.yaw)*.55;[P.x,P.z]=collideXZ(nx,nz,.3,CUR);}
 
@@ -2734,16 +2739,21 @@ const HOMEX={id:'home',L:()=>homeFloorL(homeFl()),list:()=>S.home.items,W:()=>HO
   blocked:R=>homeBlocked(R,homeFl())};
 const CLX={id:'client',L:()=>LOC.client,list:()=>dsItems(),W:()=>CLW,D:()=>CLD,map:()=>CL_ITEMS,add:it=>addClItem(it),rm:u=>removeClItem(u),blocked:R=>(R.x1<1.25&&R.x2>-1.25&&R.z2>CLD-1.75)||(dsTwo()&&R.z1<2.3&&R.z2>.9&&((S.ds.o.ri|0)?R.x2>CLW-1.4:R.x1<-CLW+1.4))};   /* the front door, and the side door to the other room, stay free */
 const DX=()=>DECO.X||HOMEX;
-function decoStart(){const X=CUR.id==='home'&&!CLIMB?HOMEX:CUR.id==='client'&&dsHere()?CLX:null;if(!X)return;if(zzIn())standUp();DECO.X=X;DECO.on=true;P.sit=null;X.L().grid.visible=true;$('cross').classList.add('big');$('actWrap').hidden=true;renderBar();
-  if(X===HOMEX)toast(DECO_HINT,3.4);}
-const DECO_HINT='Look at something to move it, or open the shop 🛍️';
+function decoStart(){const X=CUR.id==='home'&&!CLIMB?HOMEX:CUR.id==='client'&&dsHere()?CLX:null;if(!X)return;if(zzIn())standUp();DECO.X=X;DECO.on=true;P.sit=null;X.L().grid.visible=true;$('cross').classList.add('big');$('actWrap').hidden=true;renderBar();}
 function decoEnd(){if(DECO.placing)decoCancel();DECO.on=false;DX().L().grid.visible=false;if(DX()===HOMEX&&LOC.home.fls)for(const F of LOC.home.fls)F.grid.visible=false;$('cross').classList.remove('big');$('bar').hidden=true;selMark(null);change();}
-function renderBar(){const b=$('bar');b.hidden=!DECO.on;if(!DECO.on)return;
-  if(DECO.placing)b.innerHTML=`<button class="btn sky" data-d="turn">🔄 Turn</button><button class="btn mint" data-d="place" ${DECO.valid?'':'disabled'}>✅ Put it here</button><button class="btn white" data-d="cancel">✖ Cancel</button>`;
+const MGB_IC={mag:'<path d="M2 5c3-1.5 6.5-1.5 10 .5 3.5-2 7-2 10-.5v14c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z" fill="#fff"/><path d="M2 5c3-1.5 6.5-1.5 10 .5v4C8.5 7.5 5 7.5 2 9z" fill="#ff8fb8"/><path d="M12 5.5v14M14.5 9h5M14.5 12h5M4.5 13h5M4.5 16h4"/>',move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',away:'<path d="M4 11h16v9H4zM3 8h18v3H3zM12 2v7M9 6l3 3 3-3"/>',
+  recolsel:'<path d="M14.5 4.5l5 5M17 2.5l4.5 4.5-3 3-4.5-4.5z" fill="#ff8fb8"/><path d="M14 8l-9 9-1.5 4.5L8 20l9-9"/>',sellsel:'<path d="M3 11.5V4h7.5l10 10-7.5 7.5z" fill="#ffe1ec"/><circle cx="7" cy="8" r="1.4"/><circle cx="13.5" cy="14" r="3.6" fill="#ffd45c"/>',done:'<path d="M4 12l5 5 11-11"/>',
+  turn:'<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>',place:'<path d="M3 20h18"/><path d="M7 10l4 4 7-8"/>',cancel:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const mgb=(d,l,c,x)=>`<button class="mgb ${c||''}" data-d="${d}" ${x||''}><i><svg viewBox="0 0 24 24">${MGB_IC[d]}</svg></i><span>${l}</span></button>`;   /* 📖 UI magazine (6 Dec): the slim decorating bar at home */
+function renderBar(){const b=$('bar');b.hidden=!DECO.on;if(!DECO.on)return;const home=DX()===HOMEX;b.classList.toggle('mgBar',home);
+  if(home)b.classList.remove('sel');if(DECO.placing&&home)b.innerHTML=`<div class="mgbName">${FURN[furnOf(DECO.placing)].n}</div>`+mgb('turn','Turn','sky')+mgb('place','Place','mint',DECO.valid?'':'disabled')+mgb('cancel','Cancel','white');
+  else if(DECO.placing)b.innerHTML=`<button class="btn sky" data-d="turn">🔄 Turn</button><button class="btn mint" data-d="place" ${DECO.valid?'':'disabled'}>✅ Put it here</button><button class="btn white" data-d="cancel">✖ Cancel</button>`;
   else if(DX()===CLX)b.innerHTML=`<button class="btn butter${dsItems().length?'':' dsPulse'}" data-d="furn">🛋️ Furniture</button>${DECO.sel?`<div class="brow"><button class="btn sky" data-d="move">✋ Move</button><button class="btn lilac" data-d="away">🗑️ Remove</button></div>`:''}<button class="btn mint" data-d="finish">🎉 Finished!</button><button class="btn white sm" data-d="leave">🚪 Leave</button>`;
-  else b.innerHTML=`<button class="btn butter" data-d="shop">🛍️ Shop</button><button class="btn white" data-d="mine">📦 My stuff${S.home.store.length?` <span class="cnt">${S.home.store.length}</span>`:''}</button>${DECO.sel?`<button class="btn sky" data-d="move">✋ Move it</button><button class="btn lilac" data-d="away">📦 Put away</button>${canRecol(DECO.sel)?'<button class="btn white" data-d="recolsel">🎨 🪙10</button>':''}${sellBtn(DECO.sel,'sellsel','data-d')}`:'<button class="btn lilac" data-d="paint">🎨 House colour</button>'}<button class="btn mint" data-d="done">✅ Done</button>`;}   /* 🎨 run 4, item 23 */
+  else{const it=DECO.sel,arm=it&&SELL.u===it.u&&performance.now()-SELL.t<3000;
+    const off=(d,l,c,ok)=>ok?mgb(d,l,c):mgb(d,l,c,'disabled');   /* one layout: the same slots always, the ones that can't be used greyed */
+    b.classList.toggle('sel',!!it);b.innerHTML=`<div class="mgbName">${it?FURN[furnOf(it)].n:''}</div>`+mgb('mag','Magazine','butter')+off('move','Move','sky',!!it)+off('sellsel',arm?'Sure?':'Sell',arm?'coral':'white',!!(it&&sellPrice(it)))+off('away','Store','lilac',!!it)+off('recolsel','Colour','white',!!(it&&canRecol(it)))+mgb('done','Done','mint');}}
 function startPlacing(it){DECO.placing=it;DECO.r=it.r||0;selMark(null);
-  const g=buildFurn(furnOf(it),it.c);g.traverse(o=>{if(!o.isMesh)return;if(o.material===OL||o.material.side===THREE.BackSide){o.visible=false;return;}const m=o.material.clone();m.userData={ghost:1};m.transparent=true;m.opacity=.72;if(m.emissive)m.emissive.set('#000000');o.material=m;});
+  const g=buildFurn(furnOf(it),it.c);g.traverse(o=>{if(!o.isMesh)return;if(o.material===OL||o.material.side===THREE.BackSide){o.visible=false;return;}const m=o.material.clone();m.userData={ghost:1};m.transparent=true;m.opacity=.9;if(m.emissive)m.emissive.set('#262626');o.material=m;});
   const F=FURN[it.t];const fp=new THREE.Mesh(new THREE.PlaneGeometry(F.w,F.d),new THREE.MeshBasicMaterial({color:'#5fd4b0',transparent:true,opacity:.45,depthWrite:false}));fp.rotation.x=-Math.PI/2;fp.position.y=.03;g.add(fp);g.userData.fp=fp;
   DECO.ghost=g;scene.add(g);renderBar();}
 function decoGhostOff(){const g=DECO.ghost;if(!g)return;scene.remove(g);DECO.ghost=null;   /* the preview's own copies are freed (r18 A01) */
@@ -2778,7 +2788,7 @@ const sellPrice=it=>sellLocked(it)?0:Math.floor(FURN[furnOf(it)].p/2);
 function sellBtn(it,act,attr='data-a',arg=''){const n=sellPrice(it);if(!n)return sellLocked(it)?'<span class="sellb lock" aria-label="Can\'t be sold">🔒</span>':'';const on=SELL.u===it.u&&performance.now()-SELL.t<3000;
   return`<button class="btn ${on?'coral':'white'} sellb" ${attr}="${act}${arg}">${on?'✓ ':'💰 '}${n}<span class="off50">-50%</span></button>`;}
 function sellTap(it,from){if(!it)return;const n=sellPrice(it);if(!n)return;
-  if(!(SELL.u===it.u&&performance.now()-SELL.t<3000)){SELL.u=it.u;SELL.t=performance.now();SFX.tap();setTimeout(()=>{if(SELL.u===it.u&&performance.now()-SELL.t>=3000){SELL.u=null;from==='room'?renderBar():(UI.open&&$('card').classList.contains('shopCard')&&renderCatalog());}},3100);   /* hunt r6 C01: the sale timer redraws only the Home shop, never another card */from==='room'?renderBar():renderCatalog();return;}
+  if(!(SELL.u===it.u&&performance.now()-SELL.t<3000)){SELL.u=it.u;SELL.t=performance.now();SFX.tap();setTimeout(()=>{if(SELL.u===it.u&&performance.now()-SELL.t>=3000){SELL.u=null;from==='room'?renderBar():(UI.open&&$('card').classList.contains('magCard')&&renderCatalog());}},3100);   /* hunt r6 C01: the sale timer redraws only the Home shop, never another card */from==='room'?renderBar():renderCatalog();return;}
   SELL.u=null;if(from==='room'){const X=DX();if(X!==HOMEX)return;const L=X.list();const i=L.indexOf(it);if(i<0)return;L.splice(i,1);X.rm(it.u);selMark(null);}
   else{const i=S.home.store.indexOf(it);if(i<0)return;S.home.store.splice(i,1);}
   S.coins+=n;SFX.coin();floatText('+'+n+' 🪙',P.x-Math.sin(P.yaw)*1.5,1.6,P.z-Math.cos(P.yaw)*1.5,{h:.6});change();from==='room'?renderBar():renderCatalog();}
@@ -2791,7 +2801,8 @@ function recolOpen(it,from){if(!canRecol(it))return;const F=FURN[furnOf(it)];REC
 const RECOL={it:null,from:null};
 
 const FURN_H={},FURN_L={};function furnBox(t){if(FURN_H[t]==null){const b=new THREE.Box3().setFromObject(buildFurn(t));FURN_H[t]=b.max.y;FURN_L[t]=b.min.y;}}function furnH(t){furnBox(t);return FURN_H[t];}function furnLo(t){furnBox(t);return FURN_L[t];}   /* how tall a thing stands (for ceiling lamps) */
-function selMark(it){DECO.sel=it;if(DECO.mark){scene.remove(DECO.mark);DECO.mark=null;}
+function selMark(it){DECO.sel=it;if(DECO.mark){scene.remove(DECO.mark);DECO.mark=null;}if(DECO.box){scene.remove(DECO.box);DECO.box.geometry.dispose();DECO.box.material.dispose();DECO.box=null;}   /* 📖 (6 Dec) the picked piece also gets an outline box */
+  if(it){const rec=DX().map().get(it.u);if(rec&&rec.g){DECO.box=new THREE.BoxHelper(rec.g,0xffb020);DECO.box.material.depthTest=false;DECO.box.renderOrder=5;scene.add(DECO.box);}}
   if(it){const L=DX().L(),R=fpRect(it.t,it.x,it.z,it.r);const m=new THREE.Mesh(new THREE.PlaneGeometry(R.x2-R.x1+.3,R.z2-R.z1+.3),new THREE.MeshBasicMaterial({color:'#ffd45c',transparent:true,opacity:.55,depthWrite:false}));
     m.rotation.x=-Math.PI/2;m.position.set(L.ox+it.x,.035,L.oz+it.z);scene.add(m);DECO.mark=m;}}
 function decoTurn(){if(!DECO.placing)return;DECO.r=(DECO.r+1)%4;SFX.tap();}
@@ -2804,9 +2815,9 @@ function decoCancel(){if(!DECO.placing)return;const X=DX(),it=DECO.placing;
   decoGhostOff();DECO.placing=null;DECO.valid=false;change();renderBar();}
 function decoMove(){const X=DX(),it=DECO.sel;if(!it)return;const L=X.list();L.splice(L.indexOf(it),1);X.rm(it.u);if(X===CLX)it._from={x:it.x,z:it.z,r:it.r};startPlacing(it);}
 function decoAway(){const X=DX(),it=DECO.sel;if(!it)return;const L=X.list();L.splice(L.indexOf(it),1);X.rm(it.u);selMark(null);SFX.pop();
-  if(X===HOMEX){delete it.f;S.home.store.push(it);toast('Put away. Find it in 🛍️ Shop → My stuff.');}else{dcardUpd();jobHud(true);}change();renderBar();}
+  if(X===HOMEX){delete it.f;S.home.store.push(it);}else{dcardUpd();jobHud(true);}change();renderBar();}
 $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;SFX.tap();
-  ({turn:decoTurn,place:decoPlace,cancel:decoCancel,shop:()=>openCatalog('buy'),mine:()=>openCatalog('mine'),sellsel:()=>sellTap(DECO.sel,'room'),recolsel:()=>recolOpen(DECO.sel,'room'),move:decoMove,away:decoAway,done:decoEnd,paint:openHousePaint,furn:()=>openPhone('furn'),finish:dsFinishAsk,leave:()=>exitClient()})[b.dataset.d]();});
+  ({turn:decoTurn,place:decoPlace,cancel:decoCancel,mag:()=>openCatalog(),sellsel:()=>sellTap(DECO.sel,'room'),recolsel:()=>recolOpen(DECO.sel,'room'),move:decoMove,away:decoAway,done:decoEnd,furn:()=>openPhone('furn'),finish:dsFinishAsk,leave:()=>exitClient()})[b.dataset.d]();});
 /* 🐴 the farm's life (pets and farm update, stage 6; rules-riding, rules-farm-chores, story-ieva-stan, story-riders, screens-riding, screens-market-sell,
    moves-farm-*, moves-horse-*). Ten farm horses nobody owns (4 in the paddock, 5 in the two stables' stalls, 1 lesson horse by Stan), the farm animals (baby or
    adult, wandering round their spots in their own groups; where they stand comes from the one clock, so friends see the same), Ieva grooming by the stable,
@@ -3161,4 +3172,4 @@ function farmTargets(out){if(!FARM.on){if(P.horse){const r=P.horse;out.push({x:P
 function farmSellHTML(){const f=S.farm||{},e=f.eggs|0,m=f.milk|0;if(!e&&!m)return '';
   return `<div class="farmsell"><p class="note">🧺 <b>Sell farm goods</b>: Mr. Bun pays ${FARM_PAY} 🪙 each.</p><div class="row">${e?`<span class="chip">🥚 Farm eggs × ${e}</span>`:''}${m?`<span class="chip">🥛 Farm milk × ${m}</span>`:''}
     <button class="btn mint" data-a="fsell">Sell all (${(e+m)*FARM_PAY} 🪙)</button></div></div>`;}
-function farmActSell(){const f=S.farm||{},n=(f.eggs|0)+(f.milk|0);if(!n)return;f.eggs=0;f.milk=0;S.coins+=n*FARM_PAY;SFX.coin();change();toast('🧺 Sold! +'+n*FARM_PAY+' 🪙',2.4);openShop(SHOP);}
+function farmActSell(){const f=S.farm||{},n=(f.eggs|0)+(f.milk|0);if(!n)return;f.eggs=0;f.milk=0;uiphWhy('Sold eggs and milk');S.coins+=n*FARM_PAY;SFX.coin();change();toast('🧺 Sold! +'+n*FARM_PAY+' 🪙',2.4);openShop(SHOP);}

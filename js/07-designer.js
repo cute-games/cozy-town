@@ -160,7 +160,7 @@ function revShow(){const C=CUT;if(!C||!C.rev)return;const W=C.W;
   if(C.stage>=2)h+=`<p class="earn">${starsHalf(C.stars)}${C.two?`<br><small>Room 1 ${starsHalf(C.rooms[0].stars)} · Room 2 ${starsHalf(C.rooms[1].stars)}</small>`:''}<br>You got <b>${C.pay} 🪙</b>!</p><div class="row"><button class="btn mint" data-a="revbye">👋 Bye!</button></div>`;
   openPanel(h,{bottom:true,lock:true});}
 function revPay(){const C=CUT,d=ds(),R=C.rooms.filter(Boolean),st=R.length>1?Math.round(R.reduce((a,s)=>a+s.stars,0)/R.length*2)/2:C.s.stars,pay=R.reduce((a,s)=>a+DS_PAY(s.stars),0);   /* 🚪 two rooms: the stars averaged (to halves), each room paid */
-  C.pay=pay;C.stars=st;S.coins+=pay;d.done++;d.prevH=C.o.h;d.o=null;d.wait=rand(25,40);
+  C.pay=pay;C.stars=st;uiphWhy('Designer job');S.coins+=pay;d.done++;d.prevH=C.o.h;d.o=null;d.wait=rand(25,40);
   S.dsTotal=(S.dsTotal||0)+R.length;hardEvent('room',R.length);addMsg('cl','cl',`${st>=2.5?'🌟':st>=1.5?'😊':'🙂'} ${C.W.nm} gave you ${String(st).replace('.5','½')} ⭐ for the ${R.map(q=>q.T.n.toLowerCase()).join(' and the ')}. You got ${pay} 🪙!`,{q:1});
   bumpLevel('decor',R.length,true);change();jobHud(true);dcardUpd(true);SFX.coin();if(st>=2.5)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');}
 ACT.revbye=()=>{const C=CUT;if(!C||!C.rev||C.stage!==2)return;closePanel();C.stage=3;C.t3=C.t;C.p.wave=1.3;$('rvStars').hidden=true;};
@@ -528,7 +528,7 @@ function psPay(){const C=CUT,med=['🥇','🥈','🥉','4️⃣'],rows=C.placed.
     <div class="row"><button class="btn mint" data-a="psbye">👍 OK!</button></div>`,{bottom:true,lock:true,cls:'psc'});return;}
   const d=C.d,me=C.order[C.me],place=C.place,tot=me.tot;
   const lv0=sk('pets').lv;let pay=0,lvUp=0;
-  if(place===1){pay=200;S.coins+=pay;bumpLevel('pets',2);lvUp=sk('pets').lv-lv0;S.showWins=(S.showWins||0)+1;}
+  uiphWhy('Pet Show');if(place===1){pay=200;S.coins+=pay;bumpLevel('pets',2);lvUp=sk('pets').lv-lv0;S.showWins=(S.showWins||0)+1;}
   else{pay=[0,0,80,40][place]||15;S.coins+=pay;addXP('pets',place===2?10:place===3?5:3);SFX.coin();}
   S.show={day:S.day,place,tot,pet:d.name};S.showLast=(['','🥇 ','🥈 ','🥉 '][place]||'4th place · ')+d.name+' — '+tot+' ⭐';qEvent('petshow');if(place===1){qEvent('petshowwin');hardEvent('showwin',1);}
   d.happy=Math.min(100,d.happy+15);C.lic=licShow(place);change();saveLocal();
@@ -851,7 +851,7 @@ ACT.tstopy=()=>{if(!tcOn())return;const C=CUT;C.ask=false;for(const k of C.kids)
   for(const pp of C.pile)C.L.g.remove(pp);C.pile=[];C.stage='done';C.st=C.t;SFX.pop();tcSummary();};
 
 function tcSummary(){const C=CUT,S0=SUBJ[C.id],eps=C.caught+C.missed,ratio=eps?C.caught/eps:1,stars=clamp(1+(ratio>=.45?1:0)+(ratio>=.8&&C.oops<=2?1:0),1,3),pay=TC_PAY(stars);
-  S.coins+=pay;S.tcTotal=(S.tcTotal||0)+1;const d=tc();d.done++;d.o=null;d.wait=rand(25,40);hardEvent('teach',1);qEvent('teach');addXP('read',4);change();saveLocal();
+  uiphWhy('Teaching');S.coins+=pay;S.tcTotal=(S.tcTotal||0)+1;const d=tc();d.done++;d.o=null;d.wait=rand(25,40);hardEvent('teach',1);qEvent('teach');addXP('read',4);change();saveLocal();
   addMsg('dr','dr',`${stars>=3?'🌟':stars===2?'😊':'🙂'} Thank you for teaching the ${S0.n} class! You got ${'⭐'.repeat(stars)} and ${pay} 🪙. ${stars>=3?'The kids loved it! 🎉':stars===2?'Nice job!':'Next time, stop more kids from goofing off! 💪'}`,{q:1});
   const rows=C.kids.map(k=>`<div class="psrow on"><span class="pji">${k.warn>=3?'📕':k.warn?'⚠️':'😇'}</span><div><b>${esc(k.nm)}</b><i>${k.warn?'goofed off '+k.warn+'×':'listened nicely'}</i></div><span class="pjs tg">${k.grade}</span></div>`).join('');
   SFX.coin();if(stars>=3)setTimeout(()=>SFX.yay(),300);
@@ -863,22 +863,7 @@ ACT.tbye=()=>{const C=CUT;if(!C||!C.tch||C.stage!=='done')return;tcEnd();};
 function tcEnd(){const C=CUT;if(!C||!C.tch)return;const L=C.L;for(const k of C.kids)L.g.remove(k.p.root);L.kids=null;for(const pl of C.planes)L.g.remove(pl.g);for(const pp of C.pile)L.g.remove(pp);
   CUT=null;document.body.classList.remove('cut','tch');tcBar(null);if(UI.open)closePanel();resize();P.cy=0;P.x=L.ox;P.z=L.oz-1.8;P.yaw=Math.PI;P.pitch=0;change();jobHud(true);
   const d=tc();setTimeout(()=>toast(d.done>=TC_MAX?'🌟 All your classes are done today! More tomorrow.':'📚 Great job! Mrs. Maple will message you about your next class.',3.6),500);}
-function calHolidayLine(){const d=realDate();let t='';   /* 🎉 the month's holiday, in a line a child understands (run 4, stage 3) */
-  const day=nyeParty(d)?'🎉 Happy New Year! Party hats and confetti for everyone today!':schoolParty(d)?'🎈 School party day! Balloons at the school: talk to a teacher for a little globe.':'';   /* (hunt 7 B02) the day's party comes first, the month's holiday (Santa, fireworks) stays */
-  if(HOL.cur==='halloween')t='🎃 Halloween month! Costumes at the Clothes Shop, little ghosts in town, and the spooky path at the Flower Corner after 18:00.';
-  else if(HOL.cur==='valentine')t="💝 Valentine's month! The heart fountain and pink petals are at the Flower Corner.";
-  else if(HOL.cur==='easter')t=`🐰 Easter month! The bunny hid 25 eggs around town. You found ${eggState().f.length} of 25.`;
-  else if(HOL.cur==='xmas')t='🎄 Christmas month! The big tree and Santa are at the Flower Corner. Santa has coins for you once a day!'+(nyeFireworks(d)?' 🎆 Fireworks tonight from 19:00!':'');
-  t=[day,t].filter(Boolean).join(' ');return t?`<p class="ph-sub hol">${t}</p>`:'';}
 function skyIc(){const n=nightF(S.time)>.5;return WX.rain>.55?'🌧️':WX.snow>.55?'🌨️':WX.sky>.5?'☁️':n?'🌙':'☀️';}   /* the sky as the clock chip shows it (the calendar's today too) */
-function calBody(){const i0=wdIdx(),n=daysToShow();   /* 🕰️ the week: weekday names only, no day numbers (run 4) */
-  let h=`<p class="ph-sub"><b>Today is ${wdName()}!</b> ${isShowDay()?(showDone()?'You did the 🏆 Pet Show today. The next one is next Saturday!':S.time>=PS_OFF?'Today\'s 🏆 Pet Show is over. The next one is next Saturday!':`🏆 It's Pet Show day! Bring your pet to the park from ${clockStr(PS_ON)} to ${clockStr(PS_OFF)}!`):`🏆 Pet Show in ${n} day${n>1?'s':''}: on Saturday, ${clockStr(PS_ON)} to ${clockStr(PS_OFF)}, in the park.`}</p>`;   /* ("Today is…" comes first, above the week: on a short screen it was below the fold; run 4, stage 3) */
-  h+='<div class="cal">';
-  for(let i=0;i<7;i++){h+=`<div class="cd${i===i0?' today':''}${i===5?' show':''}"><b>${WDAYS[i].slice(0,3)}</b><span>${i===i0?skyIc():i<i0?'✔':'<em>○</em>'}</span><i>${i===i0?'⭐':''}${i===5?'🏆':''}</i></div>`;}
-  h+='</div>'+calHolidayLine();
-  h+=`<div class="caltips">${PS_JUDGES.map(J=>`<div><span>${J.i}</span><span><b>${J.n}</b> loves ${J.love}</span></div>`).join('')}</div>`;
-  if(S.showLast)h+=`<p class="ph-sub">Last show: ${esc(S.showLast)}</p>`;if(S.showWins)h+=`<p class="ph-sub">🏆 Pet Show wins: ${S.showWins}</p>`;
-  return h;}
 
 let DISCOTEX=null;function discoTex(){if(DISCOTEX)return DISCOTEX;const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d'),r=seeded(31),G=['#f4f7ff','#c9d2e6','#9aa6c2','#ffffff','#e3e8f5'],K=['#ff9ec4','#7cc8ff','#ffd45c','#b79cff'];   /* 🪩 a mirror ball: little silver tiles with a few coloured glints (run 4, stage 3: it read as a white balloon) */
   x.fillStyle='#6d7894';x.fillRect(0,0,128,64);for(let j=0;j<8;j++)for(let i=0;i<16;i++){x.fillStyle=r()<.1?K[(r()*K.length)|0]:G[(r()*G.length)|0];x.fillRect(i*8+1,j*8+1,6,6);}DISCOTEX=new THREE.CanvasTexture(c);return DISCOTEX;}
@@ -924,13 +909,12 @@ function dcardBig(){const o=S.ds&&S.ds.o;if(!o){openPhone('job');return;}const T
 const DS_ALL=[...new Set([...BUY_FURN.filter(k=>k!=='petbed'&&k!=='xmastree'&&k!=='shellshelf'),...DS_TOYS,...FLOWER_SHOP])];
 function furnPhone(){
   if(dsHere()){const o=S.ds.o,T=dsTheme(o),tile=(t,c)=>`<button class="fit" data-a="fpick:${t}:${c||''}"><img data-th="${t}|${c||''}" alt=""><span class="em">${FURN[t].i}</span>${c?`<i class="swc" style="background:${c}" aria-hidden="true"></i>`:''}<span>${esc(FURN[t].n)}</span></button>`;
-    return`<p class="ph-sub">✨ Everything is <b>free</b> for your job! Tap something to put it in the room.</p><div class="fsec">${T.e} Ideas for ${esc(dsWho(o).nm)}</div><div class="fgrid">${dsTray(T).map(([t,c])=>tile(t,c)).join('')}</div>
+    return`<div class="fsec">${T.e} Ideas for ${esc(dsWho(o).nm)} · <b>Free</b></div><div class="fgrid">${dsTray(T).map(([t,c])=>tile(t,c)).join('')}</div>
       ${PH.all?`<div class="fsec">All furniture</div><div class="fgrid">${DS_ALL.flatMap(t=>FURN[t]?(FURN[t].cols||['']).map(c=>[t,c]):[]).map(([t,c])=>`<button class="fit e" data-a="fpick:${t}:${c}"><span class="em">${FURN[t].i}</span>${c?`<i class="swc" style="background:${c}"></i>`:''}<span>${esc(FURN[t].n)}</span></button>`).join('')}</div>`:`<div class="row"><button class="btn white" data-a="fall">🔎 Show all furniture</button></div>`}`;}
-  return`<p class="ph-sub">Buy furniture for <b>your own house</b> here. When you decorate for a client, everything is <b>free</b>!&nbsp;🎨</p><div class="row"><button class="btn butter" data-a="fhome">🛍️ Shop for my house</button></div>`;}
+  return'';}   /* (UI PHONE, 6 Dec: shopping for your own house is in the phone's Shop app, Furniture) */
 ACT.fpick=a=>{const i=a.indexOf(':'),t=i<0?a:a.slice(0,i),c=i<0?'':a.slice(i+1);if(!FURN[t]||!dsHere())return;closePanel();if(!DECO.on)decoStart();if(DECO.placing)decoCancel();
   startPlacing({u:uid(),t,c:c||null,x:0,z:0,r:0});toast('Look where it should go, then tap ✅ Put it here',2.8);};
 ACT.fall=()=>{PH.all=!PH.all;renderPhone();};
-ACT.fhome=()=>{closePanel();openCatalog('buy');};
 
 /* 🎓 the designer tips: pictures that move, hardly any reading */
 let DTUT=null,dtutT=0;
@@ -955,7 +939,7 @@ ACT.hscut=()=>{const c=HS.cust;if(!c||!c.sat)return;const h=c.hair;if(h.len==='l
 ACT.hscomb=k=>{const c=HS.cust;if(!c||!c.sat||!HS_STYLES.some(s=>s[0]===k))return;c.hair.style=k;SFX.pop();hsRebuild(c);hsCard();};
 ACT.hsdye=k=>{const c=HS.cust;if(!c||!c.sat||!HS_COLS.some(x=>x[0]===k))return;c.hair.col=k;SFX.pop();hsRebuild(c);hsCard();};
 ACT.hsdone=()=>{const c=HS.cust;if(!c||!c.sat)return;const h=c.hair,w=c.want,d=hs();let st=5;if(h.len!==w.len)st--;if(h.style!==w.style)st--;if(h.col!==w.col)st--;if(HS_LENS.indexOf(h.len)>HS_LENS.indexOf(w.len))st--;st=Math.max(1,st);
-  const pay=HS_PAY[st];S.coins+=pay;d.done++;S.hsTotal=(S.hsTotal||0)+1;HS.last={stars:st,pay};hardEvent('hair',1);SFX.coin();if(st>=4)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');change();jobHud(true);
+  const pay=HS_PAY[st];uiphWhy('Hair Salon');S.coins+=pay;d.done++;S.hsTotal=(S.hsTotal||0)+1;HS.last={stars:st,pay};hardEvent('hair',1);SFX.coin();if(st>=4)setTimeout(()=>SFX.yay(),300);popText('+'+pay+' 🪙','coin');change();jobHud(true);
   const line=st===5?pick(["It's exactly what I wanted! 😍","Perfect! I love it! 💕","Wow, just like the picture! ✨"]):st>=3?pick(['Oh, that looks nice! Thank you! 😊','I like it! A bit different, but nice! 💕']):pick(["Hee hee, that's… different! But hair grows back! 😄","Oh my! Well, it's a new look! 😅 Thank you!"]);
   openPanel(`<div class="who" style="--c:#ff9ec4">✂️ ${esc(c.name)}</div><p class="line">${esc(line)}</p><p class="earn">${starsHalf5(st)}<br>You got <b>${pay} 🪙</b>!</p><div class="row"><button class="btn mint" data-a="hsbye">👋 Bye!</button></div>`,{bottom:true,lock:true});};
 ACT.hsbye=()=>{const c=HS.cust;if(!c)return;closePanel();c.sat=false;c.leaving=true;hsRebuild(c,true);c.p.wave=1.2;const d=hs();
@@ -991,28 +975,22 @@ function jobTick(dt){
   if(!o&&d.on&&!d.end&&d.done<DLV_DAY*2&&!pizzaOpen()&&!UI.open&&!CUT&&!TUT&&!CLIMB&&!fading&&!DECO.on&&!CR&&!$('toast').classList.contains('show'))dlShut();
   if(HELD&&!CUT){HELD.visible=!!(o&&o.st==='carry')&&!DECO.on&&!CR&&CUR.id!=='studio';if(HELD.visible)heldFit();}
 }
-function jobPhone(){let h;
-  if(!S.job)return`<p class="ph-sub">You don't have a job yet! Message <b>Rosie</b> or find her in town to pick one. 💬</p><div class="row"><button class="btn mint" data-a="phchat:ro">💬 Message Rosie</button><button class="btn white" data-a="findrosie">📍 Find Rosie</button></div>`;
-  const J=JOBS[S.job];h=`<div class="qcard"><div class="qtop"><span class="qi">${J.i}</span><div><div class="qt">${J.n}</div><div class="qd">${J.d}</div></div></div></div>`;
-  if(S.job==='delivery'){const d=dl(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${dlMax()}</b> pizzas delivered<br>🕛 ${PZ_TIME} 🍕</p><div class="qcard"><div class="qtop"><span class="qi">🌟</span><div><div class="qt">Pizza stars: ${starsH(dlStars())}</div><div class="qd"><b>${STAR_T[dlStars()]}</b> · <b>${dlPay()} 🪙</b> for every pizza! Extra pizzas: <b>${dlHalf()} 🪙</b>. Be fast for ⭐ RARE customers to win stars. More stars = more coins!</div></div></div></div>`;
-    if(o){const H=HOUSE(o.h);h+=`<div class="qcard"><div class="qtop"><span class="qi">🍕</span><div><div class="qt">${o.r?'⭐ RARE · ':''}${esc(oWho(o).nm)}: ${o.pz} pizza</div><div class="qd">${o.st==='wait'?'Pick it up at the Pizzeria first!':`Take it to the <b>${esc(H.n)}</b>${o.flat?', flat <b>'+o.flat+'</b>':''}. ${o.left>0?'⏱️ '+mmss(o.left):'⏰ Late!'}`}</div></div></div></div>`;}
-    h+=`<div class="row"><button class="btn butter" data-a="nav:pizza">📍 Show me the Pizzeria</button></div>`;}
-  if(S.job==='designer'){const d=ds(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${DS_MAX}</b> clients<br>💰 <b>${DS_PAY(0)}–${DS_PAY(3)} 🪙</b> a room: more ⭐ = more coins!</p>`;
-    if(o){const T=dsTheme(o),H=HOUSE(o.h),W=dsWho(o);h+=`<div class="qcard"><div class="qtop"><span class="qi">${T.e}</span><div><div class="qt">${esc(W.nm)}: ${esc(dsThemeOf(o,0).n)}${o.r2?' and '+esc(dsThemeOf(o,1).n):''}</div><div class="qd">At the <b>${esc(H.n)}</b>${o.flat?', flat <b>'+o.flat+'</b>':''}. Follow the dot on your map!</div></div></div></div>`;}
-    else h+=`<p class="ph-sub">${d.done>=DS_MAX?'🌟 All done for today! More clients tomorrow.':!isDaytime()?workAt()+' Clients message you from 8:00 to 20:00.':'🎨 A client will message you soon!'}</p>`;
-    h+=`<div class="row"><button class="btn white" data-a="dtutgo">📖 Tips</button></div>`;}
-  if(S.job==='teacher'){const d=tc(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${TC_MAX}</b> classes taught<br>💰 <b>${TC_PAY(1)}–${TC_PAY(3)} 🪙</b> a class: more ⭐ = more coins!</p>`;
-    if(o){const S0=SUBJ[o.subj];h+=`<div class="qcard"><div class="qtop"><span class="qi">${S0.i}</span><div><div class="qt">Teach the ${S0.n} class</div><div class="qd">Go to <b>Cozy Town School</b>. In the hallway, it's ${tcDoor(S0)}.</div></div></div></div>`;}
-    else h+=`<p class="ph-sub">${d.done>=TC_MAX?'🌟 All classes done today! More tomorrow.':!isDaytime()?workAt()+' Classes are from 8:00 to 20:00.':'📱 Mrs. Maple will message you when a class needs you.'}</p>`;
-    h+=`<div class="row"><button class="btn butter" data-a="nav:school">📍 Show me the school</button><button class="btn sky" data-a="phchat:dr">💬 Messages</button></div>`;}
-  if(S.job==='photo'){const d=pt(),o=d.o;h+=`<p class="ph-sub">Today: <b>${d.done} / ${PT_MAX}</b> photos<br>💰 <b>${PT_PAY[1]}–${PT_PAY[5]} 🪙</b> a photo: more ⭐ = more coins!</p>`;   /* 📸 the booking in the Job app too (hunt round 4 C04) */
-    if(o){const K=PT_KINDS[o.kind],Sp=ptSpotOf(o),W=WHO[o.who[0]];h+=`<div class="qcard"><div class="qtop"><span class="qi">${K.i}</span><div><div class="qt">${esc(W?W.nm:'')}: ${esc(K.n)}</div><div class="qd">At <b>${esc(Sp.n)}</b>. Follow the dot on your map!</div></div></div></div>`;}
-    else h+=`<p class="ph-sub">${d.done>=PT_MAX?`🌟 All ${PT_MAX} photos done today! More bookings tomorrow.`:!isDaytime()?workAt():'📸 A booking will come in a message soon!'}</p>`;
-    h+=`<div class="row"><button class="btn white" data-a="pttutgo">📖 Tips</button></div>`;}
-  if(S.job==='hair'){const d=hs();h+=`<p class="ph-sub">Today: <b>${d.done} / ${HS_MAX}</b> customers<br>💰 <b>${HS_PAY[1]}–${HS_PAY[5]} 🪙</b> a customer: more ⭐ = more coins!</p>
-    <p class="ph-sub">${d.done>=HS_MAX?'🌟 All customers done today! More tomorrow.':!isDaytime()?workAt()+' The salon is open from 8:00 to 20:00.':'✂️ Go to the Hair Salon on the west road. Customers come in and sit in your chair!'}</p>
-    <div class="row"><button class="btn butter" data-a="nav:salon">📍 Show me the salon</button><button class="btn white" data-a="hstutgo">📖 Tips</button></div>`;}
-  return h+`<p class="ph-sub" style="margin-top:14px">Want a different job? Message Rosie!</p><div class="row"><button class="btn white" data-a="phchat:ro">💬 Message Rosie</button></div>`;}
+function jobPhone(){   /* 💼 UI PHONE (6 Dec, critic): one job card (today's progress, the current order) and one button; Tips and Change job as small links */
+  if(!S.job)return uiphJobs()+`<button class="btn vetgo uivet uirosie" data-a="findrosie">${uiphFace(FRIENDS[0].look)}Talk to Rosie about jobs<i>›</i></button>`;
+  const J=JOBS[S.job],day=isDaytime();let done=0,max=1,line='',x='',btn=null,links='';
+  if(S.job==='delivery'){const d=dl(),o=d.o;done=d.done;max=dlMax();x=`${starsH(dlStars())} · ${dlPay()} 🪙 · 12:00–21:00`;btn=['nav:pizza','Pizzeria'];
+    if(o){const H=HOUSE(o.h);line=`${o.r?'⭐ ':''}${esc(oWho(o).nm)} · ${o.st==='wait'?'Pizzeria':esc(H.n)+(o.flat?', flat '+o.flat:'')+' · '+(o.left>0?mmss(o.left):'Late')}`;}}
+  else if(S.job==='designer'){const d=ds(),o=d.o;done=d.done;max=DS_MAX;x=`${DS_PAY(0)}–${DS_PAY(3)} 🪙`;links=`<button class="uilnk" data-a="dtutgo">Tips</button>`;
+    if(o){const H=HOUSE(o.h),W=dsWho(o);line=`${esc(W.nm)} · ${esc(dsThemeOf(o,0).n)}${o.r2?' + '+esc(dsThemeOf(o,1).n):''} · ${esc(H.n)}${o.flat?', flat '+o.flat:''}`;btn=['phapp:map','Map'];}else if(!day)line=workAt();}
+  else if(S.job==='teacher'){const d=tc(),o=d.o;done=d.done;max=TC_MAX;x=`${TC_PAY(1)}–${TC_PAY(3)} 🪙`;btn=['nav:school','School'];links=`<button class="uilnk" data-a="phchat:dr">Messages</button>`;
+    if(o){const S0=SUBJ[o.subj];line=`${S0.i} ${S0.n} · ${tcDoor(S0)}`;}else if(!day)line=workAt();}
+  else if(S.job==='photo'){const d=pt(),o=d.o;done=d.done;max=PT_MAX;x=`${PT_PAY[1]}–${PT_PAY[5]} 🪙`;links=`<button class="uilnk" data-a="pttutgo">Tips</button>`;
+    if(o){const K=PT_KINDS[o.kind],Sp=ptSpotOf(o),W=WHO[o.who[0]];line=`${esc(W?W.nm:'')} · ${esc(K.n)} · ${esc(Sp.n)}`;btn=['phapp:map','Map'];}else if(!day)line=workAt();}
+  else if(S.job==='hair'){const d=hs();done=d.done;max=HS_MAX;x=`${HS_PAY[1]}–${HS_PAY[5]} 🪙`;btn=['nav:salon','Hair Salon'];links=`<button class="uilnk" data-a="hstutgo">Tips</button>`;if(!day)line=workAt();}
+  if(!btn)btn=S.job==='designer'?['dtutgo','Tips']:['pttutgo','Tips'],links='';
+  return`<div class="uijob"><div class="uijob-t">${uiphGlyph((UIPH_JOBG[S.job]||['job'])[0],(UIPH_JOBG[S.job]||[0,'#7a4fd6'])[1])}<b>${J.n}</b></div>
+    <div class="uijob-p"><span class="qprog"><i style="width:${Math.round(Math.min(1,done/max)*100)}%"></i></span><b>${done} / ${max}</b></div>${line?`<div class="uijob-o">${line}</div>`:''}${x?`<div class="uijob-x">${x}</div>`:''}
+    <button class="btn butter uijob-b" data-a="${btn[0]}">${btn[1]}</button></div><div class="uilinks">${links}<button class="uilnk" data-a="phchat:ro">Change job</button></div>`;}
 
 /* intro */
 let INTRO=0;const ROSIE=()=>FRIEND_ACTORS[0];

@@ -90,6 +90,11 @@ def fix_readme(s):
                 'Added 2 Nov 2026 (picture pass 1): P37 big pets reach their homes round the house, P38 never inside a grown horse or cow, P39 bear and seal wait apart\n'
                 'at every door, the cape on every kind\'s back, the Pet Show\'s big words end with it. Shots reframed (no line changed): P32 riding, N28 petshop-floors.\n')
 def fix_checks(s):
+    # D3 (7 Dec 2026, the owner's yes, UI phone): the house button left the Contacts rows. Old: tap the first [data-a^="mpvisit:"] in the Contacts list.
+    # New: tap the first player's row in Contacts (opens their page), then the Home button on that page. The outcome checked is unchanged: B ends up in A's house.
+    s = rep(s, "    r3 = await b.tap('#card [data-a^=\"mpvisit:\"]')\n",
+            "    r3 = str(await b.tap('#card [data-a^=\"uipp:p\"]')); await b.step(3); await b.wait(300)\n"
+            "    r3 += '/' + str(await b.tap('#card .uipp [data-a^=\"mpvisit:\"]'))   # the Home button on the person's page (7 Dec 2026)\n")
     # B1 (1 Nov 2026, pets and farm update stage 4): sickness is switched on now, so a pet's sickness timer (pets.N.sad: minutes played at 0-1 hearts)
     # moves on every frame played, like happiness, and two loads a few frames apart differ in the third decimal (save-pfu2-stage2.json: 12.5 -> 12.513).
     # Old: compared exactly. New: compared like happiness, only as 'still there'. Everything else is compared as before.
@@ -131,7 +136,16 @@ def fix_run4(s):
     # N19 (29 Oct, the owner's decision): its old-version friend was the live file, which knows costumes since run 4, so the line failed for every
     # new file. Old: the live file reads a costume in presence. New: the night-3 game reads it (as in every run-4 check). Nothing else changes.
     s = rep(s, "    o = await begin(run, live_w, 'pc-1366', 'n19-old',", "    o = await begin(run, open(os.path.join(HERE, 'night3-game.html'), 'rb').read(), 'pc-1366', 'n19-old',")
-    return rep(s, 'det.append(f"an old version reading a costume in presence:', 'det.append(f"an old version (the night-3 game) reading a costume in presence:')
+    s = rep(s, 'det.append(f"an old version reading a costume in presence:', 'det.append(f"an old version (the night-3 game) reading a costume in presence:')
+    # N18's visit (7 Dec 2026, the owner's yes, UI phone): the house button left the Contacts rows; it is the Home button on the person's page.
+    # Old: tap #card [data-a="mpvisit:{idx}"] in the Contacts list row. New: tap the player's row in Contacts (opens their page), then its Home button.
+    # The outcome checked is unchanged: B arrives in A's house (CUR.id 'visit'), same room, floors and pieces as the host's.
+    return rep(s, "    r3 = await b.tap(f'#card [data-a=\"mpvisit:{idx}\"]') if idx >= 0 else 'no A in the list'\n",
+               "    pr = await b.ev(\"()=>{const p=[...MP.peers.values()].find(p=>p.nm==='ZZTEST-SAMEA');return p?p.peer:''}\")\n"
+               "    r3 = 'no A in the list'\n"
+               "    if idx >= 0 and pr:\n"
+               "        r3 = str(await b.tap(f'#card [data-a=\"uipp:p{pr}\"]')); await b.step(3); await b.wait(300)\n"
+               "        r3 += '/' + str(await b.tap('#card .uipp [data-a^=\"mpvisit:\"]'))   # the Home button on A's page (7 Dec 2026)\n")
 N8_OLD_START = "    # a new 2-room order, played to the end\n"
 N8_OLD_END = "    if not fin2['done'] or s2['coins'] - r2['c0'] < 40 or s2['done'] != 1 or s2['o']: probs.append('the 2-room order did not finish and pay for both rooms')\n"
 N8_NEW = """    # new orders are one room (pet update 1): 40 new clients, none asks for two rooms (an old caller's dsNew(2) too)
@@ -251,10 +265,17 @@ def fix_furn4(s):
     # New: every new piece is a button on one of the catalog's tabs (each tab opened in turn); the rest of the line is unchanged.
     return rep(s, """const n=keys.filter(k=>!!document.querySelector('#card [data-a="csel:'+k+'"]')).length;closePanel();""",
                """const seen=new Set(),tabs=typeof shopCats==='function'?shopCats().map(c=>c[0]):[null];for(const t of tabs){if(t)CAT.cat=t;CAT.sel=null;renderCatalog();for(const k of keys)if(document.querySelector('#card [data-a="csel:'+k+'"]'))seen.add(k);}const n=seen.size;closePanel();""")
+def fix_harness(s):
+    # page load wait (7 Dec 2026, merge of the UI parts; P25 never ran to the end on main or the update): after a 2-player turn that runs the game's
+    # own loop for 6 s in the test browser (software drawing), the next test page needs about 43 s to reach "load", so page.goto's default 30 s
+    # stopped the line before it measured. Old: page.goto(GAME_URL) (30 s). New: 240 s, the same as the wait for the Play button right after it.
+    # No line's limits change: P25's first-load numbers come from its 4 load turns, which run before any fps turn.
+    return rep(s, "            await page.goto(GAME_URL)\n", "            await page.goto(GAME_URL, timeout=240000)   # (7 Dec 2026: was the default 30 s)\n")
 src = zipfile.ZipFile(SRC); out = io.BytesIO(); dst = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED)
 for info in src.infolist():
     data = src.read(info.filename)
     if info.filename == 'cozycheck/cozy_check2.py': data = fix_check(data.decode('utf-8')).encode('utf-8'); compile(data, info.filename, 'exec')
+    if info.filename == 'cozycheck/harness.py': data = fix_harness(data.decode('utf-8')).encode('utf-8'); compile(data, info.filename, 'exec')
     if info.filename == 'cozycheck/README-KIT.md': data = fix_readme(data.decode('utf-8')).encode('utf-8')
     if info.filename == 'cozycheck/night3.py': data = fix_size(fix_n9(fix_night3(data.decode('utf-8')))).encode('utf-8'); compile(data, info.filename, 'exec')
     if info.filename == 'cozycheck/house4.py': data = fix_house4(data.decode('utf-8')).encode('utf-8'); compile(data, info.filename, 'exec')

@@ -254,9 +254,11 @@ P5_JS = r"""()=>{const o={},bad=[];const W={dog:'meat',pug:'meat',pomchi:'meat',
   for(const [v,kind] of [[100,'happy'],[10,'sad'],[10,'sad'],[10,'sad'],[10,'sad'],[10,'sad'],[10,'sad'],[10,'sad']]){d.happy=v;e.sm=null;e.bt=0;petBrain(e,.01,now);seen.add(kind+':'+e.sm);}
   o.moves=[...seen];if(!seen.has('happy:pet.veryHappy'))bad.push('5 hearts: no very happy move');
   if(![...seen].some(x=>/^sad:pet\.unhappy/.test(x)))bad.push('sad: no unhappy body language '+o.moves);
-  openShop('pets');const L=[...document.querySelectorAll('#card .it')].map(b=>b.innerText.replace(/\n/g,' | '));closePanel();
-  o.shop=L.filter(t=>/Meat|Fish|Fruit|treats/.test(t));const F={Meat:'🐶 🦉 🐻 🐍',Fish:'🐱 🦭','Fruit & veggies':'🐰 🐹 🦫 🦆 🐒','Pet treats':'🐾 all love it'};
-  for(const n in F)if(!L.some(t=>t.includes(n)&&t.includes(F[n])))bad.push('shop: '+n+' does not say who loves it');
+  openShop('pets');ACT.shcat('0');const cr=$('card').getBoundingClientRect(),F={Meat:['petfood','🐶'],Fish:['catfood','🐱'],'Fruit & veggies':['bunnyfood','🐰'],'Pet treats':['treat','🐾']};o.shop=[];   /* (rewritten 6 Dec with the owner's OK: the shop shows one visible mark per food, its group's animal, labelled with who loves it) */
+  for(const n in F){const [id,m]=F[n],b=document.querySelector('#card [data-a="buy:'+id+'"]'),k=b&&b.querySelector('.shLove'),r=k&&k.getBoundingClientRect(),cs=k&&getComputedStyle(k),hit=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    const vis=!!(b&&k&&b.offsetParent&&r.width>=8&&r.height>=8&&r.left>=cr.left&&r.right<=cr.right&&r.top>=cr.top&&r.bottom<=cr.bottom&&cs.visibility==='visible'&&cs.display!=='none'&&+cs.opacity>.5&&hit&&k.contains(hit));
+    const ok=vis&&b.innerText.includes(n)&&k.textContent.includes(m)&&k.getAttribute('aria-label')===PET_LOVE[id][1];o.shop.push(n+': '+(ok?'mark '+m+' ('+PET_LOVE[id][1]+')':'no visible mark'));if(!ok)bad.push('shop: '+n+' does not show who loves it');}
+  closePanel();
   const q=QUESTS.spa.steps[0].d;o.quest=q;if(/pet food or cat food/i.test(q))bad.push('quest still says pet food or cat food');
   o.bad=bad;return o;}"""
 async def p5(run, new_wb, FIX):
@@ -304,11 +306,12 @@ async def p6(run, new_wb, FIX):
 P7_JS = r"""()=>{const o={},bad=[];const L=PET_ACTORS.map(p=>p.d);for(const d of L)d.sick=0;S.vet.bk=null;
   PH.app='pets';renderPhone();const b=document.querySelector('#card .vetgo');o.btn=b?[b.innerText,Math.round(b.getBoundingClientRect().height),Math.round(b.getBoundingClientRect().width)]:null;
   if(!b||!b.innerText.includes('Book the vet'))bad.push('no Book the vet button in the Pets app');else{const r=b.getBoundingClientRect();if(r.height<44||r.width<44)bad.push('button under 44 px');}
-  ACT.phapp('vet');o.well=$('card').innerText.includes('All your pets are well');if(!o.well)bad.push('no sick pet: not "All your pets are well"');
+  const rows=()=>S.pets.map(d=>{const r=document.querySelector('#card .uipet[data-pet="'+d.id+'"]'),t=r&&r.querySelector('.uist'),q=r&&r.getBoundingClientRect();return {n:d.name,sick:!!d.sick,row:!!r&&q.height>20&&q.width>100,tick:!!t&&!t.classList.contains('sick')&&t.textContent.trim()==='✓'&&t.getBoundingClientRect().width>8,mark:!!t&&t.classList.contains('sick')};});
+  ACT.phapp('vet');const r0=rows();o.well=r0.length>0&&r0.every(x=>x.row&&x.tick&&!x.mark);if(!o.well)bad.push('no sick pet: not every pet row shows its green well-tick: '+JSON.stringify(r0));   /* (6 Dec 2026, owner's OK: the "All your pets are well" sentence became a green tick on each pet's row) */
   L[0].sick=1;renderPhone();const sl=[...document.querySelectorAll('#card .vetslots .btn')];o.slots=sl.map(x=>x.innerText);
   if(sl.length!==8)bad.push(sl.length+' times offered (want the next 8)');
   const hrs=vetSlots().map(s=>s[1]);if(hrs.some(h=>h<7||h+2>23||h%2!==1))bad.push('a time outside 7:00-23:00 two-hour windows: '+hrs);
-  if(!$('card').innerText.includes(L[0].name))bad.push('the sick pet is not listed');if(L.slice(1).some(d=>$('card').innerText.includes(' '+d.name+'.')))bad.push('a well pet is listed');
+  {const r1=rows(),s0=r1.find(x=>x.n===L[0].name);if(!s0||!s0.row||s0.tick||!s0.mark)bad.push('the sick pet is not shown as sick (row, no tick, sick mark): '+JSON.stringify(s0));if(r1.some(x=>x.n!==L[0].name&&!x.sick&&(!x.row||!x.tick)))bad.push('a well pet lost its row or tick: '+JSON.stringify(r1));}
   const small=sl.filter(x=>x.getBoundingClientRect().height<44).length;if(small)bad.push(small+' time buttons under 44 px');
   sl[1].click();const bk=S.vet.bk;o.bk=bk&&[bk.d,bk.h,bk.ids.length];const t=$('card').innerText;o.card=t.split('\n').filter(l=>/Your time|Bring|Cancel/.test(l));
   if(!bk||!t.includes('Your time')||!t.includes('Cancel')||!t.includes(L[0].name))bad.push('no booked card with time, pet and Cancel');

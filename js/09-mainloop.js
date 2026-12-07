@@ -2904,7 +2904,7 @@ ACT.ptsnap=()=>{if(!PHO.on||CUT||fading)return;const d=pt(),o=d.o;if(!o)return;c
     const cut=(mw,mh,q)=>{const k=Math.min(1,mw/sw,mh/sh),cv=document.createElement('canvas');cv.width=Math.max(8,Math.round(sw*k));cv.height=Math.max(8,Math.round(sh*k));cv.getContext('2d').drawImage(THR.cv,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',q);};
     pic=cut(320,400,.7);big=cut(760,900,.86);}catch(e){}   /* (run 4 finish: the card shows a sharp copy, the phone keeps the small one: the photo was 400 px across for the whole screen, then blown up about four times on the card) */   /* the picture is what the dashed frame shows (run 4, stage 3: it was the whole screen) */
   S.ptPics=(S.ptPics||[]).filter(p=>p&&p.id);S.ptPics.push({id:o.id,u:pic});if(pic){PT_DEC=new Image();PT_DEC.src=pic;}   /* (run 4 finish: the phone's copy decoded now, ready when the phone opens: the card shows the sharp one) */while(S.ptPics.length>4)S.ptPics.shift();
-  SFX.pop();ptFlash();S.coins+=pay;d.done++;S.ptTotal=(S.ptTotal||0)+1;PHO.last={stars:sc.st,pay,sc};o.st='done';hardEvent('photo',1);qEvent('photo');addXP('friends',3);popText('+'+pay+' 🪙','coin');if(sc.st>=4)setTimeout(()=>SFX.yay(),300);
+  SFX.pop();ptFlash();uiphWhy('Photos');S.coins+=pay;d.done++;S.ptTotal=(S.ptTotal||0)+1;PHO.last={stars:sc.st,pay,sc};o.st='done';hardEvent('photo',1);qEvent('photo');addXP('friends',3);popText('+'+pay+' 🪙','coin');if(sc.st>=4)setTimeout(()=>SFX.yay(),300);
   const W=WHO[o.who[0]],nm=W?W.nm:'Your client',why=[];if(sc.cut)why.push('someone was cut off');if(sc.hid)why.push('someone was hidden behind something');if(sc.back)why.push('someone was not facing you');if(sc.unposed)why.push('someone had no pose');if(!sc.fill&&!sc.cut)why.push('we are a bit small in the picture');if(!sc.bgOk)why.push('we wanted '+ptSpotOf(o).bgs.find(b=>b.id===o.bg).n+' behind us');
   const line=sc.st===5?pick(['Perfect! We love it! 😍','Wow, what a photo! Thank you! 💕','Just beautiful! Five stars! ✨']):sc.st>=3?'Thank you! Nice photo! 😊'+(why.length?' (Next time: '+why.join(', ')+'.)':''):'Thanks! Hmm… '+why.join(', ')+'. 😅';
   addMsg('pc','pc',line,{t2:'📸 From '+nm,img:o.id});
@@ -3012,7 +3012,7 @@ function santaWave(p,t){
 function santaCoins(d){return Math.round(10+(d.getDate()-1)*290/30);}
 function santaTalk(){const d=realDate(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();SFX.talk();
   if(S.santa===key){toast('🎅 “Ho ho ho! You had your coins today. Come back tomorrow for a few more!”',3.6);return;}
-  const n=santaCoins(d);S.santa=key;S.coins+=n;SFX.coin();SFX.yay();popText('+'+n+' 🪙','coin');
+  const n=santaCoins(d);S.santa=key;uiphWhy('Santa');S.coins+=n;SFX.coin();SFX.yay();popText('+'+n+' 🪙','coin');
   toast('🎅 “Ho ho ho! Merry Christmas! Here are '+n+' coins for you 🪙 Come again tomorrow!”',4);qEvent('santa');change();}
 /* 💗 February: a heart fountain at the holiday spot, hearts on sticks, pink petals drifting over the corner */
 function valentineBuild(L,G,st,glows){const [x,z]=HOL_SPOT,PK='#ff9ec4',RD='#ff4d8d';
@@ -3278,7 +3278,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
     if(CUR&&CUR.id==='studio'&&!CR&&!fading){setLoc('city');P.x=-17;P.z=-4.6;P.yaw=0;P.pitch=0;P.sit=null;P.ride=null;$('hud').hidden=false;camera.clearViewOffset();resize();saveLocal();}
     if(CUT)cutUpdate(dt);if(PS.sign)PS.sign.visible=!(CUT&&CUT.show);   /* 🏆 'Every Saturday!' hides during a show (picture pass 2: the big words sat on it, a stray pink 'Ev' showed) */if(CLIMB)climbUpdate(dt);floorVis();
     if(CR)crCam(dt);else if(P.ride)updateRide(dt);else updateCamera(dt);if(CUT)cutCam(dt);swingUI();
-    if(DECO.on)decoUpdate();
+    if(DECO.on)decoUpdate();magToastSync();   /* 📖 messages wait while the magazine or the decorating bar is up */
     TARGET=(UI.open||DECO.on||CUT||CLIMB||TUT||DTUT)?null:findTarget();showAction();jobTick(dt);
     hudT+=dt;if(hudT>.5||Math.floor(S.time*6)!==hudM){hudT=0;hudM=Math.floor(S.time*6);updHud(false);padSize();jobPhoneLive();}   /* (run 4 finish: and at once when the shown time steps on 10 minutes; the chip and the phone trailed it by up to half a second) */
     saveT+=dt;if(saveT>10){saveT=0;saveLocal();}
@@ -4207,7 +4207,8 @@ function mfTick(dt){if(!LOC.mafia)return;
   const seated=v&&MF.left!==v.id&&v.seats.some(s=>s.k===mfMe());
   if(seated&&!$('mfUi'))mfUiShow(true);
   if(seated){const i=v.seats.findIndex(s=>s.k===mfMe()),s=LOC.mafia.seats[i];const L=LOC.mafia,gm=mfGameOn(v),bk=gm?-.04:.2,bx=s&&s.x+(s.x-L.ox)*bk,bz=s&&s.z+(s.z-L.oz)*bk;   /* (owner 5 Dec) in a game you see from your own eyes, in your chair */   /* the eye sits a little back and up from the chair, so the whole table and the faces round it fit beside the panel */
-    if(s&&gm){const b=s.yaw+Math.PI,k=v.id+':'+i;if(MF.lookK!==k){MF.lookK=k;P.yaw=b;P.pitch=-.24;}let d=P.yaw-b;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw=b+clamp(d,-1.35,1.35);P.pitch=clamp(P.pitch,-.8,.35);}   /* (owner 6 Dec) drag to look around from your chair (the friends beside you too); it starts facing the table */
+    if(s&&gm){const b=s.yaw+Math.PI,k=v.id+':'+i;if(MF.lookK!==k){MF.lookK=k;P.yaw=b;P.pitch=-.24;}let d=P.yaw-b;d=Math.atan2(Math.sin(d),Math.cos(d));if(!TOUCHY&&MF.mx!=null){const dz=u=>Math.sign(u)*Math.max(0,Math.abs(u)-.18)/.32,ty=-dz(MF.mx-.5)*1.3,tp=-.24-dz(MF.my-.5)*.35;d=lerp(d,ty,.08);P.pitch=lerp(P.pitch,tp,.08);}   /* (owner 6 Dec) on a PC the view follows the mouse: move it to a side to look there, the middle keeps the table; no button to hold */
+    P.yaw=b+clamp(d,-1.35,1.35);P.pitch=clamp(P.pitch,-.8,.35);}   /* (owner 6 Dec) drag to look around from your chair (the friends beside you too); it starts facing the table */
     if(s&&v.ph==='end'&&MF.endCam!==v.id+':'+v.d){MF.endCam=v.id+':'+v.d;P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;}   /* the result: back to the table view beside the panel */
     if(s&&(!P.sit||Math.abs(P.sit.x-bx)>.01||Math.abs(P.sit.z-bz)>.01)){P.sit={x:bx,z:bz,yaw:s.yaw+Math.PI,h:gm?1.38:1.42,tg:MF_LEAVE_T};P.x=bx;P.z=bz;if(!MF.satOnce){P.yaw=s.yaw+Math.PI-(innerWidth>innerHeight?.32:0);P.pitch=-.3;MF.satOnce=true;}}}else MF.satOnce=false;
   mfNpcs(v,dt);mfChat(v);mfBubbles(dt);mfSheepTick(dt);if($('mfUi'))mfUiDraw(false);mfPlay(v);}
@@ -4216,13 +4217,16 @@ function mfTick(dt){if(!LOC.mafia)return;
    Every 5 counted = a star. Gaps and speed change from sheep to sheep; it gets a little quicker. Only you see it (nothing shared). */
 const SH={on:false,t:0,next:.6,n:0,live:[],els:[]};
 function mfSheepCnt(){const L=$('mfLids');if(!L)return;const c=MF.sheep||0;L.querySelector('.cnt b').textContent=c;L.querySelector('.cnt .go').textContent=Math.floor(c/5);L.querySelector('.cnt .pips').innerHTML='<u></u>'.repeat(c%5)+'<s></s>'.repeat(5-c%5);}
-function mfSheepTick(dt){const L=$('mfLids');if(!L)return;const on=document.body.classList.contains('mfSleep');dt=Math.min(.05,dt);
+let SH_RAF=0;function mfSheepRaf(ts){requestAnimationFrame(mfSheepRaf);const t=ts/1000,dt=SH_RAF?t-SH_RAF:0;SH_RAF=t;mfSheepStep(dt);}requestAnimationFrame(mfSheepRaf);   /* (owner 6 Dec: the sheep looked laggy) every screen frame, not the game's step */
+addEventListener('mousemove',e=>{if(TOUCHY)return;MF.mx=e.clientX/innerWidth;MF.my=e.clientY/innerHeight;});
+function mfSheepTick(dt){if(performance.now()/1000-SH_RAF>.25)mfSheepStep(dt);}
+function mfSheepStep(dt){const L=$('mfLids');if(!L)return;const on=document.body.classList.contains('mfSleep');dt=Math.min(.05,dt);
   if(!on){if(SH.on){SH.on=false;for(const q of SH.live)q.el.remove();SH.live=[];}return;}if(!SH.on){SH.on=true;SH.t=0;SH.next=.6;const gid=(mfView()||{}).id;if(SH.gid!==gid){SH.gid=gid;MF.sheep=0;}mfSheepCnt();}
   SH.t+=dt;const fld=L.querySelector('.fld');if(!fld)return;const W=fld.clientWidth,H=fld.clientHeight,ph=innerHeight<500;
   if(SH.t>=SH.next&&SH.live.length<3){const k=SH.n++,el=document.createElement('button');el.className='sh';el.type='button';el.textContent='🐑';fld.appendChild(el);
     SH.live.push({el,u:0,T:Math.max(2.4,4.4-k*.06)*(1+((k*7)%5-2)*.06),k,hit:false});SH.next=SH.t+.7+((k*37)%10)/10*1.0;}   /* the next one comes a little sooner or later */
   for(let i=SH.live.length-1;i>=0;i--){const q=SH.live[i];q.u+=dt/q.T;const x=-.02+q.u*1.1,a=(x-.4)/.2,jh=(ph?.8:.8)*H,y=a>0&&a<1?Math.sin(a*Math.PI)*jh:Math.abs(Math.sin(q.u*40))*(ph?3:5);q.air=a>.12&&a<.88;
-    q.el.style.transform=`translate(${Math.round(x*W)}px,${-Math.round(y)}px) rotate(${a>0&&a<1?(-18+a*36):0}deg)`;q.el.classList.toggle('air',q.air&&!q.hit);if(q.u>=1){q.el.remove();SH.live.splice(i,1);}}}
+    q.el.style.transform=`translate(${(x*W).toFixed(1)}px,${(-y).toFixed(1)}px) rotate(${a>0&&a<1?(-18+a*36):0}deg)`;q.el.classList.toggle('air',q.air&&!q.hit);if(q.u>=1){q.el.remove();SH.live.splice(i,1);}}}
 function mfSheepTap(e){const b=e.target.closest('.sh');if(!b)return;e.preventDefault();const q=SH.live.find(o=>o.el===b);if(!q||q.hit)return;const L=$('mfLids'),pf=document.createElement('span');pf.className='pf';pf.style.left=e.clientX+'px';pf.style.top=e.clientY+'px';
   if(q.air){q.hit=true;b.classList.add('got');L.classList.add('shGot');MF.sheep=(MF.sheep||0)+1;mfSheepCnt();SFX.pop();pf.textContent='+1';pf.classList.add('ok');if(MF.sheep%5===0){const w=document.createElement('div');w.className='ms';w.textContent='⭐ +1 star!';L.appendChild(w);SFX.yay();setTimeout(()=>w.remove(),1600);}}
   else{SFX.tap();pf.textContent=q.u<.5?'Wait for the jump!':'Too late!';pf.classList.add('no');}L.appendChild(pf);setTimeout(()=>pf.remove(),900);}

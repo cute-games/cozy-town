@@ -86,12 +86,13 @@ function addMsg(ch,from,text,o){const m=msgs(),L=m[ch];L.push(Object.assign({f:f
   const looking=phoneOpen()&&PH.app==='msg'&&PH.chat===ch;if(from!=='me'&&!(o&&o.q)&&!looking)m.u[ch]=Math.min(L.length,(m.u[ch]|0)+1);change();updPhoneBadge();if(looking)renderPhone();else if(phoneOpen()&&PH.app==='msg'&&!PH.chat){const q=document.querySelector('#card .ph-screen'),y=q?q.scrollTop:0;renderPhone();const r=document.querySelector('#card .ph-screen');if(r&&y)r.scrollTop=y;}}   /* (hunt 10, C05) an open chat list shows the new message and badge, and keeps its scroll */
 const CHATS={pz:{n:'Pizzeria · Chef Blaze',av:'👨‍🍳',c:'#ffb36b'},ro:{n:'Rosie',av:'👧',c:'#ff9ec4'},cl:{n:'Clients',av:'🎨',c:'#b79cff'},dr:{n:'School · Mrs. Maple',av:'👩‍🏫',c:'#7fdcb5'},pc:{n:'Photo bookings',h:'Photos',av:'📸',c:'#ffd45c'}};
 function msgPhone(){const m=msgs(),c=PH.chat;
-  if(!c)return`<p class="ph-sub">Your chats. Orders from the Pizzeria are saved here!</p><div class="chats">${socChats()}${Object.keys(CHATS).map(k=>{const C=CHATS[k],L=m[k],last=L[L.length-1],u=m.u[k]|0;
-    return`<button class="chat" data-a="chat:${k}"><span class="cav" style="background:${C.c}">${C.av}</span><span class="cmid"><b>${C.n}</b><small>${last?esc((last.f==='me'?'You: ':'')+last.x):'No messages yet'}</small></span>${u?`<span class="cbadge">${u}</span>`:''}</button>`;}).join('')}</div>`;
+  if(!c){const g=socOn()&&SET.wchat!==false?socShown():[],gl=g[g.length-1],gn=g.length?socNewLines():0;   /* 💬 UI PHONE (6 Dec): Town pinned on top, then friends' threads, then the town's chats that have messages (Rosie always): picture, last message, time, a red dot */
+    const tm=b=>b?(b.d===S.day?'':wdName(b.d).slice(0,3)+' ')+clockStr(b.h):'';
+    return`<div class="chats">${uiphChat('phapp:gc',uiphTownFace(),'Town chat',gl?esc(gl.n+': '+gl.t):'',gl?socTime(gl.at):'',gn)}${socChats()}${Object.keys(CHATS).filter(k=>k==='ro'||m[k].length).map(k=>{const C=CHATS[k],L=m[k],last=L[L.length-1],n=C.h||C.n.split(' · ')[0];
+      return uiphChat('chat:'+k,uiphChatFace(k),esc(n),last?esc((last.f==='me'?'You: ':'')+last.x):'',tm(last),m.u[k]|0);}).join('')}</div>`;}
   const C=CHATS[c],L=m[c];let h=`<div class="bubs">`;
-  h+=L.length?L.map(b=>`<div class="bub ${b.f==='me'?'me':'them'}${b.r?' r':''}">${b.t2?`<b>${esc(b.t2)}</b><br>`:''}${b.img?ptImg(b.img):''}${esc(b.x)}<span class="tm">${wdName(b.d).slice(0,3)} · ${clockStr(b.h)}</span></div>`).join(''):`<p class="ph-sub">No messages yet.</p>`;h+='</div>';
-  if(c==='pz')h+=`<p class="ph-sub" style="margin-top:10px">📱 The flat number stays here in this chat. Look back any time!</p>`;
-  if(c==='ro'){if(PH.jobs)h+=`<div class="phjobs">${jobCards()}</div>`;h+=`<div class="creply"><button class="btn mint" data-a="rjob">💼 I want a new job</button><button class="btn white" data-a="rhi">👋 Just saying hi!</button></div>`;}
+  h+=L.length?L.map(b=>`<div class="bub ${b.f==='me'?'me':'them'}${b.r?' r':''}">${b.t2?`<b>${esc(b.t2)}</b><br>`:''}${b.img?ptImg(b.img):''}${esc(b.x)}<span class="tm">${b.d===S.day?'':wdName(b.d).slice(0,3)+' · '}${clockStr(b.h)}</span></div>`).join(''):'';h+='</div>';
+  if(c==='ro'){if(PH.jobs)h+=`<div class="phjobs">${jobCards()}</div>`;h+=`<div class="uitray open"><button class="uisay" data-a="rjob">I want a new job</button>${L.some(b=>b.f==='me'&&b.d===S.day&&/^Just saying hi/.test(b.x))?'':'<button class="uisay" data-a="rhi">Just saying hi!</button>'}${uiphNpcBar()}</div>`;}
   return h;}
 ACT.chat=c=>{PH.chat=c||null;PH.jobs=false;if(c){msgs().u[c]=0;updPhoneBadge();change();}if(c!=='ro')SFX.tap();renderPhone();};
 ACT.phchat=c=>{openPhone('msg',c);};
@@ -358,7 +359,7 @@ function cutSay(){const C=CUT,o=dl().o,W=C.W;let line,extra='',btn='';
       const s1=dlStars();rv=!late?`<p class="earn rv">🌟 Great review! Pizza stars: ${starsH(s1)}<br><small>${s0>=5?'You already have all 5 stars! 👑':s1>=5?"You're a Pizza legend! 👑":'More coins for every pizza now! 🪙'}</small></p>`:`<p class="earn rv bad">😬 BAD review! ${s1<s0?'You lost a pizza star. ':''}Pizza stars: ${starsH(s1)}<br><small>People read reviews… fewer orders will come for a while.</small></p>`;}
     else{pay=late?Math.ceil(op/2):op;
       line=late?`There you are! It's a little cold… but thank you for my ${o.pz} pizza! 🙂`:pick([`Yay, my ${o.pz} pizza! 😋 Thank you so much!`,`Mmm, it smells sooo good! Thank you! 🍕`,`My pizza! You're the best! 💗`]);}
-    S.coins+=pay;const d=dl();d.done++;d.o=null;d.wait=rand(8,14)*(1-.07*dlStars());
+    uiphWhy('Pizza delivery');S.coins+=pay;const d=dl();d.done++;d.o=null;d.wait=rand(8,14)*(1-.07*dlStars());
     if(o.r){d.fb=late?'bad':'good';if(late){d.wait=rand(32,42);d.quiet=2;}addMsg('pz','pz',late?`😬 ${W.nm} gave you a BAD review. Fewer people will order for a while…`:`🌟 ${W.nm} gave you a 5-star review! Great job!`,{q:1});}S.dlTotal=(S.dlTotal||0)+1;hardEvent('deliver',1);change();jobHud(true);SFX.coin();
     if(o.r&&late)setTimeout(()=>SFX.no(),250);else{setTimeout(()=>SFX.yay(),250);if(o.r)setTimeout(()=>SFX.rare(),700);}
     popText('+'+pay+' 🪙','coin');

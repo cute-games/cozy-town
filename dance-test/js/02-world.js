@@ -1312,7 +1312,7 @@ function stairsIn(g,up,W,H,wm,both){const n=12,sd=4.2/n,sr=H/n,x0=-W/2,t=.3,a=Ma
   for(const k of[-1,1])box(g,.1,2.7,.1,'#ffffff',x0+.04,0,k*(UPG+.05),{ol:.015});box(g,.1,.1,2*UPG+.2,'#ffffff',x0+.04,2.6,0,{ol:.015});
   box(g,Math.hypot(4.2,H),.07,.08,'#ffffff',x0-2.1,(up?H:-H)/2+.95,zr,{rz:up?-a:a,center:true,ol:.01});for(const u of[.12,.5,.88])box(g,.07,.92,.07,'#ffffff',x0-u*4.2,up?u*H:-u*H,zr,{ol:.01});   /* the rail's three posts (run 4, stage 3: it floated) */
   const pg=new THREE.Group();pg.userData.keep=1;g.add(pg);plate(pg,up?'⬆️ Upstairs':'⬇️ Downstairs','#ffffff','#3d2c5e',both?.84:1.0,.26,x0+.03,(2.6+H)/2,both?(up?-.44:.44):0,Math.PI/2,false,'⬇️ Downstairs');   /* (both plates in one letter size: run 4, stage 3) */
-  {const y=up?H:-H;stairEnd(g,x0-4.2,-1,y,up?H+3.2:0,zc,zd,wm);plate(pg,up?'⬆️ Upstairs':'⬇️ Downstairs','#ffffff','#3d2c5e',both?.7:1.22,both?.24:.3,x0-4.2-1.55,y+.72,zc,Math.PI/2,false,'⬇️ Downstairs');}}   /* 🪜 the stairs end on a landing with a window, the sign on its wall (hunt 23 B01: a closed door filled the view; before that, run 4 stage 3, a flat wall) */
+  {const y=up?H:-H;stairEnd(g,x0-4.2,-1,y,up?H+3.2:0,zc,zd,wm,0,zc>=0?1:-1);plate(pg,up?'⬆️ Upstairs':'⬇️ Downstairs','#ffffff','#3d2c5e',both?.7:1.22,both?.24:.3,x0-4.2-1.55,y+.72,zc,Math.PI/2,false,'⬇️ Downstairs');}}   /* 🪜 the stairs end on a landing with a window, the sign on its wall (hunt 23 B01: a closed door filled the view; before that, run 4 stage 3, a flat wall) */
 /* every floor of a house (yours or a friend's): its own group, baked on its own, with its doors (floor 0), windows and stairs; flag = the inter tag ('hdoor' / 'vdoor') */
 function houseFloors(L,n,W,D,H,wm,fm,wide,flag){const hw=W/2,hd=D/2,gx=wide?6.6:4.4,fls=[];L.ceiling=H;
   for(let k=0;k<n;k++){const g=new THREE.Group(),sh=new THREE.Group();g.add(sh);g.position.set(0,0,UPZ*k);const F={k,g,sh,grid:null};fls.push(F);PANE_LV=k;
@@ -1320,11 +1320,12 @@ function houseFloors(L,n,W,D,H,wm,fm,wide,flag){const hw=W/2,hd=D/2,gx=wide?6.6:
     if(k===0){doorAt(sh,0,hd-.02,Math.PI,'#5fd4b0',false,true);doorAt(sh,gx,-hd+.02,0,'#5fd4b0',false,true);
       for(const x of wide?[-6.5,-3,1.5]:[-3,1.5])windowIn(sh,x,1.0,-hd+.02,0);
       for(const z of wide?[-3.2,2.6]:[0])windowIn(sh,hw-.02,1.0,z,-Math.PI/2,'#7fdcb5');for(const z of wide?[-3.2,2.6]:(n>1?[-3,3]:[0]))windowIn(sh,-hw+.02,1.0,z,Math.PI/2,'#7fdcb5');   /* 🪟 with stairs no west window at z 0 (run 4, item 25) */
-      if(n>1)for(const x of(wide?[-5,5]:[-2.7,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);}
+      if(n>1)for(const x of(wide?[-5,5]:[-2.7,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);if(flag==='hdoor')homeMirrorIn(sh,hd);}
     else{{const RC=[['#ff9ec4','#ffd6e0'],['#7cc8ff','#dff3ff'],['#ffc95c','#fff2c4'],['#7fdcb5','#e2f7e6'],['#b79cff','#ead9ff']][k%5];box(sh,3.6,.008,2.5,RC[0],0,.002,0,{ol:.012});box(sh,3.0,.01,1.9,RC[1],0,.003,0,{ol:false});for(const zz of[-.55,0,.55])box(sh,2.4,.012,.12,RC[0],0,.004,zz,{ol:false});}   /* a striped rug with a border (it read as a big plate); flat under any rug you place (run 4 finish: a placed rug lay half under it) */for(const [bx,bz,bw,bd] of[[0,-hd+.04,W-.1,.07],[0,hd-.04,W-.1,.07],[hw-.04,0,.07,D-.1],[-hw+.04,-(hd+UPG)/2-.05,.07,hd-UPG-.1],[-hw+.04,(hd+UPG)/2+.05,.07,hd-UPG-.1]])box(sh,bw,.14,bd,'#ffffff',bx,0,bz,{ol:false});   /* a starter rug and white skirting on a new floor (run 4, stage 3: it looked bare) */
       for(const x of(W>13?[-6,-2,2,6]:[-4.5,-1.5,1.5,4.5]))windowIn(sh,x,1.0,-hd+.02,0);   /* (run 4, stage 3: evenly spaced) */for(const x of(W>13?[-5,0,5]:[-2.7,0,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);
       for(const z of(D>11?[-3.2,2.6]:[0]))windowIn(sh,hw-.02,1.0,z,-Math.PI/2,'#7fdcb5');for(const z of(D>11?[-3.2,2.6]:[-3,3]))windowIn(sh,-hw+.02,1.0,z,Math.PI/2,'#7fdcb5');}
     const both=k<n-1&&k>0;if(k<n-1)stairsIn(sh,1,W,H,wm,both);if(k>0)stairsIn(sh,0,W,H,wm,both);
+    if(k===0&&flag==='hdoor')magRack(sh);   /* 📖 UI magazine */
     bake(sh,false);
     const gh=new THREE.GridHelper(W,W*2,0xb79cff,0xd9c8ff);gh.scale.z=D/W;gh.position.set(0,.012,UPZ*k);gh.visible=false;L.g.add(gh);F.grid=gh;
     if(k<n-1)inter(L,{x:-hw+.9,z:UPZ*k-.6,r:1.6,icon:'⬆️',label:'Go upstairs',act:()=>hclimb(1),[flag]:1});
@@ -1337,8 +1338,33 @@ function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.bi
   houseFloors(L,n,W,D,H,WALL_M,FLOOR_M,false,'hdoor');
   inter(L,{x:0,z:HOMED-.7,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('home'),hdoor:1});
   inter(L,{x:HOMEGX,z:-HOMED+.7,r:1.8,icon:'🌱',label:'Go to your garden',act:()=>exitTo('home','back'),hdoor:1});
+  homeMirror(L);
   DOORS.home.inside=[0,HOMED-1.3,0];DOORS.homeback.inside=[HOMEGX,-HOMED+1.4,Math.PI];
+  {const t=inter(L,{x:-1.7,z:HOMED-.8,r:1.9,y:1.2,icon:'📖',label:'Magazine',act:()=>openCatalog(),box:new THREE.Box3(new THREE.Vector3(L.ox-2.3,.5,L.oz+HOMED-.17),new THREE.Vector3(L.ox-1.1,1.76,L.oz+HOMED)),hdoor:1});
+    t.pri=()=>{const dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz);return d>.01&&(-dx*Math.sin(P.yaw)-dz*Math.cos(P.yaw))/d>.85;};}   /* looked straight at, the magazine's button wins over a pet at your feet */   /* 📖 the magazine rack (magRack) */
   if(FLOOR_M.map)FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);}
+/* 📖 UI magazine (6 Dec, owner: "furniture is run from a magazine visible inside your home"): a little wall rack by the front door (floor 0 of your own house)
+   with the furniture magazine in it, made of plain shapes baked with the room (no new piece to draw: kit E1). Tap it, or look at it and use the button: openCatalog */
+function magRack(g){const z=HOMED,x=-1.7,q=(w,h,c,cx,y,d)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat(c));m.rotation.y=Math.PI;m.position.set(cx,y+h/2,z-d);g.add(m);};   /* flat painted shapes (2 triangles each) */
+  box(g,1.1,1.22,.03,'#c48552',x+.04,.52,z-.015,{ol:.014});box(g,.78,1.04,.014,'#b79cff',x+.13,.7,z-.037,{ol:false});box(g,.82,1.1,.018,'#ffe3ec',x,.6,z-.053,{ol:false});   /* the board, a magazine behind, the magazine */
+  q(.82,.42,'#ff8fb8',x,1.28,.063);   /* the cover's pink top */
+  const L={C:[[0,0,1,5],[0,0,3,1],[0,4,3,1]],O:[[0,0,1,5],[2,0,1,5],[1,0,1,1],[1,4,1,1]],Z:[[0,4,3,1],[0,0,3,1],[2,3,1,1],[1,2,1,1],[0,1,1,1]],Y:[[0,3,1,2],[2,3,1,2],[0,2,3,1],[1,0,1,2]],
+    H:[[0,0,1,5],[2,0,1,5],[1,2,1,1]],M:[[0,0,1,5],[4,0,1,5],[1,3,1,1],[2,2,1,1],[3,3,1,1]],E:[[0,0,1,5],[1,4,2,1],[1,2,1,1],[1,0,2,1]]};
+  const lw=ch=>Math.max(...L[ch].map(r=>r[0]+r[2])),word=(t,u,y,c)=>{const w=[...t].reduce((a,ch)=>a+lw(ch)+1,-1)*u;let lx=x+w/2;for(const ch of t){for(const [a,b2,cw,ch2] of L[ch])q(cw*u,ch2*u,c,lx-(a+cw/2)*u,y+b2*u,.066);lx-=(lw(ch)+1)*u;}};   /* blocky letters, read from the room (the rack faces -z, so x runs right to left) */
+  word('COZY',.042,1.4,'#ffffff');word('HOME',.026,1.2,'#3d2c5e');
+  q(.36,.1,'#d9c8ff',x,.98,.063);q(.46,.1,'#b79cff',x,.9,.064);q(.07,.15,'#b79cff',x-.23,.9,.065);q(.07,.15,'#b79cff',x+.23,.9,.065);   /* a sofa on the cover */
+  box(g,1.1,.36,.13,'#a86b3c',x+.04,.52,z-.08,{ol:.014});}   /* the pocket in front */
+/* 🪞 the mirror by the front door (UI PHONE, 6 Dec; owner: "Change my look: a mirror at home AND an app on the phone"): look at it and tap to change your look; (merge 7 Dec) right of the door at x 1.2, clear of the door frame (0.75) and the big house's curtain (1.55): the magazine rack has the left side */
+function homeMirrorIn(sh,hd){const g=new THREE.Group();g.position.set(1.2,0,hd-.04);g.rotation.y=Math.PI;sh.add(g);   /* (in the shell, baked with it: no extra drawing pieces) */
+  box(g,.6,1.46,.05,'#ffd45c',0,.5,0,{ol:.012});{const G=new THREE.PlaneGeometry(.48,1.32,7,1),p=G.attributes.position,X=[-.24,-.2,-.16,-.12,-.08,-.03,.02,.24],C=new Float32Array(p.count*3),top=new THREE.Color('#eef8ff'),bot=new THREE.Color('#8fbfe0'),wh=new THREE.Color('#ffffff'),c=new THREE.Color();
+    for(let i=0;i<p.count;i++)p.setX(i,X[Math.round((p.getX(i)+.24)/(.48/7))]);   /* (merge 7 Dec: 7 columns on the two light streaks' corners draw them exactly with 10 fewer triangles; the rack and the mirror together kept the home within kit E1's +10%) */
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),t=(y+.66)/1.32,d=x+.06;c.copy(bot).lerp(top,t);c.lerp(wh,Math.min(1,Math.max(0,1-Math.abs(d-.03)/.05)*.6+Math.max(0,1-Math.abs(d+.1)/.04)*.45));C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b;}
+    G.setAttribute('color',new THREE.BufferAttribute(C,3));const m=new THREE.Mesh(G,TOONVC);m.userData.frostTips=true;m.position.set(0,1.23,.041);g.add(m);}
+  {const sil=new THREE.Color('#a9c6dc'),sh=new THREE.Shape();sh.absarc(0,.22,.085,0,Math.PI*2,false);const bd=new THREE.Shape();bd.moveTo(-.15,-.2);bd.lineTo(.15,-.2);bd.quadraticCurveTo(.15,.1,0,.11);bd.quadraticCurveTo(-.15,.1,-.15,-.2);
+    const G=new THREE.ShapeGeometry([sh,bd],4),n=G.attributes.position.count,C=new Float32Array(n*3),L=(typeof S!=='undefined'&&S&&S.look)||{},top=sil.clone().lerp(new THREE.Color(HEX.test(L.top||'')?L.top:'#fdc1fa'),.55),hair=sil.clone().lerp(new THREE.Color(HEX.test(L.hair||'')?L.hair:'#8d6238'),.35);   /* (round 19) the figure wears your sweater colour, softly */
+    for(let i=0;i<n;i++){const c=G.attributes.position.getY(i)>.12?hair:top;C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b;}G.setAttribute('color',new THREE.BufferAttribute(C,3));
+    const m=new THREE.Mesh(G,TOONVC);m.userData.frostTips=true;m.position.set(0,1.28,.043);g.add(m);}}   /* (round 18) a soft figure in the glass: your shape, a shade darker than the glass (baked with the shell: no extra drawing piece) */
+function homeMirror(L){inter(L,{x:1.2,z:HOMED-.9,y:1.25,r:1.5,icon:'🪞',svg:'<rect x="6.5" y="2" width="11" height="17" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 6.5l-1.6 3.2M13.2 6.8l-3.6 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 20.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',label:'Mirror',act:()=>uiphMirror(),hdoor:1});}
 /* the floor you stand on in your house: 0 = ground floor */
 const homeFl=()=>CUR===LOC.home?flOf(LOC.home,P.z):0;
 /* a floor as a place to decorate: the home with that floor's z and grid */
@@ -1351,7 +1377,8 @@ function floorVis(){const L=CUR;if(!L||!L.fls||L.fls.length<2||!L.items)return;c
 /* up or down the stairs: the same step-by-step climb as in the flats, from this floor to the next */
 function hclimb(dir){const L=CUR;if(CLIMB||CUT||fading||!L.fls||L.fls.length<2)return;const f=flOf(L,P.z),to=f+dir;if(to<0||to>=L.fls.length)return;if(DECO.on)decoEnd();P.sit=null;SFX.tap();
   const w=L===LOC.home?HOMEW:L.W,x0=L.ox-w,z0=L.oz+UPZ*f;
-  CLIMB={t:0,L,dir,x0:P.x,z0:P.z,y0:P.yaw,p0:P.pitch,x1:x0-3.3,z1:z0+(f>0&&f<L.fls.length-1?(dir>0?-UPG/2:UPG/2):0),ya:Math.PI/2,h:3,st:0,fd:false,end:()=>{
+  const zs=f>0&&f<L.fls.length-1?(dir>0?-1:1):0;
+  CLIMB={t:0,L,dir,x0:P.x,z0:P.z,y0:P.yaw,p0:P.pitch,x1:x0-5.0,z1:z0+zs*UPG/2,ya:Math.PI/2,turn:(zs<0?-1:1)*Math.PI/2,h:3,st:0,fd:false,end:()=>{
     [P.x,P.z]=collideXZ(L.ox-w+2.6,L.oz+UPZ*to,.3,L);P.yaw=-Math.PI/2;P.pitch=0;P.cy=0;floorVis();bringFollowers(true);saveLocal();
     toast(dir<0?(to?'🏡 Down to floor '+(to+1):'🏡 Back downstairs'):L===LOC.home?(to===1?'🏡 Upstairs! Tap 🛋️ to decorate up here too.':'🏡 Floor '+(to+1)+'! Tap 🛋️ to decorate here too.'):L===LOC.pets?(dir>0?'🐾 Upstairs! Here are the animals 💗':'🛒 Downstairs: snacks, toys and pet clothes'):L===LOC.vet?(dir>0?'🩺 Upstairs: Dr. Rūta and the vet rooms':'🩺 Downstairs: Nurse Penny\'s desk'):'🏡 Upstairs!',2.6);}};}
 
