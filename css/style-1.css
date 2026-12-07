@@ -2048,3 +2048,51 @@ body:has(#panel:not([hidden]) #card.shopUI) #stats>.chip[title="Coins"]{visibili
   #card.shopUI .shTabs2{flex-basis:44px!important;height:44px!important}#card.shopUI .shTb{height:44px!important}
   #card.shopUI .shLove{left:58px!important;bottom:6px!important;width:22px!important;height:22px!important}#card.shopUI .shBody:not(.det) .shT:has(.shLove) .pr{margin-left:26px!important}
   #card.shopUI .shT.sold::after{bottom:6px;left:60px}}
+/* UI SHOPS round 22 (7 Dec): the final rules */
+/* closed: the shutter has a handle, a bottom bar and an opening-time plate; CLOSED hangs where OPEN hangs; the footer shows Back only */
+#card.shopUI .shOpen.shCl{border-color:#d81f3a;color:#d81f3a}#card.shopUI .shOpen.shCl::before{background:#d81f3a;box-shadow:none}
+#card.shopUI.shut .shFoot .shPgr,#card.shopUI.shut .shFoot .shPgr *,#card.shopUI.shut .shFoot .shFR{visibility:hidden!important}
+#card.shopUI .shShutter b.shPlate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 18px;border-radius:8px;background:#fff;border:3px solid #3d2c5e;box-shadow:0 3px 0 rgba(0,0,0,.25);color:#3d2c5e;font:900 30px/1 var(--font);letter-spacing:1px;text-shadow:none}
+#card.shopUI .shShutter .shHandle{position:absolute;left:50%;bottom:8px;width:84px;height:12px;margin-left:-42px;border-radius:6px;background:linear-gradient(#f2f4f7,#b9bec9);border:2px solid #3d2c5e;box-sizing:border-box}
+#card.shopUI .shShutter::before{content:'';position:absolute;left:0;right:0;bottom:-16px;height:4px;background:#4b5160}
+/* displays: one box per free area, 80% of the row, standing on the shelf line (sized by shopSceneFit) */
+#card.shopUI .shScene .shSc{bottom:0!important;top:auto!important;transform-origin:50% 100%}
+.sc-collars>i:nth-child(1)::before,.sc-collars>i:nth-child(1)::after{content:'';position:absolute;top:6px;width:6px;height:118px;background:#8a5a3c;border:2px solid #3d2c5e;border-top:0;box-sizing:border-box}
+.sc-collars>i:nth-child(1)::before{left:4px}.sc-collars>i:nth-child(1)::after{right:4px}
+/* the one-kind label reads like a tab label (the same font), without the pill */
+#card.shopUI .shTb,#card.shopUI .shTb.solo{font:800 16px/1 var(--font)!important}
+/* colour dots: 14 px in the card's top-left corner (4 px in), stacked so they never touch the picture; white ones ringed; +N in a small pill */
+#card.shopUI .shCb,#card.shopUI .shBody:not(.det) .shCb,#card.shopUI .shGrp:has(.have:not(:empty))>.shCb,#card.shopUI .shBody:not(.det) .shGrp:has(.have:not(:empty))>.shCb{top:4px!important;left:4px!important;right:auto!important;bottom:auto!important;height:auto!important;min-width:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#card.shopUI .shDot3{display:flex!important;flex-direction:column!important;align-items:flex-start;gap:2px!important}
+#card.shopUI .shDot3 i,#card.shopUI .shDot3 i+i{width:14px!important;height:14px!important;margin:0!important;border:2px solid #fff!important;box-sizing:border-box;box-shadow:0 0 0 1px rgba(61,44,94,.45)!important;transform:none!important}
+#card.shopUI .shDot3 i.w{border:1.5px solid #3d2c5e!important;box-shadow:none!important}
+#card.shopUI .shMore{display:block;margin:0!important;padding:0 4px!important;border-radius:7px;background:#fff;color:#3d2c5e!important;border:1px solid #3d2c5e;font:900 12px/14px var(--font)!important}
+/* pictures fill their disc; the small pet dress pictures and the animal marks a step bigger */
+#card.shopUI .shPic .em{font-size:50px}
+#card.shopUI .shT:is([data-a="buy:hglasses"],[data-a="buy:monocle"],[data-a="buy:cape"],[data-a="buy:wings"],[data-a="buy:glasses"]) .shPic img{transform:scale(1.3)}
+#card.shopUI .shLove{width:28px!important;height:28px!important;font-size:16px!important}#card.shopUI .shT:has(.shLove) .pr{margin-left:40px!important}
+/* contrast: page dots and greyed arrows at least 3:1 on the footer; arrows 56 px to tap */
+#card.shopUI .shDots i:not(.on){background:color-mix(in srgb,var(--ink) 60%,var(--paper))}
+#card.shopUI .shArr[disabled]{opacity:1!important;background:transparent!important;color:color-mix(in srgb,var(--ink) 60%,var(--paper))!important;border:2.5px solid color-mix(in srgb,var(--ink) 60%,var(--paper))!important;box-shadow:none!important}
+#card.shopUI .shArr::after{content:'';position:absolute;inset:auto;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);border-radius:50%}
+:root[data-theme="dark"] #card.shopUI .shT.lk .pr{box-shadow:inset 0 0 0 1px #efe6ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card.shopUI .shT.lk .pr{box-shadow:inset 0 0 0 1px #efe6ff}}
+/* can't pay: a bigger, stronger red mark on the tag */
+#card.shopUI .shT.poor:not(.lk) .pr::after{content:'✕';display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:4px;border-radius:50%;background:#e0102a;color:#fff;font:900 12px/1 var(--font);vertical-align:middle}
+/* Give away: its own pale teal tag, unlike any price tag */
+#card.shopUI .shT.give .pr{background-color:#d3f2ec!important;background-image:none!important;color:#0f5c52!important;box-shadow:inset 0 0 0 2px #21a08f;clip-path:none!important;border-radius:999px!important;padding:2px 12px!important}
+/* SOLD: the card greys out under its stamp */
+#card.shopUI .shT.sold{background:color-mix(in srgb,#9aa0ad 30%,var(--tile))}#card.shopUI .shT.sold>:is(.shPic,.shNm,.pr){filter:grayscale(1);opacity:.5}
+/* +N floats up from under the coin pill */
+#card.shopUI .shFloat{margin:0!important;animation:shUnder 1.3s ease-out forwards!important}
+@keyframes shUnder{0%{opacity:1;transform:translate(-50%,0) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,6px)}}
+@media (max-height:500px){
+  #card.shopUI .shTb,#card.shopUI .shTb.solo{font-size:14px!important}
+  #card.shopUI .shPic .em,#card.shopUI .shBody:not(.det) .shPic .em{font-size:42px}
+  #card.shopUI .shCb,#card.shopUI .shBody:not(.det) .shCb,#card.shopUI .shGrp:has(.have:not(:empty))>.shCb,#card.shopUI .shBody:not(.det) .shGrp:has(.have:not(:empty))>.shCb{top:auto!important;left:auto!important;bottom:4px!important;right:4px!important}
+  #card.shopUI .shDot3{flex-direction:row!important;align-items:center;gap:0!important}
+  #card.shopUI .shDot3 i,#card.shopUI .shDot3 i+i{width:12px!important;height:12px!important}#card.shopUI .shDot3 i+i{margin-left:-3px!important}#card.shopUI .shMore{margin-left:2px!important;padding:0 3px!important;font-size:11px!important;line-height:13px!important}
+  #card.shopUI .shBody:not(.det) .shPic{margin-top:0}
+  #card.shopUI .shLove{left:56px!important;bottom:5px!important;width:24px!important;height:24px!important;font-size:14px!important}#card.shopUI .shBody:not(.det) .shT:has(.shLove) .pr{margin-left:30px!important}
+  #card.shopUI .shShutter b.shPlate{font-size:22px;padding:4px 12px}}
+.sc-p1-bone>i:nth-child(1){filter:drop-shadow(1.5px 0 0 #3d2c5e) drop-shadow(-1.5px 0 0 #3d2c5e) drop-shadow(0 1.5px 0 #3d2c5e) drop-shadow(0 -1.5px 0 #3d2c5e)}
