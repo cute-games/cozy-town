@@ -705,3 +705,13 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r61 VERIFY (r60 C01/B01/B02, Library lag undo) | all pass (B01 gave B01 above) | - | closed |
 | Mafia (2 games, 16/16 body taps) | no new finds | - | main chat |
 | Lag | top: city batches, Pet Shop bear (packed model) | - | no cut this pass |
+
+## Round 62 (handled 8 Dec ~01:2x Vilnius, stamp 2026120710)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r62 C01 home decorating bar: Place/Cancel taps fall through | yes: `#bar` sits in `#hud` (pointer-events none) and the magazine bar `#bar.mgBar` / `.mgb` never turned taps back on (main has it too) | 3 | FIXED (`#bar.mgBar{pointer-events:auto}`) |
+| r62 C02 sofa recolour shows "My House" in the Bank | yes: `mrecol`/`mrecolu` missing from `UIPH_ACTW` | 1 | FIXED ("New colour") |
+| r62 B01 My room plan shows floor 1 only | yes: `magPlan` filters floor 1 | 1 | FIXLIST (design: which floor to show) |
+| r62 VERIFY (r61 B01/B02/B03) | all pass | - | closed |
+| Mafia (2 games, 18/18 body taps) | no new finds | - | main chat |
+| Lag | top: Tree Park zip tower/landing views 839-895k (city batches looking back over town, r13 A02) | - | no cut this pass (kit running) |

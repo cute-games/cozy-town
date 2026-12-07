@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 01:4x Vilnius
+- Codex: round 62 done (3 finds, 3 re-checks pass); round 63 sent (new magazine, Vet, farm and stables, Flower Shop).
+- Fixed (stamp 2026120710): home decorating bar buttons (Place, Cancel, Turn) work again; this is broken live too. Sofa recolour says "New colour" in the Bank. Main's magazine round 6 merged in.
+- Triangles saved: none this pass.
+- Open: room plan shows ground floor only; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
 ## Tue 8 Dec, 00:4x Vilnius
 - Codex: round 61 done (4 small finds, 3 re-checks pass); round 62 sent (Bank/Post Office, Bakery/Ice Cream, Duck Pond and zip-lines, home garden and second floor).
 - Fixed (stamp 2026120709): Pet Show stage text fits on iPad and phone; claw machine says you've had your 10 prizes today (not "empty"); town pets' bows and hats keep their colours on stage.

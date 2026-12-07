@@ -330,3 +330,6 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r61 B02 claw machine says "empty for today" while the tray is full and a friend can play | 1 | scuff | hunt loop | DONE 2026120709 (`clawEmptyNote`/`clawEmpty` name your own 10-prize daily limit) |
 | r61 B03 town pets' bows and party hats black on the Pet Show stage | 1 | scuff | hunt loop | DONE 2026120709 (`psModel` keeps the already-baked outfit parts out of the second bake) |
 | r61 B04 two players at one claw cabinet: a watcher may see the other friend's claw | 1 | multiplayer | hunt loop | OPEN (needs a seat claim at the cabinet like `clawOpen`/`ACT.clawgo`; a new rule, not a one-line fix) |
+| r62 C01 home decorating bar buttons ignore taps (Place/Cancel) | 3 | not working | hunt loop | DONE 2026120710 (`#bar.mgBar{pointer-events:auto}`) |
+| r62 C02 magazine sofa recolour labelled "My House" in the Bank | 1 | scuff | hunt loop | DONE 2026120710 (`UIPH_ACTW` mrecol/mrecolu -> New colour) |
+| r62 B01 My room plan lists only ground-floor furniture when you own a second floor | 1 | scuff | hunt loop / owner | OPEN (`magPlan` shows floor 1 only; showing the floor you stand on or a floor switch is a small design choice) |
