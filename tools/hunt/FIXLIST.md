@@ -312,10 +312,13 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r56 B01 Clothes Shop glasses thumbnails cut at the edge | 1 | scuff | hunt loop | OPEN |
 | r57 C01 Bank calls a Market Sell-tab sale "My House" | 1 | not working | hunt loop | DONE 2026120705 (`ACT.fsell1` names it "Sold eggs" / "Sold milk"); claw win shown as "Toy Store" left as is |
 | r57 B01 claw: a slipped capsule stays inside its neighbour | 1 | scuff | hunt loop | OPEN |
-| r57 B02 Duck Dock sign board vanishes from the pier side | 1 | scuff | hunt loop | OPEN |
+| r57 B02 Duck Dock sign board vanishes from the pier side | 1 | scuff | hunt loop | DONE 2026120706 (a second board on the pier side of the post) |
 | r58 C04 Vet app says "50 a visit" but charges 50 per pet | 2 | not working | hunt loop | DONE 2026120705 (Vet app and sideways header say "50 a pet") |
 | r58 C01 open phone: date widget weather badge stays "Sunny" in snow/rain (sideways iPhone) | 1 | not working | hunt loop | DONE 2026120705 (`phClock` swaps the `.uiwid .uiwx` badge too) |
 | r58 B01 a friend crossing the zebra can show inside a stopped car on the watcher's screen | 2 | scuff | hunt loop | OPEN (cars are per-screen; needs a shared traffic rule, multiplayer: bigger job, max effort) |
-| r58 C02 open phone keeps yesterday's steps after midnight | 1 | not working | hunt loop | OPEN |
+| r58 C02 open phone keeps yesterday's steps after midnight | 1 | not working | hunt loop | DONE (round 59: passes on live 2026120704, no change needed) |
 | r58 C03 Vet waiting benches: no Sit down | 1 | not working | hunt loop | DONE 2026120705 (`buildVet` registers both benches with `benchReg`: 2 seats each) |
 | r58 A01 traffic-light bulbs: 3 new materials per light (extra draws) | 1 | lag | hunt loop | DONE 2026120705 (3 shared bulb materials `TL_BULB`; same colours; bake merges them per chunk). Draw count before/after NOT MEASURED yet (kit running) |
+| r59 A01 magazine pictures leave 179-228 geometries after closing | 2 | lag | hunt loop | DONE 2026120706 (`magThumb` frees the piece and its glow clones after the shot, like `thumb`) |
+| r59 C01 magazine: tapping a sofa colour you already own recolours the other sofa for 10 coins | 2 | not working | hunt loop | DONE 2026120706 (`magOwnC`: that colour's dot shows your piece of that colour) |
+| r59 B01 wall mirror figure keeps the old sweater colour | 1 | scuff | hunt loop | OPEN (the figure is baked into the house shell; needs a shell rebuild after the mirror closes, or its own small mesh: UI-phone part) |

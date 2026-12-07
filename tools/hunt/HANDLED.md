@@ -673,3 +673,14 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r58 C03 vet benches | yes: no `benchReg` | 1 | FIXED |
 | r58 A01 bulb materials | yes | 1 | FIXED (shared materials) |
 | Mafia (2 games, 17/17 body taps) | no new finds | - | main chat |
+
+## Round 59 (handled 7 Dec ~21:2x Vilnius, stamp 2026120706)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r59 A01 magazine thumbnail geometry | yes: `magThumb` never freed `buildFurn` output | 2 | FIXED |
+| r59 C01 owned sofa colour recolours the other sofa | yes: `magOwned` keeps only the first piece per type | 2 | FIXED (`magOwnC`) |
+| r59 B01 mirror figure sweater | yes: baked in the shell | 1 | FIXLIST |
+| r57 B02 Duck Dock sign | yes: FrontSide board only | 1 | FIXED |
+| r58 C02 steps after midnight | passes on live | 1 | closed |
+| Mafia (2 games, 17/17 body taps) | no new finds | - | main chat |
+
