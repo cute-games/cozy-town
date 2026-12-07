@@ -1325,6 +1325,7 @@ function houseFloors(L,n,W,D,H,wm,fm,wide,flag){const hw=W/2,hd=D/2,gx=wide?6.6:
       for(const x of(W>13?[-6,-2,2,6]:[-4.5,-1.5,1.5,4.5]))windowIn(sh,x,1.0,-hd+.02,0);   /* (run 4, stage 3: evenly spaced) */for(const x of(W>13?[-5,0,5]:[-2.7,0,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);
       for(const z of(D>11?[-3.2,2.6]:[0]))windowIn(sh,hw-.02,1.0,z,-Math.PI/2,'#7fdcb5');for(const z of(D>11?[-3.2,2.6]:[-3,3]))windowIn(sh,-hw+.02,1.0,z,Math.PI/2,'#7fdcb5');}
     const both=k<n-1&&k>0;if(k<n-1)stairsIn(sh,1,W,H,wm,both);if(k>0)stairsIn(sh,0,W,H,wm,both);
+    if(k===0&&flag==='hdoor')magRack(sh);   /* 📖 UI magazine */
     bake(sh,false);
     const gh=new THREE.GridHelper(W,W*2,0xb79cff,0xd9c8ff);gh.scale.z=D/W;gh.position.set(0,.012,UPZ*k);gh.visible=false;L.g.add(gh);F.grid=gh;
     if(k<n-1)inter(L,{x:-hw+.9,z:UPZ*k-.6,r:1.6,icon:'⬆️',label:'Go upstairs',act:()=>hclimb(1),[flag]:1});
@@ -1338,7 +1339,20 @@ function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.bi
   inter(L,{x:0,z:HOMED-.7,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('home'),hdoor:1});
   inter(L,{x:HOMEGX,z:-HOMED+.7,r:1.8,icon:'🌱',label:'Go to your garden',act:()=>exitTo('home','back'),hdoor:1});
   DOORS.home.inside=[0,HOMED-1.3,0];DOORS.homeback.inside=[HOMEGX,-HOMED+1.4,Math.PI];
+  {const t=inter(L,{x:-1.7,z:HOMED-.8,r:1.9,y:1.2,icon:'📖',label:'Magazine',act:()=>openCatalog(),box:new THREE.Box3(new THREE.Vector3(L.ox-2.3,.5,L.oz+HOMED-.17),new THREE.Vector3(L.ox-1.1,1.76,L.oz+HOMED)),hdoor:1});
+    t.pri=()=>{const dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz);return d>.01&&(-dx*Math.sin(P.yaw)-dz*Math.cos(P.yaw))/d>.85;};}   /* looked straight at, the magazine's button wins over a pet at your feet */   /* 📖 the magazine rack (magRack) */
   if(FLOOR_M.map)FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);}
+/* 📖 UI magazine (6 Dec, owner: "furniture is run from a magazine visible inside your home"): a little wall rack by the front door (floor 0 of your own house)
+   with the furniture magazine in it, made of plain shapes baked with the room (no new piece to draw: kit E1). Tap it, or look at it and use the button: openCatalog */
+function magRack(g){const z=HOMED,x=-1.7,q=(w,h,c,cx,y,d)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat(c));m.rotation.y=Math.PI;m.position.set(cx,y+h/2,z-d);g.add(m);};   /* flat painted shapes (2 triangles each) */
+  box(g,1.1,1.22,.03,'#c48552',x+.04,.52,z-.015,{ol:.014});box(g,.78,1.04,.014,'#b79cff',x+.13,.7,z-.037,{ol:false});box(g,.82,1.1,.018,'#ffe3ec',x,.6,z-.053,{ol:false});   /* the board, a magazine behind, the magazine */
+  q(.82,.42,'#ff8fb8',x,1.28,.063);   /* the cover's pink top */
+  const L={C:[[0,0,1,5],[0,0,3,1],[0,4,3,1]],O:[[0,0,1,5],[2,0,1,5],[1,0,1,1],[1,4,1,1]],Z:[[0,4,3,1],[0,0,3,1],[2,3,1,1],[1,2,1,1],[0,1,1,1]],Y:[[0,3,1,2],[2,3,1,2],[0,2,3,1],[1,0,1,2]],
+    H:[[0,0,1,5],[2,0,1,5],[1,2,1,1]],M:[[0,0,1,5],[4,0,1,5],[1,3,1,1],[2,2,1,1],[3,3,1,1]],E:[[0,0,1,5],[1,4,2,1],[1,2,1,1],[1,0,2,1]]};
+  const lw=ch=>Math.max(...L[ch].map(r=>r[0]+r[2])),word=(t,u,y,c)=>{const w=[...t].reduce((a,ch)=>a+lw(ch)+1,-1)*u;let lx=x+w/2;for(const ch of t){for(const [a,b2,cw,ch2] of L[ch])q(cw*u,ch2*u,c,lx-(a+cw/2)*u,y+b2*u,.066);lx-=(lw(ch)+1)*u;}};   /* blocky letters, read from the room (the rack faces -z, so x runs right to left) */
+  word('COZY',.042,1.4,'#ffffff');word('HOME',.026,1.2,'#3d2c5e');
+  q(.36,.1,'#d9c8ff',x,.98,.063);q(.46,.1,'#b79cff',x,.9,.064);q(.07,.15,'#b79cff',x-.23,.9,.065);q(.07,.15,'#b79cff',x+.23,.9,.065);   /* a sofa on the cover */
+  box(g,1.1,.36,.13,'#a86b3c',x+.04,.52,z-.08,{ol:.014});}   /* the pocket in front */
 /* the floor you stand on in your house: 0 = ground floor */
 const homeFl=()=>CUR===LOC.home?flOf(LOC.home,P.z):0;
 /* a floor as a place to decorate: the home with that floor's z and grid */

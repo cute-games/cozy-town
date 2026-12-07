@@ -683,6 +683,8 @@ function toastLeave(id){for(let i=TQ.q.length-1;i>=0;i--){const h=TQ.q[i].here;i
   const c=TQ.cur;if(c&&c.here!=null&&c.here!==id&&$('toast').classList.contains('show')){clearTimeout(toastT);toastEnd();}}
 function toastHold(on){TQ.aw=!!on;on=TQ.aw||!!TQ.mag||!!TQ.shop;if(on===TQ.hold)return;TQ.hold=on;if(on){if(TQ.cur&&$('toast').classList.contains('show')&&!TQ.q.some(m=>m.m===TQ.cur.m)){TQ.q.unshift(TQ.cur);if(TQ.q.length>3)TQ.q.pop();}clearTimeout(toastT);clearTimeout(TQ.tm);$('toast').classList.remove('show');TQ.line=false;TQ.cur=null;}   /* (6 Dec, UI magazine and UI shops) the message on screen waits too, nothing is dropped; TQ.aw = the away box's hold, TQ.mag = the magazine's, TQ.shop = a shop's */
   else if(!PLAYING)TQ.q.length=0;else{for(const m of TQ.q)m.keep=1;toastPump();}}   /* the ones that waited come one by one, each for its full time */
+/* 📖 UI magazine (6 Dec): while the magazine or the decorating bar is up, messages wait (at most the last 3, no repeats) and come after it closes, in order */
+function magToastSync(){const w=!!(UI.open&&$('mag'))||!!(DECO.on&&!$('bar').hidden&&$('bar').classList.contains('mgBar'));if(w===!!TQ.mag)return;TQ.mag=w;toastHold(TQ.aw);}
 /* where things on screen are (null = not shown), and what a message must keep clear: weight 10 = a card, 4 = the top HUD row, 3 = the use button and the
    pink arrow bar, 1 = the map/notepad column */
 function boxOf(el){if(!el||el.hidden)return null;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return null;const cs=getComputedStyle(el);return cs.visibility==='hidden'||cs.display==='none'?null:r;}
