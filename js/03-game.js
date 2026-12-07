@@ -201,7 +201,7 @@ function shutDoors(){for(const id in SHUT){const t=LOC.city.inter.find(t=>t.labe
   t.icon=()=>shopOpen(id)?ic:'🌙';t.say=()=>shopOpen(id)?'':`🌙 Closed · opens at ${opensAt(id)}:00`;t.act=()=>{if(shopOpen(id)){a();return;}SFX.no();toast(`🌙 The ${SHUT[id][0]} is closed now. It opens at ${opensAt(id)}:00 ☀️`,3.6);};}}
 let DAYW=null,DAYQ=null;
 function dayTick(){const d=isDaytime()+':'+longOpen();if(DAYW===null){DAYW=d;shutDoors();return;}if(d!==DAYW){DAYW=d;DAYQ=CUR&&SHUT[CUR.id]&&!shopOpen(CUR.id)?CUR.id:null;const sell=UI.open&&$('card').querySelector('[data-a=fsell]');if(sell)sell.disabled=!shopOpen('market');const note=UI.open&&$('card').querySelector('[data-shop-hours]');if(note)note.hidden=shopOpen(note.dataset.shopHours);
-    if(UI.open&&$('card').querySelector('[data-a=adopt]')&&AD){AD.name=($('petName')&&$('petName').value)||AD.name;renderAdopt();}   /* (hunt r51 C01) an open adopt card follows the shop's hours */
+    if(UI.open&&$('card').querySelector('[data-a=adopt]')&&AD){AD.name=($('petName')&&$('petName').value)||AD.name;const f=document.activeElement===$('petName');renderAdopt();if(f&&$('petName')){const i=$('petName');i.focus();i.setSelectionRange(i.value.length,i.value.length);}}   /* (hunt r52 C03) typing goes on */   /* (hunt r51 C01) an open adopt card follows the shop's hours */
     if(UI.open&&$('card').querySelector('[data-a=clawagain]')&&CUT&&CUT.claw)clawResult();}   /* (hunt r50 C01 rest) an open claw result too */   /* (a shop's own closing time: 20:00, or 23:00 for the long-hours six) */
   if(DAYQ&&(fading||$('toast').classList.contains('show')))return;const q=DAYQ;DAYQ=null;   /* closing time waits for a fade or a message on screen */
   if(q&&CUR&&CUR.id===q&&!shopOpen(q)){const s=SHUT[CUR.id],K=KEEPERS.find(k=>k.name===s[1]);if(K)K.p.wave=1.2;SFX.talk();toast(`🌙 ${s[1]}: “It's closing time! Buying stops now. See you at ${opensAt(q)}:00 ☀️”`,4.2);}}
@@ -821,7 +821,8 @@ function rosette(g,x,y,z,s,c){const p=new THREE.Group();p.position.set(x,y,z);p.
   const d=new THREE.Mesh(new THREE.CircleGeometry(.11,20),mat('#ffd45c'));d.position.z=.005;p.add(d);
   for(const s2 of[-1,1]){const t=new THREE.Mesh(new THREE.PlaneGeometry(.07,.26),mat(c));t.position.set(s2*.05,-.22,-.003);t.rotation.z=s2*.18;p.add(t);}
   return p;}
-function petRibbon(m,on){if(m.rib){m.b.remove(m.rib);m.rib=null;}if(!on)return;const R=m.root,b=m.b,k=[R.position.clone(),R.quaternion.clone(),b.position.clone(),b.quaternion.clone(),b.scale.clone()];
+function petRibbon(m,on){if(m.rib){m.b.remove(m.rib);m.rib.traverse(o=>{if(o.isMesh)o.geometry.dispose();});m.rib=null;}   /* (hunt r52 A01) free its pieces, colours stay shared */
+  if(!on)return;const R=m.root,b=m.b,k=[R.position.clone(),R.quaternion.clone(),b.position.clone(),b.quaternion.clone(),b.scale.clone()];
   R.position.set(0,0,0);R.quaternion.identity();b.position.set(0,0,0);b.quaternion.identity();b.scale.set(1,1,1);R.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(b);   /* (measured in the body's own frame) */
   R.position.copy(k[0]);R.quaternion.copy(k[1]);b.position.copy(k[2]);b.quaternion.copy(k[3]);b.scale.copy(k[4]);
   m.rib=rosette(b,bb.max.x+.01,(bb.min.y+bb.max.y)/2,(bb.min.z+bb.max.z)/2+.04,.42,'#3fbf6b');m.rib.rotation.y=Math.PI/2;m.rib.traverse(o=>{if(o.isMesh)o.userData.noGround=1;});}
@@ -909,7 +910,7 @@ function vetTick(){const b=S.vet&&S.vet.bk;   /* hunt r6 C03: an exam that start
 if(!b)return;const now=gameMs();
   const tw=!VX&&MP.me?[...MP.peers.values()].find(a=>Array.isArray(a.vb)&&a.vb[0]===b.d&&a.vb[1]===b.h&&a.peer<MP.me):null;   /* (hunt r27 C01) two friends booked the same time at once: the smaller player id keeps it on both screens, the other picks again */
   if(tw){S.vet.bk=null;change();if(PLAYING)toast(`🩺 Nurse Penny: “Oh! ${tw.nm||'A friend'} just took that time. Please pick another one!”`,4.5);if(PH.app==='vet'&&phoneOpen())renderPhone();return;}
-  if(now>msAt(b.d,b.h+2)&&!VX){S.vet.bk=null;change();if(PLAYING)toast("🩺 You missed your vet time. Let's book a new one! No coins lost.",4);return;}
+  if(now>msAt(b.d,b.h+2)&&!VX){S.vet.bk=null;change();if(PLAYING)toast("🩺 You missed your vet time. Let's book a new one! No coins lost.",4);if(PH.app==='vet'&&phoneOpen())renderPhone();return;}   /* (hunt r52 C01) an open Vet card drops the old time */
   if(!b.rm&&now>=msAt(b.d,b.h)-(msAt(b.d,b.h)-msAt(b.d,b.h-1))){b.rm=1;change();const nm=S.pets.filter(d=>b.ids.includes(d.id)).map(d=>d.name).join(', ')||'your pets';
     if(PLAYING)showNote('🩺 Vet time soon!',`Bring ${nm} to the vet station between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`,false,'🩺');}}
 function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;let h=`<p class="ph-sub">🩺 Dr. Rūta, open ${clockStr(VET.open)}-${clockStr(VET.close)}. ${VET.price} 🪙 a pet, paid at the vet. Free if you can't pay.</p>`;
@@ -934,7 +935,7 @@ function vetStaff(){const L=LOC.vet;
   for(const [v,name,x,z,act,o] of[[0,'Nurse Penny',2.9,-2.2,()=>openVetDesk()],[2,'Dr. Rūta',-3.45,UPZ-2.2,vetStart],[3,'Vet nurse Leo',-1.0,UPZ-1.5,()=>VSAY('Vet nurse Leo',"Don't let your pets get sad. Play, cuddles, toys every day!"),{hold:'treat'}],
     [1,'Dr. Tomas',4.9,UPZ+.5,()=>{const T=["Happy pets are healthy pets.","Toys at home help when you're away.","A sneeze means: play with me more!"],k=VK('Dr. Tomas');k.ln=((k.ln|0)+1+(Math.random()*2|0))%3;VSAY('Dr. Tomas',T[k.ln]);}]]){
     const p=bakePerson(makeVet(Object.assign({},VETS[v][2],o)));p.root.position.set(L.ox+x,0,L.oz+z);L.g.parent.add(p.root);const tg=label(name,.3);tg.position.y=2.0;p.root.add(tg);
-    KEEPERS.push({p,L,x:L.ox+x,z:L.oz+z,name});colC(L,x,z,.5);inter(L,{x,z:z+1.1,r:2.2,icon:'💬',label:'Talk to '+name,act:()=>{p.wave=1.2;SFX.talk();act();},obj:p.root});}}
+    colC(L,x,z,.5);KEEPERS.push({p,L,x:L.ox+x,z:L.oz+z,name,col:L.cols.at(-1)});inter(L,{x,z:z+1.1,r:2.2,icon:'💬',label:'Talk to '+name,act:()=>{p.wave=1.2;SFX.talk();act();},obj:p.root});}}
 /* Nurse Penny's desk */
 function openVetDesk(msg){openPanel(`<div class="who" style="--c:#8a5fd6">🩺 Nurse Penny</div><p class="line">${esc(msg||'Hi! Welcome to the vet station. How can I help?')}</p>
   <div class="row"><button class="btn mint" data-a="vdesk:b">🗓️ Book a time</button>${S.pets.length?'<button class="btn sky" data-a="vdesk:t">💡 A tip</button>':''}<button class="btn white" data-a="close">Bye!</button></div>`,{bottom:true});}
@@ -942,7 +943,7 @@ function vetDesk(k){const b=S.vet.bk,c=clockNow();
   if(k==='t'){const L=PET_ACTORS.filter(e=>e.loc==='vet'),d=(L.length?pick(L).d:pick(S.pets));openVetDesk(petTip(d));return;}
   if(!vetSick().length){openVetDesk('Your pets look healthy! No need for a visit.');return;}
   if(b){openVetDesk(gameMs()>=msAt(b.d,b.h)?'Dr. Rūta will see you now. Go upstairs!':`Come back between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`);return;}
-  if(vetOpenNow()&&!vetTaken(c.day,VET.open+2*Math.floor((c.time-VET.open)/2))){openVetDesk('Nobody is waiting. Go right upstairs to Dr. Rūta!');return;}
+  if(vetOpenNow()&&!vetPeerExam()&&!vetTaken(c.day,VET.open+2*Math.floor((c.time-VET.open)/2))){openVetDesk('Nobody is waiting. Go right upstairs to Dr. Rūta!');return;}
   closePanel();openVetBook();}
 /* Dr. Rūta: may the visit start now? */
 function vetStart(){if(VX)return;const b=S.vet.bk,c=clockNow(),L=vetHere();
@@ -974,7 +975,7 @@ function vetStep(dt){if(!VX)return;const e=VX.L[VX.i],R=VK('Dr. Rūta'),N=VK('Ve
   if(e.ps)COZY_MOVES.play(e.m,VX.pm,Math.max(0,VX.t-VX.p0),{kind:petKind(e.d),h:VX.cl?T[1]:undefined});}
 /* Dr. Rūta and Leo step over to the big-pet platform for a bear or a seal, and back after */
 function vetBigStaff(on){const L=LOC.vet;for(const [n,x,z] of[['Dr. Rūta',1.75,-2.2],['Vet nurse Leo',4.6,-1.4]]){const k=VK(n);if(!k)continue;if(on&&!k.home)k.home=[k.x,k.z];
-    const [X,Z]=on?[L.ox+x,L.oz+UPZ+z]:k.home||[k.x,k.z];if(!on)k.home=null;k.x=X;k.z=Z;k.p.root.position.set(X,0,Z);}}
+    const [X,Z]=on?[L.ox+x,L.oz+UPZ+z]:k.home||[k.x,k.z];if(!on)k.home=null;k.x=X;k.z=Z;k.p.root.position.set(X,0,Z);if(k.col){k.col.cx=X;k.col.cz=Z;}}}   /* (hunt r52 B01) her bump spot goes with her */
 function vetOff(e){const L=LOC.vet,big=['bear','seal'].includes(petKind(e.d));e.ps=false;vetBigStaff(false);if(VX)VX.cl=0;e.x=L.ox+(big?3.2:-2.2);e.z=L.oz+UPZ+(big?-1.35:-1.4);e.g.position.set(e.x,0,e.z);e.tag.visible=true;}   /* 🐻🦭 a bear or a seal gets off at the foot of its platform (picture pass 2: put on the small pets' spot, a metre in front of you, it filled the view) */
 function vetEnd(done){const R=VK('Dr. Rūta'),N=VK('Vet nurse Leo');for(const k of[R,N])if(k){if(k.mv)COZY_MOVES.play(k.p,k.mv,0,{kind:'person'});k.mv=null;k.lk=null;}
   const L=VX.L;for(const e of L)if(e.ps)vetOff(e);VX=null;if(!done){if(PH.app==='vet'&&phoneOpen())renderPhone();return;}
