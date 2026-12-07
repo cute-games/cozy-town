@@ -451,7 +451,7 @@ const phDate=()=>wdName();   /* (owner 7 Dec: the Pet Show is the Today card's, 
 /* 🕐 an open phone keeps its clock right: refreshed with the HUD clock */
 function phClock(){const ph=UI.open&&$('card').querySelector('.phone');if(!ph)return;const c=clockStr(S.time),set=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v;};
   set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);{const e=ph.querySelector('.uicoins');if(e&&e.dataset.c!==String(S.coins)){e.dataset.c=S.coins;e.innerHTML=uiphCoin(S.coins);}const b=ph.querySelector('.uibar'),bh=uiphBar();if(b&&b.dataset.h!==bh){b.dataset.h=bh;b.innerHTML=bh;}}set(ph.querySelector('.uiwd'),uiphGreet());{const w=ph.querySelector('.uiwxc'),k=w&&uiphWx().match(/uiwx-(\w+)/);if(w&&k&&!w.classList.contains('uiwx-'+k[1])){const d=document.createElement('div');d.innerHTML=uiphWxCard();if(d.firstChild)w.replaceWith(d.firstChild);}}   /* (the weather card changes with the sky while the phone is open) */set(ph.querySelector('.ph-date'),phDate());}
-function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();return;}uiphPaneFirst();if(MAPV.on)mapOff();hardCheck();PH.shopIn=null;const a=PH.app==='furn'&&!dsHere()?'shop':PH.app,q=S.q;let body='';PH.app=a;   /* 📱 UI PHONE (6 Dec): the home screen and every app's header (uiphHome, uiphHd: no coins pill, the status bar has them) */
+function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();return;}uiphPaneFirst();if(MAPV.on)mapOff();hardCheck();PH.shopIn=null;const a=PH.app==='furn'&&!dsHere()?null:PH.app,q=S.q;let body='';PH.app=a;   /* 📱 UI PHONE (6 Dec): the home screen and every app's header (uiphHome, uiphHd: no coins pill, the status bar has them) */
   if(!a){body=uiphHome();}
   else{const hd=uiphHd;
     if(a==='quest'){const tab=PH.tab;
@@ -464,10 +464,9 @@ function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();
     else if(a==='me'){body=uiphMe();}
     else if(a==='call'){body=uiphCall();}
     else if(a==='nb'){body=uiphNb();}
-    else if(a==='shop'){body=uiphShop();}
     else if(SOCAPP[a]){body=SOCAPP[a]();}   /* 💌 a friend's thread, the world chat, a friend's card, the blocked list (25 Nov, js/08-hud.js) */
     else if(a==='job'){const j=jobPhone();body=hd('Job')+`<div class="ph-job" style="display:contents">${j}</div>`;PH.jobH=j;}
-    else if(a==='furn'){body=hd('Furniture','shop')+furnPhone();setTimeout(thumbFill,0);}
+    else if(a==='furn'){body=hd('Furniture')+furnPhone();setTimeout(thumbFill,0);}
     else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh">${uiphChatFace(PH.chat).replace('class="uiav uiface"','class="uiav uiface uism"')}${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
     else if(a==='cal'){body=uiphLand()?uiphCalR():hd('Calendar')+uiphCal();}
     else if(a==='skills'){body=uiphQTabs('skills')+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);

@@ -399,9 +399,13 @@ const socRowH=(n,sub,btns)=>`<div class="ph-row"><span class="socn">${n}${sub?`<
 /* Messages app: my friends' threads sit on top of the list, the one with the newest text first */
 function socChats(){if(!socOn())return'';const fr=S.soc.fr;return Object.keys(fr).filter(k=>fr[k].s==='ok').map(k=>{const T=SOC.th[k],m=T&&T.msgs[T.msgs.length-1];return{k,T,m,at:m?m.at:0};}).sort((a,b)=>b.at-a.at)
   .map(o=>{const u=socUnreadOf(o.k),x=o.m?(o.m.f===o.T.slot?'You: ':'')+(o.T.txt[o.m.id]||'🙈'):'';
-    return uiphChat('sms:'+o.k,uiphAv(fr[o.k].n),esc(fr[o.k].n),esc(x),o.m?socTime(o.m.at):'',u);}).join('');}
+    return uiphChat('sms:'+o.k,uiphAv(fr[o.k].n),esc(fr[o.k].n),esc(x),o.m?uiphWhenAt(o.m.at):'',u);}).join('');}
 /* one chat row (UI PHONE, 6 Dec): picture, name, the last message, its time, a red dot while unread */
-const uiphChat=(act,av,nm,last,tm,u)=>`<button class="chat uichat" data-a="${act}">${av}<span class="cmid"><b>${nm}</b><small>${last}</small></span><span class="uichr"><i>${tm}</i>${u?'<b class="uiud" aria-label="'+u+' new">'+u+'</b>':''}</span><i class="uichev uirc">${uiphSvg(UIPH_G.chev)}</i></button>`;
+/* 💬 (8 Dec, the owner: "like a real phone") a Messages row: a blue dot when unread, the picture, the name and time on one line, one grey line of the last message */
+const uiphChat=(act,av,nm,last,tm,u)=>`<button class="chat uichat${u?' unread':''}" data-a="${act}"${u?` aria-label="${u} new"`:''}><i class="uiudot" aria-hidden="true"></i>${av}<span class="cmid"><span class="cl1"><b>${nm}</b><i class="ctm">${tm}</i></span><small>${last}</small></span></button>`;
+/* the time on a Messages row: today the time, yesterday "Yesterday", earlier the weekday */
+const uiphWhenAt=at=>{const d=new Date(at),r=realDate(),y=new Date(r.getFullYear(),r.getMonth(),r.getDate()-1);return d.toDateString()===r.toDateString()?d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'):d.toDateString()===y.toDateString()?'Yesterday':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()];};
+const uiphWhen=(d,h)=>d===S.day?clockStr(h):d===S.day-1?'Yesterday':wdName(d);
 const socHd=(back,lbl,t,more)=>`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:${back}" aria-label="${lbl}">‹</button><h3 class="chh">${t}</h3>${more||''}</div>`;
 const socBar=(max,ph,act)=>`<div class="socbar"><input class="inp" id="socIn" maxlength="${max}" placeholder="${ph}" autocomplete="off" enterkeyhint="send" aria-label="${ph}"><button class="btn mint sm" data-a="${act}" aria-label="Send">➤</button></div>`;
 function socBubs(){if(PH.app==='gc'){const L=socShown();return L.length?L.map(m=>{const me=m.s===SOC.me.sid,n=esc(m.n);
@@ -537,11 +541,11 @@ function uiphHome(){const d=realDate(),q=readyCount(),
     job=hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)||(S.job==='photo'&&S.pt&&S.pt.o),sick=typeof vetSick==='function'?vetSick().length:0;
   const cal=`<span class="uical"><b>${wdName().slice(0,3).toUpperCase()}</b><i class="uicalg">${uiphSvg('<path d="M4 5h16v15H4zM6 9v2h2V9zm4 0v2h2V9zm4 0v2h2V9zM6 13v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2z"/>')}</i></span>`;   /* (the game's own week, like the HUD clock; no day numbers) */
   const hh=S.time;return`<div class="uiwid"><div class="uiwd">${uiphGreet()}</div><div class="ph-date">${wdName()}</div>${uiphWx()}</div>
-    <div class="apps uiapps">${uiphApp('bank','phapp:bank','Bank','linear-gradient(150deg,#4f8cff,#2c5bd6)')}${uiphApp('shop','phapp:shop','Shop','linear-gradient(150deg,#ffb36b,#ff7f50)')}${uiphApp('cal','phapp:cal','Calendar','#ffffff','',cal)}
+    <div class="apps uiapps">${uiphApp('bank','phapp:bank','Bank','linear-gradient(150deg,#4f8cff,#2c5bd6)')}${uiphApp('cal','phapp:cal','Calendar','#ffffff','',cal)}
     ${uiphApp('pets','phapp:pets','Pets','linear-gradient(150deg,#6fdcb0,#2fb88a)')}${uiphApp('vet','phapp:vet','Vet','linear-gradient(150deg,#ff8f8f,#e8475f)',sick||'')}${uiphApp('me','phapp:me','Me','linear-gradient(150deg,#ff9ec4,#e45f9b)')}
-    ${uiphApp('quest','phapp:quest','Quests','linear-gradient(150deg,#ffd45c,#ffab2e)',q||'')}${uiphApp('job','phapp:job','Job','linear-gradient(150deg,#a98bff,#7a4fd6)',job?'!':'')}</div>
+    ${uiphApp('quest','phapp:quest','Quests','linear-gradient(150deg,#ffd45c,#ffab2e)',q||'')}${uiphApp('job','phapp:job','Job','linear-gradient(150deg,#a98bff,#7a4fd6)',job?'!':'')}${uiphApp('map','phapp:map','Map','linear-gradient(150deg,#8fd6ff,#3fa3e8)')}</div>
     ${(()=>{const i0=wdIdx(),E=uiphEvents(),e=E.find(x=>x[0]===i0)||E.find(x=>x[0]!=='all')||E[0];return`<div class="uiwgs">${uiphWxCard()}${uiphStepCard()}</div><div class="uiwgs">${uiphPetsCard()}</div>`+(e?`<button class="uiwg uiwg2" data-a="phapp:cal"><span class="uiav sq" style="background:${e[1]}">${uiphSvg(UIPH_G[e[2]])}</span><span class="uirow-t"><b>${e[3]}</b><small>${e[4]}</small></span></button>`:'');})()}
-    <div class="uidock">${uiphApp('ct','phapp:mp','Contacts','linear-gradient(150deg,#a9b4c8,#76819a)',socAskN()||(PH.newPeer|0)||'')}${uiphApp('msg','phapp:msg','Messages','linear-gradient(150deg,#5fe08a,#25b858)',(msgUnread()+(SET.wchat===false||!socOn()?0:socNewLines()))||'')}${uiphApp('map','phapp:map','Map','linear-gradient(150deg,#8fd6ff,#3fa3e8)')}</div>`;}
+    <div class="uidock">${uiphApp('ct','phapp:mp','Contacts','linear-gradient(150deg,#a9b4c8,#76819a)',socAskN()||(PH.newPeer|0)||'')}${uiphApp('msg','phapp:msg','Messages','linear-gradient(150deg,#5fe08a,#25b858)',(msgUnread()+(SET.wchat===false||!socOn()?0:socNewLines()))||'')}</div>`;}
 /* the phone keeps one shape: 300 x 620 design pixels, zoomed to fit the screen (never more than 1.3x) */
 /* (critic 6 Dec: on a sideways iPhone the text was 7-8 px) never below 0.92: a short screen gets a phone as tall as the screen, a bit shorter in itself, same layout */
 /* 📱↔️ round 7 (coordinator): on a short screen held sideways the phone turns sideways too, like a real phone: the same shell, 620 x 300 */
@@ -629,13 +633,9 @@ function uiphLedger(){if(!S||!PLAYING)return;if(!UIPH_LC||UIPH_LC.s!==S){UIPH_LC
   const why=UIPH_WHY&&performance.now()-UIPH_WHY.at<4000?UIPH_WHY.t:'';UIPH_WHY=null;
   const L=Array.isArray(S.bank)?S.bank:(S.bank=[]),pl=CUR&&(CUR.id==='city'?{n:'Town'}:CUR.id==='home'?{n:'My House'}:PLACES.find(p=>p.id===CUR.id)),w=why||(pl?pl.n:''),e=L[L.length-1];
   if(e&&e.w===w&&e.d===S.day&&Math.abs(e.h-S.time)<.25&&Math.sign(e.v)===Math.sign(d))e.v+=d;else L.push({v:d,d:S.day,h:+S.time.toFixed(2),w});if(L.length>30)L.splice(0,L.length-30);}
-/* 🛍️ Shop: order from the town's shops; each opens its own screen inside the phone (the furniture shop keeps its own big page) */
-const UIPH_SHOPS=[['market','#5fc46a','apple'],['bakery','#e8a25c','bread'],['cafe','#a4785a','cup'],['icecream','#ff8fb8','cone'],['pizza','#ff7a4f','slice'],['pets','#2fb88a','pets'],['flowers','#e45f9b','flower'],['toys','#4f8cff','teddy'],['clothes','#b56bff','shirt'],['home','#ffab2e','sofa']];
-const uiphShopN=k=>k==='map'?'Map':k==='home'?'Furniture':k==='clothes'?'Clothes Shop':SHOPS[k]?SHOPS[k].title:k;
-function uiphShop(){return uiphHd('Shop')+(typeof dsHere==='function'&&dsHere()?uiphRow(uiphGlyph('sofa','#b79cff'),esc(dsWho(S.ds.o).nm),'Free','','phapp:furn'):'')
-  +UIPH_SHOPS.map(([k,c,g])=>uiphRow(uiphGlyph(g,c),esc(uiphShopN(k)),'','','uishop:'+k)).join('');}
-ACT.uishop=k=>{if(k==='home'){PH.shopIn=null;PH.app=null;closePanel();openCatalog('buy');return;}if(k!=='clothes'&&!SHOPS[k])return;PH.shopIn=k;if(k==='clothes')openClothes();else openShop(k);};
-ACT.uishopx=()=>{const k=PH.shopIn;PH.shopIn=null;if(k==='map')mapOff();PH.app=k==='map'?null:'shop';renderPhone();};
+/* (8 Dec, the owner: no Shop app in the phone; shops are used in person, furniture only from the magazine at home. The map still opens in the phone frame) */
+const uiphShopN=k=>k==='map'?'Map':k;
+ACT.uishopx=()=>{const k=PH.shopIn;PH.shopIn=null;if(k==='map')mapOff();PH.app=null;renderPhone();};
 function uiphMapIn(){if(!MAPV.list&&document.querySelector('#card .uishop .mp'))ACT.maplist();
   {const w=document.querySelector('#card .uimap .mp-wrap'),c=w&&w.querySelector('.mp-ctl'),cd=w&&w.querySelector('.mp-card'),hd=document.querySelector('#card .uimap .ph-hd');if(w&&c&&cd){const bar=document.createElement('div');bar.className='uimapbar';bar.append(cd);if(uiphLand())w.append(bar);else w.after(bar);if(hd)hd.append(c);}}   /* the place card has its own row under the map; zoom and "me" sit in the title row */   /* the place card and the zoom buttons sit in a bar under the map, never over the route or the pins */uiphFit();setTimeout(()=>{if(MAPV.on)mapDraw(true);},0);}
 /* a shop's card drawn inside the phone frame (openPanel calls this while PH.shopIn is set) */
@@ -802,7 +802,7 @@ function uiphSnap(el,again,sc0,sel){const sc=sc0!==undefined?sc0:el&&el.querySel
   const ok=B=>!it.some(q=>q.t<B-1&&q.b>B+1);let B=R.bottom;   /* the lowest line no item crosses: the list ends there, on whole items */
   if(!ok(B)){const cs=[...it.map(q=>q.t),...it.map(q=>q.b+2*z)].filter(y=>y<R.bottom&&y>R.top+40*z).sort((a,b)=>b-a);B=null;for(const y of cs)if(ok(y)){B=y;break;}if(B==null)return;}
   for(const q of it)if(q.sec&&q.b<=B+1&&q.b>B-24*z&&!it.some(o=>!o.sec&&o.t>=q.b-1&&o.b<=B+1))B=Math.min(B,q.t);   /* a section title never stays last */
-  if(B>=R.bottom-1)return;sc.style[hp]=hv;sc.style.height=Math.floor((B-R.top)/z-2)+'px';}
+  if(B>=R.bottom-1)return;const lb=Math.max(R.top,...it.filter(q=>q.b<=B+1).map(q=>q.b));sc.style[hp]=hv;sc.style.height=Math.round((lb-R.top)/z)+'px';}   /* (8 Dec: rows that touch, with no gap, are not cut by a pixel or two at the end) */
 ACT.uivbk=()=>{const s=document.querySelector('#card .vetslots');if(s)s.scrollIntoView({block:'center',behavior:'smooth'});};   /* a sick pet's Book: to the times */
 
 /* 🗺️ quest pictures in the phone: the phone's flat icons, picked by what the quest is about */

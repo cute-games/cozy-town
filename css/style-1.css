@@ -2583,12 +2583,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 #card .uiph .uiemo{display:flex;flex-wrap:wrap;gap:3px;width:100%}
 #card .uiph .uiemo{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}#card .uiph .uiemo .emo{font-size:17px;min-height:30px;min-width:0;padding:0;border-width:0;box-shadow:none;background:transparent}
 /* a shop opened from the Shop app: its own screen inside the phone */
-#card .uiph.uishop .ph-screen>.hd{display:none}
-#card .uiph.uishop .grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
-#card .uiph.uishop .it{min-height:0;padding:8px 4px;font-size:12px;border-radius:14px}
-#card .uiph.uishop .it .em{font-size:26px}
-#card .uiph.uishop .note,#card .uiph.uishop .line{font-size:12px}
-#card .uiph.uishop .it~.btn,#card .uiph.uishop .row .btn{font-size:14px}
 /* the backpack: a fixed grid of slots in the same frame */
 #card.bagcard{padding:0;width:auto;max-width:none;max-height:none;overflow:visible;background:transparent;border:0;box-shadow:none}
 #card .uibag{--z:1;zoom:var(--z);width:380px;box-sizing:border-box;padding:9px;border-radius:34px;background:#1f1830;box-shadow:inset 0 0 0 2px #4c3f6e,0 12px 30px rgba(20,12,40,.45);font-size:15px}
@@ -2738,7 +2732,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 #card .uiph.uishort .uibk{padding:4px 10px}
 #card .uiph.uishort .uime{flex-direction:row;gap:10px;justify-content:center}#card .uiph.uishort .uimepic{width:80px;height:80px}#card .uiph.uimir.uishort .uimepic{width:96px;height:96px}
 #card .uiph.uishort .uimer{margin-bottom:3px}
-#card .uiph.uishort.uishop .it{padding:4px 2px;min-height:0}#card .uiph.uishort.uishop .it .em{font-size:22px}
 #card .uiph.uishort .uiwid{display:none}
 #card .uibag.uishort .uislot{min-height:64px}#card .uibag-grid{max-height:calc(var(--ph,470px) - 96px)}#card .uibag.uishort .uibag-hd{padding:6px 8px 2px 16px}#card .uibag.uishort .uibag-x{width:38px;height:38px}
 /* UI PHONE round 5 (critic 6 Dec) */
@@ -2821,7 +2814,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 #card .uiph.uiland .ph-screen:not(.uihs):not(.socsc):not(:has(.uime)):not(:has(.uicall)){display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:start}
 #card .uiph.uiland .ph-screen:not(.uihs):not(.socsc):not(:has(.uime)):not(:has(.uicall))>*{grid-column:1/-1}
 #card .uiph.uiland .ph-screen:not(.uihs):not(.socsc):not(:has(.uime)):not(:has(.uicall))>:is(.uirow,.qcard,.uipet,.uibk){grid-column:auto;margin-bottom:6px}
-#card .uiph.uiland.uishop .grid{grid-template-columns:repeat(5,1fr)}
 #card .uiph.uiland .uime{position:static;float:none}
 /* the map sideways: map left, places right */
 #card .uiph.uiland.uimap .mp-body{display:grid;grid-template-columns:1fr 40%;grid-template-rows:1fr auto;gap:6px 8px}
@@ -3246,8 +3238,6 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph .uict .uirow-t b{font-size:14px}
 #card .uiph:not(.uiland) .uict .uirow-b{display:grid;grid-template-columns:repeat(2,36px);gap:6px;justify-items:center;flex:none}
 #card .uiph .uict .uirow-b .btn.sm{width:36px;height:36px;min-width:36px;min-height:36px;padding:0}
-#card .uiph .uichat{height:auto!important;min-height:62px}
-#card .uiph .uichat .cmid b,#card .uiph .uichat .cmid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;display:block}
 #card .uiph .uiringw{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}#card .uiph .uixp{font-size:12px;font-weight:800;color:var(--uiM);line-height:1}
 /* one chat layout (round 19): replies are white buttons with a purple edge, all the same width; the same typing row in every chat */
 #card .uiph .uitray{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
@@ -3289,3 +3279,30 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph.uiland .uipetr:not(.uipetv) .uiav.uibig{width:50px!important;height:50px!important}#card .uiph.uiland .uipetr:not(.uipetv)>small{display:none}
 #card .uiph.uiland .uipetr .uichips{margin-top:4px}#card .uiph.uiland .uipetr .uiacts .uiact span{width:40px!important;height:40px!important}
 #card .uiph .uilockqb{background:rgba(255,255,255,.28)}#card .uiph .uilockqb i{background:#ffd45c!important;min-width:6px}
+/* (8 Dec, no Shop app) the Map moved up into the grid, so the dock holds two: centred */
+#card .uiph .uidock{grid-template-columns:repeat(2,72px)!important;gap:10px 44px!important}
+
+/* ===== UI PHONE (8 Dec): Messages and Contacts like a real phone: plain rows on the screen, hairlines after the picture, no cards ===== */
+#card .uiph .chats{display:block!important;gap:0!important}
+#card .uiph .uichat{position:relative;display:flex!important;align-items:center;gap:10px;width:100%;height:64px!important;min-height:64px!important;margin:0!important;padding:0 2px 0 14px!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--uiT);text-align:left}
+#card .uiph .uichat::after{content:"";position:absolute;left:68px;right:0;bottom:0;height:1px;background:var(--uiL);transform:scaleY(.6);transform-origin:bottom}
+#card .uiph .uichat:last-child::after{display:none}
+#card .uiph .uichat[aria-current]{background:rgba(122,79,214,.14)!important;box-shadow:none!important;border-radius:12px!important}
+#card .uiph .uichat .uiudot{position:absolute;left:2px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#0a84ff;visibility:hidden}
+#card .uiph .uichat.unread .uiudot{visibility:visible}
+#card .uiph .uichat>.uiav{width:44px!important;height:44px!important;flex:none;font-size:20px}
+#card .uiph .uichat .cmid{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+#card .uiph .uichat .cl1{display:flex;align-items:baseline;gap:8px;min-width:0}
+#card .uiph .uichat .cl1 b{flex:1 1 auto;font-size:15px;font-weight:700;white-space:nowrap;color:var(--uiT)}
+#card .uiph .uichat.unread .cl1 b{font-weight:900}
+#card .uiph .uichat .ctm{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--uiM)}
+#card .uiph .uichat .cmid small{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important;font-size:13px;font-weight:600;line-height:1.3;color:var(--uiM)}
+#card .uiph .uict .uirow{position:relative;height:64px!important;min-height:64px!important;margin:0!important;padding:0 2px 0 14px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#card .uiph .uict .uirow::after{content:"";position:absolute;left:68px;right:0;bottom:0;height:1px;background:var(--uiL);transform:scaleY(.6);transform-origin:bottom}
+#card .uiph .uict .uirow:has(+.uirow)::after{display:block}#card .uiph .uict .uirow:not(:has(+.uirow))::after{display:none}
+#card .uiph .uict .uirow-m{padding:0!important;gap:10px;background:transparent!important}
+#card .uiph .uict .uirow .uiav{width:44px!important;height:44px!important}
+#card .uiph .uict .uirow-t b{white-space:nowrap!important;overflow-wrap:normal!important}
+#card .uiph .uict .uirow-t small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;color:var(--uiM)}
+#card .uiph .uict .uirow:has([aria-current]){background:rgba(122,79,214,.14)!important;border-radius:12px!important}
