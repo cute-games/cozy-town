@@ -520,16 +520,20 @@ function textCanvas2(lines,o={}){const size=o.size||44,pad=o.pad??20,bw=o.bw??6,
   const inks=lines.map(t=>inkOf(t,f,'middle')),tw=Math.max(4,...inks.map(k=>Math.ceil(k.w)));c.width=tw+pad*2+bw*2;c.height=Math.ceil(lh*lines.length+size*.36)+bw*2;
   x.font=f;x.textAlign='left';x.textBaseline='middle';x.fillStyle=o.bg||'#fff7fb';rr(x,bw/2,bw/2,c.width-bw,c.height-bw,size*.62);x.fill();if(bw){x.lineWidth=bw;x.strokeStyle=o.border||'#3d2c5e';x.stroke();}
   x.fillStyle=o.fg||'#3d2c5e';lines.forEach((t,i)=>x.fillText(t,c.width/2-inks[i].cx,bw+size*.18+lh*(i+.5)+size*.07));return c;}
-function spriteOf(c,h){const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(h*c.width/c.height,h,1);s.userData.keep=1;return s;}
+function spriteOf(c,h){const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(h*c.width/c.height,h,1);s.userData.keep=1;s.onBeforeRender=uiphSprHide;return s;}
 function label(text,h=.3,o){const s=spriteOf(textCanvas(text,o),h);if(h<=.45&&!(o&&o.fit===false)){s.userData.w0=s.scale.x;s.userData.h0=h;s.onBeforeRender=tagFit;}return s;}
 /* 🏷️ name tags and bubbles: never taller on screen than a HUD button (close up they grew huge and covered the buttons),
    and they fade away when you stand right next to someone, and when they are too far away to read (a line under 15 px tall; gone under 11 px: run 4 finish,
    far tags piled into unreadable stacks, and a far grandma's bubble, drawn over everything, sat on a near face). Worked out just before drawing: no extra drawing work */
+let UIPH_HIDE=false;
+/* world sprites (floating words, marks, sparkles) wait while the phone or the bag is open */
+function uiphSprHide(){const u=this.userData;if(UIPH_HIDE){if(u.op0==null)u.op0=this.material.opacity;this.material.opacity=0;}else if(u.op0!=null){this.material.opacity=u.op0;u.op0=null;}}
+   /* (UI PHONE, 6 Dec) speech bubbles wait while the phone or the backpack is open */
 function tagFit(r,sc,cam){const u=this.userData,e=this.matrixWorld.elements,c=cam.matrixWorld.elements,d=Math.max(.05,Math.hypot(e[12]-c[12],e[13]-c[13],e[14]-c[14]));
   const nat=u.h0*innerHeight/(2*d*Math.tan((cam.fov||70)*Math.PI/360)),mx=clamp(Math.min(innerWidth,innerHeight)*.065,26,48)*(u.lines||1),k=nat>mx?mx/nat:1;
   if(k!==u.k){u.k=k;this.scale.set(u.w0*k,u.h0*k,1);this.updateMatrix();if(this.parent)this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);}
   const ln=nat/(u.lines||1);this.material.opacity=Math.min(d<1.4?clamp((d-.95)/.45,0,1):1,clamp((ln-11)/4,0,1));
-  if(u.top===undefined)u.top=!this.material.depthTest;if(u.top)this.material.depthTest=d>10||ln<15;if(u.bub)bubDodge(this,cam);}   /* (run 4 finish: one drawn over everything, a grandma's bubble or a photo family's tag, is so only within 10 m and while it can be read: further, a wall in front hides it; a far grandma's bubble floated over the bus shelter, she stood behind it) */
+  if(u.top===undefined)u.top=!this.material.depthTest;if(u.top)this.material.depthTest=d>10||ln<15;if(u.bub)bubDodge(this,cam);if(UIPH_HIDE)this.material.opacity=0;}   /* (run 4 finish: one drawn over everything, a grandma's bubble or a photo family's tag, is so only within 10 m and while it can be read: further, a wall in front hides it; a far grandma's bubble floated over the bus shelter, she stood behind it) */
 /* 🏠 a house's name label on Friends Lane: it fades out far away (with many friends online the far labels piled up)
    and slides down from under the HUD (the clock, the buttons, the map column) onto its house */
 function laneTagR(r,sc,cam){const e=this.matrixWorld.elements,c=cam.matrixWorld.elements,d=Math.hypot(e[12]-c[12],e[14]-c[14]);   /* (along the ground: a six-floor house's tag hangs 24 m up and faded out from anywhere the whole house shows; run 4, stage 3) */
@@ -664,7 +668,7 @@ const toastWith=m=>m.ev?m.ev===TQ.cev:Math.abs(TQ.card-m.at)<100;   /* made toge
    somewhere else (a door, a bus ride), so it never pops up at the other end of a bus ride; here = 2 ("📍 You found …") also when it could not be
    shown within 12 s (by then you walked on) */
 const T_HERE=12000,toastGone=(m,now)=>m.here!=null&&(m.here!==(CUR&&CUR.id)||m.spot&&now-m.at>T_HERE);
-function toast(msg,sec=2.8,here){msg=String(msg);const t=$('toast'),on=t.classList.contains('show'),now=performance.now();
+function toast(msg,sec=2.8,here){msg=String(msg).replace(/\s*(\p{Extended_Pictographic}|\uFE0F|\u200D)+/gu,' ').replace(/\s{2,}/g,' ').trim();   /* (UI PHONE, 6 Dec: messages without emojis) */const t=$('toast'),on=t.classList.contains('show'),now=performance.now();
   if(on&&t.textContent===msg){clearTimeout(toastT);toastT=setTimeout(toastEnd,sec*1000);return;}   /* the same words again: they stay longer */
   if(TQ.q.some(m=>m.m===msg))return;const ev=toastEv(),m={m:msg,s:sec,at:now,ev,news:!ev&&now-TQ.card>100,gd:S?S.day:-1,gt:S?S.time:0,here:here?(CUR&&CUR.id)||'':null,spot:here===2,talk:/^\S+\s+“/.test(msg)};   /* talk: someone in front of you says it ("🐰 “Happy Easter!…”") */   /* (right with a card that opens: its answer) */
   if(!m.news&&!TQ.hold&&!TQ.line&&!(on&&ev&&TQ.cur&&TQ.cur.ev===ev)){toastShow(m);return;}   /* the answer to a new tap: at once */
@@ -689,8 +693,10 @@ function toastFit(open){const t=$('toast'),m=TQ.cur;if(!t.classList.contains('sh
 function toastOff(){clearTimeout(toastT);clearTimeout(TQ.tm);$('toast').classList.remove('show');TQ.q.length=0;TQ.line=false;TQ.cur=null;}   /* an old hint that no longer fits (a new class step) */
 function toastLeave(id){for(let i=TQ.q.length-1;i>=0;i--){const h=TQ.q[i].here;if(h!=null&&h!==id)TQ.q.splice(i,1);}   /* you went somewhere else: "here" news from the old place goes */
   const c=TQ.cur;if(c&&c.here!=null&&c.here!==id&&$('toast').classList.contains('show')){clearTimeout(toastT);toastEnd();}}
-function toastHold(on){if(on===TQ.hold)return;TQ.hold=on;if(on){clearTimeout(toastT);clearTimeout(TQ.tm);$('toast').classList.remove('show');TQ.line=false;TQ.cur=null;}
+function toastHold(on){TQ.aw=!!on;on=TQ.aw||!!TQ.mag||!!TQ.shop||!!TQ.phone;if(on===TQ.hold)return;TQ.hold=on;if(on){if(TQ.cur&&$('toast').classList.contains('show')&&!TQ.q.some(m=>m.m===TQ.cur.m)){TQ.q.unshift(TQ.cur);if(TQ.q.length>3)TQ.q.pop();}clearTimeout(toastT);clearTimeout(TQ.tm);$('toast').classList.remove('show');TQ.line=false;TQ.cur=null;}   /* (6 Dec, UI magazine / shops / phone) the message on screen waits too; TQ.aw = the away box's hold, TQ.mag the magazine's, TQ.shop a shop's, TQ.phone the phone's and the backpack's */
   else if(!PLAYING)TQ.q.length=0;else{for(const m of TQ.q)m.keep=1;toastPump();}}   /* the ones that waited come one by one, each for its full time */
+/* 📖 UI magazine (6 Dec): while the magazine or the decorating bar is up, messages wait (at most the last 3, no repeats) and come after it closes, in order */
+function magToastSync(){const w=!!(UI.open&&$('mag'))||!!(DECO.on&&!$('bar').hidden&&$('bar').classList.contains('mgBar'));if(w===!!TQ.mag)return;TQ.mag=w;toastHold(TQ.aw);}
 /* where things on screen are (null = not shown), and what a message must keep clear: weight 10 = a card, 4 = the top HUD row, 3 = the use button and the
    pink arrow bar, 1 = the map/notepad column */
 function boxOf(el){if(!el||el.hidden)return null;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return null;const cs=getComputedStyle(el);return cs.visibility==='hidden'||cs.display==='none'?null:r;}

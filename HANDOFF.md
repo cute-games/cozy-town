@@ -1,4 +1,28 @@
-# HANDOFF — read this first (one page; updated 4 Dec 2026, day)
+# HANDOFF — read this first (one page; updated 7 Dec 2026)
+
+## 7 Dec 2026 evening: the glitch hunt goes live (branch `claude/hunt-live-1`, stamp 2026120704, backup `backup-2026-12-07b` = main b086c1f)
+- Merged: `claude/hunt-fixes` 859a613 (PR #97, closed as superseded) into main 56f1302 (#101 UI + #102 no-rename). Conflicts and ports: PR body and `tools/checks/final-check-2026-12-07-hunt-live-1.txt`.
+- Hunt fixes ported to the new UI: seed shop follows the season (`seedShopTick`, `SHUI.ssn`), Calendar/home redraw on a new day (`phClock` -> `renderPhone`), no vet booking during a check-up (`vetPhone`/`vetTail` + `VX`), closed Market sells nothing (`ACT.fsell1`), Messages badge count. Dropped: "Buy & place it" label, `.shopClose` sticky header (old UI only).
+- Kit fixes in the game: `rebuildPet` back (P15), sheep walk to the trough by their own time like the cows (P41).
+- Taken back (they broke approved kit lines; owner to decide, then re-apply): r30 B02 (town Pet Show rivals renamed away from your pets' names again, P41), r23 B04 presents solid + friends pushed out of them, r07 B04 Santa solid, r44 C03 lamp blockers only in October (P17 counts every town collider against the stage-3 build). Proposal: P17 leaves out holiday colliders (`HOL.cols`), old -> new, owner's OK.
+- Checks: no new fails vs main after those; P25 PASS (104% of live); P19 no GPU (main 2.4 fps, ours 2.5; town 481k -> 305k triangles). check_split PASS, home shop 12/12, darts 35/35, Mafia 29/29 (+29/29 as Mafia), ports probe 14/14.
+- Hunt loop: lock held by the main chat until the PR is merged; then the hunt branch restarts from the new main (note in `tools/hunt/LOG.md`).
+
+## 7 Dec 2026: four UI parts go live together (branch `claude/ui-live-1`, stamp 2026120701, backup `backup-2026-12-07` = main 522ce01)
+- Merged from main: `claude/play-3` de4bcb1 (Darts + Mafia, stairs with landings), `claude/ui-shops` d0818b6 (one shop frame for every town shop, `shopFrame` in 04-panels),
+  `claude/ui-magazine` 77d6bec (the furniture magazine at home: wall rack `magRack` left of the front door, `openCatalog`/`renderCatalog`, slim decorating bar),
+  `claude/ui-phone` acd704e (the phone and backpack; Shop › Furniture opens the magazine; home mirror `homeMirror`).
+- Merge decisions: `toastHold` = TQ.aw||TQ.mag||TQ.shop||TQ.phone (last 3 waiting, no repeats); CSS blocks UI SHOPS, UI MAGAZINE, UI PHONE kept in that order;
+  the mirror moved to the right of the front door (x 1.2; it sat on the rack's spot); mirror glass 7 columns + silhouette curves 4 (70 -> 52 triangles) so the home
+  stays within kit E1 +10% (2020 -> 2218); kit `make_v7.py` gained `fix_harness` (page.goto 30 s -> 240 s: P25 never finished on main either).
+- Kit-line rewrites in this merge (owner-approved): P5 (shops: one visible "who loves it" mark per pet food), P7 (phone: a green tick per well pet),
+  N18 and D3 (phone: visit through the person's page and its Home button). Rest of full check waived by owner 7 Dec for this merge only.
+- Checks: `tools/checks/final-check-2026-12-07-ui-live-1.txt` (main and this branch run the same way, back to back). No new fails vs main; P25 PASS
+  (105% of live fps, 103% load); P19 no GPU here (main 2.6 fps, this 2.5, live 2.4). check_split PASS; home shop 12/12, darts 35/35, Mafia 30/30, magazine probe clean.
+- Open: the big house's left curtain covers part of the magazine rack (rack 1.1 m wide between the door frame and the curtain; from ui-magazine, not fixed);
+  a pet at your feet wins over the mirror's tap within ~1.3 m (the rack has a look-at priority, the mirror not); B1 can flake on Rosie's bus text when a bus
+  arrives during the save round trip (clock-driven, also on main). Not verified: real iPad/iPhone/PC, two real players, sound.
+
 
 ## Night 5-6 Dec 2026: Mafia v3 + Darts 2 (branch `claude/mafia-v3`, stamp 2026120604, PR #98, backup `backup-2026-12-06`)
 - Mafia (owner's top priority, "run critic until 10/10"): first-person fixed view in your chair; tap the CHARACTER (raycast); edge name chips for the two neighbours; gold/red rings; role card; pill with role/phase/timer; night: sleepers get a dark sky with moon, stars, shooting star, a sheep to tap; awake roles a moonlit room with fireflies; Detective notes, Mafia team card; speech bubble replaces the speaker's tag; vote badge + spotlight; gasps; verdict stamp; result card + confetti; End game asks Sure?. Critic rounds 1-28: 5,6,6,5,6,6 (r1-6), then mostly 7 (r10, r11, r13, r15, r17, r18, r20, r22, r23, r27, r28); wall at 7, owner: keep adding unique elements. Test: `/home/claude/w/mafiat5.py` (not in repo) 28-29/29.

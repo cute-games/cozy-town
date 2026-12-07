@@ -158,9 +158,9 @@ function mapLayout(x,footprints){
   const s=MAPV.s,B=mapB(),out=[],rects=footprints.map(b=>b.box.map(v=>v*s)),badges=[],bounds=[B.x1*s,B.z1*s,B.x2*s,B.z2*s];
   const inMap=(l,t,r,b)=>l>=bounds[0]&&t>=bounds[1]&&r<=bounds[2]&&b<=bounds[3];
   const badgeFree=(x,y,r)=>inMap(x-r,y-r,x+r,y+r)&&!rects.some(b=>mapCircleHits(x,y,r,b))&&!badges.some(([a,b,q])=>Math.hypot(x-a,y-b)<r+q);
-  const items=mapItems().sort((a,b)=>Number(!a.door)-Number(!b.door)||a.pri-b.pri);
+  const PINK=document.querySelector('#card .uimap')?1.1:1,items=mapItems().filter(uiphMapKeep).sort((a,b)=>Number(!a.door)-Number(!b.door)||a.pri-b.pri);
   for(const it of items){
-    const px=it.x*s,py=it.z*s;let R=clamp(10.5+(s-1)*.7,10,13)-(it.pri>2?1:0);
+    const px=it.x*s,py=it.z*s;let R=(clamp(10.5+(s-1)*.7,10,13)-(it.pri>2?1:0))*PINK;
     let front=null;
     if(it.door){
       // Stables has two roofs. Use the one closest to the marked entrance.
@@ -288,51 +288,56 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
   /* Keep the same safe name positions while panning. A name under your arrow waits until it clears. */
   const me=mapMe(),[mx,my]=S2(me.x,me.z),ph=(t%1.6)/1.6,big=t-MAPV.you<2.2,A=21*dpr,meB=[mx-A,my-A,mx+A,my+A],vis=[],
     hit=(r,L)=>L.some(o=>o!==r&&mapOverlap(r,o)),inC=r=>r[0]>=0&&r[1]>=0&&r[2]<=W&&r[3]<=H,rects=()=>vis.flatMap(o=>o.l?[o.b,o.l]:[o.b]);
-  for(const it of items){const [bx,by]=S2(it.x,it.z),R=it.R*dpr;it.showLab=false;
+  for(const it of items){const [bx,by]=S2(it.x,it.z),R=it.R*dpr;it.showLab=false;it._tap=null;
     if(bx<-120*dpr||bx>W+120*dpr||by<-60*dpr||by>H+60*dpr)continue;const o={it,bx,by,R,b:[bx-R,by-R,bx+R,by+R],l:null};
     if(it.lab){const [lx,ly,tw,th]=it.lab,r=[bx+lx*dpr,by+ly*dpr,bx+(lx+tw)*dpr,by+(ly+th)*dpr];
       const pad=3*dpr,a=[r[0]-pad,r[1]-pad,r[2]+pad,r[3]+pad];
-      if(inC(a)&&!mapOverlap(a,meB)){o.l=r;it.showLab=true;}}
+      if(inC(a)&&!mapOverlap(a,meB)&&(!document.querySelector('#card .uimap')||it.sel||it.me)){o.l=r;it.showLab=true;}}   /* (the phone's small map: names only for the picked place and home) */
     vis.push(o);}
   const fl=[];for(const f of mapFriends()){const [fx,fy]=S2(f.x,f.z),r=(f.on?8:6.5)*dpr;if(fx>=-50&&fx<=W+50&&fy>=-50&&fy<=H+50)fl.push([f,fx,fy,r,[fx-r,fy-r,fx+r,fy+r]]);}
+  if(document.querySelector('#card .uimap')){const put=vis.filter(o=>!mapOverlap(o.b,meB)).map(o=>o.b),ring=(cx,cy,r,R0)=>{const a0=Math.atan2(cy-my,cx-mx)||-Math.PI/2;for(let k=0;k<18;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.45,px=mx+Math.cos(a)*(A+R0+r),py=my+Math.sin(a)*(A+R0+r),q=[px-r,py-r,px+r,py+r];if(!put.some(o=>mapOverlap(q,o)))return[px,py,q];}return[cx,cy,[cx-r,cy-r,cx+r,cy+r]];};   /* (owner 7 Dec) pins and friends under or on top of your arrow move to a ring round it, a thin line back to where they are */
+    for(const o of vis){if(!mapOverlap(o.b,meB))continue;const [px,py,q]=ring(o.bx,o.by,o.R,4*dpr);o.lead=[o.bx,o.by];o.bx=px;o.by=py;o.b=q;o.l=null;o.it._tap=[px/dpr,py/dpr];put.push(q);}
+    for(let i=0;i<vis.length;i++)for(let j=0;j<i;j++){const a=vis[i],b=vis[j];if(!mapOverlap(a.b,b.b))continue;let dx=a.bx-b.bx,dy=a.by-b.by,d=Math.hypot(dx,dy);if(d<.01){dx=1;dy=0;d=1;}const need=a.R+b.R+3*dpr-d;if(need<=0)continue;if(!a.lead)a.lead=[a.bx,a.by];a.bx+=dx/d*need;a.by+=dy/d*need;a.b=[a.bx-a.R,a.by-a.R,a.bx+a.R,a.by+a.R];a.l=null;a.it._tap=[a.bx/dpr,a.by/dpr];}   /* (round 19) pins that sit on each other move apart, a thin line back */
+    for(const q of fl){const hitO=mapOverlap(q[4],meB)||put.some(o=>mapOverlap(q[4],o));if(hitO){const [px,py,b]=ring(q[1],q[2],q[3],4*dpr);q.push([q[1],q[2]]);q[1]=px;q[2]=py;q[4]=b;}put.push(q[4]);}}
   const name=o=>{const it=o.it,Y=(o.l[1]+o.l[3])/2;x.font=`800 ${it.lab[4]*dpr}px ${FONT}`;x.textAlign='left';x.lineWidth=4.5*dpr;x.strokeStyle=P2.halo;x.strokeText(it.n,o.l[0],Y);x.fillStyle=it.sel?(dark?'#ffb3cf':'#d6286a'):P2.txt;x.fillText(it.n,o.l[0],Y);x.textAlign='center';};
   x.strokeStyle=dark?'rgba(234,225,249,.58)':'rgba(61,44,94,.48)';x.lineWidth=1.5*dpr;x.beginPath();
-  for(const {it,bx,by} of vis)if(it.lead){const [a,b]=S2(...it.lead);x.moveTo(a,b);x.lineTo(bx,by);}x.stroke();
+  for(const {it,bx,by,lead} of vis)if(lead){x.moveTo(lead[0],lead[1]);x.lineTo(bx,by);}else if(it.lead){const [a,b]=S2(...it.lead);x.moveTo(a,b);x.lineTo(bx,by);}for(const q of fl)if(q[5]){x.moveTo(q[5][0],q[5][1]);x.lineTo(q[1],q[2]);}x.stroke();
   for(const o of vis){const {it,bx,by,R}=o;
     x.beginPath();x.arc(bx,by+1.5*dpr,R,0,TAU);x.fillStyle=P2.shade;x.fill();
     x.beginPath();x.arc(bx,by,R,0,TAU);x.fillStyle=it.sel?'#ffe5f2':P2.badge;x.fill();x.lineWidth=(it.sel||it.me?3:2)*dpr;x.strokeStyle=it.sel||it.me?'#ff4d8d':P2.badgeE;x.stroke();
-    x.font=`${Math.round(R*1.17)}px ${FONT}`;x.fillStyle='#3d2c5e';x.fillText(it.i,bx,by+R*.07);
+    if(document.querySelector('#card .uimap')){const p=uiphPinPath(it.k);x.save();x.translate(bx-R*.62,by-R*.62);x.scale(R*1.24/24,R*1.24/24);x.fillStyle='#7a4fd6';x.fill(p);x.restore();}   /* (the phone's map: its drawn icons) */
+    else{x.font=`${Math.round(R*1.17)}px ${FONT}`;x.fillStyle='#3d2c5e';x.fillText(it.i,bx,by+R*.07);}
     if(o.l)name(o);}
   /* you: a pink arrow with a white outline and a soft pulse */
-  x.beginPath();x.arc(mx,my,(big?22+26*ph:15+15*ph)*dpr,0,TAU);x.fillStyle=`rgba(255,77,141,${(big?.45:.3)*(1-ph)})`;x.fill();
+  x.beginPath();x.arc(mx,my,(document.querySelector('#card .uimap')?(big?16+12*ph:11+7*ph):(big?22+26*ph:15+15*ph))*dpr,0,TAU);x.fillStyle=`rgba(255,77,141,${(big?.45:.3)*(1-ph)})`;x.fill();
   x.save();x.translate(mx,my);x.rotate(-me.yaw);const a=1.25*dpr;x.beginPath();x.moveTo(0,-15*a);x.lineTo(11*a,11*a);x.lineTo(0,5*a);x.lineTo(-11*a,11*a);x.closePath();
   x.lineWidth=7*dpr;x.strokeStyle='#3d2c5e';x.stroke();x.lineWidth=3.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ff4d8d';x.fill();x.restore();
-  const taken=[...rects(),meB,...fl.map(q=>q[4])];
+  const taken=[...rects(),meB,...fl.map(q=>q[4]),...vis.map(o=>[o.bx-o.R,o.by-o.R,o.bx+o.R,o.by+o.R])];   /* ("You!" keeps off the pins too: UI PHONE, 6 Dec) */
   for(const r of MAPV.lay.roofs||[]){const [a,b]=S2(r.box[0],r.box[1]),[c,d]=S2(r.box[2],r.box[3]);taken.push([a,b,c,d]);}   /* (4 Dec, owner: names never over buildings) friends' names and "You!" keep off the roofs too */
   for(const [f,fx,fy,r] of fl){x.beginPath();x.arc(fx,fy,r,0,TAU);x.fillStyle=f.c;x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();   /* online friends: a bigger dot (over your arrow, so it never hides them) */
     x.lineWidth=1.2*dpr;x.strokeStyle=P2.ink;x.beginPath();x.arc(fx,fy,r+1.6*dpr,0,TAU);x.stroke();}
   for(const o of vis)if(o.l&&hit(o.l,fl.map(q=>q[4])))name(o);   /* a place's name a friend's dot lies on is drawn again over the dot (run 4 finish: Rosie's dot hid the S of "Spooky path") */
-  if(big){x.font=`800 ${15*dpr}px ${FONT}`;const tw=x.measureText('You!').width+18*dpr,ov=q=>taken.reduce((a,o)=>a+Math.max(0,Math.min(q[2],o[2])-Math.max(q[0],o[0]))*Math.max(0,Math.min(q[3],o[3])-Math.max(q[1],o[1])),0);let cx=mx,cy=my-34*dpr,bo=Infinity;   /* "You!" above you, or below, right or left: the side that covers the least */
-    for(const [qx,qy] of[[mx,my-34*dpr],[mx,my+34*dpr],[mx+A+6*dpr+tw/2,my],[mx-A-6*dpr-tw/2,my]]){const q=[qx-tw/2,qy-13*dpr,qx+tw/2,qy+13*dpr],v=inC(q)?ov(q):Infinity;if(v<bo){bo=v;cx=qx;cy=qy;if(!v)break;}}
+  if(big&&!document.querySelector('#card .uimap')){x.font=`800 ${15*dpr}px ${FONT}`;const tw=x.measureText('You!').width+18*dpr,ov=q=>taken.reduce((a,o)=>a+Math.max(0,Math.min(q[2],o[2])-Math.max(q[0],o[0]))*Math.max(0,Math.min(q[3],o[3])-Math.max(q[1],o[1])),0);let cx=mx,cy=my-34*dpr,bo=Infinity;   /* "You!" above you, or below, right or left: the side that covers the least */
+    for(const [qx,qy] of[[mx,my-34*dpr],[mx,my+34*dpr],[mx+A+6*dpr+tw/2,my],[mx-A-6*dpr-tw/2,my],[mx+A+tw/2,my-30*dpr],[mx-A-tw/2,my-30*dpr],[mx+A+tw/2,my+30*dpr],[mx-A-tw/2,my+30*dpr]]){const q=[qx-tw/2,qy-13*dpr,qx+tw/2,qy+13*dpr],v=inC(q)?ov(q):Infinity;if(v<bo){bo=v;cx=qx;cy=qy;if(!v)break;}}
     taken.push([cx-tw/2,cy-13*dpr,cx+tw/2,cy+13*dpr]);rr(x,cx-tw/2,cy-13*dpr,tw,26*dpr,13*dpr);x.fillStyle='#ff4d8d';x.fill();x.lineWidth=2.5*dpr;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#ffffff';x.fillText('You!',cx,cy+dpr);}
   x.font=`800 ${13*dpr}px ${FONT}`;
   for(const [f,fx,fy,r,own] of fl){const tw=x.measureText(f.n).width/2,tk=taken.filter(o=>o!==own);   /* (run 4 finish: not tested against its own dot: with the air round it every side touched the dot, so no friend's name was drawn since stage 3) */   /* a friend's name above the dot, or below, right or left: where it covers nothing (else no name) */
-    for(const [qx,qy] of[[fx,fy-17*dpr],[fx,fy+17*dpr],[fx+r+5*dpr+tw,fy],[fx-r-5*dpr-tw,fy]]){const q=[qx-tw,qy-9*dpr,qx+tw,qy+9*dpr];if(!inC(q)||hit([q[0]-7*dpr,q[1]-2*dpr,q[2]+7*dpr,q[3]+2*dpr],tk))continue;taken.push(q);   /* with a little air round it (run 4, stage 3: "Finn" ran into "Duck Pond" and read as one name) */
+    for(const [qx,qy] of[[fx,fy-17*dpr],[fx,fy+17*dpr],[fx+r+5*dpr+tw,fy],[fx-r-5*dpr-tw,fy]]){const q=[qx-tw,qy-9*dpr,qx+tw,qy+9*dpr];if(!inC(q)||hit([q[0]-7*dpr,q[1]-2*dpr,q[2]+7*dpr,q[3]+2*dpr],tk)||q[0]<6*dpr||q[1]<6*dpr||q[2]>W-6*dpr||q[3]>H-6*dpr)continue;   /* (names stay inside the map) */taken.push(q);   /* with a little air round it (run 4, stage 3: "Finn" ran into "Duck Pond" and read as one name) */
       x.lineWidth=4*dpr;x.strokeStyle=P2.halo;x.strokeText(f.n,qx,qy);x.fillStyle=P2.txt;x.fillText(f.n,qx,qy);break;}}}
 /* the card at the bottom: the place you picked (how far, 🚶 Let's go!, ✕), or a tip */
 function mapCard(){const el=$('mpCard');if(!el)return;let h;
   if(NAV){const me=mapMe(),G=NAV.goal||NAV.door,d=Math.round(Math.hypot(G[0]-me.x,G[1]-me.z)),
       sub=CUR.id==='beach'?'Take the bus home first 🚌':MAPV.beach&&NAV.id==='bus'?d+' m away · the Beach Bus leaves from here 🏖️':NAV.actor?d+' m away · walking around':(CUR.id!=='city'?'Go outside first · ':'')+d+' m away';
     h=`<span class="mpc-i">${NAV.i}</span><span class="mpc-t"><b>${esc(NAV.n)}</b><span>${sub}</span></span><button class="btn mint mpgo" data-a="mapgo">🚶 Let's go!</button><button class="btn x" data-a="mapclr" aria-label="Stop showing the way">✕</button>`;}
-  else h=MAPV.hint==='me'?`<span class="mpc-i">📍</span><span class="mpc-t"><span>That's you! The pink arrow points where you look.</span></span>`:`<span class="mpc-i">👆</span><span class="mpc-t"><span>Tap a place to see the way there!</span></span>`;
-  if(h!==MAPV.ch){MAPV.ch=h;el.innerHTML=h;el.classList.toggle('go',!!NAV);el.classList.remove('tipgone');clearTimeout(MAPV.tipT);if(!NAV)MAPV.tipT=setTimeout(()=>{if(!NAV&&$('mpCard'))$('mpCard').classList.add('tipgone');},4000);}   /* (run 4, stage 3: the tip fades after a moment: it sat on the map's bottom row) */
+  else h='';   /* (UI PHONE, 6 Dec: no tip lines on the map) */
+  if(h!==MAPV.ch){MAPV.ch=h;el.innerHTML=h;el.classList.toggle('go',!!NAV);el.classList.toggle('tipgone',!NAV);clearTimeout(MAPV.tipT);if(!NAV)MAPV.tipT=setTimeout(()=>{if(!NAV&&$('mpCard'))$('mpCard').classList.add('tipgone');},4000);}   /* (run 4, stage 3: the tip fades after a moment: it sat on the map's bottom row) */
   for(const b of document.querySelectorAll('#card .place')){const on=!!NAV&&b.dataset.a==='mapsel:'+(MAPV.beach&&NAV.id==='bus'?'beach':NAV.id);if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}}}
 function mapBounce(sel){const b=document.querySelector(sel);if(!b)return;MAPV.hop^=1;b.classList.remove('hop','hop2');b.classList.add(MAPV.hop?'hop':'hop2');}
 /* tap on the map: your arrow, a badge or a name, a building, a lot on Friends Lane */
 function mapTap(px,py){const me=mapMe(),[mx,my]=mapSP(me.x,me.z);
   const items=MAPV.lay?.items||[],[wx,wz]=mapWP(px,py);
   let best=null,near=null,nearName=null,bd=1e9;
-  for(const it of items){const [bx,by]=mapSP(it.x,it.z),d=Math.hypot(bx-px,by-py);
+  for(const it of items){const [bx,by]=it._tap||mapSP(it.x,it.z),d=Math.hypot(bx-px,by-py);   /* (a pin moved off your arrow is tapped where it is drawn) */
     if(d<=it.R+2){best=it;break;}
     if(d<=Math.max(22,it.R+10)&&d<bd){bd=d;near=it;}
     if(it.showLab){const [lx,ly,tw,th]=it.lab,dx=px-bx-lx,dy=py-by-ly;
@@ -392,7 +397,7 @@ function mapWorldDraw(){if(fading&&Number(getComputedStyle($('fade')).opacity)==
   renderer.render(scene,camera);if(!h){h=MAPV.hold=document.createElement('canvas');h.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none';h.setAttribute('aria-hidden','true');cv.after(h);}
   h.width=cv.width;h.height=cv.height;h.getContext('2d').drawImage(cv,0,0);}   /* the map stays live over the last town picture */
 function mapOff(){MAPV.hold?.remove();MAPV.hold=null;MAPV.on=false;MAPV.ptr.clear();MAPV.g=null;MAPV.bv=null;MAPV.lay=null;if(MAPV.base){MAPV.base.width=MAPV.base.height=0;MAPV.base=null;}}
-function mapCtlPlace(){const c=document.querySelector('.mp-ctl'),h=document.querySelector('.mp-hd');if(!c||!h)return;if(innerWidth>innerHeight&&innerHeight<520||innerWidth>=900){c.classList.add('inhd');h.insertBefore(c,h.querySelector('[data-a="close"]'));}}   /* 📍 on a phone held sideways the Me and zoom buttons move up into the title row, off the map's labels (run 4, stage 3) */
+function mapCtlPlace(){const c=document.querySelector('.mp-ctl'),h=document.querySelector('.mp-hd');if(!c||!h||document.querySelector('#card .uishop'))return;if(innerWidth>innerHeight&&innerHeight<520||innerWidth>=900){c.classList.add('inhd');h.insertBefore(c,h.querySelector('[data-a="close"]'));}}   /* 📍 on a phone held sideways the Me and zoom buttons move up into the title row, off the map's labels (run 4, stage 3) */
 function mapTick(){if(!$('mapc')){mapOff();return;}mapCard();mapDraw();mapListMore();}
 /* 🧹 glitch fixes, pass 2 (the map on small phones): held upright, the card's buttons go under its words (the words had ~150 px: 5 lines);
    held sideways, the list of places has 5 narrower columns, so every place fits; a list that still scrolls shows a little bouncing ⬇️ */
@@ -401,7 +406,7 @@ function mapTick(){if(!$('mapc')){mapOff();return;}mapCard();mapDraw();mapListMo
   +'.mp-list.more::after{content:"⬇️";position:sticky;bottom:0;z-index:3;display:block;height:46px;margin:-46px 0 0;padding-top:20px;box-sizing:border-box;background:linear-gradient(to bottom,transparent,var(--paper) 62%);font-size:19px;line-height:22px;text-align:center;pointer-events:none}body:has(#panel:not([hidden]) #card .mp) #left{visibility:hidden}';
  document.head.appendChild(st);}
 function mapListMore(){const l=document.querySelector('#card .mp-list');if(l)l.classList.toggle('more',!!MAPV.list&&l.scrollHeight-l.clientHeight-l.scrollTop>12);}
-ACT.mapsel=id=>{const pl=mapPlace(id);if(!pl)return;if(MAPV.list&&window.matchMedia&&matchMedia(MAP_NARROW).matches)ACT.maplist();mapPick({pl},true);};   /* from the list: show you and the place */
+ACT.mapsel=id=>{const pl=mapPlace(id);if(!pl)return;if(MAPV.list&&window.matchMedia&&matchMedia(MAP_NARROW).matches&&!document.querySelector('#card .uimap'))ACT.maplist();mapPick({pl},true);};   /* from the list: show you and the place */
 ACT.mapgo=()=>{const n=NAV;closePanel();if(!n)return;SFX.pop();toast(CUR.id==='beach'?'🚌 Take the bus home first, then follow the arrow to '+theN(n)+'!':MAPV.beach&&n.id==='bus'?'🏖️ The beach bus leaves from the 🚌 bus stop at the park. Follow the arrow!':'📍 Follow the arrow to '+theN(n)+'!',3);};
 ACT.mapclr=()=>{clearNav();MAPV.beach=false;MAPV.hint='';mapCard();mapDraw();};
 ACT.mapme=()=>{mapHome(false);MAPV.you=performance.now()/1000;MAPV.hint='me';mapBounce('#card [data-a="mapme"]');mapCard();mapZui();mapDraw();};
@@ -437,51 +442,48 @@ function navSet(t,tf){const a=$('navArrow'),b=$('navTxt');if(b.textContent!==t)b
 function navBeach(){const [x,z]=busW(2.2,1.9,busXZ('beach',0)),dx=x-P.x,dz=z-P.z,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
   navSet(NAV.id==='home'?'🚌 Take the bus home':'🚌 Take the bus to town',Math.hypot(dx,dz)<2.5?'none':`rotate(${Math.atan2(dx*rx+dz*rz,dx*fx+dz*fz)}rad)`);}
 $('navX').addEventListener('click',()=>{SFX.tap();clearNav();});
-function qCard(Q,st,k,hard){let foot;const p=hard?'h':'q',steps=Q.steps;
+function qCard(Q,st,k,hard){let foot;const p=hard?'h':'q',ne=s=>String(s).replace(/\s*(\p{Extended_Pictographic}\uFE0F?)+/gu,'').trim();Q=Object.assign({},Q,{t:ne(Q.t),d:ne(Q.d),steps:Q.steps&&Q.steps.map(sp=>Object.assign({},sp,{d:ne(sp.d)}))});const steps=Q.steps;   /* (UI PHONE, 6 Dec: words, no emojis inside the quest's text) */
   const total=steps?steps.length:Q.n,done=steps?(st?steps.filter((sp,i)=>((st.c||[])[i]||0)>=sp.n).length:0):Math.floor(st&&st.n||0);
-  const list=steps?`<ul class="qsteps">${steps.map((sp,i)=>{const c=st&&st.c?(st.c[i]||0):0,ok=c>=sp.n;return`<li class="${ok?'ok':''}"><i>${ok?'✔':'○'}</i><span>${esc(sp.d).replace(/ at the (.+)$/,(m,a)=>' at the '+a.replace(/ /g,'\u00a0'))}${sp.n>1&&!ok&&st?' ('+Math.floor(c)+'/'+sp.n+')':''}</span></li>`;}).join('')}</ul>`:'';
+  const list=steps?`<ul class="qsteps">${steps.map((sp,i)=>{const c=st&&st.c?(st.c[i]||0):0,ok=c>=sp.n;return`<li class="${ok?'ok':''}"><i class="uiqstep${ok?' ok':''}" aria-hidden="true">${ok?'✓':''}</i><span>${esc(sp.d).replace(/ at the (.+)$/,(m,a)=>' at the '+a.replace(/ /g,'\u00a0'))}${sp.n>1&&!ok&&st?' ('+Math.floor(c)+'/'+sp.n+')':''}</span></li>`;}).join('')}</ul>`:'';
   if(!st)foot=`<button class="btn mint qbtn" data-a="${p}sign:${k}">Sign up</button>`;
   else if(st.s==='on')foot=`<span class="qprog"><i style="width:${Math.round(done/total*100)}%"></i></span><span class="qn">${done}/${total}${steps?' steps':''}</span>`;
   else if(st.s==='ready')foot=`<button class="btn butter qbtn" data-a="${p}get:${k}">Get ${Q.r} 🪙</button>`;
   else foot=`<span class="qdone">✔ Done</span>`;
-  return`<div class="qcard${hard?' hard':''}"><div class="qtop"><span class="qi">${Q.i}</span><div><div class="qt">${esc(Q.t)}${hard?'<span class="qtag">🔥 Hard</span>':''}${steps?'<span class="qtag tricky">🧩 Tricky</span>':''}</div><div class="qd">${esc(Q.d)}</div></div></div>${list}<div class="qfoot"><span class="qr">${Q.r} 🪙</span>${foot}</div></div>`;}
+  return`<div class="qcard${hard?' hard':''}"><div class="qtop">${document.querySelector('#card .uiph')||PH.app?uiphQIcon(Q,k):`<span class="qi">${Q.i}</span>`}<div><div class="qt">${esc(Q.t)}${hard?'<span class="qtag">Hard</span>':''}${document.querySelector('#card .uiph')||PH.app?uiphStars(!steps?1:steps.length<=2?1:steps.length===3?2:3):steps?'<span class="qtag tricky">Tricky</span>':''}</div><div class="qd">${esc(Q.d)}</div></div></div>${list}<div class="qfoot"><span class="qr">${Q.r} 🪙</span>${foot}</div></div>`;}
 function openPhone(app,chat){PH.app=app||null;PH.chat=chat||null;PH.jobs=false;if(chat){msgs().u[chat]=0;updPhoneBadge();}SFX.tap();renderPhone();}
-const phDate=()=>`${wdName()}${psLeft()?' · 🏆 Pet Show today!':''}`;
+const phDate=()=>wdName();   /* (owner 7 Dec: the Pet Show is the Today card's, not a line under the greeting) */
 /* 🕐 an open phone keeps its clock right: refreshed with the HUD clock */
 function phClock(){const ph=UI.open&&$('card').querySelector('.phone');if(!ph)return;const c=clockStr(S.time),set=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v;};
-  set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);set(ph.querySelector('.calic i'),c);set(ph.querySelector('.ph-date'),phDate());set(ph.querySelector('.cal .today span'),skyIc());
-  const k=wdIdx()+','+(isShowDay()?showDone()?2:S.time>=PS_OFF?3:1:0)+','+(psLeft()?1:0);if(ph.dataset.ck&&ph.dataset.ck!==k){   /* (hunt r26 C01) a new day or the Pet Show closing redraws the open Calendar (scroll kept) and the home screen's Calendar tile */
-    const sc=ph.querySelector('.ph-screen'),hd=sc&&sc.querySelector('.ph-hd'),t=$('card').querySelector('[data-a="phapp:cal"]');
-    if(PH.app==='cal'&&sc&&hd){const top=sc.scrollTop;sc.replaceChildren(hd);sc.insertAdjacentHTML('beforeend',calBody());sc.scrollTop=top;}
-    else if(!PH.app&&t)t.innerHTML=`<span class="ic calic" aria-hidden="true"><b>${wdName().slice(0,3).toUpperCase()}</b><i class="tm">${c}</i></span>Calendar${psLeft()?'<span class="badge">!</span>':''}`;}
+  set(ph.querySelector('.ph-status span'),c);set(ph.querySelector('.ph-clock'),c);{const e=ph.querySelector('.uicoins');if(e&&e.dataset.c!==String(S.coins)){e.dataset.c=S.coins;e.innerHTML=uiphCoin(S.coins);}const b=ph.querySelector('.uibar'),bh=uiphBar();if(b&&b.dataset.h!==bh){b.dataset.h=bh;b.innerHTML=bh;}}set(ph.querySelector('.uiwd'),uiphGreet());{const w=ph.querySelector('.uiwxc'),k=w&&uiphWx().match(/uiwx-(\w+)/);if(w&&k&&!w.classList.contains('uiwx-'+k[1])){const d=document.createElement('div');d.innerHTML=uiphWxCard();if(d.firstChild)w.replaceWith(d.firstChild);}}   /* (the weather card changes with the sky while the phone is open) */set(ph.querySelector('.ph-date'),phDate());
+  const k=wdIdx()+','+(isShowDay()?showDone()?2:S.time>=PS_OFF?3:1:0)+','+(psLeft()?1:0);if(ph.dataset.ck&&ph.dataset.ck!==k&&(PH.app==='cal'||!PH.app)){   /* (hunt r26 C01, on the new phone) a new day or the Pet Show closing redraws the open Calendar or the home screen (scroll kept) */
+    const sc=ph.querySelector('.uibody .ph-screen'),top=sc?sc.scrollTop:0;renderPhone();const p2=$('card').querySelector('.phone'),s2=p2&&p2.querySelector('.uibody .ph-screen');if(s2)s2.scrollTop=top;if(p2)p2.dataset.ck=k;return;}
   ph.dataset.ck=k;}
-function renderPhone(){if(PH.app==='map'){openMap();return;}if(MAPV.on)mapOff();hardCheck();const a=PH.app,q=S.q,ready=readyCount();let body='';
-  if(!a){body=`<div class="ph-clock">${clockStr(S.time)}</div><div class="ph-date">${phDate()}</div>
-    <div class="apps"><button class="app" data-a="phapp:msg"><span class="ic" style="background:#5fd4b0">💬</span>Messages${msgUnread()?`<span class="badge">${msgUnread()}</span>`:''}</button><button class="app" data-a="phapp:quest"><span class="ic" style="background:#ffd45c">🏆</span>Quest${ready?`<span class="badge">${ready}</span>`:''}</button>
-    <button class="app" data-a="phapp:skills"><span class="ic" style="background:#b79cff">⭐</span>Skills</button>
-    <button class="app" data-a="phapp:pets"><span class="ic" style="background:#7fdcb5">🐾</span>Pets</button>
-    <button class="app" data-a="phapp:map"><span class="ic" style="background:#7cc8ff">🗺️</span>Map</button>
-    <button class="app" data-a="phapp:mp"><span class="ic" style="background:#ff9ec4">👫</span>Friends${socAskN()?`<span class="badge">${socAskN()}</span>`:''}</button>
-    <button class="app" data-a="phapp:job"><span class="ic" style="background:#ffb36b">💼</span>Job${hasDlOrder()||(S.job==='designer'&&S.ds&&S.ds.o)||(S.job==='teacher'&&S.tc&&S.tc.o)||(S.job==='photo'&&S.pt&&S.pt.o)?'<span class="badge">!</span>':''}</button>
-    <button class="app" data-a="phapp:furn"><span class="ic" style="background:#ff9ec4">🛋️</span>Furniture</button>
-    <button class="app" data-a="phapp:cal"><span class="ic calic" aria-hidden="true"><b>${wdName().slice(0,3).toUpperCase()}</b><i class="tm">${clockStr(S.time)}</i></span>Calendar${psLeft()?'<span class="badge">!</span>':''}</button></div>`;}
-  else{const hd=(t)=>`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:" aria-label="Back to home screen">‹</button><h3>${t}</h3><span class="ph-coins">🪙 ${S.coins}</span></div>`;
-    if(a==='quest'){const tab=PH.tab,dr=Object.values(q.st).filter(s=>s.s==='ready').length,hr=Object.values(S.hard).filter(s=>s.s==='ready').length;
-      body=hd('🏆 Quest')+`<div class="ph-tabs"><button class="pill ${tab==='daily'?'on':''}" data-a="qtab:daily">📅 Daily${dr?' ('+dr+')':''}</button><button class="pill ${tab==='hard'?'on':''}" data-a="qtab:hard">🔥 Hard${hr?' ('+hr+')':''}</button></div>`;
-      if(tab==='daily')body+=`<p class="ph-sub">Sign up for a quest, do it, and get money!</p>`+q.list.filter(k=>getQ(k)).map(k=>qCard(getQ(k),q.st[k],k,false)).join('')+`<p class="ph-sub" style="margin-top:14px;text-align:center">Finish a quest and a brand new one shows up!</p>`;
-      else{const ord=k=>{const st=S.hard[k];return !st?2:st.s==='ready'?0:st.s==='on'?1:3;};body+=`<p class="ph-sub">Big challenges with big rewards! Finish one and a harder one pops up. 🔥</p>`+Object.keys(HARD).sort((a,b)=>ord(a)-ord(b)).map(k=>qCard(hq(k)||HARD[k],S.hard[k],k,true)).join('');}}
-    else if(a==='mp'){body=hd('👫 Friends')+mpPhone();}
+function renderPhone(){if(PH.app==='map'){PH.shopIn='map';openMap();uiphMapIn();return;}uiphPaneFirst();if(MAPV.on)mapOff();hardCheck();PH.shopIn=null;const a=PH.app==='furn'&&!dsHere()?'shop':PH.app,q=S.q;let body='';PH.app=a;   /* 📱 UI PHONE (6 Dec): the home screen and every app's header (uiphHome, uiphHd: no coins pill, the status bar has them) */
+  if(!a){body=uiphHome();}
+  else{const hd=uiphHd;
+    if(a==='quest'){const tab=PH.tab;
+      body=uiphQTabs(tab==='hard'?'hard':'daily');
+      if(tab==='daily')body+=q.list.filter(k=>getQ(k)).map(k=>qCard(getQ(k),q.st[k],k,false)).join('');
+      else{const ord=k=>{const st=S.hard[k];return !st?2:st.s==='ready'?0:st.s==='on'?1:3;};body+=Object.keys(HARD).sort((a,b)=>ord(a)-ord(b)).map(k=>qCard(hq(k)||HARD[k],S.hard[k],k,true)).join('');}}
+    else if(a==='mp'){PH.newPeer=0;body=hd('Contacts')+mpPhone();}
+    else if(a==='pp'){body=uiphPerson();}
+    else if(a==='bank'){body=uiphBank();}
+    else if(a==='me'){body=uiphMe();}
+    else if(a==='call'){body=uiphCall();}
+    else if(a==='nb'){body=uiphNb();}
+    else if(a==='shop'){body=uiphShop();}
     else if(SOCAPP[a]){body=SOCAPP[a]();}   /* 💌 a friend's thread, the world chat, a friend's card, the blocked list (25 Nov, js/08-hud.js) */
-    else if(a==='job'){const j=jobPhone();body=hd('💼 Job')+`<div class="ph-job" style="display:contents">${j}</div>`;PH.jobH=j;}
-    else if(a==='furn'){body=hd('🛋️ Furniture')+furnPhone();setTimeout(thumbFill,0);}
-    else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh"><span class="cav hcav" style="background:${C.c}">${C.av}</span>${C.h||C.n.split(' · ')[0]}</h3><span class="ph-coins">🪙 ${S.coins}</span></div>`:hd('💬 Messages'))+msgPhone();}
-    else if(a==='cal'){body=hd('🗓️ Calendar')+calBody();}
-    else if(a==='skills'){body=hd('⭐ Skills')+'<p class="ph-sub">Do things in town to level up your skills!</p>'+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
-      return`<div class="qcard"><div class="qtop"><span class="qi">${K.i}</span><div style="flex:1"><div class="qt">${K.n}</div><div class="qd">${K.how}</div></div><div class="sklv">Level<b>${s.lv}</b></div></div><div class="qfoot"><span class="qprog" style="max-width:none"><i style="width:${pct}%"></i></span><span class="qn">${s.lv>=MAXLV?'Max!':s.xp+'/'+need}</span></div></div>`;}).join('');}
-    else if(a==='vet'){body=`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:pets" aria-label="Back to my pets">‹</button><h3>🩺 Vet</h3><span class="ph-coins">🪙 ${S.coins}</span></div>`+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
-    else{body=hd('🐾 Pets')+(S.pets.map(d=>`<div class="ph-row"><span>${PET_TYPES[petKind(d)].icon} ${esc(d.name)}</span><span class="hearts">${hearts(clamp(Math.round(d.happy/20),0,5))}</span></div>`).join('')||'<p class="ph-sub">Visit the pet shop to adopt a pet!</p>')+(S.pets.length?'<div class="row"><button class="btn sky vetgo" data-a="phapp:vet">🩺 Book the vet</button></div>':'');}}
-  openPanel(`<div class="phone" role="dialog" aria-label="Phone"><div class="ph-status"><span>${clockStr(S.time)}</span><span>${PH.app?"":"🪙 "+S.coins}</span></div><div class="ph-screen">${body}</div><button class="ph-home" data-a="close" aria-label="Close phone"></button></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;}});phClock();if(SOCAPP[PH.app])socAfter();
-  if(PH.app==='msg'&&PH.chat){const sc=document.querySelector('#card .ph-screen');if(sc){sc.scrollTop=sc.scrollHeight;const q=PH.jobs&&[...sc.querySelectorAll('.bub.them')].pop(),hd=sc.querySelector('.ph-hd');const l=q||[...sc.querySelectorAll('.bub')].pop();if(l){const t=l.getBoundingClientRect().top-sc.getBoundingClientRect().top-(hd?hd.offsetHeight:0)-6;if(q||t<0)sc.scrollTop+=t;}}}}   /* (run 4 finish: a newest message taller than the screen opens at its top: the thank-you photo's top was under the header on a sideways phone) */   /* (the job cards: from Rosie's question down, so on a short screen the first jobs are in view; run 4, stage 3) */
+    else if(a==='job'){const j=jobPhone();body=hd('Job')+`<div class="ph-job" style="display:contents">${j}</div>`;PH.jobH=j;}
+    else if(a==='furn'){body=hd('Furniture','shop')+furnPhone();setTimeout(thumbFill,0);}
+    else if(a==='msg'){const C=PH.chat&&CHATS[PH.chat];body=(C?`<div class="ph-hd"><button class="btn ph-back" data-a="chat:" aria-label="Back to chats">‹</button><h3 class="chh">${uiphChatFace(PH.chat).replace('class="uiav uiface"','class="uiav uiface uism"')}${C.h||C.n.split(' · ')[0]}</h3></div>`:hd('Messages'))+msgPhone();}
+    else if(a==='cal'){body=uiphLand()?uiphCalR():hd('Calendar')+uiphCal();}
+    else if(a==='skills'){body=uiphQTabs('skills')+Object.keys(SKILLS).map(k=>{const s=sk(k),K=SKILLS[k],need=xpNeed(s.lv),pct=s.lv>=MAXLV?100:Math.round(s.xp/need*100);
+      const top=s.lv>=MAXLV,c=UIPH_C[Object.keys(SKILLS).indexOf(k)%UIPH_C.length];return`<div class="qcard uisk"><span class="uiringw"><span class="uiring${top?' top':''}" style="--p:${top?100:Math.round(s.lv/MAXLV*100)};--c:${c}"><span><b>${s.lv}</b><i class="uilvt">Lv</i></span></span><small class="uixp">${top?'Max':s.xp+'/'+need}</small></span><div class="uisk-t"><div class="qt"><span class="uiskic" style="--c:${c}">${uiphSvg(UIPH_G[UIPH_SKG[k]])}</span>${K.n}</div></div></div>`;}).join('');}
+    else if(a==='vet'){body=uiphLand()?uiphPetR(1):hd('Vet')+vetPhone();}   /* 🩺 stage 2 (screens-vet-app) */
+    else{PH.app='pets';body=uiphLand()?uiphPetR(0):uiphPets();}}
+  const bo=(PH.app||'')!==(PH.lastA||'');PH.lastA=PH.app||'';const fr=(!phoneOpen()?' uifresh':'')+(PH.mirror&&PH.app==='me'?' uimir':'');if(PH.mirror&&PH.app!=='me')PH.mirror=0;   /* 🫧 a little bounce when an app opens (UI PHONE, 6 Dec) */
+  openPanel(`<div class="phone uiph${fr}${nightF(S.time)>.5?' uinight':''}" role="dialog" aria-label="Phone" style="${uiphCase()}"><div class="uiph-in"><div class="ph-status"><span>${clockStr(S.time)}</span><i class="uinotch"></i><span class="uistat"><span class="uibar">${uiphBar()}</span></span></div><div class="uibody">${uiphLand()&&UIPH_SPLIT[PH.app]?`<div class="uipane-l">${uiphLeft(UIPH_SPLIT[PH.app])}</div>`:''}<div class="ph-screen${PH.app?'':' uihs'}${bo?' uibo':''}${uiphLand()&&(PH.app==='mp'||(PH.app==='msg'&&!PH.chat))?' uipick'+(PH.app==='mp'?' uipickc':''):''}">${uiphLand()&&(PH.app==='mp'||(PH.app==='msg'&&!PH.chat))?'':body}</div></div><button class="ph-home" data-a="uihome" aria-label="${PH.app?'Home screen':'Close phone'}"></button></div></div>`,{cls:'phonecard',onClose:()=>{PH.app=null;PH.chat=null;PH.jobs=false;PH.mirror=0;}});phClock();if(SOCAPP[PH.app])socAfter();uiphNpcIn();uiphFit();{const ph=document.querySelector('#card .uiph');if(ph){uiphSwipe(ph);uiphLock(ph);}}
+  updPhoneBadge();if(PH.app==='msg'&&PH.chat){const sc=document.querySelector('#card .uibody .ph-screen');if(sc){sc.scrollTop=sc.scrollHeight;const q=PH.jobs&&[...sc.querySelectorAll('.bub.them')].pop(),hd=sc.querySelector(':scope>.ph-hd');const l=q||[...sc.querySelectorAll('.bub')].pop();if(l){const t=l.getBoundingClientRect().top-sc.getBoundingClientRect().top-(hd?hd.offsetHeight:0)-6;if(q||t<0)sc.scrollTop+=t-8;}uiphSnapAll(document.querySelector('#card .uiph'));}}}   /* (run 4 finish: a newest message taller than the screen opens at its top: the thank-you photo's top was under the header on a sideways phone) */   /* (the job cards: from Rosie's question down, so on a short screen the first jobs are in view; run 4, stage 3) */
 function jobPhoneLive(){if(PH.app!=='job'||!phoneOpen())return;const b=document.querySelector('#card .ph-job');if(!b)return;const j=jobPhone();if(j!==PH.jobH){PH.jobH=j;b.innerHTML=j;}}   /* an open Job card follows a new booking and the pizza clock; the screen keeps its scroll (hunt r18 C02) */
 ACT.phapp=a=>{PH.app=a||null;PH.chat=null;PH.jobs=false;renderPhone();};
 ACT.nav=id=>setNav(id);
@@ -493,12 +495,12 @@ ACT.mpgo=i=>{const a=MP.list[+i];if(!a)return;if(a.loc==='home'){goKnock(a.peer)
 ACT.mpvisit=i=>{const a=MP.list[+i];if(a)goKnock(a.peer);};
 ACT.mpsay=i=>{mpSay(+i);if(!PH.app)closePanel();};ACT.mpemo=i=>{mpSay(undefined,+i);if(!PH.app)closePanel();};
 ACT.qtab=t=>{PH.tab=t;renderPhone();};
-ACT.hsign=k=>{S.hard[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+hq(k).t+'! 🔥',2.6);change();renderPhone();};
+ACT.hsign=k=>{S.hard[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+hq(k).t+'!',2.6);change();renderPhone();};
 ACT.hget=k=>{const st=S.hard[k],H=hq(k);if(!st||st.s!=='ready'||!H)return;S.coins+=H.r;SFX.coin();SFX.yay();
   const lv=(st.lv|0)+1,N=hq(k,lv);if(N){S.hard[k]={s:'on',n:0,lv};setTimeout(()=>{SFX.pop();toast('🔥 New challenge: '+N.t+'! '+N.d,4.2);},800);}else st.s='done';
   updPhoneBadge();change();renderPhone();hardCheck();};
-ACT.qsign=k=>{const Q=getQ(k);if(!Q||!S.q.list.includes(k)){renderPhone();return;}   /* a card from yesterday: redraw today's list (hunt 11 C03) */S.q.st[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+Q.t+'! '+Q.i,2.6);change();renderPhone();};
-ACT.qget=k=>{const st=S.q.st[k],Q=getQ(k);if(!st||st.s!=='ready'||!Q)return;st.s='done';S.coins+=Q.r;SFX.coin();SFX.yay();
+ACT.qsign=k=>{const Q=getQ(k);if(!Q||!S.q.list.includes(k)){renderPhone();return;}   /* a card from yesterday: redraw today's list (hunt 11 C03) */S.q.st[k]={s:'on',n:0};SFX.pop();toast('Signed up: '+Q.t+'!',2.6);change();renderPhone();};
+ACT.qget=k=>{const st=S.q.st[k],Q=getQ(k);if(!st||st.s!=='ready'||!Q)return;st.s='done';S.coins+=Q.r;SFX.coin();SFX.yay();uiphThanks(k);
   const idx=S.q.list.indexOf(k),C=questCandidates(Math.random),hist=new Set(S.qhist||[]),base=(Q.steps?C.tricky:C.simple).filter(q=>!S.q.used.includes(q));
   const pool=base.filter(q=>!hist.has(q)).length?base.filter(q=>!hist.has(q)):base;
   if(idx>=0&&pool.length){const nk=pick(pool),N=getQ(nk);S.q.list[idx]=nk;S.q.used.push(nk);qHist([nk]);delete S.q.st[k];setTimeout(()=>toast('📱 New quest: '+N.t+' '+N.i,3),900);}
