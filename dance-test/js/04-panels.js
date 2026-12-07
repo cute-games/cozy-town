@@ -133,7 +133,7 @@ function renderAdopt(){const T=PET_TYPES[AD.type];
     <p class="note">Give your ${T.name} a name</p><input class="inp" id="petName" maxlength="14" value="${esc(AD.name)}" autocomplete="off">
     <div class="row"><button class="btn mint" data-a="adopt" ${S.coins<adoptCost(AD.type)||!shopOpen('pets')?'disabled':''}>💗 Adopt for ${adoptCost(AD.type)} 🪙</button></div>${S.coins<adoptCost(AD.type)?`<p class="note">You need ${adoptCost(AD.type)} 🪙. ${earnTip()}</p>`:''}`);}
 const adoptCost=t=>PET_TYPES[t]&&PET_TYPES[t].big?400:ADOPT_COST;   /* (economy-pfu-prices: monkey, seal, bear, snake 400) */
-ACT.acol=c=>{AD.name=($('petName').value||AD.name);AD.col=c;renderAdopt();};
+ACT.acol=c=>{const v=$('petName').value;AD.name=(v||AD.name);AD.col=c;renderAdopt();$('petName').value=v;};   /* (hunt r54 C01) a cleared name stays cleared; Adopt still falls back to the suggestion */
 /* 🐾 a spot in front of you, a little to the side, with room for a pet (not inside a pen or a shelf) */
 function petSpot(){const c=P.cy||0,ok=(q,x,z)=>{if(Math.hypot(q[0]-x,q[1]-z)>=.02)return false;if(!CUR.psh)return true;const h=psSupport(q[0]-CUR.ox,q[1]-CUR.oz,c);return h!==null&&Math.abs(h-c)<.3;};   /* (hunt r51 B01) Pet Shop: only a spot on your own floor, never over the atrium */
   for(const d of [1.7,1.4,1.1])for(const a of [.35,-.35,.7,-.7]){const x=P.x-Math.sin(P.yaw+a)*d,z=P.z-Math.cos(P.yaw+a)*d,q=collideXZ(x,z,.3,CUR);if(ok(q,x,z))return q;}

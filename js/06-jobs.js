@@ -327,7 +327,7 @@ function peekRoom(g,H){const z0=-(H.wallT||.04),W=3.4,Dp=3.0,Ht=2.6,zc=z0-Dp/2,b
   pl(W,Ht,wm,0,Ht/2,back);pl(Dp,Ht,wm,-W/2,Ht/2,zc,0,Math.PI/2);pl(Dp,Ht,wm,W/2,Ht/2,zc,0,-Math.PI/2);
   box(R,W,.12,.04,'#ffffff',0,0,back+.02,{ol:false});box(R,.04,.12,Dp,'#ffffff',-W/2+.02,0,zc,{ol:false});box(R,.04,.12,Dp,'#ffffff',W/2-.02,0,zc,{ol:false});
   cyl(R,.3,.22,.12,'#ffffff',0,Ht-.12,zc,{seg:14});sph(R,.16,null,0,Ht-.15,zc,{mat:GLOW,ol:false,ws:10,hs:8});
-  const F=(t,c,x,z,ry,sc)=>{const m=buildFurn(t,c);m.position.set(x,0,z);m.rotation.y=ry||0;if(sc)m.scale.setScalar(sc);R.add(m);};
+  const F=(t,c,x,z,ry,sc)=>{const m=buildFurn(t,c);m.traverse(o=>{if(o.userData.shade)tex.push(o.material);});m.position.set(x,0,z);m.rotation.y=ry||0;if(sc)m.scale.setScalar(sc);R.add(m);};   /* (hunt r54 A01) the lamp's own shade material is freed too */
   const pic=(x,y,c)=>{box(R,.9,.66,.05,'#a8714a',x,y,back+.03,{ol:.012});box(R,.76,.52,.02,c,x,y+.07,back+.06,{ol:false});sph(R,.09,'#ffd45c',x+.2,y+.42,back+.075,{ol:false,s:[1,1,.2]});box(R,.76,.16,.02,'#5fd4b0',x,y+.07,back+.07,{ol:false});};
   const sofaC=pk(['#ff9ec4','#7cc8ff','#b79cff','#5fd4b0','#ffb36b']);
   if(kind===0){F('sofa',sofaC,0,back+.5,0,.95);F('lamp',null,-1.3,back+.35);F('plant',null,1.3,back+.35);F('rug',pk(['#ff9ec4','#ffd45c','#7cc8ff']),0,zc+.2);pic(0,1.35,pk(['#ffe0f0','#d9f0ff','#fff3c4']));}

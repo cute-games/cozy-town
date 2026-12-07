@@ -640,3 +640,14 @@ Round 52 rechecks by Codex: B01, C01, C02, C03, A01 all fixed.
 | B01 friend's shoe outlines dip into the floor | yes (shoe sizes in `makePerson`) | 1 | FIXLIST (shared people model: whole-game pictures) |
 | A01 pizza doorstep materials not freed | yes: `toon()` makes new materials; only textures freed | 1 | FIXED: `endCut` disposes them |
 | Mafia tap mismatch (2/16 on sideways iPhone) | unclear | 1 | main chat |
+
+## Round 54 (handled 7 Dec ~15:3x Vilnius, stamp 2026120641)
+Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01).
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| C01 cleared Adopt name comes back at 20:00 | yes: `dayTick` kept `AD.name` when the box was empty | 1 | FIXED: the typed text (also empty) is put back after the redraw; same on colour pick |
+| C02 first claw card Play stays on after closing | yes: `clawOpen` never checked `shopOpen` | 1 | FIXED: Play off when closed; `dayTick` updates an open card |
+| B01 Salon waiting bench gives no Sit down | yes: built from boxes, never in `BENCHES` | 1 | FIXED: `benchReg` marker (2 seats, facing the room) |
+| A01 doorstep lamp shade material not freed | yes: `FURN.lamp` makes its own toon shade | 1 | FIXED: `peekRoom` collects `userData.shade` materials for `endCut` |
+| Mafia (2 games, 18/18 body taps) | no new finds | - | main chat |
+| stairs tops (shaft wall / window fill the top view) | known | 2 | main chat (claude/play-3) |

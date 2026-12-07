@@ -637,7 +637,7 @@ function clawOpen(){const K=clawK();if(!K||CUT||!S)return;SFX.talk();const empty
   openPanel(`<div class="hd"><h2>🕹️ Claw machine</h2><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
     ${shutNote('toys')}<p class="line">Catch a capsule and win a prize! 🎁 Every try is <b>${CLAW_COST} 🪙</b>.</p>
     <p class="note">First stop the claw left-right, then front-back, right above a capsule! Capsules have furniture, coins or a level-up inside. A <b>✨ gold capsule</b> has a golden treasure you can't buy anywhere, plus a level-up!</p>
-    <div class="row"><button class="btn butter" data-a="clawgo" ${empty||S.coins<CLAW_COST?'disabled':''}>🕹️ Play! (${CLAW_COST} 🪙)</button></div>${empty?clawEmptyNote:S.coins<CLAW_COST?'<p class="note">Not enough coins yet. '+earnTip()+'</p>':''}`);}
+    <div class="row"><button class="btn butter" data-a="clawgo" ${empty||S.coins<CLAW_COST||!shopOpen('toys')?'disabled':''}>🕹️ Play! (${CLAW_COST} 🪙)</button></div>${empty?clawEmptyNote:S.coins<CLAW_COST?'<p class="note">Not enough coins yet. '+earnTip()+'</p>':''}`);}
 function clawNew(K){K.x=K.rx;K.z=K.rz;K.y=K.ry;K.open=.1;clawPose(K);
   CUT={claw:1,t:0,st:0,shake:0,stage:'x',K,t0:performance.now(),hold:null,res:null};clawPanel();}
 ACT.clawgo=()=>{const K=clawK();if(!K||CUT||shutBuy('toys')||clawEmpty())return;if(S.coins<CLAW_COST){SFX.no();toast('Not enough coins! 🪙');return;}

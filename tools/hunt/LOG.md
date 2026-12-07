@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 15:5x Vilnius
+- Codex: round 54 done (4 small finds; round 53 fixes pass, lamp shade left); round 55 sent (Zoo, farm and stables, School and Library, Pet Shop and Pet Show).
+- Fixed: a cleared pet name stays cleared at closing; claw Play button goes off at 23:00; the Salon waiting bench can be sat on; pizza doorstep lamp freed from memory.
+- Triangles saved: none this pass (kit was running).
+- Open: friends' shoe outlines (fix list); stairs tops -> main chat. Fix list: 75 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120641; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 14:38 Vilnius
 - Codex: round 53 done (4 small finds; all 5 round 52 fixes pass); round 54 sent (Market, beach and bus, Toy Store and Salon, Café row).
 - Fixed: Nurse Penny keeps a booked player waiting while a friend's check-up runs over; pet name cursor stays in place at closing; pizza door rooms freed from memory.

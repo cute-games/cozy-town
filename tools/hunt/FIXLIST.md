@@ -297,3 +297,8 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r53 B01 a standing friend's shoe outlines dip 24-42 mm into the floor (dark tabs at the toes) | 1 | scuff | hunt loop | OPEN (`makePerson` shoes: people model = shared part, needs a whole-game picture pass) |
 | r53 Mafia: 2 of 16 body taps on sideways iPhone at (700,233) picked Pip, not Big Sal | 1 | not working | main chat | OPEN (claude/mafia-v3) |
 | r53 lag: Flower Shop stands 23.7k tris (+23.6k outline) in one view, 45 pots; Xmas Tree Gifts Side 479k (city 427k) | 1 | lag | hunt loop | OPEN |
+| r54 C01 Adopt name: a cleared name comes back at closing time (typing gives "MiloSnowy") | 1 | not working | hunt loop | DONE 2026120641 (`dayTick` and colour pick put the typed text back after `renderAdopt`; Adopt still falls back to the suggestion when empty) |
+| r54 C02 first claw card: Play stays on after 23:00 | 1 | not working | hunt loop | DONE 2026120641 (`clawOpen` checks `shopOpen('toys')`; `dayTick` updates an open card's Play) |
+| r54 B01 Hair Salon waiting bench: no Sit down | 1 | scuff | hunt loop | DONE 2026120641 (`buildSalon` registers it with `benchReg`: 2 seats) |
+| r54 A01 pizza doorstep lamp shade material never freed | 1 | lag | hunt loop | DONE 2026120641 (`peekRoom` puts `userData.shade` materials in `tex`) |
+| r54 lag: Market Street walk 452k tris (city batch ~453k); bus cabin from the park 444k | 1 | lag | hunt loop | OPEN (town batch cut needs a picture pass) |
