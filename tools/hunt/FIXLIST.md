@@ -302,3 +302,19 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r54 B01 Hair Salon waiting bench: no Sit down | 1 | scuff | hunt loop | DONE 2026120641 (`buildSalon` registers it with `benchReg`: 2 seats) |
 | r54 A01 pizza doorstep lamp shade material never freed | 1 | lag | hunt loop | DONE 2026120641 (`peekRoom` puts `userData.shade` materials in `tex`) |
 | r54 lag: Market Street walk 452k tris (city batch ~453k); bus cabin from the park 444k | 1 | lag | hunt loop | OPEN (town batch cut needs a picture pass) |
+| r55 C01 Pet Show: after your own show today, a friend's later show offers no Just watch (stage says See you next Saturday) | 2 | not working | hunt loop | DONE 2026120705 (`openShow` checks a friend's open show before `showDone`; `psJoinCard` lists no pets once your show is done) |
+| r55 C02 Adopt: a cleared name after a coat change submits the old typed name | 1 | not working | hunt loop | OPEN |
+| r55 B01 farm combine exhaust floats 0.63 m over the body from side/rear | 1 | scuff | hunt loop | OPEN |
+| r55 A01 Designer job: floor lamp shade material not freed on room switch | 1 | lag | hunt loop | OPEN |
+| r56 C01 darts board best score resets after reload | 1 | not working | main chat (darts) | OPEN |
+| r56 A01 Clothes Shop: 293 thumbnail geometries left after first open | 1 | lag | hunt loop | OPEN |
+| r56 B01 Clothes Shop glasses thumbnails cut at the edge | 1 | scuff | hunt loop | OPEN |
+| r57 C01 Bank calls a Market Sell-tab sale "My House" | 1 | not working | hunt loop | DONE 2026120705 (`ACT.fsell1` names it "Sold eggs" / "Sold milk"); claw win shown as "Toy Store" left as is |
+| r57 B01 claw: a slipped capsule stays inside its neighbour | 1 | scuff | hunt loop | OPEN |
+| r57 B02 Duck Dock sign board vanishes from the pier side | 1 | scuff | hunt loop | OPEN |
+| r58 C04 Vet app says "50 a visit" but charges 50 per pet | 2 | not working | hunt loop | DONE 2026120705 (Vet app and sideways header say "50 a pet") |
+| r58 C01 open phone: date widget weather badge stays "Sunny" in snow/rain (sideways iPhone) | 1 | not working | hunt loop | DONE 2026120705 (`phClock` swaps the `.uiwid .uiwx` badge too) |
+| r58 B01 a friend crossing the zebra can show inside a stopped car on the watcher's screen | 2 | scuff | hunt loop | OPEN (cars are per-screen; needs a shared traffic rule, multiplayer: bigger job, max effort) |
+| r58 C02 open phone keeps yesterday's steps after midnight | 1 | not working | hunt loop | OPEN |
+| r58 C03 Vet waiting benches: no Sit down | 1 | not working | hunt loop | DONE 2026120705 (`buildVet` registers both benches with `benchReg`: 2 seats each) |
+| r58 A01 traffic-light bulbs: 3 new materials per light (extra draws) | 1 | lag | hunt loop | DONE 2026120705 (3 shared bulb materials `TL_BULB`; same colours; bake merges them per chunk). Draw count before/after NOT MEASURED yet (kit running) |

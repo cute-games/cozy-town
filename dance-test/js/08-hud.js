@@ -768,7 +768,7 @@ function uiphLeft2(g){const cur=uiphPet();let h,k='';
   if(g==='cl'){const i0=wdIdx(),sel=PH.cd==null?i0:PH.cd,E=uiphEvents();k='uicd:'+sel;
     h=uiphHd('Calendar')+'<div class="uisec">'+uiphWeek()+'</div>'+'<div class="uicdl">'+WDAYS.map((w,i)=>uiphRow(`<span class="uiav sq uicdi${i===i0?' today':''}">${w.slice(0,2)}</span>`,w,i===i0?'Today':E.some(e=>e[0]===i)?E.filter(e=>e[0]===i).map(e=>e[3]).join(', '):'','','uicd:'+i)).join('')+'</div>';}
   else{k=cur?'uipet:'+cur.id:'';h=uiphHd(g==='vt'?'Vet':'Pets');
-    if(g==='vt')h+=`<div class="uivinfo2"><span>${uiphSvg(UIPH_G.clock)}${clockStr(VET.open)}–${clockStr(VET.close)}</span><span><span class="uicoin"></span>${VET.price} a visit</span></div>`;
+    if(g==='vt')h+=`<div class="uivinfo2"><span>${uiphSvg(UIPH_G.clock)}${clockStr(VET.open)}–${clockStr(VET.close)}</span><span><span class="uicoin"></span>${VET.price} a pet</span></div>`;
     else if(S.showWins)h+=uiphRow(uiphGlyph('trophy','#ffab2e'),'Pet Show',S.showWins+' win'+(S.showWins>1?'s':''),'','phapp:cal');
     h+=S.pets.map(d=>uiphRow(uiphPetAv(d,1),esc(d.name),g==='vt'?uiphPetSt(d):uiphKind(d),'','uipet:'+esc(String(d.id)))).join('');
     if(g==='pt'&&S.pets.length)h+=`<button class="btn vetgo uivet" data-a="phapp:vet"><span class="uiav sq" style="background:#ff7a7a">${uiphSvg(UIPH_G.vet)}</span>Book the vet<i>›</i></button>`;}

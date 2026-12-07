@@ -6,7 +6,7 @@
 - Kit fixes in the game: `rebuildPet` back (P15), sheep walk to the trough by their own time like the cows (P41).
 - Taken back (they broke approved kit lines; owner to decide, then re-apply): r30 B02 (town Pet Show rivals renamed away from your pets' names again, P41), r23 B04 presents solid + friends pushed out of them, r07 B04 Santa solid, r44 C03 lamp blockers only in October (P17 counts every town collider against the stage-3 build). Proposal: P17 leaves out holiday colliders (`HOL.cols`), old -> new, owner's OK.
 - Checks: no new fails vs main after those; P25 PASS (104% of live); P19 no GPU (main 2.4 fps, ours 2.5; town 481k -> 305k triangles). check_split PASS, home shop 12/12, darts 35/35, Mafia 29/29 (+29/29 as Mafia), ports probe 14/14.
-- Hunt loop: lock held by the main chat until the PR is merged; then the hunt branch restarts from the new main (note in `tools/hunt/LOG.md`).
+- Hunt loop: #103 merged; `claude/hunt-fixes` now = main e2bfbd1 + hunt fixes (merged, not reset: force push is refused here). 7 Dec ~20:4x Vilnius (stamp 2026120705): rounds 55-58 handled (Pet Show Just watch after your own show, Vet "50 a pet", phone weather badge, Vet benches seat 2, Market Sell-tab bank label, shared traffic-bulb materials). Open: r58 B01 friend inside a car (multiplayer), grade-1 rows on FIXLIST. Round 59 sent.
 
 ## 7 Dec 2026: four UI parts go live together (branch `claude/ui-live-1`, stamp 2026120701, backup `backup-2026-12-07` = main 522ce01)
 - Merged from main: `claude/play-3` de4bcb1 (Darts + Mafia, stairs with landings), `claude/ui-shops` d0818b6 (one shop frame for every town shop, `shopFrame` in 04-panels),

@@ -264,10 +264,10 @@ function psCardsDown(){for(const j of PSX.judges){j.up=0;j.card.visible=false;ps
 function psMine(){return S.pets.filter(d=>!d.stay&&PET_TYPES[d.type]).slice(0,3).map(d=>PET_ACTORS.find(p=>p.d===d)).filter(p=>p&&p.loc==='city'&&Math.hypot(p.x-P.x,p.z-P.z)<18);}
 function openShow(){if(!S)return;
   if(!isShowDay()){const n=daysToShow();SFX.talk();toast(`🏆 The Pet Show is every Saturday! Today is ${wdName()}, so it's in ${n} day${n>1?'s':''}. Get your pet ready!`,4.8);return;}
+  {const g=psOpenGather();if(g){psJoinCard(g);return;}}   /* a friend's show is open: join it or just watch, with or without a pet here (hunt r44 C02); also after your own show today (hunt r55 C01) */
   if(showDone()){toast(`🏆 You already did today's show! Come back next Saturday.`,4);return;}
   if(S.time<PS_ON){SFX.talk();toast(`🏆 The Pet Show starts at ${PS_ON}:00! The judges are on their way. Dress up your pet! 🎀`,4.6);return;}
   if(S.time>=PS_OFF){SFX.talk();toast(`🏆 Today's Pet Show is over (${clockStr(PS_ON)} to ${clockStr(PS_OFF)}). The next one is next Saturday!`,4.6);return;}
-  {const g=psOpenGather();if(g){psJoinCard(g);return;}}   /* a friend's show is open: join it or just watch, with or without a pet here (hunt r44 C02) */
   if(!S.pets.length){SFX.no();toast('You need a pet for the Pet Show! Adopt one at the 🐾 Pet Shop.',4);return;}
   const near=PET_ACTORS.filter(p=>p.loc==='city'&&Math.hypot(p.x-P.x,p.z-P.z)<18),here=near.filter(p=>!p.d.sick);   /* 🩺 no Pet Show while sick (stage 2) */
   if(!here.length){SFX.no();toast(near.length?`🩺 ${near[0].d.name} doesn't feel well. Get well at the vet first!`:'Bring a pet to the park! Tip: ⚙️ Settings → 🐾 Bring my pets to me',4.8);return;}
@@ -294,7 +294,7 @@ function psOpenGather(){if(!MP.peers||PSM.g||CUT)return null;const now=psSec();l
 function psStampMine(st){const g=PSM.g;if(!g){st.ps=null;return;}const d=g.p&&g.p.d;st.ps=d?[g.t0,g.jt,g.pi,g.sc.style,g.sc.happy,trKnown(d),g.gr||'']:[g.t0,g.jt,-1];}
 function psExtra(a,pr){const s=pr.ps;a.ps=Array.isArray(s)&&s.length>=3&&s.slice(0,3).every(Number.isFinite)&&s.length<=7?s.map((v,i)=>i===6?String(v||'').replace(/[^012]/g,'').slice(0,3):v):null;}
 function psHost(p){const t=Math.round(psSec());PSM.g={t0:t,jt:t,p,pi:psMine().indexOf(p),sc:psScore10(p.d,0),gr:''};if(PSM.g.pi<0){PSM.g=null;psStart(p);return;}SFX.yay();psWaitCard();}
-function psJoinCard(g){const sec=Math.max(0,Math.ceil(g.t0+PS_JOIN-psSec())),mine=psMine();PSM.card=g.t0;
+function psJoinCard(g){const sec=Math.max(0,Math.ceil(g.t0+PS_JOIN-psSec())),mine=showDone()?[]:psMine();PSM.card=g.t0;
   openPanel(`<div class="hd"><h2>🏆 ${esc(g.host.nm||'A friend')} entered the Pet Show!</h2><span class="psn">⏱️ <b id="psCnt">${sec}</b> s</span></div>
     <p class="note">Join with a pet that follows you, or just watch. The show starts when the time is up.</p>
     <div class="row">${mine.map((p,i)=>`<button class="btn ${p.d.sick?'white':'butter'}" data-a="psjoin:${i}"${p.d.sick?' disabled':''}>${PET_TYPES[petKind(p.d)].icon} ${esc(p.d.name)}${p.d.sick?' 🩺':''}</button>`).join('')}

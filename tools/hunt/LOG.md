@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 20:4x Vilnius
+- Codex: round 58 done (6 finds); round 59 sent (farm and stables, Pizzeria and pizza job, Toy Store and Pet Shop, home magazine and mirror).
+- Fixed (stamp 2026120705): Pet Show "Just watch" after your own show; Vet app says "50 a pet"; phone weather badge follows snow/rain; Vet waiting benches let you sit; Market sale named right in the Bank.
+- Triangles saved: none. Traffic-light bulbs share 3 materials (fewer draws, same look; Codex verifies).
+- Open: a friend crossing can show inside a car (multiplayer job); 10 small rows on the fix list; darts best score -> main chat.
+- PR: PRLINK
+
 ## Mon 7 Dec, 19:5x Vilnius (main chat: the hunt goes live)
 - The main chat merged this branch at **859a613** into main as PR #103 (`claude/hunt-live-1`, stamp 2026120704). PR #97 closed as superseded.
 - The main chat holds `tools/hunt/LOCK` until the owner merges #103. Lock-skip every pass until then. The main session releases the lock after the merge.

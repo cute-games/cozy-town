@@ -656,3 +656,20 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | ID | Real? | Grade | Done |
 | --- | --- | ---: | --- |
 | r42 B03 claw watcher sees a capsule lifted from an empty tray spot | yes: `clawWatch` added a moving copy, never took one out of the watcher's tray | 1 | FIXED: nearest tray capsule (same colour first) leaves while the friend holds one; back on a slip; on a win it goes and the tray refills to 14 |
+
+## Rounds 55-58 (7 Dec ~20:3x Vilnius, stamp 2026120705; first pass after #103 went live)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r55 C01 Pet Show Just watch after own show | yes: `openShow` returned on `showDone` before the friend's gather | 2 | FIXED |
+| r55 C02, B01, A01 | likely (not checked in code) | 1 | FIXLIST |
+| r56 C01 darts best | darts | 1 | main chat |
+| r56 A01, B01 | likely | 1 | FIXLIST |
+| r57 C01 Bank label for Market Sell tab | yes: `ACT.fsell1` set no `uiphWhy` | 1 | FIXED |
+| r57 B01, B02 | likely | 1 | FIXLIST |
+| r58 C04 Vet price text | yes: `vetCure` charges per pet | 2 | FIXED (text) |
+| r58 C01 weather badge | yes: `phClock` only swapped `.uiwxc` | 1 | FIXED |
+| r58 B01 friend inside a car | yes (cars per screen) | 2 | FIXLIST (multiplayer job) |
+| r58 C02 steps after midnight | likely | 1 | FIXLIST |
+| r58 C03 vet benches | yes: no `benchReg` | 1 | FIXED |
+| r58 A01 bulb materials | yes | 1 | FIXED (shared materials) |
+| Mafia (2 games, 17/17 body taps) | no new finds | - | main chat |
