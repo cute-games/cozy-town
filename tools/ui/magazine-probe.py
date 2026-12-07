@@ -104,11 +104,16 @@ async def main():
             r['paper']=await g.ev("""()=>{const b=$('mag'),m=magPages(),sizes=[],colors=[];for(const c of m.sec){const tile=b.querySelector('.mgTi[data-a="mgo:'+ (c.p>>1) +'"]');if(tile.style.getPropertyValue('--mark')!==magGroup(c.id)[1])colors.push(c.id);}
               for(const p of [0,...MAG_GROUPS.map(([, ,ids])=>m.sec.find(c=>ids.includes(c.id)).p>>1),m.P.length/2-1]){magGo(p);const q=b.getBoundingClientRect();sizes.push([q.x,q.y,q.width,q.height,parseFloat(b.style.getPropertyValue('--past')),parseFloat(b.style.getPropertyValue('--future'))]);}
               return {sizes,colors};}""")
-            r['edgeTabs']=await g.ev("""()=>{const out=[],m=magPages(),b=$('mag'),r=e=>e.getBoundingClientRect();
+            r['alignment']=await g.ev("""()=>{const m=magPages(),b=$('mag'),out=[];for(let p=0;p<m.P.length/2;p++){magGo(p);for(const t of b.querySelectorAll('.turn'))t.classList.remove('turn');
+              const pages=[...b.querySelectorAll('.mgSp>.mgPg:not([hidden])')],cards=pages.map(x=>[...x.querySelectorAll('.mgGrid>.mgCard')]),foot=pages.map(x=>x.querySelector('.mgFoot').getBoundingClientRect());const photo=b.querySelectorAll('.mgPanorama:not([hidden]),.mgSp>.mgPg:not([hidden]) .mgAd');
+              if(cards[0][0]&&cards[1][0]&&Math.abs(cards[0][0].getBoundingClientRect().top-cards[1][0].getBoundingClientRect().top)>.5)out.push([p,'cards']);
+              if(photo.length>1||foot.some(r=>r.height!==24)||cards.some((list,i)=>list.some(c=>c.getBoundingClientRect().bottom>foot[i].top+.5)))out.push([p,'photo or footer']);
+              }return out;}""")
+            r['edgeTabs']=await g.ev("""()=>{const out=[],m=magPages(),b=$('mag'),r=e=>e.getBoundingClientRect(),slots={};
               const cross=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
               for(const p of [0,1,...m.sec.map(s=>s.p>>1),m.P.length/2-1]){magGo(p);
                 const tabs=[...b.querySelectorAll('.mgEdgeTab')],arrows=[...b.querySelectorAll('.mgArr,.mgX,.mgContents')].map(r),page=r(b.querySelector('.mgSp'));if(tabs.length!==7||new Set(tabs.map(t=>t.style.getPropertyValue('--mark'))).size!==7)out.push([p,'groups']);if(arrows.some(a=>cross(a,page)))out.push([p,'page controls']);
-                for(const t of tabs){const q=r(t);if(q.width&&q.height&&(q.width<44||q.height<44||q.x<0||q.y<0||q.right>innerWidth||q.bottom>innerHeight||arrows.some(a=>cross(q,a))))out.push([p,t.getAttribute('aria-label'),'size or overlap']);
+                for(const t of tabs){const q=r(t);const id=t.getAttribute('aria-label');slots[id]??=q.y;if(q.y!==slots[id])out.push([p,id,'moving slot']);if(q.width&&q.height&&(q.width<44||q.height<46||q.x<0||q.y<0||q.right>innerWidth||q.bottom>innerHeight||arrows.some(a=>cross(q,a))))out.push([p,t.getAttribute('aria-label'),'size or overlap']);
                   if(t.textContent.trim()||((+t.dataset.p<=2*p)!==t.parentElement.classList.contains('l')))out.push([p,t.getAttribute('aria-label'),'text or wrong edge']);}
                 if(tabs.some(t=>+t.dataset.p<=2*p)&&p<m.P.length/2-1&&b.querySelectorAll('.mgEdgeTab[aria-current]').length!==1)out.push([p,'current']);
               }return out;}""")

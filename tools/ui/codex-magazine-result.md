@@ -1,16 +1,17 @@
 # Furniture magazine result
 
-Round 4 from `13a286dd`, build 2026120703. [Round 3 results](https://github.com/cute-games/cozy-town/blob/f8b79288de766303f75c52f15cf2a892e840ea8c/tools/ui/codex-magazine-result.md).
+Round 5 from `9d5acde1`, build 2026120703. [Round 4 results](https://github.com/cute-games/cozy-town/blob/0595a1955eb29dc9eaad3384722208ac496012fe/tools/ui/codex-magazine-result.md).
 
 | Item | Commit | Change |
 | --- | --- | --- |
-| 1 | `8f20944d` | One section-to-chapter table supplies the seven tab colours, the page bands and every Contents tile. |
-| 2 | `24dbea8b` | Inside the fixed book box, paper stacks trade 5 px per chapter between 2 and 37 px. The chapter bands are 24 px wide. |
-| 3 | `3faa4322` | Top-aligned detail, paint-pot price beside the swatches and an icon header with 64 px related pictures. |
-| 4 | `d71ca977` | Top-aligned two-item cards with a room picture below or on the facing page. The last Lamps spread includes both a detail view and the numbered room view. |
-| 5 | `a029e01b` | Full-height back cover with a centred house emblem and a visible spine. |
-| 6 | `051d33c4` | 16 px page numbers and Contents badges, plus bold phone section headings at 15 px or larger. |
-| 7 | `1a1db225` | A 5 px gap separates the book from the 44 px tabs. All seven fit on the left at the end. |
+| 1 | `9aaa5b72` | Both catalogue pages use the same heading slot and card rows. The right heading slot is blank. |
+| 2 | `31049e75` | One room picture per furniture spread shows all its furniture. Lamps keeps its numbered facing-page picture. |
+| 3 | `08f063dd` | The wordless closing spread has one continuous motif and a house mark. |
+| 4 | `b4a6fa60` | Seven fixed 46 px slots with 4 px gaps. Tabs touch the book and the current tab keeps its colour with a thick outline. |
+| 5 | `80d5168d` | The paper stacks progress from 4 to 24 px and back. Both are visible in dark mode. |
+| 6 | `26d7881c` | The picture index has seven chapter bands. The 14 px number badges sit below the icons. |
+| 7 | `032f7ee8` | Each page reserves a 24 px footer and the corner control sits above it. |
+| 8 | `2c99d0ca` | The detail photo and related items fill the available space. Sell uses a new icon, and the coin pill sits inside the fixed book edge. |
 
 ## Probe pictures
 
@@ -22,8 +23,8 @@ Round 4 from `13a286dd`, build 2026120703. [Round 3 results](https://github.com/
 
 ## Checks
 
-- On all three profiles, the book kept the same position and size through the chapter sweep. Every Contents colour matched its tab. The tab sweep reported zero placement or clearance problems.
-- The dark iPhone detail showed six 44 px swatches in one row. The swatch row measured 274 px and the action row measured 291 px. All three related thumbnails measured 64 × 64 px.
+- Chromium probes ran at 1180×820 iPad light, 844×390 iPhone dark and 1366×768 PC light. The sweep checked fixed tab slots, book bounds, alignment, room-picture count and page footers.
+- The dark iPhone fits six 44 px swatches in one row with 64 px related thumbnails.
 - Home Shop passed **12/12**, with 115 buyable pieces. The A3 lists matched exactly at 58 lists and 916 names.
 - N12 old-save furniture totals matched the base. N36 placed all 76 pieces and reported the same four existing ceiling-light height failures.
-- Joined size grew by 2,955 bytes. The build stamp, asset hashes and dance-test stayed unchanged.
+- Joined size grew by 3,428 bytes. The build stamp, asset hashes and dance-test stayed unchanged.
