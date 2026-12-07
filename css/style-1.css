@@ -3341,3 +3341,6 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
   .mgTabs.l .mgFar{order:-1}
   .mgFar i{display:block;width:11px;height:4px;border-radius:2px;box-shadow:0 0 0 1px #3d2c5e55}
 }
+.mag :is(.mgEdgeTab,.mgFar,.mgSwb,.mgBackC){box-sizing:border-box;min-width:44px;min-height:44px}
+.mag .mgDet .sHead .mgBackC{width:44px;height:44px;flex:0 0 44px}
+.mag .mgSwb:focus-visible,.mag .mgFar:focus-visible,.mag .mgEdgeTab:focus-visible{outline:2px solid #3d2c5e;outline-offset:1px}
