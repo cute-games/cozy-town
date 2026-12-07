@@ -1881,3 +1881,36 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph .uiwg2{margin:14px 0 auto}#card .uiph .uidock .ic{width:56px;height:56px}
 #card .uiph .uifindw{margin-top:8px}
 #card .uiph.uiland .vetslots{grid-template-columns:repeat(4,1fr)!important;gap:4px}#card .uiph.uiland .vetslots .btn{font-size:10px!important;padding:0 2px;height:40px!important;min-height:40px!important;letter-spacing:-.2px}
+/* UI PHONE round 12 */
+#card .uiph.uiland .uipane-l~.uicol>.ph-hd .ph-back{display:none}
+#card .uiph.uiland .ph-status{padding:0 46px}
+#card .uiph .ph-screen,#card .uiph .uipane-l{padding-bottom:40px;padding-right:14px}
+/* the lock screen: opaque, the clock below the camera, the colour to the bottom */
+#card .uiph .uilock{inset:0;height:100%;padding-top:64px;background:linear-gradient(170deg,#3a2d5e 0%,#7a4fd6 55%,#e45f9b 100%);animation:uilock2 1.3s ease-in forwards}#card .uiph.uiland .uilock{padding-top:34px}
+@keyframes uilock2{0%,60%{transform:none}100%{transform:translateY(-102%)}}
+/* the wallpaper only behind the home screen */
+#card .uiph .uiph-in{background:var(--uiS)}#card .uiph .uiph-in:has(.uihs){background:linear-gradient(var(--uiWp,transparent),var(--uiWp,transparent)),var(--uiS)}
+/* widgets: weather and steps */
+#card .uiph .uiwgs{display:flex;gap:8px;margin:14px 0 0}#card .uiph .uiwg2{margin:8px 0 auto}
+#card .uiph .uicardw{flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:18px;background:var(--uiR);color:var(--uiT);min-height:56px}
+#card .uiph .uicardw b{font-size:15px}#card .uiph .uiwxc svg{width:34px;height:34px;fill:currentColor;flex:none}
+#card .uiph .uistep .uiring{width:36px;height:36px}#card .uiph .uistep .uiring>span{width:28px;height:28px}#card .uiph .uistep .uiring>span svg{width:16px;height:16px;margin:0;fill:#2fd16b}
+#card .uiph.uishort .uiwgs,#card .uiph.uiland .uiwgs{display:none}
+/* person page: four equal buttons a row, one-word labels */
+#card .uiph .uiacts{grid-template-columns:repeat(var(--n,4),64px)!important;row-gap:12px}#card .uiph .uiact{white-space:nowrap}
+/* Town replies: fewer, smaller; the tray stands apart */
+#card .uiph .uitray{border-top:1px solid var(--uiL);padding-top:8px}#card .uiph .uisay{min-height:36px;font-size:12px}
+/* the bag: canvas weave, stitching, a front pocket */
+#card .uibag{margin-top:18px;--bagC:#c8743f;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 4px),var(--bagC);outline:2px dashed rgba(255,236,210,.45);outline-offset:-8px}
+:root[data-theme="dark"] #card .uibag{--bagC:#8f5232}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uibag{--bagC:#8f5232}}
+#card .uibag-pocket{display:block;height:26px;margin:10px 18px 0;border-radius:6px 6px 14px 14px;background:rgba(0,0,0,.12);box-shadow:inset 0 0 0 2px rgba(255,236,210,.25);outline:2px dashed rgba(255,236,210,.4);outline-offset:-6px}
+#card .uibag.uishort .uibag-pocket{height:14px;margin-top:6px}
+/* map: a crosshair for "me" */
+#card .uiph.uimap .mpb.me::before{width:20px;height:20px;border-radius:0;box-shadow:none;background:no-repeat center/20px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 2h2v3.1A7 7 0 0 1 18.9 11H22v2h-3.1A7 7 0 0 1 13 18.9V22h-2v-3.1A7 7 0 0 1 5.1 13H2v-2h3.1A7 7 0 0 1 11 5.1zm1 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z' fill='%233fa3e8'/%3E%3C/svg%3E")}
+/* vet: 3 across, quiet header chips; hair swatches centred, 5 across */
+#card .uiph.uiland .vetslots{grid-template-columns:repeat(3,1fr)!important}#card .uiph.uiland .vetslots .btn{font-size:11px!important}
+#card .uiph .ph-screen>.uichips .uichip{background:transparent;box-shadow:inset 0 0 0 1.5px var(--uiL)}
+#card .uiph .uiopts.uiswr:not(:has(.uiwp)){display:grid;grid-template-columns:repeat(5,44px);justify-content:center;gap:10px}
+#card .uiph.uiland .vetslots .btn{height:36px!important;min-height:36px!important}#card .uiph.uiland .vetslots{gap:3px}
+#card .uiph .ph-screen:has(.uimer.open){padding-bottom:min(65%,220px)}#card .uiph.uiland .ph-screen:has(.uimer.open){padding-bottom:40px}
+#card .uiph.uiland .uiacts{grid-template-columns:repeat(var(--n,4),50px)!important;gap:6px}#card .uiph.uiland .uiact{font-size:11px}#card .uiph.uiland .uiact span{width:42px;height:42px}
