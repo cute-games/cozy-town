@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 02:40 Vilnius
+- Codex: round 43 done (4 small finds, rechecks pass); round 44 sent (Vet clinic, Flower Shop and Flower Corner, club dance floor and Velvet Room, Cozy Park and Pet Show stage).
+- Fixed: ducks always swim to your bread when you feed from the pier; zip lines land with no jump forward; toy train no longer goes into your home wall.
+- Triangles saved: 3,600-5,600 in Pet Shop views (shelves and lamps off screen are skipped; looks the same).
+- Open: Pizzeria oven edge, claw watcher capsule, apartment draws (fix list); stairs tops -> main chat; your call: shop ceilings bright at night, friend sees empty classroom. Fix list: 54 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120629; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 01:52 Vilnius
 - Codex: round 42 done (5 finds, rechecks pass); round 43 sent (Zoo, toy train and Castle hill, Tree Park zip-lines and Duck Dock, your own house).
 - Fixed: far hills keep their winter snow (last pass's cut had made them darker); an old two-room Designer job can reach Room 2 again (new button in the decorating bar).
