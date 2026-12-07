@@ -326,7 +326,7 @@ function packMat(i){if(PKM[i])return PKM[i];const a=PACKM.m[i];let m;
     m=a.t==='b'?new THREE.MeshBasicMaterial(o):toon(o);}
   return PKM[i]=m;}
 function packT(o,t){if(!t)return;o.position.set(t[0],t[1],t[2]);if(t.length>3)o.rotation.set(t[3],t[4],t[5]);if(t.length>6)o.scale.set(t[6],t[7],t[8]);}
-function packBuild(key,txt){const R=PACKM.o[key];if(!R)return null;const L=[];PK_LO=/^nat\./.test(key)?3:/^(course\.|flag\.|farm\.(tractor|combine|windmill|eggs|bucket|milk))/.test(key)?2:/^(farm|fa|coach|rider)\./.test(key)?1:0;   /* txt: {pack sign text: the game's} (stage 5: the stage's banner says 🏆 Pet Show, the judges' plates their names) */
+function packBuild(key,txt,lo){const R=PACKM.o[key];if(!R)return null;const L=[];PK_LO=lo||/^nat\./.test(key)?3:/^(course\.|flag\.|farm\.(tractor|combine|windmill|eggs|bucket|milk))/.test(key)?2:/^(farm|fa|coach|rider)\./.test(key)?1:0;   /* txt: {pack sign text: the game's} (stage 5: the stage's banner says 🏆 Pet Show, the judges' plates their names) */
   const mk=nd=>{let o,kids=null,ex=null;
     if(nd[0]===2){const a=nd[2].slice();if(txt&&txt[a[0]]!=null)a[0]=Array.isArray(txt[a[0]])?txt[a[0]].shift():txt[a[0]];o=signPlane(...a);ex=nd[3];o.userData.nudge=1;}
     else if(nd[0]===0){o=new THREE.Mesh(packGeo(PACKM.g[nd[1]]),packMat(nd[2]));kids=nd[4]||null;ex=nd[5];}

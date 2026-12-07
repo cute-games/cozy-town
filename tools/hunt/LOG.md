@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 12:41 Vilnius
+- Codex: round 52 still working (Vet, School and Library, Zoo, Tree Park and Duck Dock); left alone.
+- Fixed: "Milk a cow" no longer says you milked a cow 7 m away (a cow right next to you, or you take the fresh pail).
+- Triangles saved: far farm animals 187k -> 64k (all far pieces; farm yard gate view 491k -> 327k); looks the same (helper 6/6).
+- Open: Mafia sleep screen lag and sheep tip, stairs tops -> main chat. Fix list: 79 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120638; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 11:50 Vilnius
 - Codex: round 51 done (4 finds; round 50 fixes pass, claw one partial); round 52 sent (Vet and pet yard, School and Library, Zoo, Tree Park and Duck Dock).
 - Fixed: a new pet in the Pet Shop lands on your own floor, not in the air over the middle; Adopt button goes off at closing time on an open card; claw retry goes off on an open card at 23:00; changing clothes no longer piles up old bodies in memory.

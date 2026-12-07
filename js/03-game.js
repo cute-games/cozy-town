@@ -2878,7 +2878,7 @@ const farmHash=(s)=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^
 const FA_SPD={cow:.45,sheep:.55,pig:.6,chicken:.8,horse:.8},FA_SND={cow:'moo',sheep:'baa',pig:'oink',chicken:'cluck',horse:'neigh'};
 function farmModel(key){const m=packBuild(key);if(!m)return null;const K=['b','neck','neckP','head','tail'],G=['legs','lower','fetl','arms'];for(const k of K)if(m[k])m[k].userData.keep=1;for(const k of G)if(m[k])for(const g of m[k])g.userData.keep=1;   /* (24 Nov: the horse's neck pivot and hooves move too) */
   bake(m.root,true);for(const k of K)if(m[k])bake(m[k],true,0,k==='neckP'?m.b:null);for(const k of G)if(m[k])for(const g of m[k])bake(g,true,0,k==='lower'||k==='fetl'?g.parent:null);return m;}   /* (the neck and lower leg pieces are baked in the frame they had before the joints: at rest the horse looks as before) */
-function farmFar(key){const m=packBuild(key);bake(m.root,true);return m.root;}   /* the far look (past 22 m): one baked piece per colour set, no moving parts (a few draws instead of ~24) */
+function farmFar(key){const m=packBuild(key,null,2);bake(m.root,true);return m.root;}   /* the far look (past 22 m): one baked piece per colour set, no moving parts (a few draws instead of ~24); (hunt lag 7 Dec: rounds with 60% of the segments, as the far farm machines) */
 /* (speed guard: the living things are made when you first come within 70 m of the farm, not while the game loads) */
 function farmLive(L){FARM.dyn=new THREE.Group();FARM.dyn.visible=false;FARM.q=()=>{FARM.q=null;FARM.lazy=!!PLAYING;const t0=performance.now();farmLiveBuild(L);FARM.msLive=Math.round(performance.now()-t0);};}
 function farmLiveAll(){if(FARM.q)FARM.q();}
@@ -3212,8 +3212,8 @@ const RIDER_SAY={cody:['Howdy, neighbour!','The trail is extra pretty today.','D
 /* ---- chores, feeding, petting ---- */
 function farmEggs(){S.farm=S.farm||{eggs:0,milk:0};if(S.farm.ed===S.day){toast('🥚 The hens need time. Come back tomorrow!',2.8);return;}S.farm.ed=S.day;S.farm.eggs=(S.farm.eggs|0)+1;SFX.cluck();change();toast('🥚 You collected a farm egg! Sell it at the Market for '+FARM_PAY+' 🪙.',3.2);}
 function farmMilk(){S.farm=S.farm||{eggs:0,milk:0};if(S.farm.md===S.day){toast('🥛 The cows were milked today. Come back tomorrow!',2.8);return;}S.farm.md=S.day;S.farm.milk=(S.farm.milk|0)+1;SFX.moo();change();
-  const c=FARM.an.filter(a=>a.type==='cow'&&!a.baby).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0],now=gameMs()/1000;if(c)c.act={mv:'cow.stand',t0:now,t1:now+5};
-  toast('🥛 You milked a cow! Sell the milk at the Market for '+FARM_PAY+' 🪙.',3.2);}
+  const c=FARM.an.filter(a=>a.type==='cow'&&!a.baby).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0],now=gameMs()/1000,near=c&&Math.hypot(c.x-P.x,c.z-P.z)<3.5;if(near)c.act={mv:'cow.stand',t0:now,t1:now+5};   /* (hunt r51 B02: only a cow right here plays along; else the pail of the morning milking) */
+  toast((near?'🥛 You milked a cow!':'🥛 You took the fresh pail of milk!')+' Sell the milk at the Market for '+FARM_PAY+' 🪙.',3.2);}
 const FEED_MV={cow:'farm.troughEat',sheep:'farm.troughEat',pig:'pig.bucketEat',chicken:'chicken.grainPeck'};
 const FEED_TYPES=['cow','pig','chicken'],FEED_R=[1.6,1.1,.9];
 function farmFeedWire(f){if(!Array.isArray(f)||f.length!==4)return;const [k,x,z,t]=f,old=FARM.feeds[k],now=gameMs();

@@ -613,3 +613,10 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r51 B02 milking prompt with the cow 7 m away | yes | 1 | FIXLIST |
 | r51 Mafia (2 games, 23/24 body taps) | no new finds | - | main chat |
 | r51 stairs tops | known | 2 | main chat (claude/play-3) |
+
+## Pass 7 Dec ~12:2x Vilnius (round 52 still working; fix list + lag, stamp 2026120638)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r51 B02 milking prompt with the cow 7 m away (fix list) | yes | 1 | FIXED (`farmMilk`: only a cow within 3.5 m plays along; else "You took the fresh pail of milk!") |
+| r51 lag: far sheep 11,460 + 10,224 tris each (`farmFar`) | yes | 1 (lag) | FIXED (far animals with 60% of the segments: all far pieces 187,254 -> 64,442 tris; helper: looks the same) |
+
