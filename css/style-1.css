@@ -3364,3 +3364,7 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
   .mgDet .sCols .mgCols:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-template-columns:repeat(4,44px)}
   .mgDet .sGoes{flex:1 1 44px;min-height:44px;height:auto!important;max-height:62px}
 }
+.mgGrid.mgLampFull{grid-template-rows:minmax(0,1fr)}
+.mgRoom.r-lamp .mgOb .mgNum{top:50%!important;left:50%!important;right:auto;transform:translate(-50%,-50%)!important;width:44px;height:44px;background:none;border:0;box-shadow:none}
+.mgRoom.r-lamp .mgOb .mgNum::after{display:none}
+.mgRoom.r-lamp .mgNum span{display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid #3d2c5e;font-size:14px}
