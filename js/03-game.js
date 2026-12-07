@@ -488,6 +488,8 @@ const PAIR=new Set(['fairy wings','bunny ears','cat ears','headphones','glasses'
 ['fries','noodles','dumplings','chocolate cookies','hot chocolate'].forEach(n=>SOME.add(n));   /* (run 4 finish: the recipes cooked in a quest: "Cook some chocolate cookies") */
 const aAn=n=>{const l=n.toLowerCase();return(PAIR.has(l)?'a pair of ':SOME.has(l)?'some ':/^[aeiou]/.test(l)?'an ':'a ')+l;};
 const onePl=K=>K.pl==='pumpkin'?'a pumpkin':K.pl;
+/* 🛍️ a spree's three things come from three different shops: each step names its own shop (ice cream: the Market or the Ice Cream Shop) */
+function spreeShops(ids){const S4=['icecream','bakery','cafe','market'],go=(j,used)=>{if(j===ids.length)return[];for(const s of S4)if(!used.includes(s)&&SHOPS[s].items.includes(ids[j])){const r=go(j+1,used.concat(s));if(r)return[s].concat(r);}return null;};return go(0,[])||[];}
 function shopOf(id){for(const k in SHOPS){const s=SHOPS[k];if((s.items||[]).includes(id)||(s.furn||[]).includes(id))return s.title;}return'shop';}
 function getQ(k){return QUESTS[k]||(k in QCACHE?QCACHE[k]:(QCACHE[k]=genQuest(k)));}
 function genQuest(k){try{const p=k.split(':'),kind=p[0],a=p[1];
@@ -508,7 +510,7 @@ function genQuest(k){try{const p=k.split(':'),kind=p[0],a=p[1];
     if(sub==='friend'){const f=FRIENDS.find(x=>x.id===arg);return{i:'💗',t:'A day with '+f.name,d:'Be a super friend!',r:45,steps:[{d:'Chat with '+f.name,ev:'chat:'+arg,n:1},{d:'Give '+f.name+' a present',ev:'gift:'+arg,n:1},{d:'Hang out with '+f.name,ev:'hang:'+arg,n:1}]};}
     if(sub==='grow'){const K=SEEDS[arg];return{i:K.i,t:'Grow '+onePl(K),d:'From a seed to a harvest!',r:50,steps:[{d:'Buy '+K.n.toLowerCase()+' seeds',ev:'buy:seed_'+arg,n:1},{d:'Plant them',ev:'plant:'+arg,n:1},{d:'Water your garden',ev:'waterplot',n:1},{d:'Pick your '+K.pl,ev:'harvest:'+arg,n:1}]};}
     if(sub==='tour'){const ids=arg.split('|');return{i:'🗺️',t:'Town tour',d:'Visit 3 places with your map',r:40,steps:ids.map(id=>{const pl=PLACES.find(x=>x.id===id);return{d:'Find '+theN(pl)+' '+pl.i,ev:'find:'+id,n:1};})};}
-    if(sub==='spree'){const ids=arg.split('|');return{i:'🛍️',t:'Shopping spree',d:'Buy 3 different treats',r:35,steps:ids.map((id,j)=>{const it=itemInfo(id);return{d:(ids.indexOf(id)<j?'Buy another '+it.n.toLowerCase():'Buy '+aAn(it.n))+' '+it.i+' at the '+shopOf(id),ev:'buy:'+id,n:1};})};}}   /* (6 Dec: a saved spree with the same thing twice, e.g. ice cream from the Market and the Ice Cream Shop, says "another" the second time) */
+    if(sub==='spree'){const ids=arg.split('|');return{i:'🛍️',t:'Shopping spree',d:'Buy 3 different treats',r:35,steps:ids.map((id,j)=>{const it=itemInfo(id),sk=spreeShops(ids)[j];return{d:(ids.indexOf(id)<j?'Buy another '+it.n.toLowerCase():'Buy '+aAn(it.n))+' '+it.i+' at the '+(sk?SHOPS[sk].title:shopOf(id)),ev:'buy:'+id,n:1};})};}}   /* (6 Dec: a saved spree with the same thing twice, e.g. ice cream from the Market and the Ice Cream Shop, says "another" the second time) */
   return null;}catch(e){return null;}}
 /* 🪙 a quest never costs much more than it pays: "Buy a …" only for everyday things (20 🪙 or less: food, pet food and toys), "Put a … in your
    house" only for furniture already waiting in 📦 My stuff. old = the way it was before (a saved game's first day after loading keeps exactly the
@@ -529,7 +531,7 @@ function questCandidates(r,old){const ok=k=>{const Q=getQ(k);return !!Q&&(!Q.nee
     ...FRIENDS.map(f=>'trk:friend:'+f.id),...seeds.map(s=>'trk:grow:'+s)];
   const pl=PLACES.filter(q=>!q.nq).map(q=>q.id),pk=a=>a[Math.floor(r()*a.length)];
   for(let i=0;i<8;i++){const a=[];while(a.length<3){const id=pk(pl);if(!a.includes(id))a.push(id);}tricky.push('trk:tour:'+a.join('|'));}
-  for(let i=0;i<6;i++){const sh=['market','cafe','bakery','icecream'].sort(()=>r()-.5).slice(0,3),got=[];for(const s of sh){let it=pk(SHOPS[s].items);if(got.includes(it)){const left=SHOPS[s].items.filter(x=>!got.includes(x));if(left.length)it=pk(left);}got.push(it);}tricky.push('trk:spree:'+got.join('|'));}   /* (new sprees: three different things; the seeded pick only changes when two shops gave the same thing) */
+  for(let i=0;i<6;i++){const sh=['market','cafe','bakery','icecream'].sort(()=>r()-.5).slice(0,3),got=[];for(const s of sh){let it=pk(SHOPS[s].items);if(got.includes(it)){const left=SHOPS[s].items.filter(x=>!got.includes(x));if(left.length)it=left[SHOPS[s].items.indexOf(it)%left.length];}got.push(it);}tricky.push('trk:spree:'+got.join('|'));}   /* (new sprees: three different things; the swap takes no extra seeded number, so every other quest of the day stays the same as before) */
   return{simple,tricky:tricky.filter(ok)};}
 function qHist(keys){S.qhist=(S.qhist||[]).concat(keys).slice(-260);}
 function qNewDay(old){let paid=0;if(S.q&&S.q.st)for(const k in S.q.st){const Q=getQ(k);if(S.q.st[k].s==='ready'&&Q)paid+=Q.r;}
@@ -912,11 +914,14 @@ if(!b)return;const now=gameMs();
 function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;   /* (UI PHONE, 6 Dec: chips, the pets as rows, no hint lines) */
   let h=`<div class="uivinfo2"><span>${uiphSvg(UIPH_G.clock)}${clockStr(VET.open)}–${clockStr(VET.close)}</span><span><span class="uicoin"></span>${VET.price} a visit</span></div>`
     +S.pets.map(d=>`<div class="uirow uipet${d.sick?' uisickr':''}" data-pet="${esc(String(d.id||''))}">${uiphPetAv(d,1)}<span class="uirow-t"><b>${esc(d.name)}</b><small><span class="uist${d.sick?' sick':''}" aria-label="${d.sick?'Sick':'Well'}">${d.sick?'!':'✓'}</span><span class="uistw${d.sick?' sick':''}">${d.sick?'Sick':'Healthy'}</span></small></span>${d.sick&&!b?'<button class="btn mint uivbk" data-a="uivbk">Book</button>':''}</div>`).join('');
-  if(b){const L=S.pets.filter(d=>b.ids.includes(d.id));return h+`<div class="qcard vetbk"><div class="qt">Your time: ${vetWhen(b.d,b.h)}</div><div class="qd">${L.map(d=>esc(d.name)).join(', ')}</div>
+  return h+vetTail();}
+/* the booked time, or the times to book while a pet is sick (the sideways phone shows it next to the pet) */
+function vetTail(){const sick=vetSick(),b=S.vet&&S.vet.bk;
+  if(b){const L=S.pets.filter(d=>b.ids.includes(d.id));return`<div class="qcard vetbk"><div class="qt">Your time: ${vetWhen(b.d,b.h)}</div><div class="qd">${L.map(d=>esc(d.name)).join(', ')}</div>
     <div class="row"><button class="btn white" data-a="vetx">Cancel</button></div></div>`;}
-  if(!sick.length)return h;   /* (owner 6 Dec: no sentence, every well pet has its green tick) */
-  return h+`<div class="uivslot"><div class="uisec">Book</div><div class="vetslots">${vetSlots().map(([day,hh],i)=>vetTaken(day,hh)?
-    `<button class="btn white" disabled>${vetWhen(day,hh)} · taken</button>`:`<button class="btn mint" data-a="vetbk:${day},${hh}">${wdName(day).slice(0,3)} ${clockStr(hh)}</button>`).join('')}</div></div>`;}
+  if(!sick.length)return'';   /* (owner 6 Dec: no sentence, every well pet has its green tick) */
+  return`<div class="uivslot"><div class="uisec">Book</div><div class="vetslots">${vetSlots().map(([day,hh],i)=>vetTaken(day,hh)?
+    `<button class="btn white" disabled>${vetWhen(day,hh)} · taken</button>`:`<button class="btn mint" data-a="vetbk:${day},${hh}">${msAt(day,hh)<=gameMs()?'Now':wdName(day).slice(0,3)+' '+clockStr(hh)}</button>`).join('')}</div></div>`;}
 function openVetBook(){PH.app='vet';PH.chat=null;PH.jobs=false;renderPhone();}   /* (Nurse Penny's desk opens the same screen: stage 4) */
 /* at the vet (stage 4 calls this): every sick pet with you is cured, mood normal; pay per pet, free if you can't pay. Gives the coins paid */
 function vetCure(list){const n=list.length,cost=S.coins>=VET.price*n?VET.price*n:0;uiphWhy('Vet');S.coins-=cost;for(const d of list){d.sick=0;d.sad=0;d.happy=40;}

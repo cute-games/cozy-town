@@ -91,8 +91,8 @@ function msgPhone(){const m=msgs(),c=PH.chat;
     return`<div class="chats">${uiphChat('phapp:gc',uiphTownFace(),'Town',gl?esc(gl.n+': '+gl.t):'',gl?socTime(gl.at):'',gn)}${socChats()}${Object.keys(CHATS).filter(k=>k==='ro'||m[k].length).map(k=>{const C=CHATS[k],L=m[k],last=L[L.length-1],n=C.h||C.n.split(' · ')[0];
       return uiphChat('chat:'+k,uiphChatFace(k),esc(n),last?esc((last.f==='me'?'You: ':'')+last.x):'',tm(last),m.u[k]|0);}).join('')}</div>`;}
   const C=CHATS[c],L=m[c];let h=`<div class="bubs">`;
-  h+=L.length?L.map(b=>`<div class="bub ${b.f==='me'?'me':'them'}${b.r?' r':''}">${b.t2?`<b>${esc(b.t2)}</b><br>`:''}${b.img?ptImg(b.img):''}${esc(b.x)}<span class="tm">${wdName(b.d).slice(0,3)} · ${clockStr(b.h)}</span></div>`).join(''):'';h+='</div>';
-  if(c==='ro'){if(PH.jobs)h+=`<div class="phjobs">${jobCards()}</div>`;h+=`<div class="uitray open"><button class="uisay" data-a="rjob">I want a new job</button><button class="uisay" data-a="rhi">Just saying hi!</button></div>`;}
+  h+=L.length?L.map(b=>`<div class="bub ${b.f==='me'?'me':'them'}${b.r?' r':''}">${b.t2?`<b>${esc(b.t2)}</b><br>`:''}${b.img?ptImg(b.img):''}${esc(b.x)}<span class="tm">${b.d===S.day?'':wdName(b.d).slice(0,3)+' · '}${clockStr(b.h)}</span></div>`).join(''):'';h+='</div>';
+  if(c==='ro'){if(PH.jobs)h+=`<div class="phjobs">${jobCards()}</div>`;h+=`<div class="uitray open"><button class="uisay" data-a="rjob">I want a new job</button>${L.some(b=>b.f==='me'&&b.d===S.day&&/^Just saying hi/.test(b.x))?'':'<button class="uisay" data-a="rhi">Just saying hi!</button>'}</div>`;}
   return h;}
 ACT.chat=c=>{PH.chat=c||null;PH.jobs=false;if(c){msgs().u[c]=0;updPhoneBadge();change();}if(c!=='ro')SFX.tap();renderPhone();};
 ACT.phchat=c=>{openPhone('msg',c);};
