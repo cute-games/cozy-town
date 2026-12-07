@@ -1914,3 +1914,35 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph.uiland .vetslots .btn{height:36px!important;min-height:36px!important}#card .uiph.uiland .vetslots{gap:3px}
 #card .uiph .ph-screen:has(.uimer.open){padding-bottom:min(65%,220px)}#card .uiph.uiland .ph-screen:has(.uimer.open){padding-bottom:40px}
 #card .uiph.uiland .uiacts{grid-template-columns:repeat(var(--n,4),50px)!important;gap:6px}#card .uiph.uiland .uiact{font-size:11px}#card .uiph.uiland .uiact span{width:42px;height:42px}
+/* UI PHONE round 13 */
+/* person page: a centred grid, three a row, never at the edges */
+#card .uiph .uiacts{grid-template-columns:repeat(3,64px)!important;justify-content:center;padding:0 12px;box-sizing:border-box}
+#card .uiph.uiland .uiacts{grid-template-columns:repeat(5,46px)!important;gap:4px!important;padding:0}#card .uiph.uiland .uiact span{width:40px;height:40px}#card .uiph.uiland .uiact{font-size:10px}
+#card .uiph.uiland .uipp .uiav.uibig{width:48px;height:48px}#card .uiph.uiland .uipp h4{font-size:15px}#card .uiph.uiland .uipp>small{font-size:11px}
+/* chats: a soft top edge so no half bubble shows */
+#card .uiph .ph-screen:has(>.bubs){-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px);mask-image:linear-gradient(to bottom,transparent 0,#000 14px)}
+/* the open row in the left pane */
+#card .uiph .uirow:has(>[aria-current]),#card .uiph .chat[aria-current]{box-shadow:inset 0 0 0 2px #7a4fd6;background:rgba(122,79,214,.18)}
+/* Me: the picture never squeezed */
+#card .uiph .uime{flex:none}#card .uiph .uimepic{flex:none;aspect-ratio:1}
+/* map: a real gutter */
+#card .uiph.uimap .mp-list{padding-right:12px!important;box-sizing:border-box}
+/* quests: cards of one height, Sign up in one place, task lines indented the same */
+#card .uiph .qcard{display:flex;flex-direction:column}#card .uiph .qcard .qfoot{margin-top:auto}#card .uiph.uiland .ph-screen{align-items:stretch}
+#card .uiph .qsteps li{display:flex;gap:6px;align-items:flex-start}#card .uiph .qsteps li i{flex:none;width:12px}
+/* hair: six then five, centred */
+#card .uiph .uiopts.uiswr:not(:has(.uiwp)){display:flex;flex-wrap:wrap;justify-content:center;max-width:calc(6*44px + 5*10px);margin:0 auto}
+/* the weather word only once: under the date only when the cards are hidden */
+#card .uiph .uiwid .uiwx{display:none}#card .uiph.uishort .uiwid .uiwx,#card .uiph.uiland .uiwid .uiwx{display:inline-flex}
+#card .uiph .uistep small{font-size:11px;font-weight:700;color:var(--uiM)}
+/* pets widget */
+#card .uiph .uipetw{justify-content:space-around;border:0;font:inherit;cursor:pointer}#card .uiph .uipw{display:flex;flex-direction:column;align-items:center;gap:3px}#card .uiph .uipw svg{width:34px;height:34px}
+#card .uiph .uipw i{display:block;width:30px;height:4px;border-radius:2px;background:linear-gradient(90deg,#ff7aa8 var(--h),var(--uiL) var(--h))}
+/* bank: a coin jar */
+#card .uiph .uijar{display:grid;place-items:center;margin:18px 0}#card .uiph .uijar svg{width:90px;height:90px;fill:#ffc83d;opacity:.85}
+/* the call on a sideways phone: one centred block */
+#card .uiph.uiland .uicall{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding-top:0}
+#card .uiph.uiland .uicall .uiav.uibig{width:48px;height:48px}#card .uiph.uiland .uicall h4{font-size:15px}#card .uiph.uiland .uicline{font-size:11px;margin:2px 0;padding:4px 10px}#card .uiph.uiland .uicbtn{gap:22px;margin-top:2px}
+#card .uiph.uiland .uicbtn .uiact span,#card .uiph.uiland .uiendb .uiend{width:40px;height:40px}
+/* vet labels with the day */
+#card .uiph .vetslots .btn{font-size:12px}#card .uiph.uiland .vetslots .btn{font-size:10px!important}

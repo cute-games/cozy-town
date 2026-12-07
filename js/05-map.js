@@ -292,7 +292,7 @@ function mapDraw(force){const cv=$('mapc');if(!MAPV.on)return;if(!cv){mapOff();r
     if(bx<-120*dpr||bx>W+120*dpr||by<-60*dpr||by>H+60*dpr)continue;const o={it,bx,by,R,b:[bx-R,by-R,bx+R,by+R],l:null};
     if(it.lab){const [lx,ly,tw,th]=it.lab,r=[bx+lx*dpr,by+ly*dpr,bx+(lx+tw)*dpr,by+(ly+th)*dpr];
       const pad=3*dpr,a=[r[0]-pad,r[1]-pad,r[2]+pad,r[3]+pad];
-      if(inC(a)&&!mapOverlap(a,meB)){o.l=r;it.showLab=true;}}
+      if(inC(a)&&!mapOverlap(a,meB)&&(!document.querySelector('#card .uimap')||it.sel||it.me)){o.l=r;it.showLab=true;}}   /* (the phone's small map: names only for the picked place and home) */
     vis.push(o);}
   const fl=[];for(const f of mapFriends()){const [fx,fy]=S2(f.x,f.z),r=(f.on?8:6.5)*dpr;if(fx>=-50&&fx<=W+50&&fy>=-50&&fy<=H+50)fl.push([f,fx,fy,r,[fx-r,fy-r,fx+r,fy+r]]);}
   const name=o=>{const it=o.it,Y=(o.l[1]+o.l[3])/2;x.font=`800 ${it.lab[4]*dpr}px ${FONT}`;x.textAlign='left';x.lineWidth=4.5*dpr;x.strokeStyle=P2.halo;x.strokeText(it.n,o.l[0],Y);x.fillStyle=it.sel?(dark?'#ffb3cf':'#d6286a'):P2.txt;x.fillText(it.n,o.l[0],Y);x.textAlign='center';};

@@ -537,7 +537,7 @@ function uiphHome(){const d=realDate(),q=readyCount(),
     <div class="apps uiapps">${uiphApp('bank','phapp:bank','Bank','linear-gradient(150deg,#4f8cff,#2c5bd6)')}${uiphApp('shop','phapp:shop','Shop','linear-gradient(150deg,#ffb36b,#ff7f50)')}${uiphApp('cal','phapp:cal','Calendar','#ffffff','',cal)}
     ${uiphApp('pets','phapp:pets','Pets','linear-gradient(150deg,#6fdcb0,#2fb88a)')}${uiphApp('vet','phapp:vet','Vet','linear-gradient(150deg,#ff8f8f,#e8475f)',sick||'')}${uiphApp('me','phapp:me','Me','linear-gradient(150deg,#ff9ec4,#e45f9b)')}
     ${uiphApp('quest','phapp:quest','Quests','linear-gradient(150deg,#ffd45c,#ffab2e)',q||'')}${uiphApp('job','phapp:job','Job','linear-gradient(150deg,#a98bff,#7a4fd6)',job?'!':'')}</div>
-    ${(()=>{const i0=wdIdx(),E=uiphEvents(),e=E.find(x=>x[0]===i0)||E.find(x=>x[0]!=='all')||E[0];return`<div class="uiwgs">${uiphWxCard()}${uiphStepCard()}</div>`+(e?`<button class="uiwg uiwg2" data-a="phapp:cal"><span class="uiav sq" style="background:${e[1]}">${uiphSvg(UIPH_G[e[2]])}</span><span class="uirow-t"><b>${e[3]}</b><small>${e[4]}</small></span></button>`:'');})()}
+    ${(()=>{const i0=wdIdx(),E=uiphEvents(),e=E.find(x=>x[0]===i0)||E.find(x=>x[0]!=='all')||E[0];return`<div class="uiwgs">${uiphWxCard()}${uiphStepCard()}</div><div class="uiwgs">${uiphPetsCard()}</div>`+(e?`<button class="uiwg uiwg2" data-a="phapp:cal"><span class="uiav sq" style="background:${e[1]}">${uiphSvg(UIPH_G[e[2]])}</span><span class="uirow-t"><b>${e[3]}</b><small>${e[4]}</small></span></button>`:'');})()}
     <div class="uidock">${uiphApp('ct','phapp:mp','Contacts','linear-gradient(150deg,#a9b4c8,#76819a)',socAskN()||(PH.newPeer|0)||'')}${uiphApp('msg','phapp:msg','Messages','linear-gradient(150deg,#5fe08a,#25b858)',(msgUnread()+(SET.wchat===false||!socOn()?0:socNewLines()))||'')}${uiphApp('map','phapp:map','Map','linear-gradient(150deg,#8fd6ff,#3fa3e8)')}</div>`;}
 /* the phone keeps one shape: 300 x 620 design pixels, zoomed to fit the screen (never more than 1.3x) */
 /* (critic 6 Dec: on a sideways iPhone the text was 7-8 px) never below 0.92: a short screen gets a phone as tall as the screen, a bit shorter in itself, same layout */
@@ -607,7 +607,7 @@ ACT.uicallx=()=>{clearInterval(UIPH_CT);const id=PH.call&&PH.call.id;PH.call=nul
 ACT.uifind=id=>{const f=FRIEND_ACTORS.find(a=>a.d.id===id),F=FRIENDS.find(x=>x.id===id);if(!f||!F||f.mode==='away'){SFX.no();toast('😴 '+(F?F.name:'')+' is sleeping now.',3.2);return;}setNavTo({id,n:F.name,i:'📍',nt:1,door:[f.x,f.z],actor:f});};
 function uiphBank(){const now=S.day*24+S.time,L=(Array.isArray(S.bank)?S.bank:[]).filter(e=>e.d*24+e.h<=now+.01).sort((a,b)=>(b.d*24+b.h)-(a.d*24+a.h)).slice(0,14);
   return uiphHd('Bank')+`<div class="uicard"><span class="uicard-l">Cozy Bank</span><b class="uicard-b">${uiphCoin(S.coins.toLocaleString('en'))}</b><span class="uicard-n">${esc(S.name||'')}</span></div>`
-    +(L.length?'<div class="uisec"></div>'+L.map(e=>`<div class="uibk"><span><b>${esc(e.w||'Cozy Town')}</b><small>${e.d===S.day?'':wdName(e.d).slice(0,3)+' '}${clockStr(e.h)}</small></span><b class="${e.v>0?'in':'out'}">${e.v>0?'+':'−'}${uiphCoin(Math.abs(e.v))}</b></div>`).join(''):'');}
+    +(!L.length?`<div class="uijar">${uiphSvg('<path d="M8 2h8v2.5h-1V6c3 1.2 5 4 5 7.5V18a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-4.5C4 10 6 7.2 9 6V4.5H8z"/>')}</div>`:'')+(L.length?'<div class="uisec"></div>'+L.map(e=>`<div class="uibk"><span><b>${esc(e.w||'Cozy Town')}</b><small>${e.d===S.day?'':wdName(e.d).slice(0,3)+' '}${clockStr(e.h)}</small></span><b class="${e.v>0?'in':'out'}">${e.v>0?'+':'−'}${uiphCoin(Math.abs(e.v))}</b></div>`).join(''):'');}
 /* 🏦 every change of your coins goes in the bank's list (S.bank: new, optional; old saves start an empty list). Looked at with the HUD, so many small changes in one place at one time are one line */
 let UIPH_LC=null;
 let UIPH_WHY=null;function uiphWhy(t){UIPH_WHY={t,at:performance.now()};}   /* where coins come from or go to (the bank's list) */
@@ -730,7 +730,9 @@ const uiphMapKeep=it=>!document.querySelector('#card .uimap')||MAPV.s>=4||UIPH_K
 
 /* 🧭 the sideways phone: Contacts and Messages show their list on the left and the open person or chat on the right */
 const UIPH_SPLIT={mp:'ct',pp:'ct',fc:'ct',blk:'ct',nb:'ct',msg:'ms',gc:'ms',sms:'ms'};
-function uiphLeft(g){if(g==='ct')return uiphHd('Contacts')+mpPhone();const c=PH.chat;PH.chat=null;const h=uiphHd('Messages')+msgPhone();PH.chat=c;return h;}
+function uiphLeft(g){let h;if(g==='ct'){h=uiphHd('Contacts')+mpPhone();if(!h.includes('uipp:n'))h+=uiphNpcs();}else{const c=PH.chat;PH.chat=null;h=uiphHd('Messages')+msgPhone();PH.chat=c;}
+  const k=PH.app==='pp'?'uipp:'+PH.pp:PH.app==='nb'?'uipp:n'+PH.nb:PH.app==='sms'||PH.app==='fc'?(g==='ct'?'uipp:f'+PH.fc:'sms:'+PH.fc):PH.app==='gc'?'phapp:gc':PH.chat?'chat:'+PH.chat:'';
+  return k?h.split(`data-a="${k}"`).join(`data-a="${k}" aria-current="true"`):h;}   /* the open person or chat is marked in the list */
 /* 💼 no job yet: the jobs you can pick, with what they pay; a tap asks Rosie for it */
 function uiphJobs(){const pay={delivery:()=>dlPay()+' 🪙',designer:()=>DS_PAY(0)+'–'+DS_PAY(3)+' 🪙',teacher:()=>TC_PAY(1)+'–'+TC_PAY(3)+' 🪙',hair:()=>HS_PAY[1]+'–'+HS_PAY[5]+' 🪙',photo:()=>PT_PAY[1]+'–'+PT_PAY[5]+' 🪙'},G={delivery:'pizza',designer:'palette',teacher:'book',hair:'scissors',photo:'camera'},C={delivery:'#ff7a4f',designer:'#b56bff',teacher:'#4f8cff',hair:'#e45f9b',photo:'#2fb88a'};
   return Object.keys(JOBS).filter(k=>!JOBS[k].soon).map(k=>{let p='';try{p=pay[k]?pay[k]().replace(' 🪙',''):'';}catch(e){}return uiphRow(uiphGlyph(G[k]||'job',C[k]||'#7a4fd6'),esc(JOBS[k].n),p?`${uiphCoin(p)}`:'','','uijob:'+k);}).join('');}
@@ -747,7 +749,8 @@ function uiphThumb(sc){if(!sc)return;let th=sc.parentNode.querySelector(':scope>
 function uiphSnap(el,again,sc0,sel){const sc=sc0!==undefined?sc0:el&&el.querySelector('.uibody .ph-screen');if(!sc||sc.classList.contains('uihs')||sc.classList.contains('socsc')||sc.querySelector('.uicall')||(uiphLand()&&sc.querySelector('.uivslot')))return;
   const col=getComputedStyle(sc.parentNode).flexDirection==='column',hp=col?'flex':'alignSelf',hv=col?'none':'flex-start';sc.style.flex='';sc.style.alignSelf='';sc.style.height='';
   if(sc.scrollHeight-sc.clientHeight<8)return;let R=sc.getBoundingClientRect();const z=R.height/sc.clientHeight||1;
-  if(sc.scrollTop>2){const tops=[...sc.querySelectorAll(sel||'.qcard,.uirow,.chat,.uibk,.grid>.it,.uicard,.uisec,.place,.uislot,.bub')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>1&&r.top<R.top-1&&r.bottom>R.top+1);if(tops.length){sc.scrollTop+=(Math.max(...tops.map(r=>r.bottom))-R.top)/z+2;R=sc.getBoundingClientRect();}}   /* no sliver at the top either */
+  {const lc=[...sc.children].filter(c=>c.getBoundingClientRect().height>1).pop();if(lc&&sc.scrollTop<2&&lc.getBoundingClientRect().bottom<=R.bottom+1)return;}   /* (only the bottom padding is below: nothing to trim) */
+  if(sc.scrollTop>2){const tops=[...sc.querySelectorAll(sel||'.qcard,.uirow,.chat,.uibk,.grid>.it,.uicard,.uisec,.place,.uislot,.bub')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>1&&r.top<R.top-1&&r.bottom>R.top+1);if(tops.length){const st=sc.scrollTop,mx=sc.scrollHeight-sc.clientHeight;sc.scrollTop+=(Math.max(...tops.map(r=>r.bottom))-R.top)/z+2;if(sc.scrollTop>=mx-1&&st>=mx-1)sc.scrollTop=st-(R.top-Math.min(...tops.map(r=>r.top)))/z;R=sc.getBoundingClientRect();}}   /* (at the end of the list: scroll up to show the cut item whole) */   /* no sliver at the top either */
   const it=[...sc.querySelectorAll(sel||'.qcard,.uirow,.chat,.uibk,.grid>.it,.ph-row,.uivet,.vetslots>.btn,.uicard,.uijob-b,.uiopts>*,.uisec,.uichips,.bub')].map(e=>{const r=e.getBoundingClientRect();return{t:r.top,b:r.bottom,sec:e.classList.contains('uisec')};}).filter(q=>q.b-q.t>1);
   const ok=B=>!it.some(q=>q.t<B-1&&q.b>B+1);let B=R.bottom;   /* the lowest line no item crosses: the list ends there, on whole items */
   if(!ok(B)){const cs=it.map(q=>q.t).filter(y=>y<R.bottom&&y>R.top+40*z).sort((a,b)=>b-a);B=null;for(const y of cs)if(ok(y)){B=y;break;}if(B==null)return;}
@@ -774,7 +777,7 @@ function uiphLock(el){if(!el||PH.app||el.classList.contains('uimir')||!el.classL
   const sc=el.querySelector('.uiph-in');if(sc)sc.appendChild(d);setTimeout(()=>d.remove(),1300);}
 
 /* 💌 wildcard (round 11): Rosie texts you after you finish a quest (her line picked from the quest and the day, never Math.random) */
-const UIPH_THX=["Yay, you did it! 🎉","Wow, so fast! You're amazing!","I knew you could do it! 💗","That was the best! Let's do another one!","High five! ✋"];
+const UIPH_THX=["Yay, you did it!","Wow, so fast! You're amazing!","I knew you could do it!","That was the best! Let's do another one!","High five!"];
 function uiphThanks(k){if(!S||!S.intro)return;setTimeout(()=>{if(PLAYING)addMsg('ro','ro',UIPH_THX[hashStr(String(k)+':'+S.day)%UIPH_THX.length]);},1800);}
 
 /* 🌦️ the weather as a widget card (round 12) */
@@ -783,9 +786,12 @@ function uiphWxCard(){const w=uiphWx().match(/uiwx-(\w+)">(<svg[\s\S]*?<\/svg>)<
 let UIPH_SP=null;
 setInterval(()=>{if(!S||!PLAYING||!P||CUT){UIPH_SP=null;return;}const p=[P.x,P.z];if(UIPH_SP&&!P.sit&&!P.ride){const d=Math.hypot(p[0]-UIPH_SP[0],p[1]-UIPH_SP[1]);if(d>.05&&d<6){const s=S.steps&&S.steps.d===S.day?S.steps:(S.steps={d:S.day,n:0});s.n+=d/.7;}}UIPH_SP=p;},500);
 function uiphStepCard(){const n=S.steps&&S.steps.d===S.day?Math.floor(S.steps.n):0,g=Math.min(1,n/3000);
-  return`<div class="uicardw uistep"><span class="uiring" style="--p:${Math.round(g*100)};--c:#2fd16b"><span>${uiphSvg('<path d="M8.5 3c1.7 0 2.8 2 2.8 4.3 0 2-1 3.2-1 4.7v1.5H6.6v-1.4C6.6 10.4 5.6 9.4 5.6 7 5.6 4.8 6.8 3 8.5 3zM6.7 14.8h3.6v1.4a1.8 1.8 0 0 1-3.6 0zM15.5 7c1.7 0 2.9 1.8 2.9 4 0 2.4-1 3.4-1 5.1v1.4h-3.6V16c0-1.5-1-2.7-1-4.7C12.8 9 13.8 7 15.5 7zm-1.8 11.8h3.6v1.4a1.8 1.8 0 0 1-3.6 0z"/>')}</span></span><b>${n.toLocaleString('en')}</b></div>`;}
+  return`<div class="uicardw uistep"><span class="uiring" style="--p:${Math.round(g*100)};--c:#2fd16b"><span>${uiphSvg('<path d="M8.5 3c1.7 0 2.8 2 2.8 4.3 0 2-1 3.2-1 4.7v1.5H6.6v-1.4C6.6 10.4 5.6 9.4 5.6 7 5.6 4.8 6.8 3 8.5 3zM6.7 14.8h3.6v1.4a1.8 1.8 0 0 1-3.6 0zM15.5 7c1.7 0 2.9 1.8 2.9 4 0 2.4-1 3.4-1 5.1v1.4h-3.6V16c0-1.5-1-2.7-1-4.7C12.8 9 13.8 7 15.5 7zm-1.8 11.8h3.6v1.4a1.8 1.8 0 0 1-3.6 0z"/>')}</span></span><b>${n.toLocaleString('en')}<small> steps</small></b></div>`;}
 
 /* the sideways phone's right pane starts with something in it: Contacts opens the first person, Messages the newest chat */
 function uiphPaneFirst(){if(!uiphLand()||PH.shopIn)return;
   if(PH.app==='mp'){const L=[...MP.peers.values()],F=FRIENDS.find(f=>frSt(f.id).met);if(L.length){PH.app='pp';PH.pp='p'+L[0].peer;}else if(F){PH.app='pp';PH.pp='n'+F.id;}}
   else if(PH.app==='msg'&&!PH.chat){const m=msgs();let best=null,bt=-1;for(const k of Object.keys(CHATS)){const l=m[k][m[k].length-1];if(l){const t=(l.d||0)*24+(l.h||0);if(t>bt){bt=t;best=k;}}}if(best){PH.chat=best;m.u[best]=0;updPhoneBadge();}}}
+
+/* 🐾 wildcard (round 13): a pets widget on the home screen, each pet's face with its mood as a little bar */
+function uiphPetsCard(){if(!S.pets.length)return'';return`<button class="uicardw uipetw" data-a="phapp:pets">${S.pets.slice(0,4).map(d=>`<span class="uipw">${uiphPetFace(d)}<i style="--h:${clamp(Math.round(d.happy),0,100)}%"></i></span>`).join('')}</button>`;}
