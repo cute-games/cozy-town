@@ -474,7 +474,7 @@ function magPages(){const P=[{k:'inside'},{k:'cover'},{k:'toc',h:0},{k:'toc',h:1
   sec.push({id:'board',nm:'My board',p:P.length});P.push({k:'board'},{k:'pinned'});sec.push({id:'poster',nm:'Poster',p:P.length});P.push({k:'poster',h:0},{k:'poster',h:1});sec.push({id:'spot',nm:'Spot it',p:P.length});P.push({k:'spot',h:0},{k:'spot',h:1});add('mine','In storage',S.home.store.map((it,i)=>({it,i})),'mine');if(P.length%2)P.push({k:'ad',sc:null});P.push({k:'end'},{k:'back'});
   const scOf=q=>q.k==='buy'?q.L.map(t=>[t,shopCol(t)]):q.k==='new'?q.L.filter(x=>x.it.kind==='furn').map(x=>[x.it.k,x.it.c]):q.k==='mine'?q.L.map(({it})=>[furnOf(it),it.sh?null:it.c]).filter(x=>FURN[x[0]]):null;   /* a photo shows only pieces from its own spread, numbered like their cards */
   for(let i=0;i<P.length;i+=2){const a=P[i],b=P[i+1];for(const q of [a,b])if(q?.L)q.sc=scOf(q);
-    if(b&&b.k==='ad'){b.sc=a.sc;b.id=a.id;if(a.sc?.length&&a.id!=='mine')a.pins=1;}else if(a.sc?.length||b?.sc?.length){a.panorama=[...(a.sc||[]),...(b?.sc||[])];a.hasRoom=b.hasRoom=true;}}   /* a numbered photo always fills the facing page */
+    if(b&&b.k==='ad'){b.sc=a.sc;b.id=a.id;if(a.sc?.length&&a.id!=='mine')a.pins=1;}}   /* a numbered photo always fills the facing page */
   return{P,sec};}
 const MAG_SHORT={eggchair:'Egg chair',diningtable:'Dining table',mushpendant:'Mushroom lamp',washer:'Washer',cornercup:'Corner unit',laundry:'Laundry basket',blocks:'Blocks',flamingo:'Flamingo',island:'Island',trolley:'Trolley',chandelier:'Chandelier',chest:'Chest',snaketank:'Snake tank',gstar:'Star lamp',gunicorn:'Unicorn',christmasrose:'Rose pot',cupboardn:'Tall cabinet',loveseat:'Small sofa'};
 const MAG_NEWEST=new Set(BUY_FURN.filter(t=>FURN[t]).slice(-8));   /* NEW only on the 8 pieces added last to the shop (the game's own NEW flag sits on all four ceiling lamps) */
@@ -606,11 +606,11 @@ function magTabs(mg,n){const p=2*n,all=[...mg.querySelectorAll('.mgEdgeTab')].so
   const step=p>=last?7:all.filter(b=>+b.dataset.p<=p).length;mg.style.setProperty('--past',4+Math.round(20*step/7)+'px');mg.style.setProperty('--future',24-Math.round(20*step/7)+'px');
   mg.style.setProperty('--edge',p>=last?'#3d2c5e':cur?cur.style.getPropertyValue('--mark'):'#3d2c5e');}
 function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg|0,0,ns-1);
-  const pages=m.P.map((pg,i)=>{const page=magPage(pg,i,m.sec);return `<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${pg.hasRoom?' mgHasRoom':''}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${page}${page.includes('class="mgFoot"')?'':magFooter(null)}</section>`;}).join('');
-  const pictures=m.P.map((pg,i)=>pg.panorama?`<div class="mgPanorama" data-sp="${i>>1}"${i>>1===CAT.pg?'':' hidden'}>${magRoom(pg.panorama,pg.id,false)}</div>`:'').join('');
+  const pages=m.P.map((pg,i)=>{const page=magPage(pg,i,m.sec);return `<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${page}${page.includes('class="mgFoot"')?'':magFooter(null)}</section>`;}).join('');
+
   openPanel(`<div class="mag${CAT.sel||CAT.mu||CAT.ni!=null?' det':''}" id="mag"><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
     <button class="mgContents" data-a="mgo:1" aria-label="Contents">${magMark('toc')}</button><nav class="mgTabs l" aria-label="Read and current sections"></nav><nav class="mgTabs r" aria-label="Upcoming sections">${MAG_GROUPS.map(([nm,col,ids,id],i)=>{const p=m.sec.find(c=>ids.includes(c.id)).p;return `<button class="mgEdgeTab" style="--mark:${col};--slot:${i+1}" data-p="${p}" data-a="mgo:${p>>1}" aria-label="${nm}">${magMark(id)}</button>`;}).join('')}</nav><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button><button class="mgCurl" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg&&CAT.pg<ns-1?'':'hidden'}></button>
-    <div class="mgSp">${pages}${pictures}${magDetail()}</div></div>`,{cls:'magCard'});
+    <div class="mgSp">${pages}${magDetail()}</div></div>`,{cls:'magCard'});
   magTabs($('mag'),CAT.pg);magShow();magBind();}
 /* the magazine's own pictures: a 3/4 view, a strong key light from the side and a soft fill, so light pieces show their shape; some pieces get their own camera */
 const MAG_TH=new Map(),MAG_CAMS={neon:[0,.15,1],neonsign:[0,.15,1],poster:[0,.1,1],eggchair:[.7,.25,1],slide:[1,.55,.5],chalkboard:[.2,.15,1],wallclock:[0,.1,1],cuckoo:[.2,.1,1],bunting:[0,.15,1]};
@@ -619,11 +619,11 @@ function magThumb(t,c){const k=t+'|'+(c||'');if(MAG_TH.has(k))return MAG_TH.get(
     const g=buildFurn(t,c||undefined);sc.add(g);g.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>.3){o.material=m.clone();o.material.emissiveIntensity=m.emissiveIntensity*.35;}});const b=new THREE.Box3().setFromObject(g),ct=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2,v=MAG_CAMS[t]||[.85,.5,1];
     const cam=new THREE.PerspectiveCamera(30,1,.05,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(...v).normalize(),r/Math.sin(15*Math.PI/180)*1.0);cam.lookAt(ct);url=offShot(sc,cam,200,200);}catch(e){console.warn(e);url=thumb(t,c);}
   MAG_TH.set(k,url);return url;}
-function magShow(){for(const im of document.querySelectorAll('#mag .mgPg:not([hidden]) img[data-t]:not([src]), #mag .mgDet img[data-t]:not([src]), #mag:not(.det) .mgPanorama:not([hidden]) img[data-t]:not([src])')){const u=magThumb(im.dataset.t,im.dataset.c||undefined);
+function magShow(){for(const im of document.querySelectorAll('#mag .mgPg:not([hidden]) img[data-t]:not([src]), #mag .mgDet img[data-t]:not([src])')){const u=magThumb(im.dataset.t,im.dataset.c||undefined);
     if(u)im.src=u;else{const F=FURN[im.dataset.t];im.outerHTML=`<span class="em">${F?F.i:''}</span>`;}}}
 function magGo(n,dir){const mg=$('mag');if(!mg)return;const ps=[...mg.querySelectorAll('.mgSp>.mgPg')],ns=ps.length>>1;n=clamp(n|0,0,ns-1);const det=CAT.sel||CAT.mu||CAT.ni!=null;if(n===CAT.pg&&!det)return;
   if(det){CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.pg=n;renderCatalog();return;}
-  const fw=dir!=null?dir>0:n>CAT.pg;CAT.pg=n;SFX.swish();ps.forEach((p,i)=>{p.hidden=i>>1!==n;p.classList.remove('turn');});for(const o of mg.querySelectorAll('.mgPanorama'))o.hidden=+o.dataset.sp!==n;
+  const fw=dir!=null?dir>0:n>CAT.pg;CAT.pg=n;SFX.swish();ps.forEach((p,i)=>{p.hidden=i>>1!==n;p.classList.remove('turn');});
   const t=ps[fw?2*n:2*n+1];if(t){void t.offsetWidth;t.classList.add('turn');setTimeout(()=>t.classList.remove('turn'),360);}
   const a=mg.querySelector('.mgArr.l'),b=mg.querySelector('.mgArr.r');a.dataset.a='mgo:'+(n-1);a.disabled=!n;b.dataset.a='mgo:'+(n+1);b.disabled=n>=ns-1;const cu=mg.querySelector('.mgCurl');cu.dataset.a='mgo:'+(n+1);cu.hidden=!n||n>=ns-1;magTabs(mg,n);magShow();}
 function magBind(){const mg=$('mag');if(!mg)return;
