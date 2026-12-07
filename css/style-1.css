@@ -3434,3 +3434,5 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 @media (max-height:500px){
   .mag :is(.mg-buy,.mg-new,.mg-mine,.mg-toc) .mgHd{font-size:15px;font-weight:900}
 }
+.mag .mgTabs.l{margin-right:5px}.mag .mgTabs.r{margin-left:5px}
+.mag .mgEdgeTab{flex:0 0 44px;min-height:44px}
