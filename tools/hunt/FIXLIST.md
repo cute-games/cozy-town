@@ -322,3 +322,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r59 A01 magazine pictures leave 179-228 geometries after closing | 2 | lag | hunt loop | DONE 2026120706 (`magThumb` frees the piece and its glow clones after the shot, like `thumb`) |
 | r59 C01 magazine: tapping a sofa colour you already own recolours the other sofa for 10 coins | 2 | not working | hunt loop | DONE 2026120706 (`magOwnC`: that colour's dot shows your piece of that colour) |
 | r59 B01 wall mirror figure keeps the old sweater colour | 1 | scuff | hunt loop | OPEN (the figure is baked into the house shell; needs a shell rebuild after the mirror closes, or its own small mesh: UI-phone part) |
+| r60 C01 third beach shell points to a "Home shop" that no longer exists | 1 | not working | hunt loop | DONE 2026120707 (`pickShell` tip: home magazine 📖 under Storage) |
+| r60 B01 Pet Show stage says "See you next Saturday!" while a friend's show is open | 1 | scuff | hunt loop | DONE 2026120707 (`psTargetLabel` checks `psOpenGather` first, like `openShow`) |
+| r60 B02 fire pole button label cut on iPad and sideways iPhone | 1 | scuff | hunt loop | DONE 2026120707 (label "Pretend fire-pole slide") |
+| r60 lag: Library bookcases (books 12 tris each) | 1 | lag | hunt loop | OPEN (7 Dec: dropping each book's bottom and back faces saved 3.7-5.7k tris but changed the pictures: those faces cast the book shadows; undone) |

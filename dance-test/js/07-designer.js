@@ -216,7 +216,7 @@ function trSpot(k,id){const key=COZY_MOVES.TRICK_KIND(k)+'.'+id;if(TRX[key])retu
 function trGear(sp){if(!sp.G||!TR_GEAR[sp.G.id])return null;const id=TR_GEAR[sp.G.id],G=sp.G,o=new THREE.Group(),g=new THREE.Group();GEAR_B[id](g);g.scale.setScalar(G.scale||1);
   g.position.set(G.x||0,G.y||0,G.z||0);g.rotation.y=G.rotY||0;o.add(g);o.position.set(sp.x,sp.y,sp.z);o.rotation.y=sp.ry;o.userData.m=g;scene.add(o);return o;}
 function trGearOff(o){if(!o)return;scene.remove(o);o.traverse(q=>{if(q.isMesh)q.geometry.dispose();});}
-function psTargetLabel(){if(!S)return'🏆 Pet Show';if(!isShowDay())return'🏆 Pet Show is on Saturday';if(showDone())return'🏆 See you next Saturday!';if(S.time<PS_ON)return`🏆 Pet Show starts at ${PS_ON}:00`;if(S.time>=PS_OFF)return'🏆 Pet Show is over for today';return'🏆 Enter the Pet Show!';}
+function psTargetLabel(){if(!S)return'🏆 Pet Show';if(!isShowDay())return'🏆 Pet Show is on Saturday';if(psOpenGather())return'🏆 A friend\'s Pet Show: join or watch';   /* hunt r60 B01: the stage text agrees with openShow */if(showDone())return'🏆 See you next Saturday!';if(S.time<PS_ON)return`🏆 Pet Show starts at ${PS_ON}:00`;if(S.time>=PS_OFF)return'🏆 Pet Show is over for today';return'🏆 Enter the Pet Show!';}
 function psScore(d){return{style:petStyle(d),happy:clamp(Math.round(d.happy/20),1,5)};}
 function psScore10(d,pts){return{style:petStyle(d)*2,trick:PS_TR[clamp(pts|0,0,6)],happy:Math.min(10,clamp(Math.ceil(d.happy/10),1,10)+(petRib()?1:0))};}   /* 💚 the healthy-week ribbon: one more point from Granny Daisy */
 const psSec=()=>gameMs()/1000;

@@ -684,3 +684,13 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r58 C02 steps after midnight | passes on live | 1 | closed |
 | Mafia (2 games, 17/17 body taps) | no new finds | - | main chat |
 
+
+## Round 60 (handled 7 Dec ~23:1x Vilnius, stamp 2026120707)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r60 C01 shell tip names the Home shop | yes: `pickShell` text from before the magazine | 1 | FIXED |
+| r60 B01 Pet Show stage text vs a friend's open show | yes: `psTargetLabel` checked `showDone` first | 1 | FIXED |
+| r60 B02 fire pole label cut | yes: long label | 1 | FIXED (shorter label) |
+| r60 VERIFY (9 rows: r55 C01, r57 C01/B02, r58 C01/C03/C04/A01, r59 A01/C01) | all pass | - | closed |
+| Mafia (2 games, 42/42 body taps) | no new finds | - | main chat |
+| Lag: Bus Interior 409k (city batches, far hills) | known candidate | - | LAG.md; Library books cut tried and undone |

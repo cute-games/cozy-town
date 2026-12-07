@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 23:1x Vilnius
+- Codex: round 60 done (3 small finds, all 9 re-checks pass); round 61 sent (Zoo, train and Castle, Market Street and Mall arcade, School at night in winter).
+- Fixed (stamp 2026120707): beach shell tip now points to the home magazine (Storage); Pet Show stage says a friend's show is open; fire pole button label fits on iPad and phone.
+- Triangles saved: none. Tried Library books (-5k) but the book shadows changed, so undone.
+- Open: wall mirror figure keeps the old sweater colour; a friend crossing can show inside a car; Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
 ## Mon 7 Dec, 21:5x Vilnius
 - Codex: round 59 done (3 finds); round 60 sent (Library and café row, Clothes Shop and Salon, beach/pier/bus, Fire Station).
 - Fixed (stamp 2026120706): magazine pictures no longer stay in memory; tapping a sofa colour you already own shows that sofa (no 10-coin recolour of the other); Duck Dock sign on both sides of the post. Main's phone update merged in.
