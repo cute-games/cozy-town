@@ -1668,4 +1668,28 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 @media (max-height:500px){.mgDet .sMore .btn.mgSell{flex:1 1 0}.mgDet .sMore .mgSellX{flex:0 0 36px;height:36px}.mgDet .sGoes{height:calc(var(--mh)*.1)}.mgDet .sGoes .mgGoes{height:100%}.mgDet .mgPg.R{padding-bottom:40px}}
 @media (max-height:500px){.mgDet .sHead{height:calc(var(--mh)*.115)}.mgDet .sBlurb{height:calc(var(--mh)*.1)}.mgDet .sCols{height:calc(var(--mh)*.155)}.mgDet .sBlurb:has(+.sCols.none){height:calc(var(--mh)*.255)}.mgDet .sGoes{padding:2px 0}.mgDet .sGoes .mgGoes{height:calc(100% - 4px);box-sizing:border-box}.mgDet .sBlurb .mgBlurb{font-size:12.5px;line-height:1.2}}
 @media (max-height:500px){.mgDet .sGoes .mgGoes{min-height:0}.mgDet .sCols{gap:0}.mgDet .sCols .mgSub{line-height:1.1}.mgDet .mgCols{height:34px}.mgDet .mgCols .mgDot.sm{flex-basis:32px;max-width:32px;max-height:32px}}
+/* round 18 */
+.mgPg.mg-board{padding:calc(var(--mh)*.03) calc(var(--mh)*.03) calc(var(--mh)*.03)}.mgPg.mg-board .mgBoard{border-radius:10px}.mgPg.mg-board .mgNo{display:none}
+.mgBoard .lb{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}.mgBoard .lb b{font-weight:900}
+.mgOb .mgNum{top:max(0px,calc(var(--pt) - 34px))!important}
+.mgDet .sTip{flex:1 1 0;min-height:0;padding:4px 0}.mgDet .sTip .mgTip{width:100%;height:100%;box-sizing:border-box;padding:6px 10px}.mgDet .sTip .mgTip q{font-size:1em}.mgDet .sBlurb:has(+.sTip){height:calc(var(--mh)*.08)}
+.mgNote{bottom:2%;right:2%}
+@media (max-height:500px){.mgDet .mgCols{height:42px}.mgDet .mgCols .mgDot.sm{flex:0 0 40px;max-width:40px;max-height:40px;width:40px;height:40px}.mgDet .mgCols{gap:4px}.mgDet .sCols{height:calc(var(--mh)*.19)}.mgDet .sBlurb{height:calc(var(--mh)*.075)}.mgDet .sTip{display:none}
+  .mgb span{font-size:14px!important}.mgb i{width:44px;height:44px}.mgbName{max-width:70px;font-size:13px}#bar.mgBar{left:auto;right:calc(env(safe-area-inset-right,0px) + 8px);transform:none}}
+.mgb:disabled{opacity:.22}
+.mg-house .mgHouseBox{flex:1 1 0}.mg-house .mgHouse{height:96%!important;max-height:none!important}.mg-house .mgFan{flex:0 0 22%}
+.mg-outside .mgPaySlot{flex:0 0 56px;display:flex;align-items:center;justify-content:center}.mg-outside .mgPaint{width:70%}
+:is(.mg-walls,.mg-floor,.mg-outside) .mgSwb .mgDot{margin-bottom:5px}:is(.mg-walls,.mg-floor,.mg-outside) .mgSwb.on .mgDot{outline-offset:2px;outline-width:3px}
+.mgLetter::after{right:-3%!important;top:auto!important;bottom:-4%!important;width:18%!important}.mgLetter p{font-size:1.1em;color:#2e2148}.mgDear{color:#2e2148}
+.mag .btn.mgSell.arm{background:#f06b8c;border-color:#d84a70}
+.mgPoster{flex:1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(160deg,#ff8fb8,#b79cff);margin:calc(var(--mh)*-.03) calc(var(--mh)*-.035) calc(var(--mh)*-.07);padding:6%;color:#fff;position:relative}
+.mgPoster.l{align-items:flex-start;border-right:2px dashed rgba(255,255,255,.6)}.mgPoster.r{align-items:center;gap:8px}
+.mgPosterK{font:900 .9em/1 var(--font);letter-spacing:.1em;text-transform:uppercase;opacity:.85}.mgPosterH{font:900 calc(var(--mh)*.08)/1 var(--font);margin:10px 0;text-shadow:0 3px 0 #3d2c5e}.mgPosterB{font:900 calc(var(--mh)*.05)/1.1 var(--font);background:#fff;color:#3d2c5e;padding:6px 14px;border-radius:999px;transform:rotate(-3deg)}
+.mgPosterI{width:90%;height:65%;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(30,20,50,.35))}.mgPosterT{font:900 1.4em/1 var(--font);text-shadow:0 2px 0 #3d2c5e}
+.mgPg.mg-poster{overflow:hidden}.mgPg.mg-poster .mgNo,.mgPg.mg-poster::after{display:none}
+.mgDet .sTip{flex:0 0 auto;height:calc(var(--mh)*.13)}.mgDet .sBlurb:has(+.sTip){height:calc(var(--mh)*.08)}
+@media (max-height:500px){.mgDet .sTip{display:flex;height:calc(var(--mh)*.19)}.mgDet .sBlurb:has(+.sTip){height:calc(var(--mh)*.075)}.mgDet .sTip .mgTip q{font-size:13px}
+  .mg-outside .mgOut{row-gap:2px!important}.mg-outside .mgSwb .mgDot{width:38px!important;height:38px!important;margin-bottom:2px}.mg-outside .mgPaySlot{flex:0 0 40px}.mg-outside .mgPaint{min-height:36px;height:36px}}
+@media (max-height:500px){.mgDet .sBtns .sMore:empty{display:block;visibility:hidden;height:38px;flex:0 0 38px}.mgDet .sYours{height:calc(var(--mh)*.055)}.mgDet .sLine{height:calc(var(--mh)*.045)}.mgDet .sBlurb,.mgDet .sBlurb:has(+.sTip){height:calc(var(--mh)*.09)}.mgDet .sBlurb .mgBlurb{font-size:12.5px;line-height:1.15}.mgDet .sCols,.mgDet .sTip{height:calc(var(--mh)*.18)}}
+@media (max-height:500px){.mgDet .sLine{height:calc(var(--mh)*.05)}.mgDet .sLine .mgMat{line-height:1.1}.mgDet .sYours{height:calc(var(--mh)*.05)}}
 /* ===== end UI MAGAZINE */
