@@ -1584,7 +1584,7 @@ body:has(#panel:not([hidden]) #card.shopUI) #stats>.chip[title="Coins"]{visibili
   }
 @media (max-height:500px){#card.shopUI .shBody:not(.det) .shCb,#card.shopUI .shBody:not(.det) .shGrp:has(.have:not(:empty))>.shCb{top:auto;bottom:6px;right:5px;left:auto}}   /* (phone: the colour badge sits bottom-right, beside the price, clear of the name) */
 /* UI SHOPS round 14 (7 Dec): one fixed panel (header, tab row, two shelf rows, footer in the same place in every shop and tab) */
-#card.shopUI .shHd{height:48px;flex:0 0 48px;margin-bottom:8px}#card.shopUI .shHd>.chip{margin-left:auto}#card.shopUI .shHd>.shMsg{margin-left:auto}#card.shopUI .shHd>.shMsg+.chip{margin-left:0}
+#card.shopUI .shHd{height:48px;flex:0 0 48px;margin-bottom:8px}#card.shopUI .shHd>.chip,#card.shopUI .shHd>.shMsg.on~.chip{margin-left:auto}#card.shopUI .shHd>.shMsg.on{margin-left:auto}#card.shopUI .shHd>.shMsg.on~.chip{margin-left:0}
 #card.shopUI .shTabs2.none{visibility:hidden;background:none}
 /* the sign: a solid plate everywhere, one text size and weight (it shrinks to fit) */
 #card.shopUI .shSign,#card.shopUI.shop-beach .shSign,#card.shopUI.shop-seeds .shSign,#card.shopUI.shop-cafe .shSign{font:900 24px/1.1 var(--font);color:#fff;max-width:60%;transform:none}
