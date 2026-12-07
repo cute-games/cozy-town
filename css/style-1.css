@@ -3369,3 +3369,9 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgBackC2 .mgMast{color:#fff4db;text-shadow:none;text-align:center;padding:0 12px}
 .mag .mg-end{background:#433269}
 .mag .mg-end .mgInside.end{background:none}
+/* The outer column keeps the navigation clear of the pages and tab rail. */
+.mag{width:min(calc(var(--mh)*var(--ar)),calc(100vw - 232px))}
+.mag .mgX,.mag .mgContents{position:absolute;top:3px;z-index:6;width:46px;height:48px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border:3px solid #3d2c5e;border-radius:14px;background:#fff;color:#3d2c5e;box-shadow:0 3px 0 #3d2c5e}
+.mag .mgX{right:-112px;left:auto}.mag .mgContents{left:-112px;cursor:pointer}
+.mag .mgContents .mgMark{width:26px;height:26px}
+.mag .mgArr.l{right:calc(100% + 66px)}.mag .mgArr.r{left:calc(100% + 66px)}
