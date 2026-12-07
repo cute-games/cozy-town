@@ -3375,3 +3375,17 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgX{right:-112px;left:auto}.mag .mgContents{left:-112px;cursor:pointer}
 .mag .mgContents .mgMark{width:26px;height:26px}
 .mag .mgArr.l{right:calc(100% + 66px)}.mag .mgArr.r{left:calc(100% + 66px)}
+.mag .mgOwnedPic{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:34px;height:34px;border:2px solid #3d2c5e;border-radius:50%;background:#a1e5c4}
+.mag .mgOwnedPic .mgMark{width:24px;height:24px}
+.mgDet .mgPg.R{justify-content:center;gap:6px}
+.mgDet .sGoes{flex:0 1 124px;height:auto!important;min-height:44px}
+.mgDet .sCols:not(.none){position:relative;min-height:44px}
+.mgDet .sCols .mgSub{align-self:flex-end;margin-bottom:3px}
+@media (max-height:500px){
+  .mgDet .mgPg.L{justify-content:center}
+  .mgDet .mgPg.L .mgDetPic{flex:0 1 58%}
+  .mgDet .sCols:not(.none){overflow:visible}
+  .mgDet .sCols .mgDot.on{outline-offset:-1px}
+  .mgDet .sCols .mgCols,.mgDet .sCols .mgCols:has(>:nth-child(4)):not(:has(>:nth-child(5))){display:flex;flex-wrap:nowrap;gap:2px;width:auto;margin-inline:-9px}
+  .mgDet .sGoes{flex:0 1 62px}
+}
