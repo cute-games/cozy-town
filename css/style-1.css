@@ -3365,3 +3365,7 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mgTi svg.mgMark{width:clamp(28px,calc(var(--mh)*.11),64px);height:auto;max-height:100%}
 .mag .mgPlaceI svg.mgMark{width:24px;height:24px}
 :root[data-theme="dark"] #card .mag{--paper:#fff7e8}
+.mag .mg-back,.mag .mgBackC2{background:#433269}
+.mag .mgBackC2 .mgMast{color:#fff4db;text-shadow:none;text-align:center;padding:0 12px}
+.mag .mg-end{background:#433269}
+.mag .mg-end .mgInside.end{background:none}

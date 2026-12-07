@@ -494,11 +494,11 @@ function magPage(pg,n,sec){const hd=t=>n%2?'':`<div class="mgHd">${t}</div>`,no=
   if(pg.k==='board')return magBoard(hd)+no;
   if(pg.k==='pinned')return magPinned(hd)+no;
   if(pg.k==='spot')return magSpot(pg.h,hd)+no;
-  if(pg.k==='back')return`<div class="mgBackC2"><span class="mgMast">COZY HOME</span><span class="mgCode" aria-hidden="true"></span></div>`;
+  if(pg.k==='back')return`<div class="mgBackC2"><span class="mgMast">COZY HOME</span></div>`;
   if(pg.k==='plan'||pg.k==='planl')return magPlan(pg.k==='planl',hd)+no;
   if(pg.k==='letter')return magLetter(pg.h,n,hd)+no;
   if(pg.k==='quiz'||pg.k==='quizr')return magQuiz(pg.k==='quizr',n,hd)+no;
-  if(pg.k==='end')return`<div class="mgInside end"><span class="mgMast">COZY</span><span class="mgMast">HOME</span></div>`;
+  if(pg.k==='end')return`<div class="mgInside end"></div>`;
   if(pg.k==='toc'){const L=sec.slice(pg.h?Math.ceil(sec.length/2):0,pg.h?sec.length:Math.ceil(sec.length/2));
     return hd(pg.h?'':'Contents')+`<div class="mgToc">${L.map(c=>`<button class="mgTi" style="--mark:${MAG_MARK[c.id][0]}" data-a="mgo:${c.p>>1}" aria-label="${esc(c.nm)}, page ${c.p}">${magMark(c.id)}<span class="pn">${c.p}</span></button>`).join('')}</div>`+no;}
   if(pg.k==='walls')return hd('Walls <small class="mgFree">free</small>')+`<div class="mgSw">${WALLS.map(c=>`<button class="mgSwb${c===S.home.wall?' on':''}" data-a="wall:${c}"><span class="mgDot" style="background:${c}"></span><span class="nm">${MAG_WALLN[c]||''}</span></button>`).join('')}</div>${magFan(WALLS)}`+no;
