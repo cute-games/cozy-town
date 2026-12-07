@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 08:39 Vilnius
+- Codex: round 49 done (5 finds; round 48 fixes pass, one partial); round 50 sent (Market Street and cafe row, Toy Store and Salon, train and Castle, beach/pier/bus).
+- Fixed: two vet walk-ins at once now keep exactly one (never neither); Friends Go to a friend on a Designer job says "busy"; Move then Cancel puts furniture back; pizza message on sideways phone; school says closed after 21:00.
+- Triangles saved: none this pass (kit was running).
+- Open: pizza resident floats above the doorstep (small); stairs tops; Mafia 2 games, no new finds -> main chat. Fix list: 65 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120635; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 07:45 Vilnius
 - Codex: round 48 done (4 finds; all round 47 fixes pass); round 49 sent (Flower Shop and Flower Corner, Fire Station and Pizzeria, your own house and Designer, Christmas square).
 - Fixed: two friends can no longer get Dr. Rūta at the same time (one check-up at a time, the other waits); the Vet app updates when the check-up ends.
