@@ -158,7 +158,7 @@ function mapLayout(x,footprints){
   const s=MAPV.s,B=mapB(),out=[],rects=footprints.map(b=>b.box.map(v=>v*s)),badges=[],bounds=[B.x1*s,B.z1*s,B.x2*s,B.z2*s];
   const inMap=(l,t,r,b)=>l>=bounds[0]&&t>=bounds[1]&&r<=bounds[2]&&b<=bounds[3];
   const badgeFree=(x,y,r)=>inMap(x-r,y-r,x+r,y+r)&&!rects.some(b=>mapCircleHits(x,y,r,b))&&!badges.some(([a,b,q])=>Math.hypot(x-a,y-b)<r+q);
-  const PINK=document.querySelector('#card .uimap')?1.3:1,items=mapItems().filter(uiphMapKeep).sort((a,b)=>Number(!a.door)-Number(!b.door)||a.pri-b.pri);
+  const PINK=document.querySelector('#card .uimap')?1.1:1,items=mapItems().filter(uiphMapKeep).sort((a,b)=>Number(!a.door)-Number(!b.door)||a.pri-b.pri);
   for(const it of items){
     const px=it.x*s,py=it.z*s;let R=(clamp(10.5+(s-1)*.7,10,13)-(it.pri>2?1:0))*PINK;
     let front=null;

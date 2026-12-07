@@ -512,12 +512,15 @@ function textCanvas2(lines,o={}){const size=o.size||44,pad=o.pad??20,bw=o.bw??6,
   const inks=lines.map(t=>inkOf(t,f,'middle')),tw=Math.max(4,...inks.map(k=>Math.ceil(k.w)));c.width=tw+pad*2+bw*2;c.height=Math.ceil(lh*lines.length+size*.36)+bw*2;
   x.font=f;x.textAlign='left';x.textBaseline='middle';x.fillStyle=o.bg||'#fff7fb';rr(x,bw/2,bw/2,c.width-bw,c.height-bw,size*.62);x.fill();if(bw){x.lineWidth=bw;x.strokeStyle=o.border||'#3d2c5e';x.stroke();}
   x.fillStyle=o.fg||'#3d2c5e';lines.forEach((t,i)=>x.fillText(t,c.width/2-inks[i].cx,bw+size*.18+lh*(i+.5)+size*.07));return c;}
-function spriteOf(c,h){const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(h*c.width/c.height,h,1);s.userData.keep=1;return s;}
+function spriteOf(c,h){const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(h*c.width/c.height,h,1);s.userData.keep=1;s.onBeforeRender=uiphSprHide;return s;}
 function label(text,h=.3,o){const s=spriteOf(textCanvas(text,o),h);if(h<=.45&&!(o&&o.fit===false)){s.userData.w0=s.scale.x;s.userData.h0=h;s.onBeforeRender=tagFit;}return s;}
 /* 🏷️ name tags and bubbles: never taller on screen than a HUD button (close up they grew huge and covered the buttons),
    and they fade away when you stand right next to someone, and when they are too far away to read (a line under 15 px tall; gone under 11 px: run 4 finish,
    far tags piled into unreadable stacks, and a far grandma's bubble, drawn over everything, sat on a near face). Worked out just before drawing: no extra drawing work */
-let UIPH_HIDE=false;   /* (UI PHONE, 6 Dec) speech bubbles wait while the phone or the backpack is open */
+let UIPH_HIDE=false;
+/* world sprites (floating words, marks, sparkles) wait while the phone or the bag is open */
+function uiphSprHide(){const u=this.userData;if(UIPH_HIDE){if(u.op0==null)u.op0=this.material.opacity;this.material.opacity=0;}else if(u.op0!=null){this.material.opacity=u.op0;u.op0=null;}}
+   /* (UI PHONE, 6 Dec) speech bubbles wait while the phone or the backpack is open */
 function tagFit(r,sc,cam){const u=this.userData,e=this.matrixWorld.elements,c=cam.matrixWorld.elements,d=Math.max(.05,Math.hypot(e[12]-c[12],e[13]-c[13],e[14]-c[14]));
   const nat=u.h0*innerHeight/(2*d*Math.tan((cam.fov||70)*Math.PI/360)),mx=clamp(Math.min(innerWidth,innerHeight)*.065,26,48)*(u.lines||1),k=nat>mx?mx/nat:1;
   if(k!==u.k){u.k=k;this.scale.set(u.w0*k,u.h0*k,1);this.updateMatrix();if(this.parent)this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);}
