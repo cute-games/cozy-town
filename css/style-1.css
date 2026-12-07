@@ -1369,3 +1369,4 @@ body.dtOn:not(.dtSway) #actWrap{visibility:hidden}
 #dtArr::before{content:'';position:absolute;left:50%;top:-14px;transform:translateX(-50%);border:12px solid transparent;border-bottom:16px solid #fff;border-top:0}
 #dtArr.in{background:linear-gradient(to top,rgba(25,195,125,.2),#19c37d)}#dtArr.in::before{border-bottom-color:#19c37d}
 #dtBye{z-index:5;font-size:20px;min-height:52px}
+@media (orientation:landscape) and (max-height:500px){#panel.bottom .card.psc{margin-left:auto;margin-right:0;width:min(320px,38vw);max-height:calc(100vh - 24px);overflow:auto;padding:8px 10px}#card.psc .psrow{padding:2px 4px;gap:6px}#card.psc .pji{font-size:22px;width:28px}#card.psc .psrow b{font-size:14px}#card.psc .psrow i{font-size:12px}#card.psc .hd h2{font-size:17px}#card.psc .note{font-size:13px;margin:2px 0}}   /* the Pet Show cards at the right on a sideways phone: the pet on the stage stays in sight (hunt r44 B01) */

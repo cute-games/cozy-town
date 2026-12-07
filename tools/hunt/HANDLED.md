@@ -525,3 +525,14 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r43 A01 Pet Shop fixtures | yes | 1 (lag) | CUT (clip spans, LAG.md); floor masking on FIXLIST |
 | r43 Mafia (2 games) | no new finds; 17/17 body taps hit | - | main chat |
 | r43 stairs table | home tops still face the Upstairs wall | - | main chat |
+
+## Pass 7 Dec ~03:20 Vilnius (stamp 2026120630)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r44 rechecks (build 2026120629) | r43 C01 duck feed, B01 zip-line, A01 Pet Shop spans: PASS; B02 train: new placements PASS, a train saved at the old spot still 6 cm in the wall | - | noted (old placement on FIXLIST) |
+| r44 C01 Pet Show "Just watch" can't leave | yes: `psWaitCard`/`psPanel`/`psJudgePanel` are lock cards with no button for a watcher | 2 | FIXED (🚪 Leave on every show card while just watching: `psLv`, `ACT.psleave` -> `psEnd()` or drop `PSM.g`) |
+| r44 B01 show card hides the pet on a sideways iPhone | yes: `.psc` card centred at the bottom | 2 | FIXED (short landscape: card at the right, 320 px, compact rows); NOT VERIFIED until round 45 |
+| r44 C02 no-pet friend can't watch after "No, thanks" | yes: `openShow` checked pets before `psOpenGather` | 1 | FIXED (open friend show checked first) |
+| r44 C03 invisible lamp blockers in Flower Corner out of October | yes: `flowerCorner` added the 5 lamp `colC` all year | 1 | FIXED (blockers built with the lamps in `spookBuild`, cleared with `HOL.cols`) |
+| r44 Mafia (2 games) | no new finds; 18/18 body taps hit | - | main chat |
+| r44 lag section | Flower Shop fixture batches, Flower Corner far scenery, park instances | - | no cut this pass (kit running); on FIXLIST |

@@ -250,3 +250,9 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r43 B01 Tree Park zip line: the view jumps ~1 m forward at the landing | 1 | scuff | hunt loop | DONE 2026120629 (`tpZip`: you land where the cable ends, on the pad) |
 | r43 B02 own home: toy train track goes into the back wall | 1 | scuff | hunt loop | DONE 2026120629 (toy train depth 0.8 -> 1.04 m, the loop's real size) |
 | r43 A01 Pet Shop fixtures drawn when off screen | 1 (lag) | lag | hunt loop | DONE 2026120629 (`bake(pr,...,clip 1)`; floor-by-floor hiding still OPEN) |
+| r44 C01 Pet Show watcher can't leave | 2 | not working | hunt loop | DONE 2026120630 (🚪 Leave) |
+| r44 B01 Pet Show card hides the pet on a sideways iPhone | 2 | scuff | hunt loop | DONE 2026120630 (card at the right; verify in round 45) |
+| r44 C02 no-pet friend can't watch after declining | 1 | not working | hunt loop | DONE 2026120630 |
+| r44 C03 invisible Halloween lamp blockers all year | 1 | not working | hunt loop | DONE 2026120630 |
+| r44 toy train saved at the old spot stays 6 cm in the wall | 1 | scuff | hunt loop | OPEN (old saves keep their spot; a load-time nudge would move a player's furniture: leave unless the owner wants it) |
+| r44 lag: Flower Shop fixture batches 47k tris, Flower Corner far scenery 2x20k, park station/fountain instances | 1 (lag) | lag | hunt loop | OPEN (needs before/after pixel pairs; kit was running) |

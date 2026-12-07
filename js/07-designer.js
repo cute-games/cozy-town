@@ -266,10 +266,10 @@ function openShow(){if(!S)return;
   if(showDone()){toast(`🏆 You already did today's show! Come back next Saturday.`,4);return;}
   if(S.time<PS_ON){SFX.talk();toast(`🏆 The Pet Show starts at ${PS_ON}:00! The judges are on their way. Dress up your pet! 🎀`,4.6);return;}
   if(S.time>=PS_OFF){SFX.talk();toast(`🏆 Today's Pet Show is over (${clockStr(PS_ON)} to ${clockStr(PS_OFF)}). The next one is next Saturday!`,4.6);return;}
+  {const g=psOpenGather();if(g){psJoinCard(g);return;}}   /* a friend's show is open: join it or just watch, with or without a pet here (hunt r44 C02) */
   if(!S.pets.length){SFX.no();toast('You need a pet for the Pet Show! Adopt one at the 🐾 Pet Shop.',4);return;}
   const near=PET_ACTORS.filter(p=>p.loc==='city'&&Math.hypot(p.x-P.x,p.z-P.z)<18),here=near.filter(p=>!p.d.sick);   /* 🩺 no Pet Show while sick (stage 2) */
   if(!here.length){SFX.no();toast(near.length?`🩺 ${near[0].d.name} doesn't feel well. Get well at the vet first!`:'Bring a pet to the park! Tip: ⚙️ Settings → 🐾 Bring my pets to me',4.8);return;}
-  const g=psOpenGather();if(g){psJoinCard(g);return;}   /* a friend's show is open: join it */
   if(PSM.g){psWaitCard();return;}
   if(PSX.dirty||!PSX.rivals.length)psRefresh();
   SFX.yay();PSX.pick=here;const rv=PSX.rv||[],fr=psFriendsHere().length;if(!PSX.pc)PSX.pc=()=>{};
@@ -315,7 +315,7 @@ function psWaitCard(){const g=PSM.g;if(!g||CUT)return;const sec=Math.max(0,Math.
   const first=L.slice(0,4),rest=L.slice(4);
   openPanel(`<div class="hd"><h2>🏆 The Pet Show starts in <b id="psCnt">${sec}</b> s</h2></div>
     <p class="note">${g.watch?'👀 You are watching. ':''}Friends in the park can join now. Free places get town pets.</p>${[0,1,2,3].map(i=>row(first[i],i)).join('')}
-    ${rest.length?`<p class="note">⏭️ Next show, right after: ${rest.map(x=>esc(x.me?'you':x.peer.nm||'Friend')).join(', ')}${me>=4?' (you!)':''}</p>`:''}`,{bottom:true,lock:true,cls:'psc'});}
+    ${rest.length?`<p class="note">⏭️ Next show, right after: ${rest.map(x=>esc(x.me?'you':x.peer.nm||'Friend')).join(', ')}${me>=4?' (you!)':''}</p>`:''}${psLv()}`,{bottom:true,lock:true,cls:'psc'});}
 /* every frame: the join card for friends in the park, the countdown, and the start of a shared show */
 function psmTick(dt){if(!S||!MP.peers)return;const now=psSec(),g=PSM.g;
   if(g&&!CUT){if(g.p&&g.jt===g.t0)for(const a of psFriendsHere()){const s=a.ps;if(s&&s[1]===s[0]&&s[0]<g.t0&&now<s[0]+PS_JOIN-2)g.t0=s[0];}   /* two hosts a moment apart: the later one joins the earlier show (hunt r29 C02) */
@@ -381,7 +381,11 @@ function psPanel(kind){const C=CUT,n=C.order.length;let h;const x=C.order[C.ri];
   else if(kind==='rival')h=`<div class="hd"><h2>${PET_TYPES[x.kind].icon} ${esc(psNm(x))}'s turn!</h2><span class="psn">Pet ${C.ri+1} of ${n}</span></div>${psBoard()}`;
   else h=`<div class="hd"><h2>⭐ Your turn, ${esc(C.d.name)}!</h2><span class="psn">Pet ${C.ri+1} of ${n}</span></div><p class="note">The score to beat: <b>${Math.max(0,...C.order.filter(x=>!x.you&&x.done&&!x.out).map(x=>x.tot))} ⭐</b></p>${psBoard()}`;
   const skip=kind!=='you'&&C.ts==null&&C.me>=0&&C.ri<C.me;
-  openPanel(h+(skip?`<div class="row"><button class="btn white" data-a="psskip">⏩ Skip to my turn</button></div>`:''),{bottom:true,lock:true,cls:'psc'});}
+  openPanel(h+(skip?`<div class="row"><button class="btn white" data-a="psskip">⏩ Skip to my turn</button></div>`:'')+psLv(),{bottom:true,lock:true,cls:'psc'});}
+/* 👀 someone just watching can leave at any time (hunt r44 C01): the wait card and the show's cards */
+const psWatching=()=>!!PSM.g&&!!PSM.g.watch&&(!CUT||CUT.show&&CUT.me<0);
+const psLv=()=>psWatching()?`<div class="row"><button class="btn white" data-a="psleave">🚪 Leave</button></div>`:'';
+ACT.psleave=()=>{if(!psWatching())return;SFX.tap();if(CUT){psEnd();return;}PSM.g=null;closePanel();toast('🏆 You left the Pet Show.',2.6);};
 /* the next turn: alone, at once; in a shared show at its time on the one clock (everyone's turns line up) */
 function psTurnAt(i){const C=CUT;if(C.ts==null)return 0;let t=C.ts+3.4;for(let k=0;k<i;k++)t+=psTurnLen(C.order[k]);return t;}
 function psNext(){const C=CUT;const i=C.ri+1;if(C.ts!=null&&psSec()<psTurnAt(i)-.05){psGo('wait');C.wi=i;return;}psBegin(i);}
@@ -395,7 +399,7 @@ ACT.psskip=()=>{const C=CUT;if(!C||!C.show||C.ts!=null||C.me<0||C.ri>=C.me||!/^(
 function psJudgePanel(){const C=CUT,x=C.order[C.ri],nm=psNm(x),on=/judge$/.test(C.stage);
   const rows=PS_JUDGES.map((J,i)=>{const shown=on&&i<=C.jn,v=x.out?'✖':x.sc[J.k],line=x.out?PS_FLOP[x.flop].say[i]:J.say[Math.ceil(v/2)-1];
     return`<div class="psrow${shown?' on':''}"><span class="pji">${J.i}</span><div><b>${J.n}</b><i>${shown?esc(line):'…'}</i></div><span class="pjs">${shown?(x.out?'✖':v+'/10'):''}</span></div>`;}).join('');
-  openPanel(`<div class="hd"><h2>⭐ The judges score ${esc(nm)}…</h2></div>${rows}${on&&C.jn>=2?`<p class="earn">${x.out?PS_FLOP[x.flop].e+' Out of the show!':'Total: <b>'+x.tot+' ⭐</b>'}</p>`:''}`,{bottom:true,lock:true,cls:'psc'});}
+  openPanel(`<div class="hd"><h2>⭐ The judges score ${esc(nm)}…</h2></div>${rows}${on&&C.jn>=2?`<p class="earn">${x.out?PS_FLOP[x.flop].e+' Out of the show!':'Total: <b>'+x.tot+' ⭐</b>'}</p>`:''}${psLv()}`,{bottom:true,lock:true,cls:'psc'});}
 const psLook=(x,y,z)=>{const dx=x-P.x,dz=z-P.z;return{yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(y-1.5,Math.hypot(dx,dz))};};
 function psCamTo(x,z,ax,ay,az,dt,sp){const e=1-Math.exp(-dt*(sp||4));P.x=lerp(P.x,x,e);P.z=lerp(P.z,z,e);const a=psLook(ax,ay,az);P.yaw=angLerp(P.yaw,a.yaw,e);P.pitch=lerp(P.pitch,a.pitch,e);P.moving=false;}
 function psPose(g,m,x,y,z,ry){g.visible=true;g.position.set(x,y,z);g.rotation.set(0,ry,0);m.b.rotation.set(0,0,0);m.b.position.set(0,0,0);}
