@@ -715,7 +715,7 @@ class Pet{
 /* 🐾 a pet in the new Pet Shop (stage 4b): it stands on the floor under it (stairs too: it follows your trail up and down); a stair's side or the open
    middle stops it like you; a pet left on another floor for a moment comes to you */
 function psPet(e,ox,oz,dt,idx){const L=CUR,c=e.cy||0,h=psSupport(e.x-L.ox,e.z-L.oz,c);if(h===null){e.x=ox;e.z=oz;}else e.cy=h;
-  if(Math.abs((e.cy||0)-(P.cy||0))>1&&Math.hypot(e.x-P.x,e.z-P.z)>2.5&&!e.d.stay){e.psT=(e.psT||0)+dt;if(e.psT>2.5){CFL=psFl(P.cy||0);nearMe(e,idx);e.cy=P.cy||0;e.psT=0;}}else e.psT=0;
+  if(Math.abs((e.cy||0)-(P.cy||0))>1&&(Math.hypot(e.x-P.x,e.z-P.z)>2.5||Math.abs((e.cy||0)-(P.cy||0))>2.5)&&!e.d.stay){e.psT=(e.psT||0)+dt;if(e.psT>2.5){CFL=psFl(P.cy||0);nearMe(e,idx);e.cy=P.cy||0;e.psT=0;}}else e.psT=0;
   CFL=psFl(P.cy||0);}
 /* 🐻🦭 bear and seal wait outside buildings (rules-big-needs-pets 7, moves-pet-wait-outside): by the door, sitting or lying, and join you again when you come
    out. At the vet station they come in. Monkey and snake follow you everywhere */
@@ -1394,7 +1394,7 @@ function duckFeedAt(ev){const [i,fx,fz,t]=ev,pd=PONDS[i],ax=fx-pd.x,az=fz-pd.z,a
   if(age<1.5)setTimeout(()=>{if(CUR?.id!=='city'||DUCK_FEED.at[i]!==t)return;SFX.quack();for(const d of LOC.city.ducks)if(d.pond===i)floatText('💗',d.x,.9,d.z,{h:.5});},Math.max(0,1500-age*1000));}
 /* ---- the little arched bridge over the duck pond went in run 4 (item 3): the pond is solid water all round, the ducks stay; brY stays for the friends' and pets' heights (always 0 now) ---- */
 function brY(x,z){return 0;}
-const brAt=(loc,x,z)=>loc==='city'&&LAKEW.some(w=>{const dx=x-w.ax,dz=z-w.az,t=dx*w.ux+dz*w.uz;return t>=0&&t<=w.len&&Math.abs(dz*w.ux-dx*w.uz)<=w.hw;})?.13:loc==='beach'&&x-BEACH_X>=8.4&&x-BEACH_X<=25&&Math.abs(z+14)<=1.25?.14:0;   /* (hunt r26 B03) the beach pier deck too */   /* how high someone stands at x,z in that place (nothing to climb in town any more) */
+const brAt=(loc,x,z)=>loc==='city'&&LAKEW.some(w=>{const dx=x-w.ax,dz=z-w.az,t=dx*w.ux+dz*w.uz;return t>=0&&t<=w.len&&Math.abs(dz*w.ux-dx*w.uz)<=w.hw;})?.13:loc==='beach'&&x-BEACH_X>=8.4&&x-BEACH_X<=25&&Math.abs(z+14)<=1.25?.14:loc==='beach'&&x-BEACH_X>=-30&&x-BEACH_X<=-19&&Math.abs(z)<=1?.075:0;   /* (hunt r46 B02) the boardwalk from the gate */   /* (hunt r26 B03) the beach pier deck too */   /* how high someone stands at x,z in that place (nothing to climb in town any more) */
 /* walking over it: your view goes up and down with the arch (P.cy, only while you are on it; cut scenes, rides and stairs set it themselves) */
 const BRP={on:false};
 function brTick(dt){if(!PLAYING||CUR.id!=='city'||CUT||CLIMB||P.ride){BRP.on=false;return;}const h=brY(P.x,P.z);if(!h&&!BRP.on)return;
@@ -2024,12 +2024,13 @@ function mpPetsTick(a,dt,vis){const L=a.pets;if(!L)return;
   const near=Math.hypot(a.x-P.x,a.z-P.z)<24;
   for(let i=0;i<L.length;i++){const q=L[i];if(a.pw&(1<<q.i)){q.g.visible=false;continue;}if(CUR.id==='vet'&&a.ve&&q.i===a.ve[0]){const y=a.ve[1];q.x=CUR.ox+(y===.54?3.2:-2.2);q.z=CUR.oz+UPZ-2.6;q.g.visible=true;q.g.position.set(q.x,y,q.z);q.g.rotation.y=0;q.tag.visible=false;COZY_MOVES.play(q.m,'pet.vetNervous',gameMs()/1000,{kind:q.kind});continue;}
     const [gx,gz]=mpTrail(a,1.4+i*.75,i===1?-.35:i===2?.35:0);
-    const psOk=(x,z)=>{if(!CUR.psh)return true;const h=psSupport(x-CUR.ox,z-CUR.oz,a.cy||0);return h!==null&&Math.abs(h-(a.cy||0))<.3;};   /* (hunt r45 B02) Pet Shop: never over the atrium's open middle; wait on the floor */
-    if(fresh||Math.hypot(gx-q.x,gz-q.z)>9){[q.x,q.z]=collideXZ(gx,gz,.3,CUR);if(!psOk(q.x,q.z)){q.x=a.x;q.z=a.z;}q.mv=false;q.face=Math.atan2(a.x-q.x,a.z-q.z);q.g.rotation.y=q.face;}
-    else{const dx=gx-q.x,dz=gz-q.z,dd=Math.hypot(dx,dz);
-      if(dd>.06){const sp=Math.min(7,1+dd*3.2),s=Math.min(dd,sp*dt);let nx=q.x+dx/dd*s,nz=q.z+dz/dd*s;if(near)[nx,nz]=collideXZ(nx,nz,.3,CUR);if(!psOk(nx,nz)){nx=q.x;nz=q.z;}q.wk+=Math.min(1,Math.hypot(nx-q.x,nz-q.z));q.x=nx;q.z=nz;q.face=Math.atan2(dx,dz);q.mv=dd>.15;q.spd=clamp(sp/3,.6,1.8);}
+    const psOk=(x,z,c)=>{if(!CUR.psh)return true;const h=psSupport(x-CUR.ox,z-CUR.oz,c);return h!==null&&Math.abs(h-c)<.5;};   /* (hunt r45 B02) Pet Shop: never over the atrium's open middle; wait on the floor. (hunt r46 B01) each pet stands at its own height (q.cy): on the landing while their owner is up the stairs */
+    if(fresh||Math.hypot(gx-q.x,gz-q.z)>9||(q.bt||0)>2.5){[q.x,q.z]=collideXZ(gx,gz,.3,CUR);q.cy=a.cy||0;if(!psOk(q.x,q.z,q.cy)){q.x=a.x;q.z=a.z;}q.bt=0;q.mv=false;q.face=Math.atan2(a.x-q.x,a.z-q.z);q.g.rotation.y=q.face;}
+    else{const dx=gx-q.x,dz=gz-q.z;let dd=Math.hypot(dx,dz);
+      if(dd>.06){const sp=Math.min(7,1+dd*3.2),s=Math.min(dd,sp*dt);let nx=q.x+dx/dd*s,nz=q.z+dz/dd*s;if(near)[nx,nz]=collideXZ(nx,nz,.3,CUR);if(CUR.psh){const c=q.cy==null?a.cy||0:q.cy,h=psSupport(nx-CUR.ox,nz-CUR.oz,c);if(h===null){nx=q.x;nz=q.z;dd=0;}else q.cy=h;}q.wk+=Math.min(1,Math.hypot(nx-q.x,nz-q.z));q.x=nx;q.z=nz;q.face=Math.atan2(dx,dz);q.mv=dd>.15;q.spd=clamp(sp/3,.6,1.8);}
       else{q.mv=false;q.face=angLerp(q.face,Math.atan2(a.x-q.x,a.z-q.z),Math.min(1,dt*3));}}
-    q.g.visible=true;q.g.position.set(q.x,(CUR.id==='city'?0:a.cy||0)+hopY(q,dt)+brAt(CUR.id,q.x,q.z),q.z);q.g.rotation.y=angLerp(q.g.rotation.y,q.face,Math.min(1,dt*8));if(q.rb!==q.rib){q.rb=q.rib;petRibbon(q.m,q.rib);}petPose(q.m,q.kind,q,gameMs()/1000,q.mv,q.look,dt);q.tag.visible=!a.lie&&Math.hypot(P.x-q.x,P.z-q.z)>1.3;}}   /* (their owner asleep in bed or in the tent: no pet names floating on the pillow) */
+    if(CUR.psh)q.bt=Math.hypot(gx-q.x,gz-q.z)>1.5||Math.abs((q.cy||0)-(a.cy||0))>2.5?(q.bt||0)+dt:0;else q.cy=null;   /* (hunt r46 C02) stuck across the open middle or a floor away for 2.5 s: it comes round to them */
+    q.g.visible=true;q.g.position.set(q.x,(CUR.id==='city'?0:CUR.psh&&q.cy!=null?q.cy:a.cy||0)+hopY(q,dt)+brAt(CUR.id,q.x,q.z),q.z);q.g.rotation.y=angLerp(q.g.rotation.y,q.face,Math.min(1,dt*8));if(q.rb!==q.rib){q.rb=q.rib;petRibbon(q.m,q.rib);}petPose(q.m,q.kind,q,gameMs()/1000,q.mv,q.look,dt);q.tag.visible=!a.lie&&Math.hypot(P.x-q.x,P.z-q.z)>1.3;}}   /* (their owner asleep in bed or in the tent: no pet names floating on the pillow) */
 /* jump right next to a friend, even into the shop they are in */
 function warpTo(loc,fx,fz,nm){if(!LOC[loc]||busWarp(loc,nm))return;if(DECO.on)decoEnd();if(P.ride)stopRide();if(P.sit)standUp();closePanel();SFX.door();
   fade(()=>{setLoc(loc);let x=fx+2.4,z=fz;const fr=[...MP.peers.values()].find(a=>a.nm===nm),ry=fr?fr.ry:0;
