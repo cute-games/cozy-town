@@ -545,3 +545,14 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r45 B02 friend's dog over the Pet Shop atrium | yes: `mpPetsTick` used the friend's storey height on trail points over the open middle | 1 | FIXED (`psOk` with `psSupport` before every step and jump) |
 | r45 A01 trail far woods toward town 884k tris | yes | 2 (lag) | FIXLIST (far town version needed) |
 | r45 Mafia (2 games) | no new finds; 17/17 body taps hit | - | main chat |
+
+## Pass 7 Dec ~05:20 Vilnius (stamp 2026120632)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r46 rechecks (build 2026120631) | r45 B02 atrium: PASS (0 samples over the opening) | - | noted |
+| r46 B01 friend's pets lift on the stairs | yes: `mpPetsTick` drew every pet at the owner's height `a.cy` | 2 | FIXED (own height `q.cy` per pet from `psSupport`) |
+| r46 C01 own dog stays a floor up | yes: `psPet` needed both a floor gap and >2.5 m sideways | 2 | FIXED (or a gap of a whole floor) |
+| r46 C02 friend's dog across the opening after Friends Go | yes: owner moved <8 m so the trail kept, the rail blocks the straight path | 1 | FIXED (2.5 s stuck -> placed at its trail spot or the owner) |
+| r46 B02 feet in the beach boardwalk | yes: `brAt` had only the pier | 1 | FIXED (+.075 on the boardwalk) |
+| r46 Mafia (2 games) | no new finds; 21/21 body taps hit | - | main chat |
+| r46 lag | School approach 138,795 tris | 1 (lag) | FIXLIST |
