@@ -68,8 +68,12 @@ async def main():
             # keyboard + arrows + swipe
             r['keys']=await g.ev("()=>{magGo(2);const a=CAT.pg;dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));const b=CAT.pg;document.querySelector('#mag .mgArr.r').click();const c=CAT.pg;document.querySelector('#mag .mgArr.l').click();return [a,b,c,CAT.pg]}")
             r['numtap']=await g.ev("()=>{const b=[...document.querySelectorAll('#mag .mgNum')][0];if(!b)return null;b.click();const ok=!!CAT.sel;ACT.cback();return ok}")
-            await g.ev("()=>{const m=magPages();const q=m.sec.find(x=>x.id==='quiz');magGo(q.p>>1);ACT.mqz('0:0');ACT.mqz('1:0');ACT.mqz('2:1');ACT.mqgo();}"); await shot(g,'mag-quiz')
+            await g.ev("()=>{const m=magPages();const q=m.sec.find(x=>x.id==='quiz');CAT.qgo=0;magGo(q.p>>1);ACT.mqz('0:0');ACT.mqz('1:0');ACT.mqz('2:0');}"); await shot(g,'mag-quiz-before')
+            r['quizBefore']=await g.ev("()=>!!document.querySelector('#mag .mgQres')")
+            await g.ev("()=>ACT.mqgo()"); await shot(g,'mag-quiz-after')
             await g.ev("()=>{const m=magPages();magGo(m.sec.find(x=>x.id==='letters').p>>1)}"); await shot(g,'mag-letters')
+            r['letterHit']=await g.ev("()=>[...document.querySelectorAll('#mag .mgSp>.mgPg:not([hidden]) .mgMail')].map(m=>{const a=m.querySelector('.mgStampP').getBoundingClientRect(),t=m.querySelector('.mgMailX').getBoundingClientRect(),p=m.querySelector('.mgMailP');const ix=Math.max(0,Math.min(a.right,t.right)-Math.max(a.left,t.left))*Math.max(0,Math.min(a.bottom,t.bottom)-Math.max(a.top,t.top));return {ix:Math.round(ix),clip:p.scrollHeight>p.clientHeight+1&&getComputedStyle(p).webkitLineClamp==='none'}})")
+            await g.ev("()=>{for(const [t,x,z,r] of [['bed',-4,-3.6,0],['rug',0,0,0],['sofa',0,3,2],['lamp',-5,-1,0],['table',3.5,-2,0],['plant',5.2,4.2,0]])if(FURN[t]){const it={u:'zzpl'+t,t,c:FURN[t].cols?FURN[t].cols[0]:null,x,z,r};S.home.items.push(it);}renderCatalog();const m=magPages();magGo(m.sec.find(x=>x.id==='plan').p>>1)}"); await shot(g,'mag-room-plan')
             r['quiz']=await g.ev("()=>{const b=document.querySelector('#mag .mgQres .mgCard');return b&&b.dataset.a}")
             r['audit']=await g.ev('''()=>{const out=[];const vis=e=>{const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
   const ix=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
