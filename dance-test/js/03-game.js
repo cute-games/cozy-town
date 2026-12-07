@@ -1389,8 +1389,8 @@ function duckFeedAt(ev){const [i,fx,fz,t]=ev,pd=PONDS[i],ax=fx-pd.x,az=fz-pd.z,a
   const cx=al>9?pd.x+ax/al*pd.r*.62:fx,cz=al>9?pd.z+az/al*pd.r*.62:fz;   /* inland feeds land in the water beside the dock */
   const roll=seeded(t%2147483647),jitter=m=>(roll()*2-1)*m;
   const tk=[];for(const d of LOC.city.ducks){duckInit(d);if(d.pond!==i)continue;d.fed=7-Math.max(0,age);d.feedX=fx;d.feedZ=fz;d.wait=0;let goal=null;const a0=Math.atan2(-az,-ax);
-    for(const rr of[2.2,2.9,1.7]){for(let k=0;k<16&&!goal;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.39,x=cx+Math.cos(a)*rr+jitter(.25),z=cz+Math.sin(a)*rr+jitter(.25);if(duckOk(i,x,z)&&!tk.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.0)&&(al<=9||duckGo(d,x,z)))goal=[x,z];}if(goal)break;}   /* (run 4 finish: each duck its own spot, a metre apart: two went to the same one and stayed there bill to bill) */
-    goal=goal||[pd.x+ax/al*(pd.r*.85)+jitter(.4),pd.z+az/al*(pd.r*.85)+jitter(.4)];tk.push(goal);duckGo(d,...goal);}
+    for(const rr of[2.2,2.9,1.7]){for(let k=0;k<16&&!goal;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.39,x=cx+Math.cos(a)*rr+jitter(.25),z=cz+Math.sin(a)*rr+jitter(.25);if(duckOk(i,x,z)&&!tk.some(t=>Math.hypot(t[0]-x,t[1]-z)<1.0)&&duckGo(d,x,z))goal=[x,z];}if(goal)break;}   /* (run 4 finish: each duck its own spot, a metre apart: two went to the same one and stayed there bill to bill) */
+    goal=goal||[pd.x+ax/al*(pd.r*.85)+jitter(.4),pd.z+az/al*(pd.r*.85)+jitter(.4)];tk.push(goal);if(!duckGo(d,...goal)){d.tx=d.x;d.tz=d.z;d.via=null;}}   /* (hunt r43 C01) a close feed checks the swim too; no way there: stop and look */
   if(age<1.5)setTimeout(()=>{if(CUR?.id!=='city'||DUCK_FEED.at[i]!==t)return;SFX.quack();for(const d of LOC.city.ducks)if(d.pond===i)floatText('💗',d.x,.9,d.z,{h:.5});},Math.max(0,1500-age*1000));}
 /* ---- the little arched bridge over the duck pond went in run 4 (item 3): the pond is solid water all round, the ducks stay; brY stays for the friends' and pets' heights (always 0 now) ---- */
 function brY(x,z){return 0;}

@@ -2790,7 +2790,7 @@ function tpZipGo(Z){if(P.ride||!Z)return;TP.run=null;SFX.pop();P.ride={kind:'zip
 function tpZip(dt){const r=P.ride,Z=r.Z;r.t+=dt;const u=Math.min(1,r.t/Z.T),e=u<.15?u*u/.15*.5+u*.5:u;   /* a soft start */
   const x=lerp(Z.ax,Z.bx,e),z=lerp(Z.az,Z.bz,e),y=lerp(Z.ay,Z.by,e)-.35*4*e*(1-e);P.x=x;P.z=z;P.cy=y-2.05;P.jy=0;P.vy=0;P.yaw=Math.atan2(-(Z.bx-Z.ax),-(Z.bz-Z.az));P.moving=false;
   if(TP.hand){TP.hand.position.set(x,y-.58,z);TP.hand.rotation.y=P.yaw;}
-  if(u>=1){P.ride=null;if(TP.hand)TP.hand.visible=false;const d=Z.to;P.x=d.x;P.z=d.z;P.cy=d.h;TP.on=d;P.dip=.07;SFX.land();TP.pf=d.h;qEvent('zip');}
+  if(u>=1){P.ride=null;if(TP.hand)TP.hand.visible=false;const d=Z.to;P.x=Z.bx;P.z=Z.bz;P.cy=d.h;TP.on=d;P.dip=.07;SFX.land();TP.pf=d.h;qEvent('zip');}   /* (hunt r43 B01) you land where the cable ends, on the pad: no 0.9 m jump to its centre */
   TP.pf=(P.cy||0)+P.jy;}
 /* the box at the top of the screen (like the riding lesson's): your path, the timer, checkpoints and your best time */
 function tpGuide(){const T=TP;if(!T.el){const d=document.createElement('div');d.id='obGuide';d.hidden=true;d.innerHTML='<div class="lgl"></div><div class="lgd"></div>';document.body.appendChild(d);T.el=d;}

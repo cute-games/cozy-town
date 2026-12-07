@@ -514,3 +514,14 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r42 Mafia (3 games) | no new finds; no human client reached the ghost view | - | main chat |
 | r42 stairs table | still wall-facing tops (flats, home, vet) | - | main chat |
 | lag this pass | beach far hills: top 4 of 9 rows (`sph` top:4) | - | CUT (-2,592 tris at the beach, LAG.md) |
+
+## Pass 7 Dec ~02:20 Vilnius (stamp 2026120629)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r43 rechecks (build 2026120628) | r42 B01 hill snow, C01 two-room Designer, beach hills cut: PASS | - | noted |
+| r43 C01 close duck feed: ducks keep old goals | yes: `duckFeedAt` skipped `duckGo` for feeds within 9 m, the final `duckGo` could fail | 1 | FIXED |
+| r43 B01 zip-line landing jump | yes: `tpZip` put you at the pad centre, 0.9 m past the cable end | 1 | FIXED (land at the cable end, inside the 1.1 m pad) |
+| r43 B02 toy train into the wall | yes: footprint d .8, track loop ~1.02 m | 1 | FIXED (d 1.04) |
+| r43 A01 Pet Shop fixtures | yes | 1 (lag) | CUT (clip spans, LAG.md); floor masking on FIXLIST |
+| r43 Mafia (2 games) | no new finds; 17/17 body taps hit | - | main chat |
+| r43 stairs table | home tops still face the Upstairs wall | - | main chat |
