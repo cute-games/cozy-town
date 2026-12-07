@@ -2202,7 +2202,7 @@ function openBigHouse(){const n=homeFloors();if(n>=6){toast('🏡 Six floors! Yo
 /* 🎨 the outside of your house, any colour (run 4, item 23): 12 ready colours and a "pick any colour" slider; everyone sees it through the lane fields (hc).
    24 Nov (the owner): painting costs PAINT_PRICE coins. A colour button or the slider only picks (the card shows it next to the colour you have);
    🎨 Paint pays and paints. Closing the card without paying keeps the old colour. Going back to the lane's own colour is free */
-const HOUSE_COLS=[['#b79cff','Purple'],['#ffd6e0','Pink'],['#bfe6ff','Blue'],['#b5e3a1','Green'],['#fff1b8','Yellow'],['#ffe0c4','Peach'],['#e6dbff','Lilac'],['#bff0dc','Mint'],['#ffb3a7','Coral'],['#9fd0ff','Sky'],['#fff7e6','Cream'],['#ffffff','White']];   /* (run 4, stage 3: Green and Sky were almost Mint and Blue) */
+const HOUSE_COLS=[['#b79cff','Purple'],['#ffd6e0','Pink'],['#bfe6ff','Blue'],['#b5e3a1','Green'],['#fff1b8','Yellow'],['#ffe0c4','Peach'],['#cdb4ff','Lilac'],['#bff0dc','Mint'],['#ffb3a7','Coral'],['#9fd0ff','Sky'],['#fff7e6','Cream'],['#ffffff','White']];   /* (run 4, stage 3: Green and Sky were almost Mint and Blue) */
 const PAINT_PRICE=150;   /* about a mid-price piece of furniture (the furniture's middle price is 100, a bed 200) */
 const houseCol=()=>S&&S.home&&HEX.test(S.home.col||'')?S.home.col:null;
 const HP={pick:null};   /* the colour picked on the card (null = the lane's own), not paid yet */

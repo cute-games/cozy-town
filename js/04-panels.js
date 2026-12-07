@@ -298,18 +298,23 @@ function magPages(){const P=[{k:'inside'},{k:'cover'},{k:'toc',h:0},{k:'toc',h:1
   const add=(id,nm,L,k,sc)=>{if(P.length%2){P[P.length-1].noPh=1;P.push({k:'ad',sc:P[P.length-1].sc});}sec.push({id,nm,p:P.length});   /* every section starts on a fresh spread */if(!L.length)P.push({k,id,nm,L,sc});for(let i=0;i<L.length;i+=MAG_N)P.push({k,id,nm,L:L.slice(i,i+MAG_N),sc});};
   const ni=NEWIN_SHOPS.home?newIn('home'):[];if(ni.some(Boolean))add('new','New in',ni.map((it,i)=>it&&{it,i}).filter(Boolean),'new',ni.filter(x=>x&&x.kind==='furn').map(x=>[x.k,x.c]));
   let sc=null;for(const [k,,n,L] of shopCats()){sc=L.slice(0,2).map(t=>[t,shopCol(t)]);add(k,n,L,'buy',sc);}
-  if(P.length%2){P[P.length-1].noPh=1;P.push({k:'ad',sc:P[P.length-1].sc});}sec.push({id:'room',nm:'Walls & floor',p:P.length},{id:'outside',nm:'Outside',p:P.length+2});P.push({k:'walls'},{k:'floor'},{k:'house'},{k:'outside'});
+  if(P.length%2){P[P.length-1].noPh=1;P.push({k:'ad',sc:P[P.length-1].sc});}sec.push({id:'quiz',nm:'Quiz',p:P.length});P.push({k:'quiz'},{k:'quizr'});sec.push({id:'room',nm:'Walls & floor',p:P.length},{id:'outside',nm:'Outside',p:P.length+2});P.push({k:'walls'},{k:'floor'},{k:'house'},{k:'outside'});
   add('mine','My stuff',S.home.store.map((it,i)=>({it,i})),'mine');if(P.length%2)P.push({k:'end'});
+  const scOf=q=>q.k==='buy'?q.L.slice(0,2).map(t=>[t,shopCol(t)]):q.k==='new'?q.L.filter(x=>x.it.kind==='furn').slice(0,2).map(x=>[x.it.k,x.it.c]):null;   /* a photo shows only pieces from its own spread, numbered like their cards */
+  for(let i=0;i<P.length;i+=2){const a=P[i],b=P[i+1];for(const q of [a,b])if(q&&(q.k==='buy'||q.k==='new'))q.sc=scOf(q);
+    if(b&&b.k==='ad'){b.sc=a.sc;b.id=a.id;if(a.sc&&a.sc.length)a.pins=1;continue;}const q=[a,b].find(q=>q&&(q.k==='buy'||q.k==='new')&&q.L.length<MAG_N&&q.sc&&q.sc.length);if(q){q.ph=1;q.pins=1;}}
   return{P,sec};}
 const MAG_SHORT={eggchair:'Egg chair',diningtable:'Dining table',mushpendant:'Mushroom lamp',washer:'Washer',cornercup:'Corner unit',laundry:'Laundry basket',blocks:'Blocks',flamingo:'Flamingo',island:'Island',trolley:'Trolley',chandelier:'Chandelier',chest:'Chest',snaketank:'Snake tank',gstar:'Star lamp',gunicorn:'Unicorn',christmasrose:'Rose pot',cupboardn:'Tall cabinet',loveseat:'Small sofa'};
+const MAG_NEWEST=new Set(BUY_FURN.filter(t=>FURN[t]&&FURN[t].nu).slice(-8));   /* NEW only on the newest few pieces */
 const magNm=t=>MAG_SHORT[t]||(FURN[t]?FURN[t].n:t);   /* short names, in the magazine only */
 const magImg=(t,c,cls)=>`<img class="${cls||'mgTh'}" data-t="${t}" data-c="${c||''}" alt="">`;
 const magCoin=n=>`<span class="mgPr">🪙 ${n}</span>`;
 const MAG_ROOMN={seat:'in the living room',table:'in the dining corner',bed:'in the bedroom',store:'in the hallway',kitchen:'in the kitchen',bath:'in the bathroom',lamp:'in the reading nook',rug:'in the living room',plant:'by the window',play:'in the playroom',decor:'in the living room',pet:'in the pet corner',garden:'in the garden',new:'in the new room'};
 const magCap=sc=>sc&&sc[0]&&FURN[sc[0][0]]?`<span class="mgPhCap">${magNm(sc[0][0])}${sc[1]&&FURN[sc[1][0]]?' & '+magNm(sc[1][0]).toLowerCase():''} ${MAG_ROOMN[magSecOf(sc[0][0])]||'at home'}</span>`:'';   /* a photo's caption */
-function magRoom(sc){const a=sc&&sc[0],b=sc&&sc[1];   /* a little room picture with pieces from the section */
+function magRoom(sc,id){const a=sc&&sc[0],b=sc&&sc[1];   /* a little room picture with pieces from the section */
   const num=(x,n,c)=>x&&BUY_FURN.includes(x[0])?`<button class="mgNum ${c}" data-a="csel:${x[0]}" aria-label="${esc(magNm(x[0]))}">${n}</button>`:'';   /* catalogue-style numbers on the pieces: tap one to open it */
-  return`<span class="mgRoom"><i class="win"></i><i class="rug"></i>${a?`<i class="sh a"></i>${magImg(a[0],a[1],'mgFa')}`:''}${b?`<i class="sh b"></i>${magImg(b[0],b[1],'mgFb')}`:''}${num(a,1,'a')}${num(b,2,'b')}</span>`;}
+  const ob=(x,n,c)=>x?`<span class="mgOb ${c}"><i class="sh"></i>${magImg(x[0],x[1],'mgObI')}${num(x,n,'')}</span>`:'';
+  return`<span class="mgRoom r-${id||'seat'}"><i class="win"></i><i class="rug"></i>${ob(a,1,'a')}${ob(b,2,'b')}</span>`;}
 const magTop=()=>{const L=BUY_FURN.filter(k=>FURN[k]);return L[hashStr('magtop'+clockNow().day)%L.length];};   /* one piece a day gets the TOP star (the game clock, so friends see the same) */
 const MAG_NOTE='<svg class="mgNote" viewBox="0 0 48 40" aria-hidden="true"><rect width="48" height="40" fill="#fff17a"/><text x="24" y="17" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="12" fill="#e0245e" transform="rotate(-6 24 14)">Dream!</text><path d="M24 35s-7-4-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 5-7 9-7 9z" fill="none" stroke="#e0245e" stroke-width="2" stroke-linecap="round"/></svg>';   /* a sticky note on your dream pick */
 const MAG_PEN='<svg class="mgPen" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 6C22 4 5 22 6 48s20 46 46 45 43-20 42-47S70 5 40 9"/></svg>';   /* the pen circle round your dream pick */
@@ -322,7 +327,8 @@ function magPage(pg,n,sec){const hd=t=>`<div class="mgHd">${t}</div>`,no=`<div c
   if(pg.k==='inside'){const seas=['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][realDate().getMonth()];   /* the editor's letter */
     return`<div class="mgLetter"><svg class="mgFace" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#ffe3ec" stroke="#3d2c5e" stroke-width="2.5"/><path d="M10 28c2-14 12-20 22-19 11 1 18 9 18 19-6-6-14-9-22-9-7 0-13 3-18 9z" fill="#8a5a3b" stroke="#3d2c5e" stroke-width="2"/><circle cx="23" cy="33" r="2.6" fill="#3d2c5e"/><circle cx="37" cy="33" r="2.6" fill="#3d2c5e"/><path d="M24 42q6 5 12 0" fill="none" stroke="#3d2c5e" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="40" r="3.4" fill="#ff8fb8" opacity=".6"/><circle cx="43" cy="40" r="3.4" fill="#ff8fb8" opacity=".6"/></svg>
       <div class="mgDear">Dear reader,</div><p>This ${seas} we fell in love with soft colours, warm lamps and comfy corners. We hope you find something that feels like home.</p><div class="mgSign">Mia Rose, editor</div></div>`;}
-  if(pg.k==='ad')return`<div class="mgAd">${magRoom(pg.sc)}${magCap(pg.sc)}</div>`+no;
+  if(pg.k==='ad')return pg.sc&&pg.sc.length?`<div class="mgAd">${magRoom(pg.sc,pg.id)}${magCap(pg.sc)}</div>`+no:`<div class="mgInside end"><span class="mgMast">COZY</span><span class="mgMast">HOME</span></div>`;
+  if(pg.k==='quiz'||pg.k==='quizr')return magQuiz(pg.k==='quizr',n,hd)+no;
   if(pg.k==='end')return`<div class="mgInside end"><span class="mgMast">COZY</span><span class="mgMast">HOME</span></div>`;
   if(pg.k==='toc'){const L=sec.slice(pg.h?Math.ceil(sec.length/2):0,pg.h?sec.length:Math.ceil(sec.length/2));
     return hd(pg.h?'More inside':'Contents')+`<div class="mgToc">${L.map(c=>`<button class="mgTi" data-a="mgo:${c.p>>1}"><span class="nm">${c.nm}</span><span class="pn">${c.p}</span></button>`).join('')}</div>`+no;}
@@ -334,14 +340,14 @@ function magPage(pg,n,sec){const hd=t=>`<div class="mgHd">${t}</div>`,no=`<div c
   if(pg.k==='outside')return hd('House colours')+`<div class="mgOut">${magHouseCols().map(([c,f])=>`<button class="mgSwb${show===c?' on':''}${now===c?' cur':''}" data-a="mhcol:${c===lane?'':c}"><span class="mgDot" style="background:${c}"></span><span class="nm">${f}</span></button>`).join('')}</div>
     <div class="mgPaySlot">${chg?`<button class="btn mint mgPaint" data-a="mhpaint" ${S.coins<cost?'disabled':''}>Paint${cost?' · '+magCoin(cost):''}</button>`:''}</div>`+no;
   const L=pg.L,k=L.length;
-  if(pg.k==='buy'){const top=magTop(),own=magOwned();b=L.map(t=>{const F=FURN[t],poor=S.coins<F.p,o=own.get(t);return`<button class="mgCard${poor&&!o?' poor':''}" data-a="csel:${t}"><span class="mgPic">${magImg(t,o?o.c:shopCol(t))}${F.nu?`<span class="mgNew">NEW${o?' ✓':''}</span>`:o?'<span class="mgNew own">✓ Yours</span>':''}${t===top?'<span class="mgTop">TOP</span>':''}${S.home.dream===t&&!o?MAG_PEN:''}</span><span class="mgCap"><b class="mgNm">${magNm(t)}</b>${magCoin(F.p)}</span></button>`;}).join('');}
-  else if(pg.k==='new')b=L.map(({it,i})=>{const p=niP(it),poor=S.coins<p;return`<button class="mgCard${poor?' poor':''}" data-a="mni:${i}"><span class="mgPic">${it.kind==='furn'?magImg(it.k,it.c):`<span class="em">${it.i}</span>`}<span class="mgNew">NEW</span></span><span class="mgCap"><b class="mgNm">${it.kind==='furn'?magNm(it.k):esc(it.n)}</b>${magCoin(p)}</span></button>`;}).join('');
-  else if(pg.k==='mine')b=L.map(({it,i})=>`<div class="mgCard"><button class="mgPic${sellLocked(it)?' gift':''}" data-a="mmi:${it.u}" aria-label="${esc(FURN[furnOf(it)].n)}">${magImg(furnOf(it),it.sh?'':it.c)}</button><b class="mgNm one">${magNm(furnOf(it))}</b><button class="btn mint mgPlace" data-a="cplace:${i}">Place</button></div>`).join('');
+  if(pg.k==='buy'){const top=magTop(),own=magOwned();b=L.map(t=>{const F=FURN[t],poor=S.coins<F.p,o=own.get(t);return`<button class="mgCard${poor&&!o?' poor':''}" data-a="csel:${t}"><span class="mgPic">${magImg(t,o?o.c:shopCol(t))}${MAG_NEWEST.has(t)?`<span class="mgNew">NEW${o?' ✓':''}</span>`:o?'<span class="mgNew own">✓ Yours</span>':''}${t===top?'<span class="mgTop">TOP</span>':''}${S.home.dream===t&&!o?MAG_PEN:''}${pg.pins&&pg.sc&&pg.sc.findIndex(x=>x[0]===t)>=0?`<span class="mgPin">${pg.sc.findIndex(x=>x[0]===t)+1}</span>`:''}</span><span class="mgCap"><b class="mgNm">${magNm(t)}</b>${magCoin(F.p)}</span></button>`;}).join('');}
+  else if(pg.k==='new')b=L.map(({it,i})=>{const p=niP(it),poor=S.coins<p;return`<button class="mgCard${poor?' poor':''}" data-a="mni:${i}"><span class="mgPic">${it.kind==='furn'?magImg(it.k,it.c):`<span class="em">${it.i}</span>`}<span class="mgNew">NEW</span>${pg.pins&&pg.sc&&it.kind==='furn'&&pg.sc.findIndex(x=>x[0]===it.k)>=0?`<span class="mgPin">${pg.sc.findIndex(x=>x[0]===it.k)+1}</span>`:''}</span><span class="mgCap"><b class="mgNm">${it.kind==='furn'?magNm(it.k):esc(it.n)}</b>${magCoin(p)}</span></button>`;}).join('');
+  else if(pg.k==='mine')b=L.map(({it,i})=>`<div class="mgCard" data-a="mmi:${it.u}" role="button" aria-label="${esc(FURN[furnOf(it)].n)}"><span class="mgPic${sellLocked(it)?' gift':''}">${magImg(furnOf(it),it.sh?'':it.c)}</span><span class="mgCap mine"><b class="mgNm">${magNm(furnOf(it))}</b><button class="mgPlaceI" data-a="cplace:${i}" aria-label="Place"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M7 10l4 4 7-8"/></svg></button></span></div>`).join('');
   const tip=cls=>magTip(pg.id,n,pg.sc&&pg.sc.length?pg.sc[pg.sc.length-1]:null,cls),
-    ph=()=>pg.sc&&pg.sc.length&&!pg.noPh?`<div class="mgPhoto">${magRoom(pg.sc)}${magCap(pg.sc)}</div>`:tip('one');
-  if(k&&k<MAG_N){if(MAG_N===2)b+=n%2?tip('one'):ph();else if(k===3)b+=n%2?tip('one'):ph();else if(k===2)b+=tip('wide');else b+=ph()+tip('wide');}
-  const own=pg.id==='mine'?(()=>{const o=magOwned();return BUY_FURN.filter(t=>FURN[t]&&o.has(t)).length;})():0;
-  return hd(pg.nm+(pg.id==='mine'?` <small class="mgOwnN">You own ${own} of ${BUY_FURN.filter(t=>FURN[t]).length}</small>`:''))+`<div class="mgGrid">${b}</div>`+no;}
+    ph=()=>`<div class="mgPhoto">${magRoom(pg.sc,pg.id)}${magCap(pg.sc)}</div>`;
+  if(k&&k<MAG_N){if(pg.ph)b+=ph();if(k+(pg.ph?1:0)<MAG_N)b+=tip('one');}   /* a gap gets the spread's photo and one designer's note, each one card in size */
+  const first=pg.id==='mine'&&L[0]&&L[0].i===0,own=first?(()=>{const o=magOwned();return BUY_FURN.filter(t=>FURN[t]&&o.has(t)).length;})():0;
+  return hd(pg.nm)+(first?`<div class="mgOwnN">You own ${own} of ${BUY_FURN.filter(t=>FURN[t]).length}</div>`:'')+`<div class="mgGrid">${b}</div>`+no;}
 const MAG_TIPS={seat:'Comfy seats make friends stay longer.',table:'Every table loves a little vase.',bed:'Soft colours, sweet dreams.',store:'A tidy shelf is a happy shelf.',kitchen:'The best kitchens smell of pancakes.',
   bath:'Fluffy towels make every bath better.',lamp:'Two lamps are cosier than one.',rug:'A rug makes a room feel warm.',plant:'One more plant is never too many.',play:'Every room needs one silly thing.',decor:'Small things make a room yours.',
   pet:'Pets pick the comfiest spot first.',garden:'A garden is a holiday at home.',new:'New things bring new smiles.',mine:'Every piece waits for its perfect spot.',floor:'Wood floors feel warm under socks.'};   /* one designer's line per section, never repeated */
@@ -349,7 +355,7 @@ const MAG_TIPPIC={bath:['towelrack',''],floor:['rug','#b79cff'],mine:['teddy',''
 function magTip(id,n,sc,cls){const q=MAG_TIPS[id]||MAG_TIPS.mine;let p=MAG_TIPPIC[id]||sc||['candles',''];
   if(id==='mine'){const have=new Set(S.home.store.map(furnOf));p=[['candles',''],['orchid',''],['snowglobe',''],['bigvase','']].find(x=>FURN[x[0]]&&!have.has(x[0]))||p;}   /* never a piece already on the page */
   const pic=id==='floor'?`<span class="mgTipPic mgBoards" style="background-image:url(${magFloorPic('wood')})"></span>`:FURN[p[0]]?magImg(p[0],p[1],'mgTipPic'):'';
-  return`<div class="mgTip ${cls}" aria-hidden="true">${pic}<q>${q}</q></div>`;}
+  return`<div class="mgTip ${cls}" aria-hidden="true">${cls.includes('one')?'':pic}<q>${q}</q></div>`;}
 const MAG_BLURB={seat:['Deep cushions and soft arms, made for long chats.','A friendly seat that fits any corner.'],table:['Smooth edges and sturdy legs for games, snacks and homework.','Room for a lamp, a book and a cup of cocoa.'],
   bed:['Plump pillows and a cosy frame for the sweetest dreams.','Soft, snug and ready for sleepovers.'],store:['Clever space for books, toys and treasures.','Keeps every little thing in its happy place.'],
   kitchen:['Bright, easy to clean and ready for pancakes.','Made to fit snugly next to its kitchen friends.'],bath:['Splash-proof and cheerful for bubbly evenings.','Soft on toes, bright on mornings.'],
@@ -363,6 +369,14 @@ const MAG_ADJ=['Soft','Sweet','Cosy','Cheerful','Charming','Comfy','Friendly','P
 function magBlurb(t,c){const sec=magSecOf(t),L=MAG_BLURB[sec]||MAG_BLURB.decor,h=hashStr('bl'+t),nm=magNm(t).toLowerCase();   /* a printed catalogue line, its own for every piece: the piece's name, a word and a line from its section */
   return`<p class="mgBlurb">${MAG_ADJ[h%MAG_ADJ.length]} ${nm}. ${L[(h>>4)%L.length]}</p>`;}
 const magMat=(t,c)=>{const cn=magColName(c||(FURN[t].cols&&FURN[t].cols[0]));return`<span class="mgMat">${MAG_MAT[magSecOf(t)]||'Mixed'}${cn?' · '+cn:''}</span>`;};
+/* 🎲 wildcard (round 14): a quiz corner. Three quick picks choose a piece for you (no luck in it: the same answers always give the same piece) */
+const MAG_QZ=[['Cosy','Bright'],['Big','Small'],['Read','Play']];
+function magQuiz(res,n,hd){const A=CAT.qz||(CAT.qz=[]);
+  if(!res)return hd('Which piece are you?')+`<div class="mgQz">${MAG_QZ.map((q,i)=>`<div class="mgQr">${q.map((w,j)=>`<button class="mgQb${A[i]===j?' on':''}" data-a="mqz:${i}:${j}">${w}</button>`).join('<span class="or">or</span>')}</div>`).join('')}</div>`;
+  if(A.filter(x=>x!=null).length<3)return hd('You are…')+`<div class="mgQq">?</div>`;
+  const secs=A[0]?(A[2]?['play','decor']:['lamp','plant','decor']):(A[2]?['play','pet']:['seat','bed','rug']),L=BUY_FURN.filter(t=>FURN[t]&&secs.includes(magSecOf(t))&&(A[1]?FURN[t].w<=1.2:FURN[t].w>1.2)),pool=L.length?L:BUY_FURN.filter(t=>FURN[t]&&secs.includes(magSecOf(t))),t=pool[hashStr('qz'+A.join(''))%pool.length];
+  return hd('You are…')+`<button class="mgCard mgQres" data-a="csel:${t}"><span class="mgPic">${magImg(t,shopCol(t))}</span><span class="mgCap"><b class="mgNm">${magNm(t)}</b>${magCoin(FURN[t].p)}</span></button>`;}
+ACT.mqz=a=>{const [i,j]=a.split(':').map(Number);CAT.qz=CAT.qz||[];CAT.qz[i]=j;SFX.pop();renderCatalog();};
 function magFan(cols){const n=cols.length,st=n>1?84/(n-1):0;let g='';for(let i=0;i<n;i++)g+=`<g transform="rotate(${(-42+i*st).toFixed(1)} 60 92)"><rect x="52" y="10" width="16" height="80" rx="3" fill="#fff" stroke="#3d2c5e" stroke-width="1.6"/><rect x="54" y="13" width="12" height="44" rx="2" fill="${cols[i]}"/></g>`;   /* a fan deck of paint chips */
   return`<svg class="mgFan" viewBox="0 0 120 96" aria-hidden="true">${g}<circle cx="60" cy="88" r="3.5" fill="#3d2c5e"/></svg>`;}
 function magGoes(t){const sec=magSecOf(t),L=BUY_FURN.filter(k=>FURN[k]&&magSecOf(k)!==sec),k=L[hashStr('goes'+t)%L.length];   /* "goes with": one piece from another section, the same every time */
@@ -374,8 +388,8 @@ const magHeart=(t,own)=>t&&!own?`<button class="mgHeart pic${S.home.dream===t?' 
 function magFeature(o){const fp=o.t?magSize(o.t,o.c):'',dr=o.t&&!o.ownAny&&S.home.dream===o.t;   /* the insert: left = picture (+ floor plan on a phone), right = fixed slots, so every part sits at the same height on every detail page */
   return`<div class="mgDet"><div class="mgPg L"><div class="mgDetPic">${o.pic}${dr?MAG_NOTE:''}${magHeart(o.t,o.ownAny)}</div>${fp.replace('mgSize','mgSize lo')}</div><div class="mgPg R">
     <div class="sl sHead"><button class="mgBackC" data-a="cback" aria-label="Back">‹</button><div class="mgHT"><div class="mgKick">${o.kick||''}</div><div class="mgHd"><span class="tt">${o.title}</span></div></div></div>
-    <div class="sl sLine">${o.own?'<span class="mgYours">✓ Yours</span>':''}${o.t?magMat(o.t,o.c):''}</div><div class="sl sBlurb">${o.t?magBlurb(o.t,o.c):''}</div>
-    <div class="sl sCols">${o.cols?`<div class="mgSub">Colour${o.colP?' · '+magCoin(o.colP):''}</div><div class="mgCols">${o.cols}</div>`:''}</div>
+    <div class="sl sYours">${o.own?'<span class="mgYours">✓ Yours</span>':''}</div><div class="sl sLine">${o.t?magMat(o.t,o.c):''}</div><div class="sl sBlurb">${o.t?magBlurb(o.t,o.c):''}</div>
+    <div class="sl sCols"><div class="mgSub">Colour${o.colP?' · '+magCoin(o.colP):''}</div><div class="mgCols">${o.cols||(o.t?`<span class="mgDot sm one" style="background:url(${magThumb(o.t,o.c)}) center/170% no-repeat,#fff"></span>`:'')}</div></div>
     <div class="sl sMain">${o.main||''}</div><div class="sl sMore">${o.more||''}</div><div class="sl sGoes">${o.t?magGoes(o.t):''}</div>${fp.replace('mgSize','mgSize hi')}</div></div>`;}
 const MAG_PXM=22;
 function magSize(t,c0){const F=FURN[t];if(!F||!F.w||!F.d)return'';const k=MAG_PXM,w=F.w*k,d=F.d*k,x=(100-w)/2,y=(60-d)/2,g=k/4,c=c0||(F.cols&&F.cols[0])||'#d9c8ff';   /* a floor plan: the piece from above at one scale (MAG_PXM units a metre, 25 cm grid) in one fixed box; the biggest piece (2.6 x 2.4 m) fits */
@@ -384,7 +398,7 @@ function magSize(t,c0){const F=FURN[t];if(!F||!F.w||!F.d)return'';const k=MAG_PX
 function magDetail(){
   if(CAT.mu){const i=S.home.store.findIndex(x=>x.u===CAT.mu),it=S.home.store[i];if(!it){CAT.mu=null;return'';}const F=FURN[furnOf(it)],sp=sellPrice(it),arm=SELL.u===it.u&&performance.now()-SELL.t<3000;
     return magFeature({pic:magImg(furnOf(it),it.sh?'':it.c,'mgTh'),title:F.n,t:furnOf(it),c:it.sh?null:it.c,kick:'My stuff',ownAny:true,cols:canRecol(it)?F.cols.map(c=>`<button class="mgDot sm${c===(it.c||F.cols[0])?' on':''}" style="background:${c}" data-a="mrecol:${c}" aria-label="Colour" ${c===(it.c||F.cols[0])||S.coins<RECOL_P?'disabled':''}></button>`).join(''):'',colP:RECOL_P,
-      main:`<button class="btn mint mgMain" data-a="cplace:${i}">Place</button>`,more:sp?`<button class="btn ${arm?'coral':'white'} mgSell${arm?' arm':''}" data-a="csell:${i}">${arm?'Sure?':'Sell'} · ${magCoin(sp)}</button>`:''});}
+      main:`<button class="btn mint mgMain" data-a="cplace:${i}">Place</button>`,more:sp?`<button class="btn ${arm?'coral':'white'} mgSell${arm?' arm':''}" data-a="csell:${i}">${arm?'Sure?':'Sell'} · ${magCoin(sp)}${arm?'<span class="mgSellX" data-a="msellx" aria-label="Cancel">✕</span>':''}</button>`:''});}
   if(CAT.ni!=null){const it=newIn('home')[CAT.ni];if(!it){CAT.ni=null;return'';}const p=niP(it);
     return magFeature({pic:it.kind==='furn'?magImg(it.k,it.c,'mgTh'):`<span class="em">${it.i}</span>`,title:esc(it.n),t:it.kind==='furn'?it.k:null,c:it.c,price:p,kick:'New in',ownAny:it.kind==='furn'&&magOwned().has(it.k),main:`<button class="btn mint mgMain" data-a="nbuy:home:${CAT.ni}" ${S.coins<p?'disabled':''}>Buy · ${magCoin(p)}</button>`});}
   if(!CAT.sel)return'';const F=FURN[CAT.sel],o0=magOwned().get(CAT.sel),o=o0&&(!F.cols||o0.c===CAT.col)?o0:null,poor=S.coins<F.p,rc=o&&o.i>=0&&canRecol(S.home.store[o.i]);   /* "Yours" only while your own colour is picked; your waiting piece can be recoloured here */
@@ -397,7 +411,7 @@ function openCatalog(tab){if(tab==='mine'||tab==='room'){const m=magPages();cons
 function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg|0,0,ns-1);
   const pages=m.P.map((pg,i)=>`<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${magPage(pg,i,m.sec)}</section>`).join('');
   openPanel(`<div class="mag${CAT.sel||CAT.mu||CAT.ni!=null?' det':''}" id="mag"><div class="mgCoins">🪙 <b>${S.coins}</b></div><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
-    <button class="mgTab${CAT.pg===1&&!CAT.sel&&!CAT.mu&&CAT.ni==null?' on':''}" data-a="mgo:1">Contents</button><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button>
+    <button class="mgTab${CAT.pg===1&&!CAT.sel&&!CAT.mu&&CAT.ni==null?' on':''}" data-a="mgo:1">Contents</button><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button><button class="mgCurl" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg&&CAT.pg<ns-1?'':'hidden'}></button>
     <div class="mgSp">${pages}${magDetail()}</div></div>`,{cls:'magCard'});
   magShow();magBind();}
 /* the magazine's own pictures: a 3/4 view, a strong key light from the side and a soft fill, so light pieces show their shape; some pieces get their own camera */
@@ -413,12 +427,14 @@ function magGo(n,dir){const mg=$('mag');if(!mg)return;const ps=[...mg.querySelec
   if(det){CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.pg=n;renderCatalog();return;}
   const fw=dir!=null?dir>0:n>CAT.pg;CAT.pg=n;SFX.swish();ps.forEach((p,i)=>{p.hidden=i>>1!==n;p.classList.remove('turn');});
   const t=ps[fw?2*n:2*n+1];if(t){void t.offsetWidth;t.classList.add('turn');setTimeout(()=>t.classList.remove('turn'),360);}
-  mg.querySelector('.mgTab').classList.toggle('on',n===1);const a=mg.querySelector('.mgArr.l'),b=mg.querySelector('.mgArr.r');a.dataset.a='mgo:'+(n-1);a.disabled=!n;b.dataset.a='mgo:'+(n+1);b.disabled=n>=ns-1;magShow();}
+  mg.querySelector('.mgTab').classList.toggle('on',n===1);const a=mg.querySelector('.mgArr.l'),b=mg.querySelector('.mgArr.r');a.dataset.a='mgo:'+(n-1);a.disabled=!n;b.dataset.a='mgo:'+(n+1);b.disabled=n>=ns-1;const cu=mg.querySelector('.mgCurl');cu.dataset.a='mgo:'+(n+1);cu.hidden=!n||n>=ns-1;magShow();}
 function magBind(){const mg=$('mag');if(!mg)return;
+  mg.addEventListener('click',e=>{if(SELL.u&&!e.target.closest('.mgSell')){SELL.u=null;setTimeout(()=>{if(UI.open&&$('mag'))renderCatalog();},0);}});   /* "Sure?" goes back to Sell on a tap anywhere else */
   let sx=null,sy=0;mg.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});   /* a swipe turns the page */
   mg.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)magGo(CAT.pg+(dx<0?1:-1));});}
 addEventListener('keydown',e=>{if(!UI.open||!$('mag')||e.target&&e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')magGo(CAT.pg+1);else if(e.key==='ArrowLeft')magGo(CAT.pg-1);else return;e.preventDefault();},true);
 ACT.mgo=n=>magGo(+n);
+ACT.msellx=()=>{SELL.u=null;renderCatalog();};
 ACT.mdream=t=>{if(!FURN[t])return;if(S.home.dream===t)delete S.home.dream;else S.home.dream=t;SFX.pop();change();renderCatalog();};
 ACT.mni=i=>{{const j=magPages().P.findIndex(p=>p.k==='new');if(j>=0)CAT.pg=j>>1;}CAT.ni=+i;CAT.sel=null;CAT.mu=null;renderCatalog();};
 ACT.mmi=u=>{{const i=magPages().P.findIndex(p=>p.k==='mine'&&p.L.some(x=>x.it.u===u));if(i>=0)CAT.pg=i>>1;}CAT.mu=u;CAT.sel=null;CAT.ni=null;renderCatalog();};
@@ -448,7 +464,7 @@ ACT.bighouse=()=>{const n=homeFloors();if(n>=6||sk('decor').lv<10*n||S.coins<BIG
   laneRefresh(true);const [hx,hz]=yardPt(-17,-10.5);for(let i=0;i<8;i++)setTimeout(()=>floatText(pick(['🎉','⭐','✨','🏡']),hx+rand(-3,3),4.5+rand(0,3),hz+rand(-1,1),{h:.8}),i*150);};
 ACT.wall=c=>{S.home.wall=c;WALL_M.color.set(c);SFX.pop();change();renderCatalog();magPeek();};
 ACT.floor=k=>{S.home.floor=k;setFloor(k);SFX.pop();change();renderCatalog();magPeek();};
-function magPeek(){const p=$('panel');if(!$('mag')||CUR.id!=='home')return;p.classList.add('mgPeek');clearTimeout(magPeek.t);magPeek.t=setTimeout(()=>p.classList.remove('mgPeek'),1200);}   /* 📖 the book slides down for a moment so you see the room change */
+function magPeek(){const p=$('panel');if(!$('mag')||CUR.id!=='home')return;if(magPeek.pi==null){magPeek.pi=P.pitch;P.pitch=-.22;}p.classList.add('mgPeek');clearTimeout(magPeek.t);magPeek.t=setTimeout(()=>{p.classList.remove('mgPeek');if(magPeek.pi!=null){P.pitch=magPeek.pi;magPeek.pi=null;}},1200);}   /* (a small tilt so the wall and the floor both show; put back after) */   /* 📖 the book slides down for a moment so you see the room change */
 
 /* the phone */
 const PH={app:null,tab:'daily'};
