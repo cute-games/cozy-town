@@ -57,7 +57,7 @@ function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
   const pic=(k,c)=>{const C=CLOTHES[k];return C&&(C.hat||C.gl)?hatThumb(k,c||C.cols[0]):'';};
   let detail='',back,right='',G=[];if(CLO.sel){const k=CLO.sel,C=CLOTHES[k],hg=!!(C.hat||C.gl),have=hg?variants(k).map(v=>v.c):[],V=niOf(k);
     if(CLO.ni!=null&&!V.some(x=>x.i===CLO.ni))CLO.ni=null;const nv=CLO.ni!=null?V.find(x=>x.i===CLO.ni):null,p=nv?niP(nv.it):C.p,col=nv?nv.it.c:CLO.col,img=hg?pic(k,col):'';
-    const SW=shopSwatches((hg?C.cols.map(c=>({k:'c'+c,c,mark:have.includes(c)?'✔':''})):[{k:'pack',c:`conic-gradient(${C.cols.join(',')},${C.cols[0]})`,name:C.cols.length+' colours'}])
+    const SW=shopSwatches((hg?C.cols.map(c=>({k:'c'+c,c,mark:have.includes(c)?'<i class="shOwnD" aria-label="yours"></i>':''})):[{k:'pack',c:`conic-gradient(${C.cols.join(',')},${C.cols[0]})`,name:C.cols.length+' colours'}])
       .concat(V.map(x=>({k:'n'+x.i,c:x.it.c,name:colName(x.it.c)}))));   /* (the same colour once, each with its own name) */
     detail=`<div class="it shT shOneT"><span class="shPic">${img?`<img src="${img}" alt="">`:nv&&!hg?`<span class="em" style="color:transparent;text-shadow:0 0 0 ${nv.it.c}">${C.i}</span>`:`<span class="em">${C.i}</span>`}</span><span class="shNm">${CLO_PACKN[k]||C.n}</span><span class="pr">${p} 🪙</span></div>`+
       shopSwatchRow(SW,nv?'n'+nv.i:hg?'c'+CLO.col:'pack',x=>x.k[0]==='n'?'clonew:'+x.k.slice(1):x.k==='pack'?'clopack':'clocol:'+x.c);

@@ -228,7 +228,7 @@ const shopColName=c=>{const p=hexRGB(c);let b=NEWCOLS[0],d=1e9;for(const q of NE
 function shopSwatches(L){const seen=new Set(),out=[];for(const x of L){const h=String(x.c).toLowerCase();if(seen.has(h))continue;seen.add(h);out.push(x);}   /* L: [{c, name?}], the same colour once */
   const used=new Set(out.filter(x=>x.name).map(x=>x.name));for(const x of out){if(x.name)continue;const p=hexRGB(x.c);const by=NEWCOLS.map(q=>{const r=hexRGB(q[0]);return [Math.hypot(p[0]-r[0],p[1]-r[1],p[2]-r[2]),q[1]];}).sort((a,b)=>a[0]-b[0]);
     x.name=(by.find(q=>!used.has(q[1]))||by[0])[1];used.add(x.name);}return out;}
-function shopSwatchRow(L,sel,act){return `<div class="swrow">${L.map(x=>`<button class="sw${x.k===sel?' on':''}" style="background:${x.c}" data-a="${act(x)}" aria-label="${x.name}">${x.mark||''}${x.k===sel?`<b class="shCnL">${x.name}</b>`:''}</button>`).join('')}</div>`;}   /* (the picked one's name sits under it) */
+function shopSwatchRow(L,sel,act){return `<div class="swrow" style="--sc:${Math.min(4,Math.max(1,Math.ceil(L.length/(L.length>4?2:1))))}">${L.map(x=>`<button class="sw${x.k===sel?' on':''}${/^#[0-9a-f]{6}$/i.test(x.c)&&hexRGB(x.c).every(v=>v>215)?' pale':''}" style="background:${x.c}" data-a="${act(x)}" aria-label="${x.name}">${x.mark||''}${x.k===sel?`<i class="shTick">✓</i><b class="shCnL">${x.name}</b>`:''}</button>`).join('')}</div>`;}   /* (even rows: 3+3 for six; the picked one has a ✓ and its name) */   /* (the picked one's name sits under it) */
 const shopDayCol=t=>{const C=FURN[t]&&FURN[t].cols;if(!C||!C.length)return null;if(t==='snaketank')return C[0];return C[hashStr(String(S.pid||S.name||'')+'|'+(S.day|0)+'|'+t)%C.length];};   /* (the usual colour of a piece today: shown on its tile and given when you buy it; the snake tank always comes in its first colour, as before) */
 /* the New in! colour versions of one piece of furniture in this shop: [{it, i}] */
 const shopVars=(k,t)=>NEWIN_SHOPS[k]?newIn(k).map((it,i)=>({it,i})).filter(x=>x.it&&x.it.kind==='furn'&&x.it.k===t):[];
@@ -246,7 +246,7 @@ const shopShortNm=n=>n.split(/ (?:and|with) /)[0];   /* "Cat tower with feather 
 function shopGearTile(id){const G=GEAR[id],own=gearOwned(id),lk=!own&&yLv('pet')<G.lv,n=shopStyle(G.n)[0];
   return shopTile({a:'gear:'+id,dis:own,i:G.i,n:shopShortNm(n),t:G.n,lock:lk?'Lv '+G.lv:'',sr:lk?'🔒 Pet yard level '+G.lv:own?'In your yard':'',have:own?'×1':'',pr:G.p+' 🪙',p:own||lk?null:G.p});}
 function shopGearTiles(){return GEAR_IDS.filter(id=>!(/2$/.test(id)&&GEAR[id.slice(0,-1)])).map(id=>{const a2=GEAR[id+'2']?id+'2':null;if(!a2)return shopGearTile(id);
-  const own=gearOwned(a2);return `<div class="shGrp">${shopGearTile(id)}${shopCb({a:'gear:'+a2,two:1,l:GEAR[a2].n+(own?', in your yard':''),dis:own})}</div>`;});}
+  const own=gearOwned(a2);return `<div class="shGrp">${shopGearTile(id)}${shopCb({a:'gear:'+a2,cols:['#ffffff',SHOPUI_LOOK.pets],l:GEAR[a2].n+(own?', in your yard':''),dis:own})}</div>`;});}
 function shopBhomeTiles(){return BHOME_IDS.map(id=>{const H=BHOME[id],own=S.yard&&S.yard.home&&S.yard.home.includes(id),lk=!own&&yLv('pet')<3;
   return shopTile({a:'bhome:'+id,dis:own,i:H.i,n:H.n,lock:lk?'Lv 3':'',sr:lk?'🔒 Pet yard level 3':own?'In your yard':'',have:own?'×1':'',pr:H.p+' 🪙',p:own||lk?null:H.p});});}
 /* 🧺 the Market's Sell tab: one tile per farm good you have (tap = sell that good); Sell all sits in the footer */
@@ -262,12 +262,14 @@ function shopGroups(k){const sh=SHOPS[k],winter=k==='seeds'&&gardenWinter();
   if(!C)return[[sh.title,ni.concat(stock.map(item),furn.map(ft)).filter(Boolean)]];
   const seen=new Set(),out=C.map(([n,ids])=>{let T;
     if(ids==='*furn'){T=ni.concat(furn.map(ft));furn.forEach(t=>seen.add(t));}else if(ids==='*bhome *gear')T=shopBhomeTiles().concat(shopGearTiles());
-    else if(ids==='*give')T=S.pets.map((d,i)=>shopTile({a:'gvpick:'+i,cls:'act',i:PET_TYPES[petKind(d)].icon,n:esc(d.name),pr:'Give away'}));
+    else if(ids==='*give')T=S.pets.map((d,i)=>shopTile({a:'gvpick:'+i,i:PET_TYPES[petKind(d)].icon,n:esc(d.name),pr:'Give away'}));
     else{const L=ids.split(' ').filter(id=>stock.includes(id)&&!seen.has(id));L.forEach(id=>seen.add(id));T=L.map(item);}return [n,T.filter(Boolean)];});
   const rest=stock.filter(id=>!seen.has(id)).map(item).concat(furn.filter(t=>!seen.has(t)).map(ft)).filter(Boolean);
   if(rest.length)out[out.length-1][1].push(...rest);
   if(k==='market'){const s=shopSellTiles(),f=S.farm||{},tot=((f.eggs|0)+(f.milk|0))*FARM_PAY;out.push(['Sell',s,tot?'farmsell':'',tot?`<span class="shSr">Sell all (${tot} 🪙)</span>`:'',1]);}   /* (always there, so the tabs never shift) */
   return out.filter(g=>g[1].length||g[4]);}
+/* 🪟 wildcard (round 13): a little arched window in the shop's header shows the sky outside right now (day, evening, night: from the game clock) */
+const shopSky=()=>{const h=S&&S.time!=null?S.time:12;return h<6||h>=21?'night':h<8||h>=18?'dusk':'day';};
 /* ★ wildcard (round 12): how much of a shop's own things you have, e.g. 4/9; the star fills when you have all of them (furniture, pet gear and
    homes; clothes) */
 function shopCollect(k){if(k==='clothes'){const L=Object.keys(CLOTHES).filter(q=>!CLOTHES[q].oct&&!CLOTHES[q].gift);return[L.filter(owns).length,L.length];}
@@ -291,7 +293,7 @@ ACT.shback=()=>{SHUI.pick=null;openShop(SHOP);};
    while it is open (after a buy) stays on its page. The shelf area is as tall as the rows the shop needs: 2 or 3 (a phone on its side: 2) */
 function shopFrame(k,title,G,o={}){const keep=SHUI.k===k&&shopOn();if(!SHUI.rs&&!keep)SFX.talk();SHUI.rs=0;SHUI.open=()=>shopFrame(k,title,G,o);
   const shut=o.shut&&!shopOpen(o.shut),tabs=!o.detail&&G.length>1,R=o.right||'',rt=typeof R==='object'?R:null;
-  openPanel(`${shut?'<span class="shHang" aria-label="Closed">CLOSED</span>':''}<i class="shBell" aria-hidden="true"></i><div class="hd shHd"><h2 class="shSign">${title}</h2>${o.col?`<span class="shCol${o.col[0]>=o.col[1]?' full':''}" aria-label="You have ${o.col[0]} of ${o.col[1]}"><i>★</i>${o.col[0]}/${o.col[1]}</span>`:''}<span class="shMsg" aria-live="polite"></span><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
+  openPanel(`${shut?'<span class="shHang" aria-label="Closed">CLOSED</span>':''}<div class="hd shHd"><h2 class="shSign">${title}</h2><span class="shCol${o.col?(o.col[0]>=o.col[1]?' full':''):' none'}"${o.col?` aria-label="You have ${o.col[0]} of ${o.col[1]}"`:' aria-hidden="true"'}><i>★</i><b>${o.col?o.col[0]+'/'+o.col[1]:''}</b></span><span class="shWin ${shopSky()}" aria-hidden="true"><i></i></span><span class="shMsg" aria-live="polite"></span><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
     ${tabs?`<div class="shTabs2" role="tablist">${G.map((g,i)=>`<button class="shTb" data-a="shcat:${i}" role="tab">${g[0]}</button>`).join('')}</div>`:''}
     <div class="shBody${o.detail?' det':''}"></div>
     <div class="shFoot"><div class="shFL"><button class="btn white shBack" data-a="${o.back||'close'}">Back</button></div><div class="shPgr"><button class="btn white shArr" data-a="shpg:-1" aria-label="Page back">‹</button><span class="shDots"></span><button class="btn white shArr" data-a="shpg:1" aria-label="Next page">›</button></div><div class="shFR">${rt?`<span data-tab="${G.findIndex(g=>g[0]===rt.tab)}">${rt.html}</span>`:R}</div></div>`,
@@ -306,11 +308,11 @@ function shopFrame(k,title,G,o={}){const keep=SHUI.k===k&&shopOn();if(!SHUI.rs&&
   const need=o.detail?maxR:Math.max(...G.map(g=>Math.ceil(g[1].length/cols)),1),rows=Math.max(1,Math.min(maxR,need)),per=cols*rows;
   body.style.cssText=`--tw:${tw}px;--th:${th}px;--gp:${gp}px;--pt:${pt}px;--cols:${cols};height:${pt+rows*(th+gp)}px`;   /* (a board under every row, right above the footer) */
   if(o.detail){body.innerHTML=`<div class="shPage shOne">${o.detail}</div>`;SHUI.n=1;shopPager(1,0);return;}   /* (an item's own view: Back and Buy only) */
-  const pages=[];SHUI.first=[];SHUI.cat=[];G.forEach((g,ci)=>{SHUI.first.push(pages.length);const n=Math.max(1,Math.ceil(g[1].length/per)),q=Math.ceil(g[1].length/n)||1;   /* pages filled evenly: never one lone tile on a last page */
+  const pages=[];SHUI.first=[];SHUI.cat=[];SHUI.rows=[];SHUI.hrow=th+gp;SHUI.pt=pt;G.forEach((g,ci)=>{SHUI.first.push(pages.length);const q=per;SHUI.rows.push(Math.max(1,Math.min(rows,Math.ceil(g[1].length/cols))));   /* (each page full before the next; each tab as many shelf rows as it needs) */
     for(let i=0;i<Math.max(1,g[1].length);i+=q){pages.push([g[1].slice(i,i+q),g[2],g[3]]);SHUI.cat.push(ci);}});
   const prop=`<span class="shProp" aria-hidden="true">${SHOPUI_PROP[k]||'🪴'}</span>`;   /* (a part-empty shelf ends with a little shop prop) */
   body.innerHTML=pages.map(([T,cl,x])=>`<div class="shPage${cl?' '+cl:''}" hidden>${T.join('')}${T.length%cols?prop:''}${x||''}</div>`).join('');
-  SHUI.n=pages.length;SHUI.pg=keep?Math.min(SHUI.pg,pages.length-1):0;shopGo(SHUI.pg);
+  SHUI.n=pages.length;SHUI.pg=keep?Math.min(SHUI.pg,pages.length-1):0;SHUI.pg0=-1;shopGo(SHUI.pg);c.classList.toggle('allpoor',[...body.querySelectorAll('.shT[data-p]')].every(t=>t.classList.contains('poor')));
   body.addEventListener('pointerdown',e=>{SHUI.px=e.clientX;SHUI.py=e.clientY;},{passive:true});
   body.addEventListener('pointerup',e=>{if(SHUI.px==null)return;const dx=e.clientX-SHUI.px,dy=e.clientY-SHUI.py;SHUI.px=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy)){SHUI.sw=performance.now();if(shopStep(dx<0?1:-1))SFX.tap();}});
   body.addEventListener('click',e=>{if(performance.now()-SHUI.sw<400){e.stopPropagation();e.preventDefault();}},true);}   /* a swipe never buys the tile it started on */
@@ -319,7 +321,7 @@ function shopPager(n,at){const c=$('card'),d=c.querySelector('.shDots');if(d)d.i
   const g=c.querySelector('.shPgr');if(g)g.classList.toggle('one',n<2);const A=c.querySelectorAll('.shArr');if(A[0])A[0].disabled=at<=0;if(A[1])A[1].disabled=at>=n-1;}
 /* show page p; dots and arrows belong to the open tab only */
 function shopGo(p){const c=$('card'),P=c.querySelectorAll('.shBody>.shPage');if(!P.length||c.querySelector('.shOne'))return false;p=clamp(p|0,0,P.length-1);const moved=p!==SHUI.pg;SHUI.pg=p;
-  const t=SHUI.cat[p],mine=SHUI.cat.map((x,i)=>x===t?i:-1).filter(i=>i>=0);
+  const t=SHUI.cat[p],mine=SHUI.cat.map((x,i)=>x===t?i:-1).filter(i=>i>=0),b=c.querySelector('.shBody');if(b&&SHUI.rows&&SHUI.rows[t])b.style.height=(SHUI.pt+SHUI.rows[t]*SHUI.hrow)+'px';
   P.forEach((e,i)=>{e.hidden=i!==p;});c.querySelectorAll('.shTb').forEach((b,i)=>{const on=t===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
   c.querySelectorAll('.shFR [data-tab]').forEach(e=>{e.hidden=+e.dataset.tab!==t;});shopPager(mine.length,mine.indexOf(p));return moved;}
 const shopStep=d=>{const p=SHUI.pg+d;return SHUI.cat[p]===SHUI.cat[SHUI.pg]?shopGo(p):false;};   /* arrows, swipes and keys turn pages inside the open tab */
@@ -347,7 +349,7 @@ function shopWrapActs(){for(const a of['buy','nbuy','gear','bhome','fsell','fsel
     try{f.apply(this,arguments);}finally{window.toast=t0;}const ok=S.coins!==c0,on=shopOn(),c=on&&$('card'),t=c&&da&&c.querySelector(`[data-a="${da}"]`);
     if(ok)cap.shift();else if(cap.length&&on&&shopMsg(cap[0][0])){cap.shift();shopFx(t,'shNo');}
     for(const m of cap)toast(...m);   /* other news (a quest done) goes on as before */
-    if(ok&&on){if(t)shopFx(t.querySelector('.have'),'shGrow');shopFx(c.querySelector('.shBell'),'ring');{const e=c.querySelector('.shCol'),n=shopCollect(SHUI.k);if(e&&n){e.lastChild.textContent=n[0]+'/'+n[1];e.classList.toggle('full',n[0]>=n[1]);e.setAttribute('aria-label',`You have ${n[0]} of ${n[1]}`);}}shopFloat(S.coins-c0);shopPoor();}};
+    if(ok&&on){if(t)shopFx(t.querySelector('.have'),'shGrow');{const e=c.querySelector('.shCol'),n=shopCollect(SHUI.k);if(e&&n){e.querySelector('b').textContent=n[0]+'/'+n[1];e.classList.toggle('full',n[0]>=n[1]);e.setAttribute('aria-label',`You have ${n[0]} of ${n[1]}`);}}shopFloat(S.coins-c0);shopPoor();}};
   ACT[a].shop=1;}}
 /* 🏋️ training gear for your yard at Ms. Paws (stage 3; prices economy-pfu-prices): one of each, it stands in your backyard at once */
 const gearOwned=id=>!!(S.yard&&S.yard.gear&&S.yard.gear.includes(id));
