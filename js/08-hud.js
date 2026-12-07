@@ -704,14 +704,14 @@ function uiphPose(a,dt,vis){const p=a.av;if(!p)return;const on=vis&&!!a.ph;
   if(!on){if(!p.uiK)return;for(const q of p.arms)q.rotation.z*=.75;p.head.rotation.x*=.75;p.uiK*=.75;if(p.uiK<.02){for(const q of p.arms)q.rotation.z=0;p.head.rotation.x=0;p.uiK=0;}return;}   /* (closing: arms and head ease back to the normal pose) */
   p.uiK=Math.min(1,(p.uiK||0)+dt*6);const K=p.uiK,mix=(o,ax,v)=>{o.rotation[ax]+=(v-o.rotation[ax])*K;};mix(p.arms[1],'x',-1.25);mix(p.arms[1],'z',-.55);mix(p.arms[0],'x',-1.2);mix(p.arms[0],'z',.62);p.head.rotation.x=.55*K;}
 
-/* 👗 Me (critic 6 Dec): your look in a little picture on top, then each part of your look as a row; tap a row for its choices. The mirror at home keeps the big editor (name, costumes too) */
+/* 👗 Me (critic 6 Dec): your look in a little picture on top, then each part of your look as a row; tap a row for its choices. The mirror at home keeps the big editor (costumes too) */
 const UIPH_LK=new Map();
 function uiphLookPic(L){const k=JSON.stringify(L);if(UIPH_LK.has(k))return UIPH_LK.get(k);let url='';
   try{const sc=shotScene(),p=makePerson(lookToPerson(L));sc.add(p.root);const cam=new THREE.PerspectiveCamera(30,1,.05,40);cam.position.set(0,1.42,2.5);cam.lookAt(0,1.38,0);url=offShot(sc,cam,200,200);p.root.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}catch(e){console.warn(e);}
   if(UIPH_LK.size>24)UIPH_LK.clear();UIPH_LK.set(k,url);return url;}
 /* the parts of your look, each with its choices: [key, name, options as [value,label] or colours] (the same as the old look maker; costumes, hats and glasses only once you own them) */
 function uiphMeParts(){const own=f=>[['none','None']].concat((S.outfits||[]).filter(v=>CLOTHES[v.k]&&CLOTHES[v.k][f]).map(v=>[v.k+'|'+v.c,CLOTHES[v.k].n,v.c]));
-  const P=[['name','Name',null],['ph','Phone',null],['wall','Wallpaper','wall'],['case','Case','case'],['ring','Ringtone',UIPH_RINGS.map((r,i)=>[String(i),r[0]])],['me','Me',null],['style','Hair',LOOK_OPTS.style],['hair','Hair colour','sw'],['skin','Skin','sw'],['eyes','Eyes',LOOK_OPTS.eyes],['mouth','Mouth',LOOK_OPTS.mouth]];
+  const P=[['ph','Phone',null],['wall','Wallpaper','wall'],['case','Case','case'],['ring','Ringtone',UIPH_RINGS.map((r,i)=>[String(i),r[0]])],['me','Me',null],['style','Hair',LOOK_OPTS.style],['hair','Hair colour','sw'],['skin','Skin','sw'],['eyes','Eyes',LOOK_OPTS.eyes],['mouth','Mouth',LOOK_OPTS.mouth]];
   if(owns('dress'))P.push(['outfit','Outfit',[['sweater','Sweater & pants'],['dress','Dress']]]);P.push(['top','Sweater','sw'],['bottom','Pants','sw'],['shoes','Shoes','sw']);
   const h=own('hat'),g=own('gl');if(h.length>1)P.push(['hat','Hat',h]);if(g.length>1)P.push(['glasses','Glasses',g]);
   const co=Object.keys(CLOTHES).filter(k=>CLOTHES[k].co&&owns(k));if(co.length)P.push(['co','Costume',[['none','None']].concat(co.map(k=>[CLOTHES[k].co,CLOTHES[k].n]))]);
@@ -721,12 +721,11 @@ function uiphMe(){const L=Object.assign({},DEFAULT_LOOK,S.look||{}),open=PH.me||
   const gc=(n,mx)=>{if(n<=mx)return n;for(let c=mx;c>=3;c--)if(n%c===0)return c;return Math.ceil(n/Math.ceil(n/mx));},gs=(h,mx)=>{const n=(h.match(/<button/g)||[]).length;return h.replace(/^<div class="uiopts([^"]*)"/,`<div class="uiopts$1" style="--c:${gc(n,mx)}"`);};   /* (round 18) even rows: as many to a row as divides the count (no one left alone) */
   const ch=p=>{const h=ch0(p);return gs(h,/uiswr/.test(h)?5:4);};
   const ch0=([k,n,o])=>{const cur=uiphMeCur(L,k);
-    if(k==='name')return`<div class="uiopts uiname"><input class="inp" id="uimeN" maxlength="14" value="${esc(S.name||'')}" autocomplete="off" aria-label="Your name"><button class="uisay on" data-a="uimename">OK</button></div>`;
     if(o==='case')return`<div class="uiopts uiswr">${UIPH_CASES.map(c=>`<button class="uisw${cur===c?' on':''}" style="background:${c||'conic-gradient(#ff7aa8,#7cc8ff,#7fdcb5,#ffd45c,#ff7aa8)'}" data-a="uime:case:${c||'auto'}" aria-label="${c?'Case colour':'Like my sweater'}"></button>`).join('')}</div>`;
     if(o==='wall')return`<div class="uiopts uiswr">${UIPH_WALL.map((w,i)=>`<button class="uisw uiwp${String(i)===cur?' on':''}" style="--uiWp:${w||'transparent'}" data-a="uime:wall:${i}" aria-label="Wallpaper ${i+1}"></button>`).join('')}</div>`;
     if(o==='sw')return`<div class="uiopts uiswr">${lookOpts(k).map(c=>`<button class="uisw${cur===c?' on':''}" style="background:${c}" data-a="uime:${k}:${c}" aria-label="Colour"></button>`).join('')}</div>`;
     return`<div class="uiopts${k==='ring'?' uirgs':''}">${o.map(([v,lb,c])=>`<button class="uisay${cur===v?' on':''}" data-a="uime:${k}:${v}">${esc(lb)}${c?` <i class="uiswv sm" style="background:${c}"></i>`:''}</button>`).join('')}</div>`;};
-  const val=([k,n,o])=>{const cur=uiphMeCur(L,k);if(k==='name')return esc(S.name||'');if(o==='case')return`<i class="uiswv" style="background:${S.phCase||'conic-gradient(#ff7aa8,#7cc8ff,#7fdcb5,#ffd45c,#ff7aa8)'}"></i>`;if(o==='wall')return`<i class="uiswv uiwp" style="--uiWp:${UIPH_WALL[S.phWall|0]||'transparent'}"></i>`;if(o==='sw')return`<i class="uiswv" style="background:${HEX.test(cur)?cur:'#ccc'}"></i>`;const f=o.find(x=>x[0]===cur);return f?esc(f[1]):'';};
+  const val=([k,n,o])=>{const cur=uiphMeCur(L,k);if(o==='case')return`<i class="uiswv" style="background:${S.phCase||'conic-gradient(#ff7aa8,#7cc8ff,#7fdcb5,#ffd45c,#ff7aa8)'}"></i>`;if(o==='wall')return`<i class="uiswv uiwp" style="--uiWp:${UIPH_WALL[S.phWall|0]||'transparent'}"></i>`;if(o==='sw')return`<i class="uiswv" style="background:${HEX.test(cur)?cur:'#ccc'}"></i>`;const f=o.find(x=>x[0]===cur);return f?esc(f[1]):'';};
   return uiphHd('Me',PH.mirror?'x':'')+`<div class="uime"><img class="uimepic" src="${uiphLookPic(L)}" alt=""></div>`
     +(()=>{const two=uiphLand()&&!PH.mirror;let out='',col=0,pend='';   /* (round 18) sideways: two columns in a fixed order; an open picker goes under its pair of rows, so nothing else moves sideways */
       for(const p of P.filter(p=>!PH.mirror||!['ph','wall','case','ring'].includes(p[0]))){
@@ -738,8 +737,7 @@ ACT.uimeo=k=>{PH.me=PH.me===k?'':k;const sc=document.querySelector('#card .ph-sc
   if(PH.me){const go=()=>{const s=document.querySelector('#card .ph-screen'),op=s&&s.querySelector(`.uimer[data-k="${PH.me}"]`),pk=s&&s.querySelector(':scope>.uiopts');if(!op||!pk)return;const R=s.getBoundingClientRect(),z=R.height/s.clientHeight||1;let top=R.top;
       for(const q of s.querySelectorAll(':scope>.ph-hd,:scope>.uime'))if(getComputedStyle(q).position==='sticky')top=Math.max(top,q.getBoundingClientRect().bottom);
       const need=pk.getBoundingClientRect().bottom+6-R.bottom,room=op.getBoundingClientRect().top-top-4;if(need>0)s.scrollTop+=Math.min(need,Math.max(0,room))/z;};
-    go();uiphSnapAll(document.querySelector('#card .uiph'));go();setTimeout(go,80);setTimeout(go,480);   /* (round 19) the picker opens under its row and scrolls into view, the row stays in sight */
-    if(PH.me==='name'){const n=$('uimeN');if(n)n.focus({preventScroll:true});}}};
+    go();uiphSnapAll(document.querySelector('#card .uiph'));go();setTimeout(go,80);setTimeout(go,480);   /* (round 19) the picker opens under its row and scrolls into view, the row stays in sight */}};
 ACT.uime=a=>{const i=a.indexOf(':'),k=a.slice(0,i);let v=a.slice(i+1);const p=uiphMeParts().find(x=>x[0]===k);if(!p)return;
   if(k==='wall'){const n=+v;if(!(n>=0&&n<UIPH_WALL.length))return;S.phWall=n;SFX.pop();change();uiphMeRe();return;}
   if(k==='case'){const c=v==='auto'?'':v;if(!UIPH_CASES.includes(c))return;S.phCase=c||undefined;SFX.pop();change();uiphMeRe();return;}
@@ -747,7 +745,6 @@ ACT.uime=a=>{const i=a.indexOf(':'),k=a.slice(0,i);let v=a.slice(i+1);const p=ui
   const L=Object.assign({},DEFAULT_LOOK,S.look||{}),ok=p[2]==='sw'?lookOpts(k).includes(v):p[2].some(x=>x[0]===v);if(!ok||uiphMeCur(L,k)===v)return;
   if(k==='hat'||k==='glasses'){const [x,c]=v.split('|');L[k]=x;if(k==='hat')L.hatc=c||null;else L.glc=c||null;if(x&&x!=='none')qEvent('wear:'+x);}else if(k==='co')L.co=v==='none'?null:v;else L[k]=v;
   S.look=L;SFX.pop();buildPlayerBody();change();uiphMeRe();};
-ACT.uimename=()=>{const n=$('uimeN'),v=(n&&n.value||'').trim().slice(0,14);if(!v){SFX.no();if(n)n.focus();return;}S.name=v;SFX.pop();change();PH.me='';uiphMeRe();};
 function uiphMeRe(){const sc=document.querySelector('#card .ph-screen'),y=sc?sc.scrollTop:0;renderPhone();const s2=document.querySelector('#card .ph-screen');if(s2)s2.scrollTop=y;}
 /* 🪞 the mirror at home (and mirrors, wardrobes, vanities): the same Me page, bigger, in a mirror frame */
 function uiphMirror(){if(CR)return;PH.mirror=1;PH.me='';PH.app='me';PH.chat=null;renderPhone();}
