@@ -587,7 +587,7 @@ const magMark=id=>`<svg class="mgMark" viewBox="0 0 24 24" aria-hidden="true"><p
 const MAG_GROUPS=[['seat','Seats & tables','#f47d8b'],['bed','Beds & storage','#73b7f4'],['kitchen','Kitchen & bath','#60d1ab'],['lamp','Lamps & rugs','#ffd057'],['plant','Plants, toys & decor','#b79aec'],['quiz','Fun pages','#faa55c'],['mine','Stored','#aeb8c9']];
 function magTabs(mg,n){const p=2*n,all=[...mg.querySelectorAll('.mgEdgeTab')].sort((a,b)=>a.dataset.p-b.dataset.p),cur=all.findLast(b=>+b.dataset.p<=p),l=mg.querySelector('.mgTabs.l'),r=mg.querySelector('.mgTabs.r'),last=mg.querySelectorAll('.mgSp>.mgPg').length-2;
   for(const b of all){if(b===cur&&p<last)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');(+b.dataset.p<=p?l:r).appendChild(b);}
-  const f=n/Math.max(1,last/2);mg.style.setProperty('--past',2+8*f+'px');mg.style.setProperty('--future',10-8*f+'px');
+  const f=n/Math.max(1,last/2);mg.style.setProperty('--past',2+12*f+'px');mg.style.setProperty('--future',14-12*f+'px');
   mg.style.setProperty('--edge',p>=last?'#3d2c5e':cur?cur.style.getPropertyValue('--mark'):'#3d2c5e');}
 function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg|0,0,ns-1);
   const pages=m.P.map((pg,i)=>`<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${magPage(pg,i,m.sec)}</section>`).join('');

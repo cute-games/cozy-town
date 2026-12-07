@@ -3335,12 +3335,13 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag :is(.mgEdgeTab,.mgContents,.mgSwb,.mgBackC){box-sizing:border-box;min-width:44px;min-height:44px}
 .mag .mgDet .sHead .mgBackC{width:44px;height:44px;flex:0 0 44px}
 .mag .mgSwb:focus-visible,.mag .mgContents:focus-visible,.mag .mgEdgeTab:focus-visible{outline:2px solid #3d2c5e;outline-offset:1px}
-.mgSp::before,.mgSp::after{content:'';position:absolute;top:3px;bottom:0;box-sizing:border-box;border:1px solid #554367;z-index:-1;background:repeating-linear-gradient(90deg,#d0bd9e 0 1px,#fff4df 1px 3px);pointer-events:none}
+.mgSp::before,.mgSp::after{content:'';position:absolute;top:3px;bottom:0;box-sizing:border-box;border:1px solid #554367;z-index:-1;background:repeating-linear-gradient(90deg,#9b8365 0 1px,#e6d5b6 1px 2px,#fff4df 2px 4px);pointer-events:none}
 .mgSp{isolation:isolate}
 .mgSp::before{right:100%;width:var(--past,2px);border-radius:8px 0 0 9px}
-.mgSp::after{left:100%;width:var(--future,10px);border-radius:0 8px 9px 0}
-.mag .mgPg.L{border-left:7px solid var(--edge)}.mag .mgPg.R{border-right:7px solid var(--edge)}
-.mgTabs.l{margin-right:var(--past,2px)}.mgTabs.r{margin-left:var(--future,10px)}
+.mgSp::after{left:100%;width:var(--future,14px);border-radius:0 8px 9px 0}
+.mag .mgPg.L,.mag .mgPg.R{box-shadow:0 3px 0 #3d2c5e}
+.mag .mgPg.L{border-left:12px solid var(--edge)}.mag .mgPg.R{border-right:12px solid var(--edge)}
+.mgTabs.l{margin-right:var(--past,2px)}.mgTabs.r{margin-left:var(--future,14px)}
 .mag .mgNo,.mag .mgTi .pn{box-sizing:border-box;min-width:20px;padding:1px 4px;border-radius:5px;background:#3d2c5e;color:#fff;font:900 14px/18px var(--font);text-align:center}
 .mag .mgNo{bottom:2px;z-index:2}
 .mag .mgPg.L .mgNo{left:9px}.mag .mgPg.R .mgNo{right:48px}
