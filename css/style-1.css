@@ -3421,3 +3421,8 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
   .mag .mgDet .sCols .mgCols,.mag .mgDet .sCols .mgCols:has(>:nth-child(4)):not(:has(>:nth-child(5))){margin:0;max-width:100%;flex-wrap:wrap}
   .mag .mgDet .sBtns3{margin:0}
 }
+.mag .mgGrid.mgTwo{grid-template-rows:minmax(0,1fr);align-content:start}
+.mag .mgGrid.mgTwo>.mgCard{align-self:start;max-height:min(100%,calc(var(--mh)*.52))}
+.mag .mgGrid.mgTwo:has(+.mgFill){flex:0 0 51%}
+.mag .mgFill{margin-top:8px;transform:none;padding:4px;box-shadow:none;border:2px solid var(--ln);border-radius:8px}
+.mag .mg-ad .mgAd{transform:none;padding:5px}
