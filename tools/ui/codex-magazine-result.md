@@ -1,17 +1,15 @@
 # Furniture magazine result
 
-Round 6 from `11bb64bf`, build 2026120706. [Round 5 results](https://github.com/cute-games/cozy-town/blob/7a3d868d5f7e07932fef28716ef63a39243dd928/tools/ui/codex-magazine-result.md).
+Round 7 from `c993ffc3`, build 2026120707. [Round 6 results](https://github.com/cute-games/cozy-town/blob/76938aced0aae5bfbefd213d28334f52579227aa/tools/ui/codex-magazine-result.md).
 
 | Item | Commit | Change |
 | --- | --- | --- |
-| 1 | `609ff9c0` | Shows the live game coin chip in its usual screen corner. |
-| 2 | `ad5c1f8a` | Removes the bottom picture strip and its reserved space. |
-| 3 | `6d3e7764` | Removes the item detail footprint drawing. |
-| 4 | `dec600d1` | Uses coloured furniture pictures for the tabs and Contents, plus illustrated symbols for activity pages. |
-| 5 | `86b7de5c` | Integrates the Contents ribbon, close tab and folding page corners. The sideways iPhone book is 738 px wide, up from 612 px. |
-| 6 | `cc61a6eb` | Restores My stuff as paged rows with a photo, Place and a tab icon showing a filled box. |
-| 7 | `03fda6f4` | Uses the existing sell button and transaction for stored pieces. |
-| 8 | `3ed4bfd4` | Six four-choice rows reveal in order. Find out shows one main and two related pieces with hearts and item links. |
+| 1 | `fca155e1` | Replaces the remaining room photos with furniture cards. Short final spreads share their items across both pages. |
+| 2 | `1788427e` | Uses coloured pictures for the remaining chapter and activity icons, including the Fun heart. |
+| 3 | `6220edd6` | Adds clear Buy and Paint pictures and a labelled Goes with row. The iPhone related cards fit above the footer. |
+| 4 | `91812ecf` | Keeps the HUD coin chip clear of the first iPhone tab and restores the quiz title. |
+| 5 | `e3a4c654` | Gives quiz labels and choices enough width. Favourite place wraps in full. |
+| 6 | `d236f985` | Insets the close tab and finishes the spread with furniture pictures, a house illustration and a Contents button. |
 
 ## Probe pictures
 
@@ -23,8 +21,8 @@ Round 6 from `11bb64bf`, build 2026120706. [Round 5 results](https://github.com/
 
 ## Checks
 
-- Chromium probe captures cover PC light, iPad light and sideways iPhone dark. All four book controls have at least 44 px hit targets. No bottom strip, item footprint drawing or duplicate coin pill remained.
+- Chromium captures cover PC light, iPad light and sideways iPhone dark. The quiz title and final answer row were fully visible, the coin chip cleared the tabs, and the closing button returned to Contents.
+- Related thumbnails measured 64 × 64 px on iPhone and the related cards fit above the footer.
 - Home Shop passed **12/12**, with 115 buyable pieces. The A3 lists matched exactly at 58 lists and 916 names.
-- The sofa sale armed without changing cash or inventory, expired without selling, then paid 125 coins on confirmation for a single 250-coin sofa. A locked gift showed the lock and stayed in My stuff.
-- The quiz opened only the first row and rejected a skipped row. The three result pieces each showed a heart and an item-page link.
-- Joined size grew by 1,630 bytes. The build stamp, asset hashes and dance-test stayed unchanged.
+- The sofa sale still armed, expired without selling and paid 125 coins on confirmation. The locked gift stayed locked.
+- Joined size decreased by 224 bytes. The build stamp, asset hashes and dance-test stayed unchanged.
