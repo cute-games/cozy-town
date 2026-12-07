@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 16:5x Vilnius
+- Codex: round 55 still working (farm and stables, Pet Shop and Pet Show, own house, Apartment homes); left alone.
+- Fixed: watching a friend at the claw machine, your own tray now gives up the capsule they grab (it came out of an empty spot before).
+- Triangles saved: none this pass (kit was running).
+- Open: friends' shoe outlines (fix list); stairs tops -> main chat. Fix list: 74 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120642; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 15:5x Vilnius
 - Codex: round 54 done (4 small finds; round 53 fixes pass, lamp shade left); round 55 sent (farm and stables, Pet Shop and Pet Show, own house and garden, Apartment homes).
 - Fixed: a cleared pet name stays cleared at closing; claw Play button goes off at 23:00; the Salon waiting bench can be sat on; pizza doorstep lamp freed from memory.

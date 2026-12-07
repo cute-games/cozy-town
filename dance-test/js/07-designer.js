@@ -648,8 +648,10 @@ function clawWire(){const C=CUT;if(CUR.id!=='toys'||!C?.claw||C.stage==='done')r
   return [K.x,K.y,K.z,K.open].map(n=>Math.round(n*100)/100).concat(c?.g.visible?[c.col,Math.round(c.y*100)/100]:[]);}
 function clawWatch(dt){const K=clawK();if(!K)return;const local=CUT?.claw;
   const a=CUR.id==='toys'&&!local&&[...MP.peers.values()].sort((a,b)=>a.peer<b.peer?-1:1).find(a=>a.loc==='toys'&&Array.isArray(a.cm)&&a.cm.length>=4&&a.cm.slice(0,4).every(Number.isFinite)&&Math.abs(a.cm[0]-K.mx)<.6&&Math.abs(a.cm[2]-K.mz)<.6);
-  if(!a&&!K.watch)return;const v=a?a.cm:null,c=v&&typeof v[4]==='string'&&HEX.test(v[4])&&Number.isFinite(v[5])?v[4]:null;if(K.showCap&&K.showCap.col!==c){K.g.remove(K.showCap.g);mpFreeAv(K.showCap.g);K.showCap=null;}
-  if(c&&!K.showCap){K.showCap=clawAdd(K,K.x,K.z,c==='#ffcf3f',c);K.caps.pop();}
+  if(!a&&!K.watch)return;const v=a?a.cm:null,c=v&&typeof v[4]==='string'&&HEX.test(v[4])&&Number.isFinite(v[5])?v[4]:null;if(K.showCap&&K.showCap.col!==c){const sc=K.showCap,h=K.hidCap,won=Math.hypot(K.x-K.rx,K.z-K.rz)<.12;K.g.remove(sc.g);mpFreeAv(sc.g);K.showCap=null;K.hidCap=null;
+    if(h){if(won){K.g.remove(h.g);mpFreeAv(h.g);while(K.caps.length<14){const s=clawSpot(K);if(!s)break;clawAdd(K,s[0],s[1],Math.random()<.12);}}else{h.g.visible=true;K.caps.push(h);}}}   /* (hunt r42 B03) a slipped capsule goes back; a won one leaves the tray, which refills like after your own try */
+  if(c&&!K.showCap){K.showCap=clawAdd(K,K.x,K.z,c==='#ffcf3f',c);K.caps.pop();
+    let h=null,hd=.3;for(const q of K.caps){const d=Math.hypot(q.x-K.x,q.z-K.z)-(q.col===c?.1:0);if(d<hd){hd=d;h=q;}}if(h){h.g.visible=false;K.caps.splice(K.caps.indexOf(h),1);K.hidCap=h;}}   /* (hunt r42 B03) the watcher's own tray gives up the capsule nearest the grip */
   if(!local){const k=v?Math.min(1,dt*14):1;K.x=lerp(K.x,v?v[0]:K.rx,k);K.y=lerp(K.y,v?clamp(v[1],K.lo,K.ry):K.ry,k);K.z=lerp(K.z,v?v[2]:K.rz,k);K.open=lerp(K.open,v?clamp(v[3],.1,.55):.1,k);clawPose(K);}
   if(K.showCap)K.showCap.g.position.set(K.x,clamp(v[5],.55,K.ry),K.z);K.watch=!!v;}
 const clawAiming=()=>CUT?.claw&&(CUT.stage==='x'||CUT.stage==='z');

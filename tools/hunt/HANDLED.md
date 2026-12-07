@@ -651,3 +651,8 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | A01 doorstep lamp shade material not freed | yes: `FURN.lamp` makes its own toon shade | 1 | FIXED: `peekRoom` collects `userData.shade` materials for `endCut` |
 | Mafia (2 games, 18/18 body taps) | no new finds | - | main chat |
 | stairs tops (shaft wall / window fill the top view) | known | 2 | main chat (claude/play-3) |
+
+## Fix list pass (7 Dec ~16:5x Vilnius, stamp 2026120642; round 55 still working)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r42 B03 claw watcher sees a capsule lifted from an empty tray spot | yes: `clawWatch` added a moving copy, never took one out of the watcher's tray | 1 | FIXED: nearest tray capsule (same colour first) leaves while the friend holds one; back on a slip; on a win it goes and the tray refills to 14 |

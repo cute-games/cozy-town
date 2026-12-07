@@ -245,7 +245,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r42 C01 saved two-room Designer order stuck in Room 1 while decorating | 2 | bug | hunt loop | DONE 2026120628 (bar button Room 2 ➡️ / ⬅️ Room 1) |
 | r42 A01 Apartments by the park floor 1: 148 draws, batching opaque fittings -> 106 (same tris, same pixels) | 1 (lag) | lag | hunt loop | OPEN (batch in `buildAptFloor`; check the stair camera too) |
 | r42 B02 Pizzeria oven mouth plate stands off the dome at the sides | 1 | scuff | hunt loop | OPEN (`buildPizzeria`: seat the rim into the dome) |
-| r42 B03 Toy Store claw: a watcher sees the capsule lifted from an empty spot of its own tray | 1 | scuff | hunt loop | OPEN (`clawWatch`: remove the nearest tray capsule on pickup) |
+| r42 B03 Toy Store claw: a watcher sees the capsule lifted from an empty spot of its own tray | 1 | scuff | hunt loop | DONE 2026120642 (`clawWatch`: the watcher's nearest tray capsule (same colour first) is taken out while the friend's capsule is in the claw; back on a slip; on a win it leaves and the tray refills to 14). Two-player picture check: Codex round 56 VERIFY |
 | r43 C01 Duck Dock: a close feed takes the bread but some ducks keep their old far goal | 1 | bug | hunt loop | DONE 2026120629 (`duckFeedAt`: every spot checked with `duckGo`; no way there: the duck stops and looks) |
 | r43 B01 Tree Park zip line: the view jumps ~1 m forward at the landing | 1 | scuff | hunt loop | DONE 2026120629 (`tpZip`: you land where the cable ends, on the pad) |
 | r43 B02 own home: toy train track goes into the back wall | 1 | scuff | hunt loop | DONE 2026120629 (toy train depth 0.8 -> 1.04 m, the loop's real size) |
