@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 14:15 Vilnius
+- Codex: round 52 done (5 finds; all 4 round 51 rechecks pass); round 53 sent (Fire Station, Pizzeria and pizza job, Flower Shop, Christmas square and Friends Lane).
+- Fixed: Dr. Rūta no longer leaves an invisible wall behind when she goes to the bear/seal platform; open Vet card drops a missed time; Nurse Penny knows a friend's exam is running; pet name box keeps typing when the Pet Shop closes; healthy-week ribbon freed from memory.
+- Triangles saved: none this pass (kit was running).
+- Open: Mafia sleep screen lag and sheep tip, stairs tops -> main chat. Fix list: 73 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120639; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 12:41 Vilnius
 - Codex: round 52 still working (Vet, School and Library, Zoo, Tree Park and Duck Dock); left alone.
 - Fixed: "Milk a cow" no longer says you milked a cow 7 m away (a cow right next to you, or you take the fresh pail).

@@ -620,3 +620,13 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r51 B02 milking prompt with the cow 7 m away (fix list) | yes | 1 | FIXED (`farmMilk`: only a cow within 3.5 m plays along; else "You took the fresh pail of milk!") |
 | r51 lag: far sheep 11,460 + 10,224 tris each (`farmFar`) | yes | 1 (lag) | FIXED (far animals with 60% of the segments: all far pieces 187,254 -> 64,442 tris; helper: looks the same) |
 
+
+## Round 52 (handled 7 Dec ~13:30 Vilnius, stamp 2026120639)
+Round 51 rechecks by Codex: B01, C01, A01 fixed; r50 C01 fixed.
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| B01 Dr. Rūta's bump spot stays at the small-pet table when she goes to the big-pet platform | yes: `colC` in `vetStaff` never moved by `vetBigStaff` | 2 | FIXED: the keeper keeps its bump spot (`col`), `vetBigStaff` moves it there and back |
+| C01 open Vet card keeps a missed time and Cancel | yes: `vetTick` missed branch did not redraw | 1 | FIXED: open Vet card redraws |
+| C02 Nurse Penny says nobody is waiting during a friend's exam across 13:00 | yes: `vetDesk` did not ask `vetPeerExam` | 1 | FIXED: desk checks `vetPeerExam()` first |
+| C03 Adopt name field stops taking keys when the shop closes | yes: `renderAdopt` replaces the input | 1 | FIXED: focus and caret put back after the redraw |
+| A01 healthy-week ribbon pieces never freed | yes: `petRibbon` removed without dispose | 1 | FIXED: ribbon geometries disposed (shared colours kept) |
