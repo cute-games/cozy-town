@@ -30,7 +30,7 @@ async def main():
             await shot(g,'mag-cover')
             r['size']=[]
             for k,pg in enumerate([1,2,3,4,5,8,12,14,21]):
-                await g.ev(f"()=>magGo({pg})"); await shot(g,'mag-spread-%d'%pg)
+                await g.ev("()=>magGo(magPages().sec.find(s=>s.id==='kitchen').p>>1)" if pg==14 else f"()=>magGo({pg})"); await shot(g,'mag-spread-%d'%pg)
                 r['size'].append(await g.ev("()=>{const b=$('mag').getBoundingClientRect();const c=$('card');return [Math.round(b.width),Math.round(b.height),c.scrollHeight>c.clientHeight+2,[...document.querySelectorAll('#mag .mgPg:not([hidden])')].map(p=>p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2)]}"))
             r['scale']=await g.ev('''()=>{const out={};for(const t of ['sofa','cubeshelf','armchair','bed','rug','lamp']){if(!FURN[t])continue;ACT.csel(t);const el=[...document.querySelectorAll('#mag .mgDet rect.fp')].find(e=>e.getBoundingClientRect().width>0);const b=el.getBoundingClientRect();out[t]=[FURN[t].w,+(b.width/FURN[t].w).toFixed(1)];}ACT.cback();const v=Object.values(out).map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v);out.spread=+((mx-mn)/mn*100).toFixed(1)+'%';out.ok=(mx-mn)/mn<=.05;return out;}''')
             r['mainY']={}
@@ -98,16 +98,16 @@ async def main():
   const q=m.sec.find(x=>x.id==='outside');magGo(q.p>>1);ACT.mhcol('#ffb3a7');magGo((q.p>>1)-1);document.querySelectorAll('#mag .turn').forEach(e=>e.classList.remove('turn'));check('house-pick');magGo(q.p>>1);check('outside-pick');HP.pick=houseCol();renderCatalog();
   return out.slice(0,90).concat(out.length>90?['+'+(out.length-90)+' more']:[]);}''')
             r['barfont']=await g.ev("()=>0")
-            r['tocbtn']=await g.ev("()=>{magGo(9);document.querySelector('#mag .mgEdgeTab[aria-label=Contents]').click();return CAT.pg}")
+            r['tocbtn']=await g.ev("()=>{magGo(9);document.querySelector('#mag .mgContents').click();return CAT.pg}")
             await g.ev("()=>{const m=magPages();magGo((m.P.findLastIndex(p=>p.k==='ad'&&p.id==='lamp'))>>1)}"); await shot(g,'mag-lamps')
             await g.ev("()=>{const m=magPages();magGo((m.P.length>>1)-1)}"); await shot(g,'mag-end')
             r['edgeTabs']=await g.ev("""()=>{const out=[],m=magPages(),b=$('mag'),r=e=>e.getBoundingClientRect();
               const cross=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
               for(const p of [0,1,...m.sec.map(s=>s.p>>1),m.P.length/2-1]){magGo(p);
-                const tabs=[...b.querySelectorAll('.mgEdgeTab')],arrows=[...b.querySelectorAll('.mgArr')].map(r);
+                const tabs=[...b.querySelectorAll('.mgEdgeTab')],arrows=[...b.querySelectorAll('.mgArr,.mgX,.mgContents')].map(r),page=r(b.querySelector('.mgSp'));if(tabs.length!==7||new Set(tabs.map(t=>t.style.getPropertyValue('--mark'))).size!==7)out.push([p,'groups']);if(arrows.some(a=>cross(a,page)))out.push([p,'page controls']);
                 for(const t of tabs){const q=r(t);if(q.width&&q.height&&(q.width<44||q.height<44||q.x<0||q.y<0||q.right>innerWidth||q.bottom>innerHeight||arrows.some(a=>cross(q,a))))out.push([p,t.getAttribute('aria-label'),'size or overlap']);
-                  if(t.textContent.trim()||((+t.dataset.p<=2*p||p===0&&+t.dataset.p===2)!==t.parentElement.classList.contains('l')))out.push([p,t.getAttribute('aria-label'),'text or wrong edge']);}
-                if(p>0&&p<m.P.length/2-1&&b.querySelectorAll('.mgEdgeTab[aria-current]').length!==1)out.push([p,'current']);
+                  if(t.textContent.trim()||((+t.dataset.p<=2*p)!==t.parentElement.classList.contains('l')))out.push([p,t.getAttribute('aria-label'),'text or wrong edge']);}
+                if(tabs.some(t=>+t.dataset.p<=2*p)&&p<m.P.length/2-1&&b.querySelectorAll('.mgEdgeTab[aria-current]').length!==1)out.push([p,'current']);
               }return out;}""")
             r['swipe']=await g.ev("""()=>{const m=$('mag'),a=CAT.pg,b=m.getBoundingClientRect(),y=b.top+b.height/2;m.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.left+b.width*.8,clientY:y,bubbles:true}));m.dispatchEvent(new PointerEvent('pointerup',{clientX:b.left+b.width*.3,clientY:y,bubbles:true}));return [a,CAT.pg]}""")
             r['allitems']=await g.ev("()=>{const n=BUY_FURN.filter(k=>FURN[k]&&document.querySelector('#card [data-a=\"csel:'+k+'\"]')).length;return [n,BUY_FURN.filter(k=>FURN[k]).length]}")
