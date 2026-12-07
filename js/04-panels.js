@@ -492,7 +492,7 @@ function magPage(pg,n,sec){const hd=t=>n%2?'':`<div class="mgHd">${t}</div>`,no=
   if(pg.k==='board')return magBoard(hd)+no;
   if(pg.k==='pinned')return magPinned(hd)+no;
   if(pg.k==='spot')return magSpot(pg.h,hd)+no;
-  if(pg.k==='back')return`<div class="mgBackC2"><span class="mgBackEmblem">${magIcon('place')}</span><span class="mgMast">COZY HOME</span></div>`;
+  if(pg.k==='back')return`<div class="mgBackC2">${magIcon('place')}</div>`;
   if(pg.k==='plan'||pg.k==='planl')return magPlan(pg.k==='planl',hd)+no;
   if(pg.k==='letter')return magLetter(pg.h,n,hd)+no;
   if(pg.k==='quiz'||pg.k==='quizr')return magQuiz(pg.k==='quizr',n,hd)+no;

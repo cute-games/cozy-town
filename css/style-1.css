@@ -3449,3 +3449,6 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mg-ad .mgOb .mgNum{top:50%!important;left:50%!important;right:auto;transform:translate(-50%,-50%)!important;width:44px;height:44px;background:none;border:0;box-shadow:none}
 .mag .mg-ad .mgOb .mgNum::after{display:none}
 .mag .mg-ad .mgNum span{display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid #3d2c5e;font-size:14px}
+.mag .mgPg.last{background-color:#433269;background-image:repeating-linear-gradient(45deg,transparent 0 11px,#f6ce8c12 11px 12px,transparent 12px 24px),repeating-linear-gradient(-45deg,transparent 0 11px,#f6ce8c12 11px 12px,transparent 12px 24px)}
+.mag .mgBackC2{background:none;border-left:3px solid #a280b1}
+.mag .mgBackC2>.mgMark{width:clamp(64px,18%,124px);height:auto;stroke:#ffe0a6;stroke-width:1.6}
