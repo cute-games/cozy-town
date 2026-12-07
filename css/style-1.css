@@ -3306,3 +3306,25 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
   .mgTabs{grid-template-rows:repeat(6,44px)}
   .mgArr{min-width:44px}
 }
+.mgToc{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(44px,1fr));gap:5px}
+.mgToc .mgTi{position:relative;display:grid;place-items:center;min-width:44px;min-height:44px;padding:4px 14px 6px 6px;border:2px solid #3d2c5e;border-radius:12px;background:var(--mark)}
+.mgTi .pn{position:absolute;right:4px;bottom:2px;color:#3d2c5e;background:#fff9;border-radius:5px;padding:0 3px;font-size:max(12px,.9em);font-weight:900}
+.mgTi img.mgMark{max-height:90px}
+.mgDet .sGoes .mgGoesI,.mgOb .mgNum,.mgCard .mgPlaceI,.mgDet .mgBackC{min-width:44px;min-height:44px}
+.mgDet .sBtns3{min-height:44px}.mgDet .sBtns3 .btn,.mgDet .sBtns3 .mgSellX{min-height:44px}.mgDet .sBtns3 .mgSellX{min-width:44px}
+.mag .mgArr{min-width:44px;min-height:44px}
+.mgDet .sCols .mgCols .mgDot.sm{flex:0 0 44px;width:44px;height:44px;max-width:none;max-height:none}
+.mgDet .sCols .mgCols{flex-wrap:wrap;height:auto;gap:4px}
+.mgDet .sCols:not(.none){height:auto!important;min-height:64px;padding:3px 0}
+.mgCurl,.mgPlanI,.mag .mgPaint,.mgSwb,.mgSdS{min-width:44px;min-height:44px}
+.mag :is(.mgFree,.mgPinI small,.mgMailS,.mgIssNo,.mgSub,.mgSize span){font-size:max(12px,.85em)}
+@media (max-height:500px){
+  .mgPlanL{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,44px);gap:2px}
+  .mgPlanI{padding:0 3px;gap:3px}.mgPlanI b{font-size:12px}
+  .mg-outside .mgPaySlot{flex-basis:44px}
+}
+.mgDet .sBtns3 .mgSellX{position:static;width:44px;height:44px;justify-self:start}
+.mgDet .sBtns3 .btn:has(.mgPr){display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;line-height:1.04}
+.mag.det .mgCurl:not([hidden]){display:none}
+.mgDet .sHead{min-height:44px}
+.mgRoom>.mgNum{top:8%;transform:translateX(-50%);width:44px;height:44px}
