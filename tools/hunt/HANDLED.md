@@ -602,3 +602,14 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r50 B03 Mafia sheep tip over the night status (sideways iPhone) | yes | 1 | main chat (FIXLIST) |
 | r50 Mafia (2 games, 17/17 body taps) | no other new finds | - | main chat |
 | r50 stairs tops | known | 2 | main chat (claude/play-3) |
+
+## Round 51 (handled 7 Dec 11:xx Vilnius, stamp 2026120637)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r51 rechecks (build 2026120636) | r50 B01, B02 PASS; r50 C01 partial (an already open result card kept the retry live) | 1 | FIXED (`dayTick` redraws an open claw result at the hours change) |
+| r51 B01 adopted pet over the Pet Shop atrium (floors 2/3) | yes: `petSpot` only checked walls (`collideXZ`), not floor under the spot | 2 | FIXED (`petSpot` keeps spots where `psSupport` finds your own floor; else your own spot) |
+| r51 C01 adopt card stays live after 20:00 | yes: `renderAdopt` ignored `shopOpen`; `dayTick` only flipped the note | 1 | FIXED (button off when shut; `dayTick` redraws an open adopt card, keeping the typed name) |
+| r51 A01 fitting save leaks the old local body | yes: `buildPlayerBody` removed the old body without freeing its shapes | 1 | FIXED (`mpFreeAv(PB.root)`, as for friends' bodies) |
+| r51 B02 milking prompt with the cow 7 m away | yes | 1 | FIXLIST |
+| r51 Mafia (2 games, 23/24 body taps) | no new finds | - | main chat |
+| r51 stairs tops | known | 2 | main chat (claude/play-3) |

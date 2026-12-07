@@ -288,3 +288,6 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r50 B03 Mafia sheep tip covers the night status line on a sideways iPhone | 1 | Mafia UI | main chat | OPEN |
 | r50 lag: Market Street Walk 454k tris / Bus Cabin Park 441k (town batches) | 1 | lag | hunt loop | OPEN |
 | r50 stairs tops (same as r49) | 2 | look | main chat | OPEN (claude/play-3) |
+| r51 B02 farm: the standing "Milk a cow" prompt gives milk with the nearest cow 7 m away (avatar stays standing, far cow plays the standing clip) | 1 | look | hunt loop | OPEN (grade 1; `farmMilk` awards before finding a cow) |
+| r51 lag: Trail Far Wood 882k tris (town batches seen from the trail, same as r45 A01) | 1 | lag | hunt loop | OPEN |
+| r51 stairs tops (same as r49/r50) | 2 | look | main chat | OPEN (claude/play-3) |

@@ -200,7 +200,9 @@ function shutBuy(id){if(shopOpen(id))return false;const s=SHUT[id],K=KEEPERS.fin
 function shutDoors(){for(const id in SHUT){const t=LOC.city.inter.find(t=>t.label==='Go into the '+SHUT[id][0]);if(!t||t.shut)continue;const a=t.act,ic=t.icon;t.shut=1;
   t.icon=()=>shopOpen(id)?ic:'🌙';t.say=()=>shopOpen(id)?'':`🌙 Closed · opens at ${opensAt(id)}:00`;t.act=()=>{if(shopOpen(id)){a();return;}SFX.no();toast(`🌙 The ${SHUT[id][0]} is closed now. It opens at ${opensAt(id)}:00 ☀️`,3.6);};}}
 let DAYW=null,DAYQ=null;
-function dayTick(){const d=isDaytime()+':'+longOpen();if(DAYW===null){DAYW=d;shutDoors();return;}if(d!==DAYW){DAYW=d;DAYQ=CUR&&SHUT[CUR.id]&&!shopOpen(CUR.id)?CUR.id:null;const sell=UI.open&&$('card').querySelector('[data-a=fsell]');if(sell)sell.disabled=!shopOpen('market');const note=UI.open&&$('card').querySelector('[data-shop-hours]');if(note)note.hidden=shopOpen(note.dataset.shopHours);}   /* (a shop's own closing time: 20:00, or 23:00 for the long-hours six) */
+function dayTick(){const d=isDaytime()+':'+longOpen();if(DAYW===null){DAYW=d;shutDoors();return;}if(d!==DAYW){DAYW=d;DAYQ=CUR&&SHUT[CUR.id]&&!shopOpen(CUR.id)?CUR.id:null;const sell=UI.open&&$('card').querySelector('[data-a=fsell]');if(sell)sell.disabled=!shopOpen('market');const note=UI.open&&$('card').querySelector('[data-shop-hours]');if(note)note.hidden=shopOpen(note.dataset.shopHours);
+    if(UI.open&&$('card').querySelector('[data-a=adopt]')&&AD){AD.name=($('petName')&&$('petName').value)||AD.name;renderAdopt();}   /* (hunt r51 C01) an open adopt card follows the shop's hours */
+    if(UI.open&&$('card').querySelector('[data-a=clawagain]')&&CUT&&CUT.claw)clawResult();}   /* (hunt r50 C01 rest) an open claw result too */   /* (a shop's own closing time: 20:00, or 23:00 for the long-hours six) */
   if(DAYQ&&(fading||$('toast').classList.contains('show')))return;const q=DAYQ;DAYQ=null;   /* closing time waits for a fade or a message on screen */
   if(q&&CUR&&CUR.id===q&&!shopOpen(q)){const s=SHUT[CUR.id],K=KEEPERS.find(k=>k.name===s[1]);if(K)K.p.wave=1.2;SFX.talk();toast(`🌙 ${s[1]}: “It's closing time! Buying stops now. See you at ${opensAt(q)}:00 ☀️”`,4.2);}}
 /* 🏆 the Pet Show is on Saturdays from 8:00 to 20:00, like the shops (a show that already started always finishes) */
@@ -2724,7 +2726,8 @@ function updatePlayer(dt){
 }
 let PB=null;
 const SHADOW_ONLY=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
-function buildPlayerBody(){if(PB)scene.remove(PB.root);const p=makePerson(lookToPerson(S.look));
+function buildPlayerBody(){if(PB){scene.remove(PB.root);mpFreeAv(PB.root);}   /* (hunt r51 A01) the old body's shapes are freed */
+  const p=makePerson(lookToPerson(S.look));
   /* you only see your legs and shoes when you look down; the rest of you shows up as your shadow */
   p.b.traverse(o=>{if(!o.isMesh)return;let leg=false;for(let q=o.parent;q;q=q.parent)if(p.legs.includes(q)){leg=true;break;}
     if(o.material.side===THREE.BackSide){if(!leg)o.visible=false;return;}o.castShadow=true;if(!leg)o.material=SHADOW_ONLY;});

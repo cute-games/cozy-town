@@ -131,12 +131,14 @@ function renderAdopt(){const T=PET_TYPES[AD.type];
   openPanel(`<div class="hd"><h2>${T.icon} Adopt ${anA(T.name)}</h2><button class="btn x" data-a="close" aria-label="Close">✕</button></div>${shutNote('pets')}
     <p class="note">Pick a color</p><div class="swrow">${T.cols.map(c=>`<button class="sw ${c===AD.col?'on':''}" style="background:${c}" data-a="acol:${c}" aria-label="Color"></button>`).join('')}</div>
     <p class="note">Give your ${T.name} a name</p><input class="inp" id="petName" maxlength="14" value="${esc(AD.name)}" autocomplete="off">
-    <div class="row"><button class="btn mint" data-a="adopt" ${S.coins<adoptCost(AD.type)?'disabled':''}>💗 Adopt for ${adoptCost(AD.type)} 🪙</button></div>${S.coins<adoptCost(AD.type)?`<p class="note">You need ${adoptCost(AD.type)} 🪙. ${earnTip()}</p>`:''}`);}
+    <div class="row"><button class="btn mint" data-a="adopt" ${S.coins<adoptCost(AD.type)||!shopOpen('pets')?'disabled':''}>💗 Adopt for ${adoptCost(AD.type)} 🪙</button></div>${S.coins<adoptCost(AD.type)?`<p class="note">You need ${adoptCost(AD.type)} 🪙. ${earnTip()}</p>`:''}`);}
 const adoptCost=t=>PET_TYPES[t]&&PET_TYPES[t].big?400:ADOPT_COST;   /* (economy-pfu-prices: monkey, seal, bear, snake 400) */
 ACT.acol=c=>{AD.name=($('petName').value||AD.name);AD.col=c;renderAdopt();};
 /* 🐾 a spot in front of you, a little to the side, with room for a pet (not inside a pen or a shelf) */
-function petSpot(){for(const d of [1.7,1.4,1.1])for(const a of [.35,-.35,.7,-.7]){const x=P.x-Math.sin(P.yaw+a)*d,z=P.z-Math.cos(P.yaw+a)*d,q=collideXZ(x,z,.3,CUR);if(Math.hypot(q[0]-x,q[1]-z)<.02)return q;}
-  for(const a of [1.2,-1.2,1.6,-1.6,2.2,-2.2]){const x=P.x-Math.sin(P.yaw+a)*1.2,z=P.z-Math.cos(P.yaw+a)*1.2,q=collideXZ(x,z,.3,CUR);if(Math.hypot(q[0]-x,q[1]-z)<.02)return q;}   /* no room in front (right at a pen): beside you */
+function petSpot(){const c=P.cy||0,ok=(q,x,z)=>{if(Math.hypot(q[0]-x,q[1]-z)>=.02)return false;if(!CUR.psh)return true;const h=psSupport(q[0]-CUR.ox,q[1]-CUR.oz,c);return h!==null&&Math.abs(h-c)<.3;};   /* (hunt r51 B01) Pet Shop: only a spot on your own floor, never over the atrium */
+  for(const d of [1.7,1.4,1.1])for(const a of [.35,-.35,.7,-.7]){const x=P.x-Math.sin(P.yaw+a)*d,z=P.z-Math.cos(P.yaw+a)*d,q=collideXZ(x,z,.3,CUR);if(ok(q,x,z))return q;}
+  for(const a of [1.2,-1.2,1.6,-1.6,2.2,-2.2]){const x=P.x-Math.sin(P.yaw+a)*1.2,z=P.z-Math.cos(P.yaw+a)*1.2,q=collideXZ(x,z,.3,CUR);if(ok(q,x,z))return q;}   /* no room in front (right at a pen): beside you */
+  if(CUR.psh)return [P.x,P.z];
   return collideXZ(P.x+Math.sin(P.yaw)*1.2,P.z+Math.cos(P.yaw)*1.2,.3,CUR);}
 ACT.adopt=()=>{if(shutBuy('pets')||S.pets.length>=PET_MAX)return;if(PET_TYPES[AD.type].big&&bigLock(AD.type)){bigPaws(AD.type);return;}const nm=($('petName').value||'').trim().slice(0,14)||AD.name,cost=adoptCost(AD.type);if(S.coins<cost)return;S.coins-=cost;
   const T=PET_TYPES[AD.type],[nx,nz]=petSpot(),full=petFollowers()>=PET_FOLLOW,d={id:uid(),type:T.base||AD.type,col:AD.col,name:nm,happy:80,stay:false,loc:CUR.id,x:nx,z:nz,sx:0,sz:0,sick:0,sad:0,tr:1,tp:0};   /* (sick, sad, tr, tp: save version 2, see saveMigrate) */if(T.base)d.kind=AD.type;S.pets.push(d);const pa=addPetActor(d);pa.cy=P.cy||0;   /* 🐾 saved as the old kind + the real kind */

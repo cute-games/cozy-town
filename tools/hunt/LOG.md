@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 11:50 Vilnius
+- Codex: round 51 done (4 finds; round 50 fixes pass, claw one partial); round 52 sent (Vet and pet yard, School and Library, Zoo, Tree Park and Duck Dock).
+- Fixed: a new pet in the Pet Shop lands on your own floor, not in the air over the middle; Adopt button goes off at closing time on an open card; claw retry goes off on an open card at 23:00; changing clothes no longer piles up old bodies in memory.
+- Triangles saved: none this pass (kit was running).
+- Open: cow milked from 7 m away (small); Mafia sleep screen lag and sheep tip, stairs tops -> main chat. Fix list: 72 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120637; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 10:43 Vilnius
 - Codex: round 50 done (5 finds; all round 49 fixes pass); round 51 sent (farm and stables, Duck Pond and Cozy Park, Clothes Shop and Dress up, Pet Shop and pet yard).
 - Fixed: two friends on one bus seat now step off apart; Toy Store claw retry greyed out after closing; toy castle sits fully on its stand.
