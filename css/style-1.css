@@ -3389,3 +3389,5 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
   .mgDet .sCols .mgCols,.mgDet .sCols .mgCols:has(>:nth-child(4)):not(:has(>:nth-child(5))){display:flex;flex-wrap:nowrap;gap:2px;width:auto;margin-inline:-9px}
   .mgDet .sGoes{flex:0 1 62px}
 }
+.mag .mgDet .sBtns3 .btn>.mgMark{width:24px;height:24px}
+.mag :is(.mg-buy,.mg-new,.mg-mine) .mgHd{font-size:clamp(14px,calc(var(--mh)*.028),18px);height:auto;padding-bottom:4px}
