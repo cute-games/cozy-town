@@ -3394,3 +3394,13 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgNo,.mag .mgTi .pn{font-size:15px;line-height:19px;font-variant-numeric:tabular-nums}
 .mag .mgGrid>.mgCard{width:100%;height:auto;max-height:100%;aspect-ratio:4 / 5;align-self:center}
 .mag .mgGrid.n1>.mgCard{grid-row:1/-1}
+
+/* The paper and the stack share one fixed-width box. */
+.mag .mgSp{padding-inline:var(--past,2px) var(--future,37px)}
+.mag .mgSp::before{left:0;right:auto}
+.mag .mgSp::after{right:0;left:auto;width:var(--future,37px)}
+.mag .mgDet{inset-inline:var(--past,2px) var(--future,37px)}
+.mag .mgPg.L{border-left-width:24px}.mag .mgPg.R{border-right-width:24px}
+.mag .mgCurl{right:var(--future,37px)}
+.mag .mg-toc.R>.mgToc{margin-top:calc(1.885em + var(--mh)*.02)}
+@media (max-height:500px) and (orientation:landscape){.mag{--ar:1.84}}
