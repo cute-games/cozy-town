@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 23:4x Vilnius
+- Codex: round 61 still working (it waits for the new build), left alone.
+- Fixed: main's magazine update (#106) merged in, stamp 2026120708; the owned-sofa-colour fix kept on the new magazine page.
+- Triangles saved: none (kit running).
+- Open: wall mirror sweater colour; friend inside a car; Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
 ## Mon 7 Dec, 23:1x Vilnius
 - Codex: round 60 done (3 small finds, all 9 re-checks pass); round 61 sent (Zoo, train and Castle, Market Street and Mall arcade, School at night in winter).
 - Fixed (stamp 2026120707): beach shell tip now points to the home magazine (Storage); Pet Show stage says a friend's show is open; fire pole button label fits on iPad and phone.
