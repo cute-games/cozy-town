@@ -2106,7 +2106,7 @@ body:has(#panel:not([hidden]) #card.shopUI) #stats>.chip[title="Coins"]{visibili
 .sc-p1-bone>i:nth-child(1){filter:drop-shadow(1.5px 0 0 #3d2c5e) drop-shadow(-1.5px 0 0 #3d2c5e) drop-shadow(0 1.5px 0 #3d2c5e) drop-shadow(0 -1.5px 0 #3d2c5e)}
 /* ===== UI MAGAZINE (6 Dec) the furniture magazine: one fixed-size magazine (two pages side by side), pages turn, nothing scrolls */
 #card.magCard{background:none;border:0;box-shadow:none;padding:0;width:auto;max-width:none;max-height:none;overflow:visible;margin:0}
-body:has(#panel:not([hidden]) #card.magCard) :is(#joy,#moveBtns,#bar,#toast,#note,#actWrap,#stats){visibility:hidden}
+body:has(#panel:not([hidden]) #card.magCard) :is(#joy,#moveBtns,#bar,#toast,#note,#actWrap){visibility:hidden}
 body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 .mag{--ar:1.5;--mh:min(calc(100dvh - 40px),calc((100vw - 150px)/var(--ar)),640px);--f:clamp(13px,calc(var(--mh)*.034),19px);
   --paper:#fffaf2;--card:#fff;--ink:#3d2c5e;--ink2:#7a5f9e;--ln:#e9d6e6;--gut:#e9dccb;--pic:radial-gradient(ellipse at 50% 45%,#fff 0,#ffeef4 60%,#ffe0ea 100%);--pink:#ff8fb8;--hot:#ff5d97;--cov:#ffe3ec;--band:#ff8fb8;--str1:#d9c8ff;--str2:#e6dbff;
@@ -3518,3 +3518,6 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 #card .uiph .uipane-l .uichat[aria-current]::after,#card .uiph .uipane-l .uict .uirow:has([aria-current])::after{left:82px}
 #card .uiph .uipane-l .uichat[aria-current] .uiudot{left:14px}
 #card .uiph .uict .uirow-b:empty{display:none}
+body:has(#panel:not([hidden]) #card.magCard) #hud{z-index:21;visibility:hidden}
+body:has(#panel:not([hidden]) #card.magCard) #stats{visibility:hidden}
+body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility:visible;pointer-events:none;background:var(--paper);border:2px solid var(--line);border-radius:999px;box-shadow:0 3px 0 var(--soft)}
