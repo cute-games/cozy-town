@@ -1828,3 +1828,59 @@ body:has(#panel:not([hidden]) #card.shopUI) #stats>.chip[title="Coins"]{visibili
 @media (min-height:501px){#card.shopUI .shCb,#card.shopUI .shBody:not(.det) .shCb,#card.shopUI .shGrp:has(.have:not(:empty))>.shCb{top:8px;left:8px;right:auto;bottom:auto}#card.shopUI .shGrp:has(.shCb) .shNm{margin:0 4px}}
 .sc-coffee>i:nth-child(2){left:calc(50% - 56px);bottom:44%!important;height:9%;width:92px;background:#3d2c5e;border-radius:3px}   /* (one group head, not two eyes) */
 .sc-coffee>i:nth-child(3){left:calc(50% + 64px)}.sc-coffee>i:nth-child(4){left:calc(50% + 68px);bottom:24%!important}
+/* UI SHOPS round 18 (7 Dec) */
+/* display scenes: drawn at 320×140, scaled to fill the free shelf space (shopSceneFit), standing on the board */
+#card.shopUI .shScene{height:auto;align-self:stretch;position:relative;overflow:visible}
+#card.shopUI .shSc{position:absolute;left:50%;bottom:0;width:320px;height:140px;transform-origin:50% 100%}
+#card.shopUI .shSc>i{position:absolute;bottom:0;display:none}
+/* café: an espresso machine (boiler, group head, handle to the left, steam wand to the right) and a cup on the drip tray */
+.sc-coffee>i{transform:none!important;animation:none!important;filter:none!important}
+.sc-coffee>i:nth-child(1){display:block!important;left:90px;bottom:0!important;width:120px;height:112px;box-sizing:border-box;border:4px solid #3d2c5e;border-radius:18px 18px 6px 6px;background:linear-gradient(#5a5f72 0 16px,#c9ced8 16px 70px,#8e94a3 70px 74px,#c9ced8 74px)}
+.sc-coffee>i:nth-child(2){display:block!important;left:62px;bottom:54px!important;width:96px;height:10px;border-radius:5px;background:#3d2c5e}
+.sc-coffee>i:nth-child(3){display:block!important;left:126px;bottom:6px!important;width:34px;height:30px;box-sizing:border-box;border:3px solid #3d2c5e;border-radius:3px 3px 12px 12px;background:#fff}
+.sc-coffee>i:nth-child(3)::after{content:'';position:absolute;right:-11px;top:6px;width:8px;height:12px;border:3px solid #3d2c5e;border-left:0;border-radius:0 7px 7px 0}
+.sc-coffee>i:nth-child(4){display:block!important;left:212px;bottom:22px!important;width:6px;height:62px;border-radius:3px;background:#3d2c5e;transform:rotate(14deg)!important;transform-origin:50% 0}
+/* market sell tab: a cash box and a scale */
+.sc-cashbox>i:nth-child(1){display:block!important;left:40px;width:120px;height:56px;box-sizing:border-box;border:4px solid #3d2c5e;border-radius:8px;background:linear-gradient(#2fa36b 0 18px,#3d2c5e 18px 22px,#3fbf7f 22px)}
+.sc-cashbox>i:nth-child(2){display:block!important;left:86px;bottom:16px!important;width:28px;height:14px;border-radius:4px;background:#ffd23f;border:3px solid #3d2c5e}
+.sc-cashbox>i:nth-child(3){display:block!important;left:190px;width:100px;height:90px;background:linear-gradient(90deg,transparent 46px,#5a5f72 46px 54px,transparent 54px) 0 18px/100% 72px no-repeat,linear-gradient(#5a5f72,#5a5f72) 0 14px/100% 6px no-repeat}
+.sc-cashbox>i:nth-child(4){display:block!important;left:180px;bottom:58px!important;width:120px;height:30px;background:radial-gradient(ellipse 22px 10px at 22px 50%,#c9ced8 96%,transparent),radial-gradient(ellipse 22px 10px at 98px 50%,#c9ced8 96%,transparent),radial-gradient(circle at 98px 30%,#ff8a6b 9px,transparent 10px),radial-gradient(circle at 22px 30%,#ffd45c 9px,transparent 10px)}
+/* give away: the basket with a cat and a pup peeking over the edge */
+.sc-basket>i:nth-child(3),.sc-basket>i:nth-child(4){display:block!important;bottom:40px!important;width:46px;height:40px;border:3px solid #3d2c5e;box-sizing:border-box;border-radius:50% 50% 40% 40%}
+.sc-basket>i:nth-child(3){left:112px;background:#f4b06a}.sc-basket>i:nth-child(4){left:164px;background:#c9ced8}
+.sc-basket>i:nth-child(3)::before{content:'';position:absolute;left:2px;top:-12px;width:38px;height:14px;background:conic-gradient(from 150deg at 20% 100%,#f4b06a 0 60deg,transparent 60deg),conic-gradient(from 150deg at 80% 100%,#f4b06a 0 60deg,transparent 60deg)}
+.sc-basket>i:nth-child(4)::before{content:'';position:absolute;left:-8px;top:4px;width:12px;height:22px;border-radius:50%;background:#8e94a3;box-shadow:46px 0 0 #8e94a3}
+.sc-basket>i:nth-child(3)::after,.sc-basket>i:nth-child(4)::after{content:'';position:absolute;left:11px;top:12px;width:5px;height:6px;border-radius:50%;background:#3d2c5e;box-shadow:14px 0 0 #3d2c5e}
+.sc-basket>i:nth-child(1){z-index:3}.sc-basket>i:nth-child(2){display:none!important}
+/* locked: the lock and the level on the tag row, in place of the price */
+#card.shopUI .shT.lk .pr{background-color:#5b6b8c;color:#fff;display:inline-flex;align-items:center;gap:3px}#card.shopUI .shLkI{font-style:normal;font-size:13px}
+/* colour dots: up to four, then + */
+#card.shopUI .shMore{font:900 13px/16px var(--font);color:var(--ink);margin-left:2px}
+/* SOLD: a small stamp over the picture only */
+#card.shopUI .shT.sold::after{top:24px;left:50%;transform:translateX(-50%) rotate(-10deg);height:28px;font-size:14px;padding:0 6px}
+/* "+N" beside the coin pill, inside the header row */
+#card.shopUI .shFloat{transform:translate(-100%,-50%);animation:shBeside 1.3s ease-out forwards;margin-left:-10px}
+@keyframes shBeside{0%{opacity:1;transform:translate(-100%,-50%) scale(.8)}20%{opacity:1;transform:translate(-100%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-100%,-50%)}}
+/* the Sell tab in the shop's colour; sell tags like buy tags */
+#card.shopUI.shop-market .shTb:last-child{background:var(--paper2)}#card.shopUI.shop-market .shTb:last-child.on{background:var(--shc)}
+#card.shopUI .shT.sell .pr{font-size:inherit;background-color:var(--shc)}
+/* a full tab row fills the width evenly */
+#card.shopUI .shTabs2:has(.shTb:nth-child(5)) .shTb{max-width:none;padding:0 4px}
+/* closed: the shutter over the shelves only, bottom rail without a handle */
+#card.shopUI .shShutter::after{display:none}
+/* colour view: one framed group; all swatches 56 px; a ring only on the picked one */
+#card.shopUI .shVBox{display:flex;align-items:center;justify-content:center;gap:28px;padding:10px 22px;border-radius:16px;border:3px solid var(--shc);background:color-mix(in srgb,var(--paper) 88%,transparent)}
+#card.shopUI .shOne .swrow{grid-template-columns:repeat(var(--sc,4),56px)}#card.shopUI .shOne .sw,#card.shopUI .shOne .sw.on{width:56px;height:56px;transform:none}
+#card.shopUI .shOne .sw{box-shadow:0 0 0 1.5px var(--line)!important}#card.shopUI .shOne .sw.pale{box-shadow:0 0 0 2.5px #3d2c5e!important}#card.shopUI .shOne .sw.on{box-shadow:0 0 0 1.5px var(--line),0 0 0 6px var(--ink)!important}
+/* winter seeds: white flowers, as in the old shop */
+#card.shopUI .shT:is([data-a="buy:seed_christmasrose"],[data-a="buy:seed_snowdrops"]) .shPic .em{filter:grayscale(1) brightness(1.15)}
+/* every sign the same plate: nails and padding */
+#card.shopUI.shop-cafe .shSign,#card.shopUI.shop-seeds .shSign,#card.shopUI.shop-beach .shSign,#card.shopUI.shop-truck .shSign{background:radial-gradient(circle at 9px 50%,#fff8 2.5px,#0004 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 9px) 50%,#fff8 2.5px,#0004 3px,transparent 3.5px),var(--sgc,var(--shc));border:3px solid var(--line);border-radius:16px;padding:6px 24px 7px;clip-path:none}
+#card.shopUI.shop-cafe .shSign{--sgc:#3d2c1e}#card.shopUI.shop-seeds .shSign{--sgc:#6f9a2e}#card.shopUI.shop-truck .shSign{--sgc:#e0761c}
+@media (max-height:500px){
+  #card.shopUI .shOne .swrow{grid-template-columns:repeat(var(--sc,4),48px);row-gap:10px}#card.shopUI .shOne .sw,#card.shopUI .shOne .sw.on{width:48px;height:48px}#card.shopUI .shVBox{padding:6px 16px;gap:20px}
+  #card.shopUI .shT.sold::after{top:auto;bottom:6px;left:30px;transform:rotate(-10deg);height:24px;font-size:12px}
+  #card.shopUI.shop-cafe .shSign,#card.shopUI.shop-seeds .shSign,#card.shopUI.shop-beach .shSign,#card.shopUI.shop-truck .shSign{padding:3px 20px 4px;border-radius:12px}}
+#card.shopUI span.shTb{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;cursor:default}
+.sc-coffee>i:nth-child(1){background:linear-gradient(#d81f3a 0 18px,#3d2c5e 18px 21px,#c9ced8 21px 70px,#8e94a3 70px 74px,#c9ced8 74px)}
+.sc-coffee>i:nth-child(2){left:70px;width:80px;bottom:50px!important;height:12px}

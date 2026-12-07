@@ -68,10 +68,10 @@ function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
     NI.forEach((it,i)=>{if(it&&!(it.kind==='hat'?has(it.k):it.kind==='col'&&has(CLO_PACK[it.k])))G[it.kind==='col'?2:CLOTHES[it.k]&&CLOTHES[it.k].gl?1:0][1].push(shopNewTile('clothes',it,i));});
     for(const [k,c] of L){const hg=!!(c.hat||c.gl),pack=!hg&&!!c.cols,n=hg?variants(k).length:0,mine=!hg&&owns(k),V=niOf(k);
       const T=shopTile({a:pack?'clopick:'+k:'cloth:'+k,img:pic(k),i:c.i,n:pack?CLO_PACKN[k]:c.n,t:c.n,pr:c.p+' 🪙',p:mine?null:c.p,have:n?'×'+n:mine?'×1':''});   /* (owned: ×N; one-off things ×1) */
-      const cb=c.cols&&c.cols.length>1||V.length?shopCb({cols:(c.cols||[]).concat(V.map(x=>x.it.c)),l:'More colours'}):'';   /* (comes in more colours: three dots) */
+      const cb=c.cols&&c.cols.length>1||V.length?shopCb({sw:shopSwatches((pack?[{c:`conic-gradient(${c.cols.join(',')},${c.cols[0]})`,name:'all'}]:(c.cols||[]).map(q=>({c:q}))).concat(V.map(x=>({c:x.it.c})))),l:'More colours'}):'';   /* (dots = the swatches its view offers: a pack is one swatch, plus its New in! colours) */   /* (comes in more colours: three dots) */
       G[kind(c)][1].push(cb?`<div class="shGrp">${T}${cb}</div>`:T);}
     if(HOL.cur==='halloween')G.unshift(G.pop());G=G.filter(g=>g[1].length);}
-  shopFrame('clothes','Clothes Shop',G,{shut:'clothes',detail,back,right,onClose:()=>{CLO.sel=null;CLO.ni=null;}});}
+  shopFrame('clothes','Clothes Shop',G,{shut:'clothes',tab:CLO.sel?(CLOTHES[CLO.sel].hat?'Hats':CLOTHES[CLO.sel].gl?'Glasses':CLOTHES[CLO.sel].oct||CLOTHES[CLO.sel].gift?'Costumes':'Clothes'):null,detail,back,right,onClose:()=>{CLO.sel=null;CLO.ni=null;}});}
 const TASKS=[
   {id:'home',t:'Go inside your new house',r:10},{id:'buy',t:'Buy food at the market',r:10},{id:'eat',t:'Eat a snack from your bag',r:5},
   {id:'friend',t:'Make a friend',r:20},{id:'pet',t:'Adopt a pet',r:20},{id:'decor',t:'Decorate your house',r:20},
