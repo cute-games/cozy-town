@@ -68,8 +68,25 @@ async def main():
             # keyboard + arrows + swipe
             r['keys']=await g.ev("()=>{magGo(2);const a=CAT.pg;dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));const b=CAT.pg;document.querySelector('#mag .mgArr.r').click();const c=CAT.pg;document.querySelector('#mag .mgArr.l').click();return [a,b,c,CAT.pg]}")
             r['numtap']=await g.ev("()=>{const b=[...document.querySelectorAll('#mag .mgNum')][0];if(!b)return null;b.click();const ok=!!CAT.sel;ACT.cback();return ok}")
-            await g.ev("()=>{const m=magPages();const q=m.sec.find(x=>x.id==='quiz');magGo(q.p>>1);ACT.mqz('0:0');ACT.mqz('1:0');ACT.mqz('2:1');}"); await shot(g,'mag-quiz')
-            r['quiz']=await g.ev("()=>{const b=document.querySelector('#mag .mgQres');return b&&b.dataset.a}")
+            await g.ev("()=>{const m=magPages();const q=m.sec.find(x=>x.id==='quiz');magGo(q.p>>1);ACT.mqz('0:0');ACT.mqz('1:0');ACT.mqz('2:1');ACT.mqgo();}"); await shot(g,'mag-quiz')
+            await g.ev("()=>{const m=magPages();magGo(m.sec.find(x=>x.id==='letters').p>>1)}"); await shot(g,'mag-letters')
+            r['quiz']=await g.ev("()=>{const b=document.querySelector('#mag .mgQres .mgCard');return b&&b.dataset.a}")
+            r['audit']=await g.ev('''()=>{const out=[];const vis=e=>{const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
+  const ix=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+  const check=tag=>{const mg=$('mag');const pages=[...mg.querySelectorAll('.mgDet .mgPg')];const P=pages.length?pages:[...mg.querySelectorAll('.mgSp>.mgPg:not([hidden])')];
+    const btns=[];for(const pg of P)for(const b of pg.querySelectorAll('button,.mgCard'))if(vis(b))btns.push([b,pg]);
+    const curl=mg.querySelector('.mgCurl'),cr=curl&&vis(curl)?curl.getBoundingClientRect():null,nos=[...mg.querySelectorAll('.mgNo')].filter(vis).filter(e=>P.some(p=>p.contains(e))).map(e=>e.getBoundingClientRect());
+    const nm=b=>(b.className||b.tagName).toString().slice(0,18)+':'+b.textContent.trim().slice(0,12);
+    for(const [b,pg] of btns){const r=b.getBoundingClientRect();for(let a=b.parentElement;a&&a!==mg;a=a.parentElement){const cs=getComputedStyle(a);if(cs.overflow!=='visible'||a===pg){const A=a.getBoundingClientRect();if(r.left<A.left-1||r.right>A.right+1||r.top<A.top-1||r.bottom>A.bottom+1){out.push(tag+' clip '+nm(b)+' in '+a.className.toString().slice(0,14));break;}}if(a===pg)break;}
+      if(cr&&!b.classList.contains('mgCurl')&&ix(r,cr)>4)out.push(tag+' curl '+nm(b));for(const n of nos)if(ix(r,n)>2)out.push(tag+' pageno '+nm(b));}
+    for(let i=0;i<btns.length;i++)for(let j=i+1;j<btns.length;j++){const a=btns[i][0],c=btns[j][0];if(a.contains(c)||c.contains(a))continue;if(ix(a.getBoundingClientRect(),c.getBoundingClientRect())>4)out.push(tag+' overlap '+nm(a)+' / '+nm(c));}};
+  const m=magPages(),ns=m.P.length>>1;CAT.sel=null;CAT.mu=null;CAT.ni=null;renderCatalog();for(let n=0;n<ns;n++){magGo(n);document.querySelectorAll('#mag .turn').forEach(e=>e.classList.remove('turn'));check('spread'+n);}
+  for(const t of ['sofa','armchair','lamp','bed']){ACT.csel(t);check('detail-'+t);ACT.cback();}
+  if(S.home.store[0]){ACT.mmi(S.home.store[0].u);check('mine');const sb=document.querySelector('#mag .mgSell');if(sb){sb.click();check('mine-sure');}SELL.u=null;ACT.cback();}
+  const ni=newIn('home').findIndex(Boolean);if(ni>=0){ACT.mni(ni);check('newin');ACT.cback();}
+  const q=m.sec.find(x=>x.id==='outside');magGo(q.p>>1);ACT.mhcol('#ffb3a7');magGo((q.p>>1)-1);document.querySelectorAll('#mag .turn').forEach(e=>e.classList.remove('turn'));check('house-pick');magGo(q.p>>1);check('outside-pick');HP.pick=houseCol();renderCatalog();
+  return out.slice(0,25).concat(out.length>25?['+'+(out.length-25)+' more']:[]);}''')
+            r['barfont']=await g.ev("()=>0")
             r['tocbtn']=await g.ev("()=>{magGo(9);document.querySelector('#mag .mgTab').click();return CAT.pg}")
             r['swipe']=await g.ev("""()=>{const m=$('mag'),a=CAT.pg,b=m.getBoundingClientRect(),y=b.top+b.height/2;m.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.left+b.width*.8,clientY:y,bubbles:true}));m.dispatchEvent(new PointerEvent('pointerup',{clientX:b.left+b.width*.3,clientY:y,bubbles:true}));return [a,CAT.pg]}""")
             r['allitems']=await g.ev("()=>{const n=BUY_FURN.filter(k=>FURN[k]&&document.querySelector('#card [data-a=\"csel:'+k+'\"]')).length;return [n,BUY_FURN.filter(k=>FURN[k]).length]}")
@@ -81,6 +98,7 @@ async def main():
             await g.ev("()=>{const L=LOC.home,it={u:'zzsel',t:'sofa',c:null,x:1,z:-1,r:0};S.home.items.push(it);addHomeItem(it);const x=L.ox+it.x,z=L.oz+it.z;let px=x,pz=z+2.2;if(pz>L.oz+HOMED-.5)pz=z-2.2;P.x=px;P.z=pz;P.yaw=Math.atan2(-(x-px),-(z-pz));P.pitch=-.45;}"); await g.step(6,True); await g.step(3,True); await shot(g,'decorate-selected')
             r['bar']=await g.ev("()=>$('bar').innerText")
             await g.ev("()=>{P.yaw+=Math.PI*.6;P.pitch=-.12;}"); await g.step(4,True); await g.ev("()=>{selMark(null);renderBar();}"); await shot(g,'decorate-bar')
+            r['barfont']=await g.ev("()=>[...document.querySelectorAll('#bar .mgb span')].map(e=>{const r=e.getBoundingClientRect();return getComputedStyle(e).fontSize+'/'+Math.round(r.height)+'px'})")
             r['fonts']=await g.ev("()=>[...document.querySelectorAll('#bar .mgb span')].map(e=>getComputedStyle(e).fontSize).concat([DECO.sel?'SEL':'idle'])")
             await g.ev("()=>{document.querySelector('#bar [data-d=\"mag\"]').click();}"); await shot(g,'decorate-magazine-open')
             r['store']=await g.ev("()=>S.home.store.length")
