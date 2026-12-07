@@ -2249,8 +2249,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 @media (max-height:500px){.mag .mgNm,.mag .mgCap .mgPr{font-size:15px}.mag :is(.mgGoes b,.mgGoes .lb,.mgSize span,.mgNo){font-size:13px}.mgPic img{transform:scale(1.18)}
   #bar.mgBar{padding:3px 8px;gap:4px}.mgb i{width:40px;height:40px}.mgb svg{width:22px;height:22px}.mgb{font-size:12px;min-width:52px}.mgbName{font-size:13px}}
 /* round 12: a real magazine stays paper in dark mode too, only dimmed and warmer */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mag .mgSp::after{content:"";position:absolute;inset:0;background:rgba(55,32,12,.17);pointer-events:none;z-index:10;border-radius:14px}}
-:root[data-theme="dark"] .mag .mgSp::after{content:"";position:absolute;inset:0;background:rgba(55,32,12,.17);pointer-events:none;z-index:10;border-radius:14px}
 .mgLetter p,.mgDear,.mgSign{font-size:max(13px,1em)}
 /* round 12: one detail layout */
 .mgBackC{position:absolute;top:calc(var(--mh)*.025);left:calc(var(--mh)*.035);width:44px;height:44px;border-radius:50%;border:3px solid #3d2c5e;background:var(--card);color:#3d2c5e;font:900 26px/1 var(--font);padding:0 0 4px;box-shadow:0 2px 0 #3d2c5e;cursor:pointer;z-index:3;touch-action:manipulation}
@@ -3287,6 +3285,202 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph.uiland .uipetr:not(.uipetv) .uiav.uibig{width:50px!important;height:50px!important}#card .uiph.uiland .uipetr:not(.uipetv)>small{display:none}
 #card .uiph.uiland .uipetr .uichips{margin-top:4px}#card .uiph.uiland .uipetr .uiacts .uiact span{width:40px!important;height:40px!important}
 #card .uiph .uilockqb{background:rgba(255,255,255,.28)}#card .uiph .uilockqb i{background:#ffd45c!important;min-width:6px}
+
+/* Catalogue edge markers stay outside the fixed pages. */
+.mgTabs{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:3px;z-index:4}
+.mgTabs.l{right:100%;direction:rtl}.mgTabs.r{left:100%}
+.mgEdgeTab{display:grid;place-items:center;width:44px;height:44px;padding:4px;border:2px solid #3d2c5e;border-radius:0 10px 10px 0;background:var(--mark);color:#3d2c5e;cursor:pointer;touch-action:manipulation}
+.mgTabs.l .mgEdgeTab{border-radius:10px 0 0 10px}
+.mgEdgeTab[aria-current]{background:#fff;box-shadow:inset 0 0 0 4px var(--mark);outline:2px solid #3d2c5e;outline-offset:-2px}
+.mgMark{display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain}
+svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;width:70%;height:70%}
+.mgPg.L{border-left-color:var(--edge,#3d2c5e)}.mgPg.R{border-right-color:var(--edge,#3d2c5e)}
+.mag .mgX{left:auto;right:4px;top:-16px;z-index:6;border:3px solid #3d2c5e}
+.mag .mgCoins{position:absolute;top:-15px;left:50%;transform:translateX(-50%);height:30px}
+@media (max-height:500px){
+  .mag{width:min(calc(var(--mh)*var(--ar)),calc(100vw - 360px))}
+  .mgTabs{grid-template-rows:repeat(6,44px)}
+  .mgArr{min-width:44px}
+}
+.mgToc{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(44px,1fr));gap:5px}
+.mgToc .mgTi{position:relative;display:grid;place-items:center;min-width:44px;min-height:44px;padding:4px 14px 6px 6px;border:2px solid #3d2c5e;border-radius:12px;background:var(--mark)}
+.mgTi .pn{position:absolute;right:4px;bottom:2px;color:#3d2c5e;background:#fff9;border-radius:5px;padding:0 3px;font-size:max(12px,.9em);font-weight:900}
+.mgTi img.mgMark{max-height:90px}
+.mgDet .sGoes .mgGoesI,.mgOb .mgNum,.mgCard .mgPlaceI,.mgDet .mgBackC{min-width:44px;min-height:44px}
+.mgDet .sBtns3{min-height:44px}.mgDet .sBtns3 .btn,.mgDet .sBtns3 .mgSellX{min-height:44px}.mgDet .sBtns3 .mgSellX{min-width:44px}
+.mag .mgArr{min-width:44px;min-height:44px}
+.mgDet .sCols .mgCols .mgDot.sm{flex:0 0 44px;width:44px;height:44px;max-width:none;max-height:none}
+.mgDet .sCols .mgCols{flex-wrap:wrap;height:auto;gap:4px}
+.mgDet .sCols:not(.none){height:auto!important;min-height:64px;padding:3px 0}
+.mgCurl,.mgPlanI,.mag .mgPaint,.mgSwb,.mgSdS{min-width:44px;min-height:44px}
+.mag :is(.mgFree,.mgPinI small,.mgMailS,.mgIssNo,.mgSub,.mgSize span){font-size:max(12px,.85em)}
+@media (max-height:500px){
+  .mgPlanL{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,44px);gap:2px}
+  .mgPlanI{padding:0 3px;gap:3px}.mgPlanI b{font-size:12px}
+  .mg-outside .mgPaySlot{flex-basis:44px}
+}
+.mgDet .sBtns3 .mgSellX{position:static;width:44px;height:44px;justify-self:start}
+.mgDet .sBtns3 .btn:has(.mgPr){display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;line-height:1.04}
+.mag.det .mgCurl:not([hidden]){display:none}
+.mgDet .sHead{min-height:44px}
+.mgRoom>.mgNum{top:8%;transform:translateX(-50%);width:44px;height:44px}
+
+@media (max-height:500px) and (orientation:landscape){
+  .mag{width:min(calc(var(--mh)*var(--ar)),calc(100vw - 130px))}
+}
+.mag :is(.mgEdgeTab,.mgContents,.mgSwb,.mgBackC){box-sizing:border-box;min-width:44px;min-height:44px}
+.mag .mgDet .sHead .mgBackC{width:44px;height:44px;flex:0 0 44px}
+.mag .mgSwb:focus-visible,.mag .mgContents:focus-visible,.mag .mgEdgeTab:focus-visible{outline:2px solid #3d2c5e;outline-offset:1px}
+.mgSp::before,.mgSp::after{content:'';position:absolute;top:3px;bottom:0;box-sizing:border-box;border:1px solid #554367;z-index:-1;background:repeating-linear-gradient(90deg,#9b8365 0 1px,#e6d5b6 1px 2px,#fff4df 2px 4px);pointer-events:none}
+.mgSp{isolation:isolate}
+.mgSp::before{right:100%;width:var(--past,2px);border-radius:8px 0 0 9px}
+.mgSp::after{left:100%;width:var(--future,14px);border-radius:0 8px 9px 0}
+.mag .mgPg.L,.mag .mgPg.R{box-shadow:0 3px 0 #3d2c5e}
+.mag .mgPg.L{border-left:12px solid var(--edge)}.mag .mgPg.R{border-right:12px solid var(--edge)}
+.mgTabs.l{margin-right:var(--past,2px)}.mgTabs.r{margin-left:var(--future,14px)}
+.mag .mgNo,.mag .mgTi .pn{box-sizing:border-box;min-width:20px;padding:1px 4px;border-radius:5px;background:#3d2c5e;color:#fff;font:900 14px/18px var(--font);text-align:center}
+.mag .mgNo{bottom:2px;z-index:2}
+.mag .mgPg.L .mgNo{left:9px}.mag .mgPg.R .mgNo{right:48px}
+.mag .mgPg:not(.mg-cover):not(.mg-back){padding-bottom:max(26px,calc(var(--mh)*.07))}
+.mag .mgAct{display:flex;align-items:center;justify-content:center;gap:3px}
+.mag .mgAct .mgMark,.mag .mgMain>.mgMark{width:24px;height:24px;flex:none}
+.mag .mgDet .sYours .mgYours{font-size:15px;line-height:1;border-radius:20px;padding:2px 6px}
+.mgDet .sGoes .mgGoesI{background:var(--card);border:2px solid var(--ln);border-radius:12px}
+.mgDet .sGoes .mgGoesI:hover{border-color:var(--pink)}
+@media (max-height:500px){
+  .mgDet .sCols .mgCols{display:grid;grid-template-columns:repeat(3,44px);gap:4px 8px;justify-content:start}
+  .mgDet .sCols .mgCols:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-template-columns:repeat(4,44px)}
+  .mgDet .sGoes{flex:1 1 44px;min-height:44px;height:auto!important;max-height:62px}
+}
+.mgGrid.mgLampFull{grid-template-rows:minmax(0,1fr)}
+.mgRoom.r-lamp .mgOb .mgNum{top:50%!important;left:50%!important;right:auto;transform:translate(-50%,-50%)!important;width:44px;height:44px;background:none;border:0;box-shadow:none}
+.mgRoom.r-lamp .mgOb .mgNum::after{display:none}
+.mgRoom.r-lamp .mgNum span{display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid #3d2c5e;font-size:14px}
+.mag svg.mgMark{fill:none;stroke:#3d2c5e;stroke-width:2;min-width:24px;min-height:24px}
+.mgEdgeTab svg.mgMark{width:26px;height:26px}
+.mgTi svg.mgMark{width:clamp(28px,calc(var(--mh)*.11),64px);height:auto;max-height:100%}
+.mag .mgPlaceI svg.mgMark{width:24px;height:24px}
+:root[data-theme="dark"] #card .mag{--paper:#fff7e8}
+.mag .mg-back,.mag .mgBackC2{background:#433269}
+.mag .mgBackC2 .mgMast{color:#fff4db;text-shadow:none;text-align:center;padding:0 12px}
+.mag .mg-end{background:#433269}
+.mag .mg-end .mgInside.end{background:none}
+/* The outer column keeps the navigation clear of the pages and tab rail. */
+.mag{width:min(calc(var(--mh)*var(--ar)),calc(100vw - 232px))}
+.mag .mgX,.mag .mgContents{position:absolute;top:3px;z-index:6;width:46px;height:48px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border:3px solid #3d2c5e;border-radius:14px;background:#fff;color:#3d2c5e;box-shadow:0 3px 0 #3d2c5e}
+.mag .mgX{right:-112px;left:auto}.mag .mgContents{left:-112px;cursor:pointer}
+.mag .mgContents .mgMark{width:26px;height:26px}
+.mag .mgArr.l{right:calc(100% + 66px)}.mag .mgArr.r{left:calc(100% + 66px)}
+.mag .mgOwnedPic{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:34px;height:34px;border:2px solid #3d2c5e;border-radius:50%;background:#a1e5c4}
+.mag .mgOwnedPic .mgMark{width:24px;height:24px}
+.mgDet .mgPg.R{justify-content:center;gap:6px}
+.mgDet .sGoes{flex:0 1 124px;height:auto!important;min-height:44px}
+.mgDet .sCols:not(.none){position:relative;min-height:44px}
+.mgDet .sCols .mgSub{align-self:flex-end;margin-bottom:3px}
+@media (max-height:500px){
+  .mgDet .mgPg.L{justify-content:center}
+  .mgDet .mgPg.L .mgDetPic{flex:0 1 58%}
+  .mgDet .sCols:not(.none){overflow:visible}
+  .mgDet .sCols .mgDot.on{outline-offset:-1px}
+  .mgDet .sCols .mgCols,.mgDet .sCols .mgCols:has(>:nth-child(4)):not(:has(>:nth-child(5))){display:flex;flex-wrap:nowrap;gap:2px;width:auto;margin-inline:-9px}
+  .mgDet .sGoes{flex:0 1 62px}
+}
+.mag .mgDet .sBtns3 .btn>.mgMark{width:24px;height:24px}
+.mag :is(.mg-buy,.mg-new,.mg-mine) .mgHd{font-size:clamp(14px,calc(var(--mh)*.028),18px);height:auto;padding-bottom:4px}
+.mag .mgNo,.mag .mgTi .pn{font-size:15px;line-height:19px;font-variant-numeric:tabular-nums}
+.mag .mgGrid>.mgCard{width:100%;height:auto;max-height:100%;aspect-ratio:4 / 5;align-self:center}
+.mag .mgGrid.n1>.mgCard{grid-row:1/-1}
+
+/* The paper and the stack share one fixed-width box. */
+.mag .mgSp{padding-inline:var(--past,2px) var(--future,37px)}
+.mag .mgSp::before{left:0;right:auto}
+.mag .mgSp::after{right:0;left:auto;width:var(--future,37px)}
+.mag .mgDet{inset-inline:var(--past,2px) var(--future,37px)}
+.mag .mgPg.L{border-left-width:24px}.mag .mgPg.R{border-right-width:24px}
+.mag .mgCurl{right:var(--future,37px)}
+.mag .mg-toc.R>.mgToc{margin-top:calc(1.885em + var(--mh)*.02)}
+@media (max-height:500px) and (orientation:landscape){.mag{--ar:1.84}}
+.mag .mgDet .mgPg{justify-content:flex-start}
+.mag .mgDet .sGoes{flex:0 0 auto;min-height:96px;max-height:none}
+.mag .mgDet .mgGoesI{height:70px;padding:1px}
+.mag .mgDet .mgGoesPic{height:64px;width:64px;flex:none}
+.mag .mgDet .mgGoes3 .row{margin:0}
+.mgGoesHead{display:flex;align-items:center;margin-bottom:2px}
+.mgGoesHead .mgMark,.mgSub .mgMark{width:24px;height:24px;flex:none}
+.mag .mgDet .sCols .mgSub{display:flex;gap:4px;align-items:center;margin:0}
+.mag .mgDet .sCols:not(.none){padding:0 0 3px}
+.mag .mgDet .sCols .mgDot.on{outline-offset:-3px}
+@media (max-height:500px){
+  .mag .mgDet{grid-template-columns:42% 58%}
+  .mag .mgDet .mgPg.R{gap:4px;padding-inline:8px}
+  .mag .mgDet .mgPg.L .mgDetPic{flex:0 1 61%}
+  .mag .mgDet .sCols .mgCols,.mag .mgDet .sCols .mgCols:has(>:nth-child(4)):not(:has(>:nth-child(5))){margin:0;max-width:100%;flex-wrap:wrap}
+  .mag .mgDet .sBtns3{margin:0}
+}
+.mag .mgGrid.mgTwo{grid-template-rows:minmax(0,1fr);align-content:start}
+.mag .mgGrid.mgTwo>.mgCard{align-self:start;max-height:min(100%,calc(var(--mh)*.52))}
+.mag .mgGrid.mgTwo:has(+.mgFill){flex:0 0 51%}
+.mag .mgFill{margin-top:8px;transform:none;padding:4px;box-shadow:none;border:2px solid var(--ln);border-radius:8px}
+.mag .mg-ad .mgAd{transform:none;padding:5px}
+.mag .mgBackC2{position:absolute;inset:0;background:linear-gradient(90deg,#302146 0 10px,#a280b1 10px 12px,#433269 12px);margin:0}
+.mgBackEmblem{display:grid;place-items:center;width:clamp(56px,calc(var(--mh)*.18),112px);aspect-ratio:1;border:3px double #f0c992;border-radius:50%;background:#513c77}
+.mag .mgBackEmblem .mgMark{width:53%;height:53%;stroke:#fff0c8}
+.mag .mgBackC2 .mgMast{font-size:clamp(17px,calc(var(--mh)*.041),29px);letter-spacing:.11em}
+.mag .mgNo,.mag .mgTi .pn{font-size:16px;line-height:20px}
+@media (max-height:500px){
+  .mag :is(.mg-buy,.mg-new,.mg-mine,.mg-toc) .mgHd{font-size:15px;font-weight:900}
+}
+.mag .mgTabs.l{margin-right:5px}.mag .mgTabs.r{margin-left:5px}
+.mag .mgEdgeTab{flex:0 0 44px;min-height:44px}
+
+.mag :is(.mg-buy,.mg-new,.mg-mine) .mgHd{box-sizing:border-box;height:1.75em;flex:0 0 1.75em}
+.mag .mgHd.mgBlank{visibility:hidden}
+.mag .mgGrid{grid-template-rows:repeat(2,minmax(0,1fr))}
+.mag .mgGrid>.mgCard{align-self:stretch;height:100%;aspect-ratio:auto}
+@media (max-height:500px){.mag .mgGrid{grid-template-rows:minmax(0,1fr)}}
+.mag{--roomH:clamp(72px,calc(var(--mh)*.22),130px)}
+.mag .mgPg.mgHasRoom{padding-bottom:calc(var(--roomH) + 35px)!important}
+.mag .mgPanorama{position:absolute;inset-inline:calc(var(--past) + 39px) calc(var(--future) + 39px);bottom:28px;height:var(--roomH);display:flex;border:3px solid #fff;box-shadow:0 0 0 1px var(--ln);border-radius:8px;overflow:hidden}
+.mag.det .mgPanorama,.mag .mgPanorama[hidden]{display:none}
+.mag .mg-ad .mgOb .mgNum{top:50%!important;left:50%!important;right:auto;transform:translate(-50%,-50%)!important;width:44px;height:44px;background:none;border:0;box-shadow:none}
+.mag .mg-ad .mgOb .mgNum::after{display:none}
+.mag .mg-ad .mgNum span{display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid #3d2c5e;font-size:14px}
+.mag .mgPg.last{background-color:#433269;background-image:repeating-linear-gradient(45deg,transparent 0 11px,#f6ce8c12 11px 12px,transparent 12px 24px),repeating-linear-gradient(-45deg,transparent 0 11px,#f6ce8c12 11px 12px,transparent 12px 24px)}
+.mag .mgBackC2{background:none;border-left:3px solid #a280b1}
+.mag .mgBackC2>.mgMark{width:clamp(64px,18%,124px);height:auto;stroke:#ffe0a6;stroke-width:1.6}
+.mag .mgTabs{top:0;bottom:0;display:grid;grid-template-rows:repeat(7,46px);gap:4px;align-content:center;justify-content:initial}
+.mag .mgTabs.l{margin-right:0}.mag .mgTabs.r{margin-left:0}
+.mag .mgEdgeTab{grid-row:var(--slot);grid-column:1;height:46px;min-height:46px}
+.mag .mgEdgeTab[aria-current]{background:var(--mark);outline:0;box-shadow:inset 0 0 0 3px #3d2c5e}
+@media (max-height:500px) and (orientation:landscape){.mag{--mh:min(calc(100dvh - 38px),640px);--ar:1.74}}
+.mag .mgSp{padding-inline:var(--past,4px) var(--future,24px)}
+.mag .mgSp::before,.mag .mgSp::after{top:0;bottom:0;background:repeating-linear-gradient(90deg,#9b8365 0 1px,#fff0d3 1px 3px);border-color:#5f4b65}
+.mag .mgSp::before{width:var(--past,4px)}.mag .mgSp::after{width:var(--future,24px)}
+.mag .mgDet{inset-inline:var(--past,4px) var(--future,24px)}
+.mag .mgGrouped{display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.mag .mgTocGroup{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;border-top:4px solid var(--mark);padding-top:2px}
+.mag .mgGrouped .mgTi{height:clamp(44px,calc(var(--mh)*.14),88px);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1px;gap:1px}
+.mag .mgGrouped .mgTi .mgMark{width:clamp(24px,calc(var(--mh)*.07),43px);height:auto}
+.mag .mgGrouped .mgTi .pn{position:static;font-size:14px;line-height:15px;padding:0 3px}
+.mag .mg-toc.R>.mgToc{margin-top:0}
+.mag .mgFoot{position:absolute;inset:auto 0 0;height:24px;background:#efe1cd;display:flex;align-items:center;padding:0 6px;z-index:3}
+.mag .mgPg.R .mgFoot{justify-content:flex-end}
+.mag .mgFoot .mgNo{position:static;font-size:14px;line-height:18px}
+.mag .mgFoot:empty{background:transparent;pointer-events:none}
+.mag .mgPg:not(.mg-cover):not(.mg-back){padding-bottom:26px}
+.mag .mgPg.mgHasRoom{padding-bottom:calc(var(--roomH) + 35px)}
+.mag .mgPoster{bottom:24px}
+.mag:has(.mgPanorama:not([hidden])) .mgCurl{display:none}
+.mag .mgCurl:not([hidden]){bottom:27px}
+.mag .mgCoins{top:5px;height:29px}
+.mag .mgDet .mgPg{padding-top:38px}
+.mag .mgDet .mgPg.L .mgDetPic{flex:1 1 0}
+.mag .mgDet .sGoes{margin-top:auto}
+.mag .mgDet .mgSize.lo{margin:4px 0 0}
+@media (min-height:501px){
+  .mag .mgDet .mgGoesI{height:clamp(74px,calc(var(--mh)*.18),118px)}
+  .mag .mgDet .mgGoesPic{width:clamp(64px,calc(var(--mh)*.16),106px);height:clamp(64px,calc(var(--mh)*.16),106px)}
+}
 /* (8 Dec, no Shop app) the Map moved up into the grid, so the dock holds two: centred */
 #card .uiph .uidock{grid-template-columns:repeat(2,72px)!important;gap:10px 44px!important}
 
