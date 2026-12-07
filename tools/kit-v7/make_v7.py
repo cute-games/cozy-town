@@ -265,10 +265,17 @@ def fix_furn4(s):
     # New: every new piece is a button on one of the catalog's tabs (each tab opened in turn); the rest of the line is unchanged.
     return rep(s, """const n=keys.filter(k=>!!document.querySelector('#card [data-a="csel:'+k+'"]')).length;closePanel();""",
                """const seen=new Set(),tabs=typeof shopCats==='function'?shopCats().map(c=>c[0]):[null];for(const t of tabs){if(t)CAT.cat=t;CAT.sel=null;renderCatalog();for(const k of keys)if(document.querySelector('#card [data-a="csel:'+k+'"]'))seen.add(k);}const n=seen.size;closePanel();""")
+def fix_harness(s):
+    # page load wait (7 Dec 2026, merge of the UI parts; P25 never ran to the end on main or the update): after a 2-player turn that runs the game's
+    # own loop for 6 s in the test browser (software drawing), the next test page needs about 43 s to reach "load", so page.goto's default 30 s
+    # stopped the line before it measured. Old: page.goto(GAME_URL) (30 s). New: 240 s, the same as the wait for the Play button right after it.
+    # No line's limits change: P25's first-load numbers come from its 4 load turns, which run before any fps turn.
+    return rep(s, "            await page.goto(GAME_URL)\n", "            await page.goto(GAME_URL, timeout=240000)   # (7 Dec 2026: was the default 30 s)\n")
 src = zipfile.ZipFile(SRC); out = io.BytesIO(); dst = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED)
 for info in src.infolist():
     data = src.read(info.filename)
     if info.filename == 'cozycheck/cozy_check2.py': data = fix_check(data.decode('utf-8')).encode('utf-8'); compile(data, info.filename, 'exec')
+    if info.filename == 'cozycheck/harness.py': data = fix_harness(data.decode('utf-8')).encode('utf-8'); compile(data, info.filename, 'exec')
     if info.filename == 'cozycheck/README-KIT.md': data = fix_readme(data.decode('utf-8')).encode('utf-8')
     if info.filename == 'cozycheck/night3.py': data = fix_size(fix_n9(fix_night3(data.decode('utf-8')))).encode('utf-8'); compile(data, info.filename, 'exec')
     if info.filename == 'cozycheck/house4.py': data = fix_house4(data.decode('utf-8')).encode('utf-8'); compile(data, info.filename, 'exec')
