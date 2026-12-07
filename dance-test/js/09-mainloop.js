@@ -3008,7 +3008,7 @@ function santaBuild(L,G,XT){
   bake(p.b,false);for(const joint of joints)bake(joint,false);bake(coin,false);
 
   const x=XT[0]+2.95,z=XT[1]-.5;
-  p.root.position.set(x,0,z);p.root.rotation.y=.06;G.add(p.root);HOL.santa=p;HOL.santaXZ=[L.ox+x,L.oz+z];holPiece('santa',x,z,0);colC(L,x,z,.49);HOL.cols.push(L.cols[L.cols.length-1]);HOL.n++;
+  p.root.position.set(x,0,z);p.root.rotation.y=.06;G.add(p.root);HOL.santa=p;HOL.santaXZ=[L.ox+x,L.oz+z];holPiece('santa',x,z,0);HOL.n++;
   inter(L,{x,z,r:2.2,icon:'🎅',label:'Talk to Santa',act:santaTalk,obj:p.root,hol:1});
 }
 function santaWave(p,t){
@@ -3174,7 +3174,7 @@ function holBuild(h){const L=LOC.city,G=new THREE.Group(),st=new THREE.Group();G
     santaBuild(L,G,XT);
     {const LM=HOL_BULB_COLS.map(c=>new THREE.MeshBasicMaterial({color:c}));HOL.bulbs=LM;const prof=y=>{let r=0;for(const [cy,cr,ch] of [[.25,.5,.7],[.65,.4,.6],[1.0,.28,.5]]){const b=cy*4.2,t=(cy+ch)*4.2;if(y>=b&&y<=t)r=Math.max(r,cr*4.2*(1-(y-b)/(t-b)));}return r;};   /* the tree's own three cones (the holiday tree furniture, 4.2 times its size) */
     for(let i=0;i<40;i++){const u=i/40,a=u*TAU*3.4,y=1.2+u*4.75,r=prof(y)+.05;   /* (run 4, stage 3: on the branches; a straight spiral hung up to 30 cm off them between the tiers and at the tip) */const m=new THREE.Mesh(new THREE.SphereGeometry(.13,7,6),LM[i%4]);m.position.set(XT[0]+Math.cos(a)*r,y,XT[1]+Math.sin(a)*r);st.add(m);if(i%2===0&&!(y<2.6&&Math.hypot(m.position.x-XT[0]-2.95,m.position.z-XT[1]+.5)<1.3))glows.push([m.position.x+Math.cos(a)*.06,y,m.position.z+Math.sin(a)*.06,.26,new THREE.Color(HOL_BULB_COLS[i%4]).toArray()]);}}   /* (5 Dec, owner: the glows floated off the tree) a small glow on every second bulb, nowhere else */   /* 💡 a string of bright bulbs winding up the tree, seen by day too (run 4, stage 3) */
-    for(let i=0;i<10;i++){const a=i/10*TAU+.3,r=1.85+(i%2)*.4,x=XT[0]+Math.cos(a)*r,z=XT[1]+Math.sin(a)*r,s=.44+(i%3)*.1,c=['#ff4d6d','#7cc8ff','#ffd45c','#5fd4b0','#b79cff'][i%5];box(st,s,s,s,c,x,0,z,{ry:a,ol:.012});holPiece('present',x,z,0);colC(L,x,z,s*.55);const hit=L.cols[L.cols.length-1];hit.gift=1;HOL.cols.push(hit);box(st,s*1.04,s*1.04,s*.18,'#ffffff',x,-s*.02,z,{ry:a,ol:false});box(st,s*.18,s*1.04,s*1.04,'#ffffff',x,-s*.02,z,{ry:a,ol:false});for(const k of[-1,1])sph(st,s*.13,'#ffffff',x+Math.cos(a)*k*s*.12,s*1.08,z-Math.sin(a)*k*s*.12,{ws:6,hs:5,ol:false});   /* (ribbons over the top and a bow: run 4, stage 3) */HOL.n++;}
+    for(let i=0;i<10;i++){const a=i/10*TAU+.3,r=1.85+(i%2)*.4,x=XT[0]+Math.cos(a)*r,z=XT[1]+Math.sin(a)*r,s=.44+(i%3)*.1,c=['#ff4d6d','#7cc8ff','#ffd45c','#5fd4b0','#b79cff'][i%5];box(st,s,s,s,c,x,0,z,{ry:a,ol:.012});holPiece('present',x,z,0);box(st,s*1.04,s*1.04,s*.18,'#ffffff',x,-s*.02,z,{ry:a,ol:false});box(st,s*.18,s*1.04,s*1.04,'#ffffff',x,-s*.02,z,{ry:a,ol:false});for(const k of[-1,1])sph(st,s*.13,'#ffffff',x+Math.cos(a)*k*s*.12,s*1.08,z-Math.sin(a)*k*s*.12,{ws:6,hs:5,ol:false});   /* (ribbons over the top and a bow: run 4, stage 3) */HOL.n++;}
     /* (5 Dec) the 24 big loose glows round the tree are gone: they hung off the branches */
     const LC=[[1,.3,.3],[.3,.9,.4],[1,.85,.3],[.4,.6,1]];let k=0;
     for(const [hx,hz,f] of [[13,-58,1],[25,-58,1],[37,-58,1],[13,58,-1],[25,58,-1],[37,58,-1]])for(let x=hx-4;x<=hx+4.01;x+=.65)glows.push([x,3.55,hz+f*.12,.42,LC[k++%4]]);
@@ -3211,7 +3211,7 @@ const SPOOK={spots:[{x:-15.5,z:-11.2,px:-13.3,pz:-11.9,k:'ghost'},{x:-18.8,z:-13
 function spookBuild(L,G,st,glows){glows=glows||[];const r=seeded(41),W=SPOOK_WAY;let len=0;
   for(let i=1;i<W.length;i++){const [ax,az]=W[i-1],[bx,bz]=W[i],d=Math.hypot(bx-ax,bz-az),n=Math.max(2,Math.round(d/.9));len+=d;for(let k=0;k<n;k++){const t=k/n,x=ax+(bx-ax)*t+(r()-.5)*.16,z=az+(bz-az)*t+(r()-.5)*.16;disc(st,.36,k%2?'#8a6cc4':'#7a5ab4',x,.044,z,{seg:12});}}
   SPOOK.len=len;
-  for(const [x,z] of [[-14.2,-9.6],[-20.3,-14.6],[-15.0,-15.6],[-19.8,-19.6],[-16.9,-23.6]]){cyl(st,.03,.035,.9,'#3d2c5e',x,0,z,{seg:6,ol:.01});box(st,.2,.05,.2,'#2e2347',x,.86,z,{ol:.012});box(st,.15,.2,.15,null,x,.91,z,{ol:.01,mat:new THREE.MeshBasicMaterial({color:'#ffd36b'})});cone(st,.17,.12,'#2e2347',x,1.11,z,{seg:4,ry:Math.PI/4,ol:.012});glows.push([x,1.0,z,.9,[1,.75,.3]]);holPiece('path lamp',x,z,0);{const c={cx:L.ox+x,cz:L.oz+z,cr:.12};L.cols.push(c);HOL.cols.push(c);}}   /* (run 4, stage 3: the lamp glass is lit on its own, so it reads as a lamp at night) */
+  for(const [x,z] of [[-14.2,-9.6],[-20.3,-14.6],[-15.0,-15.6],[-19.8,-19.6],[-16.9,-23.6]]){cyl(st,.03,.035,.9,'#3d2c5e',x,0,z,{seg:6,ol:.01});box(st,.2,.05,.2,'#2e2347',x,.86,z,{ol:.012});box(st,.15,.2,.15,null,x,.91,z,{ol:.01,mat:new THREE.MeshBasicMaterial({color:'#ffd36b'})});cone(st,.17,.12,'#2e2347',x,1.11,z,{seg:4,ry:Math.PI/4,ol:.012});glows.push([x,1.0,z,.9,[1,.75,.3]]);holPiece('path lamp',x,z,0);}   /* (run 4, stage 3: the lamp glass is lit on its own, so it reads as a lamp at night) */
   /* the signs by the gate: two posts, a board for each sign, the text in front of the board (no post can cross the words) */
   const sp=new THREE.Group();sp.position.set(-13.2,0,-7.32);st.add(sp);for(const s of[-1,1])box(sp,.1,1.9,.1,'#3d2c5e',s*1.02,0,0,{ol:.015});
   box(sp,2.1,.56,.08,'#2e2347',0,1.36,0,{ol:.02});box(sp,1.7,.32,.08,'#d9c4ff',0,.94,0,{ol:.015});

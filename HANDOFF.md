@@ -1,5 +1,13 @@
 # HANDOFF — read this first (one page; updated 7 Dec 2026)
 
+## 7 Dec 2026 evening: the glitch hunt goes live (branch `claude/hunt-live-1`, stamp 2026120704, backup `backup-2026-12-07b` = main b086c1f)
+- Merged: `claude/hunt-fixes` 859a613 (PR #97, closed as superseded) into main 56f1302 (#101 UI + #102 no-rename). Conflicts and ports: PR body and `tools/checks/final-check-2026-12-07-hunt-live-1.txt`.
+- Hunt fixes ported to the new UI: seed shop follows the season (`seedShopTick`, `SHUI.ssn`), Calendar/home redraw on a new day (`phClock` -> `renderPhone`), no vet booking during a check-up (`vetPhone`/`vetTail` + `VX`), closed Market sells nothing (`ACT.fsell1`), Messages badge count. Dropped: "Buy & place it" label, `.shopClose` sticky header (old UI only).
+- Kit fixes in the game: `rebuildPet` back (P15), sheep walk to the trough by their own time like the cows (P41).
+- Taken back (they broke approved kit lines; owner to decide, then re-apply): r30 B02 (town Pet Show rivals renamed away from your pets' names again, P41), r23 B04 presents solid + friends pushed out of them, r07 B04 Santa solid, r44 C03 lamp blockers only in October (P17 counts every town collider against the stage-3 build). Proposal: P17 leaves out holiday colliders (`HOL.cols`), old -> new, owner's OK.
+- Checks: no new fails vs main after those; P25 PASS (104% of live); P19 no GPU (main 2.4 fps, ours 2.5; town 481k -> 305k triangles). check_split PASS, home shop 12/12, darts 35/35, Mafia 29/29 (+29/29 as Mafia), ports probe 14/14.
+- Hunt loop: lock held by the main chat until the PR is merged; then the hunt branch restarts from the new main (note in `tools/hunt/LOG.md`).
+
 ## 7 Dec 2026: four UI parts go live together (branch `claude/ui-live-1`, stamp 2026120701, backup `backup-2026-12-07` = main 522ce01)
 - Merged from main: `claude/play-3` de4bcb1 (Darts + Mafia, stairs with landings), `claude/ui-shops` d0818b6 (one shop frame for every town shop, `shopFrame` in 04-panels),
   `claude/ui-magazine` 77d6bec (the furniture magazine at home: wall rack `magRack` left of the front door, `openCatalog`/`renderCatalog`, slim decorating bar),

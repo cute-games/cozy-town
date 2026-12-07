@@ -770,6 +770,7 @@ function snakeTankPose(m,e,now){const T=TANKP||(TANKP=COZY_MOVES.tankPath()),u=n
   else COZY_MOVES.play(m,'snake.path',u-38,Object.assign(o,{s:T.in[0]+(T.in[1]-T.in[0])*Math.min(1,(u-38)/5)}));}
 const HOME_NAP={bear:'bear.denNap',seal:'seal.nap'};
 function addPetActor(d){const p=new Pet(d);PET_ACTORS.push(p);return p;}
+function rebuildPet(p){const pos=p.g.position.clone(),rot=p.g.rotation.y;scene.remove(p.g);p.m=makePet(petKind(p.d),p.d.col);addOutfit(p.m,p.d);p.g=p.m.root;p.g.add(p.tag);p.g.position.copy(pos);p.g.rotation.y=rot;scene.add(p.g);p.target.obj=p.g;p.rb=undefined;}   /* (a new model for a pet whose kind changed; kept for the check kit, P15) */
 /* 🐾 the pet brain (pets and farm update, stage 2; the owner's rules, 30-31 Oct). ONE need: happiness (rules-dec-one-need). Moods follow the hearts
    (happiness / 20): 5 very very happy, 3-4 happy, 2 normal, 0-1 sad. Happiness only drops while you play (away or in bed = paused): about an hour of
    play from full to sad (pet decision 19); pets at home with a full bowl and a toy box or cat tree in your house lose it at half speed. Food, petting,
@@ -1979,7 +1980,6 @@ function mpTick(dt){if(!MP.grp)return;const loc=CUR?CUR.id:'city';
   if(loc==='city')for(let i=0;i<LOC.city.swings.length;i++)if(P.ride?.kind!=='swing'||P.ride.i!==i){const s=LOC.city.swings[i];s.rotation.x=lerp(s.rotation.x,0,Math.min(1,dt*8));}
   for(const a of MP.peers.values()){if(!a.av)continue;let sp=peerSpot(a);const vis=!!sp,lie=vis&&!!a.zz;a.av.root.visible=vis;if(lie)sp=mpBedSpot(a,sp);if(sp){a.tx=sp[0];a.tz=sp[1];a.ry=sp[2];}
     const d=Math.hypot(a.tx-a.x,a.tz-a.z);if(d>8||lie!==!!a.lie){a.x=a.tx;a.z=a.tz;}else{const k=Math.min(1,dt*8);a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;}
-    if(vis&&loc==='city'&&a.loc==='city'&&HOL.cur==='xmas'&&Math.abs(a.x+18)<4&&Math.abs(a.z+13)<4)for(const c of HOL.cols)if(c.gift){const q=pushOut(a.x,a.z,.3,c);if(q)[a.x,a.z]=q;}
     mpPose(a,dt,vis,lie,d);farmPeer(a,dt,vis);dnPeer(a,dt);hsPeer(a,vis,dt);if(vis&&!lie&&!(a.dn&&a.dn.st==='go')&&!(DANCE.res&&a.peer===DANCE.partner)&&Math.hypot(a.x-camera.position.x,a.z-camera.position.z)<.6)a.av.root.visible=false;
     if(a.bub){a.bubT-=dt;if(a.bubT<=0){a.av.root.remove(a.bub);a.bub=null;}}}clawWatch(dt);}
 /* 🦘🐾🛏️💤 more of a friend shows up (optional presence fields: old versions ignore them, and friends on old versions just don't send them):
@@ -2936,11 +2936,11 @@ function farmTick(dt){if(!FARM.L)return;const inCity=CUR&&CUR.id==='city',near=i
   for(const p of FARM.ppl){const d=Math.hypot(p.x-cx,p.z-cz);p.m.root.visible=d<80;if(d>45&&FARM.tick%3)continue;farmPerson(p,now);}}
 /* sheep by the trough follow fixed routes from the shared clock, even after a late join */
 function farmClockIdle(a,ms){const [x,z]=farmWanderSpot(a,ms),t=((ms/11000+farmHash(a.id)*7)%1+1)%1,k=Math.sin(Math.PI*t)**2;return [lerp(a.hx,x,k),lerp(a.hz,z,k),Math.atan2(x-a.hx,z-a.hz)+(t>.5?Math.PI:0),t>.06&&t<.94];}
-function farmSheepAt(a,ms,t){if(!t||ms<t||ms>=t+29000)return farmClockIdle(a,ms);
+function farmSheepAt(a,ms,t,own){if(!t||ms<t||ms>=t+29000)return farmClockIdle(a,ms);
   const F=FARM.troughs[0],A=FARM.an.filter(q=>q.type==='sheep'&&Math.hypot(q.hx-F.x,q.hz-F.z)<24),ang=(A.indexOf(a)+.5)/A.length*TAU;
   const goal=[F.x+Math.cos(ang)*1.6,F.z+Math.sin(ang)*1.6],back=ms>=t+14000,via=a.id==='o33'?[[-134.4,-95.6],[-136.8,-101.8]]:[],start=farmClockIdle(a,t),end=farmClockIdle(a,t+29000),
     path=back?[goal,...via.slice().reverse(),end]:[start,...via,goal];
-  let dist=(ms-t-(back?14000:0))/1000*1.35;
+  let dist=(back?ms-t-14000:Math.max(ms-t,Math.min(own||0,14)*1000))/1000*1.35;   /* (own: time this sheep has walked to the trough, like the cows' a.fa; the clock still wins, so friends match) */
   for(let i=1;i<path.length;i++){const A=path[i-1],B=path[i],dx=B[0]-A[0],dz=B[1]-A[1],d=Math.hypot(dx,dz);if(dist<d){const u=dist/d;return [A[0]+dx*u,A[1]+dz*u,Math.atan2(dx,dz),true];}dist-=d;}
   return back?end:[goal[0],goal[1],Math.atan2(F.x-goal[0],F.z-goal[1]),false,true];}
 /* the feeder and watchers use the same path from the clock, even after joining late */
@@ -2960,7 +2960,7 @@ function farmAnimal(a,dt,ms,now){const R=a.m.root,MV=a.lo?{play:()=>null}:COZY_M
     const [x,z,ry,moving,eat]=farmFeedPose(a,ms,F);a.x=x;a.z=z;a.ry=ry;R.position.set(x,0,z);R.rotation.y=ry;
     if(a.act&&now>=a.act.t1)a.act=null;if(!F&&a.act){MV.play(a.m,a.act.mv,now-a.act.t0,Object.assign({kind:a.type,fast:true},a.act.o||{}));return;}
     const I=FA_IDLE[a.type],k=Math.floor(now/12+farmHash(a.id)*5)%2,idle=a.type==='pig'&&k&&FARMD.ground.some(g=>g[0]===1&&Math.hypot(g[1]-x,g[2]-z)<g[3])?'pig.roll':I[k];MV.play(a.m,eat?FEED_MV[a.type]:moving?(a.type==='chicken'?(F&&ms>=F[3]&&ms<F[3]+14000?'chicken.run':'chicken.walk'):'farm.walk'):idle,eat?now-F[3]/1000:now%120,{kind:a.type,fast:true,lamb:a.baby,h:.55});return;}
-  const trough=FARM.troughs[0];if(a.type==='sheep'&&trough&&Math.hypot(a.hx-trough.x,a.hz-trough.z)<24){const [x,z,ry,moving,eat]=farmSheepAt(a,ms,FARM.sheepAt);a.x=x;a.z=z;a.ry=ry;R.position.set(x,0,z);R.rotation.y=ry;
+  const trough=FARM.troughs[0];if(a.type==='sheep'&&trough&&Math.hypot(a.hx-trough.x,a.hz-trough.z)<24){const st=FARM.sheepAt;if(st&&ms>=st&&ms<st+29000){if(a.sF!==st){a.sF=st;a.sa=0;}a.sa+=dt;}const [x,z,ry,moving,eat]=farmSheepAt(a,ms,st,a.sF===st?a.sa:0);a.x=x;a.z=z;a.ry=ry;R.position.set(x,0,z);R.rotation.y=ry;
     if(a.act&&now>=a.act.t1)a.act=null;if(!moving&&!eat&&a.act){MV.play(a.m,a.act.mv,now-a.act.t0,{kind:'sheep',fast:true,lamb:a.baby});return;}
     MV.play(a.m,eat?'farm.troughEat':moving?'farm.walk':'sheep.graze',now,{kind:'sheep',fast:true,lamb:a.baby,h:.55});return;}
   if(a.act&&now<a.act.t1){R.position.set(a.x,0,a.z);R.rotation.y=a.ry=angLerp(a.ry,a.act.f??a.ry,.2);MV.play(a.m,a.act.mv,now-a.act.t0,Object.assign({kind:a.type,fast:true},a.act.o||{}));return;}
