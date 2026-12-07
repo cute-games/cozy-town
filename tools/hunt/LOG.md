@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 03:45 Vilnius
+- Codex: round 44 done (4 finds, rechecks pass); round 45 sent (Pet Shop and pet yard, bakery/ice cream/café row, Market, stables and riding trail).
+- Fixed: Pet Show watchers get a Leave button; show cards move to the right on a sideways phone so the pet stays in sight; a no-pet friend can still pick Just watch; no invisible lamp blockers in Flower Corner outside October.
+- Triangles saved: none this pass (kit was running).
+- Open: toy train saved at the old spot (left as is), lag rows; stairs tops -> main chat; your call: shop ceilings bright at night, friend sees empty classroom. Fix list: 56 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120630; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 02:40 Vilnius
 - Codex: round 43 done (4 small finds, rechecks pass); round 44 sent (Vet clinic, Flower Shop and Flower Corner, club dance floor and Velvet Room, Cozy Park and Pet Show stage).
 - Fixed: ducks always swim to your bread when you feed from the pier; zip lines land with no jump forward; toy train no longer goes into your home wall.
