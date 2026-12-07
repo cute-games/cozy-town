@@ -556,3 +556,14 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r46 B02 feet in the beach boardwalk | yes: `brAt` had only the pier | 1 | FIXED (+.075 on the boardwalk) |
 | r46 Mafia (2 games) | no new finds; 21/21 body taps hit | - | main chat |
 | r46 lag | School approach 138,795 tris | 1 (lag) | FIXLIST |
+
+## Pass 7 Dec ~06:20 Vilnius (stamp 2026120633)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r47 rechecks (build 2026120632) | r46 B01, C02, B02: PASS; C01 partial (see r47 C01) | - | noted |
+| r47 C01 dog recovery into the stair hole | yes: `psPet` set `e.cy` to your height after `nearMe` without checking `psSupport` there | 2 | FIXED |
+| r47 B01 dog recovery over the open middle | yes: same cause | 2 | FIXED |
+| r47 B02 feet up before the Duck Dock planks | yes: `brAt` used the whole `LAKEW` strip (starts 1.2 m before the deck) | 1 | FIXED (`h0`) |
+| r47 B03 friend's bunny jump on the landing | yes: r46 C02 recovery fires on a pause | 1 | FIXLIST |
+| r47 Mafia (3 games) | no new finds; 19/19 body taps hit | - | main chat |
+| r47 apartment stairs wall | still | 2 | main chat |

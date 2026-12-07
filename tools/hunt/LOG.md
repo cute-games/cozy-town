@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 06:40 Vilnius
+- Codex: round 47 done (4 finds; round 46 fixes pass, one partial); round 48 sent (Vet both floors, School/homework and Library, Zoo, Tree Park zip-lines/obby/playground).
+- Fixed: your dog coming down in the Pet Shop no longer lands in the stair hole or over the open middle; feet stay on the ground before the Duck Dock planks.
+- Triangles saved: none this pass (kit was running).
+- Open: friend's bunny small jump on the Pet Shop landing; apartment stairs wall and Mafia (3 games, no new finds) -> main chat. Fix list: 61 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120633; quick kit: same fails as main; split check PASS)
+
 ## Mon 7 Dec, 05:36 Vilnius
 - Codex: round 46 done (4 finds; round 45 fix passes); round 47 sent (Christmas square and Friends Lane, Clothes Shop and Dress up, Apartments by the park, Duck Pond and farm yard).
 - Fixed: friends' pets no longer float above the Pet Shop stairs; your dog comes down when you stand below it; a friend's dog stuck across the railing comes round; feet on top of the beach boardwalk.
