@@ -569,9 +569,9 @@ function uiphNpcs(){const L=FRIENDS;   /* (the town's kids are always in Contact
 function uiphContacts(L){let h='';if(SOC.st==='soon')setTimeout(socProbe,0);
   if(socOn()){const fr=S.soc.fr;for(const k of Object.keys(fr).filter(k=>fr[k].s==='in'))h+=uiphRow(uiphAv(fr[k].n),esc(fr[k].n),'',uiphB('fyes:'+k,'yes','Yes, be friends','mint')+`<button class="btn white sm" data-a="fno:${k}">No</button>`,'fc:'+k);}
   const onR=(a,i)=>{const n=esc(a.nm),r=uiphFr(a),f=r&&r.f;return uiphRow(uiphFace(uiphLkOf(a),1),n+(f&&f.s==='ok'?' <span class="uiheart">♥</span>':''),uiphPlace(a)+(a.old?' · older version':''),
-      (uiphLand()?'':uiphB(f&&f.s==='ok'?'sms:'+r.sid:'phapp:gc','msg','Message '+n)+uiphB(f&&f.s==='ok'?'fcall:'+r.sid:'uiring:'+a.peer,'call','Call '+n))+uiphB('mpvisit:'+i,'home','Visit '+n+"'s house"),'uipp:p'+a.peer);},isF=a=>{const r=uiphFr(a);return!!(r&&r.f&&r.f.s==='ok');},fo=L.map((a,i)=>isF(a)?onR(a,i):'').join(''),oo=L.map((a,i)=>isF(a)?'':onR(a,i)).join('');   /* (owner 7 Dec: Friends, Online, Neighbours; a friend who is here stays under Friends) */
+      (uiphLand()?'':uiphB(f&&f.s==='ok'?'sms:'+r.sid:'phapp:gc','msg','Message '+n)+uiphB(f&&f.s==='ok'?'fcall:'+r.sid:'uiring:'+a.peer,'call','Call '+n)),'uipp:p'+a.peer);},isF=a=>{const r=uiphFr(a);return!!(r&&r.f&&r.f.s==='ok');},fo=L.map((a,i)=>isF(a)?onR(a,i):'').join(''),oo=L.map((a,i)=>isF(a)?'':onR(a,i)).join('');   /* (owner 7 Dec: Friends, Online, Neighbours; a friend who is here stays under Friends) */
   if(socOn()){const fr=S.soc.fr,K=Object.keys(fr).filter(k=>fr[k].s!=='in'&&!socPeerOf(k)).sort((a,b)=>fr[a].n.localeCompare(fr[b].n));
-    if(K.length||fo)h+=`<div class="uisec">Friends</div>`+fo+K.map(k=>{const f=fr[k],u=socUnreadOf(k);return uiphRow(uiphAv(f.n,0),esc(f.n),f.s==='out'?'Asked':'Not here',(u?`<span class="cbadge">${u}</span>`:'')+(f.s==='ok'?uiphB('sms:'+k,'msg','Message '+esc(f.n)):'')+uiphB('uiringf:'+k,'call','Call '+esc(f.n)),'uipp:f'+k);}).join('');}
+    if(K.length||fo)h+=`<div class="uisec">Friends</div>`+fo+K.map(k=>{const f=fr[k],u=socUnreadOf(k);return uiphRow(uiphAv(f.n,0),esc(f.n)+(u?` <span class="cbadge">${u}</span>`:''),f.s==='out'?'Asked':'Not here',(f.s==='ok'?uiphB('sms:'+k,'msg','Message '+esc(f.n)):'<span></span>')+uiphB('uiringf:'+k,'call','Call '+esc(f.n)),'uipp:f'+k);}).join('');}
   if(oo)h+=`<div class="uisec">Online</div>`+oo;
   if(socOn()){const nb=Object.keys(S.soc.bl).length;if(nb)h+=`<div class="uisec"></div><button class="uilink" data-a="phapp:blk">Blocked (${nb})</button>`;}
   return`<div class="uict">${h}${uiphNpcs()}</div>`;}
@@ -815,7 +815,7 @@ function uiphQIcon(Q,k){const s=(Q.t+' '+Q.d).toLowerCase(),g=/shop|buy|market|b
 const uiphStars=n=>`<span class="uistars" aria-label="${n} of 3">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
 
 /* 🌦️ wildcard (round 11): the weather in the date widget, from the game's own weather */
-function uiphWx(){const n=nightF(S.time)>.5,k=WX.snow>.55?'snow':WX.rain>.55?'rain':WX.sky>.5?'cloud':n?'moon':'sun',N={snow:'Snowy',rain:'Rainy',cloud:'Cloudy',moon:'Clear',sun:'Sunny'}[k];
+function uiphWx(){const k={'🌧️':'rain','🌨️':'snow','☁️':'cloud','🌙':'moon','☀️':'sun'}[skyIc()]||'cloud',N={snow:'Snowy',rain:'Rainy',cloud:'Cloudy',moon:'Clear',sun:'Sunny'}[k];
   const G={sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',moon:'<path d="M15 3a9 9 0 1 0 6 15.5A7.5 7.5 0 0 1 15 3z"/>',
     cloud:'<path d="M7 19a5 5 0 0 1-.6-10A6.5 6.5 0 0 1 19 9.5a4.8 4.8 0 0 1-1 9.5z"/>',rain:'<path d="M7 15a5 5 0 0 1-.6-10A6.5 6.5 0 0 1 19 5.5a4.8 4.8 0 0 1-1 9.5z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     snow:'<path d="M7 14a5 5 0 0 1-.6-10A6.5 6.5 0 0 1 19 4.5a4.8 4.8 0 0 1-1 9.5z"/><circle cx="8" cy="18" r="1.4"/><circle cx="12" cy="20.5" r="1.4"/><circle cx="16" cy="18" r="1.4"/>'}[k];
