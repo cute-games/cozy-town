@@ -1884,3 +1884,63 @@ body:has(#panel:not([hidden]) #card.shopUI) #stats>.chip[title="Coins"]{visibili
 #card.shopUI span.shTb{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;cursor:default}
 .sc-coffee>i:nth-child(1){background:linear-gradient(#d81f3a 0 18px,#3d2c5e 18px 21px,#c9ced8 21px 70px,#8e94a3 70px 74px,#c9ced8 74px)}
 .sc-coffee>i:nth-child(2){left:70px;width:80px;bottom:50px!important;height:12px}
+/* UI SHOPS round 19 (7 Dec) */
+/* colour dots: one corner on every card and device, top-left inside the card, up to 3 ringed dots and +N */
+#card.shopUI .shCb,#card.shopUI .shBody:not(.det) .shCb,#card.shopUI .shGrp:has(.have:not(:empty))>.shCb,#card.shopUI .shBody:not(.det) .shGrp:has(.have:not(:empty))>.shCb{top:7px!important;left:7px!important;right:auto!important;bottom:auto!important;padding:0;background:none;border:0;box-shadow:none;height:auto}
+#card.shopUI .shDot3{flex-direction:row;align-items:center;gap:2px}#card.shopUI .shDot3 i,#card.shopUI .shDot3 i+i{width:14px;height:14px;border:2px solid #fff;box-shadow:0 0 0 1.5px #3d2c5e}
+#card.shopUI .shMore{font:900 11px/14px var(--font);color:var(--ink);background:var(--paper);border-radius:7px;padding:0 3px;margin-left:1px}
+#card.shopUI .shGrp:has(.shCb) .shNm{margin:0 4px;max-width:calc(100% - 8px)}
+/* the pet-food mark: a 22 px chip at the tag row's left end */
+#card.shopUI .shLove{top:auto!important;left:6px!important;bottom:8px!important;right:auto!important;width:22px!important;height:22px!important;border-radius:50%!important;font-size:12px!important;background:#fff;border:2px solid #3d2c5e!important}
+#card.shopUI .shT:has(.shLove) .pr{margin-left:32px!important}
+/* one ×N badge in every shop */
+#card.shopUI .shT .have,#card.shopUI .shBody:not(.det) .shT .have{min-width:30px;height:26px;font-size:14px;background:#3d2c5e;color:#fff;border:2px solid #fff;border-radius:13px}
+/* locked: the whole card dims, a dark slate lock tag; can't pay: the grey tag keeps its diamond, the ✕ after the price */
+#card.shopUI .shT.lk{opacity:.55}#card.shopUI .shT.lk .shPic{opacity:1}#card.shopUI .shT.lk .pr{background-color:#2f3a55;color:#fff}
+#card.shopUI .shT.poor:not(.lk) .pr{background-color:#b9bcc8;background-image:radial-gradient(circle at 8px 50%,var(--tile) 2.5px,transparent 3px);clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%);border-radius:0 6px 6px 0;padding:1px 6px 1px 16px}
+#card.shopUI .shT.poor:not(.lk) .pr::before{content:none}
+#card.shopUI .shT.poor:not(.lk) .pr::after{content:'✕';display:inline-block;margin-left:3px;color:var(--bad);font:900 13px/1 var(--font);position:static;width:auto;height:auto;background:none;border:0}
+/* pale pictures on a darker disc */
+#card.shopUI .shT.pale .shPic{background:color-mix(in srgb,var(--shc) 55%,#3d2c5e)}
+#card.shopUI .shPic img{width:60px;height:60px}
+/* "+N" in its own place left of the coin pill; the pill never grows */
+#card.shopUI .chip.shCoin{animation:none;box-shadow:0 0 0 3px #ffd23f,0 4px 0 var(--soft)}
+/* a shop with one kind: its tab is a label */
+#card.shopUI .shTb.solo{background:color-mix(in srgb,var(--shc) 70%,var(--paper2));box-shadow:none;cursor:default}
+#card.shopUI .shTb.dim{opacity:.45;background:var(--paper2);color:var(--ink)}
+/* pager: both arrows at fixed spots, the one with no page greyed; bigger dots */
+#card.shopUI .shArr[disabled]{visibility:visible;opacity:.3;background:var(--paper2);color:var(--ink);box-shadow:none}
+#card.shopUI .shDots i{width:14px;height:14px}#card.shopUI .shDots i.on{width:32px}
+/* colour view: the shelf behind the card */
+#card.shopUI .shBody.det{background:linear-gradient(to top,color-mix(in srgb,var(--plank) 65%,#000) 0 3px,var(--plank) 3px 14px,color-mix(in srgb,var(--plank) 55%,#fff) 14px 17px,transparent 17px),var(--wall)}
+/* scenes: one size rule (shopSceneFit) so nothing is clipped */
+#card.shopUI .shScene{grid-row:auto}#card.shopUI .shScene.one .shSc{width:140px}
+/* one slot: a small plant */
+.sc-prop1>i:nth-child(1){display:block!important;left:44px;width:52px;height:44px;background:#c8553d;border:3px solid #6b2a1e;box-sizing:border-box;clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+.sc-prop1>i:nth-child(2){display:block!important;left:30px;bottom:40px!important;width:80px;height:90px;background:radial-gradient(ellipse 14px 30px at 40px 60%,#4fae5c 96%,transparent),radial-gradient(ellipse 12px 24px at 22px 72%,#5fbf74 96%,transparent),radial-gradient(ellipse 12px 24px at 58px 72%,#5fbf74 96%,transparent),radial-gradient(circle at 40px 18px,#ff7aa8 12px,transparent 13px)}
+/* café: a counter with a coffee machine and two cups, bright */
+.sc-coffee>i:nth-child(1){left:20px!important;width:280px!important;height:46px!important;border-radius:6px!important;background:linear-gradient(#e0a05a 0 10px,#b8742e 10px)!important;border:4px solid #6b4430!important}
+.sc-coffee>i:nth-child(2){left:100px!important;bottom:42px!important;width:100px!important;height:88px!important;border-radius:16px 16px 4px 4px!important;border:4px solid #3d2c5e;box-sizing:border-box;background:linear-gradient(#d81f3a 0 16px,#3d2c5e 16px 19px,#eef1f6 19px 52px,#3d2c5e 52px 58px,#eef1f6 58px)!important}
+.sc-coffee>i:nth-child(3){left:126px!important;bottom:46px!important;width:30px!important;height:24px!important}
+.sc-coffee>i:nth-child(4){left:226px!important;bottom:46px!important;width:30px!important;height:28px!important;transform:none!important;background:#fff!important;border:3px solid #3d2c5e;box-sizing:border-box;border-radius:2px 2px 10px 10px}
+/* pizzeria: a bigger log pile */
+.sc-oven>i:nth-child(3){left:230px!important;width:80px!important;height:40px!important}
+/* pet shop: food bowls, hanging collars and leads, a cat tree */
+.sc-bowls>i:nth-child(1),.sc-bowls>i:nth-child(2),.sc-bowls>i:nth-child(3){display:block!important;width:80px;height:34px;box-sizing:border-box;border:4px solid #3d2c5e;border-radius:6px 6px 40px 40px;background:linear-gradient(#a8743f 0 10px,var(--b) 10px)}
+.sc-bowls>i:nth-child(1){left:20px;--b:#ff6b6b}.sc-bowls>i:nth-child(2){left:120px;--b:#7cc8ff}.sc-bowls>i:nth-child(3){left:220px;--b:#5fd4b0}
+.sc-bowls>i:nth-child(4){display:block!important;left:140px;bottom:30px!important;width:40px;height:16px;background:radial-gradient(circle,#c99560 0 5px,transparent 6px) 0 0/10px 8px}
+.sc-collars>i:nth-child(1){display:block!important;left:20px;bottom:122px!important;width:280px;height:8px;border-radius:4px;background:#8a5a3c;border:2px solid #3d2c5e}
+.sc-collars>i:nth-child(2),.sc-collars>i:nth-child(3),.sc-collars>i:nth-child(4){display:block!important;bottom:50px!important;width:52px;height:56px;border-radius:50%;border:8px solid var(--b);box-sizing:border-box;box-shadow:0 0 0 2px #3d2c5e,inset 0 0 0 2px #3d2c5e}
+.sc-collars>i:nth-child(2){left:40px;--b:#ff4d8d}.sc-collars>i:nth-child(3){left:134px;--b:#7cc8ff}.sc-collars>i:nth-child(4){left:228px;--b:#ffd45c}
+.sc-collars>i:nth-child(2)::before,.sc-collars>i:nth-child(3)::before,.sc-collars>i:nth-child(4)::before{content:'';position:absolute;left:50%;top:-34px;width:3px;height:30px;background:#3d2c5e}
+.sc-collars>i:nth-child(2)::after,.sc-collars>i:nth-child(3)::after,.sc-collars>i:nth-child(4)::after{content:'';position:absolute;left:50%;bottom:-16px;margin-left:-7px;width:14px;height:14px;border-radius:50%;background:#ffd23f;border:2px solid #3d2c5e}
+.sc-cattree>i:nth-child(1){display:block!important;left:126px;width:68px;height:14px;background:#b8742e;border:3px solid #3d2c5e;border-radius:4px}
+.sc-cattree>i:nth-child(2){display:block!important;left:148px;bottom:12px!important;width:24px;height:110px;background:repeating-linear-gradient(0deg,#e8cfa0 0 5px,#c9a46a 5px 7px);border:3px solid #3d2c5e;box-sizing:border-box}
+.sc-cattree>i:nth-child(3){display:block!important;left:110px;bottom:58px!important;width:100px;height:14px;background:#21a08f;border:3px solid #3d2c5e;border-radius:6px}
+.sc-cattree>i:nth-child(4){display:block!important;left:120px;bottom:116px!important;width:80px;height:20px;background:#21a08f;border:3px solid #3d2c5e;border-radius:10px 10px 4px 4px}
+@media (max-height:500px){
+  #card.shopUI .shCb,#card.shopUI .shBody:not(.det) .shCb{top:4px!important;left:4px!important}#card.shopUI .shDot3 i,#card.shopUI .shDot3 i+i{width:11px;height:11px}
+  #card.shopUI .shBody:not(.det) .shPic{margin-top:10px}
+  #card.shopUI .shBody:not(.det) .shT:has(.shLove) .pr{margin-left:26px!important}#card.shopUI .shLove{left:56px!important;bottom:6px!important;width:20px!important;height:20px!important}
+  #card.shopUI .shT .have,#card.shopUI .shBody:not(.det) .shT .have{min-width:26px;height:22px;font-size:12px}
+  #card.shopUI .shArr{width:40px;height:40px}#card.shopUI .shDots i{width:12px;height:12px}#card.shopUI .shDots i.on{width:26px}}

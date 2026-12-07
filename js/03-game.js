@@ -71,7 +71,7 @@ function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
       const cb=c.cols&&c.cols.length>1||V.length?shopCb({sw:shopSwatches((pack?[{c:`conic-gradient(${c.cols.join(',')},${c.cols[0]})`,name:'all'}]:(c.cols||[]).map(q=>({c:q}))).concat(V.map(x=>({c:x.it.c})))),l:'More colours'}):'';   /* (dots = the swatches its view offers: a pack is one swatch, plus its New in! colours) */   /* (comes in more colours: three dots) */
       G[kind(c)][1].push(cb?`<div class="shGrp">${T}${cb}</div>`:T);}
     if(HOL.cur==='halloween')G.unshift(G.pop());G=G.filter(g=>g[1].length);}
-  shopFrame('clothes','Clothes Shop',G,{shut:'clothes',tab:CLO.sel?(CLOTHES[CLO.sel].hat?'Hats':CLOTHES[CLO.sel].gl?'Glasses':CLOTHES[CLO.sel].oct||CLOTHES[CLO.sel].gift?'Costumes':'Clothes'):null,detail,back,right,onClose:()=>{CLO.sel=null;CLO.ni=null;}});}
+  shopFrame('clothes','Clothes Shop',G,{shut:'clothes',tabs:['Hats','Glasses','Clothes'].concat(HOL.cur==='halloween'||Object.keys(CLOTHES).some(k=>(CLOTHES[k].oct||CLOTHES[k].gift)&&owns(k))?['Costumes']:[]),tab:CLO.sel?(CLOTHES[CLO.sel].hat?'Hats':CLOTHES[CLO.sel].gl?'Glasses':CLOTHES[CLO.sel].oct||CLOTHES[CLO.sel].gift?'Costumes':'Clothes'):null,detail,back,right,onClose:()=>{CLO.sel=null;CLO.ni=null;}});}
 const TASKS=[
   {id:'home',t:'Go inside your new house',r:10},{id:'buy',t:'Buy food at the market',r:10},{id:'eat',t:'Eat a snack from your bag',r:5},
   {id:'friend',t:'Make a friend',r:20},{id:'pet',t:'Adopt a pet',r:20},{id:'decor',t:'Decorate your house',r:20},
