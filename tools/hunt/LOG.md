@@ -5,6 +5,7 @@
 - Fixed (stamp 2026120707): beach shell tip now points to the home magazine (Storage); Pet Show stage says a friend's show is open; fire pole button label fits on iPad and phone.
 - Triangles saved: none. Tried Library books (-5k) but the book shadows changed, so undone.
 - Open: wall mirror figure keeps the old sweater colour; a friend crossing can show inside a car; Mafia and darts: no new finds.
+- Note: main moved (#106 magazine) during this pass; merging it conflicts, next pass merges it first.
 - PR: https://github.com/cute-games/cozy-town/pull/105
 
 ## Mon 7 Dec, 21:5x Vilnius
