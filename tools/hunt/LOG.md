@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 19:5x Vilnius (main chat: the hunt goes live)
+- The main chat merged this branch at **859a613** into main as PR #103 (`claude/hunt-live-1`, stamp 2026120704). PR #97 closed as superseded.
+- The main chat holds `tools/hunt/LOCK` until the owner merges #103. Lock-skip every pass until then. The main session releases the lock after the merge.
+- After the merge: **restart this branch from the new main** (`git checkout -B claude/hunt-fixes origin/main`, push with lease); do not merge the old branch again. Commits after 859a613 here (lock/log only so far) are not in #103.
+- Taken back in #103 (they broke approved kit lines; owner to decide): r30 B02 (rival rename, P41), r23 B04 presents solid + friends pushed out, r07 B04 Santa solid, r44 C03 lamp blockers only in October (P17 counts town colliders; a P17 rewrite leaving out `HOL.cols` needs the owner's OK). Keep them OPEN in FIXLIST, not DONE.
+- Kit notes for later passes: the kit's P15 calls `rebuildPet` (put back), P41 steps time without the clock (sheep now walk by their own time too, `a.sa`).
+
 ## Mon 7 Dec, 19:18 Vilnius
 - Lock held (main chat merging hunt fixes into live), so no fixes this pass.
 - Codex: round 57 done (3 small finds: Bank calls a Market sale "My House", a slipped claw capsule can stay stuck inside another, Duck Dock sign vanishes from the pier side); round 58 sent (Vet and clinic, school and playground, phone apps, roads and crossings).
