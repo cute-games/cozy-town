@@ -2241,8 +2241,6 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 @media (max-height:500px){.mag .mgNm,.mag .mgCap .mgPr{font-size:15px}.mag :is(.mgGoes b,.mgGoes .lb,.mgSize span,.mgNo){font-size:13px}.mgPic img{transform:scale(1.18)}
   #bar.mgBar{padding:3px 8px;gap:4px}.mgb i{width:40px;height:40px}.mgb svg{width:22px;height:22px}.mgb{font-size:12px;min-width:52px}.mgbName{font-size:13px}}
 /* round 12: a real magazine stays paper in dark mode too, only dimmed and warmer */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mag .mgSp::after{content:"";position:absolute;inset:0;background:rgba(55,32,12,.17);pointer-events:none;z-index:10;border-radius:14px}}
-:root[data-theme="dark"] .mag .mgSp::after{content:"";position:absolute;inset:0;background:rgba(55,32,12,.17);pointer-events:none;z-index:10;border-radius:14px}
 .mgLetter p,.mgDear,.mgSign{font-size:max(13px,1em)}
 /* round 12: one detail layout */
 .mgBackC{position:absolute;top:calc(var(--mh)*.025);left:calc(var(--mh)*.035);width:44px;height:44px;border-radius:50%;border:3px solid #3d2c5e;background:var(--card);color:#3d2c5e;font:900 26px/1 var(--font);padding:0 0 4px;box-shadow:0 2px 0 #3d2c5e;cursor:pointer;z-index:3;touch-action:manipulation}
@@ -3457,3 +3455,7 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgEdgeTab{grid-row:var(--slot);grid-column:1;height:46px;min-height:46px}
 .mag .mgEdgeTab[aria-current]{background:var(--mark);outline:0;box-shadow:inset 0 0 0 3px #3d2c5e}
 @media (max-height:500px) and (orientation:landscape){.mag{--mh:min(calc(100dvh - 38px),640px);--ar:1.74}}
+.mag .mgSp{padding-inline:var(--past,4px) var(--future,24px)}
+.mag .mgSp::before,.mag .mgSp::after{top:0;bottom:0;background:repeating-linear-gradient(90deg,#9b8365 0 1px,#fff0d3 1px 3px);border-color:#5f4b65}
+.mag .mgSp::before{width:var(--past,4px)}.mag .mgSp::after{width:var(--future,24px)}
+.mag .mgDet{inset-inline:var(--past,4px) var(--future,24px)}
