@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 19:18 Vilnius
+- Lock held (main chat merging hunt fixes into live), so no fixes this pass.
+- Codex: round 57 done (3 small finds: Bank calls a Market sale "My House", a slipped claw capsule can stay stuck inside another, Duck Dock sign vanishes from the pier side); round 58 sent (Vet and clinic, school and playground, phone apps, roads and crossings).
+- Triangles saved: none (lock pass).
+- Open: rounds 55 to 57 finds wait for the next pass (darts best score -> main chat, darts rebuild); stairs tops -> main chat.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120642, unchanged)
+
 ## Mon 7 Dec, 18:19 Vilnius
 - Lock held (main chat merging hunt fixes into live), so no fixes this pass.
 - Codex: round 56 done (3 small finds: darts board best score resets after reload, Clothes Shop thumbnails left in memory, glasses pictures cut at the edge; claw fix passes on the hunt build); round 57 sent (lake and bridge, Ice Cream Shop and Bakery, Bank, Mall arcade).
