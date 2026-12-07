@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 10:43 Vilnius
+- Codex: round 50 done (5 finds; all round 49 fixes pass); round 51 sent (farm and stables, Duck Pond and Cozy Park, Clothes Shop and Dress up, Pet Shop and pet yard).
+- Fixed: two friends on one bus seat now step off apart; Toy Store claw retry greyed out after closing; toy castle sits fully on its stand.
+- Triangles saved: none this pass (kit was running).
+- Open: Mafia sleep screen still draws the hidden table (lag) and sheep tip covers the night message on sideways phone; stairs tops -> main chat. Fix list: 69 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120636; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 08:39 Vilnius
 - Codex: round 49 done (5 finds; round 48 fixes pass, one partial); round 50 sent (Market Street and cafe row, Toy Store and Salon, train and Castle, beach/pier/bus).
 - Fixed: two vet walk-ins at once now keep exactly one (never neither); Friends Go to a friend on a Designer job says "busy"; Move then Cancel puts furniture back; pizza message on sideways phone; school says closed after 21:00.
