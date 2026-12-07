@@ -3350,3 +3350,7 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mgSp::after{left:100%;width:var(--future,10px);border-radius:0 8px 9px 0}
 .mag .mgPg.L{border-left:7px solid var(--edge)}.mag .mgPg.R{border-right:7px solid var(--edge)}
 .mgTabs.l{margin-right:var(--past,2px)}.mgTabs.r{margin-left:var(--future,10px)}
+.mag .mgNo,.mag .mgTi .pn{box-sizing:border-box;min-width:20px;padding:1px 4px;border-radius:5px;background:#3d2c5e;color:#fff;font:900 14px/18px var(--font);text-align:center}
+.mag .mgNo{bottom:2px;z-index:2}
+.mag .mgPg.L .mgNo{left:9px}.mag .mgPg.R .mgNo{right:48px}
+.mag .mgPg:not(.mg-cover):not(.mg-back){padding-bottom:max(26px,calc(var(--mh)*.07))}
