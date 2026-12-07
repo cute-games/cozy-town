@@ -84,7 +84,7 @@ function startGame(){if(S){awResume();return;}   /* back from the away title: th
   S=Object.assign(freshState(),st||{});S.home=Object.assign(freshState().home,S.home||{});
   S.look=Object.assign({},DEFAULT_LOOK,S.look||{});saveMigrate();buildPlayerBody();   /* 💾 sv 2: the pets and farm update's new fields (stage 1) */
   freezeGarden(realDate(),S.t);
-  clockLoad();   /* 🕰️ the one clock: an old save jumps once to the shared day; a new player starts at the real time (run 4, job 1) */
+  clockLoad();castleWire(S.beach?.castle);   /* 🕰️ the one clock: an old save jumps once to the shared day; a new player starts at the real time (run 4, job 1) */
   applyHouse();houseShrink();rebuildHome();   /* 🏡 a bigger house from before shrinks once (the pieces that don't fit wait in 📦 My stuff) */
   const moved=!S.laneT;if(moved)S.laneT=Date.now();MP.jt=S.laneT;laneRefresh(true);   /* 🏡 your lot on Friends Lane (before pets and you are put in your yard) */
   for(const d of S.pets)addPetActor(d);petsCap();   /* 🐾 at most 3 follow you (pet update 1) */
@@ -317,7 +317,7 @@ async function socGot(T,v){const n=++T.gn,L=[];for(const id in v){const m=v[id];
 function socRead(sid){const f=S.soc.fr[sid],T=SOC.th[sid];if(!f||!T||T.top<=(f.r||0))return;f.r=T.top;change();updPhoneBadge();}
 async function socSend(sid,raw){try{const f=S.soc.fr[sid],T=SOC.th[sid],t=socClean(raw,200);if(!socOn()||!f||f.s!=='ok'||!T||!T.tid||!t)return false;
     if(socBad(t)){SFX.no();toast("Let's keep messages friendly and safe 💛",3);return false;}
-    if(performance.now()-SOC.sent<1500){toast('🐢 Slow down a little!',2);return false;}SOC.sent=performance.now();
+    if(performance.now()-SOC.sent<1500){const e=$('socWait');if(e){e.hidden=false;setTimeout(()=>e.hidden=true,1500);}return false;}SOC.sent=performance.now();
     const id=socId();await SOC.ref.child('t/'+T.tid).update({['m/'+id]:{f:T.slot,c:await socEnc(T.key,t),at:socTS()},['x/'+T.slot]:{t:socTS(),id}});return true;}
   catch(e){SFX.no();toast("😕 That message didn't go through. Try again in a moment!",3.2);return false;}}
 function socPrune(r,age){if(!r.orderByKey)return;try{const q=r.orderByKey().limitToFirst(20),cb=s=>{q.off('value',cb);const v=(s&&s.val())||{},old=socNow()-age;for(const id in v)if(v[id]&&+v[id].at<old)r.child(id).remove().catch(()=>{});};q.on('value',cb,()=>{});}catch(e){}}   /* the oldest lines, once per start: old ones go */
@@ -407,7 +407,7 @@ const uiphChat=(act,av,nm,last,tm,u)=>`<button class="chat uichat${u?' unread':'
 const uiphWhenAt=at=>{const d=new Date(at),r=realDate(),y=new Date(r.getFullYear(),r.getMonth(),r.getDate()-1);return d.toDateString()===r.toDateString()?d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'):d.toDateString()===y.toDateString()?'Yesterday':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()];};
 const uiphWhen=(d,h)=>d===S.day?clockStr(h):d===S.day-1?'Yesterday':wdName(d);
 const socHd=(back,lbl,t,more)=>`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:${back}" aria-label="${lbl}">‹</button><h3 class="chh">${t}</h3>${more||''}</div>`;
-const socBar=(max,ph,act)=>`<div class="socbar"><input class="inp" id="socIn" maxlength="${max}" placeholder="${ph}" autocomplete="off" enterkeyhint="send" aria-label="${ph}"><button class="btn mint sm" data-a="${act}" aria-label="Send">➤</button></div>`;
+const socBar=(max,ph,act)=>`<div class="socbar">${act==='ssend'?'<small id="socWait" role="status" hidden>🐢 Slow down a little!</small>':''}<input class="inp" id="socIn" maxlength="${max}" placeholder="${ph}" autocomplete="off" enterkeyhint="send" aria-label="${ph}"><button class="btn mint sm" data-a="${act}" aria-label="Send">➤</button></div>`;
 function socBubs(){if(PH.app==='gc'){const L=socShown();return L.length?L.map(m=>{const me=m.s===SOC.me.sid,n=esc(m.n);
       return`<div class="bub ${me?'me':'them gcl'}"${me?'':` data-a="gline:${m.id}" role="button" tabindex="0" aria-label="${n}: more"`}>${me?'':`<b>${n}</b><br>`}${esc(m.t)}<span class="tm">${socTime(m.at)}</span></div>`
         +(PH.gsel===m.id&&!me?`<div class="creply"><p class="ph-sub">🚫 Block ${n}? You will not see what they write any more.</p><button class="btn coral" data-a="ghide:${m.id}">🚫 Block</button><button class="btn white" data-a="gline:">No</button></div>`:'');}).join('')
@@ -569,13 +569,13 @@ function uiphRow(av,nm,sub,btns,tap){return`<div class="uirow"><button class="ui
 const uiphB=(act,g,lbl,cls)=>`<button class="btn sm uirb${cls?' '+cls:''}" data-a="${act}" aria-label="${lbl}">${uiphSvg(UIPH_G[g])}</button>`;
 function uiphFr(a){if(!socOn()||!a||!a.so||a.so===SOC.me.pk)return null;const sid=socSid(a.so),f=S.soc.fr[sid];if(S.soc.bl[sid]||(f&&f.k!==a.so))return{sid,bl:1};return{sid,f};}
 const uiphHeart=id=>{const n=heartsOf(id);return n?`<span class="uiheart">♥</span> ${n}`:'Neighbour';};   /* friendship: one heart and a number, only when there is some */
-function uiphNpcs(){const L=FRIENDS;   /* (the town's kids are always in Contacts) */return L.length?`<div class="uisec">Neighbours</div>`+L.map(f=>uiphRow(uiphFace(f.look),esc(f.name),uiphHeart(f.id),uiphLand()?'':uiphB(f.id==='rosie'?'phchat:ro':'uinb:'+f.id,'msg','Message '+esc(f.name))+uiphB('uicall:'+f.id,'call','Call '+esc(f.name)),'uipp:n'+f.id)).join(''):'';}
+function uiphNpcs(){const L=FRIENDS;   /* (the town's kids are always in Contacts) */return L.length?`<div class="uisec">Neighbours</div>`+L.map(f=>uiphRow(uiphFace(f.look),esc(f.name),uiphHeart(f.id),'','uipp:n'+f.id)).join(''):'';}
 function uiphContacts(L){let h='';if(SOC.st==='soon')setTimeout(socProbe,0);
   if(socOn()){const fr=S.soc.fr;for(const k of Object.keys(fr).filter(k=>fr[k].s==='in'))h+=uiphRow(uiphAv(fr[k].n),esc(fr[k].n),'',uiphB('fyes:'+k,'yes','Yes, be friends','mint')+`<button class="btn white sm" data-a="fno:${k}">No</button>`,'fc:'+k);}
   const onR=(a,i)=>{const n=esc(a.nm),r=uiphFr(a),f=r&&r.f;return uiphRow(uiphFace(uiphLkOf(a),1),n+(f&&f.s==='ok'?' <span class="uiheart">♥</span>':''),uiphPlace(a)+(a.old?' · older version':''),
-      (uiphLand()?'':uiphB(f&&f.s==='ok'?'sms:'+r.sid:'phapp:gc','msg','Message '+n)+uiphB(f&&f.s==='ok'?'fcall:'+r.sid:'uiring:'+a.peer,'call','Call '+n)),'uipp:p'+a.peer);},isF=a=>{const r=uiphFr(a);return!!(r&&r.f&&r.f.s==='ok');},fo=L.map((a,i)=>isF(a)?onR(a,i):'').join(''),oo=L.map((a,i)=>isF(a)?'':onR(a,i)).join('');   /* (owner 7 Dec: Friends, Online, Neighbours; a friend who is here stays under Friends) */
+      '','uipp:p'+a.peer);}   /* (8 Dec, like a real phone: no buttons in the list; the person's page has Message, Call and Home) */,isF=a=>{const r=uiphFr(a);return!!(r&&r.f&&r.f.s==='ok');},fo=L.map((a,i)=>isF(a)?onR(a,i):'').join(''),oo=L.map((a,i)=>isF(a)?'':onR(a,i)).join('');   /* (owner 7 Dec: Friends, Online, Neighbours; a friend who is here stays under Friends) */
   if(socOn()){const fr=S.soc.fr,K=Object.keys(fr).filter(k=>fr[k].s!=='in'&&!socPeerOf(k)).sort((a,b)=>fr[a].n.localeCompare(fr[b].n));
-    if(K.length||fo)h+=`<div class="uisec">Friends</div>`+fo+K.map(k=>{const f=fr[k],u=socUnreadOf(k);return uiphRow(uiphAv(f.n,0),esc(f.n)+(u?` <span class="cbadge">${u}</span>`:''),f.s==='out'?'Asked':'Not here',(f.s==='ok'?uiphB('sms:'+k,'msg','Message '+esc(f.n)):'<span></span>')+uiphB('uiringf:'+k,'call','Call '+esc(f.n)),'uipp:f'+k);}).join('');}
+    if(K.length||fo)h+=`<div class="uisec">Friends</div>`+fo+K.map(k=>{const f=fr[k],u=socUnreadOf(k);return uiphRow(uiphAv(f.n,0),esc(f.n)+(u?` <span class="cbadge">${u}</span>`:''),f.s==='out'?'Asked':'Not here','','uipp:f'+k);}).join('');}
   if(oo)h+=`<div class="uisec">Online</div>`+oo;
   if(socOn()){const nb=Object.keys(S.soc.bl).length;if(nb)h+=`<div class="uisec"></div><button class="uilink" data-a="phapp:blk">Blocked (${nb})</button>`;}
   return`<div class="uict">${h}${uiphNpcs()}</div>`;}

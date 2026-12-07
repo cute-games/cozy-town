@@ -1,0 +1,54 @@
+# Codex chats used by the hunt loop (ChatGPT credits, owner 6 Dec: "use chatgpt credits plz")
+- HUNT chat (inspection rounds): https://chatgpt.com/local/6b12b652-7d98-83eb-bfda-bc9535b59057 -> branch claude/hunt-codex, tools/hunt/round-NN.md
+- FIX WORKER chat (fixes FIXLIST items in batches): https://chatgpt.com/local/6b14b3b3-4bd4-83ed-9951-a75c4091e06a -> branch claude/hunt-codex-fixes, tools/hunt/fixes/batch-NN.md (one commit per item; no stamp, no ?v= hashes, no dance-test/: Claude does join/split/stamp/kit)
+- Batch 1 (sent 6 Dec ~03:00 Vilnius): r22 C01, r23 B04, r7 B04, r18 B03, r9 B01, r9 B02, r9 B03, r4 C03, r3 B03, r7 B03, r11 C05, r20 B03.
+- Batch 1 result (2d3ac88): 11 taken (stamp 2026120605); r18 B03 sheep rejected (detour from each screen's own sheep position: players could disagree).
+- Batch 2 (sent 6 Dec ~03:45 Vilnius): r18 B03 redo (clock only), r24 B02 blank friend stars, r25 B01 horse through rails, r25 A02 duplicate rail triangles, r20 B01/B04/B05, r21 B01/B02/B03, r22 B01/B04/B03 (watcher views).
+- Batch 2 result (316f6bb): all 13 taken (stamp 2026120606).
+- Batch 3 (sent 6 Dec ~04:25 Vilnius): r2 B01, r2 A01, r3 B01, r3 A01, r3 A02, r5 A01, r5 A02, r5 A03, r6 A01, r8 A01, r12 B01, r13 B01.
+- Hunt round 27 sent 6 Dec ~04:20 (vet and pet care, farm yard and animals, library and cafe row, visiting a friend's house). Note: a sent message can show "Delivery unconfirmed": press Retry, then Send again.
+- Batch 3 result (86b6546): 11 taken (stamp 2026120607); r13 B01 not taken (save size: up to 40 photos in the save).
+- Batch 4 (sent 6 Dec ~05:20 Vilnius, on top of 86b6546): r27 B01 + r18 B02, r27 B02, r2 A02, r3 A05, r4 A01, r7 A02, r8 A02, r9 A01, r9 A02, r10 A01, r10 A02, r11 A01.
+- Hunt round 27 done (ba73444: 5 finds). Round 28 sent 6 Dec ~05:18 (VERIFY batch 3 + r27; Clothes Shop and Salon, Market and Market Street, toy train and Castle hill, Photographer job; lag at the pet yard tub and stables yard).
+- Batch 4 result (5f1c5ac): 9 taken (stamp 2026120608); 3 rows were already done in batch 3.
+- Batch 5 (sent 6 Dec ~06:25 Vilnius, on top of 5f1c5ac; asked for bytes per fix, ~4.4 KB left under 3.0 MB): r12 A01, r11 A02, r11 A03, r14 C05, r12 B02, r1 B01, r1 B03, r2 B03, r6 B04, r7 B01, r7 C03, r8 B01.
+- Hunt round 28 file pushed (0e4521b, 7 finds); the chat was still Working at 06:20 Vilnius, so round 29 was not sent this pass. Round 29 must VERIFY batch 4 + r28 C01 (build 2026120608).
+- Batch 5 result (9650d2d): all 12 taken (stamp 2026120609). Joined size 2,996,997 bytes (~3 KB left).
+- Hunt round 29 sent 6 Dec ~07:20 Vilnius (VERIFY batch 4/5 + r28 C01 + r27 B01/B02; Pet Shop and Pet Show, Tree Park and Duck Dock, bus ride to the beach, inside the Apartments by the park).
+- Batch 6 (sent 6 Dec ~07:25 Vilnius, on top of 9650d2d, under 200 bytes each): r3 C01, r14 C02, r4 C05, r11 C04, r2 B04, r2 B05, r10 C04, r17 B01, r18 B01, r28 C02, r28 B03, r26 C01 rest.
+- Batch 6 result (016a63a): 9 taken (stamp 2026120610); r4 C05, r11 C04 already fixed; r10 C04 skipped (design choice).
+- Hunt round 29 done (4e94877: 4 finds). Round 30 sent 6 Dec ~08:20 Vilnius (VERIFY batch 6 + r29 C01/C02/A01; school, farm and stables with riding, home garden and decorating, Christmas square).
+- Batch 7 (sent 6 Dec ~08:20 Vilnius, on top of 46b3476, net <= +1,000 bytes): r29 B01, r16 C03, r19 B02, r5 B02, r11 B02, r10 C06, r23 B05, r23 B06, r28 B02, r7 B05, r1 B02.
+- Batch 7 result (a8d392f): 10 taken (stamp 2026120611); r10 C06 skipped (bytes).
+- Hunt round 30 done (68a374b: 7 finds). Round 31 sent 6 Dec ~09:40 Vilnius (VERIFY batch 7 + r30 A02; Flower Shop, beach and pier, Zoo, club dance floor and bar).
+- Batch 8 (sent 6 Dec ~09:40 Vilnius, on top of 2eb8cc16, net <= +450 bytes): r30 A01, r30 B03, r30 B04, r30 B02, r30 B01, r19 C02, r10 C04, r23 B04.
+- Batch 8 result (766db148): 7 taken (stamp 2026120612); r23 B04 already done.
+- Hunt round 31 done (d3af42b: 8 finds). Round 32 sent 6 Dec ~10:25 Vilnius (VERIFY batch 8 + r31 C01/B01; Fire Station, Toy Store, Pizzeria and pizza job, beach camp).
+- Batch 9 not sent this pass (one tab per pass; then the 5.0 MB limit arrived with main): send next pass (r31 B02-B06, A01 + older FIXLIST rows, no byte cap now).
+- Hunt round 32 done (4563f57: 6 finds, tested 766db148 without my r31 fixes). Round 33 sent 6 Dec ~11:20 Vilnius (VERIFY r31 C01/B01 + r32 C02/C03/C04 on claude/hunt-fixes 2026120614; Mafia v3 old rows recheck; Café/Bakery/Ice Cream row and jobs, Market and Market Street, toy train and Castle hill, a friend's house on Friends Lane).
+- Batch 9 sent 6 Dec ~11:20 Vilnius (merge newest hunt-fixes first, no byte cap now): r31 B02-B06, r32 B01, r32 C01, r10 C06, r28 B01, r20 B01/B04/B05.
+- Batch 9 result (c77aa049): 9 taken by merge (stamp 2026120615); r20 B01/B04/B05 were already done (batch 2).
+- Hunt round 33 done (d628abff: 6 finds, all rechecks PASS but Mafia R26 B04 partial, R22 C04 still).
+- Batch 10 sent 6 Dec ~12:20 Vilnius: r33 B01, r19 B01, r10 C03, r12 B03-B06/A02, r13 C06/B02/B03, r14 C06/B01-B05, r15 B01/C02-C04, r16 B01-B03, r17 A02/A03/B02/B03, r23 B05/B06, r26 C01 rest, r1 A06.
+- Hunt round 34 sent 6 Dec ~12:47 Vilnius (VERIFY r33 C02 + batch 9 on a7a43b2a/2026120615; Vet both floors, Library, Salon job and Clothes Shop, Tree Park zip-lines and riding trail).
+- Batch 10 result (f08ba213): taken last pass (stamp 2026120616) except r17 A03.
+- Hunt round 34 done (0986fc66: 5 finds, all 10 rechecks PASS). Round 35 sent 6 Dec ~14:20 Vilnius (VERIFY r34 C01/C02 fixes, batch 10, full-check fixes, darts Coolmath + Mafia look-around; stairs per staircase; Zoo, Pet Shop and Pet Show, school and homework, club dance floor and dance-off).
+- Batch 11 sent 6 Dec ~14:20 Vilnius: r34 B01, r34 B02, r23 B04, r3 B01 rest, r14 A01, r25 A01, r19 A01, r6 A03 (no new E1 pieces).
+- Batch 11 result (671c83f0): all 8 taken by merge (stamp 2026120618).
+- Batch 12 sent 6 Dec ~15:20 Vilnius: bake clip draw range on the waiting lag rows (Market, Café/Bakery/Ice Cream, vet, Toy Store/Salon, club darts lane, Pet Shop shell, town batches), r23 B05/B06, r26 C01 rest.
+- Hunt round 35 still Working at ~15:20 Vilnius (left alone).
+- Hunt round 35 done (e36c73eb: 5 finds; stairs table per staircase). Batch 12 result (6e041a11): all 6 taken by merge (stamp 2026120619).
+- 6 Dec ~21:20 Vilnius: round 39 still Working (left alone). Batch 16 still not sent (the task prompt names only the hunt chat).
+- Hunt round 36 sent 6 Dec ~16:30 Vilnius (VERIFY r35 C01/B01, batch 11, batch 12 culling; beach/pier/camp + bus, Fire Station and Pizzeria with pizza job, Toy Store claw and toy train/Castle hill, farm and stables with riding).
+- Batch 13 sent 6 Dec ~16:30 Vilnius: owner's stairs tops (home 2-6, vet 2, apartments 2-3, friend's house 2-3), r35 B02, r35 B03, lag without new pieces (r4 A02 Map, r3 A03/A04 photo/bus, r13 A02/r15 A01 town views, r6 A02 stable road, r25 A03 jump field).
+
+- Hunt round 36 done (2ca6191c: 6 finds; all rechecks PASS). Batch 13 result (b795af7c): all 10 taken by merge (6 Dec ~17:30 Vilnius).
+- Hunt round 37 sent 6 Dec ~17:20 Vilnius (VERIFY r36 B01/B02 + batch 13 stairs/school/lag; Christmas square and winter garden, Duck Dock and Tree Park playground/obby, home garden and decorating, Flower Shop).
+- Batch 14 sent 6 Dec ~17:30 Vilnius: r36 C01, B03, B04, A01; Market split (owner OK) if still worth it; r20 A01, r7 A01, r24 A01 clip; stair climb hitch measure.
+- Hunt round 37 done (76de2866: 5 finds). Batch 14 result (d4ca04cb): 6 taken by cherry-pick (stamp 2026120622); stairs 7cb235d6 not taken (main chat).
+- Hunt round 38 sent 6 Dec ~19:25 Vilnius (VERIFY r37 C01/C02 + batch 14; Vet and Salon, Market and Market Street, Library and café row, Clothes Shop and Friends Lane; farm bounds).
+- Batch 15 sent 6 Dec ~19:25 Vilnius: r37 B01, r37 B02, r34 A01 farm bounds, r18 A02, r23 A02.
+- Hunt round 38 done (36e89b90: 7 finds; all rechecks pass; stairs still wall-facing). Batch 15 result (cf7dd35a): 4 taken by cherry-pick (stamp 2026120623); r23 A02 skipped (already culled).
+- Hunt round 39 sent 6 Dec ~20:25 Vilnius (VERIFY r38 C01 + batch 15; Zoo, Pet Shop and Pet Show, school and homework, club dance floor and dance-off).
+- Batch 16 NOT sent 6 Dec ~20:25: typing into the fix worker chat was refused by this session's permission check (the scheduled task's prompt names only the hunt chat). Planned rows: r38 B02, B01, B03 (+ ceiling sweep), A01, C02 text, signs askew sweep.
+- Hunt round 40 done (4b9a88fe: 4 finds; rechecks pass, donuts 4.7 mm up). Hunt round 41 sent 6 Dec ~23:20 Vilnius (VERIFY r40 C01/B01/B02; farm and stables, Library and café row, Clothes Shop, Duck Pond and Cozy Park).
