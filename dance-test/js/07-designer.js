@@ -705,16 +705,16 @@ function clawPopAnim(u){const C=CUT,K=C.K,Q=C.pop,L=LOC.toys;if(!Q)return;const 
   if(u>=1.05){const v=u-1.05;Q.top.position.y=v*1.3;Q.top.rotation.x=-v*4;Q.bot.position.y=-v*.25;
     if(!C.opened){C.opened=1;const pr=C.prize,F=pr.furn&&FURN[pr.furn],em=F?F.i:pr.sk?SKILLS[pr.sk].i:'🪙',p=Q.g.position;
       floatText(em,L.ox+p.x-.15,p.y+.3,L.oz+p.z,{h:.4,life:2});if(C.won.gold){SFX.rare();for(let i=0;i<5;i++)setTimeout(()=>floatText('✨',L.ox+p.x-.2+rand(-.3,.3),p.y+rand(0,.5),L.oz+p.z+rand(-.5,.5),{h:.26}),i*110);}else SFX.yay();}}}
-function clawResult(){const C=CUT,K=C.K,empty=clawToday()>=CLAW_DAY;
+function clawResult(){const C=CUT,K=C.K,empty=clawToday()>=CLAW_DAY,shut=!shopOpen('toys'),shutNote=`<p class="note">🌙 The Toy Store is closed now. Come back at ${opensAt('toys')}:00 ☀️</p>`;   /* (hunt r50 C01) no live retry button after closing time */
   if(C.res==='win'&&C.prize){const pr=C.prize,F=pr.furn&&FURN[pr.furn],img=F?thumb(pr.furn,pr.c):'',lines=[];
     if(F)lines.push(`${F.i} <b>${F.n}</b>! It's waiting in 📦 My stuff at home.`);if(pr.coins)lines.push(`🪙 <b>${pr.coins} coins</b>!`);if(pr.sk)lines.push(`${SKILLS[pr.sk].i} <b>${SKILLS[pr.sk].n} +1 level!</b>`);
     while(K.caps.length<14){const s=clawSpot(K);if(!s)break;clawAdd(K,s[0],s[1],Math.random()<.12);}
     openPanel(`<div class="hd"><h2>${pr.gold?'✨ GOLD CAPSULE! ✨':'🎉 You won!'}</h2><div class="chip">🪙 <b>${S.coins}</b></div></div>${img?`<div style="text-align:center"><img class="fth" src="${img}" alt="" style="width:110px;height:110px;object-fit:contain"></div>`:''}<p class="line" style="text-align:center">${lines.join('<br>')}</p>
-      <div class="row"><button class="btn butter" data-a="clawagain" ${empty||S.coins<CLAW_COST?'disabled':''}>🕹️ Play again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>${empty?clawEmptyNote:''}`,{bottom:true,lock:true});return;}
+      <div class="row"><button class="btn butter" data-a="clawagain" ${empty||shut||S.coins<CLAW_COST?'disabled':''}>🕹️ Play again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>${empty?clawEmptyNote:shut?shutNote:''}`,{bottom:true,lock:true});return;}
   if(C.fell){K.caps.push(C.fell.c);C.fell.c.g.position.set(C.fell.c.x,K.fy,C.fell.c.z);C.fell=null;}
   const msg=C.res==='slip'?'😱 So close! It slipped out of the claw!':pick(['😅 Missed! Try to stop right above a capsule.','🙈 Nothing this time! Aim for the middle of a capsule.','😮 Almost! Watch the claw carefully.']);
   openPanel(`<div class="hd"><h2>${C.res==='slip'?'Oh no!':'No prize this time'}</h2><div class="chip">🪙 <b>${S.coins}</b></div></div><p class="line">${msg}</p>
-    <div class="row"><button class="btn butter" data-a="clawagain" ${empty||S.coins<CLAW_COST?'disabled':''}>🕹️ Try again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>${empty?clawEmptyNote:S.coins<CLAW_COST?'<p class="note">Not enough coins for another try.</p>':''}`,{bottom:true,lock:true});}
+    <div class="row"><button class="btn butter" data-a="clawagain" ${empty||shut||S.coins<CLAW_COST?'disabled':''}>🕹️ Try again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>${empty?clawEmptyNote:shut?shutNote:S.coins<CLAW_COST?'<p class="note">Not enough coins for another try.</p>':''}`,{bottom:true,lock:true});}
 function clawTidy(C){const K=C.K;if(C.pop){K.g.remove(C.pop.g);mpFreeAv(C.pop.g);C.pop=null;}if(C.drop){K.g.remove(C.drop.g);mpFreeAv(C.drop.g);C.drop=null;}   /* (hunt r22 A01) the opened capsule and the won one are freed (their shapes; colours are shared) */
   if(C.hold){K.caps.push(C.hold);C.hold=null;}if(C.fell){K.caps.push(C.fell.c);C.fell=null;}}
 function clawEnd(){const C=CUT;if(!C||!C.claw)return;const K=C.K,L=LOC.toys;clawTidy(C);K.x=K.rx;K.z=K.rz;K.y=K.ry;K.open=.1;clawPose(K);

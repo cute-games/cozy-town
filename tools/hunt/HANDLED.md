@@ -590,3 +590,15 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r48 C03 school after hours (fix list) | yes | 1 | FIXED (`enterClass` gives the desk's "School is closed") |
 | r49 Mafia (2 games, 17/17 body taps) | no new finds | - | main chat |
 | r49 stairs (home, vet, apartments): window/sign or shaft wall fills the view at the top | known (owner's checklist) | 2 | main chat (claude/play-3) |
+
+## Round 50 (handled 7 Dec 10:xx Vilnius, stamp 2026120636)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r50 rechecks (build 2026120635) | r49 C03, C01, C02, B02: all PASS | - | noted |
+| r50 B01 bus seat race: both riders step off at one spot | yes: `busTick` moved the bigger id to a free seat but `busArrive` used the old `R.k` | 1 | FIXED (`R.k=k`) |
+| r50 C01 claw retry live after closing | yes: `clawResult` buttons ignored `shopOpen('toys')`; the tap gave the closed toast | 1 | FIXED (disabled + opening-hour note) |
+| r50 B02 castle turrets past the stand | yes: turret corner + cone reach 0.60 m, stand top 0.55 m | 1 | FIXED (castle scaled .88 on the stand only) |
+| r50 A01 Mafia sleep screen still draws the table | yes (lag) | 2 | main chat (FIXLIST) |
+| r50 B03 Mafia sheep tip over the night status (sideways iPhone) | yes | 1 | main chat (FIXLIST) |
+| r50 Mafia (2 games, 17/17 body taps) | no other new finds | - | main chat |
+| r50 stairs tops | known | 2 | main chat (claude/play-3) |

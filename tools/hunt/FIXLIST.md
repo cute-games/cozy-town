@@ -281,3 +281,10 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r48 lag: Tree Park logs from below 616k tris / playground slide 603k (town batches seen from inside the park) | 1 | lag | hunt loop | OPEN |
 | r49 B01 apartment pizza recipient stands 8-12 cm above the doorstep during the handoff (`startCut`/`cutUpdate` root height) | 1 | look | hunt loop | OPEN |
 | r49 stairs tops (home 2-6, vet 2: window and Upstairs sign fill the view; apartments 2-3: shaft wall) | 2 | look | main chat | OPEN (claude/play-3) |
+| r50 B01 two friends race for one bus seat: both step off at the same spot (`busTick` re-seat kept the old `R.k`) | 1 | multiplayer look | hunt loop | DONE 2026120636 (`R.k` set to the new seat) |
+| r50 C01 Toy Store claw Try again / Play again live after 23:00, the tap then says closed | 1 | UI | hunt loop | DONE 2026120636 (`clawResult` disables it when the store is shut and shows when it opens) |
+| r50 B02 Toy Store castle turrets overhang their white stand | 1 | look | hunt loop | DONE 2026120636 (castle on the stand at 0.88 size) |
+| r50 A01 Mafia sleep screen: the hidden table is still drawn (29k-72k tris, 133-523 draws per frame) | 2 | lag | main chat | OPEN (Mafia: Codex suggests skipping the scene draw while the lids are fully shut) |
+| r50 B03 Mafia sheep tip covers the night status line on a sideways iPhone | 1 | Mafia UI | main chat | OPEN |
+| r50 lag: Market Street Walk 454k tris / Bus Cabin Park 441k (town batches) | 1 | lag | hunt loop | OPEN |
+| r50 stairs tops (same as r49) | 2 | look | main chat | OPEN (claude/play-3) |

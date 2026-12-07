@@ -1037,7 +1037,7 @@ function updBus(dt){if(!BUS.g)return;const p=S&&CUR?(CUR.id==='city'?'park':CUR.
 function busTick(dt,p){const R=BUS.ride,t=S.time;
   if(R&&!R.go){if(!(P.sit&&P.sit.bus)){BUS.ride=null;document.body.classList.remove('bus');if(R.fare)S.coins+=R.fare;bringFollowers(true);change();}   /* stood up some other way: off the bus (coins back) */
     else if(S.day!==R.d||t>=R.s.l||((R.s.wb||R.s.dd)&&performance.now()-R.t0>650))busGo();
-    else if(MP.me&&[...MP.peers.values()].some(a=>a.loc===CUR.id&&a.peer<MP.me&&Math.hypot(a.x-P.x,a.z-P.z)<.4)){const k=busSeat();[P.x,P.z]=busW(BSEAT[k][0],BSEAT[k][1],BUS.pos);P.sit.x=P.x;P.sit.z=P.z;busLook(k);}}   /* two friends got on in the same moment onto one seat: the bigger id moves to a free one (hunt r29 C01) */
+    else if(MP.me&&[...MP.peers.values()].some(a=>a.loc===CUR.id&&a.peer<MP.me&&Math.hypot(a.x-P.x,a.z-P.z)<.4)){const k=busSeat();R.k=k;[P.x,P.z]=busW(BSEAT[k][0],BSEAT[k][1],BUS.pos);P.sit.x=P.x;P.sit.z=P.z;busLook(k);}}   /* (hunt r50 B01) the new seat also picks where you step off */   /* two friends got on in the same moment onto one seat: the bigger id moves to a free one (hunt r29 C01) */
   if(BUS.ride){for(const f of FRIEND_ACTORS)if(f.mode==='follow')f.g.visible=false;for(const q of PET_ACTORS)if(!q.d.stay)q.g.visible=false;}   /* they ride with you */
   for(const B of BUS.boards)if(B.k!==S.day+'')busBoardDraw(B);
   if(BUS.camp){const on=campOn(),L=LOC.beach,tc=BUS.tc||(BUS.tc={x1:L.ox+CAMP.x-1.25,z1:L.oz+CAMP.z-1.15,x2:L.ox+CAMP.x+1.2,z2:L.oz+CAMP.z+1.15}),i=L.dcols.indexOf(tc);   /* the tent is solid while it is there */
@@ -1815,7 +1815,7 @@ function buildToyStore(){const {L,sh,pr}=room('toys',1000,'#dff1ff','mint');
   for(const x of[-3.6,0,3.6])toyShelf(pr,x,-4.2);col(L,-5,-4.5,5,-3.9);
   const b1=signPlane('🧸 Toy Store',3.2,.6,'#ff7aa8','#ffffff');b1.position.set(0,2.55,-4.42);L.g.add(b1);
   box(pr,2.2,1.0,.8,'#ffd45c',-4.6,0,1.0);box(pr,2.3,.08,.9,'#ffffff',-4.6,1.0,1.0);col(L,-5.75,.55,-3.45,1.45);
-  for(const [x,t,c] of [[-1.4,'unicorn','#ffc9dc'],[1.0,'castle','#e6dbff'],[3.6,'rockinghorse','#ffffff']]){cyl(pr,.55,.6,.3,'#ffffff',x,0,-1.4,{seg:20});const f=buildFurn(t,c);f.position.set(x,.3,-1.4);pr.add(f);colC(L,x,-1.4,.65);}
+  for(const [x,t,c] of [[-1.4,'unicorn','#ffc9dc'],[1.0,'castle','#e6dbff'],[3.6,'rockinghorse','#ffffff']]){cyl(pr,.55,.6,.3,'#ffffff',x,0,-1.4,{seg:20});const f=buildFurn(t,c);f.position.set(x,.3,-1.4);if(t==='castle')f.scale.setScalar(.88);pr.add(f);colC(L,x,-1.4,.65);}   /* (hunt r50 B02) the castle's corner turrets stay on top of its stand */
   box(pr,2.4,.55,1.5,'#7cc8ff',3.6,0,2.2);const tr=new THREE.Mesh(new THREE.TorusGeometry(.55,.03,6,32),mat('#3d2c5e'));tr.rotation.x=Math.PI/2;tr.scale.set(1.6,1,1);tr.position.set(3.6,.57,2.2);pr.add(tr);col(L,2.35,1.4,4.85,3.0);
   const train=new THREE.Group();L.dyn=new THREE.Group();L.g.add(L.dyn);L.dyn.add(train);train.position.set(3.6,.58,2.2);
   for(let i=0;i<3;i++){const car=new THREE.Group();train.add(car);box(car,.16,.12,.24,i?['#ffd45c','#5fd4b0'][i-1]:'#ff4d4d',0,.03,0,{ol:.01});if(!i){cyl(car,.03,.03,.1,'#3d2c5e',0,.15,.07,{seg:6,ol:false});box(car,.14,.1,.08,'#ff4d4d',0,.15,-.06,{ol:.01});}car.userData.i=i;}
