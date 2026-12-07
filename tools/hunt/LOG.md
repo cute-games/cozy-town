@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 14:38 Vilnius
+- Codex: round 53 done (4 small finds; all 5 round 52 fixes pass); round 54 sent (Market, beach and bus, Toy Store and Salon, Café row).
+- Fixed: Nurse Penny keeps a booked player waiting while a friend's check-up runs over; pet name cursor stays in place at closing; pizza door rooms freed from memory.
+- Triangles saved: none this pass (kit was running).
+- Open: friends' shoe outlines dip into the floor (fix list); Mafia tap mismatch and stairs tops -> main chat. Fix list: 74 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120640; quick kit: same 9 fails as main; split check PASS)
+
 ## Mon 7 Dec, 14:15 Vilnius
 - Codex: round 52 done (5 finds; all 4 round 51 rechecks pass); round 53 sent (Fire Station, Pizzeria and pizza job, Flower Shop, Christmas square and Friends Lane).
 - Fixed: Dr. Rūta no longer leaves an invisible wall behind when she goes to the bear/seal platform; open Vet card drops a missed time; Nurse Penny knows a friend's exam is running; pet name box keeps typing when the Pet Shop closes; healthy-week ribbon freed from memory.
