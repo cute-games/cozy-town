@@ -54,7 +54,7 @@ const CLO_PACK={top:'sweaters',bottom:'pants',shoes:'shoes'};const CLO_PACKN={sw
 function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
   /* (UI SHOPS, 6 Dec: in the shared shop frame, no hint lines; hats and glasses as little 3D pictures of their own models, tinted live) */
   const NI=NEWIN_SHOPS.clothes?newIn('clothes'):[],niOf=k=>NI.map((it,i)=>({it,i})).filter(x=>x.it&&(x.it.kind==='hat'?x.it.k===k:x.it.kind==='col'&&CLO_PACK[x.it.k]===k));
-  const pic=(k,c)=>{const C=CLOTHES[k];return C&&(C.hat||C.gl)?hatThumb(k,c||C.cols[0]):'';};
+  const pic=(k,c)=>{const C=CLOTHES[k];return C&&(C.hat||C.gl)?hatThumb(k,c||C.cols.find(x=>!variants(k).some(v=>v.c===x))||C.cols[0]):'';};   /* (the shelf shows the colour its view opens on) */
   let detail='',back,right='',G=[];if(CLO.sel){const k=CLO.sel,C=CLOTHES[k],hg=!!(C.hat||C.gl),have=hg?variants(k).map(v=>v.c):[],V=niOf(k);
     if(CLO.ni!=null&&!V.some(x=>x.i===CLO.ni))CLO.ni=null;const nv=CLO.ni!=null?V.find(x=>x.i===CLO.ni):null,p=nv?niP(nv.it):C.p,col=nv?nv.it.c:CLO.col,img=hg?pic(k,col):'';
     const SW=shopSwatches((hg?C.cols.map(c=>({k:'c'+c,c,mark:have.includes(c)?'<i class="shOwnD" aria-label="yours"></i>':''})):[{k:'pack',c:`conic-gradient(${C.cols.join(',')},${C.cols[0]})`,name:C.cols.length+' colours'}])
