@@ -3515,3 +3515,6 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 body:has(#panel:not([hidden]) #card.magCard) #hud{z-index:21;visibility:hidden}
 body:has(#panel:not([hidden]) #card.magCard) #stats{visibility:hidden}
 body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility:visible;pointer-events:none;background:var(--paper);border:2px solid var(--line);border-radius:999px;box-shadow:0 3px 0 var(--soft)}
+.mag svg.mgFriendly{fill:#fff0c8;stroke:#59416c;stroke-width:1.55}
+.mag .mgEdgeTab img.mgMark{width:37px;height:37px;object-fit:contain}
+.mag .mgGrouped .mgTi img.mgMark{max-height:calc(100% - 15px);max-width:100%;width:48px;object-fit:contain}
