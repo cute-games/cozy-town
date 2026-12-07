@@ -3442,3 +3442,10 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgGrid{grid-template-rows:repeat(2,minmax(0,1fr))}
 .mag .mgGrid>.mgCard{align-self:stretch;height:100%;aspect-ratio:auto}
 @media (max-height:500px){.mag .mgGrid{grid-template-rows:minmax(0,1fr)}}
+.mag{--roomH:clamp(72px,calc(var(--mh)*.22),130px)}
+.mag .mgPg.mgHasRoom{padding-bottom:calc(var(--roomH) + 35px)!important}
+.mag .mgPanorama{position:absolute;inset-inline:calc(var(--past) + 39px) calc(var(--future) + 39px);bottom:28px;height:var(--roomH);display:flex;border:3px solid #fff;box-shadow:0 0 0 1px var(--ln);border-radius:8px;overflow:hidden}
+.mag.det .mgPanorama,.mag .mgPanorama[hidden]{display:none}
+.mag .mg-ad .mgOb .mgNum{top:50%!important;left:50%!important;right:auto;transform:translate(-50%,-50%)!important;width:44px;height:44px;background:none;border:0;box-shadow:none}
+.mag .mg-ad .mgOb .mgNum::after{display:none}
+.mag .mg-ad .mgNum span{display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid #3d2c5e;font-size:14px}
