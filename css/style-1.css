@@ -1525,7 +1525,7 @@ body:has(#panel:not([hidden]) #card.shopUI) #stats>.chip[title="Coins"]{visibili
   #card.shopUI .shT.poor:not(.lk)::after{top:-5px;left:-5px;width:28px;height:28px;font-size:16px}#card.shopUI .shT.poor:not(.lk)::before{top:-5px;left:-5px;width:28px;height:28px;font-size:24px}
   #card.shopUI .shT.sold::after{width:auto;height:22px;font-size:12px}
   #card.shopUI .shBody:not(.det) .shT .have{top:4px;right:4px;height:20px;min-width:22px;font-size:12px}
-  #card.shopUI .shBody:not(.det) .shCb{top:46px;bottom:auto;right:auto;left:36px;height:22px}
+  #card.shopUI .shBody:not(.det) .shCb{top:auto;bottom:5px;right:auto;left:4px;height:22px}
   #card.shopUI .shBody:not(.det) .shNm{height:2.2em;max-height:none;display:-webkit-box;align-self:end}
   #card.shopUI .shProp{font-size:24px}
   #card.shopUI .shArr{width:40px;height:40px;font-size:26px}#card.shopUI .shFR .shAct{min-height:36px;font-size:15px}
