@@ -3430,3 +3430,7 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mgBackEmblem{display:grid;place-items:center;width:clamp(56px,calc(var(--mh)*.18),112px);aspect-ratio:1;border:3px double #f0c992;border-radius:50%;background:#513c77}
 .mag .mgBackEmblem .mgMark{width:53%;height:53%;stroke:#fff0c8}
 .mag .mgBackC2 .mgMast{font-size:clamp(17px,calc(var(--mh)*.041),29px);letter-spacing:.11em}
+.mag .mgNo,.mag .mgTi .pn{font-size:16px;line-height:20px}
+@media (max-height:500px){
+  .mag :is(.mg-buy,.mg-new,.mg-mine,.mg-toc) .mgHd{font-size:15px;font-weight:900}
+}
