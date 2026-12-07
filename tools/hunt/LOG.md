@@ -335,3 +335,6 @@
 - Triangles saved: none this pass.
 - Still open: round 19 finds wait for the next pass (biggest: two players can sit on the same café/library/shop seat). Mafia/darts finds go to the main chat.
 - PR: https://github.com/cute-games/cozy-town/pull/96
+
+## Mon 7 Dec, 19:43 Vilnius (main chat)
+- PR #103 merged into main (e2bfbd1, stamp 2026120704). Lock released. Next pass: restart claude/hunt-fixes from the new main (keep FIXLIST, LOG, CODEX and the 4 taken-back fixes as OPEN, waiting for the owner on the P17 rewrite).
