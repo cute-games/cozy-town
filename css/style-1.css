@@ -3320,7 +3320,7 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph .uichat .uiudot{left:6px}
 #card .uiph .uichat::after,#card .uiph .uict .uirow::after{left:74px}
 #card .uiph .chats>.uichat:last-child::after,#card .uiph .uict>.uirow:last-child::after,#card .uiph .uict>.uirow:not(:has(+.uirow))::after{display:none!important}
-#card .uiph .uipane-l .uichat[aria-current],#card .uiph .uipane-l .uict .uirow:has([aria-current]){border-radius:0!important;background:rgba(120,120,128,.2)!important;box-shadow:none!important;margin-left:-10px!important;margin-right:-10px!important;width:calc(100% + 20px)!important;padding-left:30px!important}
-#card .uiph .uipane-l .uichat[aria-current]::after,#card .uiph .uipane-l .uict .uirow:has([aria-current])::after{left:84px}
-#card .uiph .uipane-l .uichat[aria-current] .uiudot{left:16px}
+#card .uiph .uipane-l .uichat[aria-current],#card .uiph .uipane-l .uict .uirow:has([aria-current]){border-radius:0!important;background:rgba(120,120,128,.2)!important;box-shadow:none!important;margin-left:-8px!important;margin-right:-8px!important;width:calc(100% + 16px)!important;padding-left:28px!important}
+#card .uiph .uipane-l .uichat[aria-current]::after,#card .uiph .uipane-l .uict .uirow:has([aria-current])::after{left:82px}
+#card .uiph .uipane-l .uichat[aria-current] .uiudot{left:14px}
 #card .uiph .uict .uirow-b:empty{display:none}
