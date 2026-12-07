@@ -32,10 +32,12 @@ async def main():
             for k,pg in enumerate([1,2,3,4,5,8,12,14,21]):
                 await g.ev(f"()=>magGo({pg})"); await shot(g,'mag-spread-%d'%pg)
                 r['size'].append(await g.ev("()=>{const b=$('mag').getBoundingClientRect();const c=$('card');return [Math.round(b.width),Math.round(b.height),c.scrollHeight>c.clientHeight+2,[...document.querySelectorAll('#mag .mgPg:not([hidden])')].map(p=>p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2)]}"))
-            await g.ev("()=>{ACT.csel('sofa');}"); await shot(g,'mag-detail-sofa')
+            r['scale']=await g.ev('''()=>{const out={};for(const t of ['sofa','cubeshelf','armchair','bed','rug','lamp']){if(!FURN[t])continue;ACT.csel(t);const el=[...document.querySelectorAll('#mag .mgDet rect.fp')].find(e=>e.getBoundingClientRect().width>0);const b=el.getBoundingClientRect();out[t]=[FURN[t].w,+(b.width/FURN[t].w).toFixed(1)];}ACT.cback();const v=Object.values(out).map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v);out.spread=+((mx-mn)/mn*100).toFixed(1)+'%';out.ok=(mx-mn)/mn<=.05;return out;}''')
+            r['mainY']={}
+            await g.ev("()=>{ACT.csel('sofa');}"); await shot(g,'mag-detail-sofa'); r['mainY']['mag-detail-sofa']=await g.ev("()=>{const b=document.querySelector('#mag .mgDet .sMain');return b?Math.round(b.getBoundingClientRect().top):null}")
             r['top']=await g.ev("()=>magTop()")
             await g.ev("()=>ACT.cback()")
-            await g.ev("()=>{ACT.csel('armchair');ACT.mdream('armchair');}"); await shot(g,'mag-detail-armchair-dream')
+            await g.ev("()=>{ACT.csel('armchair');ACT.mdream('armchair');}"); await shot(g,'mag-detail-armchair-dream'); r['mainY']['mag-detail-armchair-dream']=await g.ev("()=>{const b=document.querySelector('#mag .mgDet .sMain');return b?Math.round(b.getBoundingClientRect().top):null}")
             r['dream']=await g.ev("()=>({d:S.home.dream,saved:JSON.parse(saveJSON()).home.dream,note:!!document.querySelector('#mag .mgNote')})")
             await g.ev("()=>{ACT.cback();}"); await shot(g,'mag-dream-card-on-spread')
             r['pen']=await g.ev("()=>!!document.querySelector('#mag .mgPg:not([hidden]) [data-a=\"csel:armchair\"] .mgPen')")
@@ -44,7 +46,7 @@ async def main():
               const minFont=()=>{let mn=99,who='';for(const el of document.querySelectorAll('#mag *')){if(!el.offsetParent&&el.tagName!=='svg')continue;const t=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!t)continue;const r=el.getBoundingClientRect();if(!r.width)continue;const f=parseFloat(getComputedStyle(el).fontSize);if(f<mn){mn=f;who=el.className+':'+el.textContent.trim().slice(0,14);}}return [mn,who];};
               out.detail=minFont();ACT.cback();magGo(2);out.spread=minFont();magGo(20);out.walls=minFont();const c=$('mag').querySelector('.mgCoins').getBoundingClientRect();out.coin=[Math.round(c.left),Math.round(c.top),Math.round(c.right),Math.round(c.bottom),document.elementFromPoint(c.left+c.width/2,c.top+c.height/2)?.closest('.mgCoins')?'visible':'covered'];return out;}''')
             await g.ev("()=>ACT.cback()")
-            await g.ev("()=>{magGo(2);ACT.mni(newIn('home').findIndex(Boolean))}"); await shot(g,'mag-newin-detail')
+            await g.ev("()=>{magGo(2);ACT.mni(newIn('home').findIndex(Boolean))}"); await shot(g,'mag-newin-detail'); r['mainY']['mag-newin-detail']=await g.ev("()=>{const b=document.querySelector('#mag .mgDet .sMain');return b?Math.round(b.getBoundingClientRect().top):null}")
             await g.ev("()=>ACT.cback()")
             await g.ev("()=>openCatalog('room')"); await shot(g,'mag-walls-floor')
             await g.ev("()=>ACT.wall('#fff1b8')"); await g.step(3); await g.shot('mag-wall-peek',both=False)
@@ -53,7 +55,7 @@ async def main():
             await g.ev("()=>{magGo(CAT.pg+1);ACT.mhcol('#bfe6ff')}"); await shot(g,'mag-outside-picked')
             r['paint']=await g.ev("()=>{const c0=S.coins;ACT.mhpaint();return {paid:c0-S.coins,col:S.home.col,reopened:!!$('mag')}}")
             await g.ev("()=>openCatalog('mine')"); await shot(g,'mag-my-stuff')
-            await g.ev("()=>ACT.mmi(S.home.store[0].u)"); await shot(g,'mag-my-stuff-detail')
+            await g.ev("()=>ACT.mmi(S.home.store[0].u)"); await shot(g,'mag-my-stuff-detail'); r['mainY']['mag-my-stuff-detail']=await g.ev("()=>{const b=document.querySelector('#mag .mgDet .sMain');return b?Math.round(b.getBoundingClientRect().top):null}")
             await g.ev("()=>{const b=document.querySelector('#mag .mgSell');if(b)b.click();}"); await shot(g,'mag-my-stuff-sell-sure')
             r['sure']=await g.ev("()=>{const b=document.querySelector('#mag .mgSell');return b&&b.textContent}")
             await g.ev("()=>{SELL.u=null;ACT.cback();magGo(1);}")
@@ -65,6 +67,7 @@ async def main():
             await g.ev("()=>{openCatalog('mine');}")
             # keyboard + arrows + swipe
             r['keys']=await g.ev("()=>{magGo(2);const a=CAT.pg;dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));const b=CAT.pg;document.querySelector('#mag .mgArr.r').click();const c=CAT.pg;document.querySelector('#mag .mgArr.l').click();return [a,b,c,CAT.pg]}")
+            r['numtap']=await g.ev("()=>{const b=[...document.querySelectorAll('#mag .mgNum')][0];if(!b)return null;b.click();const ok=!!CAT.sel;ACT.cback();return ok}")
             r['tocbtn']=await g.ev("()=>{magGo(9);document.querySelector('#mag .mgTab').click();return CAT.pg}")
             r['swipe']=await g.ev("""()=>{const m=$('mag'),a=CAT.pg,b=m.getBoundingClientRect(),y=b.top+b.height/2;m.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.left+b.width*.8,clientY:y,bubbles:true}));m.dispatchEvent(new PointerEvent('pointerup',{clientX:b.left+b.width*.3,clientY:y,bubbles:true}));return [a,CAT.pg]}""")
             r['allitems']=await g.ev("()=>{const n=BUY_FURN.filter(k=>FURN[k]&&document.querySelector('#card [data-a=\"csel:'+k+'\"]')).length;return [n,BUY_FURN.filter(k=>FURN[k]).length]}")

@@ -1523,4 +1523,29 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 #panel.mgPeek{background:transparent;transition:background .25s}#panel.mgPeek .mag{transform:translateY(calc(100% + 40px));transition:transform .3s ease-in}#panel .mag{transition:transform .3s ease-out}
 .mgDet .mgGoesPic{height:min(60px,calc(var(--mh)*.1));width:auto;max-width:80px}.mgDet .mgGoes{max-height:none}
 .mgDet .mgPg.R .mgSize.hi svg{height:min(100%,190px);width:auto}
+/* round 13: fixed slots on the detail page, one floor-plan box, room photos */
+.mgDet .mgPg.R{display:flex;flex-direction:column;padding:calc(var(--mh)*.025) calc(var(--mh)*.035) 0}
+.mgDet .sl{flex:0 0 auto;min-height:0;overflow:hidden;display:flex;align-items:center;gap:8px}
+.mgDet .sHead{height:calc(var(--mh)*.1);align-items:center}.mgDet .sHead .mgBackC{position:static;flex:0 0 44px}.mgHT{min-width:0;flex:1}.mgDet .mgPg.R .mgKick,.mgDet .mgPg.R .mgHd{margin-left:0}.mgDet .mgHd{margin-bottom:0}
+.mgDet .sLine{height:calc(var(--mh)*.05)}.mgDet .sBlurb{height:calc(var(--mh)*.08);align-items:flex-start}.mgDet .sCols{height:calc(var(--mh)*.15);flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}.mgDet .sCols .mgSub{margin:0}.mgDet .sCols .mgCols{margin:0}
+.mgDet .sMain{height:calc(var(--mh)*.1)}.mgDet .sMain .btn{width:100%;margin:0;min-height:44px}.mgDet .sMore{height:calc(var(--mh)*.09)}.mgDet .sMore .btn{min-height:40px;height:40px;padding:0 14px}
+.mgDet .sGoes{height:calc(var(--mh)*.14);padding:4px 30px 4px 2px}.mgDet .sGoes .mgGoes{margin:0;width:100%;height:100%;max-height:none}
+.mgDet .mgPg.R .mgSize.hi{flex:0 0 auto;height:auto;margin:auto 0 calc(var(--mh)*.05);padding-top:0;border-top:0}
+.mgSize svg,.mgDet .mgSize svg,.mgDet .mgPg.R .mgSize.hi svg{flex:0 0 auto!important;width:calc(var(--mh)*.3)!important;height:calc(var(--mh)*.18)!important;max-height:none!important;max-width:none!important}
+@media (max-height:500px){.mgDet .sHead{height:calc(var(--mh)*.12)}.mgDet .sLine{height:calc(var(--mh)*.06)}.mgDet .sBlurb{height:calc(var(--mh)*.1)}.mgDet .sCols{height:calc(var(--mh)*.19)}.mgDet .sMain{height:calc(var(--mh)*.14)}.mgDet .sMore{height:calc(var(--mh)*.12)}.mgDet .sGoes{height:calc(var(--mh)*.13)}
+  .mgDet .mgSize.lo svg{width:calc(var(--mh)*.3)!important;height:calc(var(--mh)*.18)!important}.mgPic img{transform:none}}
+.mgRoom{background:linear-gradient(#ffe3ec 0 62%,#c48552 62% 63.5%,#e8c49a 63.5%)}.mgRoom .win{position:absolute;left:38%;top:10%;width:24%;height:30%;background:linear-gradient(90deg,transparent 47%,#fff 47% 53%,transparent 53%),linear-gradient(transparent 47%,#fff 47% 53%,transparent 53%),#bfe6ff;border:3px solid #fff;box-shadow:0 0 0 2px #3d2c5e}
+.mgRoom .rug{position:absolute;left:18%;right:18%;bottom:5%;height:14%;border-radius:50%;background:#d9c8ff;opacity:.85}.mgRoom .sh{position:absolute;bottom:10%;height:6%;border-radius:50%;background:rgba(61,44,94,.28);filter:blur(2px)}.mgRoom .sh.a{left:8%;width:46%}.mgRoom .sh.b{right:6%;width:38%}
+.mgPhCap{font-size:13px}
+.mgFree{font-size:.8em;color:#c0396b;font-weight:900}
+.mgLetter::after{right:8%;top:6%;bottom:auto;width:20%;border:3px solid rgba(150,85,35,.45);border-radius:48% 53% 50% 46%/52% 47% 54% 49%;background:radial-gradient(circle,rgba(160,100,50,.08) 55%,transparent 70%);-webkit-mask:none;mask:none;transform:rotate(14deg)}
+.mgPg.R:not(.mg-cover){padding-bottom:max(calc(var(--mh)*.07),34px)}
+.mgb.sky,.mgb.lilac,.mgb.butter{--c:#fff}.mgb{font-size:13px!important}
+#panel.mgPeek .mag{transform:none!important;opacity:.12;transition:opacity .25s}#panel.mgPeek .mgCoins{visibility:hidden}#panel .mag{transition:opacity .3s}
+.mgNum{position:absolute;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #3d2c5e;color:#3d2c5e;font:900 15px/1 var(--font);padding:0;cursor:pointer;z-index:2;box-shadow:0 2px 0 #3d2c5e;touch-action:manipulation}.mgNum::before{content:'';position:absolute;inset:-8px}
+.mgNum.a{left:24%;top:30%}.mgNum.b{right:20%;top:38%}
+.mgOwnN{font-size:.6em;color:var(--ink2);margin-left:8px;font-weight:800}
+.mgDet .sCols .mgCols{width:100%}
+.mgRoom img{object-position:50% 100%;bottom:12%}.mgRoom .sh{bottom:9%;height:7%}
+@media (max-height:500px){.mgDet .sGoes .mgGoes{flex-direction:row;align-items:center;gap:8px;padding:2px 8px}.mgDet .sGoes .mgGoesPic{height:30px;width:36px}}
 /* ===== end UI MAGAZINE */
