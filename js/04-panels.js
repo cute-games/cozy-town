@@ -543,19 +543,24 @@ function magSpot(h,hd){const F=CAT.sd||(CAT.sd=[]),scene=(alt)=>`<span class="mg
   const spot=(k,x,y,w,hh)=>`<button class="mgSdS${F.includes(k)?' on':''}" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%" data-a="msd:${k}" aria-label="Difference"></button>`;
   return hd(F.length===3?'All found!':'')+`<div class="mgSd">${scene(1)}${spot('win',34,6,32,36)}${spot('col',23,44,42,40)}${spot('ted',1,62,21,28)}</div><div class="mgSdN"></div>`;}
 ACT.msd=k=>{CAT.sd=CAT.sd||[];if(!CAT.sd.includes(k)){CAT.sd.push(k);SFX.pop();if(CAT.sd.length===3)SFX.yay();}renderCatalog();};
-function magPins(){const q=CAT.qz&&CAT.qz.filter(x=>x!=null).length===3&&CAT.qgo?MAG_QZT[CAT.qz.join('')]:null;return[[S.home.dream,'My dream',S.home.dreamC],[magTop(),'Top today',shopCol(magTop())],[q,'My quiz piece']].filter(x=>x[0]&&FURN[x[0]]);}
+function magPins(){const q=CAT.qgo?magQuizPicks(CAT.qz||[])[0]:null;return[[S.home.dream,'My dream',S.home.dreamC],[magTop(),'Top today',shopCol(magTop())],[q,'My quiz piece']].filter(x=>x[0]&&FURN[x[0]]);}
 function magBoard(hd){const L=magPins();
   return hd('My board')+`<div class="mgBoard">${L.map(([t,l,c],i)=>`<button class="mgPin${i}" data-a="csel:${t}"><i class="tack"></i><span class="ph">${magImg(t,c||(FURN[t].cols?FURN[t].cols[0]:''))}</span><span class="lb"><b>${magNm(t)}</b><br>${l}</span></button>`).join('')}</div>`;}
 function magPinned(hd){const m=magPages(),L=magPins();   /* the pins as a list, with the page each piece is on */
   return hd('Pinned this week')+`<div class="mgPinL">${L.map(([t,l,c])=>{const i=m.P.findIndex(p=>p.k==='buy'&&p.L.includes(t));return`<button class="mgPinI" data-a="csel:${t}"><span class="ph">${magImg(t,c||(FURN[t].cols?FURN[t].cols[0]:''))}</span><span class="tx"><small>${l}</small><b>${magNm(t)}</b>${magCoin(FURN[t].p)}</span><span class="pg">${i>=0?'p. '+i:''}</span></button>`;}).join('')}</div>`;}
-const MAG_QZ=[['Cosy','Bright'],['Big','Small'],['Read','Play']],MAG_QZT={'000':'sofa','001':'beanbag','010':'armchair','011':'teddy','100':'floorlamp','101':'discofloor','110':'tablelamp','111':'toytrain'};   /* every answer has its own piece */
-function magQuiz(res,n,hd){const A=CAT.qz||(CAT.qz=[]),done=A.filter(x=>x!=null).length===3;
-  if(!res)return hd('Which piece are you?')+`<div class="mgQz">${MAG_QZ.map((q,i)=>`<div class="mgQr">${q.map((w,j)=>`<button class="mgQb${A[i]===j?' on':''}" data-a="mqz:${i}:${j}">${w}</button>`).join('')}</div>`).join('')}<button class="btn mint mgFind" data-a="mqgo" ${done?'':'disabled'}>Find out!</button></div>`;
-  if(!done||!CAT.qgo)return hd('You are…')+`<div class="mgQq"><svg viewBox="0 0 80 56" aria-hidden="true"><rect x="2" y="2" width="76" height="52" rx="4" fill="#fff" stroke="#3d2c5e" stroke-width="3"/><path d="M2 6l38 26 38-26" fill="none" stroke="#3d2c5e" stroke-width="3"/><text x="40" y="47" text-anchor="middle" font-size="16" font-weight="900" fill="#ff5d97" font-family="Baloo 2,sans-serif">?</text></svg></div>`;
-  let t=MAG_QZT[A.join('')];if(!FURN[t]||!BUY_FURN.includes(t))t=BUY_FURN.find(k=>FURN[k]);
-  return hd('Your piece is…')+`<div class="mgQres"><div class="mgCard mgQc"><button class="mgPic" data-a="csel:${t}">${magImg(t,FURN[t].cols?FURN[t].cols[0]:'')}</button>${magHeart(t,magOwned().has(t))}<span class="mgCap"><b class="mgNm">${magNm(t)}</b></span></div></div>`;}
-ACT.mqgo=()=>{CAT.qgo=1;SFX.yay();renderCatalog();};
-ACT.mqz=a=>{const [i,j]=a.split(':').map(Number);CAT.qz=CAT.qz||[];CAT.qz[i]=j;CAT.qgo=0;SFX.pop();renderCatalog();};
+const MAG_QZ=[
+  ['Mood','Cosy','Bright','Calm','Silly'],['Size','Tiny','Small','Big','Huge'],
+  ['Pass the time','Read','Play','Make','Rest'],['Colour','Pink','Blue','Green','Gold'],
+  ['Favourite spot','Window','Corner','Garden','Centre'],['With friends','Chat','Share','Show','Nap']
+];
+const MAG_QUIZ_PIECES={sofa:'022303',beanbag:'011013',armchair:'010013',teddy:'303003',floorlamp:'110110',discofloor:'331331',tablelamp:'200310',toytrain:'311132',monstera:'212220',easel:'122012',picnictable:'232221',bed:'233113',rug:'123030',shelf:'220101',piano:'322332',coffeetable:'021301'};
+function magQuizPicks(A){return Object.entries(MAG_QUIZ_PIECES).filter(([t])=>FURN[t]&&BUY_FURN.includes(t)).map(([t,s])=>[t,[...s].reduce((d,v,i)=>d+(+v!==A[i]),0),hashStr(A.join('')+t)]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).slice(0,3).map(x=>x[0]);}
+function magQuiz(res,n,hd){const A=CAT.qz||(CAT.qz=[]),done=A.length===MAG_QZ.length;
+  if(!res)return hd('Which piece are you?')+`<div class="mgQz">${MAG_QZ.map(([label,...q],i)=>`<div class="mgQr" role="group" aria-label="${label}"><b class="mgQlabel" aria-hidden="true">${i<=A.length?label:''}</b>${q.map((w,j)=>`<button class="mgQb${A[i]===j?' on':''}" data-a="mqz:${i}:${j}" aria-pressed="${A[i]===j}" ${i>A.length?'disabled':''}>${i>A.length?'':w}</button>`).join('')}</div>`).join('')}</div>`;
+  if(!done||!CAT.qgo)return `<div class="mgQwait"><div class="mgQq">${magMark('quiz')}</div><button class="btn mint mgFind" data-a="mqgo" ${done?'':'disabled'}>Find out!</button></div>`;
+  return `<div class="mgQres">${magQuizPicks(A).map(t=>`<div class="mgCard mgQc"><button class="mgPic" data-a="csel:${t}" aria-label="${esc(magNm(t))}">${magImg(t,shopCol(t))}</button>${magHeart(t,false)}<span class="mgCap"><b class="mgNm">${magNm(t)}</b></span></div>`).join('')}</div>`;}
+ACT.mqgo=()=>{if(CAT.qz?.length!==MAG_QZ.length)return;CAT.qgo=1;SFX.yay();renderCatalog();};
+ACT.mqz=a=>{const [i,j]=a.split(':').map(Number),A=CAT.qz||(CAT.qz=[]);if(!Number.isInteger(i)||i<0||i>A.length||i>=MAG_QZ.length||!Number.isInteger(j)||j<0||j>3)return;A[i]=j;CAT.qgo=0;SFX.pop();renderCatalog();};
 function magFan(cols){const n=cols.length,st=n>1?84/(n-1):0;let g='';for(let i=0;i<n;i++)g+=`<g transform="rotate(${(-42+i*st).toFixed(1)} 60 92)"><rect x="52" y="10" width="16" height="80" rx="3" fill="#fff" stroke="#3d2c5e" stroke-width="1.6"/><rect x="54" y="13" width="12" height="44" rx="2" fill="${cols[i]}"/></g>`;   /* a fan deck of paint chips */
   return`<svg class="mgFan" viewBox="0 0 120 96" aria-hidden="true">${g}<circle cx="60" cy="88" r="3.5" fill="#3d2c5e"/></svg>`;}
 function magGoes(t){const sec=magSecOf(t),L=BUY_FURN.filter(k=>FURN[k]&&magSecOf(k)!==sec),h=hashStr('goes'+t),ks=[0,1,2].map(i=>L[(h+i*37)%L.length]).filter((k,i,a)=>k&&a.indexOf(k)===i);   /* up to three pieces from other sections, the same every time */
