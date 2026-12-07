@@ -101,6 +101,9 @@ async def main():
             r['tocbtn']=await g.ev("()=>{magGo(9);document.querySelector('#mag .mgContents').click();return CAT.pg}")
             await g.ev("()=>{const m=magPages();magGo((m.P.findLastIndex(p=>p.k==='ad'&&p.id==='lamp'))>>1)}"); await shot(g,'mag-lamps')
             await g.ev("()=>{const m=magPages();magGo((m.P.length>>1)-1)}"); await shot(g,'mag-end')
+            r['paper']=await g.ev("""()=>{const b=$('mag'),m=magPages(),sizes=[],colors=[];for(const c of m.sec){const tile=b.querySelector('.mgTi[data-a="mgo:'+ (c.p>>1) +'"]');if(tile.style.getPropertyValue('--mark')!==magGroup(c.id)[1])colors.push(c.id);}
+              for(const p of [0,...MAG_GROUPS.map(([, ,ids])=>m.sec.find(c=>ids.includes(c.id)).p>>1),m.P.length/2-1]){magGo(p);const q=b.getBoundingClientRect();sizes.push([q.x,q.y,q.width,q.height,parseFloat(b.style.getPropertyValue('--past')),parseFloat(b.style.getPropertyValue('--future'))]);}
+              return {sizes,colors};}""")
             r['edgeTabs']=await g.ev("""()=>{const out=[],m=magPages(),b=$('mag'),r=e=>e.getBoundingClientRect();
               const cross=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
               for(const p of [0,1,...m.sec.map(s=>s.p>>1),m.P.length/2-1]){magGo(p);

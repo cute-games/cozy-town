@@ -1,16 +1,16 @@
 # Furniture magazine result
 
-Round 3 from `eb83ea9b`, build 2026120703. [Round 2 results](https://github.com/cute-games/cozy-town/blob/19e887e094bd95b4a533ab240410290ba480eb0e/tools/ui/codex-magazine-result.md).
+Round 4 from `13a286dd`, build 2026120703. [Round 3 results](https://github.com/cute-games/cozy-town/blob/f8b79288de766303f75c52f15cf2a892e840ea8c/tools/ui/codex-magazine-result.md).
 
 | Item | Commit | Change |
 | --- | --- | --- |
-| 1 | `cc86c948` | Seven grouped bookmarks in distinct colours on all devices. Read and current groups sit at the left edge, upcoming groups at the right. The separate Contents button still opens the full picture index. |
-| 2 | `89ef4a1b` | Layered paper stacks grow from 2 to 14 px on the left and shrink from 14 to 2 px on the right. The active group has a 12 px edge band. |
-| 3 | `03ce7001` | Solid plum back cover across the full closing spread, with one title. |
-| 4 | `3712f1e2` | Close, Contents and arrows use an outer column clear of the pages and tab rails. |
-| 5 | `f1d30253` | Ownership tick on the photo, colour price beside the swatches and related pieces on the same detail page. Six swatches fit in one row on landscape iPhone. |
-| 6 | `c96b34f3` | Small section headings on the left, icons and coin amounts for Buy and Sell, and a footprint scale without dimension text. |
-| 7 | `e6bde6b6` | 15 px page chips and the same card proportions, including Lamps. |
+| 1 | `8f20944d` | One section-to-chapter table supplies the seven tab colours, the page bands and every Contents tile. |
+| 2 | `24dbea8b` | Inside the fixed book box, paper stacks trade 5 px per chapter between 2 and 37 px. The chapter bands are 24 px wide. |
+| 3 | `3faa4322` | Top-aligned detail, paint-pot price beside the swatches and an icon header with 64 px related pictures. |
+| 4 | `d71ca977` | Top-aligned two-item cards with a room picture below or on the facing page. The last Lamps spread includes both a detail view and the numbered room view. |
+| 5 | `a029e01b` | Full-height back cover with a centred house emblem and a visible spine. |
+| 6 | `051d33c4` | 16 px page numbers and Contents badges, plus bold phone section headings at 15 px or larger. |
+| 7 | `1a1db225` | A 5 px gap separates the book from the 44 px tabs. All seven fit on the left at the end. |
 
 ## Probe pictures
 
@@ -20,11 +20,10 @@ Round 3 from `eb83ea9b`, build 2026120703. [Round 2 results](https://github.com/
 | iPhone 844×390 dark | [Contents](codex-shots/iphone-spread-1.png) | [Seats](codex-shots/iphone-spread-3.png) | [Kitchen](codex-shots/iphone-spread-14.png) | [In storage](codex-shots/iphone-my-stuff.png) | [Detail](codex-shots/iphone-detail-sofa.png) | [Back cover](codex-shots/iphone-end.png) | [Lamps](codex-shots/iphone-lamps.png) |
 | PC 1366×768 light | [Contents](codex-shots/pc-spread-1.png) | [Seats](codex-shots/pc-spread-3.png) | [Kitchen](codex-shots/pc-spread-14.png) | [In storage](codex-shots/pc-my-stuff.png) | [Detail](codex-shots/pc-detail-sofa.png) | [Back cover](codex-shots/pc-end.png) | [Lamps](codex-shots/pc-lamps.png) |
 
-The spread-14 picture now opens the Kitchen section directly on each profile. Lamps have their own separate picture.
-
 ## Checks
 
-- The three profiles showed all seven 44 px group buttons without tab, Close, Contents or arrow overlap. The book kept its dimensions and the sampled spreads had no scrolling. The dark iPhone detail showed six 44 px swatches in one row.
+- On all three profiles, the book kept the same position and size through the chapter sweep. Every Contents colour matched its tab. The tab sweep reported zero placement or clearance problems.
+- The dark iPhone detail showed six 44 px swatches in one row. The swatch row measured 274 px and the action row measured 291 px. All three related thumbnails measured 64 × 64 px.
 - Home Shop passed **12/12**, with 115 buyable pieces. The A3 lists matched exactly at 58 lists and 916 names.
 - N12 old-save furniture totals matched the base. N36 placed all 76 pieces and reported the same four existing ceiling-light height failures.
-- Joined size grew by 1,155 bytes. The build stamp, asset hashes and dance-test stayed unchanged.
+- Joined size grew by 2,955 bytes. The build stamp, asset hashes and dance-test stayed unchanged.
