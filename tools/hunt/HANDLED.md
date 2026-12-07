@@ -536,3 +536,12 @@ No new hunt round this pass (round 28 handled last pass; round 29 sent now).
 | r44 C03 invisible lamp blockers in Flower Corner out of October | yes: `flowerCorner` added the 5 lamp `colC` all year | 1 | FIXED (blockers built with the lamps in `spookBuild`, cleared with `HOL.cols`) |
 | r44 Mafia (2 games) | no new finds; 18/18 body taps hit | - | main chat |
 | r44 lag section | Flower Shop fixture batches, Flower Corner far scenery, park instances | - | no cut this pass (kit running); on FIXLIST |
+
+## Pass 7 Dec ~04:20 Vilnius (stamp 2026120631)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r45 rechecks (build 2026120630) | r44 C01 Leave (4/4), B01 sideways cards (0 pet vertices covered), C02 no-pet watch (2/2), C03 lamps (October only): PASS | - | noted |
+| r45 B01 friend's pet skips the yard play pose | yes: `mpPetsTick` only follows the trail; `gearStep` state is not in presence | 1 | FIXLIST (each player sees their own yard gear at that spot: design question) |
+| r45 B02 friend's dog over the Pet Shop atrium | yes: `mpPetsTick` used the friend's storey height on trail points over the open middle | 1 | FIXED (`psOk` with `psSupport` before every step and jump) |
+| r45 A01 trail far woods toward town 884k tris | yes | 2 (lag) | FIXLIST (far town version needed) |
+| r45 Mafia (2 games) | no new finds; 17/17 body taps hit | - | main chat |
