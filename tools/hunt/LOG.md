@@ -4,7 +4,7 @@
 - Codex: round 59 done (3 finds); round 60 sent (Library and café row, Clothes Shop and Salon, beach/pier/bus, Fire Station).
 - Fixed (stamp 2026120706): magazine pictures no longer stay in memory; tapping a sofa colour you already own shows that sofa (no 10-coin recolour of the other); Duck Dock sign on both sides of the post. Main's phone update merged in.
 - Triangles saved: none (kit running).
-- Open: wall mirror figure keeps the old sweater colour; a friend crossing can show inside a car; 81 small rows on the fix list; darts best score -> main chat.
+- Open: wall mirror figure keeps the old sweater colour; a friend crossing can show inside a car; 83 rows open on the fix list (next pass: the owner-OK P17 rewrite brings back 3 fixes); darts best score -> main chat.
 - PR: https://github.com/cute-games/cozy-town/pull/105
 
 ## Mon 7 Dec, 20:4x Vilnius
