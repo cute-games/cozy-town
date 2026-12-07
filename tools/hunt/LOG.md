@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Mon 7 Dec, 17:19 Vilnius
+- Lock held (main chat merging hunt fixes into live), so no fixes this pass.
+- Codex: round 55 done (4 small finds: Pet Show invite after it ran, cleared Adopt name, combine exhaust pipe, Designer lamp memory; round 54 fixes all pass); round 56 sent (Duck Pond and Cozy Park, Clothes Shop, train and Castle, club).
+- Triangles saved: none (lock pass).
+- Open: round 55 finds wait for the next pass; stairs tops -> main chat. Fix list: 74 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120642, unchanged)
+
 ## Mon 7 Dec, 16:5x Vilnius
 - Codex: round 55 still working (farm and stables, Pet Shop and Pet Show, own house, Apartment homes); left alone.
 - Fixed: watching a friend at the claw machine, your own tray now gives up the capsule they grab (it came out of an empty spot before).
