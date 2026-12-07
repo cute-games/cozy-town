@@ -3465,3 +3465,12 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgGrouped .mgTi .mgMark{width:clamp(24px,calc(var(--mh)*.07),43px);height:auto}
 .mag .mgGrouped .mgTi .pn{position:static;font-size:14px;line-height:15px;padding:0 3px}
 .mag .mg-toc.R>.mgToc{margin-top:0}
+.mag .mgFoot{position:absolute;inset:auto 0 0;height:24px;background:#efe1cd;display:flex;align-items:center;padding:0 6px;z-index:3}
+.mag .mgPg.R .mgFoot{justify-content:flex-end}
+.mag .mgFoot .mgNo{position:static;font-size:14px;line-height:18px}
+.mag .mgFoot:empty{background:transparent;pointer-events:none}
+.mag .mgPg:not(.mg-cover):not(.mg-back){padding-bottom:26px}
+.mag .mgPg.mgHasRoom{padding-bottom:calc(var(--roomH) + 35px)}
+.mag .mgPoster{bottom:24px}
+.mag:has(.mgPanorama:not([hidden])) .mgCurl{display:none}
+.mag .mgCurl:not([hidden]){bottom:27px}

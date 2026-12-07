@@ -482,7 +482,8 @@ const MAG_PEN='<svg class="mgPen" viewBox="0 0 100 100" preserveAspectRatio="non
 function magHouseCols(){const lane=laneOwnCol(),L=HOUSE_COLS.map(x=>x.slice());if(L.some(x=>x[0]===lane))return L;   /* always 12: the lane's own colour (free) takes the place of the nearest one */
   const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=rgb(lane);let bi=0,bd=1e9;L.forEach((x,i)=>{const B=rgb(x[0]),d=A.reduce((s,v,j)=>s+(v-B[j])**2,0);if(d<bd){bd=d;bi=i;}});L[bi]=[lane,L[bi][1]];return L;}
 function magFloorPic(k){if(!MAG_FLOOR[k]){try{MAG_FLOOR[k]=floorTex(k).image.toDataURL();}catch(e){MAG_FLOOR[k]='';}}return MAG_FLOOR[k];}
-function magPage(pg,n,sec){const hd=t=>n%2?'':`<div class="mgHd">${t}</div>`,no=`<div class="mgNo">${n}</div>`;let b='';
+const magFooter=n=>`<footer class="mgFoot">${n==null?'':`<span class="mgNo">${n}</span>`}</footer>`;
+function magPage(pg,n,sec){const hd=t=>n%2?'':`<div class="mgHd">${t}</div>`,no=magFooter(n);let b='';
   if(pg.k==='cover'){const seas=['Winter','Winter','Spring','Spring','Spring','Summer','Summer','Summer','Autumn','Autumn','Autumn','Winter'][realDate().getMonth()];
     return`<button class="mgCover" data-a="mgo:1" aria-label="Open the magazine"><span class="mgMast">COZY HOME</span><span class="mgIss">${seas} ${realDate().getFullYear()}</span><span class="mgHero">${magImg('sofa','#b79cff','mgBig')}${magImg('floorlamp','','mgSm a')}${magImg('monstera','','mgSm b')}</span><span class="mgCode" aria-hidden="true"></span><span class="mgIssNo">No. ${realDate().getMonth()+1}</span></button>`;}
   if(pg.k==='inside')return `<div class="mgAd">${magRoom([['monstera',''],['armchair','#ff9ec4']],'seat')}</div>`;
@@ -555,11 +556,11 @@ function magOwned(){const o=new Map(),col=it=>{const F=FURN[furnOf(it)];return i
 /* the feature spread: the big picture on the left page; on the right the name, the price, the colours with their label, the big action, then Sell / Back */
 const magHeart=(t,own)=>t&&!own?`<button class="mgHeart pic${S.home.dream===t?' on':''}" data-a="mdream:${t}" aria-label="Dream pick"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button>`:'';
 function magFeature(o){const pn=2*CAT.pg,fp=o.t?magSize(o.t,o.c):'',dr=o.t&&!o.ownAny&&S.home.dream===o.t;   /* the insert: the same rows in the same places on every detail page */
-  return`<div class="mgDet"><div class="mgPg L"><div class="mgDetPic">${o.pic}${o.own?`<span class="mgOwnedPic" role="img" aria-label="Owned">${magIcon('tick')}</span>`:''}${dr?MAG_NOTE:''}${magHeart(o.t,o.ownAny)}</div>${fp.replace('mgSize','mgSize lo')}<div class="mgNo">${pn}</div></div><div class="mgPg R">
+  return`<div class="mgDet"><div class="mgPg L"><div class="mgDetPic">${o.pic}${o.own?`<span class="mgOwnedPic" role="img" aria-label="Owned">${magIcon('tick')}</span>`:''}${dr?MAG_NOTE:''}${magHeart(o.t,o.ownAny)}</div>${fp.replace('mgSize','mgSize lo')}${magFooter(pn)}</div><div class="mgPg R">
     <div class="sl sHead"><button class="mgBackC" data-a="cback" aria-label="Back">‹</button><div class="mgHT"><div class="mgHd"><span class="tt">${o.title}</span></div></div></div>
     <div class="sBtns3"><div class="b1">${o.main||''}</div>${o.more||''}</div>
     <div class="sl sCols${o.cols?'':' none'}">${o.colP?`<div class="mgSub" aria-label="Paint for ${o.colP} coins">${magIcon('paint')}${magCoin(o.colP)}</div>`:''}<div class="mgCols">${o.cols||''}</div></div>
-    <div class="sl sGoes">${o.t?magGoes(o.t):''}</div>${fp.replace('mgSize','mgSize hi')}<div class="mgNo">${pn+1}</div></div></div>`;}
+    <div class="sl sGoes">${o.t?magGoes(o.t):''}</div>${fp.replace('mgSize','mgSize hi')}${magFooter(pn+1)}</div></div>`;}
 const MAG_PXM=22;
 function magSize(t,c0){const F=FURN[t];if(!F||!F.w||!F.d)return'';const k=MAG_PXM,w=F.w*k,d=F.d*k,x=(100-w)/2,y=(60-d)/2,g=k/4,cb=c0||(F.cols&&F.cols[0])||'#d9c8ff',c=/^#(f[a-f0-9]){3}$/i.test(cb)?'#e6dbf0':cb;   /* a near-white piece is drawn light lilac so its footprint shows */   /* a floor plan: the piece from above at one scale (MAG_PXM units a metre, 25 cm grid) in one fixed box; the biggest piece (2.6 x 2.4 m) fits */
   let L='';for(let i=50%g;i<100;i+=g)L+=`M${i.toFixed(1)} 0V60`;for(let j=30%g;j<60;j+=g)L+=`M0 ${j.toFixed(1)}H100`;
@@ -596,7 +597,7 @@ function magTabs(mg,n){const p=2*n,all=[...mg.querySelectorAll('.mgEdgeTab')].so
   const step=p>=last?7:all.filter(b=>+b.dataset.p<=p).length;mg.style.setProperty('--past',4+Math.round(20*step/7)+'px');mg.style.setProperty('--future',24-Math.round(20*step/7)+'px');
   mg.style.setProperty('--edge',p>=last?'#3d2c5e':cur?cur.style.getPropertyValue('--mark'):'#3d2c5e');}
 function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg|0,0,ns-1);
-  const pages=m.P.map((pg,i)=>`<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${pg.hasRoom?' mgHasRoom':''}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${magPage(pg,i,m.sec)}</section>`).join('');
+  const pages=m.P.map((pg,i)=>{const page=magPage(pg,i,m.sec);return `<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${pg.hasRoom?' mgHasRoom':''}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${page}${page.includes('class="mgFoot"')?'':magFooter(null)}</section>`;}).join('');
   const pictures=m.P.map((pg,i)=>pg.panorama?`<div class="mgPanorama" data-sp="${i>>1}"${i>>1===CAT.pg?'':' hidden'}>${magRoom(pg.panorama,pg.id,false)}</div>`:'').join('');
   openPanel(`<div class="mag${CAT.sel||CAT.mu||CAT.ni!=null?' det':''}" id="mag"><div class="mgCoins">🪙 <b>${S.coins}</b></div><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
     <button class="mgContents" data-a="mgo:1" aria-label="Contents">${magMark('toc')}</button><nav class="mgTabs l" aria-label="Read and current sections"></nav><nav class="mgTabs r" aria-label="Upcoming sections">${MAG_GROUPS.map(([nm,col,ids,id],i)=>{const p=m.sec.find(c=>ids.includes(c.id)).p;return `<button class="mgEdgeTab" style="--mark:${col};--slot:${i+1}" data-p="${p}" data-a="mgo:${p>>1}" aria-label="${nm}">${magMark(id)}</button>`;}).join('')}</nav><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button><button class="mgCurl" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg&&CAT.pg<ns-1?'':'hidden'}></button>
