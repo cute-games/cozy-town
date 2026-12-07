@@ -715,7 +715,7 @@ class Pet{
 /* 🐾 a pet in the new Pet Shop (stage 4b): it stands on the floor under it (stairs too: it follows your trail up and down); a stair's side or the open
    middle stops it like you; a pet left on another floor for a moment comes to you */
 function psPet(e,ox,oz,dt,idx){const L=CUR,c=e.cy||0,h=psSupport(e.x-L.ox,e.z-L.oz,c);if(h===null){e.x=ox;e.z=oz;}else e.cy=h;
-  if(Math.abs((e.cy||0)-(P.cy||0))>1&&(Math.hypot(e.x-P.x,e.z-P.z)>2.5||Math.abs((e.cy||0)-(P.cy||0))>2.5)&&!e.d.stay){e.psT=(e.psT||0)+dt;if(e.psT>2.5){CFL=psFl(P.cy||0);nearMe(e,idx);e.cy=P.cy||0;e.psT=0;}}else e.psT=0;
+  if(Math.abs((e.cy||0)-(P.cy||0))>1&&(Math.hypot(e.x-P.x,e.z-P.z)>2.5||Math.abs((e.cy||0)-(P.cy||0))>2.5)&&!e.d.stay){e.psT=(e.psT||0)+dt;if(e.psT>2.5){const pc=P.cy||0;CFL=psFl(pc);nearMe(e,idx);const ok=(x,z)=>{const s=psSupport(x-L.ox,z-L.oz,pc);return s!==null&&Math.abs(s-pc)<.3;};if(!ok(e.x,e.z)){let k=0;for(;k<16;k++){const a=P.yaw+Math.PI+k*Math.PI/4,r=k<8?1.2:.7,x=P.x+Math.sin(a)*r,z=P.z+Math.cos(a)*r;if(ok(x,z)&&fClear(x,z)){e.x=x;e.z=z;break;}}if(k>=16){e.x=P.x;e.z=P.z;}}e.cy=pc;e.psT=0;}}   /* (hunt r47 C01/B01) the spot must have floor at your height: no stair hole, no open middle */else e.psT=0;
   CFL=psFl(P.cy||0);}
 /* 🐻🦭 bear and seal wait outside buildings (rules-big-needs-pets 7, moves-pet-wait-outside): by the door, sitting or lying, and join you again when you come
    out. At the vet station they come in. Monkey and snake follow you everywhere */
@@ -1394,7 +1394,7 @@ function duckFeedAt(ev){const [i,fx,fz,t]=ev,pd=PONDS[i],ax=fx-pd.x,az=fz-pd.z,a
   if(age<1.5)setTimeout(()=>{if(CUR?.id!=='city'||DUCK_FEED.at[i]!==t)return;SFX.quack();for(const d of LOC.city.ducks)if(d.pond===i)floatText('💗',d.x,.9,d.z,{h:.5});},Math.max(0,1500-age*1000));}
 /* ---- the little arched bridge over the duck pond went in run 4 (item 3): the pond is solid water all round, the ducks stay; brY stays for the friends' and pets' heights (always 0 now) ---- */
 function brY(x,z){return 0;}
-const brAt=(loc,x,z)=>loc==='city'&&LAKEW.some(w=>{const dx=x-w.ax,dz=z-w.az,t=dx*w.ux+dz*w.uz;return t>=0&&t<=w.len&&Math.abs(dz*w.ux-dx*w.uz)<=w.hw;})?.13:loc==='beach'&&x-BEACH_X>=8.4&&x-BEACH_X<=25&&Math.abs(z+14)<=1.25?.14:loc==='beach'&&x-BEACH_X>=-30&&x-BEACH_X<=-19&&Math.abs(z)<=1?.075:0;   /* (hunt r46 B02) the boardwalk from the gate */   /* (hunt r26 B03) the beach pier deck too */   /* how high someone stands at x,z in that place (nothing to climb in town any more) */
+const brAt=(loc,x,z)=>loc==='city'&&LAKEW.some(w=>{const dx=x-w.ax,dz=z-w.az,t=dx*w.ux+dz*w.uz;return t>=(w.h0||0)&&t<=w.len&&Math.abs(dz*w.ux-dx*w.uz)<=w.hw;})?.13:loc==='beach'&&x-BEACH_X>=8.4&&x-BEACH_X<=25&&Math.abs(z+14)<=1.25?.14:loc==='beach'&&x-BEACH_X>=-30&&x-BEACH_X<=-19&&Math.abs(z)<=1?.075:0;   /* (hunt r47 B02) height only on the planks, the walk strip starts 1.2 m before them */   /* (hunt r46 B02) the boardwalk from the gate */   /* (hunt r26 B03) the beach pier deck too */   /* how high someone stands at x,z in that place (nothing to climb in town any more) */
 /* walking over it: your view goes up and down with the arch (P.cy, only while you are on it; cut scenes, rides and stairs set it themselves) */
 const BRP={on:false};
 function brTick(dt){if(!PLAYING||CUR.id!=='city'||CUT||CLIMB||P.ride){BRP.on=false;return;}const h=brY(P.x,P.z);if(!h&&!BRP.on)return;
