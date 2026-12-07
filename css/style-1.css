@@ -3474,3 +3474,12 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mag .mgPoster{bottom:24px}
 .mag:has(.mgPanorama:not([hidden])) .mgCurl{display:none}
 .mag .mgCurl:not([hidden]){bottom:27px}
+.mag .mgCoins{top:5px;height:29px}
+.mag .mgDet .mgPg{padding-top:38px}
+.mag .mgDet .mgPg.L .mgDetPic{flex:1 1 0}
+.mag .mgDet .sGoes{margin-top:auto}
+.mag .mgDet .mgSize.lo{margin:4px 0 0}
+@media (min-height:501px){
+  .mag .mgDet .mgGoesI{height:clamp(74px,calc(var(--mh)*.18),118px)}
+  .mag .mgDet .mgGoesPic{width:clamp(64px,calc(var(--mh)*.16),106px);height:clamp(64px,calc(var(--mh)*.16),106px)}
+}
