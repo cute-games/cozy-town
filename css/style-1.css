@@ -3531,3 +3531,12 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 @media (max-height:500px) and (orientation:landscape){
  .mag{--mh:min(calc(100dvh - 44px),640px);--ar:2.16;margin-top:24px}
 }
+.mag svg.mgStuffMark{width:34px;height:34px;stroke:#59416c;stroke-width:1.55}
+.mgStuffRows{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;flex:1;min-height:0}
+.mgStuffRow{display:grid;grid-template-columns:clamp(54px,calc(var(--mh)*.14),92px) 1fr;gap:8px;min-height:0;padding:4px;background:var(--card);border:2px solid var(--ln);border-radius:11px}
+.mgStuffPic{min-width:44px;min-height:44px;display:grid;place-items:center;background:var(--pic);border:0;border-radius:8px;cursor:pointer}
+.mgStuffInfo{min-width:0;display:grid;align-content:center;gap:3px}
+.mgStuffInfo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgStuffActions{display:flex;align-items:center;gap:5px}
+.mag .mgStuffActions .btn{min-height:44px;margin:0;padding:2px 8px;white-space:nowrap}
+@media (max-height:500px){.mgStuffRows{grid-template-rows:repeat(2,minmax(0,1fr))}}
