@@ -84,7 +84,7 @@ function startGame(){if(S){awResume();return;}   /* back from the away title: th
   S=Object.assign(freshState(),st||{});S.home=Object.assign(freshState().home,S.home||{});
   S.look=Object.assign({},DEFAULT_LOOK,S.look||{});saveMigrate();buildPlayerBody();   /* 💾 sv 2: the pets and farm update's new fields (stage 1) */
   freezeGarden(realDate(),S.t);
-  clockLoad();   /* 🕰️ the one clock: an old save jumps once to the shared day; a new player starts at the real time (run 4, job 1) */
+  clockLoad();castleWire(S.beach?.castle);   /* 🕰️ the one clock: an old save jumps once to the shared day; a new player starts at the real time (run 4, job 1) */
   applyHouse();houseShrink();rebuildHome();   /* 🏡 a bigger house from before shrinks once (the pieces that don't fit wait in 📦 My stuff) */
   const moved=!S.laneT;if(moved)S.laneT=Date.now();MP.jt=S.laneT;laneRefresh(true);   /* 🏡 your lot on Friends Lane (before pets and you are put in your yard) */
   for(const d of S.pets)addPetActor(d);petsCap();   /* 🐾 at most 3 follow you (pet update 1) */
@@ -317,7 +317,7 @@ async function socGot(T,v){const n=++T.gn,L=[];for(const id in v){const m=v[id];
 function socRead(sid){const f=S.soc.fr[sid],T=SOC.th[sid];if(!f||!T||T.top<=(f.r||0))return;f.r=T.top;change();updPhoneBadge();}
 async function socSend(sid,raw){try{const f=S.soc.fr[sid],T=SOC.th[sid],t=socClean(raw,200);if(!socOn()||!f||f.s!=='ok'||!T||!T.tid||!t)return false;
     if(socBad(t)){SFX.no();toast("Let's keep messages friendly and safe 💛",3);return false;}
-    if(performance.now()-SOC.sent<1500){toast('🐢 Slow down a little!',2);return false;}SOC.sent=performance.now();
+    if(performance.now()-SOC.sent<1500){const e=$('socWait');if(e){e.hidden=false;setTimeout(()=>e.hidden=true,1500);}return false;}SOC.sent=performance.now();
     const id=socId();await SOC.ref.child('t/'+T.tid).update({['m/'+id]:{f:T.slot,c:await socEnc(T.key,t),at:socTS()},['x/'+T.slot]:{t:socTS(),id}});return true;}
   catch(e){SFX.no();toast("😕 That message didn't go through. Try again in a moment!",3.2);return false;}}
 function socPrune(r,age){if(!r.orderByKey)return;try{const q=r.orderByKey().limitToFirst(20),cb=s=>{q.off('value',cb);const v=(s&&s.val())||{},old=socNow()-age;for(const id in v)if(v[id]&&+v[id].at<old)r.child(id).remove().catch(()=>{});};q.on('value',cb,()=>{});}catch(e){}}   /* the oldest lines, once per start: old ones go */
@@ -403,7 +403,7 @@ function socChats(){if(!socOn())return'';const fr=S.soc.fr;return Object.keys(fr
 /* one chat row (UI PHONE, 6 Dec): picture, name, the last message, its time, a red dot while unread */
 const uiphChat=(act,av,nm,last,tm,u)=>`<button class="chat uichat" data-a="${act}">${av}<span class="cmid"><b>${nm}</b><small>${last}</small></span><span class="uichr"><i>${tm}</i>${u?'<b class="uiud" aria-label="'+u+' new">'+u+'</b>':''}</span><i class="uichev uirc">${uiphSvg(UIPH_G.chev)}</i></button>`;
 const socHd=(back,lbl,t,more)=>`<div class="ph-hd"><button class="btn ph-back" data-a="phapp:${back}" aria-label="${lbl}">‹</button><h3 class="chh">${t}</h3>${more||''}</div>`;
-const socBar=(max,ph,act)=>`<div class="socbar"><input class="inp" id="socIn" maxlength="${max}" placeholder="${ph}" autocomplete="off" enterkeyhint="send" aria-label="${ph}"><button class="btn mint sm" data-a="${act}" aria-label="Send">➤</button></div>`;
+const socBar=(max,ph,act)=>`<div class="socbar">${act==='ssend'?'<small id="socWait" role="status" hidden>🐢 Slow down a little!</small>':''}<input class="inp" id="socIn" maxlength="${max}" placeholder="${ph}" autocomplete="off" enterkeyhint="send" aria-label="${ph}"><button class="btn mint sm" data-a="${act}" aria-label="Send">➤</button></div>`;
 function socBubs(){if(PH.app==='gc'){const L=socShown();return L.length?L.map(m=>{const me=m.s===SOC.me.sid,n=esc(m.n);
       return`<div class="bub ${me?'me':'them gcl'}"${me?'':` data-a="gline:${m.id}" role="button" tabindex="0" aria-label="${n}: more"`}>${me?'':`<b>${n}</b><br>`}${esc(m.t)}<span class="tm">${socTime(m.at)}</span></div>`
         +(PH.gsel===m.id&&!me?`<div class="creply"><p class="ph-sub">🚫 Block ${n}? You will not see what they write any more.</p><button class="btn coral" data-a="ghide:${m.id}">🚫 Block</button><button class="btn white" data-a="gline:">No</button></div>`:'');}).join('')

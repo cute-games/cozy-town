@@ -83,7 +83,7 @@ function msgs(){const m=S.msg||(S.msg={pz:[],ro:[]});if(!m.pz)m.pz=[];if(!m.ro)m
 const msgUnread=()=>S?Object.values(msgs().u).reduce((a,b)=>a+(b|0),0)+socUnread():0;   /* (and unread texts from friends, 25 Nov) */
 const phoneOpen=()=>UI.open&&!!document.querySelector('#card .phone');
 function addMsg(ch,from,text,o){const m=msgs(),L=m[ch];L.push(Object.assign({f:from,x:text,d:S.day,h:+S.time.toFixed(2)},o||{}));if(L.length>40)L.splice(0,L.length-40);
-  const looking=phoneOpen()&&PH.app==='msg'&&PH.chat===ch;if(from!=='me'&&!(o&&o.q)&&!looking)m.u[ch]=Math.min(L.length,(m.u[ch]|0)+1);change();updPhoneBadge();if(looking)renderPhone();else if(phoneOpen()&&PH.app==='msg'&&!PH.chat){const q=document.querySelector('#card .ph-screen'),y=q?q.scrollTop:0;renderPhone();const r=document.querySelector('#card .ph-screen');if(r&&y)r.scrollTop=y;}}   /* (hunt 10, C05) an open chat list shows the new message and badge, and keeps its scroll */
+  const looking=phoneOpen()&&PH.app==='msg'&&PH.chat===ch;if(from!=='me'&&!(o&&o.q)&&!looking)m.u[ch]=Math.min(L.length,(m.u[ch]|0)+1);change();updPhoneBadge();if(looking)renderPhone();else if(phoneOpen()&&!PH.app){const b=document.querySelector('[data-a="phapp:msg"] .badge'),n=msgUnread()+(SET.wchat===false||!socOn()?0:socNewLines());if(b){if(n)b.textContent=n;else b.remove();}else if(n)document.querySelector('[data-a="phapp:msg"]').insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`);}else if(phoneOpen()&&PH.app==='msg'&&!PH.chat){const q=document.querySelector('#card .ph-screen'),y=q?q.scrollTop:0;renderPhone();const r=document.querySelector('#card .ph-screen');if(r&&y)r.scrollTop=y;}}   /* (hunt 10, C05) an open chat list shows the new message and badge, and keeps its scroll */
 const CHATS={pz:{n:'Pizzeria · Chef Blaze',av:'👨‍🍳',c:'#ffb36b'},ro:{n:'Rosie',av:'👧',c:'#ff9ec4'},cl:{n:'Clients',av:'🎨',c:'#b79cff'},dr:{n:'School · Mrs. Maple',av:'👩‍🏫',c:'#7fdcb5'},pc:{n:'Photo bookings',h:'Photos',av:'📸',c:'#ffd45c'}};
 function msgPhone(){const m=msgs(),c=PH.chat;
   if(!c){const g=socOn()&&SET.wchat!==false?socShown():[],gl=g[g.length-1],gn=g.length?socNewLines():0;   /* 💬 UI PHONE (6 Dec): Town pinned on top, then friends' threads, then the town's chats that have messages (Rosie always): picture, last message, time, a red dot */
@@ -124,7 +124,7 @@ function chefSay(line,btns,lock,wait){const K=KEEPERS.find(k=>k.name==='Chef Bla
 ACT.pzshop=()=>openShop('pizza');
 function chefTalk(){if(S.job!=='delivery'){chefSay("WELCOME to my kitchen! 🔥 I'm Chef Blaze. The BEST pizza in town — I promise! Hungry?",[['🛒 Buy food','pzshop'],['Bye!','close']]);return;}
   const d=dl(),o=d.o;
-  if(o&&o.st==='wait'){pickUp();return;}
+  if(o&&o.st==='wait'){if(!pizzaOpen()){chefSay(pzShutLine());return;}pickUp();return;}
   if(o){const W=oWho(o);chefSay(o.r?`What are you doing back here?! ⭐ ${W.nm} is WAITING! Go, go, GO! 🛵`:`Why are you still here?! ${W.nm} is waiting for that ${o.pz} pizza! GO, GO, GO! 🛵`,[['🛵 Yes, Chef!','close']]);return;}
   if(d.fb){const f=d.fb;d.fb=null;change();chefSay(f==='bad'?"A BAD review?! 😱 Come ON! I know you can be faster than that! Next time: run, run, RUN! 🏃":"A FIVE-star review! 🌟 BEAUTIFUL! That's how we do it in MY kitchen!",[['🔥 Yes, Chef!','close']]);return;}
   if(dlAsk()){chefAsk();return;}
@@ -152,7 +152,7 @@ ACT.pzrest=()=>{closePanel();if(!dlAsk())return;dl().end='rest';change();jobHud(
 ACT.pzmore=()=>{if(!dlAsk()){closePanel();return;}if(!pizzaOpen()){dlShut();return;}const d=dl();d.more=1;d.on=true;d.wait=Math.min(d.wait,8);change();jobHud(true);
   chefSay("You absolute maniac! Fine! I'll bake THREE more. Three! And not ONE more!",[['🛵 Yes, Chef!','close']]);};
 /* a delivery is done: the chef calls when the day's pizzas are done or the Pizzeria closed (waits until nothing else is on screen) */
-function dlAfter(bad,n=0){if(!S||S.job!=='delivery')return;if(UI.open||CUT||TUT||fading||$('toast').classList.contains('show')){if(n<150)setTimeout(()=>dlAfter(bad,n+1),800);return;}const d=dl();
+function dlAfter(bad,n=0){if(!S||S.job!=='delivery')return;if(UI.open||CUT||TUT||fading||DANCE.on||DANCE.res||$('toast').classList.contains('show')){if(n<150)setTimeout(()=>dlAfter(bad,n+1),800);return;}const d=dl();
   if(d.done>=DLV_DAY*2&&!d.end){d.end='six';change();jobHud(true);SFX.yay();chefSay("That's it, see ya!",[['👋 Bye, Chef!','close']]);}
   else if(d.on&&!d.end&&!d.o&&!pizzaOpen())dlShut();
   else if(dlAsk())chefAsk();
@@ -237,7 +237,7 @@ function jobHud(force){const el=$('job'),job=!!(PLAYING&&S&&(S.job==='delivery'|
 const MINI={c:null,key:'',kt:-1e9,B:null,k:4,dark:false,items:[],spr:new Map(),ms:0,cost:0,n:0,F:{c:null,key:'',kt:-1e9,B:null,k:2},G:{c:null,key:'',kt:-1e9,B:null,k:2},cur:null};let MINI_R=32;const MINI_ZS=[16,32,64,96];   /* 🔍 how many metres from you to the map's edge: − and + change it (24 Nov, owner); remembered on this device */
 try{const z=+localStorage.getItem('cozyMiniR');if(MINI_ZS.includes(z))MINI_R=z;else if(z>96)MINI_R=96;}catch(e){}   /* (26 Nov: the widest step is 96 m (it was 256): the town fills the square; a device that kept 128 or 256 gets 96) */
 function miniZoom(d){const i=clamp(MINI_ZS.indexOf(MINI_R)+d,0,MINI_ZS.length-1);MINI_R=MINI_ZS[i];try{localStorage.setItem('cozyMiniR',MINI_R);}catch(e){}SFX.tap();drawMini();$('mmIn').disabled=i===0;$('mmOut').disabled=i===MINI_ZS.length-1;}
-for(const [id,d] of [['mmIn',-1],['mmOut',1]]){const b=document.getElementById(id);if(b)b.addEventListener('click',e=>{e.stopPropagation();miniZoom(d);});}
+for(const [id,d] of [['mmIn',-1],['mmOut',1]]){const b=document.getElementById(id);if(b){b.disabled=MINI_R===(d<0?MINI_ZS[0]:MINI_ZS[MINI_ZS.length-1]);b.addEventListener('click',e=>{e.stopPropagation();miniZoom(d);});}}
 function miniBase(){const far=MINI_R>=64,wide=MINI_R>=96,L=wide?MINI.G:far?MINI.F:MINI,now=performance.now();MINI.cur=L;if(L.c&&now-L.kt<1500)return L.c;L.kt=now;   /* (26 Nov: zoomed out (64 m and more) a second, plainer picture: painted at 2 px a metre, the painter leaves out the small things (street trees, fences, dots), which turned to noise) */
   const dark=mapDark(),k=far?2:(devicePixelRatio||1)>1.4?5:4,key=dark+'|'+k+'|'+mapKey()+'|'+(HOL.cur||'');if(L.c&&L.key===key)return L.c;
   const B=mapB(),w=Math.ceil((B.x2-B.x1)*k),h=Math.ceil((B.z2-B.z1)*k),c=L.c||document.createElement('canvas'),t0=performance.now();c.width=w;c.height=h;
@@ -250,7 +250,7 @@ function miniSpr(e,R){const key=e+'|'+R;let c=MINI.spr.get(key);if(c)return c;co
 const MINI_DK=Object.assign({},MAP_PAL.dark,{road:'#6d69a6',roadE:'#17132c',gr:'#2e4b3f',park:'#4a7d5b'}),MINI_SKIP=new Set(['fountain','pond','lake','fc']),MINI_FAR=new Set(['market','pets','toys','beach']);   /* the corner map leaves out the spots you only look at (the big map keeps them); zoomed out (96 m) only 4 big places a kid goes to (and the one you are looking for) */
 const MM={x:NaN,z:NaN,yaw:NaN,t:0},MINI_BADGES=false;
 function miniTick(dt){if($('job').hidden||$('mmBtn').hidden)return;MM.t+=dt;if(P.x===MM.x&&P.z===MM.z&&P.yaw===MM.yaw&&MM.t<.07)return;MM.t=0;MM.x=P.x;MM.z=P.z;MM.yaw=P.yaw;MM.n=(MM.n|0)+1;drawMini();}   /* 🧭 the arrow turns the very frame you turn; the pulsing dots still beat 14 times a second */
-function drawMini(){const cv=$('mm');if(!cv||$('job').hidden||$('mmBtn').hidden)return;
+function drawMini(){const cv=$('mm');if(!cv||!cv.offsetWidth||$('job').hidden||$('mmBtn').hidden)return;
   const want=Math.max(120,Math.round(cv.clientWidth*Math.min(2.5,devicePixelRatio||1)));if(want&&cv.width!==want){cv.width=cv.height=want;MINI.spr.clear();}
   const t0=performance.now(),Bc=miniBase(),{B,k}=MINI.cur,x=cv.getContext('2d'),N=cv.width,s=N/(2*MINI_R),me=mapMe(),P2=MINI.dark?MAP_PAL.dark:MAP_PAL.light,
     S2=(wx,wz)=>[(wx-me.x)*s+N/2,(wz-me.z)*s+N/2],ed=m=>([a,b])=>[clamp(a,m,N-m),clamp(b,m,N-m)],ph=(performance.now()/1000%1.4)/1.4;
@@ -281,8 +281,9 @@ $('jobTxt').addEventListener('click',()=>{audioInit();openPhone('job');});
 /* the pizza box you carry */
 let HELD=null;
 const HELD_AT=[.1,-.5,-.95];
-function heldInit(){if(HELD)return;HELD=new THREE.Group();box(HELD,.48,.07,.48,'#ffffff',0,0,0,{ol:.008});box(HELD,.24,.006,.24,'#ff6b6b',0,.07,0,{ol:false});box(HELD,.06,.006,.2,'#ffd45c',.0,.074,0,{ol:false});
-  HELD.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});scene.add(camera);heldHome();}
+function pizzaBox(){const g=new THREE.Group();box(g,.48,.07,.48,'#ffffff',0,0,0,{ol:.008});box(g,.24,.006,.24,'#ff6b6b',0,.07,0,{ol:false});box(g,.06,.006,.2,'#ffd45c',.0,.074,0,{ol:false});
+  g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});return g;}
+function heldInit(){if(HELD)return;HELD=pizzaBox();scene.add(camera);heldHome();}
 function heldHome(){camera.add(HELD);HELD.position.set(...HELD_AT);HELD.rotation.set(.5,-.18,0);HELD.scale.setScalar(1);HELD.visible=false;}
 function heldFit(){if(!HELD||HELD.parent!==camera)return;const k=clamp(camera.aspect/1.25,.5,1);if(Math.abs(HELD.scale.x-k)>.01){HELD.scale.setScalar(k);HELD.position.set(HELD_AT[0]*k,HELD_AT[1],HELD_AT[2]);}}
 /* big words that pop up on the screen (always fit, even on a phone) */
@@ -306,7 +307,7 @@ function startCut(H,ok){const o=dl().o,rare=!!(ok&&o&&o.r),W=ok&&o?oWho(o):pickO
   const tex=peekRoom(g,H);
   const hinge=new THREE.Group();hinge.position.set(-.61,0,.13);g.add(hinge);const pc=shade(H.dc,.12);
   box(hinge,1.22,2.12,.08,H.dc,.61,.15,0,{ol:.015});box(hinge,.8,.55,.02,pc,.61,1.45,.05,{ol:false});box(hinge,.8,.55,.02,pc,.61,.5,.05,{ol:false});sph(hinge,.07,'#ffd45c',1.05,1.1,.07,{ol:.012});
-  if(H.flat){const pm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.28),new THREE.MeshBasicMaterial({map:plateTex(String(H.flat),'#ffffff','#3d2c5e',512,312)}));pm.position.set(.61,1.98,.09);hinge.add(pm);}
+  if(H.flat){const pm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.28),new THREE.MeshBasicMaterial({map:plateTex(String(H.flat),'#ffffff','#3d2c5e',512,312)}));pm.position.set(.61,1.98,.09);hinge.add(pm);tex.push(pm.material.map,pm.material);}
   const p=makePerson(W.look);g.add(p.root);p.root.position.set(0,.15,-.6);p.root.traverse(o=>o.renderOrder=26);hinge.traverse(o=>o.renderOrder=26);
   if(rare){const tg=label('★ '+W.nm,.26,{bg:'#ffd45c',size:40});tg.position.y=2.02*(W.look.scale||1);tg.material.depthTest=false;tg.renderOrder=20;p.root.add(tg);}
   const sd=H.sd||(H.id==='ap1'?2.1:2.75),to={x:H.x+Math.sin(H.ry)*sd,z:H.z+Math.cos(H.ry)*sd,yaw:H.ry,pitch:-.2};
@@ -321,12 +322,13 @@ function peekRoom(g,H){const z0=-(H.wallT||.04),W=3.4,Dp=3.0,Ht=2.6,zc=z0-Dp/2,b
   const hole=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.24),holeMat());hole.position.set(0,1.14,.115);hole.renderOrder=24;g.add(hole);
   const r=seeded([...String(H.flat||H.id)].reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000),kind=Math.floor(r()*3),pk=a=>a[Math.floor(r()*a.length)];
   const fm=toon({map:floorTex(pk(['wood','wood','dark','pink','mint']))});fm.map.repeat.set(2,1.8);tex.push(fm.map);
-  const wm=toon({color:shade(H.wc||'#fff0e2',.04)}),pl=(w,h,m,x,y,z,rx,ry)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,0);R.add(q);};
+  const wm=toon({color:shade(H.wc||'#fff0e2',.04)});tex.push(fm,wm);   /* (hunt r53 A01) the room's own materials are freed by endCut too */
+  const pl=(w,h,m,x,y,z,rx,ry)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.set(rx||0,ry||0,0);R.add(q);};
   pl(W,Dp,fm,0,.012,zc,-Math.PI/2);pl(W,Dp,mat('#f4ece2'),0,Ht,zc,Math.PI/2);
   pl(W,Ht,wm,0,Ht/2,back);pl(Dp,Ht,wm,-W/2,Ht/2,zc,0,Math.PI/2);pl(Dp,Ht,wm,W/2,Ht/2,zc,0,-Math.PI/2);
   box(R,W,.12,.04,'#ffffff',0,0,back+.02,{ol:false});box(R,.04,.12,Dp,'#ffffff',-W/2+.02,0,zc,{ol:false});box(R,.04,.12,Dp,'#ffffff',W/2-.02,0,zc,{ol:false});
   cyl(R,.3,.22,.12,'#ffffff',0,Ht-.12,zc,{seg:14});sph(R,.16,null,0,Ht-.15,zc,{mat:GLOW,ol:false,ws:10,hs:8});
-  const F=(t,c,x,z,ry,sc)=>{const m=buildFurn(t,c);m.position.set(x,0,z);m.rotation.y=ry||0;if(sc)m.scale.setScalar(sc);R.add(m);};
+  const F=(t,c,x,z,ry,sc)=>{const m=buildFurn(t,c);m.traverse(o=>{if(o.userData.shade)tex.push(o.material);});m.position.set(x,0,z);m.rotation.y=ry||0;if(sc)m.scale.setScalar(sc);R.add(m);};   /* (hunt r54 A01) the lamp's own shade material is freed too */
   const pic=(x,y,c)=>{box(R,.9,.66,.05,'#a8714a',x,y,back+.03,{ol:.012});box(R,.76,.52,.02,c,x,y+.07,back+.06,{ol:false});sph(R,.09,'#ffd45c',x+.2,y+.42,back+.075,{ol:false,s:[1,1,.2]});box(R,.76,.16,.02,'#5fd4b0',x,y+.07,back+.07,{ol:false});};
   const sofaC=pk(['#ff9ec4','#7cc8ff','#b79cff','#5fd4b0','#ffb36b']);
   if(kind===0){F('sofa',sofaC,0,back+.5,0,.95);F('lamp',null,-1.3,back+.35);F('plant',null,1.3,back+.35);F('rug',pk(['#ff9ec4','#ffd45c','#7cc8ff']),0,zc+.2);pic(0,1.35,pk(['#ffe0f0','#d9f0ff','#fff3c4']));}
@@ -371,6 +373,6 @@ function cutSay(){const C=CUT,o=dl().o,W=C.W;let line,extra='',btn='';
   openPanel(`<div class="who" style="--c:${W.look.top}">${C.rare?'⭐ ':''}${esc(W.nm)}</div><p class="line">${esc(line)}</p>${extra}${btn}`,{bottom:true,lock:true});}
 ACT.cutbye=()=>{const C=CUT;if(!C||C.stage!==2)return;closePanel();C.stage=3;C.t3=C.t;C.p.wave=1.2;};
 function endCut(){const C=CUT;if(!C)return;if(C.rev){revEnd();return;}CUT=null;if(UI.open)closePanel();document.body.classList.remove('cut');
-  scene.remove(C.g);C.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});for(const t of C.tex||[])t.dispose();if(HELD){HELD.traverse(o=>o.renderOrder=0);heldHome();}P.pitch=0;[P.x,P.z]=collideXZ(P.x,P.z,.3,CUR);
+  if(HELD){HELD.traverse(o=>o.renderOrder=0);heldHome();}scene.remove(C.g);mpFreeAv(C.g);for(const t of C.tex||[])t.dispose();P.pitch=0;[P.x,P.z]=collideXZ(P.x,P.z,.3,CUR);
   if(C.ok){const bad=!!(C.rare&&C.late);setTimeout(()=>dlAfter(bad),400);}}
 
