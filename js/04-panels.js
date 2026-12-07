@@ -585,6 +585,7 @@ const magMark=id=>{const art=MAG_MARK[id][1];return FURN[art]?magImg(art,shopCol
 function magTabs(mg,n){const p=2*n,all=[...mg.querySelectorAll('.mgEdgeTab')].sort((a,b)=>a.dataset.p-b.dataset.p),idx=all.findLastIndex(b=>+b.dataset.p<=p),cur=all[idx],l=mg.querySelector('.mgTabs.l'),r=mg.querySelector('.mgTabs.r'),last=mg.querySelectorAll('.mgSp>.mgPg').length-2;
   for(const [i,b] of all.entries()){if(b===cur&&p<last)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.classList.toggle('near',Math.abs(i-Math.max(0,idx))<=1);(i<=idx||!n&&!i?l:r).appendChild(b);}
   for(const side of [l,r]){const far=side.querySelector('.mgFar');far.innerHTML=[...side.querySelectorAll('.mgEdgeTab:not(.near)')].map(b=>`<i style="background:${b.style.getPropertyValue('--mark')}"></i>`).join('');far.hidden=!far.firstChild;}
+  const f=n/Math.max(1,last/2);mg.style.setProperty('--past',2+8*f+'px');mg.style.setProperty('--future',10-8*f+'px');
   mg.style.setProperty('--edge',p>=last?'#3d2c5e':cur?cur.style.getPropertyValue('--mark'):'#3d2c5e');}
 function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg|0,0,ns-1);
   const pages=m.P.map((pg,i)=>`<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${magPage(pg,i,m.sec)}</section>`).join('');
