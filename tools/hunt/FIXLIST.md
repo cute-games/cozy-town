@@ -326,3 +326,7 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r60 B01 Pet Show stage says "See you next Saturday!" while a friend's show is open | 1 | scuff | hunt loop | DONE 2026120707 (`psTargetLabel` checks `psOpenGather` first, like `openShow`) |
 | r60 B02 fire pole button label cut on iPad and sideways iPhone | 1 | scuff | hunt loop | DONE 2026120707 (label "Pretend fire-pole slide") |
 | r60 lag: Library bookcases (books 12 tris each) | 1 | lag | hunt loop | OPEN (7 Dec: dropping each book's bottom and back faces saved 3.7-5.7k tris but changed the pictures: those faces cast the book shadows; undone) |
+| r61 B01 Pet Show stage prompt cuts "watch" on iPad and sideways iPhone | 1 | scuff | hunt loop | DONE 2026120709 (`psTargetLabel`: "Join or watch the Pet Show") |
+| r61 B02 claw machine says "empty for today" while the tray is full and a friend can play | 1 | scuff | hunt loop | DONE 2026120709 (`clawEmptyNote`/`clawEmpty` name your own 10-prize daily limit) |
+| r61 B03 town pets' bows and party hats black on the Pet Show stage | 1 | scuff | hunt loop | DONE 2026120709 (`psModel` keeps the already-baked outfit parts out of the second bake) |
+| r61 B04 two players at one claw cabinet: a watcher may see the other friend's claw | 1 | multiplayer | hunt loop | OPEN (needs a seat claim at the cabinet like `clawOpen`/`ACT.clawgo`; a new rule, not a one-line fix) |

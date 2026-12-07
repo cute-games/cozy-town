@@ -694,3 +694,14 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r60 VERIFY (9 rows: r55 C01, r57 C01/B02, r58 C01/C03/C04/A01, r59 A01/C01) | all pass | - | closed |
 | Mafia (2 games, 42/42 body taps) | no new finds | - | main chat |
 | Lag: Bus Interior 409k (city batches, far hills) | known candidate | - | LAG.md; Library books cut tried and undone |
+
+## Round 61 (handled 8 Dec ~00:3x Vilnius, stamp 2026120709)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r61 B01 Pet Show stage prompt cut | yes: 37-char label | 1 | FIXED (shorter label) |
+| r61 B02 claw "empty for today" with a full tray | yes: the limit is per player (`clawDay`) | 1 | FIXED (wording) |
+| r61 B03 town pets' bows/hats black on stage | yes: `psModel` re-baked baked outfit meshes, the second bake dropped their vertex colours | 1 | FIXED (outfit parts kept out of the bake) |
+| r61 B04 two players at one claw cabinet | yes | 1 | FIXLIST |
+| r61 VERIFY (r60 C01/B01/B02, Library lag undo) | all pass (B01 gave B01 above) | - | closed |
+| Mafia (2 games, 16/16 body taps) | no new finds | - | main chat |
+| Lag | top: city batches, Pet Shop bear (packed model) | - | no cut this pass |
