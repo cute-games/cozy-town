@@ -3391,3 +3391,6 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 }
 .mag .mgDet .sBtns3 .btn>.mgMark{width:24px;height:24px}
 .mag :is(.mg-buy,.mg-new,.mg-mine) .mgHd{font-size:clamp(14px,calc(var(--mh)*.028),18px);height:auto;padding-bottom:4px}
+.mag .mgNo,.mag .mgTi .pn{font-size:15px;line-height:19px;font-variant-numeric:tabular-nums}
+.mag .mgGrid>.mgCard{width:100%;height:auto;max-height:100%;aspect-ratio:4 / 5;align-self:center}
+.mag .mgGrid.n1>.mgCard{grid-row:1/-1}
