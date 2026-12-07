@@ -1483,3 +1483,61 @@ body:has(#panel:not([hidden]) #card.shopUI) #stats>.chip[title="Coins"]{visibili
   #card.shopUI .shArr{width:32px;height:32px;font-size:22px}
   #card.shopUI .shOne .shOneT{width:180px;padding:6px 8px 8px;gap:3px}#card.shopUI .shOne .shPic{flex-basis:76px;width:76px;height:76px}#card.shopUI .shOne .shPic img{width:84px;height:84px}#card.shopUI .shOne .shPic .em{font-size:50px}#card.shopUI .shOne .shNm{font-size:15px}
   #card.shopUI .shOne .swrow{grid-template-columns:repeat(4,40px);column-gap:12px;row-gap:28px;margin-bottom:20px}#card.shopUI .shOne .sw{width:40px;height:40px}#card.shopUI .shCnL{font-size:13px;top:calc(100% + 7px)}}
+/* UI SHOPS round 12 (7 Dec): stamps small at the card's corner (off the picture); closed shown once (grey awning, CLOSED board, dim tiles);
+   ×N round badge top-right; the colour stack bottom-right of the picture; a prop at a part-empty shelf's end; fixed name block; own walls */
+#card.shopUI .shT{overflow:visible}
+#card.shopUI .shLk,#card.shopUI .shT.poor:not(.lk)::after,#card.shopUI .shT.sold::after{top:-5px;left:-5px;width:28px;height:28px;font-size:9px;border-radius:9px}
+#card.shopUI .shLk i{font-size:11px}
+#card.shopUI.shut .shBody .shT::after{display:none}
+#card.shopUI.shut::before,#card.shopUI.shut::after{filter:grayscale(1) brightness(.85)}
+#card.shopUI.shut .shBody .shT{opacity:.6}
+#card.shopUI .shT.poor:not(.lk)::after{content:'🪙';top:-6px;left:-6px;width:32px;height:32px;border-radius:50%;background:#ffe1e5;border:2px solid var(--bad);font-size:19px}
+#card.shopUI .shT.poor:not(.lk)::before{top:-6px;left:-6px;width:32px;height:32px;font-size:28px}
+#card.shopUI .shT.sold::after{width:auto;height:26px;font-size:14px;padding:0 6px}#card.shopUI .shT.sold .pr{visibility:hidden}
+#card.shopUI .shT:is(.poor,.lk,.sold) .shPic{opacity:.7;filter:grayscale(.5)}
+/* owned: a plain round ×N, top-right */
+#card.shopUI .shT .have,#card.shopUI .shBody:not(.det) .shT .have{left:auto;bottom:auto;top:5px;right:5px;min-width:26px;height:24px;padding:0 5px;justify-content:center;border-radius:12px;background:var(--shc);color:#fff;font-size:13px;border:2px solid #fff;box-shadow:0 2px 0 var(--soft);z-index:2}
+#card.shopUI .shT .have::before,#card.shopUI .shT .have::after{display:none}
+#card.shopUI .shT .pr,#card.shopUI .shT:not(:has(.have:not(:empty))) .pr{align-self:center;margin-right:0}
+#card.shopUI .shT.sell .pr{font-size:13px;padding:1px 8px 1px 14px}
+/* the colour stack: 2-3 overlapping dots, bottom-right of the picture (yard style 2: two squares in the same spot) */
+#card.shopUI .shCb{top:52px;right:calc(50% - 46px);height:26px;min-width:0;padding:0 3px;border-radius:13px}
+#card.shopUI .shDot3{gap:0}#card.shopUI .shDot3 i{width:14px;height:14px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}#card.shopUI .shDot3 i+i{margin-left:-7px}
+/* the pet food's who-loves-it mark: small, bottom-left corner */
+#card.shopUI .shLove{top:auto;right:auto;bottom:6px;left:6px;height:20px;min-width:20px;padding:0 2px;font-size:11px;border-width:1px}
+/* a prop where a shelf's row ends early */
+#card.shopUI .shProp{align-self:end;justify-self:start;font-size:30px;line-height:1;margin:0 0 2px 6px;opacity:.9;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
+/* fixed name block; dark icons get a light backing on dark tiles */
+#card.shopUI .shNm{height:2.2em;flex:0 0 2.2em}
+:root[data-theme="dark"] #card.shopUI .shPic{background:color-mix(in srgb,var(--shc) 25%,#efe6ff)}
+/* the footer: 44 px arrows, light when disabled, bigger dots */
+#card.shopUI .shArr[disabled]{opacity:.35}#card.shopUI .shDots i{width:12px;height:12px}#card.shopUI .shDots i.on{width:28px}
+/* own walls: café chalkboard, seed crates, pet-shop paw wallpaper */
+#card.shopUI.shop-cafe{--wall:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/14px 14px,linear-gradient(#2f3b34,#26302a)}
+#card.shopUI.shop-seeds{--wall:linear-gradient(90deg,rgba(0,0,0,.18) 3px,transparent 3px) 0 0/68px 68px,linear-gradient(rgba(0,0,0,.18) 3px,transparent 3px) 0 0/68px 68px,linear-gradient(45deg,transparent 47%,rgba(0,0,0,.12) 47% 53%,transparent 53%) 0 0/68px 68px,color-mix(in srgb,#c8a06a 45%,var(--paper))}
+#card.shopUI.shop-pets{--wall:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--shc) 30%,var(--paper)) 6px,transparent 6.5px) 0 0/46px 46px,radial-gradient(circle at 34% 36%,color-mix(in srgb,var(--shc) 30%,var(--paper)) 3px,transparent 3.5px) 0 0/46px 46px,radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--shc) 30%,var(--paper)) 3px,transparent 3.5px) 0 0/46px 46px,radial-gradient(circle at 66% 36%,color-mix(in srgb,var(--shc) 30%,var(--paper)) 3px,transparent 3.5px) 0 0/46px 46px,color-mix(in srgb,#e8f6f1 60%,var(--paper))}
+/* the Market's Sell tab: at the right end, in its own green */
+#card.shopUI.shop-market .shTb:last-child{margin-left:auto;background:color-mix(in srgb,#2fa36b 18%,var(--paper2))}#card.shopUI.shop-market .shTb:last-child.on{background:#2fa36b}
+/* colour view: bigger picked swatch, bigger Buy */
+#card.shopUI .shOne .sw.on{transform:scale(1.18)}#card.shopUI .shFR .shAct{min-height:48px;font-size:19px;padding:4px 22px}
+@media (max-height:500px){
+  #card.shopUI .shLk,#card.shopUI .shT.poor:not(.lk)::after,#card.shopUI .shT.sold::after{top:-4px;left:-4px;width:24px;height:24px}
+  #card.shopUI .shT.poor:not(.lk)::after{top:-5px;left:-5px;width:28px;height:28px;font-size:16px}#card.shopUI .shT.poor:not(.lk)::before{top:-5px;left:-5px;width:28px;height:28px;font-size:24px}
+  #card.shopUI .shT.sold::after{width:auto;height:22px;font-size:12px}
+  #card.shopUI .shBody:not(.det) .shT .have{top:4px;right:4px;height:20px;min-width:22px;font-size:12px}
+  #card.shopUI .shBody:not(.det) .shCb{top:46px;bottom:auto;right:auto;left:36px;height:22px}
+  #card.shopUI .shBody:not(.det) .shNm{height:2.2em;max-height:none;display:-webkit-box;align-self:end}
+  #card.shopUI .shProp{font-size:24px}
+  #card.shopUI .shArr{width:40px;height:40px;font-size:26px}#card.shopUI .shFR .shAct{min-height:36px;font-size:15px}
+  #card.shopUI .shTb{min-width:44px}}
+/* wildcard (round 12): the shop bell hangs from the awning's right end and swings and rings on every buy */
+#card.shopUI .shBell{position:absolute;top:22px;right:72px;z-index:4;width:18px;height:16px;border-radius:9px 9px 3px 3px;background:linear-gradient(#ffe27a,#e0a91b);border:2px solid #8a5a12;transform-origin:50% -8px;pointer-events:none}
+#card.shopUI .shBell::before{content:'';position:absolute;left:50%;top:-10px;width:2px;height:9px;background:#8a5a12;transform:translateX(-50%)}
+#card.shopUI .shBell::after{content:'';position:absolute;left:50%;bottom:-6px;width:6px;height:6px;border-radius:50%;background:#8a5a12;transform:translateX(-50%)}
+#card.shopUI .shBell.ring{animation:shBell .9s ease-out}@keyframes shBell{0%{transform:rotate(0)}15%{transform:rotate(28deg)}35%{transform:rotate(-22deg)}55%{transform:rotate(14deg)}75%{transform:rotate(-7deg)}100%{transform:rotate(0)}}
+/* wildcard (round 12): the collection count beside the sign, the star fills when you have it all */
+#card.shopUI .shCol{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:999px;background:var(--paper2);border:2px solid var(--shc);color:var(--ink);font-weight:900;font-size:15px}
+#card.shopUI .shCol i{font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--shc);font-size:17px}#card.shopUI .shCol.full i{color:#ffd23f;-webkit-text-stroke:1.5px #b9852a}
+#card.shopUI .shHd>*{margin-left:0;margin-right:0}#card.shopUI .shHd>.chip{margin-left:auto}
+#card.shopUI .shLk{font-size:10px}
+@media (max-height:500px){#card.shopUI .shBell{top:12px;right:56px;transform:scale(.8)}#card.shopUI .shCol{height:28px;font-size:13px;padding:0 8px}}

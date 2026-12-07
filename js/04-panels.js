@@ -195,10 +195,11 @@ let SHOP=null;
    Colour versions (New in!) open the item's own view (big picture in that colour, swatches with their names, Buy). Buying, prices, coins,
    New in! and every button's data-a are as before. Used by openShop (here) and openClothes (js/03-game.js). */
 const SHOPUI_LOOK={market:'#3f9a56',pizza:'#d9483b',bakery:'#b8742e',icecream:'#e0609a',toys:'#7d5ce0',cafe:'#8a5a3c',pets:'#21a08f',flowers:'#d94f86',seeds:'#6f9a2e',beach:'#2e94d0',truck:'#e0761c',clothes:'#c0509f'};
+const SHOPUI_PROP={market:'🧺',pizza:'🧂',bakery:'🫙',icecream:'🍒',toys:'🪀',cafe:'🫖',pets:'🦴',flowers:'🪴',seeds:'🪴',beach:'🐚',truck:'🧂',clothes:'🧵'};
 const SHOPUI_CATS={market:[['Fruit','apple banana orange grapes cherries watermelon corn lemon'],['Pantry','bread milk cheese eggs flour honey'],
     ['Sweets','chocolate popcorn candy lollipop pudding cake icecream'],['Meals','pizza sushi riceball noodles dumplings']],
   pets:[['Food','petfood catfood bunnyfood treat'],['Toys','ball frisbee yarn mouse squeaky'],['Dress-up','bow hat collar scarf pcrown shades tophat flowerc pflower bowtie hglasses monocle cape wings bpack'],
-    ['Furniture','*furn'],['Yard','*gear'],['Homes','*bhome'],['Give away','*give']]};
+    ['Furniture','*furn'],['Yard','*bhome *gear'],['Give away','*give']]};   /* (the big pets' homes first, then the yard gear) */
 let SHUI={k:null,pg:0,first:[],cat:[],n:1,sw:0,rs:0,open:null,pick:null};
 const shopOn=()=>!$('panel').hidden&&$('card').classList.contains('shopUI');
 /* 🎩 little 3D pictures of hats, glasses and pet clothes, made with the game's own models (hatFor, glassesFor, addAcc), like the furniture's
@@ -260,16 +261,21 @@ function shopGroups(k){const sh=SHOPS[k],winter=k==='seeds'&&gardenWinter();
   const item=id=>{const info=itemInfo(id);return info?shopItemTile(k,id,info):'';};
   if(!C)return[[sh.title,ni.concat(stock.map(item),furn.map(ft)).filter(Boolean)]];
   const seen=new Set(),out=C.map(([n,ids])=>{let T;
-    if(ids==='*furn'){T=ni.concat(furn.map(ft));furn.forEach(t=>seen.add(t));}else if(ids==='*gear')T=shopGearTiles();else if(ids==='*bhome')T=shopBhomeTiles();
+    if(ids==='*furn'){T=ni.concat(furn.map(ft));furn.forEach(t=>seen.add(t));}else if(ids==='*bhome *gear')T=shopBhomeTiles().concat(shopGearTiles());
     else if(ids==='*give')T=S.pets.map((d,i)=>shopTile({a:'gvpick:'+i,cls:'act',i:PET_TYPES[petKind(d)].icon,n:esc(d.name),pr:'Give away'}));
     else{const L=ids.split(' ').filter(id=>stock.includes(id)&&!seen.has(id));L.forEach(id=>seen.add(id));T=L.map(item);}return [n,T.filter(Boolean)];});
   const rest=stock.filter(id=>!seen.has(id)).map(item).concat(furn.filter(t=>!seen.has(t)).map(ft)).filter(Boolean);
   if(rest.length)out[out.length-1][1].push(...rest);
   if(k==='market'){const s=shopSellTiles(),f=S.farm||{},tot=((f.eggs|0)+(f.milk|0))*FARM_PAY;out.push(['Sell',s,tot?'farmsell':'',tot?`<span class="shSr">Sell all (${tot} 🪙)</span>`:'',1]);}   /* (always there, so the tabs never shift) */
   return out.filter(g=>g[1].length||g[4]);}
+/* ★ wildcard (round 12): how much of a shop's own things you have, e.g. 4/9; the star fills when you have all of them (furniture, pet gear and
+   homes; clothes) */
+function shopCollect(k){if(k==='clothes'){const L=Object.keys(CLOTHES).filter(q=>!CLOTHES[q].oct&&!CLOTHES[q].gift);return[L.filter(owns).length,L.length];}
+  const sh=SHOPS[k],L=(sh&&sh.furn||[]).map(t=>shopHave(t,1)>0);if(k==='pets'){for(const id of GEAR_IDS)L.push(gearOwned(id));for(const id of BHOME_IDS)L.push(!!(S.yard&&S.yard.home&&S.yard.home.includes(id)));}
+  return L.length?[L.filter(Boolean).length,L.length]:null;}
 function openShop(k){const sh=SHOPS[k],f=S.farm||{},tot=((f.eggs|0)+(f.milk|0))*FARM_PAY;if(!(SHUI.k===k&&shopOn()))SHUI.pick=null;SHOP=k;
   if(SHUI.pick&&FURN[SHUI.pick.t]){shopFrame(k,sh.title,[],{shut:k,...shopPickView(k,SHUI.pick.t)});return;}
-  shopFrame(k,sh.title,shopGroups(k),{shut:k,right:k==='market'&&tot?{tab:'Sell',html:`<button class="btn shAct" data-a="fsell">Sell all · ${tot} 🪙</button>`}:''});}
+  shopFrame(k,sh.title,shopGroups(k),{shut:k,col:shopCollect(k),right:k==='market'&&tot?{tab:'Sell',html:`<button class="btn shAct" data-a="fsell">Sell all · ${tot} 🪙</button>`}:''});}
 /* one piece of furniture and its colour versions: the big picture in the picked colour; the first swatch is today's colour (what you get),
    then one per New in! colour; Buy on the right of the footer (buy:… or nbuy:…, the same buttons as on the tiles) */
 function shopPickView(k,t){const F=FURN[t],V=shopVars(k,t);let sel=SHUI.pick.sel;if(sel!=='base'&&!V.some(x=>x.i===+sel))sel=SHUI.pick.sel='base';
@@ -285,24 +291,25 @@ ACT.shback=()=>{SHUI.pick=null;openShop(SHOP);};
    while it is open (after a buy) stays on its page. The shelf area is as tall as the rows the shop needs: 2 or 3 (a phone on its side: 2) */
 function shopFrame(k,title,G,o={}){const keep=SHUI.k===k&&shopOn();if(!SHUI.rs&&!keep)SFX.talk();SHUI.rs=0;SHUI.open=()=>shopFrame(k,title,G,o);
   const shut=o.shut&&!shopOpen(o.shut),tabs=!o.detail&&G.length>1,R=o.right||'',rt=typeof R==='object'?R:null;
-  openPanel(`${shut?'<span class="shHang" aria-label="Closed">CLOSED</span>':''}<div class="hd shHd"><h2 class="shSign">${title}</h2><span class="shMsg" aria-live="polite"></span><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
+  openPanel(`${shut?'<span class="shHang" aria-label="Closed">CLOSED</span>':''}<i class="shBell" aria-hidden="true"></i><div class="hd shHd"><h2 class="shSign">${title}</h2>${o.col?`<span class="shCol${o.col[0]>=o.col[1]?' full':''}" aria-label="You have ${o.col[0]} of ${o.col[1]}"><i>★</i>${o.col[0]}/${o.col[1]}</span>`:''}<span class="shMsg" aria-live="polite"></span><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
     ${tabs?`<div class="shTabs2" role="tablist">${G.map((g,i)=>`<button class="shTb" data-a="shcat:${i}" role="tab">${g[0]}</button>`).join('')}</div>`:''}
     <div class="shBody${o.detail?' det':''}"></div>
     <div class="shFoot"><div class="shFL"><button class="btn white shBack" data-a="${o.back||'close'}">Back</button></div><div class="shPgr"><button class="btn white shArr" data-a="shpg:-1" aria-label="Page back">‹</button><span class="shDots"></span><button class="btn white shArr" data-a="shpg:1" aria-label="Next page">›</button></div><div class="shFR">${rt?`<span data-tab="${G.findIndex(g=>g[0]===rt.tab)}">${rt.html}</span>`:R}</div></div>`,
     {cls:'shopUI shop-'+k+(shut?' shut':''),onClose:o.onClose});
   shopHoldSync();
   const c=$('card'),body=c.querySelector('.shBody');c.style.setProperty('--shc',SHOPUI_LOOK[k]||'#7d5ce0');SHUI.k=k;
-  const sm=matchMedia('(max-height:500px)').matches,gp=sm?10:16,pt=sm?4:6;let tw=sm?0:136,th=sm?0:152;
+  const sm=matchMedia('(max-height:500px)').matches,gp=sm?10:16,pt=6;let tw=sm?0:136,th=sm?0:152;
   body.style.height='0px';const pn=$('panel'),ps=getComputedStyle(pn),room=pn.clientHeight-parseFloat(ps.paddingTop)-parseFloat(ps.paddingBottom)-c.offsetHeight,W=body.clientWidth-(sm?6:8);   /* (the room the shelves can have) */
   const rowsFit=n=>Math.floor((room-pt+gp)/(n+gp));
   if(sm){tw=Math.floor((W-3*gp)/4);th=Math.max(80,Math.min(112,Math.floor((room-pt-2*gp)/2)));}
   const cols=sm?4:Math.max(2,Math.floor((W+gp)/(tw+gp))||4),maxR=sm?2:Math.max(1,Math.min(3,rowsFit(th)));
-  const need=o.detail?maxR:Math.max(...G.map(g=>Math.ceil(g[1].length/cols)),1),rows=Math.max(Math.min(2,maxR),Math.min(maxR,need)),per=cols*rows;
+  const need=o.detail?maxR:Math.max(...G.map(g=>Math.ceil(g[1].length/cols)),1),rows=Math.max(1,Math.min(maxR,need)),per=cols*rows;
   body.style.cssText=`--tw:${tw}px;--th:${th}px;--gp:${gp}px;--pt:${pt}px;--cols:${cols};height:${pt+rows*(th+gp)}px`;   /* (a board under every row, right above the footer) */
   if(o.detail){body.innerHTML=`<div class="shPage shOne">${o.detail}</div>`;SHUI.n=1;shopPager(1,0);return;}   /* (an item's own view: Back and Buy only) */
   const pages=[];SHUI.first=[];SHUI.cat=[];G.forEach((g,ci)=>{SHUI.first.push(pages.length);const n=Math.max(1,Math.ceil(g[1].length/per)),q=Math.ceil(g[1].length/n)||1;   /* pages filled evenly: never one lone tile on a last page */
     for(let i=0;i<Math.max(1,g[1].length);i+=q){pages.push([g[1].slice(i,i+q),g[2],g[3]]);SHUI.cat.push(ci);}});
-  body.innerHTML=pages.map(([T,cl,x])=>`<div class="shPage${cl?' '+cl:''}" hidden>${T.join('')}${x||''}</div>`).join('');
+  const prop=`<span class="shProp" aria-hidden="true">${SHOPUI_PROP[k]||'🪴'}</span>`;   /* (a part-empty shelf ends with a little shop prop) */
+  body.innerHTML=pages.map(([T,cl,x])=>`<div class="shPage${cl?' '+cl:''}" hidden>${T.join('')}${T.length%cols?prop:''}${x||''}</div>`).join('');
   SHUI.n=pages.length;SHUI.pg=keep?Math.min(SHUI.pg,pages.length-1):0;shopGo(SHUI.pg);
   body.addEventListener('pointerdown',e=>{SHUI.px=e.clientX;SHUI.py=e.clientY;},{passive:true});
   body.addEventListener('pointerup',e=>{if(SHUI.px==null)return;const dx=e.clientX-SHUI.px,dy=e.clientY-SHUI.py;SHUI.px=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy)){SHUI.sw=performance.now();if(shopStep(dx<0?1:-1))SFX.tap();}});
@@ -340,7 +347,7 @@ function shopWrapActs(){for(const a of['buy','nbuy','gear','bhome','fsell','fsel
     try{f.apply(this,arguments);}finally{window.toast=t0;}const ok=S.coins!==c0,on=shopOn(),c=on&&$('card'),t=c&&da&&c.querySelector(`[data-a="${da}"]`);
     if(ok)cap.shift();else if(cap.length&&on&&shopMsg(cap[0][0])){cap.shift();shopFx(t,'shNo');}
     for(const m of cap)toast(...m);   /* other news (a quest done) goes on as before */
-    if(ok&&on){if(t)shopFx(t.querySelector('.have'),'shGrow');shopFloat(S.coins-c0);shopPoor();}};
+    if(ok&&on){if(t)shopFx(t.querySelector('.have'),'shGrow');shopFx(c.querySelector('.shBell'),'ring');{const e=c.querySelector('.shCol'),n=shopCollect(SHUI.k);if(e&&n){e.lastChild.textContent=n[0]+'/'+n[1];e.classList.toggle('full',n[0]>=n[1]);e.setAttribute('aria-label',`You have ${n[0]} of ${n[1]}`);}}shopFloat(S.coins-c0);shopPoor();}};
   ACT[a].shop=1;}}
 /* 🏋️ training gear for your yard at Ms. Paws (stage 3; prices economy-pfu-prices): one of each, it stands in your backyard at once */
 const gearOwned=id=>!!(S.yard&&S.yard.gear&&S.yard.gear.includes(id));

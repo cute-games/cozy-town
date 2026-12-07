@@ -71,7 +71,7 @@ function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
       const cb=c.cols&&c.cols.length>1||V.length?shopCb({cols:(c.cols||[]).concat(V.map(x=>x.it.c)),l:'More colours'}):'';   /* (comes in more colours: three dots) */
       G[kind(c)][1].push(cb?`<div class="shGrp">${T}${cb}</div>`:T);}
     if(HOL.cur==='halloween')G.unshift(G.pop());G=G.filter(g=>g[1].length);}
-  shopFrame('clothes','Clothes Shop',G,{shut:'clothes',detail,back,right,onClose:()=>{CLO.sel=null;CLO.ni=null;}});}
+  shopFrame('clothes','Clothes Shop',G,{shut:'clothes',col:detail?null:shopCollect('clothes'),detail,back,right,onClose:()=>{CLO.sel=null;CLO.ni=null;}});}
 const TASKS=[
   {id:'home',t:'Go inside your new house',r:10},{id:'buy',t:'Buy food at the market',r:10},{id:'eat',t:'Eat a snack from your bag',r:5},
   {id:'friend',t:'Make a friend',r:20},{id:'pet',t:'Adopt a pet',r:20},{id:'decor',t:'Decorate your house',r:20},
