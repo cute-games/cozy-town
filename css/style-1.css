@@ -3291,7 +3291,7 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph .uilockqb{background:rgba(255,255,255,.28)}#card .uiph .uilockqb i{background:#ffd45c!important;min-width:6px}
 
 /* Catalogue edge markers stay outside the fixed pages. */
-.mgTabs{position:absolute;top:0;display:grid;grid-template-rows:repeat(12,44px);grid-auto-flow:column;grid-auto-columns:44px;z-index:4}
+.mgTabs{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:3px;z-index:4}
 .mgTabs.l{right:100%;direction:rtl}.mgTabs.r{left:100%}
 .mgEdgeTab{display:grid;place-items:center;width:44px;height:44px;padding:4px;border:2px solid #3d2c5e;border-radius:0 10px 10px 0;background:var(--mark);color:#3d2c5e;cursor:pointer;touch-action:manipulation}
 .mgTabs.l .mgEdgeTab{border-radius:10px 0 0 10px}
@@ -3329,21 +3329,12 @@ svg.mgMark{fill:#fff6e8;stroke:#3d2c5e;stroke-width:1.55;stroke-linecap:round;st
 .mgDet .sHead{min-height:44px}
 .mgRoom>.mgNum{top:8%;transform:translateX(-50%);width:44px;height:44px}
 
-/* On a short screen the nearby bookmarks stay tappable; the coloured index takes you to Contents. */
-.mgFar{display:none}
 @media (max-height:500px) and (orientation:landscape){
   .mag{width:min(calc(var(--mh)*var(--ar)),calc(100vw - 130px))}
-  .mgTabs{top:36px;display:flex;flex-direction:column;gap:3px;width:44px}
-  .mag .mgX{right:-55px}
-  .mgTabs.l{right:100%;margin-right:4px}.mgTabs.r{left:100%;margin-left:4px}
-  .mgTabs .mgEdgeTab:not(.near){display:none}
-  .mgFar:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;order:2;width:44px;min-height:44px;padding:4px 0;border:0;background:none;cursor:pointer}
-  .mgTabs.l .mgFar{order:-1}
-  .mgFar i{display:block;width:11px;height:4px;border-radius:2px;box-shadow:0 0 0 1px #3d2c5e55}
 }
-.mag :is(.mgEdgeTab,.mgFar,.mgSwb,.mgBackC){box-sizing:border-box;min-width:44px;min-height:44px}
+.mag :is(.mgEdgeTab,.mgContents,.mgSwb,.mgBackC){box-sizing:border-box;min-width:44px;min-height:44px}
 .mag .mgDet .sHead .mgBackC{width:44px;height:44px;flex:0 0 44px}
-.mag .mgSwb:focus-visible,.mag .mgFar:focus-visible,.mag .mgEdgeTab:focus-visible{outline:2px solid #3d2c5e;outline-offset:1px}
+.mag .mgSwb:focus-visible,.mag .mgContents:focus-visible,.mag .mgEdgeTab:focus-visible{outline:2px solid #3d2c5e;outline-offset:1px}
 .mgSp::before,.mgSp::after{content:'';position:absolute;top:3px;bottom:0;box-sizing:border-box;border:1px solid #554367;z-index:-1;background:repeating-linear-gradient(90deg,#d0bd9e 0 1px,#fff4df 1px 3px);pointer-events:none}
 .mgSp{isolation:isolate}
 .mgSp::before{right:100%;width:var(--past,2px);border-radius:8px 0 0 9px}
