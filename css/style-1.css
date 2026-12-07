@@ -1642,14 +1642,6 @@ body:has(#panel:not([hidden]) #card.shopUI) #stats>.chip[title="Coins"]{visibili
 #card.shopUI.shop-pets::after{background:radial-gradient(circle at 14px 0,var(--shc) 13px,transparent 14px) 0 0/28px 12px repeat-x}
 #card.shopUI.shop-flowers::before{background:linear-gradient(90deg,#7fae5a,#d94f86 50%,#7fae5a)}#card.shopUI.shop-flowers::after{background:radial-gradient(circle at 10px 2px,#ffb3d0 8px,transparent 9px) 0 0/20px 12px repeat-x,radial-gradient(circle at 20px 4px,#ffd45c 4px,transparent 5px) 0 0/20px 12px repeat-x}
 #card.shopUI.shop-clothes::before{background:repeating-linear-gradient(90deg,#c0509f 0 6px,#e383c4 6px 12px)}#card.shopUI.shop-clothes::after{height:14px;background:radial-gradient(ellipse 10px 14px at 50% 0,#c0509f 98%,transparent) 0 0/20px 14px repeat-x}
-/* wildcard (round 15): a string of little lights across the header, twinkling slowly in the shop's colour and warm white */
-#card.shopUI .shHd{position:relative}
-#card.shopUI .shHd::after{content:'';position:absolute;left:4px;right:170px;top:6px;height:18px;pointer-events:none;z-index:0;
-  background:radial-gradient(circle at 10px 12px,var(--shc) 4px,transparent 5px) 0 0/40px 18px repeat-x,radial-gradient(circle at 30px 12px,#ffe08a 4px,transparent 5px) 0 0/40px 18px repeat-x,radial-gradient(ellipse 22px 12px at 20px 0,transparent 10px,color-mix(in srgb,var(--ink) 40%,transparent) 10.5px 11.5px,transparent 12px) 0 0/40px 18px repeat-x;
-  animation:shTw 2.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px #ffe08a)}
-@keyframes shTw{0%{opacity:.75}100%{opacity:1}}
-#card.shopUI .shHd:has(.shSign)::after{left:auto;right:170px;width:30%}
-@media (prefers-reduced-motion:reduce){#card.shopUI .shHd::after{animation:none}}
 /* locked: the tile dims, a lock in the top-left corner, the tag says the level; can't pay: a grey tag with a red ✕ inside it */
 #card.shopUI .shT.lk{opacity:.6}#card.shopUI .shT.lk .shPic{filter:none}#card.shopUI .shT.lk .pr{filter:none;opacity:1}
 #card.shopUI .shT.poor:not(.lk) .shPic{opacity:.75}
@@ -1677,7 +1669,100 @@ body:has(#panel:not([hidden]) #card.shopUI) #stats>.chip[title="Coins"]{visibili
 /* closed: the shutter covers everything under the header; only Back and ✕ */
 #card.shopUI .shShutter{border-radius:12px}
 @media (max-height:500px){#card.shopUI{padding-top:34px}#card.shopUI::before{height:14px}#card.shopUI::after{top:14px;height:9px}#card.shopUI.shop-beach::before{height:22px}
-  #card.shopUI .shHd::after{right:150px}#card.shopUI .shTabs2.none .shSign{height:34px}#card.shopUI .shTabs2.none{flex-basis:40px}
+#card.shopUI .shTabs2.none .shSign{height:34px}#card.shopUI .shTabs2.none{flex-basis:40px}
   #card.shopUI .shHd>.chip{min-width:92px}#card.shopUI .shFR .shAct{min-height:38px;font-size:15px}}
 #card.shopUI .shTabs2.none .shSign{margin:0}#card.shopUI .shTabs2.none{height:38px;flex:0 0 38px}
 @media (max-height:500px){#card.shopUI .shTabs2.none{height:40px;flex:0 0 40px}}
+/* UI SHOPS round 16 (7 Dec) */
+/* one header everywhere: the sign top-left level with the coins; under it the tab strip, or a plain moulding in shops without kinds */
+#card.shopUI .shHd .shSign{max-width:60%;height:40px;display:flex;align-items:center;box-sizing:border-box;margin:0}
+#card.shopUI .shTabs2.none{visibility:visible;background:linear-gradient(to bottom,transparent 14px,color-mix(in srgb,var(--shc) 45%,#fff) 14px 16px,var(--shc) 16px 24px,color-mix(in srgb,var(--shc) 65%,#000) 24px 26px,transparent 26px) 0 0/100% 100% no-repeat;opacity:.85}
+/* awnings: full width, a clear shape */
+#card.shopUI.shop-cafe::before{left:0;right:0;height:22px;border:0;background:repeating-linear-gradient(90deg,#f4e9d4 0 28px,#8a5a3c 28px 56px)}#card.shopUI.shop-cafe::after{top:22px;height:12px;filter:none;background:radial-gradient(circle at 14px 0,#f4e9d4 13px,transparent 14px) 0 0/56px 12px repeat-x,radial-gradient(circle at 42px 0,#8a5a3c 13px,transparent 14px) 0 0/56px 12px repeat-x}
+#card.shopUI.shop-seeds::before{left:0;right:0;height:24px;border:0;border-radius:0;border-bottom:4px solid #5a3e22;background:repeating-linear-gradient(90deg,#a07a4e 0 26px,#8a6a44 26px 28px),#a07a4e}#card.shopUI.shop-seeds::after{left:0;right:0;top:28px;height:6px;clip-path:none;background:linear-gradient(rgba(0,0,0,.25),transparent)}
+#card.shopUI.shop-truck::before{height:22px;background:repeating-linear-gradient(90deg,#e0761c 0 24px,#fff 24px 48px)}#card.shopUI.shop-truck::after{top:22px;height:6px;background:#5a5f72}
+#card.shopUI.shop-beach::before{height:22px;border-radius:0;background:repeating-linear-gradient(90deg,#2e94d0 0 28px,#fff 28px 56px)}#card.shopUI.shop-beach::after{display:block;top:22px;height:12px;background:radial-gradient(circle at 14px 0,#2e94d0 13px,transparent 14px) 0 0/56px 12px repeat-x,radial-gradient(circle at 42px 0,#fff 13px,transparent 14px) 0 0/56px 12px repeat-x}
+#card.shopUI.shop-cafe{--wall:repeating-linear-gradient(180deg,color-mix(in srgb,#e9dcc4 55%,var(--paper)) 0 26px,color-mix(in srgb,#cdb898 50%,var(--paper)) 26px 28px)}
+#card.shopUI.shop-pets{--wall:repeating-linear-gradient(90deg,color-mix(in srgb,#e3c98a 32%,var(--paper)) 0 30px,color-mix(in srgb,#cfae6a 38%,var(--paper)) 30px 32px)}
+#card.shopUI.shop-toys{--wall:repeating-linear-gradient(90deg,color-mix(in srgb,var(--shc) 10%,var(--paper)) 0 24px,color-mix(in srgb,var(--shc) 16%,var(--paper)) 24px 48px)}
+/* names never run under a corner mark */
+#card.shopUI .shT:has(.have:not(:empty)) .shNm,#card.shopUI .shGrp:has(.shCb) .shNm{padding:0 22px;box-sizing:border-box}
+/* colour dots: their own slot at the tile's right edge, three dots with small gaps and a white rim; hidden on locked cards */
+#card.shopUI .shCb,#card.shopUI .shBody:not(.det) .shCb,#card.shopUI .shGrp:has(.have:not(:empty))>.shCb,#card.shopUI .shBody:not(.det) .shGrp:has(.have:not(:empty))>.shCb{top:36px;bottom:auto;right:5px;left:auto;height:auto;width:auto;min-width:0;background:none;border:0;box-shadow:none;padding:0}
+#card.shopUI .shDot3{flex-direction:column;gap:3px}#card.shopUI .shDot3 i,#card.shopUI .shDot3 i+i{width:16px;height:16px;margin:0;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#card.shopUI .shGrp:has(>.shT.lk)>.shCb{display:none}
+/* can't pay: darker words on the grey tag; the coin pill turns red-ish when it can't pay for anything here */
+#card.shopUI .shT.poor .pr{background-color:#c3c5d0;color:#2b2540}
+#card.shopUI.broke .shHd .chip{background:#ffdfe3;border-color:var(--bad);color:#3d2c5e}
+/* page controls: the dots in the middle, the arrows at fixed spots beside them */
+#card.shopUI .shPgr{display:grid;grid-template-columns:44px 132px 44px;justify-items:center;align-items:center;gap:8px}
+/* SOLD small in the corner; "+N" rises from the coin pill and fades */
+#card.shopUI .shT.sold::after{font-size:11px;letter-spacing:0;padding:0 4px;height:22px}
+#card.shopUI .shFloat{margin:0;animation:shUp 1.3s ease-out forwards}
+@keyframes shUp{0%{opacity:1;transform:translate(-50%,-40%) scale(.8)}20%{opacity:1;transform:translate(-50%,-110%) scale(1)}100%{opacity:0;transform:translate(-50%,-190%)}}
+/* the shop's display on an empty second shelf: drawn scenery standing on the board */
+#card.shopUI .shScene{grid-column:1/-1;grid-row:2;position:relative;height:var(--th);pointer-events:none}
+#card.shopUI .shScene>i{position:absolute;bottom:0;display:none}
+/* pizzeria: a brick oven with a glow and a log pile */
+.sc-oven>i:nth-child(1){display:block!important;left:50%;transform:translateX(-50%);height:82%;aspect-ratio:1.6;border-radius:50% 50% 6px 6px/70% 70% 6px 6px;border:3px solid #6b2a1e;box-sizing:border-box;background:repeating-linear-gradient(0deg,#b5523b 0 12px,#e8cfc0 12px 14px)}
+.sc-oven>i:nth-child(2){display:block!important;left:50%;transform:translateX(-50%);bottom:3px!important;height:38%;aspect-ratio:1.4;border-radius:50% 50% 0 0/80% 80% 0 0;background:radial-gradient(ellipse at 50% 100%,#ffd23f 0 25%,#ff7a2a 45%,#3a1a12 75%);box-shadow:0 0 18px 4px rgba(255,140,40,.45)}
+.sc-oven>i:nth-child(3){display:block!important;left:calc(50% + 120px);height:26%;aspect-ratio:2;background:radial-gradient(circle at 25% 70%,#c99560 30%,#7a4a24 34% 44%,transparent 46%),radial-gradient(circle at 75% 70%,#c99560 30%,#7a4a24 34% 44%,transparent 46%),radial-gradient(circle at 50% 25%,#c99560 30%,#7a4a24 34% 44%,transparent 46%)}
+/* ice cream: a freezer with tubs under glass */
+.sc-freezer>i:nth-child(1){display:block!important;left:50%;transform:translateX(-50%);height:58%;aspect-ratio:3.6;border-radius:8px;border:3px solid #3d2c5e;box-sizing:border-box;background:linear-gradient(#e8f4fb 0 60%,#bfe2f5 60%)}
+.sc-freezer>i:nth-child(2){display:block!important;left:50%;transform:translateX(-50%);bottom:calc(58% - 4px)!important;height:22%;aspect-ratio:13;border-radius:4px 4px 0 0;box-sizing:border-box;background:radial-gradient(ellipse 9% 46% at 12% 60%,#ffc9dc 96%,transparent),radial-gradient(ellipse 9% 46% at 31% 60%,#8b5a3c 96%,transparent),radial-gradient(ellipse 9% 46% at 50% 60%,#fff3b0 96%,transparent),radial-gradient(ellipse 9% 46% at 69% 60%,#9ff0d0 96%,transparent),radial-gradient(ellipse 9% 46% at 88% 60%,#c9b6ff 96%,transparent),rgba(220,240,255,.55);border:2px solid rgba(61,44,94,.4);border-bottom:0}
+/* café: an espresso machine and cups */
+.sc-coffee>i:nth-child(1){display:block!important;left:calc(50% - 90px);height:78%;aspect-ratio:.95;border-radius:12px 12px 4px 4px;border:3px solid #3d2c5e;box-sizing:border-box;background:linear-gradient(#c9ced8 0 22%,#8e94a3 22% 26%,#d8dce4 26%)}
+.sc-coffee>i:nth-child(2){display:block!important;left:calc(50% - 64px);bottom:30%!important;height:14%;aspect-ratio:1.6;background:#3d2c5e;border-radius:0 0 6px 6px}
+.sc-coffee>i:nth-child(3),.sc-coffee>i:nth-child(4){display:block!important;height:26%;aspect-ratio:1.1;border-radius:2px 2px 10px 10px;background:#fff;border:3px solid #3d2c5e;box-sizing:border-box}
+.sc-coffee>i:nth-child(3){left:calc(50% + 30px)}.sc-coffee>i:nth-child(4){left:calc(50% + 84px)}
+.sc-coffee>i:nth-child(3)::after,.sc-coffee>i:nth-child(4)::after{content:'';position:absolute;right:-12px;top:20%;width:9px;height:45%;border:3px solid #3d2c5e;border-left:0;border-radius:0 8px 8px 0}
+/* beach: folded umbrellas and a bucket */
+.sc-beach>i:nth-child(1),.sc-beach>i:nth-child(2){display:block!important;height:88%;aspect-ratio:.3;background:linear-gradient(90deg,transparent 46%,#7a5a3a 46% 54%,transparent 54%)}
+.sc-beach>i:nth-child(1){left:calc(50% - 110px)}.sc-beach>i:nth-child(2){left:calc(50% - 70px)}
+.sc-beach>i:nth-child(1)::before,.sc-beach>i:nth-child(2)::before{content:'';position:absolute;left:0;right:0;top:0;height:62%;clip-path:polygon(50% 0,100% 100%,0 100%);background:repeating-linear-gradient(90deg,#ff6b6b 0 6px,#fff 6px 12px)}
+.sc-beach>i:nth-child(2)::before{background:repeating-linear-gradient(90deg,#2e94d0 0 6px,#fff 6px 12px)}
+.sc-beach>i:nth-child(3){display:block!important;left:calc(50% + 30px);height:34%;aspect-ratio:1;background:#ffd23f;clip-path:polygon(8% 0,92% 0,80% 100%,20% 100%)}
+.sc-beach>i:nth-child(4){display:block!important;left:calc(50% + 30px);bottom:calc(34% - 4px)!important;height:22%;aspect-ratio:1.6;box-sizing:border-box;border:3px solid #3d2c5e;border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;transform:translateX(-12%)}
+/* food truck: a menu board on an easel with drawn food (no words) */
+.sc-menu>i:nth-child(1){display:block!important;left:50%;transform:translateX(-50%);bottom:14%!important;height:72%;aspect-ratio:2;border-radius:6px;border:5px solid #8a5a3c;box-sizing:border-box;z-index:2;background:radial-gradient(circle at 20% 42%,#e8a25a 0 10%,#7a4a24 10% 12%,transparent 12.5%),radial-gradient(ellipse 8% 14% at 45% 42%,#ffd23f 96%,transparent),radial-gradient(circle at 70% 42%,#ff6b6b 0 9%,transparent 9.5%),linear-gradient(90deg,transparent 12%,#f1ebe0 12% 28%,transparent 28% 37%,#f1ebe0 37% 53%,transparent 53% 62%,#f1ebe0 62% 78%,transparent 78%) 0 78%/100% 4px no-repeat,#2f3b34}
+.sc-menu>i:nth-child(2),.sc-menu>i:nth-child(3){display:block!important;height:24%;width:6px;background:#8a5a3c}
+.sc-menu>i:nth-child(2){left:calc(50% - 50px);transform:rotate(12deg)}.sc-menu>i:nth-child(3){left:calc(50% + 44px);transform:rotate(-12deg)}
+/* seed box: seed packets in a crate */
+.sc-seeds>i:nth-child(1){display:block!important;left:50%;transform:translateX(-50%);height:40%;aspect-ratio:3.4;border:3px solid #5a3e22;box-sizing:border-box;border-radius:4px;background:repeating-linear-gradient(0deg,#a07a4e 0 10px,#8a6a44 10px 12px);z-index:2}
+.sc-seeds>i:nth-child(2),.sc-seeds>i:nth-child(3),.sc-seeds>i:nth-child(4){display:block!important;bottom:22%!important;height:48%;aspect-ratio:.7;border:2px solid #3d2c5e;border-radius:3px;background-image:linear-gradient(transparent 55%,#fff 55% 72%,transparent 72%)}
+.sc-seeds>i:nth-child(2){left:calc(50% - 64px);background-color:#7fae5a;transform:rotate(-8deg)}.sc-seeds>i:nth-child(3){left:calc(50% - 18px);background-color:#ff8a6b}.sc-seeds>i:nth-child(4){left:calc(50% + 28px);background-color:#ffd45c;transform:rotate(7deg)}
+/* pet food: sacks */
+.sc-sacks>i:nth-child(1),.sc-sacks>i:nth-child(2),.sc-sacks>i:nth-child(3){display:block!important;height:66%;aspect-ratio:.78;box-sizing:border-box;border:3px solid #6b4a2a;border-radius:30% 30% 18% 18%/22% 22% 12% 12%;background:linear-gradient(transparent 0 40%,var(--b) 40% 62%,transparent 62%),#d8b98a}
+.sc-sacks>i:nth-child(1){left:calc(50% - 110px);--b:#ff8a6b}.sc-sacks>i:nth-child(2){left:calc(50% - 36px);height:76%;--b:#7cc8ff}.sc-sacks>i:nth-child(3){left:calc(50% + 40px);--b:#5fd4b0}
+.sc-sacks>i::before{content:'';position:absolute;left:30%;right:30%;top:-9%;height:14%;background:#b08a5a;border:2px solid #6b4a2a;border-radius:4px}
+/* give away: a pet basket with a cushion */
+.sc-basket>i:nth-child(1){display:block!important;left:50%;transform:translateX(-50%);height:44%;aspect-ratio:2.8;box-sizing:border-box;border:3px solid #6b4a2a;border-radius:10px 10px 46% 46%/10px 10px 60% 60%;background:repeating-linear-gradient(45deg,#c99560 0 6px,#a8743f 6px 12px);z-index:2}
+.sc-basket>i:nth-child(2){display:block!important;left:50%;transform:translateX(-50%);bottom:34%!important;height:18%;aspect-ratio:6;border-radius:50%;background:#ff9ec4;border:3px solid #3d2c5e;box-sizing:border-box}
+/* bakery: bread baskets */
+.sc-bread>i:nth-child(1),.sc-bread>i:nth-child(3){display:block!important;height:34%;aspect-ratio:2.2;box-sizing:border-box;border:3px solid #6b4a2a;border-radius:6px 6px 40% 40%/6px 6px 70% 70%;background:repeating-linear-gradient(45deg,#c99560 0 6px,#a8743f 6px 12px);z-index:2}
+.sc-bread>i:nth-child(1){left:calc(50% - 130px)}.sc-bread>i:nth-child(3){left:calc(50% + 20px)}
+.sc-bread>i:nth-child(2),.sc-bread>i:nth-child(4){display:block!important;bottom:22%!important;height:26%;aspect-ratio:2.6;border-radius:50%;box-sizing:border-box;border:3px solid #8a4a1a;background:repeating-linear-gradient(110deg,#e8a25a 0 10px,#f6c27a 10px 12px)}
+.sc-bread>i:nth-child(2){left:calc(50% - 124px)}.sc-bread>i:nth-child(4){left:calc(50% + 26px);transform:rotate(-6deg)}
+/* market: crates of fruit */
+.sc-crates>i:nth-child(1),.sc-crates>i:nth-child(2){display:block!important;height:38%;aspect-ratio:2;box-sizing:border-box;border:3px solid #5a3e22;border-radius:3px;background:repeating-linear-gradient(0deg,#c99560 0 8px,#a8743f 8px 10px);z-index:2}
+.sc-crates>i:nth-child(1){left:calc(50% - 120px)}.sc-crates>i:nth-child(2){left:calc(50% + 10px)}
+.sc-crates>i:nth-child(3),.sc-crates>i:nth-child(4){display:block!important;bottom:30%!important;height:20%;aspect-ratio:5.4}
+.sc-crates>i:nth-child(3){left:calc(50% - 116px);background:radial-gradient(circle,#ff5d6c 0 60%,#a8243a 64% 72%,transparent 74%) 0 50%/20% 100% repeat-x}
+.sc-crates>i:nth-child(4){left:calc(50% + 14px);background:radial-gradient(circle,#ffa43a 0 60%,#b8641a 64% 72%,transparent 74%) 0 50%/20% 100% repeat-x}
+/* anything else: bunting and two potted plants */
+.sc-bunting>i:nth-child(1){display:block!important;left:4%;right:4%;top:0;bottom:auto!important;height:22%;background:conic-gradient(from 150deg at 50% 0,var(--shc) 0 60deg,transparent 60deg) 0 2px/32px 100% repeat-x,conic-gradient(from 150deg at 50% 0,#ffd45c 0 60deg,transparent 60deg) 16px 2px/32px 100% repeat-x;border-top:2px solid rgba(61,44,94,.5)}
+.sc-bunting>i:nth-child(2),.sc-bunting>i:nth-child(3){display:block!important;height:24%;aspect-ratio:1.1;background:#c8553d;clip-path:polygon(0 0,100% 0,85% 100%,15% 100%)}
+.sc-bunting>i:nth-child(2){left:20%}.sc-bunting>i:nth-child(3){right:20%}
+.sc-bunting>i:nth-child(4){display:block!important;left:calc(20% - 10px);right:calc(20% - 10px);bottom:20%!important;height:34%;background:radial-gradient(ellipse 18px 22px at 26px 60%,#4fae5c 96%,transparent),radial-gradient(ellipse 14px 18px at 14px 70%,#5fbf74 96%,transparent),radial-gradient(ellipse 18px 22px at calc(100% - 26px) 60%,#4fae5c 96%,transparent),radial-gradient(ellipse 14px 18px at calc(100% - 14px) 70%,#5fbf74 96%,transparent)}
+@media (max-height:500px){
+  #card.shopUI .shHd .shSign{height:34px}#card.shopUI .shTabs2.none{background-position:0 -6px}
+  #card.shopUI .shBody:not(.det) .shNm{padding:0 22px 0 0}
+  #card.shopUI .shCb,#card.shopUI .shBody:not(.det) .shCb,#card.shopUI .shBody:not(.det) .shGrp:has(.have:not(:empty))>.shCb{top:auto;bottom:5px;right:5px}
+  #card.shopUI .shDot3{gap:2px}#card.shopUI .shDot3 i,#card.shopUI .shDot3 i+i{width:13px;height:13px}
+  #card.shopUI .shPgr{grid-template-columns:44px 100px 44px}
+  .sc-oven>i:nth-child(3){left:calc(50% + 80px)}}
+.sc-crates>i:nth-child(3),.sc-crates>i:nth-child(4){aspect-ratio:3.8}.sc-crates>i:nth-child(3){left:calc(50% - 120px);background-size:25% 100%}.sc-crates>i:nth-child(4){left:calc(50% + 10px);background-size:25% 100%}
+@media (max-height:500px){#card.shopUI .shBody:not(.det) .shT:has(.have:not(:empty)) .shNm,#card.shopUI .shBody:not(.det) .shGrp:has(.shCb) .shNm{padding:0 22px 0 0}}
+#card.shopUI .shT:has(.have:not(:empty)) .shNm,#card.shopUI .shGrp:has(.shCb) .shNm{padding:0;margin:0 22px;max-width:calc(100% - 44px)}
+@media (max-height:500px){#card.shopUI .shBody:not(.det) .shT:has(.have:not(:empty)) .shNm,#card.shopUI .shBody:not(.det) .shGrp:has(.shCb) .shNm{padding:0;margin:0 22px 0 0;max-width:calc(100% - 22px)}}
+#card.shopUI.shut::before,#card.shopUI.shut::after,#card.shopUI.shut .shSign{filter:none}   /* (closed: the awning and the sign keep their colours; the shutter says CLOSED) */

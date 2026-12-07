@@ -275,7 +275,7 @@ function openShop(k){const sh=SHOPS[k],f=S.farm||{},tot=((f.eggs|0)+(f.milk|0))*
 function shopPickView(k,t){const F=FURN[t],V=shopVars(k,t);let sel=SHUI.pick.sel;if(sel!=='base'&&!V.some(x=>x.i===+sel))sel=SHUI.pick.sel='base';
   const v=sel==='base'?null:V.find(x=>x.i===+sel),p=v?niP(v.it):F.p,dc=shopDayCol(t)||'#ffffff';
   const L=shopSwatches([{k:'base',c:dc}].concat(V.map(x=>({k:String(x.i),c:x.it.c,name:colName(x.it.c)}))));
-  return {detail:`<h3 class="shVt">${esc(F.n)}</h3><div class="it shT shOneT"><span class="shPic"><img src="${thumb(t,v?v.it.c:shopDayCol(t))}" alt=""></span><span class="shNm">${esc(F.n)}</span><span class="pr">${p} 🪙</span><span class="have" id="hv-${t}">${shopHaveTxt(t,1)}</span></div>${shopSwatchRow(L,String(sel),x=>'shpc:'+x.k)}`,
+  return {detail:`<div class="it shT shOneT"><span class="shPic"><img src="${thumb(t,v?v.it.c:shopDayCol(t))}" alt=""></span><span class="shNm">${esc(F.n)}</span><span class="pr">${p} 🪙</span><span class="have" id="hv-${t}">${shopHaveTxt(t,1)}</span></div>${shopSwatchRow(L,String(sel),x=>'shpc:'+x.k)}`,
     back:'shback',right:`<button class="btn shAct" data-a="${v?`nbuy:${k}:${v.i}`:'buy:'+t}"${S.coins<p?' disabled':''}>Buy · ${p} 🪙</button>`};}
 ACT.shpick=t=>{SHUI.pick={t,sel:'base'};openShop(SHOP);};
 ACT.shpc=s=>{if(SHUI.pick){SHUI.pick.sel=s;openShop(SHOP);}};
@@ -286,8 +286,8 @@ ACT.shback=()=>{SHUI.pick=null;openShop(SHOP);};
 function shopFrame(k,title,G,o={}){const keep=SHUI.k===k&&shopOn();if(!SHUI.rs&&!keep)SFX.talk();SHUI.rs=0;SHUI.open=()=>shopFrame(k,title,G,o);
   const shut=o.shut&&!shopOpen(o.shut),tabs=!o.detail&&G.length>1,R=o.right||'',rt=typeof R==='object'?R:null;
   const sign=`<h2 class="shSign">${title}</h2>`;
-  openPanel(`<div class="hd shHd">${tabs?sign:''}<span class="shMsg" aria-live="polite"></span><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
-    ${tabs?`<div class="shTabs2" role="tablist">${G.map((g,i)=>`<button class="shTb" data-a="shcat:${i}" role="tab">${g[0]}</button>`).join('')}</div>`:`<div class="shTabs2 none">${sign}</div>`}
+  openPanel(`<div class="hd shHd">${sign}<span class="shMsg" aria-live="polite"></span><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
+    ${tabs?`<div class="shTabs2" role="tablist">${G.map((g,i)=>`<button class="shTb" data-a="shcat:${i}" role="tab">${g[0]}</button>`).join('')}</div>`:'<div class="shTabs2 none" aria-hidden="true"></div>'}
     <div class="shBody${o.detail?' det':''}"></div>${shut?'<div class="shShutter" aria-label="Closed"><b>CLOSED</b></div>':''}
     <div class="shFoot"><div class="shFL"><button class="btn white shBack" data-a="${o.back||'close'}">Back</button></div><div class="shPgr"><button class="btn white shArr" data-a="shpg:-1" aria-label="Page back">‹</button><span class="shDots"></span><button class="btn white shArr" data-a="shpg:1" aria-label="Next page">›</button></div><div class="shFR">${rt?`<span data-tab="${G.findIndex(g=>g[0]===rt.tab)}">${rt.html}</span>`:R}</div></div>`,
     {cls:'shopUI shop-'+k+(shut?' shut':''),onClose:o.onClose});
@@ -305,8 +305,10 @@ function shopFrame(k,title,G,o={}){const keep=SHUI.k===k&&shopOn();if(!SHUI.rs&&
   if(o.detail){body.innerHTML=`<div class="shPage shOne">${o.detail}</div>`;SHUI.n=1;shopPager(1,0);return;}   /* (an item's own view: Back and Buy only) */
   const pages=[];SHUI.first=[];SHUI.cat=[];G.forEach((g,ci)=>{SHUI.first.push(pages.length);const n=Math.max(1,Math.ceil(g[1].length/per)),q=Math.ceil(g[1].length/n)||1;   /* (pages filled evenly: 9 at 8 a page = 5 + 4) */
     for(let i=0;i<Math.max(1,g[1].length);i+=q){pages.push([g[1].slice(i,i+q),g[2],g[3]]);SHUI.cat.push(ci);}});
-  body.innerHTML=pages.map(([T,cl,x])=>`<div class="shPage${cl?' '+cl:''}" hidden>${T.join('')}${x||''}</div>`).join('');
-  SHUI.n=pages.length;SHUI.pg=keep?Math.min(SHUI.pg,pages.length-1):0;SHUI.pg0=-1;shopGo(SHUI.pg);
+  const scene=ci=>{const tab=(G[ci]||[])[0]||'',S0={pizza:'oven',icecream:'freezer',cafe:'coffee',beach:'beach',truck:'menu',seeds:'seeds',bakery:'bread',market:'crates'}[k]||(k==='pets'?(tab==='Food'?'sacks':tab==='Give away'?'basket':'bunting'):'bunting');
+    return `<div class="shScene sc-${S0}" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`;};   /* 🏪 a page with one row of things shows the shop's own display on its second shelf (scenery: no tag, no tap) */
+  body.innerHTML=pages.map(([T,cl,x],pi)=>`<div class="shPage${cl?' '+cl:''}" hidden>${T.join('')}${T.length&&T.length<=cols&&rows>1?scene(SHUI.cat[pi]):''}${x||''}</div>`).join('');
+  SHUI.n=pages.length;SHUI.pg=keep?Math.min(SHUI.pg,pages.length-1):0;SHUI.pg0=-1;shopGo(SHUI.pg);shopPoor();
   body.addEventListener('pointerdown',e=>{SHUI.px=e.clientX;SHUI.py=e.clientY;},{passive:true});
   body.addEventListener('pointerup',e=>{if(SHUI.px==null)return;const dx=e.clientX-SHUI.px,dy=e.clientY-SHUI.py;SHUI.px=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy)){SHUI.sw=performance.now();if(shopStep(dx<0?1:-1))SFX.tap();}});
   body.addEventListener('click',e=>{if(performance.now()-SHUI.sw<400){e.stopPropagation();e.preventDefault();}},true);}   /* a swipe never buys the tile it started on */
@@ -330,10 +332,10 @@ function shopShort(m){m=String(m).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}
   if(/already/i.test(m))return'You have it already';const s=(m.match(/^[^.!?]*[.!?]?/)||[m])[0].trim();return s.length>42?s.slice(0,40)+'…':s;}
 function shopMsg(t){const m=$('card').querySelector('.shMsg');if(!m)return false;if(/not enough coins|closed/i.test(String(t)))return true;   /* (the stamp says it) */
   m.textContent=shopShort(t);m.classList.remove('on');void m.offsetWidth;m.classList.add('on');clearTimeout(SHUI.mt);SHUI.mt=setTimeout(()=>m.classList.remove('on'),3000);return true;}
-function shopPoor(){for(const t of $('card').querySelectorAll('.shT[data-p]'))t.classList.toggle('poor',S.coins<+t.dataset.p);}
+function shopPoor(){const c=$('card'),P=[...c.querySelectorAll('.shT[data-p]')];for(const t of P)t.classList.toggle('poor',S.coins<+t.dataset.p);c.classList.toggle('broke',P.length>0&&P.every(t=>S.coins<+t.dataset.p));}   /* (the coin pill turns red-ish when it can't pay for anything here) */
 function shopFx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),1200);}
 function shopFloat(n){const ch=$('pc')&&$('pc').closest('.chip'),c=$('card');if(!ch||!c)return;const r=ch.getBoundingClientRect(),q=c.getBoundingClientRect(),f=document.createElement('span');
-  f.className='shFloat'+(n<0?' minus':'');f.textContent=(n<0?'−'+(-n):'+'+n)+' 🪙';f.style.right=(q.right-r.left+8)+'px';f.style.top=(r.top-q.top+r.height/2)+'px';c.appendChild(f);setTimeout(()=>f.remove(),1300);ch.classList.remove('shCoin');void ch.offsetWidth;ch.classList.add('shCoin');}   /* (beside the coin counter; 🪙 is drawn with the game's coin font) */
+  f.className='shFloat'+(n<0?' minus':'');f.textContent=(n<0?'−'+(-n):'+'+n)+' 🪙';f.style.left=(r.left-q.left+r.width/2)+'px';f.style.top=(r.top-q.top)+'px';c.appendChild(f);setTimeout(()=>f.remove(),1300);ch.classList.remove('shCoin');void ch.offsetWidth;ch.classList.add('shCoin');}   /* (beside the coin counter; 🪙 is drawn with the game's coin font) */
 /* 📬 news that comes while a shop is open waits and shows right after the shop closes, in order (the game's one toast hold: TQ.shop, like the
    magazine's TQ.mag and the away box's TQ.aw) */
 function shopHoldSync(){const w=shopOn();if(w===!!TQ.shop)return;TQ.shop=w;toastHold(TQ.aw);}

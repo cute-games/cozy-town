@@ -59,7 +59,7 @@ function openClothes(){S.wardrobe=S.wardrobe||{};S.outfits=S.outfits||[];
     if(CLO.ni!=null&&!V.some(x=>x.i===CLO.ni))CLO.ni=null;const nv=CLO.ni!=null?V.find(x=>x.i===CLO.ni):null,p=nv?niP(nv.it):C.p,col=nv?nv.it.c:CLO.col,img=hg?pic(k,col):'';
     const SW=shopSwatches((hg?C.cols.map(c=>({k:'c'+c,c,mark:have.includes(c)?'<i class="shOwnD" aria-label="yours"></i>':''})):[{k:'pack',c:`conic-gradient(${C.cols.join(',')},${C.cols[0]})`,name:C.cols.length+' colours'}])
       .concat(V.map(x=>({k:'n'+x.i,c:x.it.c,name:colName(x.it.c)}))));   /* (the same colour once, each with its own name) */
-    detail=`<h3 class="shVt">${CLO_PACKN[k]||C.n}</h3><div class="it shT shOneT"><span class="shPic">${img?`<img src="${img}" alt="">`:nv&&!hg?`<span class="em" style="color:transparent;text-shadow:0 0 0 ${nv.it.c}">${C.i}</span>`:`<span class="em">${C.i}</span>`}</span><span class="shNm">${CLO_PACKN[k]||C.n}</span><span class="pr">${p} 🪙</span></div>`+
+    detail=`<div class="it shT shOneT"><span class="shPic">${img?`<img src="${img}" alt="">`:nv&&!hg?`<span class="em" style="color:transparent;text-shadow:0 0 0 ${nv.it.c}">${C.i}</span>`:`<span class="em">${C.i}</span>`}</span><span class="shNm">${CLO_PACKN[k]||C.n}</span><span class="pr">${p} 🪙</span></div>`+
       shopSwatchRow(SW,nv?'n'+nv.i:hg?'c'+CLO.col:'pack',x=>x.k[0]==='n'?'clonew:'+x.k.slice(1):x.k==='pack'?'clopack':'clocol:'+x.c);
     const mine=nv?false:hg?have.includes(CLO.col):owns(k);
     back='cloback';right=mine?'<button class="btn shAct" disabled>✔ You have it</button>':`<button class="btn shAct" data-a="${nv?'nbuy:clothes:'+nv.i:hg?'clobuy':'cloth:'+k}" ${S.coins<p?'disabled':''}>Buy · ${p} 🪙</button>`;}
