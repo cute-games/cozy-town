@@ -642,7 +642,7 @@ function pickShell(i){const b=bch(),s=BEACH.shells[i];if(!s||!s.g.visible)return
   toast(left?'🐚 A pretty shell! You have '+b.n+' in your collection. +1 🪙':'🐚 You found all of today\'s shells! You have '+b.n+'. More come tomorrow! +1 🪙',3.6);change();}
 function beachIn(){bch().seen=1;toast('🏖️ Welcome to the beach! 🌊 Tennis 🎾 is past the kiosk!',3,1);}
 function updBeach(dt){updBus(dt);if(!S||!PLAYING||!LOC.beach)return;
-  if(CUR.id!=='beach'){if(TF.offer||TF.join||TF.match)tfLeave();if(TN.on)tnStop('gone');return;}const b=bch();if(BEACH.day!==S.day||b.d!==S.day)shellsRefresh();if(!b.seen)b.seen=1;
+  if(CUR.id!=='beach'){if(TF.offer||TF.join||TF.match||TF.replay)tfLeave();if(TN.on)tnStop('gone');return;}const b=bch();if(BEACH.day!==S.day||b.d!==S.day)shellsRefresh();if(!b.seen)b.seen=1;
   const t=BEACH.u.value+=dt;BEACH.seaM.emissiveIntensity=.28*(1-.8*nightF(S.time));const edge=10.65+Math.sin(t*.7)*.45;BEACH.foam.position.x=(edge+11.75)/2;BEACH.foam.scale.x=(11.75-edge)/1.1;BEACH.foam.material.opacity=.38+Math.sin(t*.7+1)*.14;
   for(let i=0;i<BEACH.shells.length;i++){const k=1+Math.sin(t*3+i*1.3)*.07;BEACH.shells[i].g.scale.set(k,k,k);}
   for(const c of BEACH.crabs){c.ph+=dt;const z=c.z0+Math.sin(c.ph*.35)*6;c.c.position.set(c.x0+Math.sin(c.ph*.9)*.3,Math.abs(Math.sin(c.ph*9))*.03,z);c.c.rotation.y=-Math.PI/2;}
@@ -1200,7 +1200,7 @@ function tnShow(on){tnHud().hidden=!on;$('tnStop').hidden=false;
   tnHudUpd();
 }
 function tnStart(level){if(TN.on||CUR.id!=='beach'||!TN.C||tfWatch())return;
-  if(TF.offer||TF.join)tfLeave();
+  if(TF.offer||TF.join||TF.replay)tfLeave();
   TN.level=TN_LEVELS[level]||TN_LEVELS.easy;TN.levelId=TN_LEVELS[level]?level:'easy';
   fade(()=>{if(CUR.id!=='beach')return;const [x,z]=tnW(-THL-.9,0);P.x=x;P.z=z;P.yaw=-Math.PI/2;P.pitch=-.06;P.sit=null;
     const C=TN.C;[C.x,C.z]=tnW(THL+.7,0);C.path=[];C.sw=0;TN.cx=C.x;TN.cz=C.z;
@@ -1304,13 +1304,13 @@ function tfRead(a,v){
   a.tf={o:time(o)?o:0,j:id(j)?j:'',m:match?m:null,h:hit?h:null,s:Number.isFinite(s)?clamp(s,0,1):0};
 }
 function tfHosts(){
-  return [...MP.peers.values()].filter(a=>a.tf&&a.tf.o&&!a.tf.m)
+  return [...MP.peers.values()].filter(a=>a.tf?.o&&!a.tf.j&&!a.tf.m)
     .sort((a,b)=>a.tf.o-b.tf.o||a.peer.localeCompare(b.peer));
 }
 function tfChoices(){
   if(!MP.grp)return '';
   if(tfWatch())return '<p class="note">👀 A match is on! Watch from the sideline.</p>';
-  if(TF.offer||TF.join)return '<button class="btn white" data-a="tfLeave">Cancel match</button>';
+  if(TF.offer||TF.join||TF.replay)return '<button class="btn white" data-a="tfLeave">Cancel match</button>';
   const hosts=tfHosts();
   const a=hosts[0];TF.host=a?.peer||'';
   return a?'<button class="btn mint" data-a="tfJoin">🎾 Join '+esc(a.nm||'friend')+'</button>':
@@ -1318,14 +1318,42 @@ function tfChoices(){
 }
 function tfRequest(host){
   if(!MP.grp||!MP.me||TN.on||tfWatch()||!tfNear())return;
+  TF.rematch=null;
   if(host){if(!MP.peers.get(host)?.tf?.o)return;TF.join=host;}
   else TF.offer=Math.floor(realMs());
   closePanel();
   toast(host?'🎾 Joining the match…':'🎾 Waiting for a friend. Ask them to talk to Sunny.',4);
 }
 function tfLeave(){
-  Object.assign(TF,{offer:0,join:'',match:null,hit:null,side:-1,seen:0,ended:0,bounce:0,display:null});
+  Object.assign(TF,{offer:0,join:'',match:null,hit:null,side:-1,seen:0,ended:0,finish:null,replay:null,bounce:0,display:null});
   if(TN.friend){TN.friend=false;tnStop('gone');}
+}
+function tfEnd(){
+  const {m,west,host,guest}=TF.finish;
+  const side=TF.side,won=side===0?m.w===5:m.e===5;
+  TF.rematch={side,host,guest,id:m.id};
+  tfLeave();
+  addXP('sport',6);
+  const t=tnS(),paid=won&&t.fc!==S.day;
+  if(won)t.w=(t.w||0)+1;
+  if(paid){t.fc=S.day;S.coins+=5;SFX.coin();}
+  change();
+  const winner=m.w===5?west:guest.name;
+  const score=Math.max(m.w,m.e)+' – '+Math.min(m.w,m.e);
+  openPanel(`<div class="who" style="--c:#ffd45c">🎾 Coach Sunny</div>
+    <p class="line">What a match! ${esc(winner)} won ${score}! 🏆</p>
+    ${paid?'<p class="note" style="text-align:center">+5 🪙 for your first friend win today!</p>':''}
+    <div class="row"><button class="btn mint" data-a="tfAgain">🎾 Play again</button><button class="btn white" data-a="close">Bye bye!</button></div>`,{bottom:true});
+}
+function tfAgain(){
+  const r=TF.rematch;
+  closePanel();
+  if(!r||!MP.grp||CUR.id!=='beach'||!tfNear()||TN.on)return;
+  const other=MP.peers.get(r.side===0?r.guest.peer:r.host);
+  if(other?.loc!=='beach'){toast('🎾 Your friend left the match. 👋',3);return;}
+  TF.replay=r;
+  if(r.side===0)TF.offer=Math.max(Math.floor(realMs()),r.id+1);
+  toast('🎾 Waiting for your friend to play again!',3);
 }
 function tfWatch(){
   let best=null;
@@ -1380,28 +1408,38 @@ function tfAdvance(m,now){
 }
 function tfFrame(dt){
   if(!MP.grp||!MP.me||!tfNear()){
-    if(TF.offer||TF.join||TF.match)tfLeave();
+    if(TF.offer||TF.join||TF.match||TF.replay)tfLeave();
   }
   const now=realMs(),watching=tfWatch();
-  if(TF.offer&&!TF.match&&!TN.on&&!watching){
+  const replay=TF.replay;
+  if(replay){
+    const peer=MP.peers.get(replay.side===0?replay.guest.peer:replay.host);
+    if(peer?.loc!=='beach')tfLeave();
+    else if(replay.side===1&&!TF.join&&peer.tf?.o>replay.id&&!peer.tf.m){
+      TF.join=replay.host;TF.offer=peer.tf.o;
+    }
+  }
+  if(TN.friend&&TF.finish&&now-TF.ended>=5000){tfEnd();return false;}
+  if(TF.offer&&!TF.join&&!TF.match&&!TN.on&&!watching){
     let guest=null;
     for(const a of MP.peers.values())
-      if(a.tf?.j===MP.me&&(!guest||a.peer<guest.peer))guest=a;
+      if(a.tf?.j===MP.me&&(!replay||(a.peer===replay.guest.peer&&a.tf.o===TF.offer))&&
+        (!guest||a.peer<guest.peer))guest=a;
     if(guest){
       TF.match={id:TF.offer,g:guest.peer,n:0,w:0,e:0};
       tfStroke(TF.match,1,now+2300,0,0);tfEnter(0);
     }
   }
-  const m=TF.match||watching?.m;
+  const m=TF.finish?.m||TF.match||watching?.m;
   if(TF.join&&watching?.a.peer===TF.join&&!TN.on){
     if(m.g===MP.me)tfEnter(1);
     else{tfLeave();toast('🎾 The court is full. You can watch from the sideline.',3);}
   }
-  if(TF.join&&!MP.peers.get(TF.join)?.tf?.o)tfLeave();
+  if(TF.join&&!TF.finish&&!MP.peers.get(TF.join)?.tf?.o)tfLeave();
   if(TF.match){
     const other=watching;
     if(other&&(other.m.id<m.id||(other.m.id===m.id&&other.a.peer<MP.me))){tfLeave();return false;}
-    if(MP.peers.get(TF.match.g)?.tf?.j!==MP.me){tfLeave();toast('🎾 Your friend left the match.',3);return false;}
+    if(!TF.finish&&MP.peers.get(TF.match.g)?.tf?.j!==MP.me){tfLeave();toast('🎾 Your friend left the match.',3);return false;}
     if(m.w<5&&m.e<5)tfAdvance(m,now);
   }
   if(TN.friend&&(!m||(TF.side===1&&m.g!==MP.me))){
@@ -1419,14 +1457,13 @@ function tfFrame(dt){
     const winner=m.w===5?west:east;
     $('tnTxt').textContent=west+' '+m.w+' – '+m.e+' '+east+(end?' · 🏆 '+(winner==='You'?'You win!':winner+' wins!'):'');
   }
-  if(end&&TN.friend){
-    if(!TF.ended){
-      TF.ended=now;
-      const won=TF.side===0?m.w===5:m.e===5;
-      if(won)SFX.yay();else SFX.aww();
-      toast(won?'🏆 You win! Great match!':'🎾 Great match! Play again soon!',4);
-    }
-    if(now-TF.ended>5000){tfLeave();return false;}
+  if(end&&TN.friend&&!TF.finish){
+    TF.ended=now;
+    const host=TF.side===0?MP.me:TF.join;
+    const west=TF.side===0?S.name:MP.peers.get(host)?.nm;
+    const guest={peer:m.g,name:(TF.side===1?S.name:MP.peers.get(m.g)?.nm)||'East'};
+    TF.finish={m,host,west:west||'West',guest};
+    if(TF.side===0?m.w===5:m.e===5)SFX.yay();else SFX.aww();
   }
   const B=TN.ball,show=!end&&age>=0&&age<TF_FLIGHT;
   B.visible=TN.sh.visible=show;

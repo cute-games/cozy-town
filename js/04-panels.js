@@ -44,6 +44,7 @@ ACT.close=()=>closePanel();
 ACT.tnGo=level=>{closePanel();tnStart(level);};
 ACT.tfHost=()=>tfRequest('');
 ACT.tfJoin=()=>{const host=TF.host;if(host)tfRequest(host);};
+ACT.tfAgain=tfAgain;
 ACT.tfLeave=()=>{tfLeave();closePanel();};
 ACT.fbTeam=()=>fbStart('team');ACT.fbDuel=()=>fbStart('duel');ACT.fbJuice=()=>fbJuice();ACT.fbAgain=()=>fbStart(FB.lastM);
 ACT.cloth=k=>{const c=CLOTHES[k];if(!c)return;SFX.tap();
