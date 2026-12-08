@@ -3652,3 +3652,7 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgX{box-shadow:0 2px 0 #3d2c5e}
 .mag .mgArr:disabled{background:linear-gradient(135deg,#fff1d2 55%,#e0c3d6 56%);border-color:#a188aa}
 .mag .mgArr:disabled .mgArt{filter:none;opacity:.38}
+.mag .mgTabs{z-index:7;grid-template-columns:52px}
+.mag .mgTabs.l{margin-right:-9px}.mag .mgTabs.r{margin-left:-9px}
+.mag .mgEdgeTab{width:46px;justify-self:start}
+.mag .mgEdgeTab[aria-current]{width:52px}
