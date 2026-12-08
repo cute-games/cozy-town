@@ -3668,3 +3668,11 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .btn[data-a^="cplace:"]{background:#65d5b9;color:#3d2c5e;border-color:#3d2c5e}
 .mag .sellb .mgArt{width:19px;height:19px;vertical-align:middle;margin-right:3px}
 .mag .mgArr .mgArt{width:30px;height:30px}
+.mag .mgGrouped{justify-content:start;gap:3px}
+.mag .mgTocGroup{grid-template-columns:repeat(5,minmax(56px,1fr));border-top-width:2px;padding-top:1px;gap:2px}
+.mag .mgGrouped .mgTi{min-width:56px;min-height:56px}
+.mag .mgGrouped .mgTi .pn{font-size:15px;line-height:17px}
+@media (max-height:500px){
+ .mag .mgPg.mg-toc:not([hidden]){padding:42px 18px 26px}
+ .mag .mg-toc .mgHd{margin-bottom:3px}
+}
