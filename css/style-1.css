@@ -3627,3 +3627,5 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 @media (pointer:fine) and (min-width:1100px) and (min-height:620px){
  .mag{--ar:1.75}
 }
+.mag{--mg-head:clamp(15px,calc(var(--mh)*.028),18px)}
+.mag .mgPg .mgHd,.mag .mgEndTitle{font-size:var(--mg-head);font-weight:900}
