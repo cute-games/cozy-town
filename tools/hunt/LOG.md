@@ -1,5 +1,117 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 12:2x Vilnius
+- Skipped the fixing: the main chat still holds the lock (putting the hunt fixes live).
+- Codex: round 68 done (1 small find: the room plan's furniture list cuts off after 10 types; claw "Play again" note still open); round 69 sent (Flower Shop and Corner, Cozy Park and Duck Pond, the club, Market Street by day).
+- Fixed: nothing this pass. Triangles saved: none.
+- Open: room plan list; claw last-coin note; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Tue 8 Dec, 11:2x Vilnius
+- Skipped the fixing: the main chat holds the lock (putting the hunt fixes live).
+- Codex: round 67 done (1 small find: claw "Play again" greys out with no reason after a win on your last coins; all re-checks pass, no new lag); round 68 sent (farm and stables, Vet, Salon and dance floor, own house).
+- Fixed: nothing this pass. Triangles saved: none.
+- Open: claw last-coin note (round 67); room plan ground floor only; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Tue 8 Dec, 10:5x Vilnius
+- Codex: round 66 done (2 small finds, all re-checks pass); round 67 sent (Zoo, toy train and Castle hill, Mall arcade, Duck Dock and lake path at winter night).
+- Fixed (stamp 2026120714): friends now see your pet's party hat and bow in colour (were black); long pet names no longer hide "is playing!" on yard gear.
+- Triangles saved: none this pass (kit running). Quick kit: same 9 fails as main; split check PASS.
+- Open: room plan shows ground floor only; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Tue 8 Dec, 10:1x Vilnius
+- Codex: round 65 done (4 small finds, all re-checks pass); round 66 sent (Library and café row, Clothes Shop, Tree Park zip-lines and riding, Friends Lane).
+- Fixed (stamp 2026120713): Bank + amounts readable in light mode; bus refund row says "Get off the bus"; pet yard gear label fits on iPad and phone; phone map line stays inside the top pill. Main's magazine round 8 merged in.
+- Triangles saved: none this pass (kit running).
+- Open: room plan shows ground floor only; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Tue 8 Dec, 03:5x Vilnius
+- Codex: round 64 done (2 small finds, both re-checks pass); round 65 sent (School and playground, Pet Shop and dog course, Apartments, Market Street winter night).
+- Fixed (stamp 2026120712): reloading while seated on the bus now shows the fare back in the Bank too; Bank amounts easier to read in dark mode.
+- Triangles saved: none this pass (kit running).
+- Open: room plan shows ground floor only; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Tue 8 Dec, 02:4x Vilnius
+- Codex: round 63 done (2 small finds, both re-checks pass); round 64 sent (beach and bus, Toy Store and Salon, Fire Station and Pizzeria, Christmas square).
+- Fixed (stamp 2026120711): selling the last thing in My stuff no longer jumps to the empty back cover. Main's magazine round 7 merged in (it also fixes the quiz label on phone).
+- Triangles saved: none this pass.
+- Open: room plan shows ground floor only; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Tue 8 Dec, 01:4x Vilnius
+- Codex: round 62 done (3 finds, 3 re-checks pass); round 63 sent (new magazine, Vet, farm and stables, Flower Shop).
+- Fixed (stamp 2026120710): home decorating bar buttons (Place, Cancel, Turn) work again; this is broken live too. Sofa recolour says "New colour" in the Bank. Main's magazine round 6 merged in.
+- Triangles saved: none this pass.
+- Open: room plan shows ground floor only; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Tue 8 Dec, 00:4x Vilnius
+- Codex: round 61 done (4 small finds, 3 re-checks pass); round 62 sent (Bank/Post Office, Bakery/Ice Cream, Duck Pond and zip-lines, home garden and second floor).
+- Fixed (stamp 2026120709): Pet Show stage text fits on iPad and phone; claw machine says you've had your 10 prizes today (not "empty"); town pets' bows and hats keep their colours on stage.
+- Triangles saved: none (top costs are city batches and the packed bear model).
+- Open: two friends at one claw machine; wall mirror sweater; friend inside a car; Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Mon 7 Dec, 23:4x Vilnius
+- Codex: round 61 still working (it waits for the new build), left alone.
+- Fixed: main's magazine update (#106) merged in, stamp 2026120708; the owned-sofa-colour fix kept on the new magazine page.
+- Triangles saved: none (kit running).
+- Open: wall mirror sweater colour; friend inside a car; Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Mon 7 Dec, 23:1x Vilnius
+- Codex: round 60 done (3 small finds, all 9 re-checks pass); round 61 sent (Zoo, train and Castle, Market Street and Mall arcade, School at night in winter).
+- Fixed (stamp 2026120707): beach shell tip now points to the home magazine (Storage); Pet Show stage says a friend's show is open; fire pole button label fits on iPad and phone.
+- Triangles saved: none. Tried Library books (-5k) but the book shadows changed, so undone.
+- Open: wall mirror figure keeps the old sweater colour; a friend crossing can show inside a car; Mafia and darts: no new finds. Main moved (#106 magazine): next pass merges it first (conflicts).
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Mon 7 Dec, 21:5x Vilnius
+- Codex: round 59 done (3 finds); round 60 sent (Library and café row, Clothes Shop and Salon, beach/pier/bus, Fire Station).
+- Fixed (stamp 2026120706): magazine pictures no longer stay in memory; tapping a sofa colour you already own shows that sofa (no 10-coin recolour of the other); Duck Dock sign on both sides of the post. Main's phone update merged in.
+- Triangles saved: none (kit running).
+- Open: wall mirror figure keeps the old sweater colour; a friend crossing can show inside a car; 83 rows open on the fix list (next pass: the owner-OK P17 rewrite brings back 3 fixes); darts best score -> main chat.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Mon 7 Dec, 20:4x Vilnius
+- Codex: round 58 done (6 finds); round 59 sent (farm and stables, Pizzeria and pizza job, Toy Store and Pet Shop, home magazine and mirror).
+- Fixed (stamp 2026120705): Pet Show "Just watch" after your own show; Vet app says "50 a pet"; phone weather badge follows snow/rain; Vet waiting benches let you sit; Market sale named right in the Bank.
+- Triangles saved: none. Traffic-light bulbs share 3 materials (fewer draws, same look; Codex verifies).
+- Open: a friend crossing can show inside a car (multiplayer job); 10 small rows on the fix list; darts best score -> main chat.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
+## Mon 7 Dec, 19:5x Vilnius (main chat: the hunt goes live)
+- The main chat merged this branch at **859a613** into main as PR #103 (`claude/hunt-live-1`, stamp 2026120704). PR #97 closed as superseded.
+- The main chat holds `tools/hunt/LOCK` until the owner merges #103. Lock-skip every pass until then. The main session releases the lock after the merge.
+- After the merge: **restart this branch from the new main** (`git checkout -B claude/hunt-fixes origin/main`, push with lease); do not merge the old branch again. Commits after 859a613 here (lock/log only so far) are not in #103.
+- Taken back in #103 (they broke approved kit lines; owner to decide): r30 B02 (rival rename, P41), r23 B04 presents solid + friends pushed out, r07 B04 Santa solid, r44 C03 lamp blockers only in October (P17 counts town colliders; a P17 rewrite leaving out `HOL.cols` needs the owner's OK). Keep them OPEN in FIXLIST, not DONE.
+- Kit notes for later passes: the kit's P15 calls `rebuildPet` (put back), P41 steps time without the clock (sheep now walk by their own time too, `a.sa`).
+
+## Mon 7 Dec, 19:18 Vilnius
+- Lock held (main chat merging hunt fixes into live), so no fixes this pass.
+- Codex: round 57 done (3 small finds: Bank calls a Market sale "My House", a slipped claw capsule can stay stuck inside another, Duck Dock sign vanishes from the pier side); round 58 sent (Vet and clinic, school and playground, phone apps, roads and crossings).
+- Triangles saved: none (lock pass).
+- Open: rounds 55 to 57 finds wait for the next pass (darts best score -> main chat, darts rebuild); stairs tops -> main chat.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120642, unchanged)
+
+## Mon 7 Dec, 18:19 Vilnius
+- Lock held (main chat merging hunt fixes into live), so no fixes this pass.
+- Codex: round 56 done (3 small finds: darts board best score resets after reload, Clothes Shop thumbnails left in memory, glasses pictures cut at the edge; claw fix passes on the hunt build); round 57 sent (lake and bridge, Ice Cream Shop and Bakery, Bank, Mall arcade).
+- Triangles saved: none (lock pass).
+- Open: round 55 and 56 finds wait for the next pass (darts best score -> main chat, darts rebuild); stairs tops -> main chat.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120642, unchanged)
+
+## Mon 7 Dec, 17:19 Vilnius
+- Lock held (main chat merging hunt fixes into live), so no fixes this pass.
+- Codex: round 55 done (4 small finds: Pet Show invite after it ran, cleared Adopt name, combine exhaust pipe, Designer lamp memory; round 54 fixes all pass); round 56 sent (Duck Pond and Cozy Park, Clothes Shop, train and Castle, club).
+- Triangles saved: none (lock pass).
+- Open: round 55 finds wait for the next pass; stairs tops -> main chat. Fix list: 74 open.
+- PR: https://github.com/cute-games/cozy-town/pull/97 (stamp 2026120642, unchanged)
+
 ## Mon 7 Dec, 16:5x Vilnius
 - Codex: round 55 still working (farm and stables, Pet Shop and Pet Show, own house, Apartment homes); left alone.
 - Fixed: watching a friend at the claw machine, your own tray now gives up the capsule they grab (it came out of an empty spot before).
@@ -307,3 +419,6 @@
 - Triangles saved: none this pass.
 - Still open: round 19 finds wait for the next pass (biggest: two players can sit on the same café/library/shop seat). Mafia/darts finds go to the main chat.
 - PR: https://github.com/cute-games/cozy-town/pull/96
+
+## Mon 7 Dec, 19:43 Vilnius (main chat)
+- PR #103 merged into main (e2bfbd1, stamp 2026120704). Lock released. Next pass: restart claude/hunt-fixes from the new main (keep FIXLIST, LOG, CODEX and the 4 taken-back fixes as OPEN, waiting for the owner on the P17 rewrite).

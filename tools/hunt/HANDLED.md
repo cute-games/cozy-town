@@ -656,3 +656,100 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | ID | Real? | Grade | Done |
 | --- | --- | ---: | --- |
 | r42 B03 claw watcher sees a capsule lifted from an empty tray spot | yes: `clawWatch` added a moving copy, never took one out of the watcher's tray | 1 | FIXED: nearest tray capsule (same colour first) leaves while the friend holds one; back on a slip; on a win it goes and the tray refills to 14 |
+
+## Rounds 55-58 (7 Dec ~20:3x Vilnius, stamp 2026120705; first pass after #103 went live)
+| ID | Real? | Grade | Done |
+| --- | --- | ---: | --- |
+| r55 C01 Pet Show Just watch after own show | yes: `openShow` returned on `showDone` before the friend's gather | 2 | FIXED |
+| r55 C02, B01, A01 | likely (not checked in code) | 1 | FIXLIST |
+| r56 C01 darts best | darts | 1 | main chat |
+| r56 A01, B01 | likely | 1 | FIXLIST |
+| r57 C01 Bank label for Market Sell tab | yes: `ACT.fsell1` set no `uiphWhy` | 1 | FIXED |
+| r57 B01, B02 | likely | 1 | FIXLIST |
+| r58 C04 Vet price text | yes: `vetCure` charges per pet | 2 | FIXED (text) |
+| r58 C01 weather badge | yes: `phClock` only swapped `.uiwxc` | 1 | FIXED |
+| r58 B01 friend inside a car | yes (cars per screen) | 2 | FIXLIST (multiplayer job) |
+| r58 C02 steps after midnight | likely | 1 | FIXLIST |
+| r58 C03 vet benches | yes: no `benchReg` | 1 | FIXED |
+| r58 A01 bulb materials | yes | 1 | FIXED (shared materials) |
+| Mafia (2 games, 17/17 body taps) | no new finds | - | main chat |
+
+## Round 59 (handled 7 Dec ~21:2x Vilnius, stamp 2026120706)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r59 A01 magazine thumbnail geometry | yes: `magThumb` never freed `buildFurn` output | 2 | FIXED |
+| r59 C01 owned sofa colour recolours the other sofa | yes: `magOwned` keeps only the first piece per type | 2 | FIXED (`magOwnC`) |
+| r59 B01 mirror figure sweater | yes: baked in the shell | 1 | FIXLIST |
+| r57 B02 Duck Dock sign | yes: FrontSide board only | 1 | FIXED |
+| r58 C02 steps after midnight | passes on live | 1 | closed |
+| Mafia (2 games, 17/17 body taps) | no new finds | - | main chat |
+
+
+## Round 60 (handled 7 Dec ~23:1x Vilnius, stamp 2026120707)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r60 C01 shell tip names the Home shop | yes: `pickShell` text from before the magazine | 1 | FIXED |
+| r60 B01 Pet Show stage text vs a friend's open show | yes: `psTargetLabel` checked `showDone` first | 1 | FIXED |
+| r60 B02 fire pole label cut | yes: long label | 1 | FIXED (shorter label) |
+| r60 VERIFY (9 rows: r55 C01, r57 C01/B02, r58 C01/C03/C04/A01, r59 A01/C01) | all pass | - | closed |
+| Mafia (2 games, 42/42 body taps) | no new finds | - | main chat |
+| Lag: Bus Interior 409k (city batches, far hills) | known candidate | - | LAG.md; Library books cut tried and undone |
+
+## Round 61 (handled 8 Dec ~00:3x Vilnius, stamp 2026120709)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r61 B01 Pet Show stage prompt cut | yes: 37-char label | 1 | FIXED (shorter label) |
+| r61 B02 claw "empty for today" with a full tray | yes: the limit is per player (`clawDay`) | 1 | FIXED (wording) |
+| r61 B03 town pets' bows/hats black on stage | yes: `psModel` re-baked baked outfit meshes, the second bake dropped their vertex colours | 1 | FIXED (outfit parts kept out of the bake) |
+| r61 B04 two players at one claw cabinet | yes | 1 | FIXLIST |
+| r61 VERIFY (r60 C01/B01/B02, Library lag undo) | all pass (B01 gave B01 above) | - | closed |
+| Mafia (2 games, 16/16 body taps) | no new finds | - | main chat |
+| Lag | top: city batches, Pet Shop bear (packed model) | - | no cut this pass |
+
+## Round 62 (handled 8 Dec ~01:2x Vilnius, stamp 2026120710)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r62 C01 home decorating bar: Place/Cancel taps fall through | yes: `#bar` sits in `#hud` (pointer-events none) and the magazine bar `#bar.mgBar` / `.mgb` never turned taps back on (main has it too) | 3 | FIXED (`#bar.mgBar{pointer-events:auto}`) |
+| r62 C02 sofa recolour shows "My House" in the Bank | yes: `mrecol`/`mrecolu` missing from `UIPH_ACTW` | 1 | FIXED ("New colour") |
+| r62 B01 My room plan shows floor 1 only | yes: `magPlan` filters floor 1 | 1 | FIXLIST (design: which floor to show) |
+| r62 VERIFY (r61 B01/B02/B03) | all pass | - | closed |
+| Mafia (2 games, 18/18 body taps) | no new finds | - | main chat |
+| Lag | top: Tree Park zip tower/landing views 839-895k (city batches looking back over town, r13 A02) | - | no cut this pass (kit running) |
+
+## Round 63 (handled 8 Dec ~02:3x Vilnius, stamp 2026120711)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r63 C01 selling the last piece on the last My stuff spread jumps to the back cover | yes: `renderCatalog` clamps `CAT.pg` over the whole book; My stuff is the last section, so the spread past it is the end | 1 | FIXED (`sellTap` keeps you on the last My stuff spread) |
+| r63 B01 sideways iPhone quiz "Favourite spot" label touches the Window choice | yes on 2026120710; main #108 (magazine round 7, e3a4c654) widened the `.mgQr` label column | 1 | main's fix merged in; re-check in round 64 |
+| r63 VERIFY (r62 C01 bar buttons, C02 Bank "New colour") | all pass, both floors, 3 screens | - | closed |
+| Mafia (2 games, 18/18 body taps) | no new finds | - | main chat |
+| Lag | no new top cost | - | no cut this pass (kit running) |
+
+## Round 64 (handled 8 Dec ~03:5x Vilnius, stamp 2026120712)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r64 C01 reload while seated on the bus: wallet gets the fare back, the Bank list keeps only the debit | yes: `saveJSON` lends the fare back to `S.coins` but not to `S.bank` | 1 | FIXED (`saveJSON` adds the +fare row to the saved Bank list, same label as the debit) |
+| r64 B01 dark-mode Bank debit hard to read (2.2:1) | yes: `.uibk .out` (and `.in`) one colour for both themes | 1 | FIXED (dark: in #5fe39a, out #ff8aa0, like `.uistw`) |
+| r64 VERIFY (r63 C01 last My stuff sale, r63 B01 quiz label) | all pass | - | closed |
+| Mafia (2 games, 20/20 body taps) | no new finds | - | main chat |
+| Lag | top: Christmas square views 300-414k (city batches) | - | no cut this pass (kit running) |
+
+## Round 65 (handled 8 Dec ~09:5x Vilnius, stamp 2026120713)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r65 B01 light-mode Bank +amount green 3.44:1 on the white row | yes: `.uibk .in` #1f9e5a | 1 | FIXED (#167a45) |
+| r65 B02 bus refund row after a reload says "Get on the bus" | yes: `saveJSON` copied the debit's label | 1 | FIXED (`saveJSON` uses `BUS_OFF.label`, like the normal Get off) |
+| r65 B03 yard gear action label cut off on iPad and sideways iPhone | yes: `gearLabel` put the long gear name in `#actLbl` (max 300 px) | 1 | FIXED (`gearLabel`: "🐕 Playtime!" / "<pet> is playing! 🐕"; same for every gear) |
+| r65 B04 sideways iPhone map chip divider sticks out of the HUD pill | yes: `#bFold` 52 px tall with -11 px margins inherits `#stats .chip+.chip` border | 1 | FIXED (`#stats #bFold` draws the divider as a 2 px background inside the pill) |
+| r65 VERIFY (r64 C01 bus refund, B01 dark Bank colours) | all pass | - | closed |
+| Mafia (2 games, 25/25 body taps) | no new finds | - | main chat |
+| Lag | top: playground views 554-579k (city batches) | - | no cut this pass (kit running) |
+
+## Round 66 (handled 8 Dec ~10:3x Vilnius, stamp 2026120714)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r66 B02 a friend sees your dog's party hat / pink bow black | yes: `mpPetsBuild` baked the outfit parts a second time (lost their colours), as `psModel` did before r61 B03 | 2 (looks broken to every friend) | FIXED (`mpPetsBuild` marks outfit parts `keep` before the bake, like `psModel`) |
+| r66 B01 a 14-letter wide pet name hides "is playing!" on the yard gear pill | yes: `gearLabel` used the whole name | 1 | FIXED (`gearLabel`: names over 10 letters show 9 + "…") |
+| r66 VERIFY (r65 B01-B04: Bank green, bus refund label, gear labels, map divider) | all pass | - | closed |
+| Mafia (2 games, 20/20 body taps) | no new finds | - | main chat |
+| Lag | top: Trail Ridge Reverse 837k, Tree Zip Look Back 428k (city batches, farm) | - | no cut this pass (kit running) |

@@ -4,6 +4,7 @@ Still holds: kit lines are never made weaker without the owner's OK (find a cut 
 ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this list on claude/hunt-codex-fixes; Claude reviews and takes them in. Codex also does the picture checks (fix verify, lag before/after).
 | Item | Grade | Kind | Who | Status |
 | --- | ---: | --- | --- | --- |
+| OWNER ANSWER 7 Dec 21:2x (main chat): P17 may leave holiday colliders out of the count (HOL.cols). Rewrite P17 that way (old -> new in the report), then bring back the 3 taken-back fixes r23 B04 (presents solid, friends pushed out), r07 B04 (Santa solid), r44 C03 (Flower Corner lamp blockers only in October). r30 B02 (Pet Show rival names) stays out: it breaks P41, not P17 | 2 | owner OK | hunt loop | OPEN |
 | OWNER 6 Dec 14:46 ("the scuff hunter should have caught these"): every pass must also look for (1) ceilings/surfaces drawn unlit so they glow white at night (MeshBasicMaterial on room ceilings), (2) signs and number plates floating off or askew from their door/wall, (3) stairs that end facing a wall. Main chat fixed the flats/house/vet ones on claude/play-3; hunt: sweep every other interior | 2 | checklist | hunt loop | OPEN |
 | OWNER ANSWER 6 Dec 16:52: Market shelves split into more pieces = YES (the E1/N40 +10% piece limit may be exceeded once for the Market, 10 -> 18; note it old -> new in the report) | - | owner OK | hunt loop | SENT to Codex fix worker batch 14 (only if it still saves a lot after batch 12's clip) |
 | Stamps: the main chat uses 2026120620+ for its branches; the hunt keeps below 20 or goes above the live stamp when it merges | - | process | hunt loop | NOTE |
@@ -302,3 +303,35 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r54 B01 Hair Salon waiting bench: no Sit down | 1 | scuff | hunt loop | DONE 2026120641 (`buildSalon` registers it with `benchReg`: 2 seats) |
 | r54 A01 pizza doorstep lamp shade material never freed | 1 | lag | hunt loop | DONE 2026120641 (`peekRoom` puts `userData.shade` materials in `tex`) |
 | r54 lag: Market Street walk 452k tris (city batch ~453k); bus cabin from the park 444k | 1 | lag | hunt loop | OPEN (town batch cut needs a picture pass) |
+| r55 C01 Pet Show: after your own show today, a friend's later show offers no Just watch (stage says See you next Saturday) | 2 | not working | hunt loop | DONE 2026120705 (`openShow` checks a friend's open show before `showDone`; `psJoinCard` lists no pets once your show is done) |
+| r55 C02 Adopt: a cleared name after a coat change submits the old typed name | 1 | not working | hunt loop | OPEN |
+| r55 B01 farm combine exhaust floats 0.63 m over the body from side/rear | 1 | scuff | hunt loop | OPEN |
+| r55 A01 Designer job: floor lamp shade material not freed on room switch | 1 | lag | hunt loop | OPEN |
+| r56 C01 darts board best score resets after reload | 1 | not working | main chat (darts) | OPEN |
+| r56 A01 Clothes Shop: 293 thumbnail geometries left after first open | 1 | lag | hunt loop | OPEN |
+| r56 B01 Clothes Shop glasses thumbnails cut at the edge | 1 | scuff | hunt loop | OPEN |
+| r57 C01 Bank calls a Market Sell-tab sale "My House" | 1 | not working | hunt loop | DONE 2026120705 (`ACT.fsell1` names it "Sold eggs" / "Sold milk"); claw win shown as "Toy Store" left as is |
+| r57 B01 claw: a slipped capsule stays inside its neighbour | 1 | scuff | hunt loop | OPEN |
+| r57 B02 Duck Dock sign board vanishes from the pier side | 1 | scuff | hunt loop | DONE 2026120706 (a second board on the pier side of the post) |
+| r58 C04 Vet app says "50 a visit" but charges 50 per pet | 2 | not working | hunt loop | DONE 2026120705 (Vet app and sideways header say "50 a pet") |
+| r58 C01 open phone: date widget weather badge stays "Sunny" in snow/rain (sideways iPhone) | 1 | not working | hunt loop | DONE 2026120705 (`phClock` swaps the `.uiwid .uiwx` badge too) |
+| r58 B01 a friend crossing the zebra can show inside a stopped car on the watcher's screen | 2 | scuff | hunt loop | OPEN (cars are per-screen; needs a shared traffic rule, multiplayer: bigger job, max effort) |
+| r58 C02 open phone keeps yesterday's steps after midnight | 1 | not working | hunt loop | DONE (round 59: passes on live 2026120704, no change needed) |
+| r58 C03 Vet waiting benches: no Sit down | 1 | not working | hunt loop | DONE 2026120705 (`buildVet` registers both benches with `benchReg`: 2 seats each) |
+| r58 A01 traffic-light bulbs: 3 new materials per light (extra draws) | 1 | lag | hunt loop | DONE 2026120705 (3 shared bulb materials `TL_BULB`; same colours; bake merges them per chunk). Draw count before/after NOT MEASURED yet (kit running) |
+| r59 A01 magazine pictures leave 179-228 geometries after closing | 2 | lag | hunt loop | DONE 2026120706 (`magThumb` frees the piece and its glow clones after the shot, like `thumb`) |
+| r59 C01 magazine: tapping a sofa colour you already own recolours the other sofa for 10 coins | 2 | not working | hunt loop | DONE 2026120706 (`magOwnC`: that colour's dot shows your piece of that colour) |
+| r59 B01 wall mirror figure keeps the old sweater colour | 1 | scuff | hunt loop | OPEN (the figure is baked into the house shell; needs a shell rebuild after the mirror closes, or its own small mesh: UI-phone part) |
+| r60 C01 third beach shell points to a "Home shop" that no longer exists | 1 | not working | hunt loop | DONE 2026120707 (`pickShell` tip: home magazine 📖 under Storage) |
+| r60 B01 Pet Show stage says "See you next Saturday!" while a friend's show is open | 1 | scuff | hunt loop | DONE 2026120707 (`psTargetLabel` checks `psOpenGather` first, like `openShow`) |
+| r60 B02 fire pole button label cut on iPad and sideways iPhone | 1 | scuff | hunt loop | DONE 2026120707 (label "Pretend fire-pole slide") |
+| r60 lag: Library bookcases (books 12 tris each) | 1 | lag | hunt loop | OPEN (7 Dec: dropping each book's bottom and back faces saved 3.7-5.7k tris but changed the pictures: those faces cast the book shadows; undone) |
+| r61 B01 Pet Show stage prompt cuts "watch" on iPad and sideways iPhone | 1 | scuff | hunt loop | DONE 2026120709 (`psTargetLabel`: "Join or watch the Pet Show") |
+| r61 B02 claw machine says "empty for today" while the tray is full and a friend can play | 1 | scuff | hunt loop | DONE 2026120709 (`clawEmptyNote`/`clawEmpty` name your own 10-prize daily limit) |
+| r61 B03 town pets' bows and party hats black on the Pet Show stage | 1 | scuff | hunt loop | DONE 2026120709 (`psModel` keeps the already-baked outfit parts out of the second bake) |
+| r61 B04 two players at one claw cabinet: a watcher may see the other friend's claw | 1 | multiplayer | hunt loop | OPEN (needs a seat claim at the cabinet like `clawOpen`/`ACT.clawgo`; a new rule, not a one-line fix) |
+| r62 C01 home decorating bar buttons ignore taps (Place/Cancel) | 3 | not working | hunt loop | DONE 2026120710 (`#bar.mgBar{pointer-events:auto}`) |
+| r62 C02 magazine sofa recolour labelled "My House" in the Bank | 1 | scuff | hunt loop | DONE 2026120710 (`UIPH_ACTW` mrecol/mrecolu -> New colour) |
+| r62 B01 My room plan lists only ground-floor furniture when you own a second floor | 1 | scuff | hunt loop / owner | OPEN (`magPlan` shows floor 1 only; showing the floor you stand on or a floor switch is a small design choice) |
+| r63 C01 selling the last My stuff piece jumps to the magazine back cover | 1 | not working | hunt loop | DONE 2026120711 (`sellTap` stays on the last My stuff spread) |
+| r63 B01 sideways iPhone quiz Favourite spot label touches Window | 1 | scuff | hunt loop | OPEN until round 64 re-check (main #108 widened the label column) |

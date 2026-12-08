@@ -454,7 +454,7 @@ function buildCity(){
     for(const s of[-.8,.8])rail(2.35,s,4.2);for(const s of[-1.35,1.35])rail(5.8,s,2.6);rail(7.1,0,2.76,true);for(const s of[-1.075,1.075])rail(4.5,s,.55,true);
     [x,z]=at(7.0,1.2);cyl(st,.045,.05,1.55,'#3d2c5e',x,.1,z,{seg:8,ol:.01});box(st,.24,.06,.24,'#3d2c5e',x,1.62,z,{ol:.01});sph(st,.11,null,x,1.55,z,{mat:GLOW,ol:false,ws:10,hs:8});
     [x,z]=at(7.19,0);const lr=new THREE.Mesh(new THREE.TorusGeometry(.22,.06,8,20),mat('#ff4d4d'));lr.position.set(x,.52,z);lr.rotation.y=RY;st.add(lr);for(let i=0;i<4;i++){const a=i/4*TAU+.4,[x2,z2]=at(7.2,Math.cos(a)*.22);box(st,.07,.07,.13,'#ffffff',x2,.49+Math.sin(a)*.22,z2,{ry:RY,ol:false});}
-    [x,z]=at(-.5,1.15);cyl(st,.05,.05,1.3,WD2,x,0,z,{seg:8,ol:.01});const sg=signPlane('🦆 Duck Dock',1.25,.38,'#ffffff','#3d2c5e');sg.position.set(x-.0566,1.25,z-.0566);sg.rotation.y=Math.PI*1.25;L.g.add(sg);}   /* 8 cm in front of the post */
+    [x,z]=at(-.5,1.15);cyl(st,.05,.05,1.3,WD2,x,0,z,{seg:8,ol:.01});const sg=signPlane('🦆 Duck Dock',1.25,.38,'#ffffff','#3d2c5e');sg.position.set(x-.0566,1.25,z-.0566);sg.rotation.y=Math.PI*1.25;L.g.add(sg);const sb=signPlane('🦆 Duck Dock',1.25,.38,'#ffffff','#3d2c5e');sb.position.set(x+.0566,1.25,z+.0566);sb.rotation.y=Math.PI*.25;L.g.add(sb);}   /* 8 cm in front of the post; (hunt r57 B02) the same board on the pier side, so the post is never bare */
    for(const [dx,dz] of [[-1.5,2],[2,-1],[1,3],[3,1.5]]){disc(st,.4,'#5fbf74',lx+dx,.045,lz+dz,{seg:12});sph(st,.08,'#ff9ec4',lx+dx+.1,.1,lz+dz,{ws:8,hs:6,ol:.01});}
    LAKEW.length=0;for(const [t0,t1,hw] of [[-1.2,4.5,.76],[4.5,7.1,1.3]]){const a=at(t0,0);LAKEW.push({ax:L.ox+a[0],az:L.oz+a[1],ux,uz,len:t1-t0,hw,h0:Math.max(0,-t0)});}
    L.cols.push({lk:1,cx:L.ox+lx,cz:L.oz+lz,cr:7.9,walk:LAKEW});
@@ -637,7 +637,7 @@ function shellsRefresh(){const b=bch(),L=LOC.beach;if(b.d!==S.day){b.d=S.day;b.g
   BEACH.shells.forEach((s,i)=>{const [x,z]=SHELL_SPOTS[idx[i]];s.g.position.set(x,0,z);s.g.rotation.y=r()*TAU;s.t.x=L.ox+x;s.t.z=L.oz+z;s.g.visible=!b.got.includes(i);});}
 function pickShell(i){const b=bch(),s=BEACH.shells[i];if(!s||!s.g.visible)return;b.got.push(i);b.n=(b.n||0)+1;s.g.visible=false;S.coins+=1;SFX.coin();
   for(const r of HOME_ITEMS.values())if(r.it.sh)shelfShow(r.g,b.n);   /* 🐚 your shell shelf at home shows it */
-  if(b.n===3&&![...S.home.items,...S.home.store].some(it=>it.sh))setTimeout(()=>{if(CUR&&CUR.id==='beach')toast('🐚 Tip: a Shell shelf from the 🛍️ Home shop shows your shells at home!',4,1);},3900);
+  if(b.n===3&&![...S.home.items,...S.home.store].some(it=>it.sh))setTimeout(()=>{if(CUR&&CUR.id==='beach')toast('🐚 Tip: a Shell shelf shows your shells at home! Find it in your home magazine 📖 under Storage.',4,1);},3900);
   floatText('🐚',s.t.x,1.1,s.t.z,{h:.5});const left=BEACH.shells.length-b.got.length;
   toast(left?'🐚 A pretty shell! You have '+b.n+' in your collection. +1 🪙':'🐚 You found all of today\'s shells! You have '+b.n+'. More come tomorrow! +1 🪙',3.6);change();}
 function beachIn(){bch().seen=1;toast('🏖️ Welcome to the beach! 🌊 Tennis 🎾 is past the kiosk!',3,1);}
@@ -1926,7 +1926,7 @@ function buildClassrooms(){const glass=toon({color:'#9fd4f2',emissive:new THREE.
 function buildFireStation(){const {L,sh,pr}=room('fire',1500,'#f6dcd6','concrete');
   fireTruck(pr,-2.6,-.9,0);col(L,-3.7,-3.6,-1.5,1.85);
   cyl(pr,.07,.07,3.3,'#e6e6ef',3.8,0,-2.6,{seg:10,ol:.012});const ring=new THREE.Mesh(new THREE.TorusGeometry(.4,.06,6,20),mat('#2e2347'));ring.rotation.x=Math.PI/2;ring.position.set(3.8,3.28,-2.6);pr.add(ring);colC(L,3.8,-2.6,.2);
-  inter(L,{x:3.8,z:-1.8,r:1.6,icon:'🚒',label:'Pretend to slide down the fire pole',act:()=>{SFX.whee();floatText('Wheee! 🚒',L.ox+3.8,1.8,L.oz-2.6,{h:.7});toast('Wheee! A pretend fire-pole slide! 🚒',2.8);qEvent('fire');}});
+  inter(L,{x:3.8,z:-1.8,r:1.6,icon:'🚒',label:'Pretend fire-pole slide',act:()=>{SFX.whee();floatText('Wheee! 🚒',L.ox+3.8,1.8,L.oz-2.6,{h:.7});toast('Wheee! A pretend fire-pole slide! 🚒',2.8);qEvent('fire');}});
   for(let i=0;i<4;i++){const z=-1+i*.75;box(pr,.55,1.9,.6,'#ff6b6b',5.65,0,z);box(pr,.02,.5,.04,'#ffffff',5.36,1.1,z+.12,{ol:false});sph(pr,.2,'#ffd45c',5.65,2.05,z,{s:[1,.6,1.1],ws:10,hs:6,ol:.012});}col(L,5.3,-1.35,6,2.0);
   cyl(pr,.32,.32,.7,'#ff4d4d',5.6,1.2,-3.6,{rz:Math.PI/2,center:true,seg:16});col(L,5.2,-4.0,6,-3.2);
   box(pr,.62,.62,.05,'#d3262f',1.7,2.3,-4.45,{ol:.012});cyl(pr,.07,.07,.2,'#8f6244',1.7,2.3,-4.38,{rx:Math.PI/2,center:true,seg:6,ol:false});sph(pr,.28,'#ffd45c',1.7,2.3,-4.28,{s:[1,1,.6],ws:12,hs:8});inter(L,{x:1.7,z:-3.5,r:1.7,icon:'🔔',label:'Ring the bell',act:()=>{SFX.honk();floatText('🔔',L.ox+1.7,2.6,L.oz-4.1,{h:.6});toast('DING DING DING! 🔔',2.4);}});
@@ -2121,7 +2121,7 @@ function buildVet(){const t=VT,W=11,D=8,H=3.2,L=makeLoc('vet','in',4500,0,[-W/2,
   const put=(g,f,x,z,ry,y)=>{const p=new THREE.Group();p.position.set(x,y||0,z);p.rotation.y=ry||0;g.add(p);f(p,t);return p;},a=fls[0].pr,b=fls[1].pr,Z=UPZ;
   /* the lobby */
   put(a,vetCounter,2.9,-1.2);col(L,1.85,-1.55,3.95,-.85);put(a,vetShelf,2.9,-D/2+.4);put(a,vetShelf,-.4,-D/2+.4);col(L,-1.15,-D/2,3.65,-D/2+.62);
-  put(a,vetBench,-2.6,-3.25);col(L,-3.5,-3.55,-1.7,-2.9);put(a,vetBench,-2.6,2.5,Math.PI);col(L,-3.5,2.2,-1.7,2.8);
+  {const b1=put(a,vetBench,-2.6,-3.25);col(L,-3.5,-3.55,-1.7,-2.9);const b2=put(a,vetBench,-2.6,2.5,Math.PI);col(L,-3.5,2.2,-1.7,2.8);benchReg(L,b1);benchReg(L,b2);}   /* (hunt r58 C03) the waiting benches: 2 seats each, like every bench */
   {const r=new THREE.Mesh(new THREE.CircleGeometry(1.1,30),mat(t.sun));r.rotation.x=-Math.PI/2;r.position.set(.3,.012,.6);a.add(r);pawSign(a,.3,.02,.6,1.4,t.acc).rotation.x=-Math.PI/2;}
   cyl(a,.26,.2,.55,t.sun,4.6,0,3.2,{seg:12,ol:.01});for(let k=0;k<6;k++){const q=k*1.05;sph(a,.26,k%2?'#5fae5c':'#6fc25a',4.6+Math.cos(q)*.22,.92+(k%3)*.1,3.2+Math.sin(q)*.22,{ws:10,hs:8,ol:.012});}colC(L,4.6,3.2,.45);
   pawSign(a,1.25,2.3,-D/2+.19,1.0,t.acc,t.sun);{const s=signPlane('Happy pets',1.4,.5,t.sun,t.deep);s.position.set(-2.6,2.1,-D/2+.21);a.add(s);}

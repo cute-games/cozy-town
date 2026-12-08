@@ -626,7 +626,7 @@ body.shoot #moveBtns,body.shoot #tasks,body.shoot #pad,body.shoot #job,body.shoo
 /* 27 Nov (owner: "texts like these are not needed"): the way-finding pill shows only its turning arrow and ✕, no place name or metres */#navTxt{display:none}#nav{padding:3px 4px 3px 10px}
 
 /* 🗺️ 27 Nov 2026 (owner): no corner map on phones; the 🗺️ chip in the top row opens the big map and is a big easy target (it reaches past the capsule's edge) */
-@media (max-height:500px){#mmWrap{display:none!important}#bFold{min-width:64px;height:52px;margin:-11px -2px -11px 0;font-size:22px}#bFold:active{transform:scale(.92)}}
+@media (max-height:500px){#mmWrap{display:none!important}#bFold{min-width:64px;height:52px;margin:-11px -2px -11px 0;font-size:22px}#stats #bFold{border-left:0;background:linear-gradient(var(--soft),var(--soft)) 0 50%/2px calc(100% - 22px) no-repeat}   /* (hunt 65, B04) the divider stays inside the pill */#bFold:active{transform:scale(.92)}}
 /* 🎵 3 Dec 2026 (owner): the song screen (Dance! → practice or a friend → pick a song and a level) */
 .dnWho .btn{flex:1 1 220px}
 .dnSongNote{margin:4px 0 10px;font-weight:700;font-size:16px}
@@ -2220,7 +2220,7 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 .mgPen{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none;fill:none;stroke:#e0245e;stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke;transform:rotate(-4deg)}
 .mgHeart{flex:0 0 auto;width:44px;height:44px;margin:-8px 0;border:0;background:none;padding:6px;cursor:pointer;touch-action:manipulation}.mgHeart svg{width:100%;height:100%;fill:none;stroke:#e0245e;stroke-width:2.4}.mgHeart.on svg{fill:var(--hot)}
 /* the slim decorating bar at home: one row; with a piece picked it turns lilac and names the piece */
-#bar.mgBar{left:50%;right:auto;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;width:auto;max-width:calc(100vw - 280px);gap:6px;background:rgba(255,250,242,.96);border:3px solid #3d2c5e;border-radius:22px;padding:5px 10px;box-shadow:0 4px 0 #3d2c5e}
+#bar.mgBar{pointer-events:auto;left:50%;right:auto;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;width:auto;max-width:calc(100vw - 280px);gap:6px;background:rgba(255,250,242,.96);border:3px solid #3d2c5e;border-radius:22px;padding:5px 10px;box-shadow:0 4px 0 #3d2c5e}
 .mgbName{flex:0 1 auto;max-width:120px;font:900 15px/1.15 var(--font);color:#3d2c5e;padding:0 6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .mgb{--c:#fff;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px;background:none;border:0;padding:0;font:800 14px/1 var(--font);color:#3d2c5e;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .mgb i{width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:3px solid #3d2c5e;background:var(--c);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #3d2c5e}
@@ -2636,7 +2636,7 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 #card .uiph .uiweek .cd{padding:8px 0 6px;gap:5px;border-width:0}#card .uiph .uiweek .cd.today{box-shadow:inset 0 0 0 2px #3d2c5e}
 #card .uiph .uidd{display:block;width:7px;height:7px;border-radius:50%;background:transparent;min-height:0}#card .uiph .uidd.ev{background:#ffab2e}#card .uiph .cd.today .uidd{background:#3d2c5e}
 #card .uiph .uibk{display:flex;align-items:center;justify-content:space-between;background:var(--uiR);border-radius:14px;padding:8px 12px;margin-bottom:5px}
-#card .uiph .uibk>span{display:flex;flex-direction:column}#card .uiph .uibk small{font-size:12px;color:var(--uiM)}#card .uiph .uibk .in{color:#1f9e5a}#card .uiph .uibk .out{color:#d0344e}
+#card .uiph .uibk>span{display:flex;flex-direction:column}#card .uiph .uibk small{font-size:12px;color:var(--uiM)}#card .uiph .uibk .in{color:#167a45}#card .uiph .uibk .out{color:#d0344e}
 #card .uiph .uijob{background:var(--uiR);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
 #card .uiph .uijob.none{background:transparent;align-items:stretch;padding-top:40px}
 #card .uiph .uijob-t{display:flex;align-items:center;gap:10px;font-size:18px}#card .uiph .uijob-i{font-size:30px}
@@ -3223,6 +3223,7 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 
 #card .uiph .uist{background:#1f9d55!important}#card .uiph .uist.sick{background:#d93654!important}#card .uiph .uistw{color:#178048}#card .uiph .uistw.sick{color:#c22a48}
 :root[data-theme="dark"] #card .uiph .uistw{color:#5fe39a}:root[data-theme="dark"] #card .uiph .uistw.sick{color:#ff8aa0}
+:root[data-theme="dark"] #card .uiph .uibk .in{color:#5fe39a}:root[data-theme="dark"] #card .uiph .uibk .out{color:#ff8aa0}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uiph .uibk .in{color:#5fe39a}:root:not([data-theme="light"]) #card .uiph .uibk .out{color:#ff8aa0}}   /* (hunt 64, B01) Bank in and out readable in dark mode */
 #card .uiph .uipetr .uichip:not(.on){background:#f6c3cf;color:#8f1630}#card .uiph .uipetr .uichip.on{background:#b6ebd0;color:#145c3a}
 #card .uiph.uimap .place[aria-pressed="true"],#card .uiph.uimap .place.on{box-shadow:inset 0 0 0 2px #7a4fd6!important;background:rgba(122,79,214,.18)!important;color:var(--uiT)!important}
 /* a real object (round 18): a soft shadow under the phone and a short rise when it opens */

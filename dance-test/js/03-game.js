@@ -111,7 +111,8 @@ function safeSpot(loc){const L=LOC[loc];if(!L||loc==='studio')return null;const 
 function saveJSON(){snap();const R=BUS.ride,f=R&&R.fare&&P.sit&&P.sit.bus?R.fare:0;
   const hp=DECO.placing&&DX()===HOMEX?Object.assign({},DECO.placing):null;if(hp){delete hp.f;delete hp._from;}   /* (hunt 2, C01) a thing held in the placing preview at home is saved in 📦 My stuff, so a reload never loses it */
   const cp=DECO.placing&&DECO.placing._from&&DX()===CLX?Object.assign({},DECO.placing,DECO.placing._from):null,cL=cp?dsItems():null;if(cp){delete cp._from;delete cp.mv;}   /* (hunt 9, C01) a client piece held during Move is saved where it stood */
-  if(!f&&!hp&&!cp)return JSON.stringify(S);S.coins+=f;if(hp)S.home.store.push(hp);if(cp)cL.push(cp);try{return JSON.stringify(S);}finally{S.coins-=f;if(hp)S.home.store.pop();if(cp)cL.pop();}}
+  if(!f&&!hp&&!cp)return JSON.stringify(S);S.coins+=f;const bL=f&&Array.isArray(S.bank)?S.bank:null;if(bL)bL.push({v:f,d:S.day,h:+S.time.toFixed(2),w:BUS_OFF.label});   /* (hunt 64, C01) the Bank's list gets the fare back too, like Get off (hunt 65, B02: with Get off's label) */
+  if(hp)S.home.store.push(hp);if(cp)cL.push(cp);try{return JSON.stringify(S);}finally{S.coins-=f;if(bL)bL.pop();if(hp)S.home.store.pop();if(cp)cL.pop();}}
 function saveLocal(){if(!S||!PLAYING||SAVEOFF)return;try{localStorage.setItem(LS,saveJSON());}catch(e){}}
 const CSAVE={ref:null,pending:true,remote:null,dirty:false,writing:false,tm:0};
 async function cloudInit(){
@@ -871,7 +872,7 @@ Object.assign(GEAR_PLAY,{monkey:[{m:'monkey.climb',a:[-1.05,0,0],b:[-.9,1.6,0],t
   snake:[{m:'pet.walk',a:[0,0,.75],b:[0,.42,0],t:.8},{m:'snake.basket',a:[0,.42,0],t:8,f:[0,1],ng:1},{m:'pet.walk',a:[0,.42,0],b:[0,0,.75],t:.8}]});
 const GPV=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
 const gearPet=q=>PET_ACTORS.find(p=>p.gp&&p.gp.q===q),gearNm=id=>GEAR[id].n.replace(/ \(style 2\)/,'').toLowerCase();
-function gearLabel(k){const q=YARD.gear[k];if(!q)return'';const p=gearPet(q);return p?`${p.d.name} is playing on the ${gearNm(q.id)}!`:`${GEAR[q.id].i} Playtime on the ${gearNm(q.id)}!`;}
+function gearLabel(k){const q=YARD.gear[k];if(!q)return'';const p=gearPet(q);const nm=[...p?.d.name||''];return p?`${nm.length>10?nm.slice(0,9).join('')+'…':nm.join('')} is playing! ${GEAR[q.id].i}`:`${GEAR[q.id].i} Playtime!`;}   /* (hunt 65, B03) short, so it fits the action pill on iPad and phone (the long gear names were cut off); r66 B01: a long pet name is shortened so "is playing!" shows */
 function gearUse(k){const q=YARD.gear[k];if(!q||!q.o)return;const G=GEAR[q.id];if(gearPet(q)){SFX.pop();return;}
   const w=q.o.getWorldPosition(GPV[0]),all=PET_ACTORS.filter(p=>p.loc==='city'&&p.g.visible&&!p.gp&&G.k.includes(petKind(p.d))&&(!p.d.stay||petAtHome(p.d)));
   all.sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z));const e=all.find(p=>!p.d.sick);
@@ -933,7 +934,7 @@ if(!b)return;const now=gameMs();
   if(!b.rm&&now>=msAt(b.d,b.h)-(msAt(b.d,b.h)-msAt(b.d,b.h-1))){b.rm=1;change();const nm=S.pets.filter(d=>b.ids.includes(d.id)).map(d=>d.name).join(', ')||'your pets';
     if(PLAYING)showNote('🩺 Vet time soon!',`Bring ${nm} to the vet station between ${clockStr(b.h)} and ${clockStr(b.h+2)}. Dr. Rūta will see you!`,false,'🩺');}}
 function vetPhone(){const sick=vetSick(),b=S.vet&&S.vet.bk;   /* (UI PHONE, 6 Dec: chips, the pets as rows, no hint lines) */
-  let h=`<div class="uivinfo2"><span>${uiphSvg(UIPH_G.clock)}${clockStr(VET.open)}–${clockStr(VET.close)}</span><span><span class="uicoin"></span>${VET.price} a visit</span></div>`
+  let h=`<div class="uivinfo2"><span>${uiphSvg(UIPH_G.clock)}${clockStr(VET.open)}–${clockStr(VET.close)}</span><span><span class="uicoin"></span>${VET.price} a pet</span></div>`
     +S.pets.map(d=>`<div class="uirow uipet${d.sick?' uisickr':''}" data-pet="${esc(String(d.id||''))}">${uiphPetAv(d,1)}<span class="uirow-t"><b>${esc(d.name)}</b><small><span class="uist${d.sick?' sick':''}" aria-label="${d.sick?'Sick':'Well'}">${d.sick?'!':'✓'}</span><span class="uistw${d.sick?' sick':''}">${d.sick?'Sick':'Healthy'}</span></small></span>${d.sick&&!b&&!VX?'<button class="btn mint uivbk" data-a="uivbk">Book</button>':''}</div>`).join('');
   return h+vetTail();}
 /* the booked time, or the times to book while a pet is sick (the sideways phone shows it next to the pet) */
@@ -2037,7 +2038,8 @@ function mpPetsBuild(a,pt){mpPetsDrop(a);if(!Array.isArray(pt))return;const L=[]
   for(const x of pt.slice(0,3)){if(!Array.isArray(x)||!mpOwn(PET_TYPES,x[0]))continue;const T=PET_TYPES[x[0]];
     const kind=typeof x[4]==='string'&&mpOwn(PET_TYPES,x[4])&&PET_TYPES[x[4]].base===x[0]?x[4]:x[0];   /* 🐾 a friend's breed or new animal (night 3, job 14) */
     const d={type:x[0],kind,col:HEX.test(x[1])?x[1]:T.cols[0],outfit:{}};if(typeof x[3]==='string')for(const k of x[3].split('.').slice(0,4))if(mpOwn(ACCS,k))d.outfit[ACCS[k].s]=k;
-    const m=makePet(kind,d.col);addOutfit(m,d);const keep=[...m.legs,m.tail,m.head].filter(Boolean);for(const g of keep)g.userData.keep=1;bake(m.b,false);for(const g of keep)bake(g,false);   /* few draw calls: only the legs and tail move */
+    const m=makePet(kind,d.col);addOutfit(m,d);for(const sl in m.outfit)for(const g of m.outfit[sl].parts)g.userData.keep=1;   /* hunt r66 B02: hat/bow are baked already (as psModel, r61 B03) */
+    const keep=[...m.legs,m.tail,m.head].filter(Boolean);for(const g of keep)g.userData.keep=1;bake(m.b,false);for(const g of keep)bake(g,false);   /* few draw calls: only the legs and tail move */
     const nm=(typeof x[2]==='string'?x[2]:'').replace(/[^\p{L}\p{N} _.'-]/gu,'').trim().slice(0,14),tg=label(nm&&!bdBad(nm)?nm:T.name,.24);   /* a name that isn't kind shows as just "puppy" */
     tg.position.y=petTagY(kind);m.root.add(tg);m.root.visible=false;scene.add(m.root);
     const q={m,g:m.root,tag:tg,x:a.x,z:a.z,face:0,mv:false,spd:1,i:pt.indexOf(x),wn:String(x[2]||''),kind,col:d.col,of:typeof x[3]==='string'?x[3]:'',nm:nm&&!bdBad(nm)?nm:T.name,wk:0,sm:null,sm0:0,look:'',h:null,cp:1};
@@ -2850,7 +2852,8 @@ function sellTap(it,from){if(!it)return;const n=sellPrice(it);if(!n)return;
     const expire=()=>{if(from!=='room')SELL.magT=0;if(SELL.u!==it.u||SELL.t!==t)return;SELL.u=null;from==='room'?renderBar():(UI.open&&$('card').classList.contains('magCard')&&renderCatalog());};
     const timer=setTimeout(expire,3100);if(from!=='room')SELL.magT=timer;from==='room'?renderBar():renderCatalog();return;}
   SELL.u=null;if(from==='room'){const X=DX();if(X!==HOMEX)return;const L=X.list();const i=L.indexOf(it);if(i<0)return;L.splice(i,1);X.rm(it.u);selMark(null);}
-  else{const i=S.home.store.indexOf(it);if(i<0)return;S.home.store.splice(i,1);}
+  else{const i=S.home.store.indexOf(it);if(i<0)return;const pm=magPages().P,wm=CAT.pg!=null&&[pm[2*CAT.pg],pm[2*CAT.pg+1]].some(q=>q&&q.k==='mine');S.home.store.splice(i,1);
+    if(wm){const P=magPages().P;let l=-1;P.forEach((q,j)=>{if(q.k==='mine')l=j;});if(l>=0&&2*CAT.pg>l)CAT.pg=l>>1;}}   /* hunt r63 C01: selling the last piece on the last My stuff spread stays in My stuff, not the back cover */
   S.coins+=n;SFX.coin();floatText('+'+n+' 🪙',P.x-Math.sin(P.yaw)*1.5,1.6,P.z-Math.cos(P.yaw)*1.5,{h:.6});change();from==='room'?renderBar():renderCatalog();}
 /* 🎨 recolour (26 Nov, owner): you pick a colour when buying; later any thing with colours can get a new one for 10 coins, from 📦 My stuff or straight from the room */
 const RECOL_P=10;const canRecol=it=>{const F=FURN[furnOf(it)];return!!(F&&F.cols&&F.cols.length>1&&!it.sh);};

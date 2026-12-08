@@ -216,7 +216,7 @@ function trSpot(k,id){const key=COZY_MOVES.TRICK_KIND(k)+'.'+id;if(TRX[key])retu
 function trGear(sp){if(!sp.G||!TR_GEAR[sp.G.id])return null;const id=TR_GEAR[sp.G.id],G=sp.G,o=new THREE.Group(),g=new THREE.Group();GEAR_B[id](g);g.scale.setScalar(G.scale||1);
   g.position.set(G.x||0,G.y||0,G.z||0);g.rotation.y=G.rotY||0;o.add(g);o.position.set(sp.x,sp.y,sp.z);o.rotation.y=sp.ry;o.userData.m=g;scene.add(o);return o;}
 function trGearOff(o){if(!o)return;scene.remove(o);o.traverse(q=>{if(q.isMesh)q.geometry.dispose();});}
-function psTargetLabel(){if(!S)return'🏆 Pet Show';if(!isShowDay())return'🏆 Pet Show is on Saturday';if(showDone())return'🏆 See you next Saturday!';if(S.time<PS_ON)return`🏆 Pet Show starts at ${PS_ON}:00`;if(S.time>=PS_OFF)return'🏆 Pet Show is over for today';return'🏆 Enter the Pet Show!';}
+function psTargetLabel(){if(!S)return'🏆 Pet Show';if(!isShowDay())return'🏆 Pet Show is on Saturday';if(psOpenGather())return'🏆 Join or watch the Pet Show';   /* hunt r60 B01: the stage text agrees with openShow (r61 B01: short enough for iPad and phone) */if(showDone())return'🏆 See you next Saturday!';if(S.time<PS_ON)return`🏆 Pet Show starts at ${PS_ON}:00`;if(S.time>=PS_OFF)return'🏆 Pet Show is over for today';return'🏆 Enter the Pet Show!';}
 function psScore(d){return{style:petStyle(d),happy:clamp(Math.round(d.happy/20),1,5)};}
 function psScore10(d,pts){return{style:petStyle(d)*2,trick:PS_TR[clamp(pts|0,0,6)],happy:Math.min(10,clamp(Math.ceil(d.happy/10),1,10)+(petRib()?1:0))};}   /* 💚 the healthy-week ribbon: one more point from Granny Daisy */
 const psSec=()=>gameMs()/1000;
@@ -241,7 +241,8 @@ function psRivals(){const r=seeded(S.day*53+7),pk=a=>a[Math.floor(r()*a.length)]
 const psRot=i=>Math.PI/2+(i===0?-.35:i===3?.35:0);
 function psRefresh(){if(CUT&&CUT.show){PSX.dirty=true;return;}PSX.dirty=false;for(const r of PSX.rivals){scene.remove(r.m.root);mpFreeAv(r.m.root);}PSX.rivals=[];if(!S)return;PSX.rv=psRivals();
   PSX.rv.forEach((R,i)=>{const r=psModel(R);PSX.rivals.push(r);psHome(r,i);});}
-function psModel(R){const m=makePet(R.type,R.col);addOutfit(m,{outfit:Object.assign({},R.outfit)});const joints=[...m.legs,m.head,m.tail,...(m.segs||[])].filter(Boolean);for(const g of joints)g.userData.keep=1;bake(m.b,true);for(const g of joints)bake(g,true);m.root.visible=false;scene.add(m.root);
+function psModel(R){const m=makePet(R.type,R.col);addOutfit(m,{outfit:Object.assign({},R.outfit)});for(const sl in m.outfit)for(const g of m.outfit[sl].parts)g.userData.keep=1;   /* hunt r61 B03: the bow and hat are baked already (a second bake lost their colours) */
+  const joints=[...m.legs,m.head,m.tail,...(m.segs||[])].filter(Boolean);for(const g of joints)g.userData.keep=1;bake(m.b,true);for(const g of joints)bake(g,true);m.root.visible=false;scene.add(m.root);
   const tg=label(R.name,.2);tg.position.y=petTagY(R.type);m.root.add(tg);return{R,m,tg,busy:false};}
 function psHome(r,i){const pd=PS.pad[i],m=r.m;m.root.position.set(pd[0],PS.top+.03,pd[1]);m.root.rotation.set(0,psRot(i),0);m.b.rotation.set(0,0,0);m.b.position.set(0,0,0);if(m.head)m.head.rotation.x=0;if(m.legs[0])m.legs[0].rotation.x=0;r.busy=false;}
 function psDay(){psRefresh();if(S&&isShowDay())setTimeout(()=>{if(S&&PLAYING&&psLeft())toast(`🏆 It's Pet Show day! The show is in the park from ${clockStr(PS_ON)} to ${clockStr(PS_OFF)}. Dress up your pet!`,4.6);},4800);}
@@ -264,10 +265,10 @@ function psCardsDown(){for(const j of PSX.judges){j.up=0;j.card.visible=false;ps
 function psMine(){return S.pets.filter(d=>!d.stay&&PET_TYPES[d.type]).slice(0,3).map(d=>PET_ACTORS.find(p=>p.d===d)).filter(p=>p&&p.loc==='city'&&Math.hypot(p.x-P.x,p.z-P.z)<18);}
 function openShow(){if(!S)return;
   if(!isShowDay()){const n=daysToShow();SFX.talk();toast(`🏆 The Pet Show is every Saturday! Today is ${wdName()}, so it's in ${n} day${n>1?'s':''}. Get your pet ready!`,4.8);return;}
+  {const g=psOpenGather();if(g){psJoinCard(g);return;}}   /* a friend's show is open: join it or just watch, with or without a pet here (hunt r44 C02); also after your own show today (hunt r55 C01) */
   if(showDone()){toast(`🏆 You already did today's show! Come back next Saturday.`,4);return;}
   if(S.time<PS_ON){SFX.talk();toast(`🏆 The Pet Show starts at ${PS_ON}:00! The judges are on their way. Dress up your pet! 🎀`,4.6);return;}
   if(S.time>=PS_OFF){SFX.talk();toast(`🏆 Today's Pet Show is over (${clockStr(PS_ON)} to ${clockStr(PS_OFF)}). The next one is next Saturday!`,4.6);return;}
-  {const g=psOpenGather();if(g){psJoinCard(g);return;}}   /* a friend's show is open: join it or just watch, with or without a pet here (hunt r44 C02) */
   if(!S.pets.length){SFX.no();toast('You need a pet for the Pet Show! Adopt one at the 🐾 Pet Shop.',4);return;}
   const near=PET_ACTORS.filter(p=>p.loc==='city'&&Math.hypot(p.x-P.x,p.z-P.z)<18),here=near.filter(p=>!p.d.sick);   /* 🩺 no Pet Show while sick (stage 2) */
   if(!here.length){SFX.no();toast(near.length?`🩺 ${near[0].d.name} doesn't feel well. Get well at the vet first!`:'Bring a pet to the park! Tip: ⚙️ Settings → 🐾 Bring my pets to me',4.8);return;}
@@ -294,7 +295,7 @@ function psOpenGather(){if(!MP.peers||PSM.g||CUT)return null;const now=psSec();l
 function psStampMine(st){const g=PSM.g;if(!g){st.ps=null;return;}const d=g.p&&g.p.d;st.ps=d?[g.t0,g.jt,g.pi,g.sc.style,g.sc.happy,trKnown(d),g.gr||'']:[g.t0,g.jt,-1];}
 function psExtra(a,pr){const s=pr.ps;a.ps=Array.isArray(s)&&s.length>=3&&s.slice(0,3).every(Number.isFinite)&&s.length<=7?s.map((v,i)=>i===6?String(v||'').replace(/[^012]/g,'').slice(0,3):v):null;}
 function psHost(p){const t=Math.round(psSec());PSM.g={t0:t,jt:t,p,pi:psMine().indexOf(p),sc:psScore10(p.d,0),gr:''};if(PSM.g.pi<0){PSM.g=null;psStart(p);return;}SFX.yay();psWaitCard();}
-function psJoinCard(g){const sec=Math.max(0,Math.ceil(g.t0+PS_JOIN-psSec())),mine=psMine();PSM.card=g.t0;
+function psJoinCard(g){const sec=Math.max(0,Math.ceil(g.t0+PS_JOIN-psSec())),mine=showDone()?[]:psMine();PSM.card=g.t0;
   openPanel(`<div class="hd"><h2>🏆 ${esc(g.host.nm||'A friend')} entered the Pet Show!</h2><span class="psn">⏱️ <b id="psCnt">${sec}</b> s</span></div>
     <p class="note">Join with a pet that follows you, or just watch. The show starts when the time is up.</p>
     <div class="row">${mine.map((p,i)=>`<button class="btn ${p.d.sick?'white':'butter'}" data-a="psjoin:${i}"${p.d.sick?' disabled':''}>${PET_TYPES[petKind(p.d)].icon} ${esc(p.d.name)}${p.d.sick?' 🩺':''}</button>`).join('')}
@@ -690,8 +691,8 @@ function clawCut(dt){const C=CUT,K=C.K,L=LOC.toys,t=(C.t+=dt),u=t-C.st,sm=k=>k*k
   clawPose(K);}
 /* 🪙 economy rebalance (30 Oct): at most 10 prizes a game day; a level prize gives the level, no coins */
 const CLAW_DAY=10,clawToday=()=>S.clawDay&&S.clawDay[0]===S.day?S.clawDay[1]:0;
-const clawEmptyNote='<p class="note">🧸 The claw machine is empty for today! New prizes tomorrow.</p>';
-function clawEmpty(){if(clawToday()<CLAW_DAY)return false;SFX.no();toast('🧸 Mr. Toby: “The claw machine is empty for today! New prizes tomorrow.”',3.8);return true;}
+const clawEmptyNote='<p class="note">🧸 You won 10 prizes today, that\'s your lot! Come back tomorrow.</p>';   /* hunt r61 B02: your own daily limit, not an empty machine */
+function clawEmpty(){if(clawToday()<CLAW_DAY)return false;SFX.no();toast('🧸 Mr. Toby: “10 prizes today, that\'s your lot! Come back tomorrow.”',3.8);return true;}
 function clawSkill(){const ks=Object.keys(SKILLS).filter(k=>sk(k).lv<MAXLV);return ks.length?pick(ks):null;}
 function clawPrize(cap){const out={};
   if(cap.gold){const id=pick(GOLD_FURN);S.home.store.push({u:uid(),t:id,c:null,x:0,z:0,r:0});out.gold=1;out.furn=id;const k=clawSkill();if(k){bumpLevel(k,1,true);out.sk=k;}else{S.coins+=100;out.coins=100;}}

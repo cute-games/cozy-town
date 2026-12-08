@@ -903,7 +903,8 @@ function fence(g,x1,z1,x2,z2,L,c='#ffffff'){const len=Math.hypot(x2-x1,z2-z1),n=
   if(L)col(L,Math.min(x1,x2)-.08,Math.min(z1,z2)-.08,Math.max(x1,x2)+.08,Math.max(z1,z2)+.08);}
 function flowerBed(g,x,z,w,d){box(g,w,.22,d,'#9b6b4a',x,0,z,{ol:.02,snow:SNOW_CROWN});const r=seeded(Math.round(x*7+z*13));const n=Math.round(w*d*5),Q=[];for(let i=0;i<n;i++){const fx=x-w/2+.15+r()*(w-.3),fz=z-d/2+.15+r()*(d-.3);if(Q.some(q=>Math.hypot(q[0]-fx,q[1]-fz)<.2))continue;Q.push([fx,fz]);   /* no two flowers inside each other (run 4, job 6) */cyl(g,.015,.015,.2,'#4fae5c',fx,.22,fz,{seg:4,ol:false});sph(g,.08,['#ff7aa8','#ffd45c','#ffffff','#b79cff','#ff8a6b'][(r()*5)|0],fx,.46,fz,{ws:8,hs:6,ol:.015});}}
 function trafficLight(g,x,z,ry){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);cyl(p,.07,.08,3,'#5a5f8c',0,0,0,{seg:8});box(p,.36,.95,.3,'#3d3550',0,2.55,0);
-  sph(p,.11,null,0,3.28,.14,{mat:new THREE.MeshBasicMaterial({color:'#7a3b48'}),ol:false});sph(p,.11,null,0,2.98,.14,{mat:new THREE.MeshBasicMaterial({color:'#7a6a3b'}),ol:false});sph(p,.11,null,0,2.68,.14,{mat:new THREE.MeshBasicMaterial({color:'#5dff9c'}),ol:false});}
+  const M=TL_BULB||(TL_BULB=['#7a3b48','#7a6a3b','#5dff9c'].map(c=>new THREE.MeshBasicMaterial({color:c})));sph(p,.11,null,0,3.28,.14,{mat:M[0],ol:false});sph(p,.11,null,0,2.98,.14,{mat:M[1],ol:false});sph(p,.11,null,0,2.68,.14,{mat:M[2],ol:false});}
+var TL_BULB=null;   /* (hunt r58 A01) the bulbs share 3 materials, so a town chunk bakes them into one draw each (same colours, same look) */
 function mailbox(g,x,z,ry){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);box(p,.1,1,.1,'#9b6b4a',0,0,0);box(p,.34,.3,.5,'#7cc8ff',0,1,0);cyl(p,.17,.17,.5,'#7cc8ff',0,1.3,0,{rx:Math.PI/2,center:true,seg:14,snow:SNOW_DUST});box(p,.04,.3,.1,'#ff6b6b',.2,1.15,.1,{ol:.015});}
 
 /* ---- building parts ---- */
