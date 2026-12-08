@@ -1135,9 +1135,9 @@ function buildCourt(L,st){const X=TCX,Z=TCZ,FX=12.5,FZ=6.5,GX1=X-11.3,GX2=X-8.7;
   tnBuildFx(L);
   TN.tg={icon:'🎾',label:()=>tnReach()?'Hit it now!':'Swing the racket',act:tnSwing};}
 const TN_LEVELS={
-  easy:{label:'Easy',arc:3.4,spread:.55,speed:3.0,reach:2.1,fault:.34},
-  medium:{label:'Medium',arc:2.9,spread:1.15,speed:4.2,reach:1.75,fault:.18},
-  hard:{label:'Hard',arc:2.4,spread:2.0,speed:5.4,reach:1.5,fault:.07}
+  easy:{label:'Easy',arc:3.4,spread:.55,speed:3.0,reach:2.1,front:2.3,back:.9,buffer:.42,fault:.34},
+  medium:{label:'Medium',arc:2.9,spread:2.25,speed:4.2,reach:1.75,front:1.9,back:.8,buffer:.29,fault:.18},
+  hard:{label:'Hard',arc:2.4,spread:3.05,speed:5.4,reach:1.5,front:1.4,back:.6,buffer:.19,fault:.07}
 };
 function coachTalk(){
   if(TN.on)return;
@@ -1222,7 +1222,7 @@ function tnStop(why){if(!TN.on)return;TN.on=false;TN.st='';TN.b=null;tnShow(fals
       <div class="row"><button class="btn mint" data-a="tnGo:${TN.levelId}">🎾 Play again</button><button class="btn white" data-a="close">Bye bye!</button></div>`,{bottom:true});
   }
 }
-function tnSwing(){if(!TN.on||TN.sw>0)return;TN.sw=.42;TN.fs=0;SFX.swish();}
+function tnSwing(){if(!TN.on||TN.sw>0)return;TN.sw=TN.friend?.42:TN.level.buffer;TN.fs=0;SFX.swish();}
 /* a ball flight from (x0,y0,z0) that lands at (x1,z1) after flying up to height H */
 function tnLaunch(x0,y0,z0,x1,z1,H){H=Math.max(H,y0+.3);const vy=Math.sqrt(2*TGV*(H-y0)),T=vy/TGV+Math.sqrt(2*(H-TBR)/TGV);
   TN.b={x0,y0,z0,x:x0,y:y0,z:z0,vx:(x1-x0)/T,vy,vz:(z1-z0)/T,t:0,tl:T,bn:0};}
@@ -1230,11 +1230,15 @@ function tnBall(dt){const b=TN.b;if(!b)return;b.t+=dt;
   while(b.t>=b.tl){const t=b.tl,vy=(TGV*t-b.vy)*.62;b.x0+=b.vx*t;b.z0+=b.vz*t;b.y0=TBR;b.vx*=.8;b.vz*=.8;b.t-=t;b.bn++;
     if(vy<.4){b.vy=0;b.tl=1e9;}else{b.vy=vy;b.tl=2*vy/TGV;TN.sq=.12;if(CUR.id==='beach')SFX.bounce();}}
   const t=b.t;b.x=b.x0+b.vx*t;b.y=Math.max(TBR,b.y0+b.vy*t-.5*TGV*t*t);b.z=b.z0+b.vz*t;}
-/* the coach hits the ball to you: it bounces a few steps in front of you (gentle, a bit wider and faster as the rally grows) */
+/* Sunny bounces it a few steps ahead, aiming away from the player on higher levels. */
 function tnToYou(x0,y0,z0){
   const level=TN.level,q=mfRand(TN.seed,...TN.score,TN.n,'serve');
-  const lu=clamp(tnU(P.x)+3,-THL+1,-2),lv=clamp(tnV(P.z)+(q*2-1)*level.spread,-THW+.5,THW-.5);
-  const [x1,z1]=tnW(lu,lv);
+  const u=tnU(P.x),v=tnV(P.z),lu=clamp(u+3,-THL+1,-2);
+  const open=Math.abs(v)<.2?(q<.5?-1:1):-Math.sign(v);
+  const target=TN.levelId==='easy'?v+(q*2-1)*level.spread:open*level.spread;
+  // Aim for the lane at racket height, accounting for travel after the bounce.
+  const lv=lerp(tnV(z0),target,(lu-tnU(x0))/(u-tnU(x0)));
+  const [x1,z1]=tnW(lu,clamp(lv,-THW+.5,THW-.5));
   tnLaunch(x0,y0,z0,x1,z1,level.arc);TN.st='toP';TN.C.sw=.4;SFX.hit();
 }
 function tnReach(){
@@ -1243,7 +1247,7 @@ function tnReach(){
     return !!m&&m.w<5&&m.e<5&&m.to===TF.side&&TF.hit?.n!==m.n&&
       Math.abs(realMs()-m.at-TF_CONTACT)<=TF_WINDOW&&Math.abs(tnU(P.x)-tfX(m,(realMs()-m.at)/TF_FLIGHT))<=2.8&&Math.abs(tnV(P.z)-m.z)<=1.65;
   }
-  const b=TN.b;if(!TN.on||!b||TN.st!=='toP')return false;const du=b.x-P.x;return tnU(b.x)<0&&du>-.9&&du<2.3&&Math.abs(b.z-P.z)<TN.level.reach&&b.y<2.6;}
+  const b=TN.b;if(!TN.on||!b||TN.st!=='toP')return false;const du=b.x-P.x;return tnU(b.x)<0&&du>-TN.level.back&&du<TN.level.front&&Math.abs(b.z-P.z)<TN.level.reach&&b.y<2.6;}
 function tnHit(){const b=TN.b,du=b.x-P.x,q=clamp(1-Math.abs(du-.8)/1.6-Math.abs(b.z-P.z)/2.4,0,1),great=q>.5,x=b.x,y=b.y,z=b.z;
   TN.n++;TN.sw=0;TN.fs=.36;TN.sq=.12;SFX.hit();const q2=mfRand(TN.seed,...TN.score,TN.n,'return');const [x1,z1]=tnW(5.8+q2,tnAimZ());tnLaunch(x,Math.max(y,.8),z,x1,z1,great?2.5:3);TN.st='toC';
   /* the coach runs to where the ball will be just after its bounce */
@@ -1597,7 +1601,7 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   const pu=tnU(P.x),pv=tnV(P.z);if(pu<-12.5||pu>.3||Math.abs(pv)>THW+1.3){tnStop('off');return;}
   /* a gentle helper: if you stand still, you slide over to the ball and look at it */
   const K=IN.keys,inp=(IN.joy.id!==null&&Math.hypot(IN.joy.x,IN.joy.y)>.15)||K.KeyW||K.KeyA||K.KeyS||K.KeyD||K.ArrowUp||K.ArrowDown;
-  if(TN.st==='toP'&&b&&b.vx<-.5&&!inp){const zp=b.z+b.vz*(P.x-b.x)/b.vx,e=zp-P.z;if(Math.abs(e)>.15)[P.x,P.z]=collideXZ(P.x,P.z+Math.sign(e)*Math.min(Math.abs(e),1.9*dt),.3,CUR,solids());}
+  if(TN.levelId==='easy'&&TN.st==='toP'&&b&&b.vx<-.5&&!inp){const zp=b.z+b.vz*(P.x-b.x)/b.vx,e=zp-P.z;if(Math.abs(e)>.15)[P.x,P.z]=collideXZ(P.x,P.z+Math.sign(e)*Math.min(Math.abs(e),1.9*dt),.3,CUR,solids());}
   if((TN.st==='toP'||TN.st==='wait')&&IN.look.id===null&&!K.ArrowLeft&&!K.ArrowRight){const fx=b?b.x:C.x,fz=b?b.z:C.z;if(fx-P.x>3)P.yaw=angLerp(P.yaw,Math.atan2(-(fx-P.x),-(fz-P.z)),Math.min(1,dt*1.6));if(Math.abs(P.pitch+.06)>.35)P.pitch=lerp(P.pitch,-.06,Math.min(1,dt*2));}
   tnBall(dt);
   if(TN.st==='wait'){TN.cx=L.ox+TCX+THL+.7;TN.cz=L.oz+TCZ+clamp(pv*.4,-2,2);TN.t-=dt;if(TN.t<=0){TN.fb=0;tnToYou(C.x-.3,1.0,C.z+.35);}}
