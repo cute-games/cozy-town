@@ -1097,7 +1097,8 @@ function buildCourt(L,st){const X=TCX,Z=TCZ,FX=12.5,FZ=6.5,GX1=X-11.3,GX2=X-8.7;
   ln(10,.08,X,Z);
   /* the net between two posts */
   for(const s of[-1,1]){cyl(st,.06,.06,1.02,'#3d4a7a',X,0,Z+s*4.65,{seg:8,ol:.015});sph(st,.075,'#3d4a7a',X,1.04,Z+s*4.65,{ws:8,hs:6,ol:.012});colC(L,X,Z+s*4.65,.14);}
-  box(st,.05,.07,9.3,'#ffffff',X,.85,Z,{ol:.01});box(st,.05,.85,.07,'#ffffff',X,0,Z,{ol:false});
+  box(st,.05,.07,9.3,'#ffffff',X,.86,Z,{ol:.01});box(st,.025,.025,9.3,'#7cc8ff',X,.15,Z,{ol:false});
+  box(st,.05,.86,.075,'#fff2dc',X,0,Z,{ol:false});
   {const t=tnTex(32,x=>{x.lineWidth=3;x.strokeRect(0,0,32,32);});t.repeat.set(78,7);
    const n=new THREE.Mesh(new THREE.PlaneGeometry(9.3,.82),new THREE.MeshBasicMaterial({color:'#2e2347',map:t,transparent:true,side:THREE.DoubleSide,depthWrite:false}));n.rotation.y=Math.PI/2;n.position.set(X,.46,Z);n.userData.keep=1;L.g.add(n);}
   col(L,X-.07,Z-4.7,X+.07,Z+4.7);
@@ -1131,6 +1132,7 @@ function buildCourt(L,st){const X=TCX,Z=TCZ,FX=12.5,FZ=6.5,GX1=X-11.3,GX2=X-8.7;
   /* the ball (with a white seam) and its soft shadow */
   {const g=new THREE.Group();sph(g,TBR,'#d8f03c',0,0,0,{ws:12,hs:8,ol:.012});const s=new THREE.Mesh(new THREE.TorusGeometry(TBR+.003,.009,4,18),mat('#ffffff'));s.rotation.x=.6;g.add(s);bake(g,false);g.visible=false;L.g.add(g);TN.ball=g;
    const sh=new THREE.Mesh(new THREE.CircleGeometry(.13,14),new THREE.MeshBasicMaterial({color:'#2e2347',transparent:true,opacity:.28,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.visible=false;sh.userData.keep=1;L.g.add(sh);TN.sh=sh;}
+  tnBuildFx(L);
   TN.tg={icon:'🎾',label:()=>tnReach()?'Hit it now!':'Swing the racket',act:tnSwing};}
 const TN_LEVELS={
   easy:{label:'Easy',arc:3.4,spread:.55,speed:3.0,reach:2.1,fault:.34},
@@ -1190,7 +1192,7 @@ function tnShow(on){tnHud().hidden=!on;$('tnStop').hidden=false;
   if(on){TN.aim=0;tnAimLabel();tnCue('🎾 Get ready');}
   if(TN.rk)TN.rk.visible=on;
   TN.hot=false;
-  if(!on){$('act').classList.remove('hot');TN.ball.visible=TN.sh.visible=false;}
+  if(!on){$('act').classList.remove('hot');TN.ball.visible=TN.sh.visible=false;tnFx(0);}
   tnHudUpd();
 }
 function tnStart(level){if(TN.on||CUR.id!=='beach'||!TN.C||tfWatch())return;
@@ -1264,7 +1266,7 @@ function tnStamp(){if(CUR.id!=='beach'||!TN.on||TN.friend)return null;const p=TN
   return [TN.s,r.position.x,r.position.z,r.rotation.y,a.rotation.x,a.rotation.z,...(B.visible?B.position.toArray():[])].map(v=>Math.round(v*100)/100);}
 function tnRead(a,v){a.tn=a.loc==='beach'&&Array.isArray(v)&&(v.length===6||v.length===9)&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<100)?v:null;}
 function tnPeerRacket(a,p,vis){const on=vis&&CUR.id==='beach'&&(a.tn||a.tf?.m||a.tf?.j&&MP.peers.get(a.tf.j)?.tf?.m?.g===a.peer);if(on){if(!p.trk){const g=p.trk=new THREE.Group();racket(g,'#ff7aa8');g.position.set(0,-.56,.03);g.rotation.x=Math.PI-.7;p.arms[0].add(g);}
-    const s=clamp(a.tn?.[0]??a.tf?.s??0,0,1);p.arms[0].rotation.set(-.65-s*1.35,0,.4-1.6*s);}
+    const s=clamp(a.tn?.[0]??a.tf?.s??0,0,1);p.arms[0].rotation.set(-.65-Math.sin(s*Math.PI*.72)*1.6,-.35*s,.43-1.8*s);}
   if(p.trk)p.trk.visible=!!on;}
 function tnWatch(dt,L,C){let a=null;for(const p of MP.peers.values())if(p.tn&&(!a||p.peer<a.peer))a=p;if(!a)return false;
   const [,x,z,ry,ax,az,bx,by,bz]=a.tn,R=C.p.root,r=R.position,k=TN.watch===a.peer?Math.min(1,dt*18):1,mv=Math.hypot(x-r.x,z-r.z)>.04;
@@ -1447,6 +1449,44 @@ function tfFrame(dt){
   return true;
 }
 
+function tnBuildFx(L){
+  const trail=Array.from({length:5},(_,i)=>{
+    const g=new THREE.Group();
+    sph(g,.068-i*.009,i<2?'#d8f03c':'#fff2dc',0,0,0,{ws:5,hs:3,ol:false});
+    g.visible=false;g.userData.keep=1;L.g.add(g);return g;
+  });
+  const aim=new THREE.Group();
+  for(const z of [-.25,.25])box(aim,.66,.013,.045,'#fff2dc',0,0,z,{ol:false});
+  for(const x of [-.33,.33])box(aim,.045,.013,.5,'#fff2dc',x,0,0,{ol:false});
+  bake(aim,false);aim.visible=false;aim.userData.keep=1;L.g.add(aim);
+  TN.fx={trail,aim,len:0,t:0,puff:0};
+}
+function tnFx(dt){
+  const fx=TN.fx,B=TN.ball;
+  if(!fx)return;
+  fx.aim.visible=TN.on&&(TN.friend?!!TF.display&&TF.display.w<5&&TF.display.e<5:TN.st!=='result');
+  if(fx.aim.visible){
+    const dir=TN.friend&&TF.side===1?-1:1;
+    fx.aim.position.set(TCX+dir*6.2,.055,TCZ+tnAimZ());
+  }
+  if(!B.visible){
+    for(const g of fx.trail)g.visible=false;
+    fx.len=0;fx.t=0;
+  }else if((fx.t+=dt)>=.045){
+    fx.t=0;
+    const dots=fx.trail;
+    if(fx.len&&dots[0].position.distanceToSquared(B.position)>7)fx.len=0;
+    for(let i=dots.length-1;i>0;i--)dots[i].position.copy(dots[i-1].position);
+    dots[0].position.copy(B.position);
+    fx.len=Math.min(dots.length,fx.len+1);
+    for(let i=1;i<dots.length;i++)dots[i].visible=i<fx.len;
+  }
+  if(B.visible&&TN.sq>0&&B.position.y<.35&&fx.puff<=0){
+    floatText('· ·',B.position.x+LOC.beach.ox,.16,B.position.z+LOC.beach.oz,{h:.2,life:.24});
+    fx.puff=.26;
+  }
+  fx.puff=Math.max(0,fx.puff-dt);
+}
 function tnSquash(dt){
   TN.sq=Math.max(0,TN.sq-dt);
   const q=TN.sq/.12;TN.ball.scale.set(1+.3*q,1-.35*q,1+.3*q);
@@ -1464,10 +1504,10 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
       C.p.root.position.set(TCX+TN_IDLE[0],0,TCZ+TN_IDLE[1]);
       TN.cc.cx=TN.tk.x=C.x;TN.cc.cz=TN.tk.z=C.z;
     }
-    return;
+    tnFx(dt);return;
   }
   if(!TN.on&&$('tnHud')&&$('tnStop').hidden)tnShow(false);
-  if(!TN.on&&tnWatch(dt,L,C))return;if(TN.watch&&!TN.on)TN.ball.visible=TN.sh.visible=false;TN.watch=null;
+  if(!TN.on&&tnWatch(dt,L,C)){tnFx(dt);return;}if(TN.watch&&!TN.on)TN.ball.visible=TN.sh.visible=false;TN.watch=null;
   /* Coach Sunny walks about; while you play she runs to the ball */
   let tx=C.x,tz=C.z;if(C.path.length)[tx,tz]=C.path[0];else if(TN.on){tx=TN.cx;tz=TN.cz;}
   const dx=tx-C.x,dz=tz-C.z,d=Math.hypot(dx,dz),mv=d>.05;
@@ -1476,7 +1516,7 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   C.p.root.position.set(C.x-L.ox,0,C.z-L.oz);C.p.root.rotation.y=angLerp(C.p.root.rotation.y,C.face,Math.min(1,dt*8));animPerson(C.p,dt,mv,TN.on?1.4:1);
   const arm=C.p.arms[0];if(C.sw>0){C.sw-=dt;const s=1-Math.max(0,C.sw)/.4;arm.rotation.x=-.4-Math.sin(s*Math.PI)*1.3;arm.rotation.z=.9-s*1.8;}else{arm.rotation.x=TN.on?-.55:-.25;arm.rotation.z*=.8;}
   TN.cc.cx=C.x;TN.cc.cz=C.z;TN.tk.x=C.x;TN.tk.z=C.z;
-  if(!TN.on)return;
+  if(!TN.on){tnFx(dt);return;}
   tnSwingPose(dt);
   const b=TN.b,hot=tnReach();
   tnCue(hot?(TOUCHY?'🎾 Tap now!':'🎾 Hit now! (E)'):
@@ -1487,6 +1527,7 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   else if(TN.st==='wait'&&TN.t<.55){show=true;bx=C.x-.3;bz=C.z+.35;const u=TN.t/.55;by=TBR+.9*Math.abs(Math.cos(u*Math.PI));if(u<.5&&!TN.fb){TN.fb=1;SFX.bounce();}}
   TN.ball.visible=TN.sh.visible=show;if(show){TN.ball.position.set(bx-L.ox,by,bz-L.oz);for(const m of TN.ball.children)m.rotation.x+=dt*9;tnSquash(dt);
     TN.sh.position.set(bx-L.ox,.05,bz-L.oz);const hs=1+by*.18;TN.sh.scale.set(hs,hs,hs);TN.sh.material.opacity=Math.max(.1,.3-by*.06);}
+  tnFx(dt);
   if(UI.open||fading||CUT||TUT||DTUT||AW.on||NET.lost)return;
   const pu=tnU(P.x),pv=tnV(P.z);if(pu<-12.5||pu>.3||Math.abs(pv)>THW+1.3){tnStop('off');return;}
   /* a gentle helper: if you stand still, you slide over to the ball and look at it */
