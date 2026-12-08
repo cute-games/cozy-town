@@ -1134,9 +1134,9 @@ function buildCourt(L,st){const X=TCX,Z=TCZ,FX=12.5,FZ=6.5,GX1=X-11.3,GX2=X-8.7;
   tnBuildFx(L);
   TN.tg={icon:'🎾',label:()=>tnReach()?'Hit it now!':'Swing the racket',act:tnSwing};}
 const TN_LEVELS={
-  easy:{label:'Easy',arc:3.4,spread:.55,speed:3.0,reach:2.1,front:2.3,back:.9,buffer:.42,fault:.34},
-  medium:{label:'Medium',arc:2.9,spread:2.25,speed:4.2,reach:1.75,front:1.9,back:.8,buffer:.29,fault:.18},
-  hard:{label:'Hard',arc:2.4,spread:3.05,speed:5.4,reach:1.5,front:1.4,back:.6,buffer:.19,fault:.07}
+  easy:{arc:3.4,spread:.55,speed:3.0,reach:2.1,front:2.3,back:.9,buffer:.42,fault:.34},
+  medium:{arc:2.9,spread:2.25,speed:4.2,reach:1.75,front:1.9,back:.8,buffer:.29,fault:.18},
+  hard:{arc:2.4,spread:3.05,speed:5.4,reach:1.5,front:1.4,back:.6,buffer:.19,fault:.07}
 };
 function coachTalk(){
   if(TN.on)return;
@@ -1144,9 +1144,12 @@ function coachTalk(){
   const best=S.tennis?.best||0;
   const friend=tfChoices();
   const occupied=!!tfWatch()||TF.join||TF.offer;
-  const levels=occupied?'':Object.entries(TN_LEVELS).map(([id,l])=>'<button class="btn mint" data-a="tnGo:'+id+'">'+l.label+'</button>').join('');
+  const levels=occupied?'':`<button class="btn mint" data-a="tnGo:easy">🌱 Easy</button>
+    <button class="btn butter" data-a="tnGo:medium">⭐ Medium</button>
+    <button class="btn sky" data-a="tnGo:hard">⚡ Hard</button>`;
   openPanel(`<div class="who" style="--c:#ffd45c">🎾 Coach Sunny</div>
-    <p class="line">${occupied?'🎾 First to 5!':'🎾 Pick a level and play to 5!'} ${best?'Your best rally is '+best+'.':''}</p>
+    <p class="line">${best?(nightF(S.time)>.5?pick(['A night match under the lamps? 🌙 Let\'s rally!','The stars are out! ✨ One more rally before bed?']):pick(['Hello again, champ! ☀️ Ready for another rally?','What a sunny day for tennis! Shall we play? 🎾','Yay, you\'re back! Let\'s hit some balls! 🎾'])):'Hi! I\'m Coach Sunny! ☀️ Do you want to play tennis with me? I hit the ball to you, and you hit it back!'}</p>
+    <p class="note" style="text-align:center">${TOUCHY?'Tap 🎾':'Press E or click'} when the ball comes close. First to 5! ${best?'🏆 Your best rally: <b>'+best+'</b>':''}</p>
     <div class="row">${levels}${friend}<button class="btn white" data-a="close">Maybe later</button></div>`,{bottom:true});
 }
 function tnHud(){let h=$('tnHud');if(h)return h;
