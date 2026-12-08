@@ -767,7 +767,7 @@ const HUD_ART={
   coin:'<circle cx="12" cy="12" r="9.5" fill="#ffd45c"/><circle cx="12" cy="12" r="6.2" fill="#ffe89a"/><path fill="none" stroke="#e0a82e" d="M12 8.5v7M10 10.2h3.2a1.3 1.3 0 0 1 0 2.6h-2.4a1.3 1.3 0 0 0 0 2.6H14"/>',
   apple:'<path fill="#ff7a7a" d="M12 7.5c2-1.6 6-1.8 7.6 1.6 1.7 3.6-.6 10.6-4.4 11.6-1.3.3-2.2-.6-3.2-.6s-1.9.9-3.2.6c-3.8-1-6.1-8-4.4-11.6C6 5.7 10 5.9 12 7.5z"/><path fill="none" d="M12 7.5c0-2 .6-3.5 2-4.5"/><path fill="#94dfb0" d="M13 5.5c1-2 3.5-2.6 5-2-1 2-3 2.6-5 2z"/>',
   sun:'<circle cx="12" cy="12" r="5.3" fill="#ffd45c"/><path fill="none" stroke-width="2.2" d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/>',
-  cloud:'<path fill="#bfe6ff" d="M7 19a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.4A3.8 3.8 0 0 1 17.6 19z"/>',
+  cloud:'<path fill="#ffffff" d="M6.2 20.5a5 5 0 0 1-.9-9.9 6.9 6.9 0 0 1 13.2 1.6 4.2 4.2 0 0 1-.6 8.3z"/><path fill="#bfe6ff" stroke="none" d="M5.6 19.2q6.4 1.8 12.4 0-.4-1.6-2.2-1.8-4.2 1-8.8 0-1.2.4-1.4 1.8z"/>',
   rain:'<path fill="#d6e7f6" d="M7 15a4.2 4.2 0 0 1-.6-8.4 5.6 5.6 0 0 1 10.7 1.3A3.6 3.6 0 0 1 17 15z"/><path fill="none" stroke="#7cc8ff" stroke-width="2.2" d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
   snow:'<path fill="#eef4fb" d="M7 15a4.2 4.2 0 0 1-.6-8.4 5.6 5.6 0 0 1 10.7 1.3A3.6 3.6 0 0 1 17 15z"/><g fill="#9adcf5"><circle cx="8" cy="19.5" r="1.5"/><circle cx="12" cy="21" r="1.5"/><circle cx="16" cy="19.5" r="1.5"/></g>',
   map:'<path fill="#bfe8a8" d="M2.5 5.5 8.5 3l7 2.5 6-2.5v15.5l-6 2.5-7-2.5-6 2.5z"/><path fill="none" d="M8.5 3v15.5M15.5 5.5V21"/><path fill="#ff7a7a" d="M12 7.5a2.6 2.6 0 0 0-2.6 2.6c0 2 2.6 4.4 2.6 4.4s2.6-2.4 2.6-4.4A2.6 2.6 0 0 0 12 7.5z"/>',

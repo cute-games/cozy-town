@@ -173,7 +173,7 @@ function updSky(){
   if(out){
     /* ☁️ overcast (sky update): the sun's light goes into the soft sky light, so shadows fade away in rain (the owner saw hard shadows under a grey sky); a cooler light;
        at dawn and dusk the light that fades from the low sun goes into the sky light too */
-    const sI=lerp(a[3],b[3],t),ks=sstep(0,.12,es),km=sstep(0,.12,em),kd=Math.max(ks,km);SHLIFT.value=1;
+    const sI=lerp(a[3],b[3],t),ks=sstep(0,.12,es),km=sstep(0,.12,em),kd=Math.max(ks,km);SHLIFT.value=1;OLR.value.set(-1e5,-1e5,1e5,1e5);
     hemi.intensity=lerp(a[4],b[4],t)*(1+.22*ov*(1-nf))+.5*sI*(1-kd);hemi.color.copy(C(5)).lerp(_c2.set('#dfe6f2'),.6*ov);hemi.groundColor.copy(C(6)).lerp(_c2.set('#9aa0aa'),.45*ov);
     sun.color.copy(C(7)).lerp(_c2.set('#d4ddef'),ov);sun.intensity=sI*kd*(1-.85*ov);
     SUND.copy(ks>=km?SUN_T:MOON_T);SUND.y=Math.max(SUND.y,.26);SUND.normalize();lamp.intensity=0;busLamp();
@@ -188,6 +188,7 @@ function updSky(){
     skyU.bandC.value.set('#c4d6ea').lerp(_c2.set('#e9c6ae'),1-sstep(.05,.35,es));skyU.bandA.value=WX.sky*(.32*WX.rain*(1-WX.hv)+.18*WX.cloud)*(1-nf);   /* light rain and cloudy days: a paler strip low down, brightest towards the sun */
     {const rb=(WX.rbw||0)*(1-WX.sky)*(1-WX.sky)*sstep(.02,.1,es)*(1-sstep(.5,.62,es));RBOW.visible=rb>.01;if(RBOW.visible){RBOW.material.uniforms.op.value=.34*rb;RBOW.position.copy(camera.position).addScaledVector(SUN_T,-300);RBOW.lookAt(camera.position);}}   /* 🌈 only with the sun up and under 38° high, the sky clear */
   }else{
+    {const b=CUR.bounds,n=CUR.fls&&CUR.fls.length>1?CUR.fls.length:1,f=n>1?flOf(CUR,P.z):0,hd=b?(b.z2-b.z1-UPZ*(n-1))/2:0;if(b)OLR.value.set(b.x1,b.z1+UPZ*f,b.x2,b.z1+UPZ*f+2*hd);}   /* ✏️ the room's walls, for the ink (OL) */
     SHLIFT.value=1;RBOW.visible=false;hemi.intensity=.52;hemi.color.set('#ffffff');hemi.groundColor.set('#e6d8f0');sun.color.set('#fff3e0');sun.intensity=.4;SUND.set(.25,1,.35).normalize();sun.shadow.normalBias=.2;   /* (home polish, round 2: indoors too a face turned away from the light takes no cast shadow; with 0 the fridge beside the stove wore a long dark smear) (indoors the light comes from above: a bigger normal bias keeps the counters' sides free of shadow stripes; run 4, stage 3) */
     lamp.intensity=.35;lamp.position.set(CUR.ox,1.9+(CUR.psh?P.cy||0:0),CUR.oz+(CUR.fls&&CUR.fls.length>1?UPZ*flOf(CUR,P.z):0));   /* 💡 the room's warm light follows you to the floor you are on (run 4, stage 3: floors 2 to 6 were dimmer than floor 1) */
   }
@@ -2834,9 +2835,9 @@ function renderBar(){const b=$('bar');b.hidden=!DECO.on;if(!DECO.on){magToastSyn
     const off=(d,l,c,ok)=>ok?mgb(d,l,c):mgb(d,l,c,'disabled');   /* one layout: the same slots always, the ones that can't be used greyed */
     b.classList.toggle('sel',!!it);b.innerHTML=`<div class="mgbName">${it?FURN[furnOf(it)].n:''}</div>`+mgb('mag','Magazine','butter')+off('move','Move','sky',!!it)+off('sellsel',arm?'Sure?':'Sell',arm?'coral':'white',!!(it&&sellPrice(it)))+off('away','Store','lilac',!!it)+off('recolsel','Colour','white',!!(it&&canRecol(it)))+mgb('done','Done','mint');}}
 /* (home polish, round 4) the piece in your hands is drawn solid: see-through, its own inside showed as white bands and stray lines */
-function ghostTint(ok){if(DECO.ghost)DECO.ghost.traverse(o=>{const m=o.material;if(!m||!m.userData||!m.userData.ghost||!m.color)return;if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0);if(!ok)m.color.lerp(new THREE.Color('#ff5d6c'),.55);});}   /* a solid piece that can't go there glows red */
+let GHOL=null;function ghostTint(ok){if(GHOL)GHOL.color.set(ok?INK:'#e0203c');if(DECO.ghost)DECO.ghost.traverse(o=>{const m=o.material;if(!m||!m.userData||!m.userData.ghost||!m.color||m===GHOL)return;if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0);if(m.emissive)m.emissive.set(ok?'#262626':'#000000');if(!ok)m.color.lerp(new THREE.Color('#ff1f3d'),.7);});}   /* (round 5) not allowed: clearly red, with a red outline */   /* a solid piece that can't go there glows red */
 function startPlacing(it){DECO.placing=it;DECO.r=it.r||0;selMark(null);
-  const g=buildFurn(furnOf(it),it.c);g.traverse(o=>{if(!o.isMesh)return;if(o.material===OL||o.material.side===THREE.BackSide){o.visible=false;return;}const m=o.material.clone();m.userData={ghost:1};if(m.emissive)m.emissive.set('#262626');o.material=m;});
+  const g=buildFurn(furnOf(it),it.c);if(!GHOL)GHOL=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide});g.traverse(o=>{if(!o.isMesh)return;if(o.material===OL||o.material.side===THREE.BackSide){if(o.material===OL&&!o.userData.ring){o.material=GHOL;return;}o.visible=false;return;}const m=o.material.clone();m.userData={ghost:1};if(m.emissive)m.emissive.set('#262626');o.material=m;});
   const F=FURN[it.t];const fp=new THREE.Mesh(new THREE.PlaneGeometry(F.w,F.d),new THREE.MeshBasicMaterial({color:'#5fd4b0',transparent:true,opacity:.45,depthWrite:false}));fp.rotation.x=-Math.PI/2;fp.position.y=.03;g.add(fp);g.userData.fp=fp;
   DECO.ghost=g;scene.add(g);renderBar();}
 function decoGhostOff(){const g=DECO.ghost;if(!g)return;scene.remove(g);DECO.ghost=null;   /* the preview's own copies are freed (r18 A01) */

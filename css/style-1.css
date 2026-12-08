@@ -3649,3 +3649,8 @@ svg.hudArt{stroke:#69476d;stroke-width:1.75;stroke-linecap:round;stroke-linejoin
 .chip .e svg.hudArt{width:max(20px,1.25em);height:max(20px,1.25em)}#stats #bFold svg.hudArt{width:24px;height:24px}
 .mag .mgQres .mgQc .mgCap{padding-right:0;font-size:14px;white-space:normal}.mag .mgQres .mgQc .mgCap .mgNm{white-space:normal;overflow:visible;text-overflow:clip}
 .mag .mgQres .mgQc .mgHeart.pic{top:-8px;right:-8px;bottom:auto}
+/* (home polish, round 5) on a sideways phone a greyed-out button stays in its slot, like on iPad and PC */
+@media (max-height:500px){#bar.mgBar .mgb:disabled{display:inline-flex;opacity:.35}}
+/* (home polish, round 5) the quiz on a sideways phone: closed card text 16 px; the result names on one line inside their cards */
+.mag .mgQz .mgQshut .mgQcard b{font-size:16px}
+.mag .mgQres .mgQc .mgCap{padding:0 3px}.mag .mgQres .mgQc .mgCap .mgNm{white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:min(14px,3.3vh);letter-spacing:-.2px;display:block;text-align:center}
