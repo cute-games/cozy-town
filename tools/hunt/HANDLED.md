@@ -771,3 +771,11 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r70 VERIFY (r67 B01, r69 B01 claw) | pass on PC/iPad/sideways iPhone, light/dark | - | closed |
 | Mafia r70 (2 games, 15/15 body taps) | no new finds | - | main chat |
 | Lag r70 | top: Bus Park Stop road view 335k, School front 255k, Fire Station pavement 206k (city batches) | - | no cut this pass (kit running) |
+
+## Round 71 (handled 8 Dec ~15:3x Vilnius, stamp 2026120803)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r71 C01 shared Pet Show: a contestant (host or joined friend) has no Leave on the countdown or stage cards | yes: `psLv` only for watchers | 2 | FIXED for the countdown (`psWaitCard` shows 🚪 Leave; leaving drops your `ps` stamp, so friends get a town pet in the free place; same path as walking out of the park). Stage: OPEN -> FIXLIST (owner's call) |
+| r71 VERIFY r70 B01 | tested build 2026120801 (before the fix) | - | re-check in round 72 |
+| Mafia r71 (2 games, 16/16 body taps) | no new finds | - | main chat |
+| Lag r71 | top: Pet Show stage reverse 565k (city batches), Christmas square 367k-423k | - | no cut this pass (kit running) |

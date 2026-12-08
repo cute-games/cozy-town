@@ -339,3 +339,5 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r68 B01 My room plan legend: 12 types clip the last row, 14 types have markers 13-14 with no row | 1 | scuff | main chat (magazine) | OPEN (`magPlan` list `slice(0,12)` + fixed rows; needs a layout choice) |
 | r69 B01 claw first card open overnight keeps the old 10-prizes note at 07:00 | 1 | scuff | hunt loop | DONE 2026120801 (`dayTick` -> `clawOpen(1)` quiet redraw) |
 | r70 B01 School homework Answer key text 3.25:1 on mint | 1 | scuff | hunt loop | DONE 2026120802 (`.tkey` #167a45) |
+| r71 C01 shared Pet Show contestant has no Leave on the countdown | 2 | not working | hunt loop | DONE 2026120803 (`psLv(1)` on `psWaitCard`, `ACT.psleave` sets `PSM.no`) |
+| r71 C01 rest: Leave for a contestant once the show is on stage | 2 | design | owner | OPEN (friends would see your pet's turn end in oopsies; owner to say if a contestant may leave mid-show) |

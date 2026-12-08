@@ -317,7 +317,7 @@ function psWaitCard(){const g=PSM.g;if(!g||CUT)return;const sec=Math.max(0,Math.
   const first=L.slice(0,4),rest=L.slice(4);
   openPanel(`<div class="hd"><h2>🏆 The Pet Show starts in <b id="psCnt">${sec}</b> s</h2></div>
     <p class="note">${g.watch?'👀 You are watching. ':''}Friends in the park can join now. Free places get town pets.</p>${[0,1,2,3].map(i=>row(first[i],i)).join('')}
-    ${rest.length?`<p class="note">⏭️ Next show, right after: ${rest.map(x=>esc(x.me?'you':x.peer.nm||'Friend')).join(', ')}${me>=4?' (you!)':''}</p>`:''}${psLv()}`,{bottom:true,lock:true,cls:'psc'});}
+    ${rest.length?`<p class="note">⏭️ Next show, right after: ${rest.map(x=>esc(x.me?'you':x.peer.nm||'Friend')).join(', ')}${me>=4?' (you!)':''}</p>`:''}${psLv(1)}`,{bottom:true,lock:true,cls:'psc'});}
 /* every frame: the join card for friends in the park, the countdown, and the start of a shared show */
 function psmTick(dt){if(!S||!MP.peers)return;const now=psSec(),g=PSM.g;
   if(g&&!CUT){if(g.p&&g.jt===g.t0)for(const a of psFriendsHere()){const s=a.ps;if(s&&s[1]===s[0]&&s[0]<g.t0&&now<s[0]+PS_JOIN-2)g.t0=s[0];}   /* two hosts a moment apart: the later one joins the earlier show (hunt r29 C02) */
@@ -386,8 +386,8 @@ function psPanel(kind){const C=CUT,n=C.order.length;let h;const x=C.order[C.ri];
   openPanel(h+(skip?`<div class="row"><button class="btn white" data-a="psskip">⏩ Skip to my turn</button></div>`:'')+psLv(),{bottom:true,lock:true,cls:'psc'});}
 /* 👀 someone just watching can leave at any time (hunt r44 C01): the wait card and the show's cards */
 const psWatching=()=>!!PSM.g&&!!PSM.g.watch&&(!CUT||CUT.show&&CUT.me<0);
-const psLv=()=>psWatching()?`<div class="row"><button class="btn white" data-a="psleave">🚪 Leave</button></div>`:'';
-ACT.psleave=()=>{if(!psWatching())return;SFX.tap();if(CUT){psEnd();return;}PSM.g=null;closePanel();toast('🏆 You left the Pet Show.',2.6);};
+const psLv=w=>psWatching()||w&&PSM.g&&!CUT?`<div class="row"><button class="btn white" data-a="psleave">🚪 Leave</button></div>`:'';   /* (hunt r71 C01: a player in the countdown can leave too; the free place gets a town pet) */
+ACT.psleave=()=>{if(!psWatching()&&!(PSM.g&&!CUT))return;SFX.tap();if(CUT){psEnd();return;}PSM.no[PSM.g.t0]=1;PSM.g=null;closePanel();toast('🏆 You left the Pet Show.',2.6);};
 /* the next turn: alone, at once; in a shared show at its time on the one clock (everyone's turns line up) */
 function psTurnAt(i){const C=CUT;if(C.ts==null)return 0;let t=C.ts+3.4;for(let k=0;k<i;k++)t+=psTurnLen(C.order[k]);return t;}
 function psNext(){const C=CUT;const i=C.ri+1;if(C.ts!=null&&psSec()<psTurnAt(i)-.05){psGo('wait');C.wi=i;return;}psBegin(i);}
