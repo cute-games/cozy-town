@@ -422,3 +422,6 @@
 
 ## Mon 7 Dec, 19:43 Vilnius (main chat)
 - PR #103 merged into main (e2bfbd1, stamp 2026120704). Lock released. Next pass: restart claude/hunt-fixes from the new main (keep FIXLIST, LOG, CODEX and the 4 taken-back fixes as OPEN, waiting for the owner on the P17 rewrite).
+
+## Tue 8 Dec, 12:45 Vilnius (main chat)
+- PR #105 merged into main (f2fb157, stamp 2026120714): hunt rounds 55-66 live. Lock released. Next pass: continue from the new main. Still OPEN: owner OK for the P17 holiday-collider rewrite (FIXLIST top).
