@@ -753,3 +753,13 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r66 VERIFY (r65 B01-B04: Bank green, bus refund label, gear labels, map divider) | all pass | - | closed |
 | Mafia (2 games, 20/20 body taps) | no new finds | - | main chat |
 | Lag | top: Trail Ridge Reverse 837k, Tree Zip Look Back 428k (city batches, farm) | - | no cut this pass (kit running) |
+
+## Rounds 67-69 (handled 8 Dec ~13:2x Vilnius, stamp 2026120801)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r67 B01 claw WIN on your last 10 coins: Play again greyed with no reason (a miss says "Not enough coins") | yes: `clawResult` win branch had no coins note | 1 | FIXED (win branch shows the same "Not enough coins for another try." note) |
+| r68 B01 My room plan legend: 12 types clip the last row, 14 types leave markers 13-14 with no row | yes: `magPlan` list `kinds.slice(0,12)` + fixed grid rows | 1 | OPEN -> FIXLIST (magazine page, main chat's magazine work; needs a layout choice: 2 columns more rows or "+N more") |
+| r69 B01 first claw card open overnight after 10 wins: old "10 prizes today" note stays next to enabled Play at 07:00 | yes: `dayTick` only flipped the Play button | 1 | FIXED (`dayTick` redraws the first card quietly: `clawOpen(1)`) |
+| r67/r68/r69 VERIFY (r66 B01/B02) | pass | - | closed |
+| Mafia r67-r69 (6 games, all body taps took) | no new finds | - | main chat |
+| Lag r69 | top: Cozy Park slide side 596k (city batches), Flower Corner batch 1 23.7k + outline 23.6k | - | no cut this pass (kit running) |

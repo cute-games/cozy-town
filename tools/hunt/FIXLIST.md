@@ -335,3 +335,6 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r62 B01 My room plan lists only ground-floor furniture when you own a second floor | 1 | scuff | hunt loop / owner | OPEN (`magPlan` shows floor 1 only; showing the floor you stand on or a floor switch is a small design choice) |
 | r63 C01 selling the last My stuff piece jumps to the magazine back cover | 1 | not working | hunt loop | DONE 2026120711 (`sellTap` stays on the last My stuff spread) |
 | r63 B01 sideways iPhone quiz Favourite spot label touches Window | 1 | scuff | hunt loop | OPEN until round 64 re-check (main #108 widened the label column) |
+| r67 B01 claw win on your last coins: Play again greyed with no reason | 1 | scuff | hunt loop | DONE 2026120801 (`clawResult` win branch: coins note) |
+| r68 B01 My room plan legend: 12 types clip the last row, 14 types have markers 13-14 with no row | 1 | scuff | main chat (magazine) | OPEN (`magPlan` list `slice(0,12)` + fixed rows; needs a layout choice) |
+| r69 B01 claw first card open overnight keeps the old 10-prizes note at 07:00 | 1 | scuff | hunt loop | DONE 2026120801 (`dayTick` -> `clawOpen(1)` quiet redraw) |
