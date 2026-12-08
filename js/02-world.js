@@ -1560,7 +1560,7 @@ function tnMoveInput(){
   return (J.id!==null&&Math.hypot(J.x,J.y)>.15)||K.KeyW||K.KeyA||K.KeyS||K.KeyD||K.ArrowUp||K.ArrowDown;
 }
 function tnSlide(lane,dt){
-  const z=tnW(0,lane)[1],e=z-P.z;
+  const z=tnW(0,clamp(lane,-THW,THW))[1],e=z-P.z;
   if(Math.abs(e)>.15)[P.x,P.z]=collideXZ(P.x,P.z+Math.sign(e)*Math.min(Math.abs(e),1.9*dt),.3,CUR,solids());
 }
 function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
@@ -1604,6 +1604,7 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
     TN.sh.position.set(bx-L.ox,.05,bz-L.oz);const hs=1+by*.18;TN.sh.scale.set(hs,hs,hs);TN.sh.material.opacity=Math.max(.1,.3-by*.06);}
   tnFx(dt);
   if(UI.open||fading||CUT||TUT||DTUT||AW.on||NET.lost)return;
+  if(TN.st==='result'){TN.b=null;TN.t-=dt;if(TN.t<=0)tnStop('done');return;}
   const pu=tnU(P.x),pv=tnV(P.z);if(pu<-12.5||pu>.3||Math.abs(pv)>THW+1.3){tnStop('off');return;}
   /* a gentle helper: if you stand still, you slide over to the ball and look at it */
   const K=IN.keys;
@@ -1619,8 +1620,7 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
     if(!fault&&Math.hypot(C.x-b.x,C.z-b.z)<reach)tnToYou(b.x,Math.max(b.y,.9),b.z);
     else if(b.bn>=2||b.t>=.58)tnPoint(true);
   }}
-  else if(TN.st==='miss'){if(b&&(tnU(b.x)<-12.2||Math.abs(tnV(b.z))>6.2||b.vy===0))TN.b=null;TN.t-=dt;if(TN.t<=0){TN.st='wait';TN.t=.9;TN.b=null;}}
-  else if(TN.st==='result'){TN.b=null;TN.t-=dt;if(TN.t<=0)tnStop('done');}}
+  else if(TN.st==='miss'){if(b&&(tnU(b.x)<-12.2||Math.abs(tnV(b.z))>6.2||b.vy===0))TN.b=null;TN.t-=dt;if(TN.t<=0){TN.st='wait';TN.t=.9;TN.b=null;}}}
 
 /* ---- the park fountain ---- */
 let CURTAIN=null,JET=null,FTN=null;
