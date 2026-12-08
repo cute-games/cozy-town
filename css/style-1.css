@@ -3607,3 +3607,5 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgEndTitle{color:#fff3d4;font-size:clamp(19px,calc(var(--mh)*.05),32px);font-weight:900}
 .mag .mgArr:disabled{opacity:1;background:#e5d8c5;color:#8f8393;border-color:#938698;box-shadow:none}
 .mag .mgArr:disabled::after{content:'';position:absolute;inset:auto 5px 5px auto;width:8px;height:3px;border-radius:2px;background:#a49aa7}
+.mag :is(.mgX,.mgArr,.mgBackC) .mgArt{width:24px;height:24px;vertical-align:middle}
+.mag .mgArr:disabled .mgArt{filter:grayscale(1);opacity:.55}

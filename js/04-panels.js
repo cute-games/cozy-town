@@ -564,7 +564,7 @@ function magOwned(){const o=new Map(),col=it=>{const F=FURN[furnOf(it)];return i
 const magHeart=(t,own)=>t&&!own?`<button class="mgHeart pic${S.home.dream===t?' on':''}" data-a="mdream:${t}" aria-label="Dream pick">${magIcon('quiz')}</button>`:'';
 function magFeature(o){const pn=2*CAT.pg,dr=o.t&&!o.ownAny&&S.home.dream===o.t;   /* the insert: the same rows in the same places on every detail page */
   return`<div class="mgDet"><div class="mgPg L"><div class="mgDetPic">${o.pic}${o.own?`<span class="mgOwnedPic" role="img" aria-label="Owned">${magIcon('tick')}</span>`:''}${dr?MAG_NOTE:''}${magHeart(o.t,o.ownAny)}</div>${magFooter(pn)}</div><div class="mgPg R">
-    <div class="sl sHead"><button class="mgBackC" data-a="cback" aria-label="Back">‹</button><div class="mgHT"><div class="mgHd"><span class="tt">${o.title}</span></div></div></div>
+    <div class="sl sHead"><button class="mgBackC" data-a="cback" aria-label="Back">${magIcon('prev')}</button><div class="mgHT"><div class="mgHd"><span class="tt">${o.title}</span></div></div></div>
     <div class="sBtns3"><div class="b1">${o.main||''}</div>${o.more||''}</div>
     <div class="sl sCols${o.cols?'':' none'}">${o.colP?`<div class="mgSub" aria-label="Paint for ${o.colP} coins">${magIcon('paint')}<span>Paint</span>${magCoin(o.colP)}</div>`:''}<div class="mgCols">${o.cols||''}</div></div>
     <div class="sl sGoes">${o.t?magGoes(o.t):''}</div>${magFooter(pn+1)}</div></div>`;}
@@ -582,8 +582,11 @@ function magDetail(){
 function openCatalog(tab){if(tab==='mine'||tab==='room'){const m=magPages();const c=m.sec.find(x=>x.id===tab);if(c)CAT.pg=c.p>>1;}else if(CAT.pg==null)CAT.pg=0;
   CAT.tab='buy';CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.qz=[];CAT.qgo=0;HP.pick=houseCol();renderCatalog();}
 const MAG_ART={
-  toc:'<path fill="#fff3c9" d="M3 5q5-2 9 2 4-4 9-2v14q-5-2-9 2-4-4-9-2z"/><path fill="none" d="M12 7v14M6 9h3m-3 4h3m6-4h3m-3 4h3"/>',
-  new:'<path fill="#ffd45c" d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path stroke="#fff9cd" d="m8 10 3-1 1-3"/>',
+  toc:'<path fill="#c49bf5" d="M2 5q6-2 10 1 4-3 10-1v15q-6-2-10 1-4-3-10-1z"/><path fill="#fff3c9" stroke="none" d="M4 6q4-1 7 1v11q-3-2-7-1zm9 1q3-2 7-1v11q-4-1-7 1z"/><rect x="5.5" y="9" width="4" height="4" rx="1" fill="#ff91b5" stroke="none"/><rect x="14.5" y="10" width="4" height="4" rx="1" fill="#83d8ad" stroke="none"/>',
+  close:'<circle cx="12" cy="12" r="10" fill="#f589aa"/><path fill="#fff5e3" stroke="none" d="M8.2 6.5 12 10.3l3.8-3.8 1.7 1.7-3.8 3.8 3.8 3.8-1.7 1.7-3.8-3.8-3.8 3.8-1.7-1.7 3.8-3.8-3.8-3.8z"/>',
+  prev:'<path fill="#a88ad6" d="m14 4 4 4-5 4 5 4-4 4-9-8z"/>',
+  next:'<path fill="#a88ad6" d="m10 4-4 4 5 4-5 4 4 4 9-8z"/>',
+  new:'<path fill="#ffca55" d="m10 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-4-5 6-1z"/><path fill="#fff6cd" stroke="none" d="m9 6 1 4-4 1z"/><circle cx="20" cy="4" r="2" fill="#f697bb"/><circle cx="21" cy="18" r="1.5" fill="#a9dab9"/>',
   quiz:'<path fill="#ff83ab" d="M12 21 4 14C-2 9 4 1 10 5l2 2 2-2c6-4 12 4 6 9z"/><path fill="none" stroke="#fff4e8" d="M5 10q0-3 3-3"/>',
   letters:'<path fill="#ed967a" d="M2 9a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v10H2z"/><path fill="#fff1c1" d="M5 8V3h14v5l-7 6z"/><path fill="#ffb6a3" d="m2 19 8-7 2 2 2-2 8 7z"/><path fill="#eb6d9c" d="m12 13-2-2a1.2 1.2 0 0 1 2-1 1.2 1.2 0 0 1 2 1z"/>',
   plan:'<rect x="3" y="3" width="18" height="18" rx="3" fill="#aee1fb"/><path fill="#b9e8ab" d="M5 5h6v7H5z"/><path fill="#ffb2bd" d="M12 5h7v11h-7z"/><path fill="#ffe59a" d="M5 13h6v6H5z"/><path fill="#e1c0fc" d="M12 17h7v2h-7z"/>',
@@ -617,8 +620,8 @@ function magTabs(mg,n){const p=2*n,all=[...mg.querySelectorAll('.mgEdgeTab')].so
 function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg|0,0,ns-1);
   const pages=m.P.map((pg,i)=>{const page=magPage(pg,i,m.sec);return `<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${page}${page.includes('class="mgFoot"')?'':magFooter(null)}</section>`;}).join('');
 
-  openPanel(`<div class="mag${CAT.sel||CAT.mu||CAT.ni!=null?' det':''}" id="mag"><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
-    <button class="mgContents" data-a="mgo:1" aria-label="Contents">${magMark('toc')}</button><nav class="mgTabs l" aria-label="Read and current sections"></nav><nav class="mgTabs r" aria-label="Upcoming sections">${MAG_GROUPS.map(([nm,col,ids,id],i)=>{const p=m.sec.find(c=>ids.includes(c.id)).p;return `<button class="mgEdgeTab${id==='mine'?' mgMineTab':''}" style="--mark:${col};--slot:${i+1}" data-p="${p}" data-a="mgo:${p>>1}" aria-label="${nm}">${magMark(id)}</button>`;}).join('')}</nav><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button>
+  openPanel(`<div class="mag${CAT.sel||CAT.mu||CAT.ni!=null?' det':''}" id="mag"><button class="btn x mgX" data-a="close" aria-label="Close">${magIcon('close')}</button>
+    <button class="mgContents" data-a="mgo:1" aria-label="Contents">${magMark('toc')}</button><nav class="mgTabs l" aria-label="Read and current sections"></nav><nav class="mgTabs r" aria-label="Upcoming sections">${MAG_GROUPS.map(([nm,col,ids,id],i)=>{const p=m.sec.find(c=>ids.includes(c.id)).p;return `<button class="mgEdgeTab${id==='mine'?' mgMineTab':''}" style="--mark:${col};--slot:${i+1}" data-p="${p}" data-a="mgo:${p>>1}" aria-label="${nm}">${magMark(id)}</button>`;}).join('')}</nav><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>${magIcon('prev')}</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>${magIcon('next')}</button>
     <div class="mgSp">${pages}${magDetail()}</div></div>`,{cls:'magCard'});
   magTabs($('mag'),CAT.pg);magShow();magBind();}
 /* the magazine's own pictures: a 3/4 view, a strong key light from the side and a soft fill, so light pieces show their shape; some pieces get their own camera */
