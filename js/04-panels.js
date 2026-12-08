@@ -41,7 +41,7 @@ const ACT={};ACT.flesson=()=>farmActLesson();ACT.fsell=()=>farmActSell();   /* ð
 const quietCard=()=>!!(typeof FR!=='undefined'&&FR&&quietFriend(FR))||!!(typeof PH!=='undefined'&&PH.app==='msg'&&PH.chat==='ro');   /* ðŸ¤« a card of Rosie's: even the button tap is silent */
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const [k,...r]=b.dataset.a.split(':');if(k!=='buy'&&!quietCard())SFX.tap();if(ACT[k]){uiphWhyAct(k);ACT[k](r.join(':'),b);}});
 ACT.close=()=>closePanel();
-ACT.tnGo=()=>{closePanel();tnStart();};
+ACT.tnGo=level=>{closePanel();tnStart(level);};
 ACT.tfHost=()=>tfRequest('');
 ACT.tfJoin=()=>{const host=TF.host;if(host)tfRequest(host);};
 ACT.tfLeave=()=>{tfLeave();closePanel();};

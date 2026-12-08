@@ -1132,32 +1132,52 @@ function buildCourt(L,st){const X=TCX,Z=TCZ,FX=12.5,FZ=6.5,GX1=X-11.3,GX2=X-8.7;
   {const g=new THREE.Group();sph(g,TBR,'#d8f03c',0,0,0,{ws:12,hs:8,ol:.012});const s=new THREE.Mesh(new THREE.TorusGeometry(TBR+.003,.009,4,18),mat('#ffffff'));s.rotation.x=.6;g.add(s);bake(g,false);g.visible=false;L.g.add(g);TN.ball=g;
    const sh=new THREE.Mesh(new THREE.CircleGeometry(.13,14),new THREE.MeshBasicMaterial({color:'#2e2347',transparent:true,opacity:.28,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.visible=false;sh.userData.keep=1;L.g.add(sh);TN.sh=sh;}
   TN.tg={icon:'🎾',label:()=>tnReach()?'Hit it now!':'Swing the racket',act:tnSwing};}
-function coachTalk(){if(TN.on)return;const C=TN.C;C.p.wave=1.2;SFX.talk();const b=(S.tennis&&S.tennis.best)||0;
-  openPanel(`<div class="who" style="--c:#ffd45c">🎾 Coach Sunny</div><p class="line">${b?(nightF(S.time)>.5?pick(['A night match under the lamps? 🌙 Let\'s rally!','The stars are out! ✨ One more rally before bed?']):pick(['Hello again, champ! ☀️ Ready for another rally?','What a sunny day for tennis! Shall we play? 🎾','Yay, you\'re back! Let\'s hit some balls! 🎾'])):'Hi! I\'m Coach Sunny! ☀️ Do you want to play tennis with me? I hit the ball to you, and you hit it back!'}</p>
-    <p class="note" style="text-align:center">${b?'🏆 Your best rally: <b>'+b+'</b>':TOUCHY?'When the ball comes close, tap 🎾!':'When the ball comes close, press E or click!'}</p>
-    <div class="row"><button class="btn mint" data-a="tnGo">🎾 Let's rally!</button>${tfChoices()}<button class="btn white" data-a="close">Maybe later</button></div>`,{bottom:true});}
+const TN_LEVELS={
+  easy:{label:'Easy',arc:3.4,spread:.55,speed:3.0,reach:2.1,fault:.34},
+  medium:{label:'Medium',arc:2.9,spread:1.15,speed:4.2,reach:1.75,fault:.18},
+  hard:{label:'Hard',arc:2.4,spread:2.0,speed:5.4,reach:1.5,fault:.07}
+};
+function coachTalk(){
+  if(TN.on)return;
+  TN.C.p.wave=1.2;SFX.talk();
+  const best=S.tennis?.best||0;
+  const friend=tfChoices();
+  const occupied=!!tfWatch()||TF.join||TF.offer;
+  const levels=occupied?'':Object.entries(TN_LEVELS).map(([id,l])=>'<button class="btn mint" data-a="tnGo:'+id+'">'+l.label+'</button>').join('');
+  openPanel(`<div class="who" style="--c:#ffd45c">🎾 Coach Sunny</div>
+    <p class="line">${occupied?'🎾 First to 5!':'🎾 Pick a level and play to 5!'} ${best?'Your best rally is '+best+'.':''}</p>
+    <div class="row">${levels}${friend}<button class="btn white" data-a="close">Maybe later</button></div>`,{bottom:true});
+}
 function tnHud(){let h=$('tnHud');if(h)return h;
   const st=document.createElement('style');st.textContent='#tnHud{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:24px;box-shadow:0 4px 0 var(--soft);padding:4px 5px 4px 12px;font-weight:800;font-size:19px;max-width:100%}#tnHud[hidden]{display:none}#tnTxt{white-space:nowrap}#tnStop{min-height:44px;padding:4px 14px;font-size:17px}#act.hot{background:#e9fa7a;box-shadow:0 5px 0 #3d2c5e,0 0 0 7px rgba(216,240,60,.75)}';document.head.appendChild(st);
   h=document.createElement('div');h.id='tnHud';h.hidden=true;h.innerHTML='<b id="tnTxt"></b><button class="btn white" id="tnStop" aria-label="Stop playing tennis">✋ Stop</button>';$('left').insertBefore(h,$('tasks'));
   $('tnStop').addEventListener('click',()=>{audioInit();SFX.tap();if(TN.friend){tfLeave();toast('🎾 Thanks for playing! 👋',3);}else tnStop('stop');});return h;}
-function tnHudUpd(){const t=$('tnTxt');if(t)t.textContent='🎾 '+TN.n+' · 🏆 '+Math.max(tnS().best||0,TN.n);}
+function tnHudUpd(){
+  const t=$('tnTxt');
+  if(t&&TN.score&&!TN.friend)t.textContent='You '+TN.score[0]+' – '+TN.score[1]+' Sunny'+(TN.result?' · '+TN.result:'');
+}
 /* your racket and arm in front of you (first person), only while you play */
 function tnRacket(){if(TN.rk){camera.remove(TN.rk);TN.rk.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
   const g=new THREE.Group(),r=new THREE.Group(),lk=lookToPerson(S.look);g.add(r);racket(r,'#ff7aa8');r.rotation.set(-.35,0,.35);
   box(g,.11,.56,.11,lk.sleeve,.15,-.3,.075,{rz:.59,center:true,ol:.008});box(g,.1,.11,.1,lk.skin,0,-.03,0,{center:true,ol:.008});
   g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});if(camera.parent!==scene)scene.add(camera);camera.add(g);g.visible=false;TN.rk=g;return g;}
 function tnShow(on){tnHud().hidden=!on;$('tnStop').hidden=false;if(TN.rk)TN.rk.visible=on;TN.hot=false;if(!on){$('act').classList.remove('hot');TN.ball.visible=TN.sh.visible=false;}tnHudUpd();}
-function tnStart(){if(TN.on||CUR.id!=='beach'||!TN.C||tfWatch())return;
+function tnStart(level){if(TN.on||CUR.id!=='beach'||!TN.C||tfWatch())return;
   if(TF.offer||TF.join)tfLeave();
+  TN.level=TN_LEVELS[level]||TN_LEVELS.easy;TN.levelId=TN_LEVELS[level]?level:'easy';
   fade(()=>{if(CUR.id!=='beach')return;const [x,z]=tnW(-THL-.9,0);P.x=x;P.z=z;P.yaw=-Math.PI/2;P.pitch=-.06;P.sit=null;
     const C=TN.C;[C.x,C.z]=tnW(THL+.7,0);C.path=[];C.sw=0;TN.cx=C.x;TN.cz=C.z;
-    TN.on=true;TN.st='wait';TN.t=2.2;TN.n=0;TN.b=null;TN.sw=TN.fs=TN.s=0;TN.fb=0;TN.best0=tnS().best||0;TN.newB=false;tnRacket();tnShow(true);
+    TN.on=true;TN.st='wait';TN.t=2.2;TN.n=0;TN.sq=0;TN.score=[0,0];TN.result='';TN.seed=Math.floor(realMs());TN.b=null;TN.sw=TN.fs=TN.s=0;TN.fb=0;TN.best0=tnS().best||0;TN.newB=false;tnRacket();tnShow(true);
     toast(TOUCHY?'🎾 Here comes the ball! Tap 🎾 when it is close to you.':'🎾 Here comes the ball! Press E (or click) when it is close to you.',2.2);});}
 function tnStop(why){if(!TN.on)return;TN.on=false;TN.st='';TN.b=null;tnShow(false);const C=TN.C,[ix,iz]=tnW(TN_IDLE[0],TN_IDLE[1]);
   if(why==='gone'){C.x=ix;C.z=iz;C.path=[];}else C.path=[tnW(1.4,-5.7),tnW(-1.4,-5.7),[ix,iz]];
   const b=tnS().best||0;change();
   if(why==='stop')toast('🎾 Thanks for playing! '+(b?'Your best rally: '+b+' 🏆':'Come back soon! 👋'),3.4);
-  else if(why==='off')toast('🎾 You walked off the court. Come back and play again soon! 👋',3.4);}
+  else if(why==='off')toast('🎾 You walked off the court. Come back and play again soon! 👋',3.4);
+  else if(why==='done'&&!UI.open)openPanel(`<div class="who" style="--c:#ffd45c">🎾 Coach Sunny</div>
+    <p class="line">${TN.result} ${TN.score[0]} – ${TN.score[1]}</p>
+    <div class="row"><button class="btn mint" data-a="tnGo:${TN.levelId}">🎾 Play again</button><button class="btn white" data-a="close">Bye bye!</button></div>`,{bottom:true});
+}
 function tnSwing(){if(!TN.on||TN.sw>0)return;TN.sw=.42;TN.fs=0;SFX.swish();}
 /* a ball flight from (x0,y0,z0) that lands at (x1,z1) after flying up to height H */
 function tnLaunch(x0,y0,z0,x1,z1,H){H=Math.max(H,y0+.3);const vy=Math.sqrt(2*TGV*(H-y0)),T=vy/TGV+Math.sqrt(2*(H-TBR)/TGV);
@@ -1167,30 +1187,47 @@ function tnBall(dt){const b=TN.b;if(!b)return;b.t+=dt;
     if(vy<.4){b.vy=0;b.tl=1e9;}else{b.vy=vy;b.tl=2*vy/TGV;TN.sq=.12;if(CUR.id==='beach')SFX.bounce();}}
   const t=b.t;b.x=b.x0+b.vx*t;b.y=Math.max(TBR,b.y0+b.vy*t-.5*TGV*t*t);b.z=b.z0+b.vz*t;}
 /* the coach hits the ball to you: it bounces a few steps in front of you (gentle, a bit wider and faster as the rally grows) */
-function tnToYou(x0,y0,z0){const r=TN.n,spr=Math.min(.35+r*.07,1.3),lu=clamp(tnU(P.x)+3,-THL+1,-1.3),lv=clamp(tnV(P.z)+rand(-spr,spr),-THW+.5,THW-.5),[x1,z1]=tnW(lu,lv);
-  tnLaunch(x0,y0,z0,x1,z1,Math.max(2.3,3.1-r*.05));TN.st='toP';TN.C.sw=.4;SFX.hit();}
+function tnToYou(x0,y0,z0){
+  const level=TN.level,q=mfRand(TN.seed,...TN.score,TN.n,'serve');
+  const lu=clamp(tnU(P.x)+3,-THL+1,-2),lv=clamp(tnV(P.z)+(q*2-1)*level.spread,-THW+.5,THW-.5);
+  const [x1,z1]=tnW(lu,lv);
+  tnLaunch(x0,y0,z0,x1,z1,level.arc);TN.st='toP';TN.C.sw=.4;SFX.hit();
+}
 function tnReach(){
   if(TN.friend){
     const m=TF.display;
     return !!m&&m.w<5&&m.e<5&&m.to===TF.side&&TF.hit?.n!==m.n&&
       Math.abs(realMs()-m.at-TF_CONTACT)<=TF_WINDOW&&Math.abs(tnU(P.x)-tfX(m,(realMs()-m.at)/TF_FLIGHT))<=2.8&&Math.abs(tnV(P.z)-m.z)<=1.65;
   }
-  const b=TN.b;if(!TN.on||!b||TN.st!=='toP')return false;const du=b.x-P.x;return tnU(b.x)<0&&du>-.9&&du<2.3&&Math.abs(b.z-P.z)<1.9&&b.y<2.6;}
+  const b=TN.b;if(!TN.on||!b||TN.st!=='toP')return false;const du=b.x-P.x;return tnU(b.x)<0&&du>-.9&&du<2.3&&Math.abs(b.z-P.z)<TN.level.reach&&b.y<2.6;}
 function tnHit(){const b=TN.b,du=b.x-P.x,q=clamp(1-Math.abs(du-.8)/1.6-Math.abs(b.z-P.z)/2.4,0,1),great=q>.5,x=b.x,y=b.y,z=b.z;
-  TN.n++;TN.sw=0;TN.fs=.36;SFX.hit();const [x1,z1]=tnW(rand(4.2,7.2),rand(-2.7,2.7));tnLaunch(x,Math.max(y,.8),z,x1,z1,great?2.5:3);TN.st='toC';
+  TN.n++;TN.sw=0;TN.fs=.36;TN.sq=.12;SFX.hit();const q2=mfRand(TN.seed,...TN.score,TN.n,'return');const [x1,z1]=tnW(5.8+q2,clamp(tnV(P.z)*.65,-2.8,2.8));tnLaunch(x,Math.max(y,.8),z,x1,z1,great?2.5:3);TN.st='toC';
   /* the coach runs to where the ball will be just after its bounce */
   const B=TN.b;TN.cx=x1+B.vx*.8*.42+.35;TN.cz=z1+B.vz*.8*.42-.45;
   floatText(String(TN.n),x,y+.55,z,{h:great?.62:.5});if(great||TN.n%3===0)setTimeout(()=>{if(TN.on&&TN.C)floatText(pick(['👏 Nice!','⭐ Great shot!','🌟 Super!','💪 Yes!']),TN.C.x,2.45,TN.C.z,{h:.42});},250);
   tnReward();tnHudUpd();}
-/* Sports XP for every return (up to TN_XP a day), a bonus every 5, and coins for a new best rally (once a day) */
+/* Preserve best rally and the existing daily Sports XP cap. */
 function tnReward(){const t=tnS(),n=TN.n;if(t.d!==S.day){t.d=S.day;t.xp=0;}
   const xp=k=>{k=Math.min(k,TN_XP-(t.xp||0));if(k>0){t.xp=(t.xp||0)+k;addXP('sport',k);}};
   xp(1);if(n%5===0){xp(3);SFX.yay();floatText('🎉 '+n+'!',P.x-Math.sin(P.yaw)*2,2,P.z-Math.cos(P.yaw)*2,{h:.6});}
   if(n>(t.best||0))t.best=n;
-  if(n>TN.best0&&n>=3&&!TN.newB){TN.newB=true;const c=t.c!==S.day;if(c){t.c=S.day;S.coins+=5;SFX.coin();}toast('🏆 New best rally: '+n+'!'+(c?' +5 🪙':'')+' Keep going!',2.2);change();}}
-function tnMiss(){const n=TN.n;TN.st='miss';TN.t=1.7;TN.n=0;tnHudUpd();SFX.aww();
-  toast(n>=3?'🎾 A rally of '+n+'! Great job! Let\'s go again! 💪':pick(['Ooh, so close! 🎾','Almost! You can do it! 💪','Oopsie! The next one is yours! 🎾']),2.2);
-  if(TN.C)floatText(pick(['💪','😊','👍']),TN.C.x,2.45,TN.C.z,{h:.45});}
+  if(n>TN.best0&&n>=3&&!TN.newB){TN.newB=true;toast('🏆 New best rally: '+n+'!',2);change();}
+}
+function tnPoint(won){
+  const score=++TN.score[won?0:1];
+  TN.st=score===5?'result':'miss';TN.t=score===5?5:1.45;TN.n=0;
+  if(score===5){
+    const t=tnS(),paid=won&&t.c!==S.day;
+    if(paid){t.c=S.day;S.coins+=5;SFX.coin();}
+    TN.result=won?'🏆 You win!'+(paid?' +5 🪙':''):'🏆 Sunny wins!';
+    if(won)SFX.yay();else SFX.aww();
+    change();
+  }else{
+    if(won)SFX.yay();else SFX.aww();
+    toast(won?'🎾 Your point!':'🎾 Point to Sunny.',1.4);
+  }
+  tnHudUpd();
+}
 /* Optional rally visuals. Each player's own rally keeps its own rules and score. */
 function tnStamp(){if(CUR.id!=='beach'||!TN.on||TN.friend)return null;const p=TN.C.p,r=p.root,a=p.arms[0],B=TN.ball;
   return [TN.s,r.position.x,r.position.z,r.rotation.y,a.rotation.x,a.rotation.z,...(B.visible?B.position.toArray():[])].map(v=>Math.round(v*100)/100);}
@@ -1396,7 +1433,7 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   /* Coach Sunny walks about; while you play she runs to the ball */
   let tx=C.x,tz=C.z;if(C.path.length)[tx,tz]=C.path[0];else if(TN.on){tx=TN.cx;tz=TN.cz;}
   const dx=tx-C.x,dz=tz-C.z,d=Math.hypot(dx,dz),mv=d>.05;
-  if(mv){const k=Math.min(d,(TN.on?4.6:2.2)*dt);C.x+=dx/d*k;C.z+=dz/d*k;}else if(C.path.length)C.path.shift();
+  if(mv){const k=Math.min(d,(TN.on?TN.level.speed:2.2)*dt);C.x+=dx/d*k;C.z+=dz/d*k;}else if(C.path.length)C.path.shift();
   C.face=(mv&&!TN.on)?Math.atan2(dx,dz):Math.atan2(P.x-C.x,P.z-C.z);
   C.p.root.position.set(C.x-L.ox,0,C.z-L.oz);C.p.root.rotation.y=angLerp(C.p.root.rotation.y,C.face,Math.min(1,dt*8));animPerson(C.p,dt,mv,TN.on?1.4:1);
   const arm=C.p.arms[0];if(C.sw>0){C.sw-=dt;const s=1-Math.max(0,C.sw)/.4;arm.rotation.x=-.4-Math.sin(s*Math.PI)*1.3;arm.rotation.z=.9-s*1.8;}else{arm.rotation.x=TN.on?-.55:-.25;arm.rotation.z*=.8;}
@@ -1418,9 +1455,15 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   if((TN.st==='toP'||TN.st==='wait')&&IN.look.id===null&&!K.ArrowLeft&&!K.ArrowRight){const fx=b?b.x:C.x,fz=b?b.z:C.z;if(fx-P.x>3)P.yaw=angLerp(P.yaw,Math.atan2(-(fx-P.x),-(fz-P.z)),Math.min(1,dt*1.6));if(Math.abs(P.pitch+.06)>.35)P.pitch=lerp(P.pitch,-.06,Math.min(1,dt*2));}
   tnBall(dt);
   if(TN.st==='wait'){TN.cx=L.ox+TCX+THL+.7;TN.cz=L.oz+TCZ+clamp(pv*.4,-2,2);TN.t-=dt;if(TN.t<=0){TN.fb=0;tnToYou(C.x-.3,1.0,C.z+.35);}}
-  else if(TN.st==='toP'){TN.cx=L.ox+TCX+THL+.7;if(TN.sw>0&&tnReach())tnHit();else if(b.bn>=2||b.x<P.x-1.1||tnU(b.x)<-THL-3.5)tnMiss();}
-  else if(TN.st==='toC'){if(b.bn>=2||(b.bn>=1&&b.t>=.42))tnToYou(b.x,Math.max(b.y,.9),b.z);}
-  else if(TN.st==='miss'){if(b&&(tnU(b.x)<-12.2||Math.abs(tnV(b.z))>6.2||b.vy===0))TN.b=null;TN.t-=dt;if(TN.t<=0){TN.st='wait';TN.t=.9;TN.b=null;}}}
+  else if(TN.st==='toP'){TN.cx=L.ox+TCX+THL+.7;if(TN.sw>0&&tnReach())tnHit();else if(b.bn>=2||b.x<P.x-1.1||tnU(b.x)<-THL-3.5)tnPoint(false);}
+  else if(TN.st==='toC'){if(b.bn>=1&&b.t>=.26){
+    const fault=mfRand(TN.seed,...TN.score,TN.n,'coach')<TN.level.fault;
+    const reach=2.65;
+    if(!fault&&Math.hypot(C.x-b.x,C.z-b.z)<reach)tnToYou(b.x,Math.max(b.y,.9),b.z);
+    else if(b.bn>=2||b.t>=.58)tnPoint(true);
+  }}
+  else if(TN.st==='miss'){if(b&&(tnU(b.x)<-12.2||Math.abs(tnV(b.z))>6.2||b.vy===0))TN.b=null;TN.t-=dt;if(TN.t<=0){TN.st='wait';TN.t=.9;TN.b=null;}}
+  else if(TN.st==='result'){TN.b=null;TN.t-=dt;if(TN.t<=0)tnStop('done');}}
 
 /* ---- the park fountain ---- */
 let CURTAIN=null,JET=null,FTN=null;
