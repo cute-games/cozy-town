@@ -781,7 +781,7 @@ function wallMirror(g,c){const Y=.8,yc=.83,ex=(sh,d,n)=>new THREE.ExtrudeGeometr
 function mirLook(){const k=mirLookCols();for(const L of[LOC.home,CUR])if(L&&L.items)L.items.traverse(o=>{if(o.isMesh&&o.userData.mlook){const m=mat(k[o.userData.mlook]);if(o.material!==m)o.material=m;}});}   /* your look changed: every mirror shows the new colours */
 /* 🟣 floor coverings (home polish, 8 Dec; owner: things "phasing into one another"): all 25 mm thick, their patterns rise 1 mm above the base and their ink edge 4 mm;
    overlapping ones are stacked 6 mm apart in the order they were laid (coverY), so a later rug always covers an earlier one, pattern and edge included */
-const FLOORCOV=new Set(['rug','rugsq','rughearts','rugstripe','rugstar','doormat','bathmat']);
+let RUGINK=null;const FLOORCOV=new Set(['rug','rugsq','rughearts','rugstripe','rugstar','doormat','bathmat']);
 function coverY(ts,i){if(!FLOORCOV.has(ts[i]))return 0;let n=0;for(let k=0;k<i;k++)if(FLOORCOV.has(ts[k]))n++;return .0004+n*.006;}
 /* ✏️ (home polish, rounds 3-4) the ink line of a face that stands flat against a wall: a ring in that face's own plane (zero normals: not pushed back, see OL),
    even on every side from every angle */
@@ -810,8 +810,10 @@ function buildFurn(t,c,ceiling){const g=new THREE.Group();const F=FURN[t];F.b(g,
   if(F.hang&&!F.kit){let z0=Infinity;g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh||o.material===OL||o.material.side===THREE.BackSide)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);z0=Math.min(z0,b.min.z);});
     if(isFinite(z0)){const dz=-F.d/2+.004-z0;for(const o of g.children)o.position.z+=dz;}}   /* 🖼️ (home polish, 8 Dec) a wall piece's back sits 4 mm from its wall, not floating a few cm in front of it */
   if(F.kit)g.scale.x=.998;   /* 🍳 (home polish, round 2) kitchen pieces snapped side by side keep a hair's gap: their touching sides flickered as a dotted seam */
-  if(FLOORCOV.has(t)){const b0=g.children.find(o=>o.isMesh&&o.material!==OL);b0.geometry.computeBoundingBox();const top=b0.position.y+b0.geometry.boundingBox.max.y+.004;   /* the base is the first part */
-    for(const o of g.children)if(o.isMesh&&o.material===OL){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,y0=o.position.y+b.min.y,y1=o.position.y+b.max.y;if(y1>top){o.scale.y*=(top-y0)/(y1-y0);o.position.y=(y0+top)/2;}}}   /* 🟣 a rug's ink hull stops 4 mm over its top, so it never pokes up through a rug laid over it */
+  if(FLOORCOV.has(t)){const b0=g.children.find(o=>o.isMesh&&o.material!==OL),P=b0.geometry.parameters,w=.022;for(const o of[...g.children])if(o.isMesh&&o.material===OL){g.remove(o);o.geometry.dispose();}
+    const sh=P.radiusTop?(()=>{const s=new THREE.Shape();s.absarc(0,0,P.radiusTop+w,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,P.radiusTop-.01,0,Math.PI*2,true);s.holes.push(h);return s;})()
+      :rectSh(-P.width/2-w,-P.depth/2-w,P.width/2+w,P.depth/2+w);if(!P.radiusTop)sh.holes.push(rectSh(-P.width/2+.01,-P.depth/2+.01,P.width/2-.01,P.depth/2-.01,1));
+    const G=new THREE.ShapeGeometry(sh,32);G.rotateX(-Math.PI/2);const k=new THREE.Mesh(G,RUGINK||(RUGINK=new THREE.MeshBasicMaterial({color:INK})));k.position.set(b0.position.x,.0015,b0.position.z);g.add(k);}   /* 🟣 (round 5) a rug's ink: a flat ring lying on the floor round it, the same width on every side (a hull on something this thin showed only its far edge) */
   if(F.hang&&!F.kit){g.updateMatrixWorld(true);for(const o of[...g.children])if(o.isMesh&&o.material===OL&&!o.userData.ring){const flatG=/Shape|Circle/.test(o.geometry.type),G=o.geometry.clone().applyMatrix4(o.matrixWorld),q=G.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,-F.d/2+.002);
     if(flatG&&G.index){const ix=G.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t;}}
     o.geometry.dispose();o.geometry=inkFlat(G);o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);}}   /* 🖼️ a wall piece's ink: a flat plate on the wall behind it, not pushed back (OL) */
