@@ -1,6 +1,6 @@
 # Hunt loop log (newest first)
 
-## Tue 8 Dec, 15:5x Vilnius
+## Tue 8 Dec, 15:3x Vilnius
 - Codex: round 71 done (1 find, Mafia fine); round 72 sent (Vet and pet yard, Library and café row, Clothes Shop and Salon, Tree Park zip-lines and Duck Dock).
 - Fixed (stamp 2026120803): in a Pet Show with friends, a player who entered can now leave during the countdown.
 - Triangles saved: none (kit running). Quick kit: same 9 fails as main; split check PASS.
