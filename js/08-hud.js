@@ -497,6 +497,10 @@ const UIPH_G={ct:'<circle cx="12" cy="8.6" r="4.2"/><path d="M3.6 20.5c.4-4.4 4-
   slice:'<path d="M12 22 3.5 5.5C6 4 9 3 12 3s6 1 8.5 2.5z"/>',
   flower:'<circle cx="12" cy="7" r="3.2"/><circle cx="7.6" cy="10.4" r="3.2"/><circle cx="16.4" cy="10.4" r="3.2"/><circle cx="9.3" cy="15" r="3.2"/><circle cx="14.7" cy="15" r="3.2"/>',
   teddy:'<circle cx="6.5" cy="6.5" r="2.6"/><circle cx="17.5" cy="6.5" r="2.6"/><circle cx="12" cy="11" r="6"/><ellipse cx="12" cy="19" rx="5.5" ry="3.2"/>',
+  baby:'<path d="M12 4.6c.2-1.5 1.3-2.4 2.7-2.3-.7.5-1.1 1.2-1.1 2.1a8.2 8.2 0 1 1-1.6.2zM8.6 11.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm6.8 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm-6 4.6c.7 1.3 1.6 1.9 2.6 1.9s1.9-.6 2.6-1.9z" fill-rule="evenodd"/>',
+  bottle:'<path d="M12 1.6a2 2 0 0 1 2 2v1.2h1.4v2.6H8.6V4.8H10V3.6a2 2 0 0 1 2-2zM7.6 8.8h8.8V19a3.2 3.2 0 0 1-3.2 3.2h-2.4A3.2 3.2 0 0 1 7.6 19zm2.2 3.2v1.4h2.8V12zm0 3.4v1.4h2.8v-1.4z" fill-rule="evenodd"/>',
+  diaper:'<path d="M2.4 5.5h19.2v4.2c-2.7.3-4.6 2.5-4.8 5.3-.2 3.3-2.3 5.5-4.8 5.5s-4.6-2.2-4.8-5.5c-.2-2.8-2.1-5-4.8-5.3zM4.4 7.3v1.2h15.2V7.3z" fill-rule="evenodd"/>',
+  moon:'<path d="M14.8 2.6a9.4 9.4 0 1 0 6.6 15.6A7.8 7.8 0 0 1 14.8 2.6z"/>',
   shirt:'<path d="M8 3 3 6l2 4.5 2.2-1V21h9.6V9.5l2.2 1L21 6l-5-3c-.5 1.6-2 2.5-4 2.5S8.5 4.6 8 3z"/>',
   sofa:'<path d="M5 8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3H5zM2.5 11a2 2 0 0 1 4 0v2h11v-2a2 2 0 0 1 4 0v6.5H20V20h-2v-2.5H6V20H4v-2.5H2.5z"/>',
   leaf:'<path d="M20 4C10 4 4 9 4 16c0 1.4.3 2.6.8 3.6L3 21.4 4.4 22.8l1.8-1.8c1 .6 2.4 1 4 1C17 22 20 14 20 4z"/>',
@@ -520,7 +524,7 @@ const UIPH_SKG={garden:'leaf',cook:'pan',pets:'pets',friends:'heart',clean:'burs
 const uiphGlyph=(g,c)=>`<span class="uiav sq" style="background:${c}">${uiphSvg(UIPH_G[g]||UIPH_G.quest)}</span>`;
 const uiphPlace=a=>placeOf(a).replace(/^\S+\s+/,'');   /* the place without its emoji */
 const UIPH_C=['#ff8fab','#7cc8ff','#ffb36b','#7fdcb5','#b79cff','#ffd45c','#ff7a7a','#5fd4b0'];
-const UIPH_CHL={pz:{skin:'#f5cfb0',hair:'#2e2347',top:'#ffffff'},ro:null,cl:{skin:'#c98d63',hair:'#5a3a24',top:'#b79cff'},dr:{skin:'#f6d3bb',hair:'#9a6a43',top:'#7fdcb5'},pc:{skin:'#ffe0c2',hair:'#e8734a',top:'#ffd45c'}};
+const UIPH_CHL={pz:{skin:'#f5cfb0',hair:'#2e2347',top:'#ffffff'},ro:null,cl:{skin:'#c98d63',hair:'#5a3a24',top:'#b79cff'},dr:{skin:'#f6d3bb',hair:'#9a6a43',top:'#7fdcb5'},pc:{skin:'#ffe0c2',hair:'#e8734a',top:'#ffd45c'},bb:{skin:'#f2d3b3',hair:'#9a6a43',top:'#ff9ec4'}};
 const uiphChatFace=k=>uiphFace(k==='ro'?FRIENDS[0].look:UIPH_CHL[k]||{});
 const uiphTownFace=()=>`<span class="uiav uiface uitown">${uiphSvg(UIPH_G.home)}</span>`;   /* the town's crest */
 function uiphFace(L,on,big){const s=HEX.test(L.skin)?L.skin:'#fdc991',h=HEX.test(L.hair)?L.hair:'#704d2d';
@@ -868,11 +872,11 @@ function uiphPetR(vet){const d=uiphPet();if(!d)return uiphHd(vet?'Vet':'Pets')+u
 function uiphCalR(){const i0=wdIdx(),sel=PH.cd==null?i0:PH.cd,E=uiphEvents(),on=E.filter(e=>e[0]===sel||e[0]==='all');let h=uiphHd(sel===i0?'Today':WDAYS[sel],'');
   let b=on.length?on.map(uiphEv).join(''):'<div class="uisec">Free day</div>';if(sel===i0){const up=E.filter(e=>e[0]!=='all'&&e[0]!==i0);if(up.length)b+='<div class="uisec">Coming up</div>'+up.map(uiphEv).join('');}return h+`<div class="uipaner">${b}</div>`;}
 /* 💼 no job yet: the jobs you can pick, with what they pay; a tap asks Rosie for it */
-function uiphJobs(){const pay={delivery:()=>dlPay()+' 🪙',designer:()=>DS_PAY(0)+'–'+DS_PAY(3)+' 🪙',teacher:()=>TC_PAY(1)+'–'+TC_PAY(3)+' 🪙',hair:()=>HS_PAY[1]+'–'+HS_PAY[5]+' 🪙',photo:()=>PT_PAY[1]+'–'+PT_PAY[5]+' 🪙'},G={delivery:'pizza',designer:'palette',teacher:'book',hair:'scissors',photo:'camera'},C={delivery:'#ff7a4f',designer:'#b56bff',teacher:'#4f8cff',hair:'#e45f9b',photo:'#2fb88a'};
+function uiphJobs(){const pay={delivery:()=>dlPay()+' 🪙',designer:()=>DS_PAY(0)+'–'+DS_PAY(3)+' 🪙',teacher:()=>TC_PAY(1)+'–'+TC_PAY(3)+' 🪙',hair:()=>HS_PAY[1]+'–'+HS_PAY[5]+' 🪙',photo:()=>PT_PAY[1]+'–'+PT_PAY[5]+' 🪙',baby:()=>BB_PAY[1]+'–'+BB_PAY[5]+' 🪙'},G={delivery:'pizza',designer:'palette',teacher:'book',hair:'scissors',photo:'camera',baby:'baby'},C={delivery:'#ff7a4f',designer:'#b56bff',teacher:'#4f8cff',hair:'#e45f9b',photo:'#2fb88a',baby:'#ff7aa8'};
   return Object.keys(JOBS).filter(k=>!JOBS[k].soon).map(k=>{let p='';try{p=pay[k]?pay[k]().replace(' 🪙',''):'';}catch(e){}return uiphRow(uiphGlyph(G[k]||'job',C[k]||'#7a4fd6'),esc(JOBS[k].n),p?`${uiphCoin(p)} a job`:'','','uijob:'+k);}).join('');}
 ACT.uijob=k=>{if(!JOBS[k]||JOBS[k].soon)return;JOBCTX='msg';ACT.job(k);PH.app='job';renderPhone();};
 
-const UIPH_JOBG={delivery:['pizza','#ff7a4f'],designer:['palette','#b56bff'],teacher:['book','#4f8cff'],hair:['scissors','#e45f9b'],photo:['camera','#2fb88a']};
+const UIPH_JOBG={delivery:['pizza','#ff7a4f'],designer:['palette','#b56bff'],teacher:['book','#4f8cff'],hair:['scissors','#e45f9b'],photo:['camera','#2fb88a'],baby:['baby','#ff7aa8']};
 /* 📏 a list that does not fit stops on a whole row at rest (the next row peeks by a little) */
 function uiphSnapAll(el){if(!el)return;uiphSnap(el,0,el.querySelector('.uibody .ph-screen'));uiphSnap(el,0,el.querySelector('.uipane-l'));uiphSnap(el,0,el.querySelector('.mp-list'),'.place');uiphSnap(el,0,el.querySelector('.uibag-grid'),'.uislot');for(const s of el.querySelectorAll('.uibody .ph-screen,.uipane-l,.mp-list,.uibag-grid'))uiphThumb(s);}
 /* a thin scroll bar that is always there while a list has more (iPad Safari shows its own only while you scroll) */

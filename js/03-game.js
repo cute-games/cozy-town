@@ -99,6 +99,7 @@ function snap(){let loc=CUR?CUR.id:'city',x=P.x,z=P.z,yaw=P.yaw;
   if(P.sit&&P.sit.bk)[x,z,yaw]=P.sit.bk;   /* in bed: save the spot beside the bed, not the pillow */
   if(CR&&CR.prev){loc=CR.prev.loc;x=CR.prev.x;z=CR.prev.z;yaw=CR.prev.yaw;}
   if(loc==='client'){const hid=S.ds&&((S.ds.o&&S.ds.o.h)||S.ds.prevH),H=hid&&HOUSE(hid);if(H){loc='city';x=H.x+Math.sin(H.ry)*1.7;z=H.z+Math.cos(H.ry)*1.7;yaw=H.ry+Math.PI;}else loc='studio';}
+  if(loc==='bloom'){loc='city';x=DOORS.bloom.city[0];z=DOORS.bloom.city[1];yaw=DOORS.bloom.city[2];}   /* 👶 the Bloom house: saved outside its door (a babysitting day starts again at the door) */
   if(loc==='visit'){const d=laneHostDoor();loc='city';x=d[0];z=d[1];yaw=d[2];}
   if(loc==='treepark'){loc='city';x=77.6;z=-38;yaw=-Math.PI/2;}   /* 🌲 the Tree Park is in town now (24 Nov 2026): saved by its gate */
   if(loc==='studio'||!LOC[loc]||!isFinite(x)||!isFinite(z)){loc='city';x=-17;z=-4.6;yaw=0;}
@@ -731,7 +732,7 @@ class Pet{
       const dx=this.tx-this.x,dz=this.tz-this.z,dd=Math.hypot(dx,dz);if(dd>.1){const s=Math.min(dd,1.1*dt),ox=this.x,oz=this.z;[this.x,this.z]=collideXZ(this.x+dx/dd*s,this.z+dz/dd*s,this.r,CUR);this.face=Math.atan2(dx,dz);this.moving=true;if(Math.hypot(this.x-ox,this.z-oz)<s*.3)this.wt=Math.min(this.wt,.4);}else this.moving=false;}
     if(CUR.psh&&this.loc===CUR.id)psPet(this,ox,oz,dt,idx);else this.cy=0;
     petNeed(this,dt);d.loc=this.loc;[d.x,d.z]=toSave(this.loc,this.x,this.z);
-    this.g.visible=this.loc===CUR.id&&!(PHO.on&&this.loc==='city')&&!(DANCE.on||DANCE.res);   /* 🐾 your pets wait out of a photo shoot, a dance-off and its result card (run 4, stage 3) */this.g.position.set(this.x,hopY(this,dt)+brAt(this.loc,this.x,this.z)+(this.gp?this.gy:0)+(this.cy||0),this.z);this.g.rotation.y=angLerp(this.g.rotation.y,this.face,Math.min(1,dt*8));
+    this.g.visible=this.loc===CUR.id&&!(PHO.on&&this.loc==='city')&&!(DANCE.on||DANCE.res)&&!(CUT&&CUT.bb&&CUT.k!=='meet'&&CUT.k!=='home');   /* (👶 and out of the babysitter's task views) */   /* 🐾 your pets wait out of a photo shoot, a dance-off and its result card (run 4, stage 3) */this.g.position.set(this.x,hopY(this,dt)+brAt(this.loc,this.x,this.z)+(this.gp?this.gy:0)+(this.cy||0),this.z);this.g.rotation.y=angLerp(this.g.rotation.y,this.face,Math.min(1,dt*8));
     petAnim(this,dt);this.target.x=this.x;this.target.z=this.z;this.tag.visible=Math.hypot(P.x-this.x,P.z-this.z)>1.3;}
 }
 /* 🐾 a pet in the new Pet Shop (stage 4b): it stands on the floor under it (stairs too: it follows your trail up and down); a stair's side or the open
@@ -2544,7 +2545,7 @@ async function updCheck(){const now=performance.now();if(!UPD.on||UPD.busy||UPD.
 /* ✨ run 4, job 2 (item 27): a newer file found while playing is taken by itself at the next calm moment: never during a card, a scene (a client's visit, a class, the Pet Show,
    the claw machine), the bus, a photo shoot, a dance round, a scare on the spooky path, typing, in bed, decorating, on the stairs or in the character maker. A short
    "✨ Updating Cozy Town…" note shows first (1.4 s), then the game saves and reloads. At most once per new version per session (updTried: the loop guard); after that the button shows */
-function updCalm(){return!!(S&&S.intro)&&!UI.open&&!CUT&&!CR&&!TUT&&!DTUT&&!BUS.ride&&!P.ride&&!fading&&!CLIMB&&!DECO.on&&!zzIn()&&!kbTyping()&&!$('hud').hidden&&!!CUR&&CUR.id!=='client'&&CUR.id!=='studio'
+function updCalm(){return!!(S&&S.intro)&&!UI.open&&!CUT&&!CR&&!TUT&&!DTUT&&!BUS.ride&&!P.ride&&!fading&&!CLIMB&&!DECO.on&&!zzIn()&&!kbTyping()&&!$('hud').hidden&&!!CUR&&CUR.id!=='client'&&CUR.id!=='studio'&&CUR.id!=='bloom'
   &&!(typeof SPOOK!=='undefined'&&(SPOOK.cur||(SPOOK.on&&SPOOK.near&&SPOOK.near())))&&!(typeof PHO!=='undefined'&&PHO&&PHO.on)&&!(typeof DANCE!=='undefined'&&DANCE&&DANCE.on)&&!(typeof TN!=='undefined'&&TN.on)
   &&!(typeof HS!=='undefined'&&HS.cust)&&!(typeof dlCarrying==='function'&&dlCarrying())&&!(typeof KC!=='undefined'&&KC.on);}
 function updAct(){if(UPD.go)return;const f=UPD.newer;
