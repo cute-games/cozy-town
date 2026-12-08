@@ -3620,3 +3620,11 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 #jobTxt .bbhh{color:#ff4d8d;letter-spacing:1px}#jobTxt .bbhh .off{color:#d9c8ff}
 @media (orientation:portrait){#bbbar{left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);width:auto}}
 @media (orientation:landscape) and (max-height:500px){#bbbar{width:min(300px,calc(100vw - 260px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}#bbbar .btn{min-height:48px;font-size:16px}}
+/* 👶 critic round 1: the day's four tasks in the bar, the milk's sweet spot, smaller peekaboo hands, bigger task chips, readable hearts */
+.bbdots{display:flex;gap:6px;background:#fff;border:3px solid #3d2c5e;border-radius:16px;padding:4px 8px;box-shadow:0 4px 0 #3d2c5e}.bbdot{position:relative;opacity:.55}.bbdot.now,.bbdot.well,.bbdot.ok,.bbdot.miss{opacity:1}.bbdot.now .uiav{box-shadow:0 0 0 3px #ffd45c}
+.bbdot .uiav{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}.bbdot .uiav svg{width:62%;height:62%;fill:#fff}.bbdot i{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:#2fb88a;color:#fff;font:900 12px/17px system-ui;text-align:center;font-style:normal;border:2px solid #fff}.bbdot.miss i{background:#ff5a6e}
+.bbm em b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:11px;line-height:1}.bbm strong{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 0 #b0213a}
+#bbhands{align-items:center}#bbhands svg{width:min(17vw,25vh);margin:22vh -1vw 0}
+.bbtasks{gap:12px}.bbtk .uiav{width:56px;height:56px;border-radius:16px}.bbtk b{font-size:16px}
+#jobTxt .bbhh{font-size:15px}#jobTxt .bbhh .off{color:#c7b8e8}
+@media (prefers-color-scheme:dark){#jobTxt .bbhh .off{color:#8f80b8}}
