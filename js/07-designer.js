@@ -1051,21 +1051,25 @@ const BBX={st:'',hap:30,need:-1,t:0,gap:0,res:[],hold:false,disco:0,said:0,thx:0
 function bb(){const d=S.bb||(S.bb={});if(d.day!==S.day){d.day=S.day;d.done=0;d.wait=rand(4,9);}if(!isFinite(d.wait))d.wait=6;return d;}
 const bbOn=()=>!!(S&&S.job==='baby'),bbIn=()=>!!(CUR&&CUR.id==='bloom'),bbShift=()=>BBX.st==='free'||BBX.st==='task';
 const bbStars=h=>h>=BB_VERY?5:h>=70?4:h>=50?3:h>=30?2:1;
-/* 👶 Pip: the game's people's toon look (the same box head, face, outline), a baby's shape: a big head, a round body in a little top and a diaper */
-function bbMakeBaby(){const root=new THREE.Group(),b=new THREE.Group();root.add(b);const SK='#f6d3bb',TOP='#ffd45c',DI='#ffffff',o={ol:.012};
+/* 👶 Pip: the game's people's toon look (the same box head, face, outline), a 1-year-old's shape: a big round head, a soft onesie over a round diaper bottom, chubby arms and legs, a hair curl, rosy cheeks */
+function bbMakeBaby(){const root=new THREE.Group(),b=new THREE.Group();root.add(b);const SK='#f6d3bb',ON='#8fe0c7',TR='#ffffff',HR='#c98a52',o={ol:.012};
   const pelvis=new THREE.Group();pelvis.position.y=.13;b.add(pelvis);
-  sph(pelvis,.115,DI,0,.0,0,{s:[1.05,.8,.95],ws:12,hs:8,...o});   /* the diaper */
+  sph(pelvis,.122,ON,0,.005,-.005,{s:[1.05,.8,1],ws:10,hs:7,...o});   /* the onesie's round bottom, with the diaper inside */
   const legs=[],arms=[];
-  for(const sx of[-1,1]){const hip=new THREE.Group();hip.position.set(sx*.06,0,.0);pelvis.add(hip);cyl(hip,.042,.048,.13,SK,0,-.15,0,{seg:8,...o});sph(hip,.052,SK,0,-.16,.025,{s:[1,.8,1.35],ws:8,hs:6,...o});legs.push(hip);}
+  for(const sx of[-1,1]){const hip=new THREE.Group();hip.position.set(sx*.06,0,.0);pelvis.add(hip);
+    sph(hip,.05,SK,0,-.11,.004,{s:[1,1.5,1],ws:8,hs:6,...o});sph(hip,.05,SK,0,-.2,.03,{s:[.95,.72,1.4],ws:8,hs:6,...o});legs.push(hip);}   /* a chubby little leg out of the onesie, and a round foot */
   const torso=new THREE.Group();torso.position.y=.13;b.add(torso);
-  sph(torso,.12,TOP,0,.11,0,{s:[1.05,1.12,.95],ws:12,hs:8,...o});   /* the round top */
-  sph(torso,.05,'#ffffff',0,.16,.1,{s:[1.3,.9,.4],ws:8,hs:5,ol:false});   /* the little white star on the top, a round patch */
-  for(const sx of[-1,1]){const sh=new THREE.Group();sh.position.set(sx*.115,.19,0);torso.add(sh);cyl(sh,.038,.036,.12,TOP,0,-.1,0,{seg:8,...o});sph(sh,.042,SK,0,-.13,0,{ws:8,hs:6,...o});arms.push(sh);}
-  const head=new THREE.Group();head.position.set(0,.27,0);torso.add(head);head.scale.setScalar(.58);
-  {const hm=new THREE.Mesh(bbRoundGeo(.5,.46,.44,.13),mat(SK));hm.position.y=.23;head.add(hm);hull(head,bbRoundGeo(.5+2*OT,.46+2*OT,.44+2*OT,.13+OT),hm,{});}   /* the people's head, with soft round corners */
-  for(const sx of[-1,1])sph(head,.07,SK,sx*.26,.22,0,{s:[.55,1,.8],ws:8,hs:6,ol:.012});   /* ears */
-  sph(head,.07,'#9a6a43',.02,.5,.06,{s:[1,.7,1],ws:8,hs:6,ol:.012});const curl=new THREE.Mesh(new THREE.TorusGeometry(.06,.022,5,10,Math.PI*1.5),mat('#9a6a43'));curl.position.set(.05,.56,.1);curl.rotation.set(0,.3,.6);head.add(curl);   /* the curl on top */
-  for(const sx of[-1,1]){const c=new THREE.Mesh(new THREE.CircleGeometry(.042,14),mat('#ff9ab8'));c.position.set(sx*.145,.125,.224);head.add(c);}   /* pink cheeks */
+  sph(torso,.13,ON,0,.095,0,{s:[1.02,1.05,.95],ws:10,hs:7,...o});   /* the onesie's round tummy */
+  sph(torso,.048,TR,0,.1,.105,{s:[1.2,1,.35],ws:8,hs:5,ol:false});   /* the round patch on the tummy, with a pink heart */
+  for(const sx of[-1,1])sph(torso,.016,'#ff7aa8',sx*.013,.11,.122,{s:[1,1,.5],ws:6,hs:5,ol:false});cone(torso,.021,.03,'#ff7aa8',0,.084,.12,{rx:Math.PI,center:true,s:[1,1,.5],seg:6,ol:false});
+  for(const sx of[-1,1]){const sh=new THREE.Group();sh.position.set(sx*.115,.19,0);torso.add(sh);
+    sph(sh,.052,ON,0,-.035,0,{s:[1,1.2,1],ws:8,hs:6,...o});sph(sh,.046,SK,0,-.125,.004,{s:[1,1.4,1],ws:8,hs:6,...o});arms.push(sh);}   /* the puffy short sleeve, and a chubby arm with a round hand */
+  const head=new THREE.Group();head.position.set(0,.255,0);torso.add(head);head.scale.setScalar(.62);
+  {const hm=new THREE.Mesh(bbRoundGeo(.5,.46,.44,.15),mat(SK));hm.position.y=.23;head.add(hm);hull(head,bbRoundGeo(.5+2*OT,.46+2*OT,.44+2*OT,.15+OT),hm,{});}   /* the people's head, with soft round corners */
+  for(const sx of[-1,1])sph(head,.065,SK,sx*.255,.22,0,{s:[.55,1,.8],ws:6,hs:5,ol:.012});   /* ears */
+  sph(head,.07,HR,.01,.462,.05,{s:[1.25,.55,1.15],ws:8,hs:5,ol:.012});   /* the soft tuft of baby hair the curl grows from */
+  {const tg=new THREE.TorusGeometry(.05,.021,5,10,Math.PI*1.6),cu=new THREE.Mesh(tg,mat(HR));cu.position.set(.025,.525,.07);cu.rotation.set(0,.5,.9);head.add(cu);hull(head,new THREE.TorusGeometry(.05,.021+.012,5,10,Math.PI*1.6),cu,{});}   /* the curl on top */
+  for(const sx of[-1,1]){const c=new THREE.Mesh(new THREE.CircleGeometry(.05,14),mat('#ff9ab8'));c.scale.set(1.15,.85,1);c.position.set(sx*.155,.12,.223);head.add(c);}   /* rosy cheeks */
   const faces={};for(const [k,eyes,mouth] of [['calm','sparkle','small'],['happy','happy','grin'],['sleep','sleepy','small']]){const f=new THREE.Group();head.add(f);faceFor(f,{eyes,mouth});faces[k]=f;}
   {const f=new THREE.Group(),K='#1d1622';head.add(f);faces.fuss=f;   /* fussy: squeezed eyes, a wide open mouth, two tears */
     for(const s of[-1,1])for(const r of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.012),mat(K));m.position.set(s*.11+s*.012,.23+r*.016,.226);m.rotation.z=r*s*.45;f.add(m);}
@@ -1089,7 +1093,7 @@ function bbPose(B,dt,moving){B.ph+=dt*(moving?7:2.2);const s=Math.sin(B.ph),hp=B
     if(B.pose==='dance'){const q=B.ph*1.6;by=Math.abs(Math.sin(q))*.06;ax=[-2.6+Math.sin(q)*.4,-2.6-Math.sin(q)*.4];az=[-.3,.3];hx=Math.sin(q)*.1;B.b.rotation.z=Math.sin(q*.5)*.12;}else B.b.rotation.z=moving?Math.sin(B.ph)*.08:0;}
   else if(B.pose==='lie'){lx=[-1.2+Math.sin(B.ph*1.3)*.35,-1.2-Math.sin(B.ph*1.3)*.35];ax=[-1.6+s*.3,-1.6-s*.3];if(B.face==='sleep'){lx=[-.35,-.35];ax=[-.4,-.4];}}
   else if(B.pose==='held'){lx=[-1.45,-1.45];ax=[-1.2,-1.2];az=[-.3,.3];hx=Math.sin(B.ph*.7)*.06;}
-  const cr=B.pose==='crawl';B.pelvis.position.y+=(py-B.pelvis.position.y)*k;B.torso.position.y=B.pelvis.position.y;B.b.position.y=by+Math.max(0,B.hop)+(cr?.15:0);B.b.position.z=cr?-.22:0;B.hop=Math.max(0,B.hop-dt*.9);
+  const cr=B.pose==='crawl';B.pelvis.position.y+=(py-B.pelvis.position.y)*k;B.torso.position.y=B.pelvis.position.y;B.b.position.y=by+Math.max(0,B.hop)+(cr?.245:0);B.b.position.z=cr?-.22:0;B.hop=Math.max(0,B.hop-dt*.9);
   to(B.b,bx);to(B.head,hx);for(let i=0;i<2;i++){to(L[i],lx[i]);to(A[i],ax[i],az[i]);}
   B.root.rotation.x=B.pose==='lie'?-Math.PI/2:0;}
 /* the need bubble over Pip's head: a white toon bubble with the task's icon (the phone's icon style) */
@@ -1115,28 +1119,72 @@ function buildBloom(){const C=LOC.city,st=new THREE.Group();C.g.add(st);const H=
   F('sofa','#7cc8ff',1.3,-3.95,0);col(L,.2,-4.5,2.4,-3.5);F('plant',null,-5.3,-3.9);F('floorlamp',null,3.0,-4.0);F('shelf',null,5.55,-3.6,-Math.PI/2,.9);
   F('photoframe','#ffd45c',-.3,-4.47,0);F('wallclock','#ffffff',.9,-4.47,0);F('rugstar','#ffd6e0',BB_AT.mat[0],BB_AT.mat[1]+.1);
   /* 🧸 the play mat's toys */
-  F('blocks',null,-1.95,-2.3,.4,.8);F('teddy',null,-.05,-2.7,-.5,.65);F('toybox','#ffd45c',-2.4,-3.6,0,.8);
-  /* 🛏️ the crib with the sleepy-toys mobile (rocks and spins) */
-  const crib=new THREE.Group();crib.position.set(BB_AT.crib[0],0,BB_AT.crib[1]);L.g.add(crib);const cr=buildFurn('crib','#ffd6e0');crib.add(cr);col(L,BB_AT.crib[0]-.68,BB_AT.crib[1]-.42,BB_AT.crib[0]+.68,BB_AT.crib[1]+.42);
-  cyl(sh,.025,.025,1.55,'#ffffff',BB_AT.crib[0]-.7,0,BB_AT.crib[1]-.36,{seg:8,ol:.01});box(sh,.5,.04,.04,'#ffffff',BB_AT.crib[0]-.47,1.53,BB_AT.crib[1]-.36,{ol:.01});
-  const mob=new THREE.Group();mob.position.set(BB_AT.crib[0]-.22,1.5,BB_AT.crib[1]-.36);L.g.add(mob);cyl(mob,.012,.012,.12,'#ffffff',0,-.12,0,{seg:6,ol:false});
-  for(let i=0;i<4;i++){const a=i/4*TAU,x=Math.cos(a)*.24,z=Math.sin(a)*.24;box(mob,.008,.2,.008,'#b9a6cf',x,-.3,z,{ol:false});const c=['#ffd45c','#b79cff','#7cc8ff','#ff9ec4'][i];
-    if(i===0){const s=new THREE.Group();s.position.set(x,-.36,z);mob.add(s);for(let k=0;k<5;k++)cone(s,.03,.08,c,Math.cos(k/5*TAU)*.035,-.04,Math.sin(k/5*TAU)*.035,{rz:-Math.PI/2+0,ry:-k/5*TAU,center:true,seg:6,ol:.008});sph(s,.04,c,0,0,0,{ws:8,hs:6,ol:.008});}
-    else if(i===1){sph(mob,.055,c,x,-.38,z,{ws:10,hs:8,ol:.01});sph(mob,.045,'#ffffff',x+.03,-.36,z,{ws:8,hs:6,ol:false});}
-    else if(i===2){for(const d of[-.04,0,.04])sph(mob,.04,'#ffffff',x+d,-.37+Math.abs(d)*-.4,z,{ws:8,hs:6,ol:.008});}
-    else sph(mob,.05,c,x,-.38,z,{s:[1,.9,1],ws:10,hs:8,ol:.01});}
+  {const TG=(g,x,y,z,rx,ry,rz)=>{const q=new THREE.Group();q.position.set(x,y,z);q.rotation.set(rx,ry,rz);g.add(q);return q;},W='#ffffff',S=.22,M=S/2,Z=S/2+.008,N={ol:false,center:true},R={ol:false,center:true,rx:Math.PI/2,seg:10};
+    /* soft ABC blocks (two stacked, one tumbled out): each letter is raised shapes on the front, no text */
+    const blk=(g,c,x,y,z,ry)=>{const q=TG(g,x,y,z,0,ry,0);rbox(q,S,S,S,c,0,0,0,{r:.05,b:.03,q:1,ol:.01});return q;},bs=TG(pr,-1.75,0,-2.7,0,.3,0);
+    {const q=blk(bs,'#ff7aa8',0,0,0,0);box(q,.034,.15,.016,W,-.03,M,Z,{...N,rz:-.36});box(q,.034,.15,.016,W,.03,M,Z,{...N,rz:.36});box(q,.075,.028,.016,W,0,M-.02,Z,N);}
+    {const q=blk(bs,'#7cc8ff',.01,S,.01,-.22);box(q,.034,.15,.016,W,-.033,M,Z,N);for(const v of[.035,-.035]){cyl(q,.038,.038,.016,W,-.002,M+v,Z,{...R,seg:8});box(q,.018,.024,.01,'#7cc8ff',-.002,M+v,Z+.01,N);}}
+    {const q=blk(bs,'#5fd4b0',-.31,0,.16,.45);cyl(q,.064,.064,.016,W,0,M,Z,R);cyl(q,.033,.033,.016,'#5fd4b0',0,M,Z+.006,R);box(q,.055,.044,.03,'#5fd4b0',.045,M,Z,N);}
+    /* the soft ball: two pink caps and a blue band, rolled a little */
+    {const q=TG(pr,-.05,.15,-2.6,.5,0,.3);sph(q,.15,'#ffd45c',0,0,0,{ws:10,hs:5,ol:.012});for(const rx of[0,Math.PI])sph(q,.153,'#ff7aa8',0,0,0,{ws:10,hs:5,top:1,ol:false,rx});cyl(q,.155,.155,.05,'#7cc8ff',0,0,0,{ol:false,center:true,seg:10});}
+    /* the rattle, lying on the mat: knob, handle, round dotted head */
+    {const q=TG(TG(pr,.05,0,-1.95,0,.9,0),0,.044,0,0,0,-Math.PI/2+.16);q.scale.setScalar(1.25);sph(q,.035,'#ff7aa8',0,0,0,{ws:6,hs:4,ol:false});cyl(q,.018,.018,.15,'#5fd4b0',0,.02,0,{seg:6,ol:.01});sph(q,.07,'#b79cff',0,.22,0,{ws:8,hs:5,ol:.01});cyl(q,.073,.073,.024,'#ffd45c',0,.22,0,{ol:false,center:true,seg:8});}
+    /* a little bunny plush sitting at the mat's edge, looking at Pip */
+    {const q=TG(pr,-1.95,0,-1.75,0,1.0,0),C='#e2d4ff';q.scale.setScalar(1.3);sph(q,.1,C,0,.095,0,{ws:8,hs:5,ol:.01,s:[1,.95,.9]});sph(q,.085,C,0,.25,0,{ws:8,hs:5,ol:.01});
+      for(const x of[-1,1]){sph(q,.032,C,x*.035,.37,-.01,{ws:6,hs:3,ol:.008,s:[1,2.4,.6],rz:-x*.18});box(q,.018,.03,.01,INK,x*.032,.26,.082,N);}
+      box(q,.026,.016,.01,'#ff7aa8',0,.235,.085,N);}}
+  F('toybox','#ffd45c',-2.4,-3.6,0,.8);
+  /* 🛏️ the crib with the sleepy-toys mobile (rocks and spins): soft pastel wood on little rockers, rounded bars, a puffy mattress (top at 0.70, where Pip lies) and a folded blanket */
+  const crib=new THREE.Group();crib.position.set(BB_AT.crib[0],0,BB_AT.crib[1]);L.g.add(crib);const cr=new THREE.Group();crib.add(cr);col(L,BB_AT.crib[0]-.68,BB_AT.crib[1]-.42,BB_AT.crib[0]+.68,BB_AT.crib[1]+.42);
+  {const W='#f9dcc0',W2='#f0c7a0',PK='#ffcfdd',O={ol:.012};
+    for(const z of[-.31,.31]){box(cr,.62,.06,.07,W2,0,.01,z,O);for(const s of[-1,1])box(cr,.36,.06,.07,W2,s*.46,.05,z,{ol:.012,rz:s*.24});}   /* the rockers: the crib rocks on them */
+    for(const x of[-.58,.58])for(const z of[-.31,.31]){cyl(cr,.042,.046,1.08,W,x,.06,z,{seg:5,ol:.012});sph(cr,.062,PK,x,1.18,z,{ws:4,hs:3,ol:.01});}
+    box(cr,1.16,.16,.62,W,0,.44,0,O);rbox(cr,1.1,.13,.58,'#ffffff',0,.57,0,{r:.08,b:.05,q:1,ol:.008});   /* the frame and the mattress */
+    box(cr,.18,.05,.32,'#fff6e8',.36,.69,0,{ol:.008});box(cr,.2,.05,.6,'#bfe6ff',-.42,.69,0,{ol:.008});box(cr,.07,.012,.605,'#ffffff',-.42,.734,0,{ol:false});   /* the pillow, and the folded blanket with its stripe */
+    for(const x of[-.58,.58]){box(cr,.05,.42,.56,PK,x,.6,0,{ol:.01});cyl(cr,.28,.28,.05,PK,x,1.0,0,{seg:6,rz:Math.PI/2,center:true,s:[1,.55,1],ol:.01});}   /* the rounded head and foot boards */
+    for(const z of[-.31,.31]){cyl(cr,.026,.026,1.12,W,0,1.08,z,{seg:5,rz:Math.PI/2,center:true,ol:.01});for(let i=0;i<5;i++)cyl(cr,.017,.017,.5,'#ffffff',-.4+i*.2,.6,z,{seg:4,ol:false});}   /* top rails and the rounded bars */
+    bake(cr,true);}
+  cyl(sh,.028,.032,1.6,'#f9dcc0',BB_AT.crib[0]-.74,0,BB_AT.crib[1]-.1,{seg:5,ol:.01});cyl(sh,.022,.022,.56,'#f9dcc0',BB_AT.crib[0]-.48,1.58,BB_AT.crib[1]-.1,{seg:5,rz:Math.PI/2,center:true,ol:.01});sph(sh,.035,'#ffcfdd',BB_AT.crib[0]-.74,1.62,BB_AT.crib[1]-.1,{ws:5,hs:3,ol:.008});
+  const mob=new THREE.Group();mob.position.set(BB_AT.crib[0]-.2,1.5,BB_AT.crib[1]-.1);L.g.add(mob);box(mob,.008,.06,.008,'#b9a6cf',0,0,0,{ol:false});cone(mob,.1,.06,'#ffcfdd',0,-.06,0,{seg:5,ol:.008});
+  {const T=[['#ffd45c',-.29],['#b79cff',-.24],['#ffffff',-.3],['#ffc2d6',-.25],['#a9d8ff',-.28]],E='#4a3b52',e=(g,x,y,z)=>sph(g,.007,E,x,y,z,{ws:4,hs:3,ol:false});   /* moon, star, cloud, bunny, elephant */
+    for(let i=0;i<5;i++){const a=i/5*TAU,x=Math.cos(a)*.21,z=Math.sin(a)*.21,[c,y]=T[i];box(mob,.006,-y-.09,.006,'#b9a6cf',x,y+.03,z,{ol:false});
+      const s=new THREE.Group();s.position.set(x,y,z);s.rotation.y=Math.PI/2-a;mob.add(s);const q={ws:5,hs:3,ol:.008};
+      if(i===0){for(const[t,r]of[[-.95,.024],[0,.036],[.95,.024]])sph(s,r,c,-Math.cos(t)*.04,Math.sin(t)*.045,0,{...q,s:[1,1,.7]});}
+      else if(i===1){sph(s,.046,c,0,0,0,q);for(let k=0;k<5;k++){const b=k/5*TAU;cone(s,.024,.05,c,Math.sin(b)*.048,Math.cos(b)*.048,0,{rz:-b,center:true,seg:4,ol:.008});}}
+      else if(i===2){for(const[dx,dy,r]of[[-.042,-.008,.03],[0,.008,.042],[.042,-.008,.03]])sph(s,r,c,dx,dy,0,{...q,s:[1,.85,.75]});}
+      else if(i===3){sph(s,.04,c,0,-.03,0,q);sph(s,.032,c,0,.03,0,q);for(const d of[-1,1])sph(s,.012,c,d*.014,.075,0,{ws:4,hs:3,ol:.006,s:[1,2.6,.7],rz:-d*.15});e(s,-.012,.035,.03);e(s,.012,.035,.03);sph(s,.006,'#ff7aa8',0,.025,.032,{ws:4,hs:3,ol:false});}
+      else{sph(s,.042,c,0,-.03,0,{...q,s:[1.1,1,1]});sph(s,.034,c,0,.03,0,q);for(const d of[-1,1])sph(s,.024,c,d*.034,.035,-.005,{ws:4,hs:3,ol:.006,s:[.35,1,.9]});cyl(s,.012,.009,.04,c,0,.012,.04,{seg:4,rx:Math.PI/2+.5,center:true,ol:.006});e(s,-.013,.04,.028);e(s,.013,.04,.028);}}}
   bake(mob,false);BBX.crib=cr;BBX.mob=mob;
-  /* 🚼 the changing table: a dresser with a soft pad, the diapers and the powder */
-  {const [tx,tz]=BB_AT.table;box(pr,.5,.9,1.1,'#ffffff',tx,0,tz);for(let i=0;i<3;i++){box(pr,.02,.24,1.0,'#f4f6fb',tx+.255,.08+i*.28,tz,{ol:.01});sph(pr,.03,'#ffd45c',tx+.27,.2+i*.28,tz,{ws:6,hs:5,ol:false});}}   /* (the shop's dresser has a vase on top: this one is bare) */box(pr,.62,.09,1.0,'#c9f2e3',BB_AT.table[0]+.02,.9,BB_AT.table[1],{ol:.012});for(const z of[-.25,0,.25])box(pr,.6,.006,.06,'#ffffff',BB_AT.table[0]+.02,.995,BB_AT.table[1]+z,{ol:false});
-  for(let k=0;k<3;k++)box(pr,.22,.06,.18,'#ffffff',BB_AT.table[0]-.05,.9+k*.065,BB_AT.table[1]+.72,{ol:.008});cyl(pr,.05,.05,.16,'#bfe6ff',BB_AT.table[0]-.1,.9,BB_AT.table[1]-.7,{seg:10,ol:.008});cyl(pr,.03,.05,.04,'#ffffff',BB_AT.table[0]-.1,1.06,BB_AT.table[1]-.7,{seg:10,ol:.008});
+  /* 🚼 the changing table: a soft pink dresser with butter knobs and a duck sticker, a padded top with puffy sides, and a little side shelf: the diapers, a smiley powder, the wipes, a cream and a bin (a peg on its lid: it holds its nose) */
+  {const [tx,tz]=BB_AT.table,PK='#ffc9dc',WH='#fffaf5',MI='#c9f2e3',BU='#ffd45c',K='#3d2c5e',o={ol:.01},nl={ol:false},s6={ws:6,hs:5,ol:false};
+    box(pr,.46,.06,1.06,WH,tx,0,tz,{ol:.008});box(pr,.5,.79,1.1,PK,tx,.06,tz,o);box(pr,.56,.05,1.46,WH,tx+.01,.85,tz+.115,o);   /* the plinth, the body, and one top board over the dresser and its side shelf */
+    for(let i=0;i<3;i++){const y=.1+i*.25;box(pr,.03,.22,.98,WH,tx+.255,y,tz,{ol:.008});sph(pr,.04,BU,tx+.285,y+.11,tz,{s:[.7,1,1],...s6});}   /* the drawers and their knobs */
+    sph(pr,.045,BU,tx+.272,.71,tz+.4,{s:[.3,.75,1.2],...s6});sph(pr,.035,BU,tx+.272,.76,tz+.33,{s:[.3,1,1],...s6});cone(pr,.018,.03,'#ff9a3c',tx+.272,.755,tz+.295,{rx:-Math.PI/2,center:true,seg:4,ol:false});box(pr,.004,.008,.008,K,tx+.284,.77,tz+.325,nl);   /* a little duck sticker on the top drawer */
+    rbox(pr,.56,.09,1.0,MI,tx+.02,.9,tz,{r:.07,b:.04,q:1,ol:.012});for(const s of[-1,1])cyl(pr,.045,.045,.92,MI,tx+.02+s*.24,1.0,tz,{rx:Math.PI/2,center:true,seg:8,ol:.01});   /* the soft pad (top .99) and its puffy sides */
+    for(const z of[-.3,0,.3])box(pr,.4,.006,.05,'#ffffff',tx+.02,.988,tz+z,nl);   /* the quilt lines */
+    const sz=tz+.7;box(pr,.46,.79,.03,WH,tx-.01,.06,sz+.135,o);box(pr,.03,.79,.27,PK,tx-.225,.06,sz,{ol:.008});box(pr,.44,.03,.27,WH,tx-.01,.06,sz,{ol:.008});box(pr,.44,.03,.27,WH,tx-.01,.42,sz,{ol:.008});   /* the side shelf: its end, back and two boards */
+    for(let k=0;k<3;k++){box(pr,.22,.055,.19,'#ffffff',tx-.07,.9+k*.062,sz,{ol:.008});box(pr,.005,.025,.12,['#7cc8ff','#ff9ec4','#b79cff'][k],tx+.042,.915+k*.062,sz,nl);}   /* the diaper stack, each with its coloured tab */
+    cyl(pr,.045,.05,.15,'#bfe6ff',tx+.14,.9,sz-.02,{seg:8,ol:.008});sph(pr,.045,'#ffffff',tx+.14,1.05,sz-.02,{top:2,ws:8,hs:4,ol:.008});   /* the powder: a blue bottle with a white dome cap… */
+    for(const s of[-1,1])box(pr,.006,.016,.01,K,tx+.187,.995,sz-.02+s*.017,nl);box(pr,.006,.006,.024,K,tx+.19,.97,sz-.02,nl);   /* …and a smiley face */
+    box(pr,.2,.07,.13,MI,tx-.07,.45,sz,{ol:.008});box(pr,.08,.01,.06,'#ffffff',tx-.07,.52,sz,nl);   /* the wipes pack */
+    cyl(pr,.022,.022,.13,'#fff3b0',tx+.12,.475,sz,{rx:Math.PI/2,center:true,seg:6,ol:.006});cyl(pr,.026,.026,.03,'#ff9ec4',tx+.12,.475,sz-.08,{rx:Math.PI/2,center:true,seg:6,ol:false});   /* a cream tube */
+    cyl(pr,.085,.075,.2,'#b79cff',tx-.02,.09,sz,{seg:10,ol:.01});cyl(pr,.092,.092,.035,'#d9ccff',tx-.02,.29,sz,{seg:10,ol:.01});   /* the bin and its lid… */
+    for(const s of[-1,1])box(pr,.018,.045,.01,'#ff9ec4',tx-.02,.325,sz+s*.011,{ol:.004,rx:s*.12});   /* …a clothes peg on the lid, as if it held its nose */
+    for(const s of[-1,1])box(pr,.004,.006,.032,K,tx+.064,.21,sz+s*.03,{ol:false,rx:s*.35});box(pr,.004,.006,.026,K,tx+.064,.16,sz,nl);}   /* …and a squeezed-eyes face */
   col(L,-6,BB_AT.table[1]-.62,BB_AT.table[0]+.35,BB_AT.table[1]+.85);
   /* 🍼 the kitchen counter with the milk warmer, and the high chair */
   box(pr,.7,.9,2.2,'#fffbea',5.55,0,-1.3,{ol:.015});box(pr,.76,.06,2.26,'#ffd45c',5.55,.9,-1.3,{ol:.012});col(L,5.15,-2.45,6,-.15);F('fridge',null,5.5,.35,-Math.PI/2,.95);col(L,5.05,-.1,6,.8);
-  cyl(pr,.13,.14,.2,'#ffffff',5.45,.96,-2.05,{seg:14,ol:.012});cyl(pr,.09,.09,.02,'#c8cde0',5.45,1.16,-2.05,{seg:14,ol:false});const lamp=sph(pr,.03,'#ff6b6b',5.3,1.05,-1.95,{ws:8,hs:6,ol:false});lamp.userData.keep=1;BBX.wlamp=lamp;
-  const dyn=new THREE.Group();dyn.visible=false;scene.add(dyn);BBX.dyn=dyn;const bottle=new THREE.Group();dyn.add(bottle);cyl(bottle,.045,.045,.15,'#ffffff',0,0,0,{seg:12,ol:.008});cyl(bottle,.047,.047,.03,'#ff9ec4',0,.15,0,{seg:12,ol:.008});cone(bottle,.025,.05,'#ffe2b8',0,.18,0,{seg:10,ol:.006});
-  const milk=cyl(bottle,.04,.04,.13,'#fffbf0',0,.01,0,{seg:12,ol:false});milk.userData.keep=1;BBX.milk=milk;BBX.bottle=bottle;
-  {const hc=new THREE.Group();hc.position.set(BB_AT.chair[0],0,BB_AT.chair[1]);hc.rotation.y=-Math.PI/2;pr.add(hc);for(const x of[-.2,.2])for(const z of[-.2,.2])cyl(hc,.025,.025,.5,'#ffffff',x,0,z,{seg:8,ol:.01,rx:-z*.25,rz:x*.25});
-    box(hc,.36,.06,.34,'#7cc8ff',0,.5,0,{ol:.012});box(hc,.36,.4,.05,'#7cc8ff',0,.52,-.17,{ol:.012});box(hc,.44,.04,.2,'#ffffff',0,.74,.2,{ol:.012});colC(L,BB_AT.chair[0],BB_AT.chair[1],.32);}
+  {const x=5.45,z=-2.05;cyl(pr,.15,.16,.06,'#ff9ec4',x,.96,z,{seg:12,ol:.012});cyl(pr,.12,.13,.08,'#ffffff',x,1.02,z,{seg:12,ol:.012});cyl(pr,.132,.132,.025,'#ffd6e0',x,1.095,z,{seg:12,ol:.01});disc(pr,.1,'#bfe6ff',x,1.121,z,{seg:12});   /* the bear warmer: pink feet, a white tub with a soft rim and warm water, round ears and a face */
+    for(const s of[-1,1]){sph(pr,.045,'#ff9ec4',x+.04,1.13,z+s*.1,{ws:6,hs:4,ol:.01});sph(pr,.013,'#2e2347',x-.116,1.075,z+s*.045,{ws:6,hs:4,ol:false});}
+    const lamp=sph(pr,.024,'#ff6b6b',x-.128,1.045,z,{ws:6,hs:4,ol:.006});lamp.userData.keep=1;BBX.wlamp=lamp;}   /* (its nose is the warm light: red, yellow while it warms) */
+  const dyn=new THREE.Group();dyn.visible=false;scene.add(dyn);BBX.dyn=dyn;const bottle=new THREE.Group();dyn.add(bottle);cyl(bottle,.037,.037,.13,'#d6f0ff',0,.02,0,{seg:8,ol:.008});cyl(bottle,.048,.05,.03,'#ff9ec4',0,0,0,{seg:8,ol:.008});cyl(bottle,.05,.048,.035,'#ff9ec4',0,.14,0,{seg:8,ol:.008});
+  cyl(bottle,.012,.026,.05,'#ffe2b8',0,.175,0,{seg:8,ol:.006});for(const y of[.06,.09,.12])box(bottle,.004,.004,.022,'#ffffff',-.043,y,0,{ol:false});   /* pale glass, pink rings, the teat, three marks */
+  const milk=cyl(bottle,.041,.041,.13,'#fff1cc',0,.01,0,{seg:8,ol:false});milk.geometry.translate(0,.065,0);milk.position.y=.01;milk.userData.keep=1;BBX.milk=milk;BBX.bottle=bottle;   /* (the milk wraps the glass, so you see it go down; its middle is at its bottom, so it shrinks to the bottom of the bottle) */
+  {const hc=new THREE.Group();hc.position.set(BB_AT.chair[0],0,BB_AT.chair[1]);hc.rotation.y=-Math.PI/2;pr.add(hc);for(const x of[-.2,.2])for(const z of[-.2,.2])cyl(hc,.026,.034,.5,'#ffffff',x,0,z,{seg:6,ol:.01,rx:-z*.25,rz:x*.25});box(hc,.42,.035,.05,'#ffd45c',0,.19,.21,{ol:false});
+    box(hc,.42,.06,.4,'#ffffff',0,.46,0,{ol:.012});box(hc,.36,.04,.34,'#7cc8ff',0,.52,0,{ol:.01});   /* the seat and its soft cushion (top at .56, where Pip sits) */
+    rbox(hc,.4,.05,.44,'#7cc8ff',0,.74,-.17,{r:.15,b:.02,q:1,ol:.012,rx:-Math.PI/2});box(hc,.26,.26,.025,'#ffd6e0',0,.6,-.15,{ol:.008});   /* the round back with a pink pad */
+    for(const s of[-1,1]){box(hc,.035,.14,.035,'#ffffff',s*.19,.54,.12,{ol:.008});box(hc,.04,.035,.3,'#ffffff',s*.19,.68,-.02,{ol:.008});}
+    box(hc,.5,.04,.24,'#ffffff',0,.74,.22,{ol:.012});box(hc,.38,.012,.14,'#ffd45c',0,.775,.22,{ol:false});colC(L,BB_AT.chair[0],BB_AT.chair[1],.32);}   /* the tray, sunny yellow on top */
   /* 🪩 the disco floor and its ball: dark and not usable until Pip asks to dance */
   L.items=new THREE.Group();L.g.add(L.items);const fl=buildFurn('discofloor');fl.position.set(BB_AT.floor[0],0,BB_AT.floor[1]);L.items.add(fl);BBX.fl=fl;   /* (L.items: where the dance's lights look for the floor and its ball) */BBX.tiles=[];fl.traverse(q=>{if(q.isMesh&&q.userData.tile!=null){BBX.tiles.push(q);q.userData.c0=q.material.color.clone();}});
   const ball=buildFurn('discoball');ball.position.set(BB_AT.floor[0],0,BB_AT.floor[1]);L.items.add(ball);BBX.ball=ball;
@@ -1157,7 +1205,7 @@ function bbPlace(p,x,z,ry){const L=BBX.L;p.root.position.set(L.ox+x,0,L.oz+z);p.
 function bbHold(){const B=BBX.B,m=BBX.mum.root;B.pose='held';B.root.position.set(m.position.x+Math.sin(m.rotation.y)*.3,.74,m.position.z+Math.cos(m.rotation.y)*.3);B.root.rotation.y=m.rotation.y;BBX.mum.arms[0].rotation.x=BBX.mum.arms[1].rotation.x=-1.1;}
 function bbPut(spot){const L=BBX.L,B=BBX.B,[x,z]=BB_AT[spot];B.spot=spot;BBX.walk=null;
   if(spot==='mat'){B.pose='sit';B.root.position.set(L.ox+x,0,L.oz+z);B.root.rotation.y=0;}
-  else if(spot==='crib'){B.pose='lie';B.root.position.set(L.ox+x-.14,.74,L.oz+z);B.root.rotation.y=-Math.PI/2;}
+  else if(spot==='crib'){B.pose='lie';B.root.position.set(L.ox+x-.14,.84,L.oz+z);B.root.rotation.y=-Math.PI/2;}
   else if(spot==='table'){B.pose='lie';B.root.position.set(L.ox+x+.02,1.13,L.oz+z-.14);B.root.rotation.y=Math.PI;}
   else if(spot==='chair'){B.pose='sit';B.root.position.set(L.ox+x,.53,L.oz+z);B.root.rotation.y=-Math.PI/2;}
   else if(spot==='floor'){B.pose='stand';B.root.position.set(L.ox+x,0,L.oz+z-.4);B.root.rotation.y=Math.PI*.15;}}
@@ -1225,11 +1273,11 @@ function bbCut(dt){const C=CUT,B=BBX.B;C.t+=dt;if(C.k==='meet'||C.k==='home'){bb
   const h=BBX.hold;let redraw=false;
   if(C.k==='play'){if(h){C.peek+=dt;bbHands(true);}else{if(C.peek>.45){C.m=Math.min(1,C.m+.4);popText('Peekaboo!');B.hop=.14;bbFace(B,'happy');bbGiggle();C.n++;redraw=true;}C.peek=0;bbHands(false);}
     if(C.rat>0)C.rat-=dt;B.arms[1].rotation.z=C.rat>0?Math.sin(C.t*40)*.5:B.arms[1].rotation.z;if(C.m>=1&&!h){bbHands(false);bbDone(C.n?'well':'ok');return;}}
-  else if(C.k==='sleep'){const sw=h?Math.sin(C.t*3.2)*.09:0;BBX.crib.rotation.z+=(sw-BBX.crib.rotation.z)*Math.min(1,dt*6);B.root.position.y=.74+BBX.crib.rotation.z*.2;
+  else if(C.k==='sleep'){const sw=h?Math.sin(C.t*3.2)*.09:0;BBX.crib.rotation.z+=(sw-BBX.crib.rotation.z)*Math.min(1,dt*6);B.root.position.y=.84+BBX.crib.rotation.z*.2;
     if(C.spin>0){C.spin-=dt;BBX.mob.rotation.y+=dt*1.6;}const was=C.m;C.m=clamp(C.m+(h?(C.spin>0?.22:.12):-.03)*dt*(C.spin>0&&!h?0:1)+(C.spin>0&&!h?.04*dt:0),0,1);
     bbFace(B,C.m>.55?'sleep':'calm');if(C.m>=1){BBX.crib.rotation.z=0;bbDone(C.spun?'well':'ok');return;}if(Math.floor(was*20)!==Math.floor(C.m*20))redraw=true;}
   else if(C.k==='milk'){if(C.ph===0){if(C.n){C.m=Math.min(1,C.m+dt*.16);C.m0=C.m;redraw=true;}}
-    else{if(h){C.m=Math.min(1,C.m+dt*.22);BBX.milk.scale.y=Math.max(.05,1-C.m);BBX.milk.position.y=.01*(1-C.m);if(Math.random()<dt*4)tone(380,.05,'sine',.05);redraw=true;}if(C.m>=1){popText('Burp!');tone(160,.18,'sawtooth',.05,0,110);bbDone(C.q||'ok');return;}}}
+    else{if(h){C.m=Math.min(1,C.m+dt*.22);BBX.milk.scale.y=Math.max(.05,1-C.m);BBX.milk.position.y=.01;if(Math.random()<dt*4)tone(380,.05,'sine',.05);redraw=true;}if(C.m>=1){popText('Burp!');tone(160,.18,'sawtooth',.05,0,110);bbDone(C.q||'ok');return;}}}
   if(redraw||C.hd!==h){C.hd=h;bbBarDraw();}}
 function bbHands(on){let e=$('bbhands');if(!on){if(e)e.hidden=true;return;}if(!e){e=document.createElement('div');e.id='bbhands';e.setAttribute('aria-hidden','true');const c=(S&&S.look&&HEX.test(S.look.skin))?S.look.skin:'#f6d3bb';
     e.innerHTML=[0,1].map(i=>`<svg viewBox="0 0 100 140" class="bbh${i}"><path d="M20 140V60c0-6 4-10 9-10s9 4 9 10V18c0-6 4-10 9-10s9 4 9 10v-6c0-6 4-10 9-10s9 4 9 10v18c0-6 4-10 9-10s8 4 8 10v68c0 26-14 42-38 42z" fill="${c}" stroke="#3d2c5e" stroke-width="5" stroke-linejoin="round"/></svg>`).join('');document.body.appendChild(e);}e.hidden=false;}
