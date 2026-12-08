@@ -1,0 +1,344 @@
+Cozy Town: release 8 Dec (claude/home-polish ecb01d3 + claude/babysitter 18c04b0), branch claude/release-1208, stamp 2026120802, 9 Dec 2026
+Live = main f2fb157 (stamp 2026120714). Backup: backup-2026-12-08e = main f2fb157.
+Kit: cozy-check-v7.zip from the repo. --only files,counts,saves,players,night3,run4,pfu with PFU_ONLY=P25. main run: new = main itself. Runs one after the other under the chrome lock.
+
+===== 1. MAIN f2fb157 (new = main joined) =====
+[stage files: running]
+[stage files: done in 0 s]
+    PASS | A1 newest live GitHub version read right before the check | main-c.html read on 2026-12-08, main.html read on 2026-12-08
+    PASS | A2 dated backup branch of the live GitHub game | backup b508a12f08e66d394069c6d5feda5e80 vs live GitHub b508a12f08e66d394069c6d5feda5e80; title "backup-2026-12-08e"
+    PASS | F1 no ZZTEST test data in the file to publish | ZZTEST appears 0 times
+    PASS | F5 no new outside addresses (same 3D library and font) | ['cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'fonts.googleapis.com', 'fonts.googleapis.com/css2', 'fonts.gstatic.com']
+[stage counts: running]
+[stage counts: done in 58 s]
+    PASS | A3 everything in the live game is still in the new one, by name | 58 lists, 916 things before, 916 after
+    PASS | E1 no more drawing work than before, area by area (more than 10% needs your OK); agreed more: pets +10% pieces / up to 45,000 triangles, city +15% pieces / +20% triangles | 29 areas, 2046 pieces, 1300851 triangles in total | for 
+[stage saves: running]
+[stage saves: done in 511 s]
+    PASS | B1 saved games from older versions load in the new one with nothing lost | 26 saves tried: save-71f43ad.json: name 'ZZTEST-71F43A', coins 120, furniture 3, pets 0; 0 differences; new player id given (the save had none); a Friends
+    PASS | B2 the new version keeps the same save key | key cozytown-save-1
+    PASS | B3 the friends key is made once and kept (25 Nov): in the stored save the moment the game starts, the same on 3 reopens, carried by Move my game, a new one for a new game while the kept old game keeps its own | old save without a
+[stage players: running]
+[stage players: done in 27 s]
+    PASS | D1 two players see each other, see each other walk, and chat (old + new version together) | A (old version, iPad) sees B: True; B (new version, PC) sees A: True; A saw B walk: True; chat tap ok, B saw: '⭐ ZZTEST-A: 👋 Hi!' + 
+    PASS | D2 Friends Lane: each player gets a house | Friends Lane houses taken: A sees 2, B sees 2 (need 2 each)
+    PASS | D3 visiting a friend's house works: knock, let in, go inside | B knocked from the phone (ok/ok/ok/ok); ding-dong card on A: yes, tapped ok; B ended up in: visit
+[stage night3: running]
+[stage night3: done in 308 s]
+    PASS | N1 Holidays fill their month (run 4): Halloween 1-31 Oct, Valentine all February, Easter the month of Easter Sunday, Christmas 1-31 Dec, nothing in other months (faked dates); jump scares only on the spooky path after 18:00, once
+    PASS | N2 Rosie: zero sounds while chatting with her and when her messages arrive; other friends, the chef and clients still sound | open Rosie: 0 sounds; 💬 Chat with Rosie: 0 sounds (tap ok); Rosie's job message arrives: 0 sounds; r
+    PASS | N3 Friends and pets: after you stop, every following friend is in the camera's view, at least 1.2 m apart, none behind you; no pet overlaps you, a friend or another pet | stop 1: 4 friends, 4 in view in front, 1.24 m apart; 3 pet
+    PASS | N4 Walkers: over 3 game hours in town, no two walkers are ever closer than 0.5 m | 2572 frames (11:00 to 14:00), up to 24 walkers out, closest two walkers 0.64 m (5/21 at -31.5,-5.3 h11.25) (10 s)
+    PASS | N5 Benches: every bench has 2 working seats; eating from the bag works while sitting; two test players can't share a seat; the other player sees the sit pose | 27 benches in ['city', 'vet', 'salon', 'beach']; 51 seats sat on, 3 t
+    PASS | N6 Grandmas (rewritten for run 4): the three are out in dry daytime and gone in rain, snow and at night; the duck-pond bench is full while two of them sit on it and free when they are gone, so you can sit | day (game clock 13:10)
+    PASS | N7 Kitchen: two kitchen pieces placed side by side touch (gap under 0.01 m) with fronts lined up; saved kitchens unchanged | fridge beside the stove: gap 0 m, fronts off by 0.001 m (snapped True); sink: gap 0 m, fronts off by 0 m
+    PASS | N8 Designer: new orders are one room; a saved unfinished 2-room order plays to the end and pays; a saved 1-room order still finishes | saved 1-room order (n2, 2 things): go tapped ok, review ended True after 30 rounds, paid 40 �
+    PASS | N9 Food: every new food can be bought, eaten (also on a bench) and shows its icon and name | 10 of 10 new foods eaten from the bag; food truck sells ['burger', 'fries', 'hotdog', 'taco']; the Market sells ['sushi', 'riceball', 'n
+    FAIL | N10 Weather: two test players with the same clock see the same weather; each weather and season shows (faked); nothing falls indoors | two players, 5 clock times: same weather 5 of 5; seasons: ['spring', 'spring', 'summer', 'summ
+    PASS | N11 Pets: each new kind and breed can be adopted, follows, eats, plays, wears every outfit slot and does the Pet Show; an old version sees breeds as a puppy and does not crash on new kinds | pomchi: adopt True (saved as dog), fol
+    PASS | N12 House: every old big-house save loads at the new size; every piece is placed (inside the walls, no overlaps) or in My stuff; the furniture count is the same before and after; a new upgrade adds the upstairs and moves nothing 
+    PASS | N13 Hairstylist: one full customer plays from taking the job to the pay, on iPad, sideways iPhone and PC; a perfect match gets 5 stars | ipad-landscape: job taken True, tutorial True, customer sat after 118 frames, picture True, 
+    PASS | N14 Smooth and light (rewritten for run 4): E1 within the run-4 limits given to the check (town up to 15% more pieces and 25% more triangles, measured with Halloween, rain and the ghosts on; pet shop up to double; every other are
+[stage run4: running]
+[stage run4: done in 527 s]
+    PASS | N15 One clock: two players with saves on day 1 and day 58, device clocks 1 s apart, show the same time (within 10 game minutes), the same weekday and the same weather; no "Day" in any text; in bed you wait for 7:00, no skip; an o
+    FAIL | N16 Rain sky: in rain, snow and cloudy weather the sky top and bottom are grey, never bright blue, at 8:00, 12:00, 18:00 and 23:00 | cloudy 8:00 #9ba7b5/#d3dae2; cloudy 12:00 #9ba7b5/#d3dae2; cloudy 18:00 #9ba7b5/#d3dae2; cloudy 
+    PASS | N17 Updates: a newer file appears while playing -> the game saves and reloads by itself at the next calm moment, never inside a job, scene, class, show, bus ride, shoot, dance round or typing; never twice for one version; an olde
+    PASS | N18 Same for everyone: an iPad-size player and a PC-size player see the same time, weather, every house's floors and colour, every furniture piece (x, z, turn, floor) on visits, gardens, holiday pieces, ghosts, trash, grandmas; o
+    PASS | N19 Halloween: October 1 and 31 (day and night) show it, 1 Nov doesn't; costumes on sale only in October, wearable, seen by others, kept after; the spooky path at the Flower Corner at least 20% longer than the park's was, at leas
+    PASS | N20 Holiday spot: February heart fountain and petals; in the Easter month the bunny and 25 eggs (all 25 -> bunny costume and 50 coins, once a year); December Christmas tree and Santa (10 coins on 1 Dec, 300 on 31 Dec, once per re
+    PASS | N21 New Year: fireworks every game night 28 to 31 Dec; party hats on everyone and confetti on 31 Dec and 1 Jan; nothing on 2 Jan | fireworks [want, drawn, bursts in 4.5 s]: 27 Dec night: False False 0, 28 Dec night: True True 3, 
+    PASS | N22 School: on 1 Sep balloons around and in the school; a teacher gives the globe once; nothing on 2 Sep | 1 Sep: party True, 13 balloon bunches (8 outside by the school: 8 within its front; in the hall True); the teacher: globes
+    PASS | N23 Signs: every sign's text centered (within 3% of the sign) and inside its box with a margin, with and without a colour emoji font; the four named signs clean; no post, roof, light or spike crosses any sign's text | 89 signs in
+    PASS | N24 Grandmas: exactly 3; none by the town houses; they sit on the duck-pond bench feeding the ducks at times, walk to places and talk about them; the same places for two players | 3 grandmas; plan for the real day 20746 has 1081 
+    PASS | N25 Photographer: one booking plays from the message to the pay on iPad, sideways iPhone and PC; a perfect photo gets 5 stars; a photo with someone cut off gets fewer | [ipad-landscape] tips card by itself: True (4 steps [['Photo
+    FAIL | N26 Map: the corner map and 📱 Map draw the town (never one flat colour) on every screen size; the facing arrow turns every frame you turn; the corner map shows wherever it should | the test itself failed: Error("Page.evaluate:
+    PASS | N27 Trash: only cans, paper, peels and cups; picking up still works | 10 pieces of trash out of 28 spots today, kinds {'can': 3, 'peel': 2, 'cup': 2, 'paper': 3}; picking one up: True (+3 coins, remembered); over 8 days the trash
+    PASS | N28 Pet shop (rewritten 1 Nov, stage 4b: the new shop): 3 open floors in one room; each kind at its own cozy spot, no kind at another's spot, nobody leaves its spot; a shelf of snacks and the clothes rack on floor 1; the stairs w
+    PASS | N29 Pond: no bridge; nobody can walk on the water | walking at the pond from four sides stops 2.5 m from its middle (the water's edge is 1.45 m); hand-rail tubes left: 0; ducks 2, Feed-the-ducks spots 3, walk strips through water
+    PASS | N30 Sky: clouds soft (no outlines, no hard dark faces) by day and night; no orange specks above the trees; any leaves are leaf-shaped and near trees | clouds: 16 in the sky + 6 at the beach, 22 meshes, 0 not the cloud material, 0
+    PASS | N31 Trees: no tree crown inside any building; no white smear on any wall | 214 round trees and 57 pines against 26 buildings' walls: 0 crowns inside a wall; the closest crown {'gap': 0.21, 'tree': [34.9, -30.2, 'tree'], 'building
+    FAIL | N32 Food trucks: no flicker (no two surfaces closer than 1 cm facing the same way); the sign and the burger picture clean | the truck at (-32.7, 10.3): 1383 triangles in 173 facing directions, 685 close same-facing pairs looked a
+    FAIL | N33 Levels and garden: every skill reaches 50 and stops there; +6 seed spots at gardening 10/20/30/40/50; another player sees your plants | skills ['garden', 'cook', 'pets', 'friends', 'clean', 'sport', 'decor', 'music', 'read']:
+    PASS | N34 House floors and colour: 2 floors at decorating 10 up to 6 at 50; the stairs work up and down on every floor; the outside shows the floors and the chosen colour, also for others; old saves keep every piece | an old big-house 
+    FAIL | N35 Notepad switch: off hides it, on brings it back with the notes kept | default: switch on True, notepad shown False; Settings has the switch: None; after Off: shown False, switch None, saved False, notes kept True; after On: s
+    FAIL | N36 Furniture: at least 60 new pieces across every kind, each buyable, placeable, saved and seen by a visitor | 76 new pieces (r4), 58 with several colours; builds, fits its footprint, buyable and priced: 72 of 76; kinds covered:
+    FAIL | N37 Tree park (rewritten 24 Nov: in town, a Roblox-style obby): walked into through the gate with no place change; each of the three paths played start to finish by real jumps; timer and best time saved; checkpoint flags light; z
+    PASS | N38 Tutorials: the hairstylist and pizza jobs show a picture tutorial the first time and from "?" | delivery: shows by itself 5 steps: 'Pizza delivery 🍕' picture True 5 words, 'Follow the dot 🗺️' picture True 9 words, 'Ri
+    FAIL | N39 Parties: host at the mailbox and pick a time; every online test player gets the note with the host's name and can accept or decline; with a disco floor and ball the dance game runs for two; hits make dance moves; the score ba
+    PASS | N40 Smooth and light: E1 within the run-4 limits (town 15%/25% with Halloween, rain and ghosts on; pet shop up to double; home within 10% with 6 floors; the tree park within the beach's size; others 10%); the joined game up to 5.
+    FAIL | N41 Bus: with the one clock the bus still comes 3 days a week and the pill shows the next bus with its weekday | bus days per week (6 weeks): [3, 3, 3, 3, 3, 3]; the two devices agree on every bus day and hour: True; 10 mornings 
+[stage pfu: running]
+[stage pfu: done in 320 s]
+    FAIL | P25 Not slower than live (stage 5, the owner's ask 1 Nov; P19 stays for the real iPad): in the same test browser, the same iPad-sized view with 2 players online in town, the new build draws at least 90% of the live game's frames 
+
+===== 2. RELEASE (joined, stamp 2026120802) =====
+[stage files: running]
+[stage files: done in 0 s]
+    PASS | A1 newest live GitHub version read right before the check | main-c.html read on 2026-12-08, main.html read on 2026-12-08
+    PASS | A2 dated backup branch of the live GitHub game | backup b508a12f08e66d394069c6d5feda5e80 vs live GitHub b508a12f08e66d394069c6d5feda5e80; title "backup-2026-12-08e"
+    PASS | F1 no ZZTEST test data in the file to publish | ZZTEST appears 0 times
+    PASS | F5 no new outside addresses (same 3D library and font) | ['cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'fonts.googleapis.com', 'fonts.googleapis.com/css2', 'fonts.gstatic.com']
+[stage counts: running]
+[stage counts: done in 51 s]
+    PASS | A3 everything in the live game is still in the new one, by name | 58 lists, 916 things before, 923 after; grew: {"areas": "28 -> 29", "places": "24 -> 25", "doors": "25 -> 26", "furniture": "141 -> 142", "furniture_for_sale": "11
+    PASS | E1 no more drawing work than before, area by area (more than 10% needs your OK); agreed more: pets +10% pieces / up to 45,000 triangles, city +15% pieces / +20% triangles | 30 areas, 2138 pieces, 1316230 triangles in total | for 
+[stage saves: running]
+[stage saves: done in 516 s]
+    PASS | B1 saved games from older versions load in the new one with nothing lost | 26 saves tried: save-71f43ad.json: name 'ZZTEST-71F43A', coins 120, furniture 3, pets 0; 0 differences; new player id given (the save had none); a Friends
+    PASS | B2 the new version keeps the same save key | key cozytown-save-1
+    PASS | B3 the friends key is made once and kept (25 Nov): in the stored save the moment the game starts, the same on 3 reopens, carried by Move my game, a new one for a new game while the kept old game keeps its own | old save without a
+[stage players: running]
+[stage players: done in 29 s]
+    PASS | D1 two players see each other, see each other walk, and chat (old + new version together) | A (old version, iPad) sees B: True; B (new version, PC) sees A: True; A saw B walk: True; chat tap ok, B saw: '⭐ ZZTEST-A: 👋 Hi!' + 
+    PASS | D2 Friends Lane: each player gets a house | Friends Lane houses taken: A sees 2, B sees 2 (need 2 each)
+    PASS | D3 visiting a friend's house works: knock, let in, go inside | B knocked from the phone (ok/ok/ok/ok); ding-dong card on A: yes, tapped ok; B ended up in: visit
+[stage night3: running]
+[stage night3: done in 292 s]
+    PASS | N1 Holidays fill their month (run 4): Halloween 1-31 Oct, Valentine all February, Easter the month of Easter Sunday, Christmas 1-31 Dec, nothing in other months (faked dates); jump scares only on the spooky path after 18:00, once
+    PASS | N2 Rosie: zero sounds while chatting with her and when her messages arrive; other friends, the chef and clients still sound | open Rosie: 0 sounds; 💬 Chat with Rosie: 0 sounds (tap ok); Rosie's job message arrives: 0 sounds; r
+    PASS | N3 Friends and pets: after you stop, every following friend is in the camera's view, at least 1.2 m apart, none behind you; no pet overlaps you, a friend or another pet | stop 1: 4 friends, 4 in view in front, 1.24 m apart; 3 pet
+    PASS | N4 Walkers: over 3 game hours in town, no two walkers are ever closer than 0.5 m | 2572 frames (11:00 to 14:00), up to 24 walkers out, closest two walkers 0.64 m (1/20 at 39.5,39.4 h11.02) (11 s)
+    PASS | N5 Benches: every bench has 2 working seats; eating from the bag works while sitting; two test players can't share a seat; the other player sees the sit pose | 27 benches in ['city', 'vet', 'salon', 'beach']; 51 seats sat on, 3 t
+    PASS | N6 Grandmas (rewritten for run 4): the three are out in dry daytime and gone in rain, snow and at night; the duck-pond bench is full while two of them sit on it and free when they are gone, so you can sit | day (game clock 13:10)
+    PASS | N7 Kitchen: two kitchen pieces placed side by side touch (gap under 0.01 m) with fronts lined up; saved kitchens unchanged | fridge beside the stove: gap 0 m, fronts off by 0.001 m (snapped True); sink: gap 0 m, fronts off by 0 m
+    PASS | N8 Designer: new orders are one room; a saved unfinished 2-room order plays to the end and pays; a saved 1-room order still finishes | saved 1-room order (n2, 2 things): go tapped ok, review ended True after 30 rounds, paid 40 �
+    PASS | N9 Food: every new food can be bought, eaten (also on a bench) and shows its icon and name | 10 of 10 new foods eaten from the bag; food truck sells ['burger', 'fries', 'hotdog', 'taco']; the Market sells ['sushi', 'riceball', 'n
+    FAIL | N10 Weather: two test players with the same clock see the same weather; each weather and season shows (faked); nothing falls indoors | two players, 5 clock times: same weather 5 of 5; seasons: ['spring', 'spring', 'summer', 'summ
+    PASS | N11 Pets: each new kind and breed can be adopted, follows, eats, plays, wears every outfit slot and does the Pet Show; an old version sees breeds as a puppy and does not crash on new kinds | pomchi: adopt True (saved as dog), fol
+    PASS | N12 House: every old big-house save loads at the new size; every piece is placed (inside the walls, no overlaps) or in My stuff; the furniture count is the same before and after; a new upgrade adds the upstairs and moves nothing 
+    PASS | N13 Hairstylist: one full customer plays from taking the job to the pay, on iPad, sideways iPhone and PC; a perfect match gets 5 stars | ipad-landscape: job taken True, tutorial True, customer sat after 118 frames, picture True, 
+    PASS | N14 Smooth and light (rewritten for run 4): E1 within the run-4 limits given to the check (town up to 15% more pieces and 25% more triangles, measured with Halloween, rain and the ghosts on; pet shop up to double; every other are
+[stage run4: running]
+[stage run4: done in 507 s]
+    PASS | N15 One clock: two players with saves on day 1 and day 58, device clocks 1 s apart, show the same time (within 10 game minutes), the same weekday and the same weather; no "Day" in any text; in bed you wait for 7:00, no skip; an o
+    FAIL | N16 Rain sky: in rain, snow and cloudy weather the sky top and bottom are grey, never bright blue, at 8:00, 12:00, 18:00 and 23:00 | cloudy 8:00 #9ba7b5/#d3dae2; cloudy 12:00 #9ba7b5/#d3dae2; cloudy 18:00 #9ba7b5/#d3dae2; cloudy 
+    PASS | N17 Updates: a newer file appears while playing -> the game saves and reloads by itself at the next calm moment, never inside a job, scene, class, show, bus ride, shoot, dance round or typing; never twice for one version; an olde
+    PASS | N18 Same for everyone: an iPad-size player and a PC-size player see the same time, weather, every house's floors and colour, every furniture piece (x, z, turn, floor) on visits, gardens, holiday pieces, ghosts, trash, grandmas; o
+    PASS | N19 Halloween: October 1 and 31 (day and night) show it, 1 Nov doesn't; costumes on sale only in October, wearable, seen by others, kept after; the spooky path at the Flower Corner at least 20% longer than the park's was, at leas
+    PASS | N20 Holiday spot: February heart fountain and petals; in the Easter month the bunny and 25 eggs (all 25 -> bunny costume and 50 coins, once a year); December Christmas tree and Santa (10 coins on 1 Dec, 300 on 31 Dec, once per re
+    PASS | N21 New Year: fireworks every game night 28 to 31 Dec; party hats on everyone and confetti on 31 Dec and 1 Jan; nothing on 2 Jan | fireworks [want, drawn, bursts in 4.5 s]: 27 Dec night: False False 0, 28 Dec night: True True 3, 
+    PASS | N22 School: on 1 Sep balloons around and in the school; a teacher gives the globe once; nothing on 2 Sep | 1 Sep: party True, 13 balloon bunches (8 outside by the school: 8 within its front; in the hall True); the teacher: globes
+    PASS | N23 Signs: every sign's text centered (within 3% of the sign) and inside its box with a margin, with and without a colour emoji font; the four named signs clean; no post, roof, light or spike crosses any sign's text | 90 signs in
+    PASS | N24 Grandmas: exactly 3; none by the town houses; they sit on the duck-pond bench feeding the ducks at times, walk to places and talk about them; the same places for two players | 3 grandmas; plan for the real day 20746 has 1081 
+    PASS | N25 Photographer: one booking plays from the message to the pay on iPad, sideways iPhone and PC; a perfect photo gets 5 stars; a photo with someone cut off gets fewer | [ipad-landscape] tips card by itself: True (4 steps [['Photo
+    FAIL | N26 Map: the corner map and 📱 Map draw the town (never one flat colour) on every screen size; the facing arrow turns every frame you turn; the corner map shows wherever it should | the test itself failed: Error("Page.evaluate:
+    PASS | N27 Trash: only cans, paper, peels and cups; picking up still works | 10 pieces of trash out of 28 spots today, kinds {'cup': 2, 'paper': 4, 'can': 3, 'peel': 1}; picking one up: True (+3 coins, remembered); over 8 days the trash
+    PASS | N28 Pet shop (rewritten 1 Nov, stage 4b: the new shop): 3 open floors in one room; each kind at its own cozy spot, no kind at another's spot, nobody leaves its spot; a shelf of snacks and the clothes rack on floor 1; the stairs w
+    PASS | N29 Pond: no bridge; nobody can walk on the water | walking at the pond from four sides stops 2.5 m from its middle (the water's edge is 1.45 m); hand-rail tubes left: 0; ducks 2, Feed-the-ducks spots 3, walk strips through water
+    PASS | N30 Sky: clouds soft (no outlines, no hard dark faces) by day and night; no orange specks above the trees; any leaves are leaf-shaped and near trees | clouds: 16 in the sky + 6 at the beach, 22 meshes, 0 not the cloud material, 0
+    PASS | N31 Trees: no tree crown inside any building; no white smear on any wall | 211 round trees and 57 pines against 27 buildings' walls: 0 crowns inside a wall; the closest crown {'gap': 0.21, 'tree': [34.9, -30.2, 'tree'], 'building
+    FAIL | N32 Food trucks: no flicker (no two surfaces closer than 1 cm facing the same way); the sign and the burger picture clean | the truck at (-32.7, 10.3): 1383 triangles in 173 facing directions, 685 close same-facing pairs looked a
+    FAIL | N33 Levels and garden: every skill reaches 50 and stops there; +6 seed spots at gardening 10/20/30/40/50; another player sees your plants | skills ['garden', 'cook', 'pets', 'friends', 'clean', 'sport', 'decor', 'music', 'read']:
+    PASS | N34 House floors and colour: 2 floors at decorating 10 up to 6 at 50; the stairs work up and down on every floor; the outside shows the floors and the chosen colour, also for others; old saves keep every piece | an old big-house 
+    FAIL | N35 Notepad switch: off hides it, on brings it back with the notes kept | default: switch on True, notepad shown False; Settings has the switch: None; after Off: shown False, switch None, saved False, notes kept True; after On: s
+    FAIL | N36 Furniture: at least 60 new pieces across every kind, each buyable, placeable, saved and seen by a visitor | 77 new pieces (r4), 59 with several colours; builds, fits its footprint, buyable and priced: 73 of 77; kinds covered:
+    FAIL | N37 Tree park (rewritten 24 Nov: in town, a Roblox-style obby): walked into through the gate with no place change; each of the three paths played start to finish by real jumps; timer and best time saved; checkpoint flags light; z
+    PASS | N38 Tutorials: the hairstylist and pizza jobs show a picture tutorial the first time and from "?" | delivery: shows by itself 5 steps: 'Pizza delivery 🍕' picture True 5 words, 'Follow the dot 🗺️' picture True 9 words, 'Ri
+    FAIL | N39 Parties: host at the mailbox and pick a time; every online test player gets the note with the host's name and can accept or decline; with a disco floor and ball the dance game runs for two; hits make dance moves; the score ba
+    PASS | N40 Smooth and light: E1 within the run-4 limits (town 15%/25% with Halloween, rain and ghosts on; pet shop up to double; home within 10% with 6 floors; the tree park within the beach's size; others 10%); the joined game up to 5.
+    FAIL | N41 Bus: with the one clock the bus still comes 3 days a week and the pill shows the next bus with its weekday | bus days per week (6 weeks): [3, 3, 3, 3, 3, 3]; the two devices agree on every bus day and hour: True; 10 mornings 
+[stage pfu: running]
+[stage pfu: done in 302 s]
+    PASS | P25 Not slower than live (stage 5, the owner's ask 1 Nov; P19 stays for the real iPad): in the same test browser, the same iPad-sized view with 2 players online in town, the new build draws at least 90% of the live game's frames 
+
+===== P25 release run 2 =====
+turns live/new/new/live/live/new: live [3.2, 3.6, 3.4] fps (median 3.40), new [3.5, 3.1, 3.6] (median 3.50) = 103% of live (want 90%+); for information, the CPU side of one frame (the update and handing the 
+turns live/new/new/live/live/new: live [3.2, 3.6, 3.4] fps (median 3.40), new [3.5, 3.1, 3.6] (median 3.50)
+
+===== P25 release run 3 =====
+turns live/new/new/live/live/new: live [3.1, 3.5, 2.9] fps (median 3.10), new [3.1, 3.3, 2.6] (median 3.10) = 100% of live (want 90%+); for information, the CPU side of one frame (the update and handing the 
+turns live/new/new/live/live/new: live [3.1, 3.5, 2.9] fps (median 3.10), new [3.1, 3.3, 2.6] (median 3.10)
+
+===== cold first load, 8 fresh contexts each, alternating (loadcmp.py) =====
+main load [3909, 3509, 3135, 3433, 440, 3516, 3118, 3688] median 3471.0 mean 3094 | dom median 3470.5
+rel load [3509, 3472, 3717, 422, 3705, 3317, 3226, 3756] median 3490.5 mean 3140 | dom median 3489.5
+rel/main median load 101%
+
+===== 3. SPLIT CHECK (release) =====
+===== COZY TOWN SPLIT CHECK =====
+    PASS | S1 the site joins back, byte for byte, into the one file the kit tested | 3673528 bytes, identical
+    PASS | S2 every file in index.html exists and matches its ?v= hash; none left unnamed | 13 files, all hashes match
+    PASS | S3 the site starts: same stamp as the tested file, no reload loop, title, no page errors | stamp 2026120802 (tested file 2026120802), update id 2026120802:1ck85p0.7w = its own index.html 2026120802:1ck85p0.7w: True, title shows, page errors 0
+    PASS | S4 the live game on players' devices sees this index.html as a newer update | live stamp 2026120714 sees 2026120802 -> update
+RESULT: PASS
+git diff --name-status origin/main | grep ^D : (empty)
+
+===== 4. check-babysitter (main) =====
+FAIL ipad1 Rosie offers the Babysitter job and it can be picked | tap None, job None
+FAIL ipad2 the Bloom family texts in the morning (chat, job box, map dot) | messages None, job box: 
+FAIL ipad3 the phone Job app shows the babysitting day | 
+FAIL ipad4 the door says "Go in and babysit"; inside, Mum and Dad meet you | label None, ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL ipad5 Dad shows the 4 tasks; Mum and Dad leave for work | taps None,None,None; task chips 0; after: ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL ipad6 play: its spot answers only when Pip asks, the task plays with real taps/holds | need False, label "None", bar False, result None; peekaboo hold False, fun after one None, rattle None
+FAIL ipad7 milk: its spot answers only when Pip asks, the task plays with real taps/holds | need False, label "None", bar False, result None; warm None, gauge None, take out None, feeding phase None
+FAIL ipad8 diaper: its spot answers only when Pip asks, the task plays with real taps/holds | need False, label "None", bar False, result None; taps [None, None, None, None, None, None], stink puffs a
+FAIL ipad9 sleep: its spot answers only when Pip asks, the task plays with real taps/holds | need False, label "None", bar False, result None; mobile None, rock: finger held
+FAIL ipad10 happiness goes up for tasks done well | ERR Page.evaluate: ReferenceError: BBX is not defined -> ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL ipad11 Mum and Dad come home and pay by stars | card None, coins now 500 (500 + 320 + level coins), stars ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL ipad12 very happy: "Da-da-dance!" and only then the disco floor works | before pay ERR Page.evaluate: ReferenceError: BBX is not defined, after ERR Page.evaluate: ReferenceError: BBX is not defin
+FAIL ipad13 the disco floor starts the dance-off round with Pip beside you | label None, ready None, dance ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL ipad14 a thank-you text arrives on the phone | ERR Page.evaluate: TypeError: Cannot read properties of undefined (reading 'map')
+FAIL ipad15 leaving: back in town by the door; no new babysitting today | ERR Page.evaluate: ReferenceError: bb is not defined
+PASS ipad16 no errors in the game | []
+FAIL pc1 Rosie offers the Babysitter job and it can be picked | tap None, job None
+FAIL pc2 the Bloom family texts in the morning (chat, job box, map dot) | messages None, job box: 
+FAIL pc3 the phone Job app shows the babysitting day | 
+FAIL pc4 the door says "Go in and babysit"; inside, Mum and Dad meet you | label None, ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL pc5 Dad shows the 4 tasks; Mum and Dad leave for work | taps None,None,None; task chips 0; after: ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL pc6 play: its spot answers only when Pip asks, the task plays with real clicks/keys | need False, label "None", bar False, result None; peekaboo hold False, fun after one None, rattle None
+FAIL pc7 milk: its spot answers only when Pip asks, the task plays with real clicks/keys | need False, label "None", bar False, result None; warm None, gauge None, take out None, feeding phase None
+FAIL pc8 diaper: its spot answers only when Pip asks, the task plays with real clicks/keys | need False, label "None", bar False, result None; taps [None, None, None, None, None, None], stink puffs af
+FAIL pc9 sleep: its spot answers only when Pip asks, the task plays with real clicks/keys | need False, label "None", bar False, result None; mobile None, rock: Space held
+FAIL pc10 happiness goes up for tasks done well | ERR Page.evaluate: ReferenceError: BBX is not defined -> ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL pc11 Mum and Dad come home and pay by stars | card None, coins now 500 (500 + 320 + level coins), stars ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL pc12 very happy: "Da-da-dance!" and only then the disco floor works | before pay ERR Page.evaluate: ReferenceError: BBX is not defined, after ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL pc13 the disco floor starts the dance-off round with Pip beside you | label None, ready None, dance ERR Page.evaluate: ReferenceError: BBX is not defined
+FAIL pc14 a thank-you text arrives on the phone | ERR Page.evaluate: TypeError: Cannot read properties of undefined (reading 'map')
+FAIL pc15 leaving: back in town by the door; no new babysitting today | ERR Page.evaluate: ReferenceError: bb is not defined
+PASS pc16 no errors in the game | []
+FAIL ipad1 Rosie offers the Babysitter job and it can be picked
+FAIL ipad2 the Bloom family texts in the morning (chat, job box, map dot)
+FAIL ipad3 the phone Job app shows the babysitting day
+FAIL ipad4 the door says "Go in and babysit"; inside, Mum and Dad meet you
+FAIL ipad5 Dad shows the 4 tasks; Mum and Dad leave for work
+FAIL ipad6 play: its spot answers only when Pip asks, the task plays with real taps/holds
+FAIL ipad7 milk: its spot answers only when Pip asks, the task plays with real taps/holds
+FAIL ipad8 diaper: its spot answers only when Pip asks, the task plays with real taps/holds
+FAIL ipad9 sleep: its spot answers only when Pip asks, the task plays with real taps/holds
+FAIL ipad10 happiness goes up for tasks done well
+FAIL ipad11 Mum and Dad come home and pay by stars
+FAIL ipad12 very happy: "Da-da-dance!" and only then the disco floor works
+FAIL ipad13 the disco floor starts the dance-off round with Pip beside you
+FAIL ipad14 a thank-you text arrives on the phone
+FAIL ipad15 leaving: back in town by the door; no new babysitting today
+PASS ipad16 no errors in the game
+FAIL pc1 Rosie offers the Babysitter job and it can be picked
+FAIL pc2 the Bloom family texts in the morning (chat, job box, map dot)
+FAIL pc3 the phone Job app shows the babysitting day
+FAIL pc4 the door says "Go in and babysit"; inside, Mum and Dad meet you
+FAIL pc5 Dad shows the 4 tasks; Mum and Dad leave for work
+FAIL pc6 play: its spot answers only when Pip asks, the task plays with real clicks/keys
+FAIL pc7 milk: its spot answers only when Pip asks, the task plays with real clicks/keys
+FAIL pc8 diaper: its spot answers only when Pip asks, the task plays with real clicks/keys
+FAIL pc9 sleep: its spot answers only when Pip asks, the task plays with real clicks/keys
+FAIL pc10 happiness goes up for tasks done well
+FAIL pc11 Mum and Dad come home and pay by stars
+FAIL pc12 very happy: "Da-da-dance!" and only then the disco floor works
+FAIL pc13 the disco floor starts the dance-off round with Pip beside you
+FAIL pc14 a thank-you text arrives on the phone
+FAIL pc15 leaving: back in town by the door; no new babysitting today
+PASS pc16 no errors in the game
+2/32 PASS
+
+===== 4. check-babysitter (rel) =====
+PASS ipad1 Rosie offers the Babysitter job and it can be picked | tap ok, job baby
+PASS ipad2 the Bloom family texts in the morning (chat, job box, map dot) | messages 1, job box: 👶 → Bloom house · 97 m
+PASS ipad3 the phone Job app shows the babysitting day | Babysitter 0 / 1Pip · Bloom house60–320 🪙 Bloom house
+PASS ipad4 the door says "Go in and babysit"; inside, Mum and Dad meet you | label Go in and babysit, ['bloom', 'meet', True]
+PASS ipad5 Dad shows the 4 tasks; Mum and Dad leave for work | taps ok,ok,ok; task chips 4; after: ['free', False]
+PASS ipad6 play: its spot answers only when Pip asks, the task plays with real taps/holds | need True, label "Play with Pip", bar True, result well; peekaboo hold True, fun after one 0.4, rattle ok
+PASS ipad7 milk: its spot answers only when Pip asks, the task plays with real taps/holds | need True, label "Warm the milk", bar True, result well; warm ok, gauge 0.6000000000000004, take out ok, fee
+PASS ipad8 diaper: its spot answers only when Pip asks, the task plays with real taps/holds | need True, label "Change the diaper", bar True, result well; taps ['ok', 'ok', 'ok', 'ok', 'ok', 'ok'], st
+PASS ipad9 sleep: its spot answers only when Pip asks, the task plays with real taps/holds | need True, label "Put Pip to sleep", bar True, result well; mobile ok, rock: finger held
+PASS ipad10 happiness goes up for tasks done well | 30 -> 100
+PASS ipad11 Mum and Dad come home and pay by stars | card True, coins now 824 (500 + 320 + level coins), stars 5
+PASS ipad12 very happy: "Da-da-dance!" and only then the disco floor works | before pay [0, False], after [1, True, 'floor']
+PASS ipad13 the disco floor starts the dance-off round with Pip beside you | label Dance with Pip, ready ok, dance [True, True, True]
+PASS ipad14 a thank-you text arrives on the phone | ip today? Come over, we'll show you everything! 👶 | Thank you for babysitting Pip today! 💗 Pip is still giggling and saying “Da-da-dance!”
+PASS ipad15 leaving: back in town by the door; no new babysitting today | ['city', 1]
+PASS ipad16 no errors in the game | []
+PASS pc1 Rosie offers the Babysitter job and it can be picked | tap ok, job baby
+PASS pc2 the Bloom family texts in the morning (chat, job box, map dot) | messages 1, job box: 👶 → Bloom house · 97 m
+PASS pc3 the phone Job app shows the babysitting day | Babysitter 0 / 1Pip · Bloom house60–320 🪙 Bloom house
+PASS pc4 the door says "Go in and babysit"; inside, Mum and Dad meet you | label Go in and babysit, ['bloom', 'meet', True]
+PASS pc5 Dad shows the 4 tasks; Mum and Dad leave for work | taps ok,ok,ok; task chips 4; after: ['free', False]
+PASS pc6 play: its spot answers only when Pip asks, the task plays with real clicks/keys | need True, label "Play with Pip", bar True, result well; peekaboo hold True, fun after one 0.4, rattle ok
+PASS pc7 milk: its spot answers only when Pip asks, the task plays with real clicks/keys | need True, label "Warm the milk", bar True, result well; warm ok, gauge 0.6000000000000004, take out ok, feed
+PASS pc8 diaper: its spot answers only when Pip asks, the task plays with real clicks/keys | need True, label "Change the diaper", bar True, result well; taps ['ok', 'ok', 'ok', 'ok', 'ok', 'ok'], sti
+PASS pc9 sleep: its spot answers only when Pip asks, the task plays with real clicks/keys | need True, label "Put Pip to sleep", bar True, result well; mobile ok, rock: Space held
+PASS pc10 happiness goes up for tasks done well | 30 -> 100
+PASS pc11 Mum and Dad come home and pay by stars | card True, coins now 824 (500 + 320 + level coins), stars 5
+PASS pc12 very happy: "Da-da-dance!" and only then the disco floor works | before pay [0, False], after [1, True, 'floor']
+PASS pc13 the disco floor starts the dance-off round with Pip beside you | label Dance with Pip, ready ok, dance [True, True, True]
+PASS pc14 a thank-you text arrives on the phone | ip today? Come over, we'll show you everything! 👶 | Thank you for babysitting Pip today! 💗 Pip is still giggling and saying “Da-da-dance!” �
+PASS pc15 leaving: back in town by the door; no new babysitting today | ['city', 1]
+PASS pc16 no errors in the game | []
+PASS ipad1 Rosie offers the Babysitter job and it can be picked
+PASS ipad2 the Bloom family texts in the morning (chat, job box, map dot)
+PASS ipad3 the phone Job app shows the babysitting day
+PASS ipad4 the door says "Go in and babysit"; inside, Mum and Dad meet you
+PASS ipad5 Dad shows the 4 tasks; Mum and Dad leave for work
+PASS ipad6 play: its spot answers only when Pip asks, the task plays with real taps/holds
+PASS ipad7 milk: its spot answers only when Pip asks, the task plays with real taps/holds
+PASS ipad8 diaper: its spot answers only when Pip asks, the task plays with real taps/holds
+PASS ipad9 sleep: its spot answers only when Pip asks, the task plays with real taps/holds
+PASS ipad10 happiness goes up for tasks done well
+PASS ipad11 Mum and Dad come home and pay by stars
+PASS ipad12 very happy: "Da-da-dance!" and only then the disco floor works
+PASS ipad13 the disco floor starts the dance-off round with Pip beside you
+PASS ipad14 a thank-you text arrives on the phone
+PASS ipad15 leaving: back in town by the door; no new babysitting today
+PASS ipad16 no errors in the game
+PASS pc1 Rosie offers the Babysitter job and it can be picked
+PASS pc2 the Bloom family texts in the morning (chat, job box, map dot)
+PASS pc3 the phone Job app shows the babysitting day
+PASS pc4 the door says "Go in and babysit"; inside, Mum and Dad meet you
+PASS pc5 Dad shows the 4 tasks; Mum and Dad leave for work
+PASS pc6 play: its spot answers only when Pip asks, the task plays with real clicks/keys
+PASS pc7 milk: its spot answers only when Pip asks, the task plays with real clicks/keys
+PASS pc8 diaper: its spot answers only when Pip asks, the task plays with real clicks/keys
+PASS pc9 sleep: its spot answers only when Pip asks, the task plays with real clicks/keys
+PASS pc10 happiness goes up for tasks done well
+PASS pc11 Mum and Dad come home and pay by stars
+PASS pc12 very happy: "Da-da-dance!" and only then the disco floor works
+PASS pc13 the disco floor starts the dance-off round with Pip beside you
+PASS pc14 a thank-you text arrives on the phone
+PASS pc15 leaving: back in town by the door; no new babysitting today
+PASS pc16 no errors in the game
+32/32 PASS
+
+===== 5. check-home-shop (main) =====
+PASS ipad-landscape: every Home shop piece is on exactly one shelf and in the magazine  | {'n': 115, 'uniq': 115, 'buy': 115, 'inmag': 115, 'mag': True}
+PASS ipad-landscape: ccat turns to the shelf and each piece shows its own 3D picture  | [8, 8, 3]
+PASS ipad-landscape: pages turn (arrow, key) and nothing scrolls  | [3, 4, 3, True]
+PASS ipad-landscape: buying at home takes the coins and puts the piece in your hands  | {'placing': True, 'c': 250}
+PASS ipad-landscape: buying away from home puts it in My stuff  | [1, 60]
+PASS ipad-landscape: no page errors  | []
+PASS iphone-landscape: every Home shop piece is on exactly one shelf and in the magazine  | {'n': 115, 'uniq': 115, 'buy': 115, 'inmag': 115, 'mag': True}
+PASS iphone-landscape: ccat turns to the shelf and each piece shows its own 3D picture  | [4, 4, 3]
+PASS iphone-landscape: pages turn (arrow, key) and nothing scrolls  | [3, 4, 3, True]
+PASS iphone-landscape: buying at home takes the coins and puts the piece in your hands  | {'placing': True, 'c': 250}
+PASS iphone-landscape: buying away from home puts it in My stuff  | [1, 60]
+PASS iphone-landscape: no page errors  | []
+RESULT 12 / 12
+
+===== 5. check-home-shop (rel) =====
+PASS ipad-landscape: every Home shop piece is on exactly one shelf and in the magazine  | {'n': 116, 'uniq': 116, 'buy': 116, 'inmag': 116, 'mag': True}
+PASS ipad-landscape: ccat turns to the shelf and each piece shows its own 3D picture  | [8, 8, 3]
+PASS ipad-landscape: pages turn (arrow, key) and nothing scrolls  | [3, 4, 3, True]
+PASS ipad-landscape: buying at home takes the coins and puts the piece in your hands  | {'placing': True, 'c': 250}
+PASS ipad-landscape: buying away from home puts it in My stuff  | [1, 60]
+PASS ipad-landscape: no page errors  | []
+PASS iphone-landscape: every Home shop piece is on exactly one shelf and in the magazine  | {'n': 116, 'uniq': 116, 'buy': 116, 'inmag': 116, 'mag': True}
+PASS iphone-landscape: ccat turns to the shelf and each piece shows its own 3D picture  | [4, 4, 3]
+PASS iphone-landscape: pages turn (arrow, key) and nothing scrolls  | [3, 4, 3, True]
+PASS iphone-landscape: buying at home takes the coins and puts the piece in your hands  | {'placing': True, 'c': 250}
+PASS iphone-landscape: buying away from home puts it in My stuff  | [1, 60]
+PASS iphone-landscape: no page errors  | []
+RESULT 12 / 12
+
+===== 6. magazine-probe (main) =====
+A {'target': 'Magazine', 'tapopen': True, 'size': [[960, 640, False, [False, False]], [960, 640, False, [False, False]], [960, 640, False, [False, False]]], 'detail': {'n': 6, 'rows': 1, 'min': 44, 'owned': True, 'goes': [[80, 102], [80, 102], [80, 102]], 'row': 396.21875, 'actions': 396.21875, 'relatedClear': True}, 'dream': {'d': 'armchair', 'saved': 'armchair', 'note': True}, 'pen': True, 'newin': True, 'backBook': True, 'peek': True, 'paint': {'paid': 150, 'col': '#bfe6ff', 'reopened': True}, 'backToStart': True, 'layoutR7': {'coinClear': True, 'title': True, 'room': 0}, 'quiz': {'open': [4, 8, 12, 16, 20, 24, 24], 'guarded': True, 'footerClear': True, 'items': ['csel:coffeetable', 'csel:sofa', 'csel:piano'], 'hearts': 3}, 'sell': {'n': 125, 'before': '💰 125-50%', 'armed': '✓ 125-50%', 'held': True, 'locked': True}, 'disarmed': True, 'paid': [125, 125, False], 'layout': {'box': [110, 119, 960, 640], 'coin': [51, 18, 'visible'], 'controls': [[46, 46, True], [46, 46, True], [46, 46, True], [46, 46, True]], 'old': 0}, 'layoutR8': {'gap': 212, 'nextDisabled': True, 'tabInView': True}, 'closedPerf': {'active': True, 'stopped': True, 'calls': [0, 0, 0]}, 'errors': []}
+B {'target': 'Magazine', 'tapopen': True, 'size': [[738, 346, False, [False, False]], [738, 346, False, [False, False]], [738, 346, False, [False, False]]], 'detail': {'n': 6, 'rows': 1, 'min': 44, 'owned': True, 'goes': [[64, 64], [64, 64], [64, 64]], 'row': 274, 'actions': 370.796875, 'relatedClear': True}, 'dream': {'d': 'armchair', 'saved': 'armchair', 'note': True}, 'pen': True, 'newin': True, 'backBook': True, 'peek': True, 'paint': {'paid': 150, 'col': '#bfe6ff', 'reopened': True}, 'backToStart': True, 'layoutR7': {'coinClear': True, 'title': True, 'room': 0}, 'quiz': {'open': [4, 8, 12, 16, 20, 24, 24], 'guarded': True, 'footerClear': True, 'items': ['csel:coffeetable', 'csel:sofa', 'csel:piano'], 'hearts': 3}, 'sell': {'n': 125, 'before': '💰 125-50%', 'armed': '✓ 125-50%', 'held': True, 'locked': True}, 'disarmed': True, 'paid': [125, 125, False], 'layout': {'box': [53, 40, 738, 346], 'coin': [44.015625, 12, 'visible'], 'controls': [[46, 46, True], [46, 46, True], [46, 46, True], [46, 46, True]], 'old': 0}, 'layoutR8': {'gap': 9, 'nextDisabled': True, 'tabInView': True}, 'closedPerf': {'active': True, 'stopped': True, 'calls': [0, 0, 0]}, 'errors': []}
+C {'target': 'Magazine', 'tapopen': True, 'size': [[960, 640, False, [False, False]], [960, 640, False, [False, False]], [960, 640, False, [False, False]]], 'detail': {'n': 6, 'rows': 1, 'min': 44, 'owned': True, 'goes': [[80, 102], [80, 102], [80, 102]], 'row': 396.21875, 'actions': 396.21875, 'relatedClear': True}, 'dream': {'d': 'armchair', 'saved': 'armchair', 'note': True}, 'pen': True, 'newin': True, 'backBook': True, 'peek': True, 'paint': {'paid': 150, 'col': '#bfe6ff', 'reopened': True}, 'backToStart': True, 'layoutR7': {'coinClear': True, 'title': True, 'room': 0}, 'quiz': {'open': [4, 8, 12, 16, 20, 24, 24], 'guarded': True, 'footerClear': True, 'items': ['csel:coffeetable', 'csel:sofa', 'csel:piano'], 'hearts': 3}, 'sell': {'n': 125, 'before': '💰 125-50%', 'armed': '✓ 125-50%', 'held': True, 'locked': True}, 'disarmed': True, 'paid': [125, 125, False], 'layout': {'box': [203, 93, 960, 640], 'coin': [51, 18, 'visible'], 'controls': [[46, 46, True], [46, 46, True], [46, 46, True], [46, 46, True]], 'old': 0}, 'layoutR8': {'gap': 186, 'nextDisabled': True, 'tabInView': True}, 'closedPerf': {'active': True, 'stopped': True, 'calls': [0, 0, 0]}, 'errors': []}
+DONE
+
+===== 6. magazine-probe (rel) =====
+A {'target': 'Magazine', 'tapopen': True, 'size': [[960, 640, False, [False, False]], [960, 640, False, [False, False]], [960, 640, False, [False, False]]], 'detail': {'n': 6, 'rows': 1, 'min': 44, 'owned': True, 'goes': [[80, 102], [80, 102], [80, 102]], 'row': 396.21875, 'actions': 396.21875, 'relatedClear': True}, 'dream': {'d': 'armchair', 'saved': 'armchair', 'note': True}, 'pen': True, 'newin': True, 'backBook': True, 'peek': True, 'paint': {'paid': 150, 'col': '#bfe6ff', 'reopened': True}, 'backToStart': True, 'layoutR7': {'coinClear': True, 'title': True, 'room': 0}, 'quiz': {'open': [4, 4, 4, 4, 4, 4, 0], 'guarded': True, 'footerClear': True, 'items': ['csel:piano', 'csel:rug', 'csel:easel'], 'hearts': 3}, 'sell': {'n': 125, 'before': '💰 125-50%', 'armed': '✓ 125-50%', 'held': True, 'locked': True}, 'disarmed': True, 'paid': [125, 125, False], 'layout': {'box': [110, 119, 960, 640], 'coin': [56.25, 18, 'visible'], 'controls': [[46, 46, True], [46, 46, True], [46, 46, True], [46, 46, True]], 'old': 0}, 'layoutR8': {'gap': 212, 'nextDisabled': True, 'tabInView': True}, 'closedPerf': {'active': True, 'stopped': True, 'calls': [0, 0, 0]}, 'errors': []}
+B {'target': 'Magazine', 'tapopen': True, 'size': [[738, 346, False, [False, False]], [738, 346, False, [False, False]], [738, 346, False, [False, False]]], 'detail': {'n': 6, 'rows': 1, 'min': 44, 'owned': True, 'goes': [[64, 64], [64, 64], [64, 64]], 'row': 274, 'actions': 370.796875, 'relatedClear': True}, 'dream': {'d': 'armchair', 'saved': 'armchair', 'note': True}, 'pen': True, 'newin': True, 'backBook': True, 'peek': True, 'paint': {'paid': 150, 'col': '#bfe6ff', 'reopened': True}, 'backToStart': True, 'layoutR7': {'coinClear': True, 'title': True, 'room': 0}, 'quiz': {'open': [4, 4, 4, 4, 4, 4, 0], 'guarded': True, 'footerClear': True, 'items': ['csel:piano', 'csel:rug', 'csel:easel'], 'hearts': 3}, 'sell': {'n': 125, 'before': '💰 125-50%', 'armed': '✓ 125-50%', 'held': True, 'locked': True}, 'disarmed': True, 'paid': [125, 125, False], 'layout': {'box': [53, 40, 738, 346], 'coin': [49, 12, 'visible'], 'controls': [[46, 46, True], [46, 46, True], [46, 46, True], [46, 46, True]], 'old': 0}, 'layoutR8': {'gap': 9, 'nextDisabled': True, 'tabInView': True}, 'closedPerf': {'active': True, 'stopped': True, 'calls': [0, 0, 0]}, 'errors': []}
+C {'target': 'Magazine', 'tapopen': True, 'size': [[960, 640, False, [False, False]], [960, 640, False, [False, False]], [960, 640, False, [False, False]]], 'detail': {'n': 6, 'rows': 1, 'min': 44, 'owned': True, 'goes': [[80, 102], [80, 102], [80, 102]], 'row': 396.21875, 'actions': 396.21875, 'relatedClear': True}, 'dream': {'d': 'armchair', 'saved': 'armchair', 'note': True}, 'pen': True, 'newin': True, 'backBook': True, 'peek': True, 'paint': {'paid': 150, 'col': '#bfe6ff', 'reopened': True}, 'backToStart': True, 'layoutR7': {'coinClear': True, 'title': True, 'room': 0}, 'quiz': {'open': [4, 4, 4, 4, 4, 4, 0], 'guarded': True, 'footerClear': True, 'items': ['csel:piano', 'csel:rug', 'csel:easel'], 'hearts': 3}, 'sell': {'n': 125, 'before': '💰 125-50%', 'armed': '✓ 125-50%', 'held': True, 'locked': True}, 'disarmed': True, 'paid': [125, 125, False], 'layout': {'box': [203, 93, 960, 640], 'coin': [56.25, 18, 'visible'], 'controls': [[46, 46, True], [46, 46, True], [46, 46, True], [46, 46, True]], 'old': 0}, 'layoutR8': {'gap': 186, 'nextDisabled': True, 'tabInView': True}, 'closedPerf': {'active': True, 'stopped': True, 'calls': [0, 0, 0]}, 'errors': []}
+DONE
+
+===== 7. pictures (release, iPad light + sideways iPhone dark): Bloom outside/meet/room/baby, home wall/mirror+rack =====
+{"ipad-light_in":["bloom","meet",1,[5794,-4.5,5806,4.5],{"x1":5794,"z1":-4.5,"x2":5806,"z2":4.5}],"ipad-light_olk":["bloom",1],"ipad-light_home":["home",1,[294,-5,306,5]],"ipad-light_err":null,"iphone-dark_in":["bloom","meet",1,[5794,-4.5,5806,4.5],{"x1":5794,"z1":-4.5,"x2":5806,"z2":4.5}],"iphone-dark_olk":["bloom",1],"iphone-dark_home":["home",1,[294,-5,306,5]],"iphone-dark_err":null}

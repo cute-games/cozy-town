@@ -90,7 +90,7 @@ function treeLo(g,x,y,z,s,c){cyl(g,.15*s,.2*s,2.3*s,'#9b6b4a',x,y,z,{seg:5,ol:fa
 function pineLo(g,x,y,z,s,c){cyl(g,.14*s,.18*s,.8*s,'#9b6b4a',x,y,z,{seg:5,ol:false});cone(g,1.2*s,1.6*s,c,x,y+.7*s,z,{seg:6,ol:false,snow:SNOW_CROWN});cone(g,.92*s,1.4*s,c,x,y+1.55*s,z,{seg:6,ol:false,snow:SNOW_CROWN});cone(g,.62*s,1.2*s,c,x,y+2.35*s,z,{seg:6,ol:false,snow:SNOW_CROWN});}
 const laneFree=(x,z)=>x<-78&&Math.abs(z)<42,beachFree=(x,z)=>x>78&&Math.abs(z)<11;
 /* 🩺 the vet station's spot (stage 4, Map: x 14.2, z -77.2): the town's own bushes, rocks and tree groups are still made there in the same order (so every other one keeps its place), but drawn into VDUMP (never shown) and their walls taken out afterwards */
-const vetSpot=(x,z,m)=>x>8-m&&x<19.5+m&&z>-84-m&&z<-70.5+m,VDUMP=new THREE.Group();
+const vetSpot=(x,z,m)=>x>8-m&&x<19.5+m&&z>-84-m&&z<-70.5+m||x>59.5-m&&x<68.5+m&&z>-65.5-m&&z<-56-m,VDUMP=new THREE.Group();   /* (8 Dec 2026: the Bloom house's lot, x 60-68 z -65 to -58, the same way: its bushes, rocks and trees go to VDUMP, every other one keeps its place) */
 function freeSpot(L,x,z,r){for(const c of L.cols){if(c.cr!==undefined){if(Math.hypot(x-c.cx,z-c.cz)<c.cr+r)return false;}else if(x>c.x1-r&&x<c.x2+r&&z>c.z1-r&&z<c.z2+r)return false;}
   for(const t of L.inter)if(Math.hypot(x-t.x,z-t.z)<7)return false;return true;}
 function buildForest(L,st){const F=new THREE.Group();L.g.add(F);const r=seeded(68),TC=()=>TREE_COLS[(r()*TREE_COLS.length)|0],PC=()=>PINE_COLS[(r()*PINE_COLS.length)|0];
@@ -1073,7 +1073,7 @@ function busTipUpd(p){let el=$('busTip'),t='',hot=false;const R=BUS.ride;
     else if(near){if(c&&c.u<0&&c.s.go)t='🚌 The bus is coming!';else if(BUS.far&&!BUS.told[S.day+':nx'+p]){BUS.told[S.day+':nx'+p]=1;const n=p==='park'?busNext('park','beach'):busNext('beach','town');   /* (27 Nov, owner: no "Next bus" text on screen; at the stop Rosie texts it once a day) */
       rosieBus((p==='park'?'🚌 Next bus to the beach: ':'🚌 Next bus home: ')+(n?(n.d===S.day?'today ':WDAYS[wdIdx(n.d)]+' ')+busHM(p==='park'?n.s.a:n.s.l):'soon')+' 💛');}}}
   if(!el){if(!t)return;el=document.createElement('div');el.id='busTip';el.setAttribute('role','status');el.hidden=true;$('stats').after(el);}
-  if(el.textContent!==t)el.textContent=t;el.classList.toggle('hot',hot);if(el.hidden!==!t)el.hidden=!t;}
+  hudPill(el,t);el.classList.toggle('hot',hot);if(el.hidden!==!t)el.hidden=!t;}   /* (round 3) its first sign drawn like the HUD buttons */
 
 /* ===== 🎾 the tennis court at the north end of the beach, with Coach Sunny ===== */
 /* the court runs along x (beach-local centre TCX,TCZ): you play from the west half, the coach from the east half with the sea behind her */
@@ -1309,13 +1309,28 @@ function stairEnd(G,xe,s,y,yt,zc,zd,wm,own,door){const Dp=1.6,Wl=zd+1.0,Hl=2.6,x
   box(g,.1,Hl,Wl+.2,null,xe+s*(Dp+.05),y,zc,{mat:wm,ol:false});
   const ww=Math.min(1.0,Wl-.7);box(g,.04,1.06,ww+.16,'#ffffff',xe+s*(Dp-.02),y+1.07,zc,{ol:false});box(g,.04,.9,ww,'#bde9ff',xe+s*(Dp-.05),y+1.15,zc,{ol:false});if(own){bake(g,false);g.userData.keep=1;}}
 const CEILS=[],HOMEISH=id=>/^(home|apt\d|client|visit)$/.test(id);
+/* 🪟 the windows of a room by wall, in each wall's own across-coordinate u (its inner face seen from the room, left to right): b back (-z), f front (+z), l west (-x), r east (+x) */
+function winHoles(wins,W,D){const o={b:[],f:[],l:[],r:[]};for(const w of wins){const k=((Math.round(w.ry/(Math.PI/2))%4)+4)%4;if(k===0)o.b.push(w.x);else if(k===2)o.f.push(-w.x);else if(k===1)o.l.push(-w.z);else o.r.push(w.z);}return o;}
+/* a wall's inner face (len wide, H high) with a window hole at each u (WIN_HOLE, the window's y 1.0), the holes' four sides t deep, and gap: a doorway notch (half width) in its middle up to 2.6 m.
+   Placed at (x, z) turned ry so its face looks into the room. The same wall material, so the room still bakes to the same pieces */
+function wallHoled(g,m,len,H,t,us,gap,x,z,ry){const G=new THREE.Group();G.position.set(x,0,z);G.rotation.y=ry;g.add(G);const a=len/2,sh=new THREE.Shape();
+  sh.moveTo(-a,0);if(gap){sh.lineTo(-gap,0);sh.lineTo(-gap,2.6);sh.lineTo(gap,2.6);sh.lineTo(gap,0);}sh.lineTo(a,0);sh.lineTo(a,H);sh.lineTo(-a,H);sh.lineTo(-a,0);
+  const y0=1+WIN_HOLE.y0,y1=1+WIN_HOLE.y1,hw=WIN_HOLE.x,side=(w,h,px,py,rx,rY)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(px,py,-t/2);q.rotation.set(rx,rY,0);G.add(q);};
+  for(const u of us){const h=new THREE.Path();h.moveTo(u-hw,y0);h.lineTo(u-hw,y1);h.lineTo(u+hw,y1);h.lineTo(u+hw,y0);h.lineTo(u-hw,y0);sh.holes.push(h);
+    side(2*hw,t,u,y0,-Math.PI/2,0);side(2*hw,t,u,y1,Math.PI/2,0);side(t,y1-y0,u-hw,(y0+y1)/2,0,Math.PI/2);side(t,y1-y0,u+hw,(y0+y1)/2,0,-Math.PI/2);}
+  if(gap){side(2*gap,t,0,2.6,Math.PI/2,0);side(t,2.6,-gap,1.3,0,Math.PI/2);side(t,2.6,gap,1.3,0,-Math.PI/2);}
+  G.add(new THREE.Mesh(new THREE.ShapeGeometry(sh),m));}
 function shell(L,g,W,D,H,wallMat,floorMat,ceil,into,gap){const T=into||L.g;
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),floorMat);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;fl.userData.keep=1;T.add(fl);
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(W+.4,D+.4),new THREE.MeshBasicMaterial({color:ceil}));ce.rotation.x=Math.PI/2;ce.position.y=H;ce.userData.keep=1;T.add(ce);ce.userData.c0=ce.material.color.clone();CEILS.push(ce);   /* 💡 (26 Nov) CEILS: lampTick darkens ceilings at night in homes */   /* (20 cm into the walls all round: edge to edge with the walls' faces, the seam showed a dotted line of gaps; run 4, stage 3) */
   /* gap: a doorway (half its width) in the middle of the west wall, to the big house's stairs */
-  const t=.3,ws=gap?D/2-gap:D,wz=gap?[-(gap+ws/2),gap+ws/2]:[0];box(g,W+2*t,H,t,null,0,0,-D/2-t/2,{mat:wallMat,ol:false});box(g,W+2*t,H,t,null,0,0,D/2+t/2,{mat:wallMat,ol:false});
-  for(const z of wz)box(g,t,H,ws,null,-W/2-t/2,0,z,{mat:wallMat,ol:false});if(gap)box(g,t,H-2.6,2*gap,null,-W/2-t/2,2.6,0,{mat:wallMat,ol:false});box(g,t,H,D,null,W/2+t/2,0,0,{mat:wallMat,ol:false});
-  const bb='#ffffff';box(g,W,.14,.06,bb,0,0,-D/2+.03,{ol:.02});box(g,W,.14,.06,bb,0,0,D/2-.03,{ol:.02});for(const z of wz)box(g,.06,.14,ws,bb,-W/2+.03,0,z,{ol:.02});box(g,.06,.14,D,bb,W/2-.03,0,0,{ol:.02});
+  const t=.3,ws=gap?D/2-gap:D,wz=gap?[-(gap+ws/2),gap+ws/2]:[0],WH=L.wins?winHoles(L.wins,W,D):null;   /* 🪟 (home polish, sills) a wall with windows is its inner face with holes and the holes' sides (wallHoled) */
+  if(WH&&WH.b.length)wallHoled(g,wallMat,W,H,t,WH.b,0,0,-D/2,0);else box(g,W+2*t,H,t,null,0,0,-D/2-t/2,{mat:wallMat,ol:false});
+  if(WH&&WH.f.length)wallHoled(g,wallMat,W,H,t,WH.f,0,0,D/2,Math.PI);else box(g,W+2*t,H,t,null,0,0,D/2+t/2,{mat:wallMat,ol:false});
+  if(WH&&WH.l.length)wallHoled(g,wallMat,D,H,t,WH.l,gap,-W/2,0,Math.PI/2);else{for(const z of wz)box(g,t,H,ws,null,-W/2-t/2,0,z,{mat:wallMat,ol:false});if(gap)box(g,t,H-2.6,2*gap,null,-W/2-t/2,2.6,0,{mat:wallMat,ol:false});}
+  if(WH&&WH.r.length)wallHoled(g,wallMat,D,H,t,WH.r,0,W/2,0,-Math.PI/2);else box(g,t,H,D,null,W/2+t/2,0,0,{mat:wallMat,ol:false});
+  const bb='#ffffff',sk=(z,gx)=>{let x0=-W/2;for(const x of [...(gx||[]),W/2+.75].sort((a,b)=>a-b)){const x1=Math.min(x-.75,W/2);if(x1-x0>.01)box(g,x1-x0,.14,.06,bb,(x0+x1)/2,0,z,{ol:.02});x0=x+.75;}};
+  sk(-D/2+.03,L.doors&&L.doors.back);sk(D/2-.03,L.doors&&L.doors.front);   /* 🚪 (home polish, round 2) the skirting stops at a door frame (L.doors: the doors' x on each wall), so the frame's ink edge runs clean to the floor */for(const z of wz)box(g,.06,.14,ws,bb,-W/2+.03,0,z,{ol:.02});box(g,.06,.14,D,bb,W/2-.03,0,0,{ol:.02});
   if(!HOMEISH(L.id)){cyl(g,.035,.035,.2,'#b9a6cf',0,H-.2,0,{seg:6,ol:false});cyl(g,.2,.42,.2,'#ffc6d9',0,H-.4,0,{seg:16,ol:false});cyl(g,.44,.44,.04,'#e48aab',0,H-.42,0,{seg:16,ol:false});sph(g,.16,null,0,H-.42,0,{mat:GLOW,ol:false,ws:12,hs:8});}   /* 💡 (26 Nov, owner: "delete the default ceiling lamp, it should be an option to buy") homes get none: the Ceiling lamp is in the furniture shop */   /* a pink lamp shade with a darker rim on a short stem (no dark outline: from below, near the door, it showed as black wedges; run 4, stage 3: white on the cream ceiling it read as a faint smudge) */
   col(L,-W/2-1,-D/2-1,W/2+1,-D/2);col(L,-W/2-1,D/2,W/2+1,D/2+1);col(L,-W/2-1,-D/2,-W/2,D/2);col(L,W/2,-D/2,W/2+1,D/2);
   return ce;
@@ -1356,14 +1371,15 @@ function stairsIn(g,up,W,H,wm,both){const n=12,sd=4.2/n,sr=H/n,x0=-W/2,t=.3,a=Ma
 /* every floor of a house (yours or a friend's): its own group, baked on its own, with its doors (floor 0), windows and stairs; flag = the inter tag ('hdoor' / 'vdoor') */
 function houseFloors(L,n,W,D,H,wm,fm,wide,flag){const hw=W/2,hd=D/2,gx=wide?6.6:4.4,fls=[];L.ceiling=H;
   for(let k=0;k<n;k++){const g=new THREE.Group(),sh=new THREE.Group();g.add(sh);g.position.set(0,0,UPZ*k);const F={k,g,sh,grid:null};fls.push(F);PANE_LV=k;
-    F.ceiling=shell({ox:L.ox,oz:L.oz+UPZ*k,cols:L.cols,id:L.id},sh,W,D,H,wm,fm,'#f7eef2',g,n>1?UPG:0);
-    if(k===0){doorAt(sh,0,hd-.02,Math.PI,'#5fd4b0',false,true);doorAt(sh,gx,-hd+.02,0,'#5fd4b0',false,true);
-      for(const x of wide?[-6.5,-3,1.5]:[-3,1.5])windowIn(sh,x,1.0,-hd+.02,0);
-      for(const z of wide?[-3.2,2.6]:[0])windowIn(sh,hw-.02,1.0,z,-Math.PI/2,'#7fdcb5');for(const z of wide?[-3.2,2.6]:(n>1?[-3,3]:[0]))windowIn(sh,-hw+.02,1.0,z,Math.PI/2,'#7fdcb5');   /* 🪟 with stairs no west window at z 0 (run 4, item 25) */
-      if(n>1)for(const x of(wide?[-5,5]:[-2.7,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);if(flag==='hdoor')homeMirrorIn(sh,hd);}
+    const wl=[],wb=(xs,z,ry,c)=>{for(const x of xs)wl.push([x,1.0,z,ry,c]);},ws=(x,zs,ry,c)=>{for(const z of zs)wl.push([x,1.0,z,ry,c]);};   /* 🪟 this floor's windows, known before the walls are cut for them */
+    if(k===0){wb(wide?[-6.5,-3,1.5]:[-3,1.5],-hd+.02,0);ws(hw-.02,wide?[-3.2,2.6]:[0],-Math.PI/2,'#7fdcb5');ws(-hw+.02,wide?[-3.2,2.6]:(n>1?[-3,3]:[0]),Math.PI/2,'#7fdcb5');   /* 🪟 with stairs no west window at z 0 (run 4, item 25) */
+      if(n>1)wb(wide?[-5,5]:[-2.7,2.7],hd-.02,Math.PI);}
+    else{wb(W>13?[-6,-2,2,6]:[-4.5,-1.5,1.5,4.5],-hd+.02,0);wb(W>13?[-5,0,5]:[-2.7,0,2.7],hd-.02,Math.PI);ws(hw-.02,D>11?[-3.2,2.6]:[0],-Math.PI/2,'#7fdcb5');ws(-hw+.02,D>11?[-3.2,2.6]:[-3,3],Math.PI/2,'#7fdcb5');}   /* (run 4, stage 3: evenly spaced) */
+    F.ceiling=shell({ox:L.ox,oz:L.oz+UPZ*k,cols:L.cols,id:L.id,doors:k===0?{front:[0],back:[gx]}:null,wins:wl.map(([x,,z,ry])=>({x,z,ry}))},sh,W,D,H,wm,fm,'#f7eef2',g,n>1?UPG:0);
+    WREC={rd:SILL_RD,list:[]};for(const w of wl)windowIn(sh,...w);F.sills=WREC.list;WREC=null;
+    if(k===0){doorAt(sh,0,hd-.02,Math.PI,'#5fd4b0',false,true);doorAt(sh,gx,-hd+.02,0,'#5fd4b0',false,true);}
     else{{const RC=[['#ff9ec4','#ffd6e0'],['#7cc8ff','#dff3ff'],['#ffc95c','#fff2c4'],['#7fdcb5','#e2f7e6'],['#b79cff','#ead9ff']][k%5];box(sh,3.6,.008,2.5,RC[0],0,.002,0,{ol:.012});box(sh,3.0,.01,1.9,RC[1],0,.003,0,{ol:false});for(const zz of[-.55,0,.55])box(sh,2.4,.012,.12,RC[0],0,.004,zz,{ol:false});}   /* a striped rug with a border (it read as a big plate); flat under any rug you place (run 4 finish: a placed rug lay half under it) */for(const [bx,bz,bw,bd] of[[0,-hd+.04,W-.1,.07],[0,hd-.04,W-.1,.07],[hw-.04,0,.07,D-.1],[-hw+.04,-(hd+UPG)/2-.05,.07,hd-UPG-.1],[-hw+.04,(hd+UPG)/2+.05,.07,hd-UPG-.1]])box(sh,bw,.14,bd,'#ffffff',bx,0,bz,{ol:false});   /* a starter rug and white skirting on a new floor (run 4, stage 3: it looked bare) */
-      for(const x of(W>13?[-6,-2,2,6]:[-4.5,-1.5,1.5,4.5]))windowIn(sh,x,1.0,-hd+.02,0);   /* (run 4, stage 3: evenly spaced) */for(const x of(W>13?[-5,0,5]:[-2.7,0,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);
-      for(const z of(D>11?[-3.2,2.6]:[0]))windowIn(sh,hw-.02,1.0,z,-Math.PI/2,'#7fdcb5');for(const z of(D>11?[-3.2,2.6]:[-3,3]))windowIn(sh,-hw+.02,1.0,z,Math.PI/2,'#7fdcb5');}
+      }
     const both=k<n-1&&k>0;if(k<n-1)stairsIn(sh,1,W,H,wm,both);if(k>0)stairsIn(sh,0,W,H,wm,both);
     if(k===0&&flag==='hdoor')magRack(sh);   /* 📖 UI magazine */
     bake(sh,false);
@@ -1378,33 +1394,34 @@ function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.bi
   houseFloors(L,n,W,D,H,WALL_M,FLOOR_M,false,'hdoor');
   inter(L,{x:0,z:HOMED-.7,r:1.9,icon:'🚪',label:'Go outside',act:()=>exitTo('home'),hdoor:1});
   inter(L,{x:HOMEGX,z:-HOMED+.7,r:1.8,icon:'🌱',label:'Go to your garden',act:()=>exitTo('home','back'),hdoor:1});
-  homeMirror(L);
   DOORS.home.inside=[0,HOMED-1.3,0];DOORS.homeback.inside=[HOMEGX,-HOMED+1.4,Math.PI];
-  {const t=inter(L,{x:-1.7,z:HOMED-.8,r:1.9,y:1.2,icon:'📖',label:'Magazine',act:()=>openCatalog(),box:new THREE.Box3(new THREE.Vector3(L.ox-2.3,.5,L.oz+HOMED-.17),new THREE.Vector3(L.ox-1.1,1.76,L.oz+HOMED)),hdoor:1});
+  {const t=inter(L,{x:MAGRACK.x,z:HOMED-.8,r:1.9,y:1.22,icon:'📖',label:'Magazine',act:()=>openCatalog(),box:new THREE.Box3(new THREE.Vector3(L.ox+MAGRACK.x-MAGRACK.w/2-.04,MAGRACK.y0-.02,L.oz+HOMED-.2),new THREE.Vector3(L.ox+MAGRACK.x+MAGRACK.w/2+.04,MAGRACK.y1+.02,L.oz+HOMED)),hdoor:1});
     t.pri=()=>{const dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz);return d>.01&&(-dx*Math.sin(P.yaw)-dz*Math.cos(P.yaw))/d>.85;};}   /* looked straight at, the magazine's button wins over a pet at your feet */   /* 📖 the magazine rack (magRack) */
   if(FLOOR_M.map)FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);}
 /* 📖 UI magazine (6 Dec, owner: "furniture is run from a magazine visible inside your home"): a little wall rack by the front door (floor 0 of your own house)
-   with the furniture magazine in it, made of plain shapes baked with the room (no new piece to draw: kit E1). Tap it, or look at it and use the button: openCatalog */
-function magRack(g){const z=HOMED,x=-1.7,q=(w,h,c,cx,y,d)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat(c));m.rotation.y=Math.PI;m.position.set(cx,y+h/2,z-d);g.add(m);};   /* flat painted shapes (2 triangles each) */
-  box(g,1.1,1.22,.03,'#c48552',x+.04,.52,z-.015,{ol:.014});box(g,.78,1.04,.014,'#b79cff',x+.13,.7,z-.037,{ol:false});box(g,.82,1.1,.018,'#ffe3ec',x,.6,z-.053,{ol:false});   /* the board, a magazine behind, the magazine */
-  q(.82,.42,'#ff8fb8',x,1.28,.063);   /* the cover's pink top */
-  const L={C:[[0,0,1,5],[0,0,3,1],[0,4,3,1]],O:[[0,0,1,5],[2,0,1,5],[1,0,1,1],[1,4,1,1]],Z:[[0,4,3,1],[0,0,3,1],[2,3,1,1],[1,2,1,1],[0,1,1,1]],Y:[[0,3,1,2],[2,3,1,2],[0,2,3,1],[1,0,1,2]],
-    H:[[0,0,1,5],[2,0,1,5],[1,2,1,1]],M:[[0,0,1,5],[4,0,1,5],[1,3,1,1],[2,2,1,1],[3,3,1,1]],E:[[0,0,1,5],[1,4,2,1],[1,2,1,1],[1,0,2,1]]};
-  const lw=ch=>Math.max(...L[ch].map(r=>r[0]+r[2])),word=(t,u,y,c)=>{const w=[...t].reduce((a,ch)=>a+lw(ch)+1,-1)*u;let lx=x+w/2;for(const ch of t){for(const [a,b2,cw,ch2] of L[ch])q(cw*u,ch2*u,c,lx-(a+cw/2)*u,y+b2*u,.066);lx-=(lw(ch)+1)*u;}};   /* blocky letters, read from the room (the rack faces -z, so x runs right to left) */
-  word('COZY',.042,1.4,'#ffffff');word('HOME',.026,1.2,'#3d2c5e');
-  q(.36,.1,'#d9c8ff',x,.98,.063);q(.46,.1,'#b79cff',x,.9,.064);q(.07,.15,'#b79cff',x-.23,.9,.065);q(.07,.15,'#b79cff',x+.23,.9,.065);   /* a sofa on the cover */
-  box(g,1.1,.36,.13,'#a86b3c',x+.04,.52,z-.08,{ol:.014});}   /* the pocket in front */
-/* 🪞 the mirror by the front door (UI PHONE, 6 Dec; owner: "Change my look: a mirror at home AND an app on the phone"): look at it and tap to change your look; (merge 7 Dec) right of the door at x 1.2, clear of the door frame (0.75) and the big house's curtain (1.55): the magazine rack has the left side */
-function homeMirrorIn(sh,hd){const g=new THREE.Group();g.position.set(1.2,0,hd-.04);g.rotation.y=Math.PI;sh.add(g);   /* (in the shell, baked with it: no extra drawing pieces) */
-  box(g,.6,1.46,.05,'#ffd45c',0,.5,0,{ol:.012});{const G=new THREE.PlaneGeometry(.48,1.32,7,1),p=G.attributes.position,X=[-.24,-.2,-.16,-.12,-.08,-.03,.02,.24],C=new Float32Array(p.count*3),top=new THREE.Color('#eef8ff'),bot=new THREE.Color('#8fbfe0'),wh=new THREE.Color('#ffffff'),c=new THREE.Color();
-    for(let i=0;i<p.count;i++)p.setX(i,X[Math.round((p.getX(i)+.24)/(.48/7))]);   /* (merge 7 Dec: 7 columns on the two light streaks' corners draw them exactly with 10 fewer triangles; the rack and the mirror together kept the home within kit E1's +10%) */
-    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),t=(y+.66)/1.32,d=x+.06;c.copy(bot).lerp(top,t);c.lerp(wh,Math.min(1,Math.max(0,1-Math.abs(d-.03)/.05)*.6+Math.max(0,1-Math.abs(d+.1)/.04)*.45));C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b;}
-    G.setAttribute('color',new THREE.BufferAttribute(C,3));const m=new THREE.Mesh(G,TOONVC);m.userData.frostTips=true;m.position.set(0,1.23,.041);g.add(m);}
-  {const sil=new THREE.Color('#a9c6dc'),sh=new THREE.Shape();sh.absarc(0,.22,.085,0,Math.PI*2,false);const bd=new THREE.Shape();bd.moveTo(-.15,-.2);bd.lineTo(.15,-.2);bd.quadraticCurveTo(.15,.1,0,.11);bd.quadraticCurveTo(-.15,.1,-.15,-.2);
-    const G=new THREE.ShapeGeometry([sh,bd],4),n=G.attributes.position.count,C=new Float32Array(n*3),L=(typeof S!=='undefined'&&S&&S.look)||{},top=sil.clone().lerp(new THREE.Color(HEX.test(L.top||'')?L.top:'#fdc1fa'),.55),hair=sil.clone().lerp(new THREE.Color(HEX.test(L.hair||'')?L.hair:'#8d6238'),.35);   /* (round 19) the figure wears your sweater colour, softly */
-    for(let i=0;i<n;i++){const c=G.attributes.position.getY(i)>.12?hair:top;C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b;}G.setAttribute('color',new THREE.BufferAttribute(C,3));
-    const m=new THREE.Mesh(G,TOONVC);m.userData.frostTips=true;m.position.set(0,1.28,.043);g.add(m);}}   /* (round 18) a soft figure in the glass: your shape, a shade darker than the glass (baked with the shell: no extra drawing piece) */
-function homeMirror(L){inter(L,{x:1.2,z:HOMED-.9,y:1.25,r:1.5,icon:'🪞',svg:'<rect x="6.5" y="2" width="11" height="17" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 6.5l-1.6 3.2M13.2 6.8l-3.6 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 20.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',label:'Mirror',act:()=>uiphMirror(),hdoor:1});}
+   with the furniture magazine in it, made of plain shapes baked with the room (no new piece to draw: kit E1). Tap it, or look at it and use the button: openCatalog.
+   (home polish, 8 Dec; owner: "magazine is too big", "make them actually look beautiful") a smaller wooden rack (0.68 x 0.76 m, was 1.1 x 1.22): a back board with a
+   rounded top, two slanted pockets with side cheeks, five magazines peeking out, the COZY HOME one in front in the top pocket; it hangs 2 mm off the wall */
+const MAGRACK={x:-1.17,w:.68,y0:.84,y1:1.62};
+function magRack(sh){const R=new THREE.Group();R.position.set(MAGRACK.x,0,HOMED-.002);R.rotation.y=Math.PI;sh.add(R);   /* local +z = into the room */
+  const W='#c98f5e',W2='#a86b3c',w=MAGRACK.w,y0=MAGRACK.y0;
+  {const bs=t=>{const b=new THREE.Shape();b.moveTo(-w/2-t,-t);b.lineTo(w/2+t,-t);b.lineTo(w/2+t,.64);b.quadraticCurveTo(0,.88+t*1.6,-w/2-t,.64);b.lineTo(-w/2-t,-t);return new THREE.ExtrudeGeometry(b,{depth:.024+2*t,bevelEnabled:false,curveSegments:6});};
+    const bd=new THREE.Mesh(bs(0),mat(W));bd.position.y=y0;R.add(bd);const bsh=t=>{const b=new THREE.Shape();b.moveTo(-w/2-t,-t);b.lineTo(w/2+t,-t);b.lineTo(w/2+t,.64);b.quadraticCurveTo(0,.88+t*1.6,-w/2-t,.64);b.lineTo(-w/2-t,-t);return b;},hl=new THREE.Path();hl.moveTo(-w/2,0);hl.lineTo(w/2,0);hl.lineTo(w/2,.64);hl.quadraticCurveTo(0,.88,-w/2,.64);hl.lineTo(-w/2,0);inkRing(R,bsh(.014),hl,.0247,6).position.y=y0;   /* (round 4) an even ink line round the board's face, its curve drawn the same way as the board's */
+    const pn=t=>{const b=new THREE.Shape();b.moveTo(-w/2+t,t);b.lineTo(w/2-t,t);b.lineTo(w/2-t,.64-t*.4);b.quadraticCurveTo(0,.88-t*1.6,-w/2+t,.64-t*.4);b.lineTo(-w/2+t,t);return b;};
+    const pm=new THREE.Mesh(new THREE.ShapeGeometry(pn(.045),6),mat('#ffe7cc'));pm.position.set(0,y0,.0245);R.add(pm);}   /* the back board, its ink hull, and a light painted panel on it (round 4) */
+  {const h=new THREE.Shape();h.moveTo(0,-.035);h.bezierCurveTo(-.05,0,-.045,.04,-.018,.038);h.bezierCurveTo(-.006,.036,0,.025,0,.02);h.bezierCurveTo(0,.025,.006,.036,.018,.038);h.bezierCurveTo(.045,.04,.05,0,0,-.035);
+    const d=new THREE.Mesh(new THREE.ShapeGeometry(h,4),mat('#ff8fb8'));d.position.set(0,y0+.71,.0255);R.add(d);}   /* a painted heart at the top */
+  const mags=[[[-.205,'#b79cff',.25],[0,'#ffd45c',.27],[.205,'#7fdcb5',.24]],[[-.2,'#7cc8ff',.27],[.2,'#ff9e7a',.26],[0,'#ff8fb8',.34,1]]];   /* bottom pocket: three peeking; top pocket: the COZY one in front */
+  for(let k=0;k<2;k++){const y=y0+.04+k*.3;
+    box(R,w-.04,.02,.12,W2,0,y,.072,{ol:false});   /* the pocket's floor */
+    for(const [mx,c,h,big] of mags[k]){const M=new THREE.Group();M.position.set(mx,y+.02,big?.112:.07);M.rotation.x=-.12;R.add(M);const mw=big?.28:.19;
+      box(M,mw,h,.012,c,0,0,0,{ol:false});const q=(qw,qh,qc,qx,qy)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(qw,qh),mat(qc));m.position.set(qx,qy,.0075);M.add(m);};
+      if(big){const L={C:[[0,0,1,5],[0,0,3,1],[0,4,3,1]],O:[[0,0,1,5],[2,0,1,5],[1,0,1,1],[1,4,1,1]],Z:[[0,4,3,1],[0,0,3,1],[2,3,1,1],[1,2,1,1],[0,1,1,1]],Y:[[0,3,1,2],[2,3,1,2],[1,0,1,3]]},u=.0135;
+        let lx=-(15*u)/2;for(const ch of 'COZY'){for(const [a,b2,cw,ch2] of L[ch])q(cw*u,ch2*u,'#ffffff',lx+(a+cw/2)*u,h-.09+(b2+ch2/2)*u);lx+=4*u;}   /* blocky COZY on the cover */
+        q(.18,.09,'#fff1f6',0,h-.17);q(.11,.035,'#b79cff',0,h-.185);}   /* a sofa picture */
+      else{q(mw*.7,.035,'#ffffff',0,h-.04);q(mw*.42,mw*.42,shade(c,.18),0,h-.13);}}   /* a title strip and a cover picture */
+    box(R,w,.085,.02,W,0,y,.142,{ol:.012});   /* the pocket's low front, so the covers show */
+    for(const s of[-1,1])box(R,.022,.13,.12,W2,s*(w/2-.011),y,.084,{ol:false});}}   /* side cheeks */
 /* the floor you stand on in your house: 0 = ground floor */
 const homeFl=()=>CUR===LOC.home?flOf(LOC.home,P.z):0;
 /* a floor as a place to decorate: the home with that floor's z and grid */
@@ -1664,8 +1681,8 @@ const visFloors=hm=>clamp(+hm.n||(hm.b&&typeof hm.u==='string'?2:1),1,6);   /* h
 const CLW=3.6,CLD=3.0;let CL_WALL=null,CL_FLOOR=null;
 function buildClientRoom(){const L=makeLoc('client','in',2100,0,[-CLW,-CLD,CLW,CLD]);
   CL_WALL=toon({color:'#fff3ea'});CL_FLOOR=toon({map:floorTex('wood')});CL_FLOOR.map.repeat.set(CLW/2,CLD/2);
-  const sh=new THREE.Group();L.g.add(sh);shell(L,sh,CLW*2,CLD*2,2.9,CL_WALL,CL_FLOOR,'#fffaf3');
-  windowIn(sh,-1.75,1.0,-CLD+.02,0,'#ffc9dc');windowIn(sh,1.75,1.0,-CLD+.02,0,'#ffc9dc');windowIn(sh,CLW-.02,1.0,0,-Math.PI/2,'#ffc9dc');windowIn(sh,-CLW+.02,1.0,0,Math.PI/2,'#ffc9dc');
+  const sh=new THREE.Group();L.g.add(sh);const wl=[[-1.75,1.0,-CLD+.02,0,'#ffc9dc'],[1.75,1.0,-CLD+.02,0,'#ffc9dc'],[CLW-.02,1.0,0,-Math.PI/2,'#ffc9dc'],[-CLW+.02,1.0,0,Math.PI/2,'#ffc9dc']];L.wins=wl.map(([x,,z,ry])=>({x,z,ry}));shell(L,sh,CLW*2,CLD*2,2.9,CL_WALL,CL_FLOOR,'#fffaf3');
+  WREC={rd:SILL_RD,list:[]};for(const w of wl)windowIn(sh,...w);L.sills=WREC.list;WREC=null;   /* 🪟 (home polish, sills) windows set into the walls here too */
   box(sh,1.5,2.5,.12,'#ffffff',0,0,CLD-.02);bake(sh,false);
   /* the doorway is bright (the hall outside), and the door swings open when the client comes in */
   const way=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.24),new THREE.MeshBasicMaterial({color:'#fff3cf'}));way.position.set(0,1.14,CLD-.09);way.rotation.y=Math.PI;L.g.add(way);

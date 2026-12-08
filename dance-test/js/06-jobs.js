@@ -1,6 +1,6 @@
 'use strict';
 /* ================= jobs: Rosie helps you pick one ================= */
-const JOBS={delivery:{i:'🍕',n:'Pizza delivery',d:"Bring pizzas to people's houses!"},designer:{i:'🎨',n:'Interior designer',d:'Decorate rooms for people and get stars!'},teacher:{i:'📚',n:'Teacher',d:'Teach a class and grade homework!'},hair:{i:'✂️',n:'Hairstylist',d:'Give people the hairstyle they want!'},photo:{i:'📸',n:'Photographer',d:'Take happy pictures for people!'}};   /* 📸 the 5th job (run 4, job 15) */
+const JOBS={delivery:{i:'🍕',n:'Pizza delivery',d:"Bring pizzas to people's houses!"},designer:{i:'🎨',n:'Interior designer',d:'Decorate rooms for people and get stars!'},teacher:{i:'📚',n:'Teacher',d:'Teach a class and grade homework!'},hair:{i:'✂️',n:'Hairstylist',d:'Give people the hairstyle they want!'},photo:{i:'📸',n:'Photographer',d:'Take happy pictures for people!'},baby:{i:'👶',n:'Babysitter',d:'Look after baby Pip while Mum and Dad are at work!'}};   /* 👶 the 6th job (8 Dec 2026, the kids' idea; js/07-designer.js, the end) */   /* 📸 the 5th job (run 4, job 15) */
 const DLV_DAY=3,PIZZAS=['cheese','pepperoni','veggie','pineapple','mushroom','super cheesy'],DLV_TIMES=[120,180,300,1800],PIZZERIA=[59.2,8.6];
 const JOB_DOT='#ff3b3b';   /* 🔴 the job's dot on the maps: one easy-to-see red (24 Nov: no dot colour picker; an old save's S.dl.dot is kept and not used) */
 const WHO={
@@ -76,15 +76,16 @@ function jobHello(k){const later=' Want a different job later? '+(JOBCTX==='msg'
     :k==='designer'?"Interior designer! 🎨 Yay! People will send you a message when they want a room decorated. Go to their house and pick furniture on your phone. It's free for your job! Make it pretty and get stars! ⭐"+later
     :k==='teacher'?"Teacher! 📚 Yay! Mrs. Maple, the school director, will message you which class to teach. Go to the school, find the right classroom, sit at your desk and teach! Then grade the homework. ✏️"+later
     :k==='hair'?"Hairstylist! ✂️ Yay! Go to the Hair Salon on the west road, by the Apartments. Customers sit in your chair and show you the hair they want. Cut, comb and dye it, and get stars! ⭐"+later
-    :k==='photo'?"Photographer! 📸 Yay! People will message you when they want a photo: a family, a wedding, a birthday, their pets… Go to the place on your map, pick the background, give everyone a pose, frame them and snap! Lovely photos get stars! ⭐"+later:'Great choice!';}
-function setJob(k){if(S.job===k)return;if(S.dl)S.dl.o=null;if(S.ds)S.ds.o=null;if(S.tc)S.tc.o=null;tcClear();hsClear();if(S.pt)S.pt.o=null;ptClear();if(CUR&&CUR.id==='client')exitClient();S.job=k||null;S.jobAsk=true;change();jobHud(true);dcardUpd(true);}
+    :k==='photo'?"Photographer! 📸 Yay! People will message you when they want a photo: a family, a wedding, a birthday, their pets… Go to the place on your map, pick the background, give everyone a pose, frame them and snap! Lovely photos get stars! ⭐"+later
+    :k==='baby'?"Babysitter! 👶 Yay! The Bloom family will message you when they need you. Go to the Bloom house, meet Mum and Dad, and look after baby Pip! 💗"+later:'Great choice!';}
+function setJob(k){if(S.job===k)return;if(S.dl)S.dl.o=null;if(S.ds)S.ds.o=null;if(S.tc)S.tc.o=null;tcClear();hsClear();if(S.pt)S.pt.o=null;ptClear();if(CUR&&CUR.id==='client')exitClient();bbQuit();S.job=k||null;S.jobAsk=true;change();jobHud(true);dcardUpd(true);}
 /* 💬 Messages: chats with the Pizzeria and Rosie, saved in your game */
-function msgs(){const m=S.msg||(S.msg={pz:[],ro:[]});if(!m.pz)m.pz=[];if(!m.ro)m.ro=[];if(!m.cl)m.cl=[];if(!m.dr)m.dr=[];if(!m.pc)m.pc=[];if(!m.u)m.u={pz:0,ro:0};return m;}
+function msgs(){const m=S.msg||(S.msg={pz:[],ro:[]});if(!m.pz)m.pz=[];if(!m.ro)m.ro=[];if(!m.cl)m.cl=[];if(!m.dr)m.dr=[];if(!m.pc)m.pc=[];if(!m.bb)m.bb=[];if(!m.u)m.u={pz:0,ro:0};return m;}
 const msgUnread=()=>S?Object.values(msgs().u).reduce((a,b)=>a+(b|0),0)+socUnread():0;   /* (and unread texts from friends, 25 Nov) */
 const phoneOpen=()=>UI.open&&!!document.querySelector('#card .phone');
 function addMsg(ch,from,text,o){const m=msgs(),L=m[ch];L.push(Object.assign({f:from,x:text,d:S.day,h:+S.time.toFixed(2)},o||{}));if(L.length>40)L.splice(0,L.length-40);
   const looking=phoneOpen()&&PH.app==='msg'&&PH.chat===ch;if(from!=='me'&&!(o&&o.q)&&!looking)m.u[ch]=Math.min(L.length,(m.u[ch]|0)+1);change();updPhoneBadge();if(looking)renderPhone();else if(phoneOpen()&&!PH.app){const b=document.querySelector('[data-a="phapp:msg"] .badge'),n=msgUnread()+(SET.wchat===false||!socOn()?0:socNewLines());if(b){if(n)b.textContent=n;else b.remove();}else if(n)document.querySelector('[data-a="phapp:msg"]').insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`);}else if(phoneOpen()&&PH.app==='msg'&&!PH.chat){const q=document.querySelector('#card .ph-screen'),y=q?q.scrollTop:0;renderPhone();const r=document.querySelector('#card .ph-screen');if(r&&y)r.scrollTop=y;}}   /* (hunt 10, C05) an open chat list shows the new message and badge, and keeps its scroll */
-const CHATS={pz:{n:'Pizzeria · Chef Blaze',av:'👨‍🍳',c:'#ffb36b'},ro:{n:'Rosie',av:'👧',c:'#ff9ec4'},cl:{n:'Clients',av:'🎨',c:'#b79cff'},dr:{n:'School · Mrs. Maple',av:'👩‍🏫',c:'#7fdcb5'},pc:{n:'Photo bookings',h:'Photos',av:'📸',c:'#ffd45c'}};
+const CHATS={pz:{n:'Pizzeria · Chef Blaze',av:'👨‍🍳',c:'#ffb36b'},ro:{n:'Rosie',av:'👧',c:'#ff9ec4'},cl:{n:'Clients',av:'🎨',c:'#b79cff'},dr:{n:'School · Mrs. Maple',av:'👩‍🏫',c:'#7fdcb5'},pc:{n:'Photo bookings',h:'Photos',av:'📸',c:'#ffd45c'},bb:{n:'Bloom family',av:'👶',c:'#ff9ec4'}};
 function msgPhone(){const m=msgs(),c=PH.chat;
   if(!c){const g=socOn()&&SET.wchat!==false?socShown():[],gl=g[g.length-1],gn=g.length?socNewLines():0;   /* 💬 UI PHONE (6 Dec): Town pinned on top, then friends' threads, then the town's chats that have messages (Rosie always): picture, last message, time, a red dot */
     const tm=b=>b?uiphWhen(b.d,b.h):'';
@@ -183,9 +184,11 @@ $('note').addEventListener('click',()=>{SFX.tap();$('note').hidden=true;if(NOTE_
 /* the job box and the little map in the top left corner */
 let jobT=0,mmT=0,dcT=0;
 function dlTarget(){const d=dl(),o=d.o;if(!o)return null;if(o.st==='wait')return{x:PIZZERIA[0],z:PIZZERIA[1]};const H=HOUSE(o.h);return{x:H.x+Math.sin(H.ry)*.8,z:H.z+Math.cos(H.ry)*.8};}
-function jobHud(force){const el=$('job'),job=!!(PLAYING&&S&&(S.job==='delivery'||S.job==='designer'||S.job==='teacher'||S.job==='hair'||S.job==='photo')),town=!!(PLAYING&&S&&CUR&&CUR.id==='city'),on=job||town;   /* 🗺️ the corner map is for everyone in town, job or not (run 4, item 10: without a job the whole box was hidden, map included) */
+function jobHud(force){const el=$('job'),job=!!(PLAYING&&S&&(S.job==='delivery'||S.job==='designer'||S.job==='teacher'||S.job==='hair'||S.job==='photo'||S.job==='baby')),town=!!(PLAYING&&S&&CUR&&CUR.id==='city'),on=job||town;   /* 🗺️ the corner map is for everyone in town, job or not (run 4, item 10: without a job the whole box was hidden, map included) */
   if(el.hidden===on)el.hidden=!on;const jt=$('jobTxt');if(jt.hidden!==!job)jt.hidden=!job;el.classList.toggle('nojob',!job);const mb=$('mmBtn');
   if(!on)return;if(!job){if(mb.hidden!==!town)mb.hidden=!town;jobHud.last=null;return;}
+  if(S.job==='baby'){const h=bbHud();if(force||h!==jobHud.last){$('jobTxt').innerHTML=h;jobHud.last=h;}   /* 👶 the babysitter (8 Dec 2026) */
+    $('jobTxt').classList.remove('late','rare');const mh=CUR.id!=='city';if($('mmBtn').hidden!==mh)$('mmBtn').hidden=mh;return;}
   if(S.job==='photo'){const d=pt(),o=d.o;let h;   /* 📸 the photographer (run 4, job 15) */
     if(!o)h=d.done>=PT_MAX?`🌟 All ${PT_MAX} photos done today!`:!isDaytime()?workAt():`📸 Waiting for a booking… <small>(${d.done}/${PT_MAX})</small>`;
     else if(PHO.on)h=PHO.group.every(m=>m.pose)?`📸 Frame everyone and <b>Snap</b>!`:`📸 Tap each person for a pose <small>(${PHO.group.filter(m=>m.pose).length}/${PHO.group.length})</small>`;
@@ -339,7 +342,7 @@ function peekRoom(g,H){const z0=-(H.wallT||.04),W=3.4,Dp=3.0,Ht=2.6,zc=z0-Dp/2,b
 function cutHide(C){const hx=C.H.x+Math.sin(C.H.ry)*1.4,hz=C.H.z+Math.cos(C.H.ry)*1.4,near=(x,z)=>Math.hypot(x-hx,z-hz)<3.6;
   for(const w of[...WALKERS,...FRIEND_ACTORS,...PET_ACTORS])if(w.g&&w.g.visible&&near(w.x,w.z))w.g.visible=false;
   if(typeof MP!=='undefined'&&MP.peers)for(const a of MP.peers.values())if(a.av&&a.av.root.visible&&near(a.x,a.z))a.av.root.visible=false;}
-function cutUpdate(dt){const C=CUT;if(!C)return;if(C.rev){revUpdate(dt);return;}if(C.show){psCut(dt);return;}if(C.claw){clawCut(dt);return;}if(C.tch){tcCut(dt);return;}C.t+=dt;cutHide(C);const t=C.t,sm=k=>k*k*(3-2*k);
+function cutUpdate(dt){const C=CUT;if(!C)return;if(C.bb){bbCut(dt);return;}if(C.rev){revUpdate(dt);return;}if(C.show){psCut(dt);return;}if(C.claw){clawCut(dt);return;}if(C.tch){tcCut(dt);return;}C.t+=dt;cutHide(C);const t=C.t,sm=k=>k*k*(3-2*k);
   const k=sm(clamp(t/.75,0,1));P.x=lerp(C.from.x,C.to.x,k);P.z=lerp(C.from.z,C.to.z,k);P.yaw=angLerp(C.from.yaw,C.to.yaw,k);P.pitch=lerp(C.from.pitch,C.to.pitch,k);P.moving=false;
   if(C.stage===0&&t>1.05){C.stage=1;SFX.creak();}
   if(C.stage>=1&&C.stage<4){const op=sm(clamp((t-1.05)/.6,0,1));C.hinge.rotation.y=-1.7*op;
