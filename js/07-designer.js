@@ -101,8 +101,8 @@ function dsRoomSetup(){const o=S.ds&&S.ds.o,L=LOC.client;if(!o||!L)return;const 
   CL_WALL.color.set(R.wall);if(!CLFLOORS[R.floor]){CLFLOORS[R.floor]=floorTex(R.floor);CLFLOORS[R.floor].repeat.set(CLW/2,CLD/2);}CL_FLOOR.map=CLFLOORS[R.floor];CL_FLOOR.needsUpdate=true;
   L.leafM.color.set(H.dc);L.panM.color.set(shade(H.dc,.12));L.hinge.rotation.y=0;if(L.rdoor){const ri=o.ri|0;L.rdoor.visible=!!o.r2;L.rdoor.material.map=L.rdoorTex[ri];L.rdoor.material.needsUpdate=true;L.rdoor.position.x=ri?CLW-.03:-CLW+.03;L.rdoor.rotation.y=ri?-Math.PI/2:Math.PI/2;}
   for(const u of[...CL_ITEMS.keys()])removeClItem(u);for(const it of dsItems())addClItem(it);}   /* (run 4 finish: each room its own furniture: room 2 showed room 1's) */
-function addClItem(it){const L=LOC.client,F=FURN[it.t];if(!F)return null;const g=buildFurn(it.t,it.c||undefined);g.position.set(L.ox+it.x,0,L.oz+it.z);g.rotation.y=it.r*Math.PI/2;
-  g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}if(o.userData&&o.userData.shade&&o.material)o.material.emissiveIntensity=.6;});g.userData.u=it.u;L.items.add(g);
+function addClItem(it){const L=LOC.client,F=FURN[it.t];if(!F)return null;const g=buildFurn(it.t,it.c||undefined),[hx,hz]=hangFlush(it.t,it.x,it.z,it.r,CLW,CLD,.05);g.position.set(L.ox+hx,0,L.oz+hz);g.rotation.y=it.r*Math.PI/2;
+  g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}if(o.userData&&o.userData.shade&&o.material)o.material.emissiveIntensity=.6;});wallShade(g,it.t,it.x,it.z,it.r,CLW,CLD);g.userData.u=it.u;L.items.add(g);
   const rec={it,g,col:null};if(!F.flat&&!F.hang){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:L.ox+R.x1,z1:L.oz+R.z1,x2:L.ox+R.x2,z2:L.oz+R.z2};L.dcols.push(rec.col);}
   CL_ITEMS.set(it.u,rec);return rec;}
 function removeClItem(u){const L=LOC.client,rec=CL_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);mpFreeAv(rec.g);if(rec.col){const i=L.dcols.indexOf(rec.col);if(i>=0)L.dcols.splice(i,1);}CL_ITEMS.delete(u);}

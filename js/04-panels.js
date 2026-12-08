@@ -453,7 +453,7 @@ const SHOP_CATS=[['seat','🛋️','Seats','sofa armchair chair cornersofa loves
   ['bed','🛏️','Beds','bed bunkbed canopybed daybed crib carbed'],['store','🗄️','Storage','shelf shellshelf wardrobe dresser cubeshelf cornershelf chest coatrack shoerack laddershelf toybox'],
   ['kitchen','🍳','Kitchen','fridge stove sink cupboard cupboardn drawers cornercup tallcup wallcup island oven dishwasher coffeecorner trolley spicerack'],['bath','🛁','Bath','bath shower toilet towelrack bathmat washer laundry'],
   ['lamp','💡','Lamps','lamp floorlamp tablelamp starlamp ceillamp chandelier paperglobe mushpendant neon lantern'],['rug','🟣','Rugs','rug rugsq rughearts rugstripe rugstar doormat'],['plant','🪴','Plants','palm monstera orchid herbs bamboo hangplant'],
-  ['play','🧸','Toys & fun','teddy slide playtent blocks toytrain drumkit piano tv gaming discofloor discoball'],['decor','🖼️','Decor','mirror clock easel fireplace chalkboard bigvase candles photoframe wallclock bunting snowglobe cuckoo poster xmastree'],
+  ['play','🧸','Toys & fun','teddy slide playtent blocks toytrain drumkit piano tv gaming discofloor discoball'],['decor','🖼️','Decor','mirror wallmirror clock easel fireplace chalkboard bigvase candles photoframe wallclock bunting snowglobe cuckoo poster xmastree'],
   ['pet','🐾','Pets','petbed tank'],['garden','🌳','Garden','sunlounger parasol birdbath bbq flamingo picnictable']];
 function shopCats(){const seen=new Set(),out=[];for(const [k,i,n,ids] of SHOP_CATS){const L=ids.split(' ').filter(t=>BUY_FURN.includes(t)&&FURN[t]&&!seen.has(t));L.forEach(t=>seen.add(t));out.push([k,i,n,L]);}
   const rest=BUY_FURN.filter(t=>FURN[t]&&!seen.has(t));if(rest.length)out.find(c=>c[0]==='decor')[3].push(...rest);   /* nothing is left out: a new piece without a shelf goes to Decor */
@@ -541,19 +541,29 @@ function magBoard(hd){const L=magPins();
   return hd('My board')+`<div class="mgBoard">${L.map(([t,l,c],i)=>`<button class="mgPin${i}" data-a="csel:${t}"><i class="tack"></i><span class="ph">${magImg(t,c||(FURN[t].cols?FURN[t].cols[0]:''))}</span><span class="lb"><b>${magNm(t)}</b><br>${l}</span></button>`).join('')}</div>`;}
 function magPinned(hd){const m=magPages(),L=magPins();   /* the pins as a list, with the page each piece is on */
   return hd('Pinned this week')+`<div class="mgPinL">${L.map(([t,l,c])=>{const i=m.P.findIndex(p=>p.k==='buy'&&p.L.includes(t));return`<button class="mgPinI" data-a="csel:${t}"><span class="ph">${magImg(t,c||(FURN[t].cols?FURN[t].cols[0]:''))}</span><span class="tx"><small>${l}</small><b>${magNm(t)}</b>${magCoin(FURN[t].p)}</span><span class="pg">${i>=0?'p. '+i:''}</span></button>`;}).join('')}</div>`;}
-const MAG_QZ=[
-  ['Mood','Cosy','Bright','Calm','Silly'],['Size','Tiny','Small','Big','Huge'],
-  ['Pass the time','Read','Play','Make','Rest'],['Colour','Pink','Blue','Green','Gold'],
-  ['Spot','Window','Corner','Garden','Centre'],['With friends','Chat','Share','Show','Nap']
+/* 🎲 (home polish, 8 Dec; owner: "more of a character personality test") six questions about you; each answer is a trait, each piece has a main trait and a second one,
+   and the pieces whose traits you picked most are yours (no luck: the same answers always give the same pieces) */
+const MAG_QZ=[   /* [short name, the question, four answers] (round 3: full questions, answers of 2-3 words) */
+  ['Free day','What do you do on a free day?','Build a fort','Read a story','Dance around','Take a nap'],['Friends say','What do your friends say you are?','Super funny','Really kind','Very brave','Always calm'],
+  ['Dream pet','Which pet would you love most?','A dragon','A kitten','A parrot','An owl'],['Snack','Which snack do you pick?','Cookies','Candy','An apple','Cake'],
+  ['Rainy day','What do you do when it rains?','Splash in puddles','Draw pictures','Cuddle up','Daydream'],['Superpower','Which superpower do you want?','Flying','Magic','Pet talk','Super strength']
 ];
-const MAG_QUIZ_PIECES={sofa:'022303',beanbag:'011013',armchair:'010013',teddy:'303003',floorlamp:'110110',discofloor:'331331',tablelamp:'200310',toytrain:'311132',monstera:'212220',easel:'122012',picnictable:'232221',bed:'233113',rug:'123030',shelf:'220101',piano:'322332',coffeetable:'021301'};
-function magQuizPicks(A){return Object.entries(MAG_QUIZ_PIECES).filter(([t])=>FURN[t]&&BUY_FURN.includes(t)).map(([t,s])=>[t,[...s].reduce((d,v,i)=>d+(+v!==A[i]),0),hashStr(A.join('')+t)]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).slice(0,3).map(x=>x[0]);}
+const MAG_QT=[['creative','dreamy','funny','calm'],['funny','kind','brave','calm'],['brave','kind','funny','dreamy'],['kind','funny','calm','creative'],['brave','creative','calm','dreamy'],['dreamy','creative','kind','brave']];
+const MAG_QUIZ_PIECES={sofa:['kind','funny'],beanbag:['calm','funny'],armchair:['calm','kind'],teddy:['kind','dreamy'],floorlamp:['dreamy','kind'],discofloor:['funny','brave'],tablelamp:['dreamy','calm'],toytrain:['brave','funny'],
+  monstera:['brave','calm'],easel:['creative','dreamy'],picnictable:['funny','kind'],bed:['calm','dreamy'],rug:['creative','calm'],shelf:['kind','creative'],piano:['creative','brave'],coffeetable:['funny','calm']};
+function magQuizPicks(A){const n={};A.forEach((j,i)=>{const t=MAG_QT[i]&&MAG_QT[i][j];if(t)n[t]=(n[t]||0)+1;});
+  return Object.entries(MAG_QUIZ_PIECES).filter(([t])=>FURN[t]&&BUY_FURN.includes(t)).map(([t,[a,b]])=>[t,2*(n[a]||0)+(n[b]||0),hashStr(A.join('')+t)]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,3).map(x=>x[0]);}
+const MAG_QWHO={calm:'You stay cosy when the day gets busy.',kind:'You make everyone feel at home.',funny:'You fill the room with giggles.',brave:'You try new things first.',creative:'You turn plain things into something special.',dreamy:'Your head is full of stories and stars.'};
+const magQuizLine=t=>{const q=MAG_QUIZ_PIECES[t];return q?`<b>You are the ${magNm(t)}!</b><span>${q[0][0].toUpperCase()+q[0].slice(1)} and ${q[1]}.</span><span>${MAG_QWHO[q[0]]}</span>`:'';};
 function magQuiz(res,n,hd){const A=CAT.qz||(CAT.qz=[]),done=A.length===MAG_QZ.length;
-  if(!res)return hd('Which piece are you?')+`<div class="mgQz">${MAG_QZ.map(([label,...q],i)=>`<div class="mgQr" role="group" aria-label="${label}"><b class="mgQlabel" aria-hidden="true">${i<=A.length?label:''}</b>${q.map((w,j)=>`<button class="mgQb${A[i]===j?' on':''}" data-a="mqz:${i}:${j}" aria-pressed="${A[i]===j}" ${i>A.length?'disabled':''}>${i>A.length?'':w}</button>`).join('')}</div>`).join('')}</div>`;
+  if(!res){const on=CAT.qe!=null&&CAT.qe<=A.length?CAT.qe:A.length,fc=on===A.length?on+1:A.length;   /* (round 3) the open question shows in full with its four answers; answered ones are one tappable line, the ones to come closed cards */
+    return hd('Which piece are you?')+`<div class="mgQz">${MAG_QZ.map(([sh,qq,...q],i)=>i===on?`<div class="mgQact" role="group" aria-label="${qq}"><b class="mgQq2">${qq}</b><div class="mgQgrid">${q.map((w,j)=>`<button class="mgQb${A[i]===j?' on':''}" data-a="mqz:${i}:${j}" aria-pressed="${A[i]===j}">${w}</button>`).join('')}</div></div>`
+      :i<A.length?`<button class="mgQdone" data-a="mqe:${i}"><span>${sh}</span><b>${q[A[i]]}</b></button>`:i===fc?`<div class="mgQshut" aria-hidden="true"><span class="mgQcard">${hudSvg('lock')}<b>${i+1<MAG_QZ.length?`Questions ${i+1}–${MAG_QZ.length}`:`Question ${i+1}`}</b></span></div>`:'').join('')}</div>`;}   /* (round 5) the questions still to come share one closed card, so the page never runs out of room */
   if(!done||!CAT.qgo)return `<div class="mgQwait"><div class="mgQq">${magMark('quiz')}</div><button class="btn mint mgFind" data-a="mqgo" ${done?'':'disabled'}>Find out!</button></div>`;
-  return `<div class="mgQres">${magQuizPicks(A).map(t=>`<div class="mgCard mgQc"><button class="mgPic" data-a="csel:${t}" aria-label="${esc(magNm(t))}">${magImg(t,shopCol(t))}</button>${magHeart(t,false)}<span class="mgCap"><b class="mgNm">${magNm(t)}</b></span></div>`).join('')}</div>`;}
+  const Q=magQuizPicks(A);return `<div class="mgQres"><p class="mgQline">${magQuizLine(Q[0])}</p>${Q.map(t=>`<div class="mgCard mgQc"><button class="mgPic" data-a="csel:${t}" aria-label="${esc(magNm(t))}">${magImg(t,shopCol(t))}</button>${magHeart(t,false)}<span class="mgCap"><b class="mgNm">${magNm(t)}</b></span></div>`).join('')}</div>`;}
 ACT.mqgo=()=>{if(CAT.qz?.length!==MAG_QZ.length)return;CAT.qgo=1;SFX.yay();renderCatalog();};
-ACT.mqz=a=>{const [i,j]=a.split(':').map(Number),A=CAT.qz||(CAT.qz=[]);if(!Number.isInteger(i)||i<0||i>A.length||i>=MAG_QZ.length||!Number.isInteger(j)||j<0||j>3)return;A[i]=j;CAT.qgo=0;SFX.pop();renderCatalog();};
+ACT.mqe=a=>{const i=+a,A=CAT.qz||[];if(Number.isInteger(i)&&i>=0&&i<A.length){CAT.qe=i;SFX.pop();renderCatalog();}};   /* (round 3) tap an answered line to change it */
+ACT.mqz=a=>{const [i,j]=a.split(':').map(Number),A=CAT.qz||(CAT.qz=[]);if(!Number.isInteger(i)||i<0||i>A.length||i>=MAG_QZ.length||!Number.isInteger(j)||j<0||j>3)return;A[i]=j;CAT.qe=null;CAT.qgo=0;SFX.pop();renderCatalog();};
 function magFan(cols){const n=cols.length,st=n>1?84/(n-1):0;let g='';for(let i=0;i<n;i++)g+=`<g transform="rotate(${(-42+i*st).toFixed(1)} 60 92)"><rect x="52" y="10" width="16" height="80" rx="3" fill="#fff" stroke="#3d2c5e" stroke-width="1.6"/><rect x="54" y="13" width="12" height="44" rx="2" fill="${cols[i]}"/></g>`;   /* a fan deck of paint chips */
   return`<svg class="mgFan" viewBox="0 0 120 96" aria-hidden="true">${g}<circle cx="60" cy="88" r="3.5" fill="#3d2c5e"/></svg>`;}
 function magGoes(t){const sec=magSecOf(t),L=BUY_FURN.filter(k=>FURN[k]&&magSecOf(k)!==sec),h=hashStr('goes'+t),ks=[0,1,2].map(i=>L[(h+i*37)%L.length]).filter((k,i,a)=>k&&a.indexOf(k)===i);   /* up to three pieces from other sections, the same every time */
@@ -580,7 +590,7 @@ function magDetail(){
   return magFeature({pic:magImg(CAT.sel,CAT.col,'mgTh'),title:F.n,t:CAT.sel,c:CAT.col,own:!!o,ownAny:!!o0,cols:dots,colP:rc?RECOL_P:0,
     main:o?(o.i>=0?`<button class="btn mint mgMain" data-a="cplace:${o.i}">Place</button>`:''):`<button class="btn mint mgMain" data-a="cbuy" aria-label="Buy for ${F.p} coins" ${poor?'disabled':''}>${magIcon('buy')}<span>Buy</span>${magCoin(F.p)}</button>`,
     more:o?`<button class="btn white" data-a="cbuy" aria-label="Buy for ${F.p} coins" ${poor?'disabled':''}>${magIcon('buy')}<span>Buy</span>${magCoin(F.p)}</button>`+(o.i>=0?sellBtn(S.home.store[o.i],'csell:','data-a',o.i):''):''});}
-function openCatalog(tab){if(tab==='mine'||tab==='room'){const m=magPages();const c=m.sec.find(x=>x.id===tab);if(c)CAT.pg=c.p>>1;}else if(CAT.pg==null)CAT.pg=0;
+function openCatalog(tab){wmirOwed();if(tab==='mine'||tab==='room'){const m=magPages();const c=m.sec.find(x=>x.id===tab);if(c)CAT.pg=c.p>>1;}else if(CAT.pg==null)CAT.pg=0;
   CAT.tab='buy';CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.qz=[];CAT.qgo=0;HP.pick=houseCol();renderCatalog();}
 const MAG_ART={
   toc:'<path fill="#fff3c9" d="M3 5q5-2 9 2 4-4 9-2v14q-5-2-9 2-4-4-9-2z"/><path fill="none" d="M12 7v14M6 9h3m-3 4h3m6-4h3m-3 4h3"/>',
@@ -623,13 +633,13 @@ function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg
     <div class="mgSp">${pages}${magDetail()}</div></div>`,{cls:'magCard'});
   magTabs($('mag'),CAT.pg);magShow();magBind();}
 /* the magazine's own pictures: a 3/4 view, a strong key light from the side and a soft fill, so light pieces show their shape; some pieces get their own camera */
-const MAG_TH=new Map(),MAG_CAMS={neon:[0,.15,1],neonsign:[0,.15,1],poster:[0,.1,1],eggchair:[.7,.25,1],slide:[1,.55,.5],chalkboard:[.2,.15,1],wallclock:[0,.1,1],cuckoo:[.2,.1,1],bunting:[0,.15,1]};
-function magThumb(t,c){const k=t+'|'+(c||'');if(MAG_TH.has(k))return MAG_TH.get(k);let url='',g;const clones=[];   /* (hunt r59 A01: the picture's pieces are freed after the shot, like thumb()) */
+const MAG_TH=new Map(),MAG_CAMS={wallmirror:[0,.05,1],neon:[0,.15,1],neonsign:[0,.15,1],poster:[0,.1,1],eggchair:[.7,.25,1],slide:[1,.55,.5],chalkboard:[.2,.15,1],wallclock:[0,.1,1],cuckoo:[.2,.1,1],bunting:[0,.15,1]};
+function magThumb(t,c,big){const k=t+'|'+(c||'')+(big?'|2':'');if(MAG_TH.has(k))return MAG_TH.get(k);let url='',g;const clones=[];   /* (hunt r59 A01: the picture's pieces are freed after the shot, like thumb()) */
   try{const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#8f7cae',.5));const d=new THREE.DirectionalLight('#fff3e0',.5);d.position.set(4,5,2.5);sc.add(d);
     g=buildFurn(t,c||undefined);sc.add(g);g.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>.3){o.material=m.clone();clones.push(o.material);o.material.emissiveIntensity=m.emissiveIntensity*.35;}});const b=new THREE.Box3().setFromObject(g),ct=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2,v=MAG_CAMS[t]||[.85,.5,1];
-    const cam=new THREE.PerspectiveCamera(30,1,.05,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(...v).normalize(),r/Math.sin(15*Math.PI/180)*1.0);cam.lookAt(ct);url=offShot(sc,cam,200,200);}catch(e){console.warn(e);url=thumb(t,c);}finally{if(g)mpFreeAv(g);for(const m of clones)m.dispose();}
+    const cam=new THREE.PerspectiveCamera(30,1,.05,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(...v).normalize(),r/Math.sin(15*Math.PI/180)*1.0);cam.lookAt(ct);if(big){offShot(sc,cam,800,800);const cv=document.createElement('canvas');cv.width=cv.height=400;const x=cv.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(THR.cv,0,0,400,400);url=cv.toDataURL('image/png');}else url=offShot(sc,cam,200,200);}   /* (home polish, round 4) the big picture on a piece's page: drawn at 800 px and smoothed down to 400, no stair steps */catch(e){console.warn(e);url=thumb(t,c);}finally{if(g)mpFreeAv(g);for(const m of clones)m.dispose();}
   MAG_TH.set(k,url);return url;}
-function magShow(){for(const im of document.querySelectorAll('#mag .mgPg:not([hidden]) img[data-t]:not([src]), #mag .mgDet img[data-t]:not([src]), #mag .mgTabs img[data-t]:not([src])')){const u=magThumb(im.dataset.t,im.dataset.c||undefined);
+function magShow(){for(const im of document.querySelectorAll('#mag .mgPg:not([hidden]) img[data-t]:not([src]), #mag .mgDet img[data-t]:not([src]), #mag .mgTabs img[data-t]:not([src])')){const u=magThumb(im.dataset.t,im.dataset.c||undefined,!!im.closest('.mgDet .mgPg.L,.mgQres'));
     if(u)im.src=u;else{const F=FURN[im.dataset.t];im.outerHTML=`<span class="em">${F?F.i:''}</span>`;}}}
 function magGo(n,dir){const mg=$('mag');if(!mg)return;const ps=[...mg.querySelectorAll('.mgSp>.mgPg')],ns=ps.length>>1;n=clamp(n|0,0,ns-1);const det=CAT.sel||CAT.mu||CAT.ni!=null;if(n===CAT.pg&&!det)return;
   if(det){CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.pg=n;renderCatalog();return;}

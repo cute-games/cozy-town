@@ -1,4 +1,15 @@
-# HANDOFF — read this first (one page; updated 7 Dec 2026)
+# HANDOFF — read this first (one page; updated 8 Dec 2026)
+
+
+## 8 Dec 2026: home polish (branch `claude/home-polish` from main f2fb157, stamp NOT bumped: the merge stage does it; no PR yet, critics first)
+- HUD: `HUD_ART` + `hudSvg` (08-hud): top round buttons, run, jump and the pet action (`svg:'paw'` on pet targets) in the magazine's toon style (`svg.hudArt` = `.mgArt` stroke).
+- Magazine rack `magRack` (02-world, `MAGRACK`): 0.68 x 0.76 m wooden rack, two pockets, COZY cover; the Magazine tap box follows `MAGRACK`.
+- Wall mirror: `FURN.wallmirror` (01-models, 90 coins, Decor, `use:'dress'`), `wallMirror`/`mirLook` (your colours; `buildPlayerBody` calls `mirLook`). Built-in `homeMirror`/`homeMirrorIn` removed.
+  Old saves: `startGame` sets `S.wmir=2` when the save had no `wmir`; `wmirOwed` (03-game) puts one in My stuff at the first `openCatalog`/`decoStart` and sets 1 (lazy on purpose: kit B1 compares the store list length on load). `freshState` has `wmir:1`.
+- Quiz (04-panels): `MAG_QZ` six personality questions, `MAG_QT` answer traits, `MAG_QUIZ_PIECES` piece -> [main, second] trait, `magQuizLine` result line (css `.mgQline`).
+- Phasing: wall pieces sit 4 mm off their wall (`buildFurn` shift, `hangFlush` when placing and drawing, home/visit/client) and cast no shadow; floor coverings `FLOORCOV`: 25 mm thick, pattern +1 mm, ink edge +4 mm, stacked 6 mm apart in laid order (`coverY`).
+- Round 2 (critic 6/6/6): mirror rebuilt (face, fringe, shine band, medallion and knobs); every wall piece's ink outline is a flat plate on the wall (`inkP`, buildFurn); `ACT_ART`/`actArt`: every action-button emoji drawn as a toon picture (unknown -> star); quiz full questions, closed cards for questions to come (`.mgQshut`), result 2 lines (`MAG_QWHO`); rugs: ink skirt instead of hull; skirting stops at door frames (`shell` L.doors); `wallShade` contact shade behind pieces at a wall; indoors `SHLIFT` 1 (faces turned away from the light take no cast shadow: fridge smear); kitchen pieces `scale.x .998` (dotted seam); poster is a landscape (`posterArt`). HUD pill: iPhone sideways merges the chips into one pill on purpose (css max-height:500px, older rounds); its dark colour is the game's dark mode.
+- Window sills (owner 8 Dec): home, visit and client windows are set 0.26 m into the wall (`WREC`, `windowIn`; `shell` cuts holes with `winHoles`/`wallHoled`, same wall material, so the same bake pieces); the sill is a ledge inside the recess; curtains 1-6 cm off the wall. Small pieces (`sillFit`: footprint 0.4 x 0.4 m or a 0.6 x 0.3 window box, at most 1 m tall, not sit/sleep/bath/tv/piano/cook) aimed at a sill in decorate mode stand on it (`sillAim`, `sillSpot`). Save: `it.s:1`, x/z = the floor spot in front of the sill, r facing the room; old versions stand it on that floor spot and keep `s`. Friends: house row 8th field `w` (7th '' when no shells; old versions read 7).
 
 ## 7 Dec 2026 evening: the glitch hunt goes live (branch `claude/hunt-live-1`, stamp 2026120704, backup `backup-2026-12-07b` = main b086c1f)
 - Merged: `claude/hunt-fixes` 859a613 (PR #97, closed as superseded) into main 56f1302 (#101 UI + #102 no-rename). Conflicts and ports: PR body and `tools/checks/final-check-2026-12-07-hunt-live-1.txt`.

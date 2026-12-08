@@ -2764,7 +2764,7 @@ body:has(#bar.mgBar:not([hidden])) :is(#toast,#note){visibility:hidden}
 #card .uislot.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(61,44,94,.1)}
 :root[data-theme="dark"] #card .uislot.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uislot.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08)}}
 /* the HUD's round buttons with the phone's icons */
-.btn.ib.uihud svg{width:56%;height:56%;fill:currentColor;display:block;margin:auto}.btn.ib.uihud{color:#3d2c5e}
+.btn.uihud svg{width:64%;height:64%;display:block;margin:auto}.btn.uihud{color:#3d2c5e}
 /* UI PHONE round 6 (critic 6 Dec) */
 #card .uiph .ph-screen::-webkit-scrollbar{width:4px}#card .uiph .ph-screen::-webkit-scrollbar-thumb{background:var(--uiM);border-radius:4px}
 #card .uiph .ph-screen{padding-bottom:44px}
@@ -3204,7 +3204,7 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 #card .uiph.uiland .uicol:has(>.uime)>.ph-screen>*{grid-column:1/-1}
 #card .uiph.uiland .uicol:has(>.uime)>.ph-screen>.uirow{grid-column:auto}
 #card .uiph.uiland .uicol:has(>.uime) .uirow.uimer .uimev{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#act svg{width:58%;height:58%;fill:none;color:#3d2c5e}
+#act svg{height:62%;width:auto;aspect-ratio:1;display:block;margin:auto}
 #act:has(svg){display:grid;place-items:center}
 /* skills (round 18): the level number with "Lv" under it inside the ring; the skill's picture by its name */
 #card .uiph .uiring{width:52px;height:52px}#card .uiph .uiring>span{width:42px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
@@ -3608,3 +3608,49 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgEndTitle{color:#fff3d4;font-size:clamp(19px,calc(var(--mh)*.05),32px);font-weight:900}
 .mag .mgArr:disabled{opacity:1;background:#e5d8c5;color:#8f8393;border-color:#938698;box-shadow:none}
 .mag .mgArr:disabled::after{content:'';position:absolute;inset:auto 5px 5px auto;width:8px;height:3px;border-radius:2px;background:#a49aa7}
+/* 🎲 (home polish, 8 Dec) the personality quiz's result: one short line over the three pieces */
+.mag .mgQres:has(>.mgQline){grid-template-rows:auto minmax(0,1.35fr) minmax(0,1fr)}
+.mag .mgQres>.mgQline+.mgQc{grid-column:1/-1}
+.mag .mgQline{grid-column:1/-1;margin:0;text-align:center;font:900 clamp(13px,calc(var(--mh)*.03),18px)/1.15 var(--font);color:#3d2c5e}
+.mag .mgQline b{display:block}.mag .mgQline span{display:block;font-weight:700;font-size:.88em;color:#69476d}
+/* 🎲 (home polish, round 3) the quiz: the open question in full with four answers in two rows, answered questions as one line, the ones to come as closed cards */
+.mag .mgQz{display:flex;flex-direction:column;gap:5px;justify-content:flex-start}
+.mag .mgQact{display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.mag .mgQq2{font:900 clamp(15px,calc(var(--mh)*.034),21px)/1.15 var(--font);color:#3d2c5e}
+.mag .mgQgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mag .mgQact .mgQb{min-height:46px;min-width:0;font-size:clamp(15px,calc(var(--mh)*.03),18px);white-space:nowrap;padding:0 6px;border-radius:12px}
+.mag .mgQdone{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;padding:2px 10px;border:2px solid #3d2c5e;border-radius:10px;background:#fff7d6;font:800 clamp(12px,calc(var(--mh)*.024),15px)/1.1 var(--font);color:#69476d;cursor:pointer;touch-action:manipulation}
+.mag .mgQdone b{color:#3d2c5e;font-weight:900}
+.mag .mgQshut{display:flex;min-height:26px}
+.mag .mgQcard{flex:1;display:flex;align-items:center;justify-content:center;border:2px solid #3d2c5e;border-radius:10px;background:repeating-linear-gradient(135deg,#ffd9e8 0 7px,#fff0f6 7px 14px);box-shadow:0 2px 0 #3d2c5e}
+.mag .mgQcard b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #3d2c5e;font:900 13px/1 var(--font);color:#c0396b}
+@media (max-height:500px){.mag .mgQz{gap:3px}.mag .mgQact{gap:4px;padding:2px 0}.mag .mgQact .mgQb{min-height:44px;font-size:15px}.mag .mgQdone{min-height:24px;font-size:12px}.mag .mgQshut{min-height:20px}.mag .mgQcard b{width:16px;height:16px;font-size:11px}}
+/* 🎨 (home polish, 8 Dec) HUD pictures in the magazine's style: the same ink line as .mgArt */
+svg.hudArt{stroke:#69476d;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.chip .e svg.hudArt,#bFold svg.hudArt{width:1.2em;height:1.2em;display:block}#bFold svg.hudArt{width:24px;height:24px}
+#busTip svg.hudArt{width:1.25em;height:1.25em;margin-right:5px;flex:0 0 auto}#busTip .hudE{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#busTip{position:relative}
+/* 🎲 (home polish, round 4) quiz: bigger text on a sideways phone, closed cards for the questions to come, the result's three pieces side by side, each picture whole, the heart in the card's corner by the name */
+.mag .mgQdone{font-size:max(15px,min(17px,calc(var(--mh)*.03)))}
+.mag .mgQshut{min-height:30px}
+.mag .mgQcard{justify-content:flex-start;gap:8px;padding:0 10px;background:linear-gradient(#f2e9ff,#e6d8ff);box-shadow:0 2px 0 #3d2c5e;font:800 15px/1 var(--font);color:#69476d}
+.mag .mgQcard svg.hudArt{width:20px;height:20px;flex:0 0 auto}
+.mag .mgQcard b{width:auto;height:auto;border:0;background:none;border-radius:0;font:900 15px/1 var(--font);color:#69476d}
+.mag .mgQline{font-size:max(15px,min(18px,calc(var(--mh)*.03)))}
+.mag .mgQline b{font-size:1.12em}
+.mag .mgQres:has(>.mgQline){grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr)}
+.mag .mgQres>.mgQline+.mgQc{grid-column:auto}
+.mag .mgQres .mgQc{display:flex;flex-direction:column;min-height:0;position:relative}
+.mag .mgQres .mgQc .mgPic{flex:1;min-height:0;display:block;overflow:hidden}
+.mag .mgQres .mgQc .mgPic img{width:100%;height:100%;object-fit:contain}
+.mag .mgQres .mgQc .mgCap{padding-right:40px;font-size:15px}
+.mag .mgQres .mgQc .mgHeart.pic{top:auto;bottom:-4px;right:-4px;width:44px;height:44px;padding:11px;background:none;box-shadow:none;border:0}
+@media (max-height:500px){.mag .mgQdone{min-height:28px;font-size:15px}.mag .mgQshut{min-height:26px}.mag .mgQact .mgQb{font-size:16px}.mag .mgQq2{font-size:17px}.mag .mgQline{font-size:15px}.mag .mgQres .mgQc .mgCap{font-size:14px}}
+/* (home polish, round 4) the status chips' pictures never smaller than 20 px (on a sideways phone they were 11) */
+.chip .e svg.hudArt{width:max(20px,1.25em);height:max(20px,1.25em)}#stats #bFold svg.hudArt{width:24px;height:24px}
+.mag .mgQres .mgQc .mgCap{padding-right:0;font-size:14px;white-space:normal}.mag .mgQres .mgQc .mgCap .mgNm{white-space:normal;overflow:visible;text-overflow:clip}
+.mag .mgQres .mgQc .mgHeart.pic{top:-8px;right:-8px;bottom:auto}
+/* (home polish, round 5) on a sideways phone a greyed-out button stays in its slot, like on iPad and PC */
+@media (max-height:500px){#bar.mgBar .mgb:disabled{display:inline-flex;opacity:.35}}
+/* (home polish, round 5) the quiz on a sideways phone: closed card text 16 px; the result names on one line inside their cards */
+.mag .mgQz .mgQshut .mgQcard b{font-size:16px}
+.mag .mgQres .mgQc .mgCap{padding:0 3px}.mag .mgQres .mgQc .mgCap .mgNm{white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:min(14px,3.3vh);letter-spacing:-.2px;display:block;text-align:center}
