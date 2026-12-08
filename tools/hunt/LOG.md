@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 19:5x Vilnius
+- Codex: round 75 done (2 small dance problems, Mafia fine); round 76 sent (Flower Shop, Fire Station, Salon job, Christmas square at night).
+- Fixed (stamp 2026120807): Escape now ends a dance practice round on PC; with the Map open during a dance, the arrow keys move the Map.
+- Triangles saved: none (kit running). Quick kit: same fails as main (9 + weather N10); split check PASS.
+- Open: Leave button for dance practice on iPad/iPhone (your call); shop button colours (your call); leaving a Pet Show on stage (your call); camp tent badges. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
 ## Tue 8 Dec, 18:5x Vilnius
 - Codex: round 74 done (2 real problems, Mafia fine); round 75 sent (Zoo, toy train and Castle hill, Mall arcade and Toy Store, club dance floor).
 - Fixed (stamp 2026120806): Escape on a paid photo no longer lets the same photo pay twice; on a sideways iPhone, tapping Photos or Rosie in Messages opens that chat.

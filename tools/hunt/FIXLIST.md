@@ -349,3 +349,5 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r74 B01 two sleepers' name badges overlap above the camp tent | 1 | scuff | hunt loop | OPEN |
 | r74 B02 a friend asleep in the camp tent shows open eyes to watchers | 1 | scuff | hunt loop | OPEN |
 | Lag cut 8 Dec ~18:2x pass: none (the kit was running) | - | lag | hunt loop | OPEN |
+| r75 C01 rest: touch (iPad, sideways iPhone) has no Leave button during a dance practice round; Escape now works on PC (2026120807). A new HUD button is the owner's call | 1 | UI | owner | OPEN |
+| Lag cut 8 Dec ~19:2x pass: none (the kit was running) | - | lag | hunt loop | OPEN |

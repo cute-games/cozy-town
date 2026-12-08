@@ -2636,10 +2636,11 @@ function setupInput(){
     else if(e.pointerId===IN.look.id){IN.look.id=null;const cl=IN.look.cls;if(e.type==='pointerup'&&IN.look.moved<(cl?40:12)&&performance.now()-IN.look.t<(cl?700:350))tapAt(e.clientX,e.clientY);}};
   T.addEventListener('pointerup',up);T.addEventListener('pointercancel',up);
   addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||document.body.classList.contains('away'))return;IN.keys[e.code]=true;
+    if(MAPV.on&&UI.open&&mapKeys(e))return;   /* 🗺️ an open Map gets its keys first, also during a dance (hunt r75 C02) */
+    if(DANCE.on&&e.code==='Escape'&&DANCE.bot&&!(UI.open&&!UI.lock)){dnEnd('quit');return;}   /* 🪩 Escape ends a practice round (hunt r75 C01) */
     if(DANCE.on&&DN_KEYS[e.code]!==undefined){e.preventDefault();if(!e.repeat||!DANCE.style)dnPress(DN_KEYS[e.code]);return;}   /* 🕺 the dance-off takes the arrows (run 4, job 17) */   /* away title: keys only press Play */
     if(DN_TEST)return;
     if(e.code==='Escape'){if(clawAiming())ACT.clawgiveup();else if(UI.open&&!UI.lock)closePanel();else if(DECO.placing)decoCancel();else if(PHO.on)ACT.ptlater();return;}
-    if(MAPV.on&&UI.open&&mapKeys(e))return;   /* 🗺️ + − zoom, arrows move the map, M closes it */
     if(CUT&&CUT.show&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){e.preventDefault();ACT.pstap();return;}
     if(CUT&&CUT.claw&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){if(e.code!=='KeyE'&&e.target?.dataset?.a==='clawgiveup')return;e.preventDefault();ACT.clawtap();return;}
     if(!PLAYING||UI.open)return;

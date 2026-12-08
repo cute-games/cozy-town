@@ -808,3 +808,13 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r74 VERIFY r73 B01/A01 | tested build 2026120804 (before the fix) | - | re-check in round 75 |
 | Mafia r74 (2 games, 9/9 body taps) | no new finds | - | main chat |
 | Lag r74 | top: Pond east reeds 614k, Market Street from bakery 567k, playground slide 539k (town batches) | - | no cut this pass (kit running) |
+
+## Round 75 (handled 8 Dec ~19:2x Vilnius, stamp 2026120807)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r75 C01 dance practice: no way out mid-song (61 s); Escape on PC did nothing, touch has only the note buttons | yes: the keydown Escape branch never looked at `DANCE.on` | 1 | FIXED for PC (Escape during a practice round with the Dance Buddy or a pet, `DANCE.bot`, and no open card runs `dnEnd('quit')` -> Practice done card; duets unchanged). Touch Leave button = new HUD button -> FIXLIST (owner's call) |
+| r75 C02 Map opened (M) during PC practice: arrows go to the dance, the Map does not pan | yes: `DN_KEYS` routing ran before `mapKeys` | 1 | FIXED (`mapKeys` first when the Map is open) |
+| r75 VERIFY r73 B01/A01 | PASS | - | - |
+| r75 VERIFY r74 C01/C02 | tested 2026120805 (before the fix) | - | re-check in round 76 |
+| Mafia r75 (2 games, 12/12 body taps) | no new finds | - | main chat |
+| Lag r75 | top: Zoo window from the crossing 297k (city batches), Pet Shop front 189k, arcade window street 166k | - | no cut this pass (kit running) |
