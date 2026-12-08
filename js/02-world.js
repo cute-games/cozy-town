@@ -1259,15 +1259,19 @@ function tnReward(){const t=tnS(),n=TN.n;if(t.d!==S.day){t.d=S.day;t.xp=0;}
 }
 function tnPoint(won){
   const score=++TN.score[won?0:1];
-  TN.st=score===5?'result':'miss';TN.t=score===5?5:1.45;TN.n=0;
+  TN.st=score===5?'result':'miss';TN.t=score===5?2:1.45;TN.n=0;
   if(score===5){
     TN.result=won?'🏆 You win!':'🏆 Sunny wins!';
-    if(won)SFX.yay();else SFX.aww();
+    tnWinner(won?P:TN.C);
   }else{
     if(won)SFX.yay();else SFX.aww();
     toast(won?'🎾 Your point!':'🎾 Point to Sunny.',1.4);
   }
   tnHudUpd();
+}
+function tnWinner(winner){
+  if(winner)floatText('🏆',winner.x,2.25,winner.z,{h:.65,life:2});
+  TN.C.p.wave=1.2;SFX.yay();
 }
 /* Optional rally visuals. Each player's own rally keeps its own rules and score. */
 function tnStamp(){if(CUR.id!=='beach'||!TN.on||TN.friend)return null;const p=TN.C.p,r=p.root,a=p.arms[0],B=TN.ball;
@@ -1425,7 +1429,7 @@ function tfFrame(dt){
       TF.join=replay.host;TF.offer=peer.tf.o;
     }
   }
-  if(TN.friend&&TF.finish&&now-TF.ended>=5000){tfEnd();return false;}
+  if(TN.friend&&TF.finish&&now-TF.ended>=2000){tfEnd();return false;}
   if(TF.offer&&!TF.join&&!TF.match&&!TN.on&&!watching){
     let guest=null;
     for(const a of MP.peers.values())
@@ -1462,13 +1466,21 @@ function tfFrame(dt){
     const winner=m.w===5?west:east;
     $('tnTxt').textContent=west+' '+m.w+' – '+m.e+' '+east+(end?' · 🏆 '+(winner==='You'?'You win!':winner+' wins!'):'');
   }
+  const host=TF.finish?.host||(TF.side===0?MP.me:watching?.a.peer);
+  if(end&&(TF.celebrated!==m.id||TF.celebratedHost!==host)){
+    TF.celebrated=m.id;TF.celebratedHost=host;
+    const winner=m.w===5?host:m.g;
+    const p=winner===MP.me?P:MP.peers.get(winner);
+    const [x,z]=tnW(m.w===5?-THL-.9:THL+.9,0);
+    tnWinner(p?{x:p.x,z:p.z}:{x,z});
+  }
   if(end&&TN.friend&&!TF.finish){
     TF.ended=now;
     const host=TF.side===0?MP.me:TF.join;
     const west=TF.side===0?S.name:MP.peers.get(host)?.nm;
     const guest={peer:m.g,name:(TF.side===1?S.name:MP.peers.get(m.g)?.nm)||'East'};
     TF.finish={m,host,west:west||'West',guest};
-    if(TF.side===0?m.w===5:m.e===5)SFX.yay();else SFX.aww();
+
   }
   const B=TN.ball,show=!end&&age>=0&&age<TF_FLIGHT;
   B.visible=TN.sh.visible=show;
