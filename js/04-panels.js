@@ -134,7 +134,7 @@ function renderAdopt(){const T=PET_TYPES[AD.type];
     <p class="note">Give your ${T.name} a name</p><input class="inp" id="petName" maxlength="14" value="${esc(AD.name)}" autocomplete="off">
     <div class="row"><button class="btn mint" data-a="adopt" ${S.coins<adoptCost(AD.type)||!shopOpen('pets')?'disabled':''}>💗 Adopt for ${adoptCost(AD.type)} 🪙</button></div>${S.coins<adoptCost(AD.type)?`<p class="note">You need ${adoptCost(AD.type)} 🪙. ${earnTip()}</p>`:''}`);}
 const adoptCost=t=>PET_TYPES[t]&&PET_TYPES[t].big?400:ADOPT_COST;   /* (economy-pfu-prices: monkey, seal, bear, snake 400) */
-ACT.acol=c=>{const v=$('petName').value;AD.name=(v||AD.name);AD.col=c;renderAdopt();$('petName').value=v;};   /* (hunt r54 C01) a cleared name stays cleared; Adopt still falls back to the suggestion */
+ACT.acol=c=>{const v=$('petName').value;AD.col=c;renderAdopt();$('petName').value=v;};   /* (hunt r54 C01) a cleared name stays cleared; Adopt still falls back to the suggestion (r55 C02: the first suggestion, not a typed trial name) */
 /* 🐾 a spot in front of you, a little to the side, with room for a pet (not inside a pen or a shelf) */
 function petSpot(){const c=P.cy||0,ok=(q,x,z)=>{if(Math.hypot(q[0]-x,q[1]-z)>=.02)return false;if(!CUR.psh)return true;const h=psSupport(q[0]-CUR.ox,q[1]-CUR.oz,c);return h!==null&&Math.abs(h-c)<.3;};   /* (hunt r51 B01) Pet Shop: only a spot on your own floor, never over the atrium */
   for(const d of [1.7,1.4,1.1])for(const a of [.35,-.35,.7,-.7]){const x=P.x-Math.sin(P.yaw+a)*d,z=P.z-Math.cos(P.yaw+a)*d,q=collideXZ(x,z,.3,CUR);if(ok(q,x,z))return q;}
@@ -214,9 +214,9 @@ let SHUI={k:null,pg:0,first:[],cat:[],n:1,sw:0,rs:0,open:null,pick:null};
 const shopOn=()=>!$('panel').hidden&&$('card').classList.contains('shopUI');
 /* 🎩 little 3D pictures of hats, glasses and pet clothes, made with the game's own models (hatFor, glassesFor, addAcc), like the furniture's
    thumb(); '' when one can't be drawn (then the tile keeps its emoji) */
-function shopModelThumb(key,build){if(THUMBS.has(key))return THUMBS.get(key);let url='';
-  try{const sc=shotScene(),g=new THREE.Group();build(g);sc.add(g);const b=new THREE.Box3().setFromObject(g);if(!b.isEmpty()){const ct=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
-    const cam=new THREE.PerspectiveCamera(32,1,.01,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(.35,.45,1).normalize(),r/Math.sin(16*Math.PI/180)*(String(key).startsWith('acc2:')?1.05:.82));cam.lookAt(ct);url=offShot(sc,cam,288,288);}}catch(e){console.warn(e);}
+function shopModelThumb(key,build){if(THUMBS.has(key))return THUMBS.get(key);let url='';const g=new THREE.Group();
+  try{const sc=shotScene();build(g);sc.add(g);const b=new THREE.Box3().setFromObject(g);if(!b.isEmpty()){const ct=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
+    const cam=new THREE.PerspectiveCamera(32,1,.01,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(.35,.45,1).normalize(),r/Math.sin(16*Math.PI/180)*(String(key).startsWith('acc2:')?1.05:.82));cam.lookAt(ct);url=offShot(sc,cam,288,288);}}catch(e){console.warn(e);}finally{mpFreeAv(g);}   /* (hunt r56 A01: the picture is kept, its meshes freed, like the furniture's thumb) */
   THUMBS.set(key,url);return url;}
 const hatThumb=(k,c)=>{const C=CLOTHES[k];return shopModelThumb('hat:'+k+'|'+(c||''),g=>{if(C&&C.gl)glassesFor(g,k,c);else hatFor(g,k,c);});};
 const accThumb=k=>shopModelThumb('acc2:'+k,g=>{const p={head:g,type:'dog',b:g};addAcc(p,k);});

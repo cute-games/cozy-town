@@ -219,9 +219,9 @@ function shutBuy(id){if(shopOpen(id))return false;const s=SHUT[id],K=KEEPERS.fin
 function shutDoors(){for(const id in SHUT){const t=LOC.city.inter.find(t=>t.label==='Go into the '+SHUT[id][0]);if(!t||t.shut)continue;const a=t.act,ic=t.icon;t.shut=1;
   t.icon=()=>shopOpen(id)?ic:'🌙';t.say=()=>shopOpen(id)?'':`🌙 Closed · opens at ${opensAt(id)}:00`;t.act=()=>{if(shopOpen(id)){a();return;}SFX.no();toast(`🌙 The ${SHUT[id][0]} is closed now. It opens at ${opensAt(id)}:00 ☀️`,3.6);};}}
 let DAYW=null,DAYQ=null;
-function dayTick(){const d=isDaytime()+':'+longOpen();if(DAYW===null){DAYW=d;shutDoors();return;}if(d!==DAYW){DAYW=d;DAYQ=CUR&&SHUT[CUR.id]&&!shopOpen(CUR.id)?CUR.id:null;const sell=UI.open&&$('card').querySelector('[data-a=fsell]');if(sell)sell.disabled=!shopOpen('market');const note=UI.open&&$('card').querySelector('[data-shop-hours]');if(note)note.hidden=shopOpen(note.dataset.shopHours);
+function dayTick(){const d=isDaytime()+':'+longOpen();if(DAYW===null){DAYW=d;shutDoors();return;}if(d!==DAYW){DAYW=d;DAYQ=CUR&&SHUT[CUR.id]&&!shopOpen(CUR.id)?CUR.id:null;const sell=UI.open&&$('card').querySelector('[data-a=fsell]');if(sell)sell.disabled=!shopOpen('market');const note=UI.open&&$('card').querySelector('[data-shop-hours]');if(note)note.hidden=shopOpen(note.dataset.shopHours);if(shopOn()&&SHUI.open){SHUI.rs=1;SHUI.open();}   /* (hunt r76 C01) an open shop card redraws its sign, shutter and Buy at the hours change (same page, no talk sound) */
     if(UI.open&&$('card').querySelector('[data-a=adopt]')&&AD){AD.name=($('petName')&&$('petName').value)||AD.name;const o=$('petName'),v=o?o.value:null,f=document.activeElement===o,ss=o&&o.selectionStart,se=o&&o.selectionEnd,sd=o&&o.selectionDirection;renderAdopt();if(v!==null&&$('petName'))$('petName').value=v;if(f&&$('petName')){const i=$('petName'),m=i.value.length;i.focus();i.setSelectionRange(Math.min(ss??m,m),Math.min(se??m,m),sd||'none');}}   /* (hunt r52 C03) typing goes on; (r53 C02) at the same place; (r54 C01) a cleared name stays cleared */   /* (hunt r51 C01) an open adopt card follows the shop's hours */
-    if(UI.open&&$('card').querySelector('[data-a=clawagain]')&&CUT&&CUT.claw)clawResult();const cg=UI.open&&!CUT&&$('card').querySelector('[data-a=clawgo]');if(cg)cg.disabled=clawToday()>=CLAW_DAY||S.coins<CLAW_COST||!shopOpen('toys');}   /* (hunt r50 C01 rest) an open claw result too; (r54 C02) and the first claw card's Play */   /* (a shop's own closing time: 20:00, or 23:00 for the long-hours six) */
+    if(UI.open&&$('card').querySelector('[data-a=clawagain]')&&CUT&&CUT.claw)clawResult();const cg=UI.open&&!CUT&&$('card').querySelector('[data-a=clawgo]');if(cg)clawOpen(1);}   /* (hunt r69 B01) redraw the whole first card: Play and its note */   /* (hunt r50 C01 rest) an open claw result too; (r54 C02) and the first claw card's Play */   /* (a shop's own closing time: 20:00, or 23:00 for the long-hours six) */
   if(DAYQ&&(fading||$('toast').classList.contains('show')))return;const q=DAYQ;DAYQ=null;   /* closing time waits for a fade or a message on screen */
   if(q&&CUR&&CUR.id===q&&!shopOpen(q)){const s=SHUT[CUR.id],K=KEEPERS.find(k=>k.name===s[1]);if(K)K.p.wave=1.2;SFX.talk();toast(`🌙 ${s[1]}: “It's closing time! Buying stops now. See you at ${opensAt(q)}:00 ☀️”`,4.2);}}
 /* 🏆 the Pet Show is on Saturdays from 8:00 to 20:00, like the shops (a show that already started always finishes) */
@@ -1939,7 +1939,7 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
   const rows=[];for(let fl=0;fl<(L.fls?L.fls.length:1);fl++){const v=hm[fl===0?'i':fl===1?'u':'u'+fl];if(typeof v==='string'&&v)for(const row of v.split(';').slice(0,160))rows.push([row.split(','),fl]);}
   const key=JSON.stringify([L.W,L.D,L.nfl,rows.map(([v,fl])=>[fl,...v.map((s,i)=>i===5&&FURN[v[0]]?.use==='lamp'?'':s)])]);
   if(key===L.visItems){for(const [i,g] of L.visLamps)setLamp({g,it:{on:rows[i][0][5]==='1'}});return;}
-  L.visItems=key;L.visLamps=[];for(const c of [...L.items.children]){L.items.remove(c);const h=c.userData.halo;if(h){c.remove(h);h.material.dispose();c.userData.pool.material.dispose();}mpFreeAv(c);}
+  L.visItems=key;L.visLamps=[];for(const c of [...L.items.children]){L.items.remove(c);const h=c.userData.halo;if(h){c.remove(h);h.material.dispose();}lampFree(c);mpFreeAv(c);}
   L.dcols.length=0;L.inter=L.inter.filter(i=>i.vdoor);L.vf=-1;L.danceFurniture=(L.danceFurniture||0)+1;
   for(const [i,[row,fl]] of rows.entries()){const [t,c,xs,zs,rs,on,sn,sw]=row,shl=t==='shelf'&&/^s\d+$/.test(sn||''),F=FURN[t];if(!F)continue;const x=+xs,z=+zs,r=(+rs||0)&3,ox=L.ox,oz=L.oz+UPZ*fl;
     if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>L.W||Math.abs(z)>L.D)continue;
@@ -1949,6 +1949,7 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
     const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat&&!sp)L.dcols.push(rect);
     if(F.use==='sit'){const yaw=r*Math.PI/2+Math.PI,seat=[t,fl,x,z,r];L.inter.push({x:ox+x,z:oz+z,r:1.7,rect,icon:'🪑',label:'Sit down',
       act:()=>{const tk=homeSeatBy(ox+x-VOX+LOC.home.ox,oz+z,false);if(tk){SFX.no();toast('🪑 Taken by '+dnNm(tk)+'!',2.4);return;}P.sit={x:ox+x,z:oz+z,yaw,visitSeat:seat};P.x=P.sit.x;P.z=P.sit.z;P.yaw=yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}}
+  if(CUR===L&&!P.sit)[P.x,P.z]=collideXZ(P.x,P.z,.3,L);   /* 🚪 (hunt r73 B01) the host put something solid where you stand: you step out of it, not stand inside it */
   const seat=CUR===L&&P.sit?.visitSeat;if(seat&&!L.items.children.some(g=>{const r=g.userData.row;return r&&r.t===seat[0]&&r.fl===seat[1]&&r.x===seat[2]&&r.z===seat[3]&&r.r===seat[4];}))standUp();}
 /* 🪑 (hunt 8 C06) a friend already sitting there (home coordinates; home=true: my guests, else the host and the other guests) */
 function homeSeatBy(x,z,home){for(const [k,a] of MP.peers){if(!a.st)continue;const there=home?a.loc==='visit'&&a.ho===MP.me:(k===VIS.host&&a.loc==='home')||(a.loc==='visit'&&a.ho===VIS.host);
@@ -2206,7 +2207,7 @@ function addHomeItem(it){
   if(it.t==='discofloor'||it.t==='discoball')L.danceFurniture=(L.danceFurniture||0)+1;
   HOME_ITEMS.set(it.u,rec);return rec;
 }
-function removeHomeItem(u){const L=LOC.home,rec=HOME_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);mpFreeAv(rec.g);if(rec.it.t==='discofloor'||rec.it.t==='discoball')L.danceFurniture=(L.danceFurniture||0)+1;if(rec.col)L.dcols.splice(L.dcols.indexOf(rec.col),1);if(rec.inter)L.inter.splice(L.inter.indexOf(rec.inter),1);HOME_ITEMS.delete(u);{const ts=S.home.items.map(furnOf);for(const r of HOME_ITEMS.values())if(FLOORCOV.has(furnOf(r.it)))r.g.position.y=coverY(ts,S.home.items.indexOf(r.it));}}
+function removeHomeItem(u){const L=LOC.home,rec=HOME_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);mpFreeAv(rec.g);lampFree(rec.g);if(rec.it.t==='discofloor'||rec.it.t==='discoball')L.danceFurniture=(L.danceFurniture||0)+1;if(rec.col)L.dcols.splice(L.dcols.indexOf(rec.col),1);if(rec.inter)L.inter.splice(L.inter.indexOf(rec.inter),1);HOME_ITEMS.delete(u);{const ts=S.home.items.map(furnOf);for(const r of HOME_ITEMS.values())if(FLOORCOV.has(furnOf(r.it)))r.g.position.y=coverY(ts,S.home.items.indexOf(r.it));}}
 /* 🐍 the glass tank (screens-snake-tank): the light on or off and 8 colours, the same round buttons as a pet's colour; saved with your house (the piece's colour),
    so friends see it. it.lc = the last colour while the light is off */
 function openTank(rec){TK=rec;renderTank();}
@@ -2215,6 +2216,8 @@ function renderTank(){const it=TK.it,F=FURN.snaketank,off=it.c==='#5a5f72';openP
   <div class="row"><button class="btn ${off?'white':'mint'}" data-a="tank:on">💡 On</button><button class="btn ${off?'mint':'white'}" data-a="tank:off">🌙 Off</button></div>
   <div class="swrow">${F.cols.slice(0,8).map((c,i)=>`<button class="sw${it.c===c?' on':''}" style="background:${c}" data-a="tank:${i}" aria-label="${TANK_LIGHT[c][2]}"></button>`).join('')}</div>
   <div class="row"><button class="btn white" data-a="close">Bye!</button></div>`,{bottom:true,onClose:()=>{TK=null;}});}
+/* 💡 (hunt r73 A01) a lamp taken out of the room frees its own glowing shade and floor-pool materials (each lamp builds its own; the pool picture is shared and stays) */
+function lampFree(g){g.traverse(o=>{if(o.userData.shade)o.material.dispose();});const p=g.userData.pool;if(p)p.material.dispose();}
 function setLamp(rec){rec.g.traverse(o=>{if(o.userData.shade)o.material.emissiveIntensity=rec.it.on?.6:0;});lampPool(rec.g,!!rec.it.on,rec.it.c);}
 /* 💡 lamps light the room (lamp update, slice 1): every switched-on lamp lays a soft pool of light in its own colour on the floor
    (one shared picture, almost free to draw), and the 4 lamps nearest you also get a real light that lights you, pets and furniture.
@@ -2635,10 +2638,11 @@ function setupInput(){
     else if(e.pointerId===IN.look.id){IN.look.id=null;const cl=IN.look.cls;if(e.type==='pointerup'&&IN.look.moved<(cl?40:12)&&performance.now()-IN.look.t<(cl?700:350))tapAt(e.clientX,e.clientY);}};
   T.addEventListener('pointerup',up);T.addEventListener('pointercancel',up);
   addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||document.body.classList.contains('away'))return;IN.keys[e.code]=true;
+    if(MAPV.on&&UI.open&&mapKeys(e))return;   /* 🗺️ an open Map gets its keys first, also during a dance (hunt r75 C02) */
+    if(DANCE.on&&e.code==='Escape'&&DANCE.bot&&!(UI.open&&!UI.lock)){dnEnd('quit');return;}   /* 🪩 Escape ends a practice round (hunt r75 C01) */
     if(DANCE.on&&DN_KEYS[e.code]!==undefined){e.preventDefault();if(!e.repeat||!DANCE.style)dnPress(DN_KEYS[e.code]);return;}   /* 🕺 the dance-off takes the arrows (run 4, job 17) */   /* away title: keys only press Play */
     if(DN_TEST)return;
     if(e.code==='Escape'){if(clawAiming())ACT.clawgiveup();else if(UI.open&&!UI.lock)closePanel();else if(DECO.placing)decoCancel();else if(PHO.on)ACT.ptlater();return;}
-    if(MAPV.on&&UI.open&&mapKeys(e))return;   /* 🗺️ + − zoom, arrows move the map, M closes it */
     if(CUT&&CUT.show&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){e.preventDefault();ACT.pstap();return;}
     if(CUT&&CUT.claw&&(e.code==='Space'||e.code==='Enter'||e.code==='KeyE')){if(e.code!=='KeyE'&&e.target?.dataset?.a==='clawgiveup')return;e.preventDefault();ACT.clawtap();return;}
     if(!PLAYING||UI.open)return;

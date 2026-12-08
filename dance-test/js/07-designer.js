@@ -317,7 +317,7 @@ function psWaitCard(){const g=PSM.g;if(!g||CUT)return;const sec=Math.max(0,Math.
   const first=L.slice(0,4),rest=L.slice(4);
   openPanel(`<div class="hd"><h2>🏆 The Pet Show starts in <b id="psCnt">${sec}</b> s</h2></div>
     <p class="note">${g.watch?'👀 You are watching. ':''}Friends in the park can join now. Free places get town pets.</p>${[0,1,2,3].map(i=>row(first[i],i)).join('')}
-    ${rest.length?`<p class="note">⏭️ Next show, right after: ${rest.map(x=>esc(x.me?'you':x.peer.nm||'Friend')).join(', ')}${me>=4?' (you!)':''}</p>`:''}${psLv()}`,{bottom:true,lock:true,cls:'psc'});}
+    ${rest.length?`<p class="note">⏭️ Next show, right after: ${rest.map(x=>esc(x.me?'you':x.peer.nm||'Friend')).join(', ')}${me>=4?' (you!)':''}</p>`:''}${psLv(1)}`,{bottom:true,lock:true,cls:'psc'});}
 /* every frame: the join card for friends in the park, the countdown, and the start of a shared show */
 function psmTick(dt){if(!S||!MP.peers)return;const now=psSec(),g=PSM.g;
   if(g&&!CUT){if(g.p&&g.jt===g.t0)for(const a of psFriendsHere()){const s=a.ps;if(s&&s[1]===s[0]&&s[0]<g.t0&&now<s[0]+PS_JOIN-2)g.t0=s[0];}   /* two hosts a moment apart: the later one joins the earlier show (hunt r29 C02) */
@@ -386,8 +386,8 @@ function psPanel(kind){const C=CUT,n=C.order.length;let h;const x=C.order[C.ri];
   openPanel(h+(skip?`<div class="row"><button class="btn white" data-a="psskip">⏩ Skip to my turn</button></div>`:'')+psLv(),{bottom:true,lock:true,cls:'psc'});}
 /* 👀 someone just watching can leave at any time (hunt r44 C01): the wait card and the show's cards */
 const psWatching=()=>!!PSM.g&&!!PSM.g.watch&&(!CUT||CUT.show&&CUT.me<0);
-const psLv=()=>psWatching()?`<div class="row"><button class="btn white" data-a="psleave">🚪 Leave</button></div>`:'';
-ACT.psleave=()=>{if(!psWatching())return;SFX.tap();if(CUT){psEnd();return;}PSM.g=null;closePanel();toast('🏆 You left the Pet Show.',2.6);};
+const psLv=w=>psWatching()||w&&PSM.g&&!CUT?`<div class="row"><button class="btn white" data-a="psleave">🚪 Leave</button></div>`:'';   /* (hunt r71 C01: a player in the countdown can leave too; the free place gets a town pet) */
+ACT.psleave=()=>{if(!psWatching()&&!(PSM.g&&!CUT))return;SFX.tap();if(CUT){psEnd();return;}PSM.no[PSM.g.t0]=1;PSM.g=null;closePanel();toast('🏆 You left the Pet Show.',2.6);};
 /* the next turn: alone, at once; in a shared show at its time on the one clock (everyone's turns line up) */
 function psTurnAt(i){const C=CUT;if(C.ts==null)return 0;let t=C.ts+3.4;for(let k=0;k<i;k++)t+=psTurnLen(C.order[k]);return t;}
 function psNext(){const C=CUT;const i=C.ri+1;if(C.ts!=null&&psSec()<psTurnAt(i)-.05){psGo('wait');C.wi=i;return;}psBegin(i);}
@@ -635,7 +635,8 @@ ACT.lic=()=>{SFX.tap();openLicense(false);};
 const CLAW_COST=10,CLAW_FURN=['teddy','unicorn','toybox','robot','racecar','rockinghorse','dollhouse','castle','tulips','sunflower','bonsai','cactus'],GOLD_FURN=['gteddy','gunicorn','gtrophy','gstar'];
 const clawK=()=>LOC.toys&&LOC.toys.cl;
 const tri=v=>{const f=((v%2)+2)%2;return f<1?f:2-f;};
-function clawOpen(){const K=clawK();if(!K||CUT||!S)return;SFX.talk();const empty=clawToday()>=CLAW_DAY;
+function clawOpen(q){const K=clawK();if(!K||CUT||!S)return;if(!q)SFX.talk();   /* (hunt r69 B01) q: quiet redraw when the shop opens, so last night's prize note goes */
+  const empty=clawToday()>=CLAW_DAY;
   openPanel(`<div class="hd"><h2>🕹️ Claw machine</h2><div class="chip">🪙 <b id="pc">${S.coins}</b></div><button class="btn x" data-a="close" aria-label="Close">✕</button></div>
     ${shutNote('toys')}<p class="line">Catch a capsule and win a prize! 🎁 Every try is <b>${CLAW_COST} 🪙</b>.</p>
     <p class="note">First stop the claw left-right, then front-back, right above a capsule! Capsules have furniture, coins or a level-up inside. A <b>✨ gold capsule</b> has a golden treasure you can't buy anywhere, plus a level-up!</p>
@@ -714,7 +715,7 @@ function clawResult(){const C=CUT,K=C.K,empty=clawToday()>=CLAW_DAY,shut=!shopOp
     if(F)lines.push(`${F.i} <b>${F.n}</b>! It's waiting in 📦 My stuff at home.`);if(pr.coins)lines.push(`🪙 <b>${pr.coins} coins</b>!`);if(pr.sk)lines.push(`${SKILLS[pr.sk].i} <b>${SKILLS[pr.sk].n} +1 level!</b>`);
     while(K.caps.length<14){const s=clawSpot(K);if(!s)break;clawAdd(K,s[0],s[1],Math.random()<.12);}
     openPanel(`<div class="hd"><h2>${pr.gold?'✨ GOLD CAPSULE! ✨':'🎉 You won!'}</h2><div class="chip">🪙 <b>${S.coins}</b></div></div>${img?`<div style="text-align:center"><img class="fth" src="${img}" alt="" style="width:110px;height:110px;object-fit:contain"></div>`:''}<p class="line" style="text-align:center">${lines.join('<br>')}</p>
-      <div class="row"><button class="btn butter" data-a="clawagain" ${empty||shut||S.coins<CLAW_COST?'disabled':''}>🕹️ Play again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>${empty?clawEmptyNote:shut?shutNote:''}`,{bottom:true,lock:true});return;}
+      <div class="row"><button class="btn butter" data-a="clawagain" ${empty||shut||S.coins<CLAW_COST?'disabled':''}>🕹️ Play again (${CLAW_COST} 🪙)</button><button class="btn white" data-a="clawdone">Done</button></div>${empty?clawEmptyNote:shut?shutNote:S.coins<CLAW_COST?'<p class="note">Not enough coins for another try.</p>':''}`,{bottom:true,lock:true});return;}   /* (hunt r67 B01) a win on your last coins says why */
   if(C.fell){K.caps.push(C.fell.c);C.fell.c.g.position.set(C.fell.c.x,K.fy,C.fell.c.z);C.fell=null;}
   const msg=C.res==='slip'?'😱 So close! It slipped out of the claw!':pick(['😅 Missed! Try to stop right above a capsule.','🙈 Nothing this time! Aim for the middle of a capsule.','😮 Almost! Watch the claw carefully.']);
   openPanel(`<div class="hd"><h2>${C.res==='slip'?'Oh no!':'No prize this time'}</h2><div class="chip">🪙 <b>${S.coins}</b></div></div><p class="line">${msg}</p>

@@ -201,6 +201,7 @@ function hsTick(dt){const c=HS.cust;if(!S||!PLAYING)return;
   if(!c){if(!CUR||CUR.id!=='salon')return;const d=hs();if(d.work){HS.cust=hsResume(d);if(HS.cust){hsPlace(HS.cust);return;}}
     if(d.done>=HS_MAX||!isDaytime())return;HS.wait-=dt;if(HS.wait<=0){HS.cust=hsNewCust();hsPlace(HS.cust);SFX.door();popText('🚪 '+HS.cust.name+' comes in!');}return;}
   c.t+=dt;const p=c.p;if(!CUR||CUR.id!=='salon')return;
+  if(c.sat&&UI.open&&MP.peers&&document.querySelector('#card [data-a="hsdone"]'))for(const a of MP.peers.values())if(a.loc==='salon'&&a.av){a.av.root.visible=false;for(const q of a.pets||[])q.g.visible=false;}   /* (hunt r76 B01) a friend in the aisle never hides the customer while you style; they still see you */
   if(HS.look>0){HS.look-=dt;if(c.sat&&UI.open&&!P.sit&&p.head){const v=HS.v||(HS.v=new THREE.Vector3());p.head.getWorldPosition(v);const dx=v.x-P.x,dz=v.z-P.z,dh=Math.hypot(dx,dz);   /* (run 4 finish: the card covered the customer in the chair: the view turns so they show above it, head a bit above the middle of the space left) */
     if(dh>.4){const H=innerHeight,top=hudLow(),cr=$('card').getBoundingClientRect(),yT=hsSide()?H*.43:top+(Math.max(cr.top,top+80)-top)*.42,ny=1-2*yT/H,a=Math.atan2(v.y-camera.position.y,dh),k=Math.min(1,dt*5),side=hsSide()?Math.atan((cr.left/innerWidth-1)*camera.aspect*Math.tan(camera.fov*Math.PI/360)):0;
       P.yaw=angLerp(P.yaw,Math.atan2(-dx,-dz)+side,k);P.pitch=lerp(P.pitch,clamp(a-Math.atan(ny*Math.tan(camera.fov*Math.PI/360)),-1.2,.6),k);}}}   /* the customer waits in the chair while you are out */

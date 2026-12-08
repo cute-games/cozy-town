@@ -304,11 +304,11 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r54 A01 pizza doorstep lamp shade material never freed | 1 | lag | hunt loop | DONE 2026120641 (`peekRoom` puts `userData.shade` materials in `tex`) |
 | r54 lag: Market Street walk 452k tris (city batch ~453k); bus cabin from the park 444k | 1 | lag | hunt loop | OPEN (town batch cut needs a picture pass) |
 | r55 C01 Pet Show: after your own show today, a friend's later show offers no Just watch (stage says See you next Saturday) | 2 | not working | hunt loop | DONE 2026120705 (`openShow` checks a friend's open show before `showDone`; `psJoinCard` lists no pets once your show is done) |
-| r55 C02 Adopt: a cleared name after a coat change submits the old typed name | 1 | not working | hunt loop | OPEN |
+| r55 C02 Adopt: a cleared name after a coat change submits the old typed name | 1 | not working | hunt loop | DONE 2026120804 (`ACT.acol` keeps the first suggestion) |
 | r55 B01 farm combine exhaust floats 0.63 m over the body from side/rear | 1 | scuff | hunt loop | OPEN |
 | r55 A01 Designer job: floor lamp shade material not freed on room switch | 1 | lag | hunt loop | OPEN |
 | r56 C01 darts board best score resets after reload | 1 | not working | main chat (darts) | OPEN |
-| r56 A01 Clothes Shop: 293 thumbnail geometries left after first open | 1 | lag | hunt loop | OPEN |
+| r56 A01 Clothes Shop: 293 thumbnail geometries left after first open | 1 | lag | hunt loop | DONE 2026120804 (`shopModelThumb` frees its meshes after the picture, like the furniture thumb; Codex to measure in round 73/74) |
 | r56 B01 Clothes Shop glasses thumbnails cut at the edge | 1 | scuff | hunt loop | OPEN |
 | r57 C01 Bank calls a Market Sell-tab sale "My House" | 1 | not working | hunt loop | DONE 2026120705 (`ACT.fsell1` names it "Sold eggs" / "Sold milk"); claw win shown as "Toy Store" left as is |
 | r57 B01 claw: a slipped capsule stays inside its neighbour | 1 | scuff | hunt loop | OPEN |
@@ -335,3 +335,21 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r62 B01 My room plan lists only ground-floor furniture when you own a second floor | 1 | scuff | hunt loop / owner | OPEN (`magPlan` shows floor 1 only; showing the floor you stand on or a floor switch is a small design choice) |
 | r63 C01 selling the last My stuff piece jumps to the magazine back cover | 1 | not working | hunt loop | DONE 2026120711 (`sellTap` stays on the last My stuff spread) |
 | r63 B01 sideways iPhone quiz Favourite spot label touches Window | 1 | scuff | hunt loop | OPEN until round 64 re-check (main #108 widened the label column) |
+| r67 B01 claw win on your last coins: Play again greyed with no reason | 1 | scuff | hunt loop | DONE 2026120801 (`clawResult` win branch: coins note) |
+| r68 B01 My room plan legend: 12 types clip the last row, 14 types have markers 13-14 with no row | 1 | scuff | main chat (magazine) | OPEN (`magPlan` list `slice(0,12)` + fixed rows; needs a layout choice) |
+| r69 B01 claw first card open overnight keeps the old 10-prizes note at 07:00 | 1 | scuff | hunt loop | DONE 2026120801 (`dayTick` -> `clawOpen(1)` quiet redraw) |
+| r70 B01 School homework Answer key text 3.25:1 on mint | 1 | scuff | hunt loop | DONE 2026120802 (`.tkey` #167a45) |
+| r71 C01 shared Pet Show contestant has no Leave on the countdown | 2 | not working | hunt loop | DONE 2026120803 (`psLv(1)` on `psWaitCard`, `ACT.psleave` sets `PSM.no`) |
+| r71 C01 rest: Leave for a contestant once the show is on stage | 2 | design | owner | OPEN (friends would see your pet's turn end in oopsies; owner to say if a contestant may leave mid-show) |
+| r72 B01 shop accent colours: white text on the selected tab / Buy button is under 4.5:1 in 10 of 12 shops (truck 3.1, pets 3.24, seeds 3.31, icecream 3.33, beach 3.35, market 3.52, bakery 3.77, flowers 3.88, pizza 4.25, clothes 4.30; only toys and cafe pass) | 1 | scuff | owner | OPEN (shop colours are the 6 Dec shop design; fixing one shop would break 'same part, same rules'. Choice: darker shade only behind white text in every shop, or keep) |
+| r73 B01 guest inside a wardrobe the host placed, r73 A01 floor lamp Move/Cancel leak | 2 / 1 | bug / lag | hunt loop | DONE 2026120805 (`visFill` pushes a standing guest out; `lampFree`); Codex to verify in round 74 |
+| Lag cut 8 Dec ~17:2x pass: none (the kit was running) | - | lag | hunt loop | OPEN |
+| r74 C01 Escape on the paid photo result card made the booking wait again (paid twice after reload), r74 C02 sideways iPhone Messages row kept Town chat in the right pane | 2 | bug | hunt loop | DONE 2026120806 (`ACT.ptlater` ends a paid shoot as Bye; `ACT.chat` switches to Messages); Codex to verify in round 75 |
+| r74 A01 Photographer auto-framing 109-273 ms per setup/background change (6 occlusion raycasts, SwiftShader host) | 2 | lag | hunt loop | DONE 9 Dec main chat (`ptOcc` cut copies near the shoot; same answers, rays 5-6x faster) |
+| r74 B01 two sleepers' name badges overlap above the camp tent | 1 | scuff | hunt loop | OPEN |
+| r74 B02 a friend asleep in the camp tent shows open eyes to watchers | 1 | scuff | hunt loop | OPEN |
+| Lag cut 8 Dec ~18:2x pass: none (the kit was running) | - | lag | hunt loop | OPEN |
+| r75 C01 rest: touch (iPad, sideways iPhone) has no Leave button during a dance practice round; Escape now works on PC (2026120807). A new HUD button is the owner's call | 1 | UI | owner | OPEN |
+| Lag cut 8 Dec ~19:2x pass: none (the kit was running) | - | lag | hunt loop | OPEN |
+| r77 B01 friend's pet yard play not shown to the watcher (same as r45 B01) | 1 | scuff (multiplayer) | owner | OPEN (design question) |
+| r77 A01 School entrance hall: lockers and trophy cabinet drawn when facing the exit (2,184 tris, 2 draws) | 1 | lag | hunt loop | OPEN (bounded bake per fixture + pixel proof) |

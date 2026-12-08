@@ -95,7 +95,7 @@ function msgPhone(){const m=msgs(),c=PH.chat;
   h+=L.length?L.map(b=>`<div class="bub ${b.f==='me'?'me':'them'}${b.r?' r':''}">${b.t2?`<b>${esc(b.t2)}</b><br>`:''}${b.img?ptImg(b.img):''}${esc(b.x)}<span class="tm">${b.d===S.day?'':wdName(b.d).slice(0,3)+' · '}${clockStr(b.h)}</span></div>`).join(''):'';h+='</div>';
   if(c==='ro'){if(PH.jobs)h+=`<div class="phjobs">${jobCards()}</div>`;h+=`<div class="uitray open"><button class="uisay" data-a="rjob">I want a new job</button>${L.some(b=>b.f==='me'&&b.d===S.day&&/^Just saying hi/.test(b.x))?'':'<button class="uisay" data-a="rhi">Just saying hi!</button>'}${uiphNpcBar()}</div>`;}
   return h;}
-ACT.chat=c=>{PH.chat=c||null;PH.jobs=false;if(c){msgs().u[c]=0;updPhoneBadge();change();}if(c!=='ro')SFX.tap();renderPhone();};
+ACT.chat=c=>{PH.chat=c||null;PH.jobs=false;if(c&&PH.app!=='msg')PH.app='msg';   /* (r74 C02: on a sideways phone the right pane stayed on Town chat (app gc) while the row was marked read) */if(c){msgs().u[c]=0;updPhoneBadge();change();}if(c!=='ro')SFX.tap();renderPhone();};
 ACT.phchat=c=>{openPhone('msg',c);};
 /* (hunt 14 C04: on the title the tips said nothing and the card closed; the four tip buttons say to press Play first) */
 ACT.tutgo=()=>{if(!PLAYING){toast('▶ Press Play first: the tips open in the game.',3);return;}closePanel();setTimeout(tutStart,250);};

@@ -1,5 +1,67 @@
 # Hunt loop log (newest first)
 
+## Wed 9 Dec, ~00:xx Vilnius (main chat, final fix pass)
+- Hunt loop paused 8 Dec by the owner; rounds up to 77 handled. No new round sent.
+- Fixed: the photographer's auto-framing tests only the town triangles near the shoot (r74 A01): same camera spots and hidden checks, rays 5-6x faster.
+- Left: friend's pet yard play (design), School hall lockers lag (grade 1), your calls: Leave on the Pet Show stage, touch Leave in dance practice, shop colours.
+- Stamp not bumped (the babysitter/home polish release goes first; rebase and stamp after it).
+
+## Tue 8 Dec, 20:4x Vilnius
+- Codex: round 76 done (2 real problems, Mafia fine); round 77 sent (Vet and pet yard, School and Library, Pet Shop and Pet Show, Tree Park zip-lines and riding trail).
+- Fixed (stamp 2026120808): an open shop card now changes its OPEN/CLOSED sign and shutter at opening and closing time; a friend in the Salon no longer blocks your view of the customer while you style.
+- Triangles saved: none (kit running). Quick kit: same 9 fails as main (+ backup check A2); split check PASS.
+- Open: Leave button for dance practice on iPad/iPhone (your call); shop button colours (your call); leaving a Pet Show on stage (your call); camp tent badges. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
+## Tue 8 Dec, 19:5x Vilnius
+- Codex: round 75 done (2 small dance problems, Mafia fine); round 76 sent (Flower Shop, Fire Station, Salon job, Christmas square at night).
+- Fixed (stamp 2026120807): Escape now ends a dance practice round on PC; with the Map open during a dance, the arrow keys move the Map.
+- Triangles saved: none (kit running). Quick kit: same fails as main (9 + weather N10); split check PASS.
+- Open: Leave button for dance practice on iPad/iPhone (your call); shop button colours (your call); leaving a Pet Show on stage (your call); camp tent badges. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
+## Tue 8 Dec, 18:5x Vilnius
+- Codex: round 74 done (2 real problems, Mafia fine); round 75 sent (Zoo, toy train and Castle hill, Mall arcade and Toy Store, club dance floor).
+- Fixed (stamp 2026120806): Escape on a paid photo no longer lets the same photo pay twice; on a sideways iPhone, tapping Photos or Rosie in Messages opens that chat.
+- Triangles saved: none (kit running). Quick kit: same fails as main (weather line N10 fails on main too today); split check PASS.
+- Open: shop button colours (your call); leaving a Pet Show on stage (your call); camp tent name badges overlap; room plan list (main chat). Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
+## Tue 8 Dec, 17:4x Vilnius
+- Codex: round 73 done (2 finds, Mafia fine); round 74 sent (Market Street and Bank, Cozy Park and Duck Pond at dusk, camp at night, photographer job).
+- Fixed (stamp 2026120805): a friend no longer gets stuck inside a wardrobe the host puts where they stand; moving a lamp and cancelling no longer leaks memory.
+- Triangles saved: none (kit running). Quick kit: same 9 fails as main; split check PASS.
+- Open: shop button colours (your call); leaving a Pet Show on stage (your call); room plan list (main chat); two friends at one claw; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
+## Tue 8 Dec, 16:4x Vilnius
+- Codex: round 72 done (1 small find, Mafia fine, Pet Show fix checked OK); round 73 sent (farm and stables, home garden and magazine, beach and bus, Friends Lane).
+- Fixed (stamp 2026120804): adopting a pet keeps the first name idea after a colour change; Clothes Shop hat pictures free their memory.
+- Triangles saved: none (memory leak freed instead). Quick kit: same 9 fails as main; split check PASS.
+- Open: shop button colours too light in 10 of 12 shops (your call); leaving a Pet Show on stage (your call); room plan list (main chat); two friends at one claw; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
+## Tue 8 Dec, 15:3x Vilnius
+- Codex: round 71 done (1 find, Mafia fine); round 72 sent (Vet and pet yard, Library and café row, Clothes Shop and Salon, Tree Park zip-lines and Duck Dock).
+- Fixed (stamp 2026120803): in a Pet Show with friends, a player who entered can now leave during the countdown.
+- Triangles saved: none (kit running). Quick kit: same 9 fails as main; split check PASS.
+- Open: leaving a Pet Show mid-stage (your call); room plan list cuts off (magazine, main chat); two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
+## Tue 8 Dec, 14:5x Vilnius
+- Codex: round 70 done (1 small find, Mafia fine); round 71 sent (Pet Shop and Pet Show, Apartment homes and stairs, Christmas square at night, Toy Store claw with two players).
+- Fixed (stamp 2026120802): School homework Answer key text is darker and easier to read.
+- Triangles saved: none (kit running). Quick kit: same 9 fails as main; split check PASS.
+- Open: room plan list cuts off (magazine, main chat); two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
+## Tue 8 Dec, 13:4x Vilnius
+- Codex: round 69 done (1 small find, Mafia fine); round 70 sent (Fire Station, Pizzeria and pizza job, School by day, bus to the beach and camp).
+- Fixed (stamp 2026120801): claw win on your last coins now says why Play again is off; claw card left open overnight drops the old "10 prizes" note at 07:00.
+- Triangles saved: none (kit running). Quick kit: same 9 fails as main; split check PASS.
+- Open: room plan list cuts off (magazine, main chat); two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
 ## Tue 8 Dec, 12:2x Vilnius
 - Skipped the fixing: the main chat still holds the lock (putting the hunt fixes live).
 - Codex: round 68 done (1 small find: the room plan's furniture list cuts off after 10 types; claw "Play again" note still open); round 69 sent (Flower Shop and Corner, Cozy Park and Duck Pond, the club, Market Street by day).
@@ -422,3 +484,6 @@
 
 ## Mon 7 Dec, 19:43 Vilnius (main chat)
 - PR #103 merged into main (e2bfbd1, stamp 2026120704). Lock released. Next pass: restart claude/hunt-fixes from the new main (keep FIXLIST, LOG, CODEX and the 4 taken-back fixes as OPEN, waiting for the owner on the P17 rewrite).
+
+## Tue 8 Dec, 12:45 Vilnius (main chat)
+- PR #105 merged into main (f2fb157, stamp 2026120714): hunt rounds 55-66 live. Lock released. Next pass: continue from the new main. Still OPEN: owner OK for the P17 holiday-collider rewrite (FIXLIST top).

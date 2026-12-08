@@ -753,3 +753,87 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r66 VERIFY (r65 B01-B04: Bank green, bus refund label, gear labels, map divider) | all pass | - | closed |
 | Mafia (2 games, 20/20 body taps) | no new finds | - | main chat |
 | Lag | top: Trail Ridge Reverse 837k, Tree Zip Look Back 428k (city batches, farm) | - | no cut this pass (kit running) |
+
+## Rounds 67-69 (handled 8 Dec ~13:2x Vilnius, stamp 2026120801)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r67 B01 claw WIN on your last 10 coins: Play again greyed with no reason (a miss says "Not enough coins") | yes: `clawResult` win branch had no coins note | 1 | FIXED (win branch shows the same "Not enough coins for another try." note) |
+| r68 B01 My room plan legend: 12 types clip the last row, 14 types leave markers 13-14 with no row | yes: `magPlan` list `kinds.slice(0,12)` + fixed grid rows | 1 | OPEN -> FIXLIST (magazine page, main chat's magazine work; needs a layout choice: 2 columns more rows or "+N more") |
+| r69 B01 first claw card open overnight after 10 wins: old "10 prizes today" note stays next to enabled Play at 07:00 | yes: `dayTick` only flipped the Play button | 1 | FIXED (`dayTick` redraws the first card quietly: `clawOpen(1)`) |
+| r67/r68/r69 VERIFY (r66 B01/B02) | pass | - | closed |
+| Mafia r67-r69 (6 games, all body taps took) | no new finds | - | main chat |
+| Lag r69 | top: Cozy Park slide side 596k (city batches), Flower Corner batch 1 23.7k + outline 23.6k | - | no cut this pass (kit running) |
+
+## Round 70 (handled 8 Dec ~14:2x Vilnius, stamp 2026120802)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r70 B01 School homework Answer key: green answers on mint chips 3.25:1 | yes: `.tkey` color #1f9a57 on #e3f8ec | 1 | FIXED (`.tkey` color #167a45, the Bank's light-mode green: 4.84:1 on the mint chip) |
+| r70 VERIFY (r67 B01, r69 B01 claw) | pass on PC/iPad/sideways iPhone, light/dark | - | closed |
+| Mafia r70 (2 games, 15/15 body taps) | no new finds | - | main chat |
+| Lag r70 | top: Bus Park Stop road view 335k, School front 255k, Fire Station pavement 206k (city batches) | - | no cut this pass (kit running) |
+
+## Round 71 (handled 8 Dec ~15:3x Vilnius, stamp 2026120803)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r71 C01 shared Pet Show: a contestant (host or joined friend) has no Leave on the countdown or stage cards | yes: `psLv` only for watchers | 2 | FIXED for the countdown (`psWaitCard` shows 🚪 Leave; leaving drops your `ps` stamp, so friends get a town pet in the free place; same path as walking out of the park). Stage: OPEN -> FIXLIST (owner's call) |
+| r71 VERIFY r70 B01 | tested build 2026120801 (before the fix) | - | re-check in round 72 |
+| Mafia r71 (2 games, 16/16 body taps) | no new finds | - | main chat |
+| Lag r71 | top: Pet Show stage reverse 565k (city batches), Christmas square 367k-423k | - | no cut this pass (kit running) |
+
+## Round 72 (handled 8 Dec ~16:4x Vilnius, stamp 2026120804)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r72 B01 Clothes Shop selected tab and Buy: white on #c0509f 4.30:1 | yes, and 9 more shops are lower (`SHOPUI_LOOK`, `.shTb.on`, `.shAct`) | 1 | OPEN -> FIXLIST (owner: all 12 shop colours) |
+| r72 VERIFY r70 B01, r71 C01 | pass | - | closed |
+| Mafia r72 (2 games, 14/14 body taps) | no new finds | - | main chat |
+| Lag r72 | top: Tree Park landing / Duck Dock views 750k-882k (town batches across the lake); interiors under 25k | - | leak cut instead: r56 A01 |
+| FIXLIST r55 C02 adopt name, r56 A01 Clothes Shop thumbnail meshes | yes | 1 | FIXED (2026120804) |
+
+## Round 73 (handled 8 Dec ~17:4x Vilnius, stamp 2026120805)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r73 B01 host places a wardrobe over a standing Friends Lane guest: guest stays inside it, view dark until they walk | yes: `visFill` rebuilds `L.dcols` but a standing guest is only pushed out when moving | 2 | FIXED (`visFill` ends with `collideXZ` on the guest when not sitting: they step out of new solid furniture at once) |
+| r73 A01 own home lit floor lamp Move + Cancel leaves 2 material refs per cycle | yes: `removeHomeItem` -> `mpFreeAv` frees geometry and sprites only; each lamp builds its own shade material and floor-pool material | 1 | FIXED (`lampFree(g)` in `removeHomeItem` and the visit rebuild; shared pool picture kept) |
+| r73 shop contrast audit (12 shops) | already r72 B01 on FIXLIST | - | owner's call |
+| Mafia r73 (2 games, 16/16 body taps) | no new finds | - | main chat |
+| Lag r73 | top: stables/farm reverse views 847k-919k, garden reverse 438k, bus interior 436k (town batches seen across) | - | no cut this pass (kit running) |
+
+## Round 74 (handled 8 Dec ~18:2x Vilnius, stamp 2026120806)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r74 C01 photo result card: Escape -> `ACT.ptlater` set the paid booking back to 'go' (the card is `lock`, so Escape skipped closePanel); reload paid it again | yes | 2 | FIXED (`ACT.ptlater` on a paid shoot (`PHO.res` or `o.st==='done'`) runs `ACT.ptbye`) |
+| r74 C02 sideways iPhone: Photos/Rosie row tapped, right pane stays Town chat, row marked read | yes: `uiphPaneFirst` puts the app on `gc`; `ACT.chat` set `PH.chat` only | 2 | FIXED (`ACT.chat` switches `PH.app` to `msg`) |
+| r74 A01 photographer auto-framing 109-273 ms (SwiftShader) | partly: slow host timing | 2 | OPEN -> FIXLIST |
+| r74 B01 tent name badges overlap, B02 sleeping friend open eyes | yes | 1 | OPEN -> FIXLIST |
+| r74 VERIFY r73 B01/A01 | tested build 2026120804 (before the fix) | - | re-check in round 75 |
+| Mafia r74 (2 games, 9/9 body taps) | no new finds | - | main chat |
+| Lag r74 | top: Pond east reeds 614k, Market Street from bakery 567k, playground slide 539k (town batches) | - | no cut this pass (kit running) |
+
+## Round 75 (handled 8 Dec ~19:2x Vilnius, stamp 2026120807)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r75 C01 dance practice: no way out mid-song (61 s); Escape on PC did nothing, touch has only the note buttons | yes: the keydown Escape branch never looked at `DANCE.on` | 1 | FIXED for PC (Escape during a practice round with the Dance Buddy or a pet, `DANCE.bot`, and no open card runs `dnEnd('quit')` -> Practice done card; duets unchanged). Touch Leave button = new HUD button -> FIXLIST (owner's call) |
+| r75 C02 Map opened (M) during PC practice: arrows go to the dance, the Map does not pan | yes: `DN_KEYS` routing ran before `mapKeys` | 1 | FIXED (`mapKeys` first when the Map is open) |
+| r75 VERIFY r73 B01/A01 | PASS | - | - |
+| r75 VERIFY r74 C01/C02 | tested 2026120805 (before the fix) | - | re-check in round 76 |
+| Mafia r75 (2 games, 12/12 body taps) | no new finds | - | main chat |
+| Lag r75 | top: Zoo window from the crossing 297k (city batches), Pet Shop front 189k, arcade window street 166k | - | no cut this pass (kit running) |
+
+## Round 76 (handled 8 Dec ~20:3x Vilnius, stamp 2026120808)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r76 C01 Flower Shop card open across the hours change: sign stays OPEN after closing, the CLOSED shutter stays after opening | yes: `dayTick` only refreshed the Market sell button and the hours note, `shopFrame` draws sign/shutter once | 2 | FIXED (`dayTick`: an open shop card is redrawn with `SHUI.open()` and `SHUI.rs=1`, as the resize redraw does: same page, no talk sound) |
+| r76 B01 a friend in the Salon aisle hides the customer while the styling card is up | yes: nothing hid peers in the styling view | 2 | FIXED (`hsTick`: while the styling card is open, friends in the salon and their pets are not drawn for you, as in the claw view r36 B02; they still see you) |
+| r76 VERIFY r74 C01/C02 | PASS | - | - |
+| r76 VERIFY r75 C01/C02 | tested 2026120806 (before the fix) | - | re-check in round 77 |
+| Mafia r76 (2 games, 19/19 body taps) | no new finds | - | main chat |
+| Lag r76 | top: Christmas gift ground from west 479k, Flowers front sign east 422k, Xmas square 313k (town batches) | - | no cut this pass (kit running) |
+
+## Round 77 + final fix pass (8-9 Dec, main chat; hunt loop paused by the owner; stamp unchanged 2026120808, the release sets it)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r74 A01 photographer auto-framing 109-273 ms, 6+ occlusion rays through the whole town | yes: each ray tested every triangle of 93 town pieces over 3k triangles (677k) | 2 | FIXED (`ptOcc`: pieces over 3,000 triangles are cut once per photo place to the triangles inside the rays' box (kept while the piece has not moved or changed); `ptView`/`ptHid` ray the cut copies. Probe on 4 places x 198 camera spots: same answer every time (198/198 views, 594/594 hidden checks), same camera spot picked; ray time 29-39 -> 5-10 ms per view; a framing 28-61 -> 6-39 ms) |
+| r77 B01 friend's pet yard play (agility course, splash tub) not shown to the watcher | yes | 1 | OPEN -> FIXLIST (same as r45 B01: design question, multiplayer send of gear phase) |
+| r77 A01 School entrance hall lockers/trophy cabinet drawn facing the exit (2,184 tris, 2 draws) | yes | 1 | OPEN -> FIXLIST (needs a bounded bake and a pixel proof; not a few lines) |
+| r77 VERIFY r75 C01/C02, r76 C01/B01 | PASS | - | closed |
+| r71 C01 rest (Leave on stage), r75 C01 rest (touch Leave in dance practice), r72 B01 shop colours | owner's call | - | still OPEN on FIXLIST |
