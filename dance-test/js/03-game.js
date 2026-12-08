@@ -872,7 +872,7 @@ Object.assign(GEAR_PLAY,{monkey:[{m:'monkey.climb',a:[-1.05,0,0],b:[-.9,1.6,0],t
   snake:[{m:'pet.walk',a:[0,0,.75],b:[0,.42,0],t:.8},{m:'snake.basket',a:[0,.42,0],t:8,f:[0,1],ng:1},{m:'pet.walk',a:[0,.42,0],b:[0,0,.75],t:.8}]});
 const GPV=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
 const gearPet=q=>PET_ACTORS.find(p=>p.gp&&p.gp.q===q),gearNm=id=>GEAR[id].n.replace(/ \(style 2\)/,'').toLowerCase();
-function gearLabel(k){const q=YARD.gear[k];if(!q)return'';const p=gearPet(q);return p?`${p.d.name} is playing! ${GEAR[q.id].i}`:`${GEAR[q.id].i} Playtime!`;}   /* (hunt 65, B03) short, so it fits the action pill on iPad and phone (the long gear names were cut off) */
+function gearLabel(k){const q=YARD.gear[k];if(!q)return'';const p=gearPet(q);const nm=[...p?.d.name||''];return p?`${nm.length>10?nm.slice(0,9).join('')+'…':nm.join('')} is playing! ${GEAR[q.id].i}`:`${GEAR[q.id].i} Playtime!`;}   /* (hunt 65, B03) short, so it fits the action pill on iPad and phone (the long gear names were cut off); r66 B01: a long pet name is shortened so "is playing!" shows */
 function gearUse(k){const q=YARD.gear[k];if(!q||!q.o)return;const G=GEAR[q.id];if(gearPet(q)){SFX.pop();return;}
   const w=q.o.getWorldPosition(GPV[0]),all=PET_ACTORS.filter(p=>p.loc==='city'&&p.g.visible&&!p.gp&&G.k.includes(petKind(p.d))&&(!p.d.stay||petAtHome(p.d)));
   all.sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z));const e=all.find(p=>!p.d.sick);
@@ -2038,7 +2038,8 @@ function mpPetsBuild(a,pt){mpPetsDrop(a);if(!Array.isArray(pt))return;const L=[]
   for(const x of pt.slice(0,3)){if(!Array.isArray(x)||!mpOwn(PET_TYPES,x[0]))continue;const T=PET_TYPES[x[0]];
     const kind=typeof x[4]==='string'&&mpOwn(PET_TYPES,x[4])&&PET_TYPES[x[4]].base===x[0]?x[4]:x[0];   /* 🐾 a friend's breed or new animal (night 3, job 14) */
     const d={type:x[0],kind,col:HEX.test(x[1])?x[1]:T.cols[0],outfit:{}};if(typeof x[3]==='string')for(const k of x[3].split('.').slice(0,4))if(mpOwn(ACCS,k))d.outfit[ACCS[k].s]=k;
-    const m=makePet(kind,d.col);addOutfit(m,d);const keep=[...m.legs,m.tail,m.head].filter(Boolean);for(const g of keep)g.userData.keep=1;bake(m.b,false);for(const g of keep)bake(g,false);   /* few draw calls: only the legs and tail move */
+    const m=makePet(kind,d.col);addOutfit(m,d);for(const sl in m.outfit)for(const g of m.outfit[sl].parts)g.userData.keep=1;   /* hunt r66 B02: hat/bow are baked already (as psModel, r61 B03) */
+    const keep=[...m.legs,m.tail,m.head].filter(Boolean);for(const g of keep)g.userData.keep=1;bake(m.b,false);for(const g of keep)bake(g,false);   /* few draw calls: only the legs and tail move */
     const nm=(typeof x[2]==='string'?x[2]:'').replace(/[^\p{L}\p{N} _.'-]/gu,'').trim().slice(0,14),tg=label(nm&&!bdBad(nm)?nm:T.name,.24);   /* a name that isn't kind shows as just "puppy" */
     tg.position.y=petTagY(kind);m.root.add(tg);m.root.visible=false;scene.add(m.root);
     const q={m,g:m.root,tag:tg,x:a.x,z:a.z,face:0,mv:false,spd:1,i:pt.indexOf(x),wn:String(x[2]||''),kind,col:d.col,of:typeof x[3]==='string'?x[3]:'',nm:nm&&!bdBad(nm)?nm:T.name,wk:0,sm:null,sm0:0,look:'',h:null,cp:1};

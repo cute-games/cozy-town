@@ -744,3 +744,12 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r65 VERIFY (r64 C01 bus refund, B01 dark Bank colours) | all pass | - | closed |
 | Mafia (2 games, 25/25 body taps) | no new finds | - | main chat |
 | Lag | top: playground views 554-579k (city batches) | - | no cut this pass (kit running) |
+
+## Round 66 (handled 8 Dec ~10:3x Vilnius, stamp 2026120714)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r66 B02 a friend sees your dog's party hat / pink bow black | yes: `mpPetsBuild` baked the outfit parts a second time (lost their colours), as `psModel` did before r61 B03 | 2 (looks broken to every friend) | FIXED (`mpPetsBuild` marks outfit parts `keep` before the bake, like `psModel`) |
+| r66 B01 a 14-letter wide pet name hides "is playing!" on the yard gear pill | yes: `gearLabel` used the whole name | 1 | FIXED (`gearLabel`: names over 10 letters show 9 + "…") |
+| r66 VERIFY (r65 B01-B04: Bank green, bus refund label, gear labels, map divider) | all pass | - | closed |
+| Mafia (2 games, 20/20 body taps) | no new finds | - | main chat |
+| Lag | top: Trail Ridge Reverse 837k, Tree Zip Look Back 428k (city batches, farm) | - | no cut this pass (kit running) |
