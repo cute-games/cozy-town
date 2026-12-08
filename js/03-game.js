@@ -188,7 +188,7 @@ function updSky(){
     skyU.bandC.value.set('#c4d6ea').lerp(_c2.set('#e9c6ae'),1-sstep(.05,.35,es));skyU.bandA.value=WX.sky*(.32*WX.rain*(1-WX.hv)+.18*WX.cloud)*(1-nf);   /* light rain and cloudy days: a paler strip low down, brightest towards the sun */
     {const rb=(WX.rbw||0)*(1-WX.sky)*(1-WX.sky)*sstep(.02,.1,es)*(1-sstep(.5,.62,es));RBOW.visible=rb>.01;if(RBOW.visible){RBOW.material.uniforms.op.value=.34*rb;RBOW.position.copy(camera.position).addScaledVector(SUN_T,-300);RBOW.lookAt(camera.position);}}   /* 🌈 only with the sun up and under 38° high, the sky clear */
   }else{
-    SHLIFT.value=0;RBOW.visible=false;hemi.intensity=.52;hemi.color.set('#ffffff');hemi.groundColor.set('#e6d8f0');sun.color.set('#fff3e0');sun.intensity=.4;SUND.set(.25,1,.35).normalize();sun.shadow.normalBias=.2;   /* (indoors the light comes from above: a bigger normal bias keeps the counters' sides free of shadow stripes; run 4, stage 3) */
+    SHLIFT.value=1;RBOW.visible=false;hemi.intensity=.52;hemi.color.set('#ffffff');hemi.groundColor.set('#e6d8f0');sun.color.set('#fff3e0');sun.intensity=.4;SUND.set(.25,1,.35).normalize();sun.shadow.normalBias=.2;   /* (home polish, round 2: indoors too a face turned away from the light takes no cast shadow; with 0 the fridge beside the stove wore a long dark smear) (indoors the light comes from above: a bigger normal bias keeps the counters' sides free of shadow stripes; run 4, stage 3) */
     lamp.intensity=.35;lamp.position.set(CUR.ox,1.9+(CUR.psh?P.cy||0:0),CUR.oz+(CUR.fls&&CUR.fls.length>1?UPZ*flOf(CUR,P.z):0));   /* 💡 the room's warm light follows you to the floor you are on (run 4, stage 3: floors 2 to 6 were dimmer than floor 1) */
   }
 }
@@ -1941,7 +1941,7 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
   L.dcols.length=0;L.inter=L.inter.filter(i=>i.vdoor);L.vf=-1;L.danceFurniture=(L.danceFurniture||0)+1;
   for(const [i,[row,fl]] of rows.entries()){const [t,c,xs,zs,rs,on,sn]=row,shl=t==='shelf'&&/^s\d+$/.test(sn||''),F=FURN[t];if(!F)continue;const x=+xs,z=+zs,r=(+rs||0)&3,ox=L.ox,oz=L.oz+UPZ*fl;
     if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>L.W||Math.abs(z)>L.D)continue;
-    const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling),[hx,hz]=hangFlush(t,x,z,r,L.W,L.D,.05);g.position.set(ox+hx,coverY(rows.map(q=>q[0][0]),i),oz+hz);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}});g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
+    const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling),[hx,hz]=hangFlush(t,x,z,r,L.W,L.D,.05);g.position.set(ox+hx,coverY(rows.map(q=>q[0][0]),i),oz+hz);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}});wallShade(g,t,x,z,r,L.W,L.D);g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
     if(shl)shelfShow(g,+sn.slice(1));   /* 🐚 their shells, not yours */
     if(F.use==='lamp'){L.visLamps.push([i,g]);setLamp({g,it:{on:on==='1'}});}
     const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat)L.dcols.push(rect);
@@ -2193,7 +2193,7 @@ function wish(){if(S.coins<1){SFX.no();toast('You need 1 🪙 to make a wish.');
 function fpRect(t,x,z,r){const F=FURN[t],sw=(r%2)?F.d:F.w,sd=(r%2)?F.w:F.d;return{x1:x-sw/2,x2:x+sw/2,z1:z-sd/2,z2:z+sd/2};}
 function addHomeItem(it){
   const L=LOC.home,F=FURN[furnOf(it)],up=clamp(it.f|0,0,(L.fls?L.fls.length:1)-1),ox=L.ox,oz=L.oz+UPZ*up;const g=buildFurn(furnOf(it),it.c,L.ceiling),[hx,hz]=hangFlush(furnOf(it),it.x,it.z,it.r,HOMEW,HOMED,.05);g.position.set(ox+hx,coverY(S.home.items.map(furnOf),S.home.items.indexOf(it)),oz+hz);g.rotation.y=it.r*Math.PI/2;
-  g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}});g.userData.u=it.u;g.userData.fl=up;   /* 🖼️ (home polish) a piece flat on a wall casts no shadow: the room's light grazes the wall and stretched it into a long smear */L.items.add(g);L.vf=-1;
+  g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}});wallShade(g,furnOf(it),it.x,it.z,it.r,HOMEW,HOMED);g.userData.u=it.u;g.userData.fl=up;   /* 🖼️ (home polish) a piece flat on a wall casts no shadow: the room's light grazes the wall and stretched it into a long smear */L.items.add(g);L.vf=-1;
   const rec={it,g,col:null,inter:null};
   if(!F.flat&&!F.hang){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};L.dcols.push(rec.col);}
   if(F.use){const fx=Math.sin(it.r*Math.PI/2),fz=Math.cos(it.r*Math.PI/2),reach=Math.max(F.w,F.d)/2+1.1;

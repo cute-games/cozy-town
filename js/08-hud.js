@@ -25,7 +25,7 @@ addEventListener('resize',()=>setTimeout(leftFit,60));
 function updHud(force){$('coins').textContent=S.coins;const fd=$('food');fd.style.width=Math.round(S.hunger)+'%';fd.classList.toggle('low',S.hunger<25);
   $('clock').textContent=clockStr(S.time);$('dayN').textContent=dayLabel();$('sunIc').textContent=skyIc();phClock();uiphLedger();if(force)renderTasks();leftFit();}
 function showAction(){$('moveBtns').hidden=!PLAYING||DECO.on||!!CUT;const w=$('actWrap');if(!PLAYING||UI.open||DECO.on||!TARGET){w.hidden=true;return;}
-  w.hidden=false;const lb=TARGET.say&&TARGET.say()||(typeof TARGET.label==='function'?TARGET.label():TARGET.label),ic=typeof TARGET.icon==='function'?TARGET.icon():TARGET.icon;if($('actLbl').textContent!==lb)$('actLbl').textContent=lb;if(TARGET.svg){if($('act').dataset.svg!==TARGET.svg){$('act').dataset.svg=TARGET.svg;$('act').innerHTML=hudSvg(TARGET.svg);}}else if($('act').textContent!==ic||$('act').dataset.svg){delete $('act').dataset.svg;$('act').textContent=ic;}}   /* (round 18: the mirror's button is a drawn icon; home polish 8 Dec: TARGET.svg names a HUD_ART picture, a pet's is the paw) */
+  w.hidden=false;const lb=TARGET.say&&TARGET.say()||(typeof TARGET.label==='function'?TARGET.label():TARGET.label),ic=typeof TARGET.icon==='function'?TARGET.icon():TARGET.icon;if($('actLbl').textContent!==lb)$('actLbl').textContent=lb;{const k=TARGET.svg||actArt(ic);if(k&&$('act').dataset.svg!==k){$('act').dataset.svg=k;$('act').innerHTML=hudSvg(k);}else if(!k&&$('act').dataset.svg){delete $('act').dataset.svg;$('act').textContent='';}}}   /* (round 18: the mirror's button is a drawn icon; home polish 8 Dec: TARGET.svg names a HUD_ART picture, a pet's is the paw) */
 $('act').addEventListener('click',()=>{audioInit();if(KC.eat){KC.eat=false;return;}useTarget();});
 /* the ⚽ button can be held: press = start the power, let go = kick (only for the ball; everything else still uses a normal tap) */
 $('act').style.touchAction='none';
@@ -754,16 +754,81 @@ const UIPH_KEYP=new Set(['home','market','pets','park','school','toys','bus','pi
 const uiphMapKeep=it=>!document.querySelector('#card .uimap')||MAPV.s>=4||UIPH_KEYP.has(it.k)||it.sel;
 /* 🎨 (home polish, 8 Dec; owner: one style for the whole game) the HUD buttons drawn like the magazine's pictures: filled, coloured, chunky, the same ink line
    (.hudArt = the magazine's .mgArt stroke). The round buttons at the top, run and jump, and the action button for a pet */
+const PAW='<path fill="#ff9ebc" d="M12 11.2c3.4 0 6.4 3.6 6.4 6.6 0 2.4-2 3.4-3.6 3.4-1.2 0-1.8-.7-2.8-.7s-1.6.7-2.8.7c-1.6 0-3.6-1-3.6-3.4 0-3 3-6.6 6.4-6.6z"/><ellipse cx="4.3" cy="10.6" rx="2.5" ry="3" fill="#ff9ebc"/><ellipse cx="8.9" cy="5.6" rx="2.5" ry="3.1" fill="#ff9ebc"/><ellipse cx="15.1" cy="5.6" rx="2.5" ry="3.1" fill="#ff9ebc"/><ellipse cx="19.7" cy="10.6" rx="2.5" ry="3" fill="#ff9ebc"/>';
 const HUD_ART={
-  chat:'<path fill="#9adcf5" d="M12 3C6.6 3 3 6.4 3 10.4c0 2.3 1.2 4.3 3.3 5.6L5.6 20.5l4.4-2.5c.6.1 1.3.2 2 .2 5.4 0 9-3.4 9-7.8S17.4 3 12 3z"/><g fill="#69476d" stroke="none"><circle cx="8.2" cy="10.6" r="1.35"/><circle cx="12" cy="10.6" r="1.35"/><circle cx="15.8" cy="10.6" r="1.35"/></g>',
+  chat:'<path fill="#9adcf5" d="M12 1.8C5.9 1.8 1.6 5.7 1.6 10.4c0 2.7 1.4 5 3.8 6.6L4.6 22l5.2-3c.7.1 1.4.2 2.2.2 6.1 0 10.4-3.9 10.4-8.8S18.1 1.8 12 1.8z"/><g fill="#69476d" stroke="none"><circle cx="7.4" cy="10.5" r="1.8"/><circle cx="12" cy="10.5" r="1.8"/><circle cx="16.6" cy="10.5" r="1.8"/></g>',
   phone:'<rect x="5.5" y="2" width="13" height="20" rx="3.2" fill="#ffa0bc"/><rect x="7.8" y="4.8" width="8.4" height="12.2" rx="1.4" fill="#d6f1ff"/><path fill="#ff6f9c" stroke="none" d="M12 13.6 9.9 11.6c-1.3-1.3.4-3.2 2.1-1.7 1.7-1.5 3.4.4 2.1 1.7z"/><circle cx="12" cy="19.5" r="1" fill="#fff4e8" stroke="none"/>',
   bag:'<path fill="none" d="M9 6.5V5a3 3 0 0 1 6 0v1.5"/><rect x="4.5" y="6" width="15" height="16" rx="4.6" fill="#ffc96b"/><rect x="8" y="13.6" width="8" height="5.8" rx="2" fill="#ff9e7a"/><path fill="none" d="M7.8 10.4h8.4"/>',
   sofa:'<path fill="#d3bbfb" d="M5 8.6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3V12H5z"/><path fill="#b48ef0" d="M2.4 11.2a2.1 2.1 0 0 1 4.2 0v2h10.8v-2a2.1 2.1 0 0 1 4.2 0v6.6H2.4z"/><path fill="none" d="M5 18v2.4M19 18v2.4"/>',
-  gear:'<g fill="#94dfb0"><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(0 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(45 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(90 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(135 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(180 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(225 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(270 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="7.3"/></g><circle cx="12" cy="12" r="2.8" fill="#fff4e8"/>',
+  gear:'<g fill="#94dfb0"><rect x="9.4" y=".8" width="5.2" height="6.2" rx="1.6" transform="rotate(0 12 12)"/><rect x="9.4" y=".8" width="5.2" height="6.2" rx="1.6" transform="rotate(45 12 12)"/><rect x="9.4" y=".8" width="5.2" height="6.2" rx="1.6" transform="rotate(90 12 12)"/><rect x="9.4" y=".8" width="5.2" height="6.2" rx="1.6" transform="rotate(135 12 12)"/><rect x="9.4" y=".8" width="5.2" height="6.2" rx="1.6" transform="rotate(180 12 12)"/><rect x="9.4" y=".8" width="5.2" height="6.2" rx="1.6" transform="rotate(225 12 12)"/><rect x="9.4" y=".8" width="5.2" height="6.2" rx="1.6" transform="rotate(270 12 12)"/><rect x="9.4" y=".8" width="5.2" height="6.2" rx="1.6" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="8"/></g><circle cx="12" cy="12" r="3.2" fill="#fff4e8"/>',
   run:'<path fill="#7cc8ff" d="M3.2 16.6c0-3.4 1.1-7 2.8-9.1l3.4 1.6c1 .5 1.7 1.4 2 2.5l.3 1.1c.3.9 1.1 1.5 2 1.5h3.6c2.4 0 3.9 1.3 3.9 3.4v.6H3.2z"/><path fill="#fff4e8" d="M3.2 17.7h18v1.3c0 .8-.6 1.4-1.4 1.4H4.6c-.8 0-1.4-.6-1.4-1.4z"/><path fill="none" d="M8.6 12.3l1.9-.9M9.6 14.6l1.9-.9"/>',
   jump:'<path fill="#ffd45c" d="M12 2.6 20.2 11h-4.6v9.6H8.4V11H3.8z"/><path fill="none" stroke="#fff9cd" d="M10.6 14v4"/>',
-  paw:'<path fill="#ff9ebc" d="M12 11.2c3.4 0 6.4 3.6 6.4 6.6 0 2.4-2 3.4-3.6 3.4-1.2 0-1.8-.7-2.8-.7s-1.6.7-2.8.7c-1.6 0-3.6-1-3.6-3.4 0-3 3-6.6 6.4-6.6z"/><ellipse cx="4.3" cy="10.6" rx="2.5" ry="3" fill="#ff9ebc"/><ellipse cx="8.9" cy="5.6" rx="2.5" ry="3.1" fill="#ff9ebc"/><ellipse cx="15.1" cy="5.6" rx="2.5" ry="3.1" fill="#ff9ebc"/><ellipse cx="19.7" cy="10.6" rx="2.5" ry="3" fill="#ff9ebc"/>'
+  paw:PAW,
+  up:'<path fill="#ffd45c" d="M12 2.6 20.2 11h-4.6v9.6H8.4V11H3.8z"/>',
+  door:'<rect x="5" y="2.5" width="14" height="19" rx="2" fill="#c98f5e"/><rect x="7.5" y="5" width="9" height="16.5" rx="1" fill="#ffb37a"/><circle cx="14.3" cy="13.3" r="1.2" fill="#ffd45c"/>',
+  chair:'<rect x="6" y="2.5" width="12" height="9.5" rx="2.8" fill="#ff9ebc"/><rect x="4" y="11" width="16" height="5" rx="2.2" fill="#ffc1d4"/><path fill="none" d="M6.5 16v5M17.5 16v5"/>',
+  sleep:'<path fill="#ffd45c" d="M15 4a9 9 0 1 0 6 14.5A7.5 7.5 0 0 1 15 4z"/><path fill="none" d="M3 3.5h4.5L3 8h4.5"/>',
+  hello:'<path fill="#ffd2a8" d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V12V9a1.5 1.5 0 0 1 3 0v5.5c0 4-3 7-7 7-3 0-5.3-1.8-6.8-4.4L3.6 13a1.6 1.6 0 0 1 2.6-1.8z"/>',
+  cart:'<path fill="none" d="M2.5 4h3l2.2 10.5h10.6l2-7.5H6.6"/><path fill="#82d8b8" d="M6.6 7h13.7l-2 7.5H8.2z"/><circle cx="9.5" cy="19" r="1.9" fill="#fff4e8"/><circle cx="16.5" cy="19" r="1.9" fill="#fff4e8"/>',
+  sprout:'<path fill="none" d="M12 18v-6"/><path fill="#94dfb0" d="M12 12C12 7 8.5 4.5 4 5c0 4.5 3.5 7 8 7zM12 10.5c0-4 3-6.5 8-6 0 4-3 6-8 6z"/><path fill="#d9a46c" d="M6.5 17h11l-1.3 4.5H7.8z"/>',
+  bus:'<rect x="3" y="3.5" width="18" height="14.5" rx="3" fill="#ffd45c"/><rect x="5.5" y="6" width="13" height="5.5" rx="1.2" fill="#d6f1ff"/><circle cx="7.5" cy="19" r="2.2" fill="#69476d" stroke="none"/><circle cx="16.5" cy="19" r="2.2" fill="#69476d" stroke="none"/>',
+  firetruck:'<rect x="2.5" y="8" width="19" height="10" rx="2.5" fill="#ff7a7a"/><rect x="14" y="10" width="5" height="4" rx="1" fill="#d6f1ff"/><path fill="none" d="M3.5 5.5 13 4M5 7l.5-2.2M8.5 6.5l.4-2.3M12 6l.3-2"/><circle cx="7" cy="19" r="2.2" fill="#69476d" stroke="none"/><circle cx="17" cy="19" r="2.2" fill="#69476d" stroke="none"/>',
+  book:'<path fill="#ff9ebc" d="M2.5 5q5-2.5 9.5 1v15q-4.5-3-9.5-1z"/><path fill="#9adcf5" d="M21.5 5q-5-2.5-9.5 1v15q4.5-3 9.5-1z"/><path fill="none" stroke="#fff4e8" d="M5 9q2.5-.8 4.5.4M14.5 9.4q2-1.2 4.5-.4"/>',
+  down:'<path fill="#9adcf5" d="M12 21.4 20.2 13h-4.6V3.4H8.4V13H3.8z"/>',
+  drop:'<path fill="#7cc8ff" d="M12 2.5C9 7 5.5 10.5 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10.5 15 7 12 2.5z"/><path fill="none" stroke="#e7faff" d="M8.8 14.5q0 2.5 2.5 3.2"/>',
+  egg:'<path fill="#fff4e8" d="M12 2.5c3.8 0 6.5 6 6.5 10.5a6.5 6.5 0 0 1-13 0C5.5 8.5 8.2 2.5 12 2.5z"/><path fill="none" stroke="#ffc96b" d="M6.5 13l2.2-1.6 2.2 1.6 2.2-1.6 2.2 1.6 2.2-1.6"/>',
+  lock:'<path fill="none" d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><rect x="5" y="10" width="14" height="11.5" rx="3" fill="#ffc96b"/><circle cx="12" cy="15.7" r="1.7" fill="#69476d" stroke="none"/>',
+  dress:'<path fill="#c8a9fa" d="M9 2.5h6l-1 4.5 5.5 14.5h-15L10 7z"/><path fill="#ffc1d4" d="M10 7h4l1 3H9z"/>',
+  hat:'<rect x="7" y="3.5" width="10" height="11.5" rx="1.8" fill="#c8a9fa"/><path fill="#ff9ebc" d="M7 11.5h10V14H7z"/><rect x="2.5" y="15" width="19" height="4" rx="2" fill="#b48ef0"/>',
+  look:'<path fill="#fff4e8" d="M1.8 12S5.7 5.3 12 5.3 22.2 12 22.2 12 18.3 18.7 12 18.7 1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3.8" fill="#7cc8ff"/><circle cx="12" cy="12" r="1.6" fill="#69476d" stroke="none"/>',
+  ball:'<circle cx="12" cy="12" r="9.3" fill="#d7f07a"/><path fill="none" d="M3.6 8.5Q12 10 13 2.8M20.4 15.5Q12 14 11 21.2"/>',
+  target:'<circle cx="12" cy="12" r="9.5" fill="#ff9ebc"/><circle cx="12" cy="12" r="6" fill="#fff4e8"/><circle cx="12" cy="12" r="2.6" fill="#ff6f9c"/>',
+  scissors:'<circle cx="6.5" cy="17.5" r="3.2" fill="#ff9ebc"/><circle cx="17.5" cy="17.5" r="3.2" fill="#ff9ebc"/><path fill="none" d="M8.6 15.2 17 2.8M15.4 15.2 7 2.8"/>',
+  cup:'<path fill="#ffa0bc" d="M4 8h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path fill="none" d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5q1.5 1.5 0 3M12 2.5q1.5 1.5 0 3"/>',
+  ladder:'<rect x="5" y="2" width="3.2" height="20" rx="1.6" fill="#e2ad78"/><rect x="15.8" y="2" width="3.2" height="20" rx="1.6" fill="#e2ad78"/><path fill="none" d="M8.2 6.5h7.6M8.2 11h7.6M8.2 15.5h7.6"/>',
+  mirror:'<rect x="5.5" y="2" width="13" height="17.5" rx="6.5" fill="#ffd45c"/><rect x="8" y="4.5" width="8" height="12.5" rx="4" fill="#d6f1ff"/><path fill="none" stroke="#fff" d="M10.6 8l-1.2 2.2"/><path fill="none" d="M9 21.6h6"/>',
+  vet:'<path fill="#ff9ebc" d="M12 21 4 13.5C-1.5 8 4.5.5 10 4.5l2 2 2-2c5.5-4 11.5 3.5 6 9z"/><path fill="#fff" stroke="none" d="M10.7 7.8h2.6v2.4h2.4v2.6h-2.4v2.4h-2.6v-2.4H8.3v-2.6h2.4z"/>',
+  teddy:'<circle cx="6" cy="6" r="2.9" fill="#d9a46c"/><circle cx="18" cy="6" r="2.9" fill="#d9a46c"/><circle cx="12" cy="12.8" r="8.2" fill="#e2ad78"/><ellipse cx="12" cy="15.4" rx="3.4" ry="2.6" fill="#fff4e8"/><circle cx="9" cy="10.8" r="1.1" fill="#69476d" stroke="none"/><circle cx="15" cy="10.8" r="1.1" fill="#69476d" stroke="none"/>',
+  ride:'<path fill="#ffc96b" d="M4.5 3h4.5v8.5a3 3 0 0 0 6 0V3h4.5v8.5a7.5 7.5 0 0 1-15 0z"/><g fill="#69476d" stroke="none"><circle cx="6.7" cy="7" r=".9"/><circle cx="17.3" cy="7" r=".9"/></g>',
+  slide:'<path fill="#ff9ebc" d="M3 20.5 14 6.5h4.5L7.5 20.5z"/><path fill="none" d="M15.5 6.5V3M18.5 6.5v15"/>',
+  bin:'<path fill="#94dfb0" d="M5 7h14l-1.5 14.5h-11z"/><path fill="none" d="M3.5 7h17M9.5 4h5M10 11v6.5M14 11v6.5"/>',
+  music:'<path fill="none" d="M9 17V5l10-2v12"/><ellipse cx="6.5" cy="17.5" rx="3.2" ry="2.6" fill="#c8a9fa"/><ellipse cx="16.5" cy="15.5" rx="3.2" ry="2.6" fill="#c8a9fa"/>',
+  game:'<rect x="3" y="14" width="18" height="7.5" rx="2.6" fill="#9adcf5"/><path fill="none" d="M12 14V7.5"/><circle cx="12" cy="6" r="3.4" fill="#ff6f9c"/>',
+  bell:'<path fill="#ffd45c" d="M12 2.8a6 6 0 0 0-6 6v4.7L4 17.3h16l-2-3.8V8.8a6 6 0 0 0-6-6z"/><circle cx="12" cy="19.8" r="1.9" fill="#ffc96b"/>',
+  again:'<path fill="none" stroke-width="2.6" d="M19 12.5a7 7 0 1 1-2.1-5.4"/><path fill="#94dfb0" d="M20.8 3v7h-7z"/>',
+  camera:'<path fill="#9adcf5" d="M8 7l1.5-3h5L16 7h3a2.5 2.5 0 0 1 2.5 2.5v8.5a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 18V9.5A2.5 2.5 0 0 1 5 7z"/><circle cx="12" cy="13.5" r="3.7" fill="#fff4e8"/>',
+  mail:'<rect x="2.5" y="5.5" width="19" height="14" rx="2.5" fill="#fff1c1"/><path fill="none" d="M3 7l9 6.5L21 7"/>',
+  note:'<rect x="4" y="3" width="16" height="18.5" rx="2.5" fill="#fff1c1"/><path fill="none" d="M7.5 8h9M7.5 12h9M7.5 16h6"/><circle cx="12" cy="3" r="1.8" fill="#ff6f9c"/>',
+  heart:'<path fill="#ff83ab" d="M12 21 4 14C-2 9 4 1 10 5l2 2 2-2c6-4 12 4 6 9z"/><path fill="none" stroke="#fff4e8" d="M5 10q0-3 3-3"/>',
+  shell:'<path fill="#ffc1d4" d="M12 3 2.8 16q9.2 6.5 18.4 0z"/><path fill="none" d="M12 3v15.5M12 3 7.3 17.4M12 3l4.7 14.4"/>',
+  house:'<path fill="#ffe4a6" d="M4 11h16v10.5H4z"/><path fill="#f096ad" d="m1.8 12 10.2-8.8L22.2 12z"/><rect x="10" y="14.5" width="4" height="7" rx="1" fill="#8bd4aa"/>',
+  building:'<rect x="5" y="3" width="14" height="18.5" rx="1.6" fill="#9adcf5"/><path fill="none" d="M8.5 7.5h2M13.5 7.5h2M8.5 11.5h2M13.5 11.5h2"/><rect x="10.3" y="16" width="3.4" height="5.5" fill="#fff4e8"/>',
+  castle:'<path fill="#ffe08a" d="M3.5 21.5V9h3.2v3h2.6V9h5.4v3h2.6V9h3.2v12.5z"/><rect x="10" y="16" width="4" height="5.5" rx="2" fill="#e2ad78"/>',
+  gym:'<rect x="2" y="7.5" width="4.5" height="9" rx="1.3" fill="#c8a9fa"/><rect x="17.5" y="7.5" width="4.5" height="9" rx="1.3" fill="#c8a9fa"/><path fill="none" stroke-width="2.6" d="M6.5 12h11"/>',
+  trophy:'<path fill="#ffd45c" d="M7 3h10v5.5a5 5 0 0 1-10 0z"/><path fill="none" d="M7 5H4a3 3 0 0 0 3 4.5M17 5h3a3 3 0 0 1-3 4.5M12 13.5V17"/><rect x="7.5" y="17" width="9" height="4.5" rx="1.2" fill="#ffc96b"/>',
+  paint:'<path fill="#fff1c1" d="M12 2.8a9.2 9.2 0 0 0 0 18.4c1.6 0 2.1-1 1.5-2.2-.6-1.4.4-2.8 1.9-2.8H18a3.2 3.2 0 0 0 3.2-3.2C21.2 7.3 17.1 2.8 12 2.8z"/><circle cx="7.5" cy="11" r="1.7" fill="#ff6f9c"/><circle cx="10.5" cy="7" r="1.7" fill="#7cc8ff"/><circle cx="15" cy="7.5" r="1.7" fill="#94dfb0"/>',
+  gift:'<rect x="3.5" y="10" width="17" height="11.5" rx="2" fill="#ff9e7a"/><rect x="2.5" y="7" width="19" height="4" rx="1.5" fill="#ffc1d4"/><path fill="none" d="M12 7v14.5M12 7C10 3 6 4 7 7M12 7c2-4 6-3 5 0"/>',
+  icecream:'<path fill="#ffc96b" d="M7.5 12h9L12 22z"/><circle cx="12" cy="8.5" r="5.5" fill="#ffc1d4"/>',
+  food:'<path fill="#ffc96b" d="M3.5 11a8.5 6.5 0 0 1 17 0z"/><rect x="2.5" y="12.5" width="19" height="3.2" rx="1.6" fill="#94dfb0"/><path fill="#ffc96b" d="M3.5 17h17a3 3 0 0 1-3 3.5h-11a3 3 0 0 1-3-3.5z"/>',
+  closed:'<path fill="#ffd45c" d="M14 3a9 9 0 1 0 7 14.5A8 8 0 0 1 14 3z"/>',
+  water:'<path fill="#7cc8ff" d="M2 13.5q2.5-3 5 0t5 0 5 0 5 0V21H2z"/><path fill="none" d="M2 8.5q2.5-3 5 0t5 0 5 0 5 0"/>',
+  star:'<path fill="#ffd674" d="m12 2 2.6 7 7.4 2.6-7.4 2.6L12 21.5l-2.6-7.3L2 11.6l7.4-2.6z"/>',
+  tent:'<path fill="#94dfb0" d="M12 3 2 21h20z"/><path fill="#5fbf74" d="M12 11l-4 10h8z"/>',
+  tv:'<rect x="2.5" y="5" width="19" height="13" rx="2.5" fill="#c8a9fa"/><rect x="5" y="7.5" width="14" height="8" rx="1" fill="#d6f1ff"/><path fill="none" d="M8 21h8M9 2.5l3 2.5 3-2.5"/>',
+  lamp:'<path fill="#fff1a8" d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8V17h7.6v-2.7A6.5 6.5 0 0 0 12 2.5z"/><rect x="8.5" y="17" width="7" height="4.5" rx="1.6" fill="#c8a9fa"/>',
+  fridge:'<rect x="5" y="2" width="14" height="20" rx="2.6" fill="#d6f1ff"/><path fill="none" d="M5 10h14M8 5v2.5M8 13v3"/>',
+  bath:'<path fill="#9adcf5" d="M2.5 11h19v3a6 6 0 0 1-6 6h-7a6 6 0 0 1-6-6z"/><circle cx="8" cy="7" r="2.1" fill="#fff4e8"/><circle cx="12.6" cy="5.4" r="1.6" fill="#fff4e8"/><path fill="none" d="M6 20l-1 2M18 20l1 2"/>',
+  cook:'<circle cx="10" cy="12" r="7.6" fill="#9adcf5"/><circle cx="10" cy="12" r="3.6" fill="#fff4e8"/><circle cx="10" cy="12" r="1.7" fill="#ffd45c" stroke="none"/><path fill="none" stroke-width="2.8" d="M17.6 12h4.4"/>',
+  bowl:'<path fill="#ffa0bc" d="M2.5 11h19a9.5 7.5 0 0 1-19 0z"/><path fill="none" d="M7 19h10M17.5 3.5 14 11"/>',
+  basket:'<path fill="#e2ad78" d="M3 10h18l-2 11.5H5z"/><path fill="none" d="M7 10l3-6M17 10l-3-6M7.5 14v4M12 14v4M16.5 14v4"/>',
+  leaf:'<path fill="#94dfb0" d="M4 20C4 10 10 4 20.5 3.5 20 14 14 20 4 20z"/><path fill="none" d="M4 20 14 10"/>'
 };
+/* every icon the action button can show, by its emoji (no emoji is left on the button: an unknown one gets the star) */
+const ACT_ART=(()=>{const M={door:'🚪',chair:'🪑',sleep:'😴',chat:'💬🧍',hello:'👋✋',cart:'🛒',sprout:'🌱🌷🌾🥕🌳',bus:'🚌',firetruck:'🚒',book:'📚📖',up:'⬆',down:'⬇',drop:'🪣💧',egg:'🥚',lock:'🔒',dress:'👗',hat:'👒🎩',look:'👀',
+  paw:'🐾🐶🐴🐰🦆🦭🦫🦊🦉🐻🐹🐱🐬🐕🐒🐍🐈🐇🪨',ball:'🎾⚽',target:'🎯',scissors:'✂',cup:'☕🥛🍹',ladder:'🪜🪢',mirror:'🪞',vet:'🩺',teddy:'🧸',ride:'🤠🎠',slide:'🛝',bin:'🗑',music:'🕺🎶🎹',game:'🕹',bell:'🔔',again:'🔄',camera:'📸',
+  mail:'📬',note:'📋📌✏',heart:'💗',shell:'🐚',house:'🏡🏠',building:'🏢🏫',castle:'🏰',gym:'🏋',trophy:'🏆🥇',paint:'🎨',gift:'🎅',icecream:'🍦🍧',food:'🍔🍕🥐🍡',closed:'🌙',water:'🌊♨',star:'✨',tent:'⛺',tv:'📺',lamp:'💡',fridge:'🧊',bath:'🛁',cook:'🍳',bowl:'🥣',basket:'🧺',leaf:'🌿'};
+  const o={};for(const k in M)for(const e of [...M[k].replace(/\uFE0F/g,'')])if(!/[\u200d]/.test(e))o[e]=k;return o;})();
+const actArt=ic=>{if(!ic)return null;const e=String(ic).replace(/\uFE0F/g,'');return ACT_ART[e]||ACT_ART[[...e][0]]||'star';};
 const hudSvg=k=>`<svg class="hudArt" viewBox="0 0 24 24" aria-hidden="true">${HUD_ART[k]||k}</svg>`;
 (()=>{for(const [id,g] of [['bChat','chat'],['bPhone','phone'],['bBag','bag'],['bDeco','sofa'],['bMenu','gear'],['bRun','run'],['bJump','jump']]){const b=$(id);if(!b)continue;for(const n of [...b.childNodes])if(n.nodeType===3)n.remove();b.insertAdjacentHTML('afterbegin',hudSvg(g));b.classList.add('uihud');}})();
 

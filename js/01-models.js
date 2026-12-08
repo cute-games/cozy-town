@@ -547,7 +547,7 @@ const FURN={
   bunting:{n:'Bunting',i:'🎉',p:50,w:2.0,d:.1,r4:1,hang:1,cols:['#ff6b6b','#7cc8ff','#ffd45c'],b(g,c){box(g,2.0,.012,.012,'#ffffff',0,2.2,.03,{ol:false});for(let i=0;i<8;i++){const x=-.88+i*.25,y=2.2-Math.sin(i/7*Math.PI)*.1;cone(g,.1,.22,i%2?c:shade(c,.4),x,y-.22,.03,{seg:3,rz:0,ol:.008});}}},
   snowglobe:{n:'Snow globe',i:'🔮',p:60,w:.3,d:.3,r4:1,b(g){cyl(g,.12,.13,.08,'#9a6a43',0,0,0,{seg:14,ol:.01});const gl=toon({color:'#dff4ff',transparent:true,opacity:.35});sph(g,.13,null,0,.21,0,{mat:gl,ws:14,hs:10,ol:false});cone(g,.06,.14,'#4fae64',0,.1,0,{seg:7,ol:false});box(g,.06,.05,.06,'#ff6b6b',.06,.08,.03,{ol:false});for(let i=0;i<6;i++)sph(g,.008,'#ffffff',Math.cos(i*1.1)*.08,.15+i*.02,Math.sin(i*1.1)*.08,{ws:4,hs:3,ol:false});}},
   cuckoo:{n:'Cuckoo clock',i:'🐦',p:160,w:.4,d:.3,r4:1,hang:1,b(g){box(g,.36,.5,.22,'#9a6a43',0,1.4,0,{ol:.012});prism(g,.5,.4,.3,'#6b4a2e',0,1.9,0,{ol:.012});cyl(g,.1,.1,.02,'#fff1b8',0,1.55,.12,{rx:Math.PI/2,center:true,seg:16,ol:false});box(g,.1,.1,.06,'#2e2347',0,1.75,.1,{ol:false});sph(g,.04,'#ffd45c',0,1.8,.14,{ws:6,hs:5,ol:false});for(const x of[-.08,.08]){cyl(g,.008,.008,.3,'#c8c8d8',x,1.1,.05,{seg:4,ol:false});cone(g,.03,.08,'#9a6a43',x,1.02,.05,{seg:6,ol:false});}}},
-  poster:{n:'Poster',i:'🎨',p:40,w:.8,d:.1,r4:1,hang:1,cols:['#ffd45c','#7cc8ff','#ff9ec4','#5fd4b0'],b(g,c){box(g,.7,.9,.02,c,0,1.0,0,{ol:.012});sph(g,.14,'#ffffff',0,1.5,.015,{s:[1,1,.1],ws:12,hs:8,ol:false});box(g,.4,.08,.01,'#ffffff',0,1.2,.02,{ol:false});box(g,.3,.08,.01,'#ffffff',0,1.05,.02,{ol:false});}},
+  poster:{n:'Poster',i:'🎨',p:40,w:.8,d:.1,r4:1,hang:1,cols:['#ffd45c','#7cc8ff','#ff9ec4','#5fd4b0'],b(g,c){box(g,.7,.9,.02,c,0,1.0,0,{ol:.012});posterArt(g);}},   /* 🏞️ (home polish) a little landscape: hills, a tree, the sun and a cloud */
   /* outdoor */
   sunlounger:{n:'Sun lounger',i:'🏖️',p:120,w:.7,d:1.8,r4:1,cols:['#ffd45c','#7cc8ff','#ff9ec4','#5fd4b0'],use:'sit',b(g,c){box(g,.7,.1,1.2,c,0,.3,.3);box(g,.7,.7,.1,c,0,.3,-.4,{rx:-.6});for(const x of[-.3,.3])for(const z of[-.3,.7])box(g,.05,.3,.05,'#ffffff',x,0,z,{ol:.01});for(let i=0;i<4;i++)box(g,.7,.102,.1,'#ffffff',0,.3,-.2+i*.32,{ol:false});}},
   parasol:{n:'Parasol',i:'⛱️',p:110,w:1.6,d:1.6,r4:1,cols:['#ff6b6b','#7cc8ff','#ffd45c','#5fd4b0'],b(g,c){cyl(g,.25,.3,.1,'#c8c8d8',0,0,0,{seg:14});cyl(g,.025,.025,2.2,'#ffffff',0,.1,0,{seg:8,ol:.01});cone(g,.8,.4,c,0,1.9,0,{seg:8,ol:.015});for(let i=0;i<8;i+=2){const a=(i+.5)/8*TAU;box(g,.3,.02,.26,'#ffffff',Math.cos(a)*.42,1.98,Math.sin(a)*.42,{ry:-a,rz:.0,ol:false});}sph(g,.04,'#ffd45c',0,2.32,0,{ws:6,hs:5,ol:false});}},
@@ -750,38 +750,69 @@ function drawCatTV(x,t,on){const W=216,H=120,k=x.canvas.width/W;x.setTransform(k
   x.save();x.translate(108,113);x.scale(pop,pop);x.font='800 14px "CozyCoin","Baloo 2","Trebuchet MS",sans-serif';x.textAlign='center';x.lineJoin='round';
   x.lineWidth=3.2;x.strokeStyle='#1d1430';x.strokeText(cap,0,0);x.fillStyle='#fff';x.fillText(cap,0,0);x.restore();
 }
-/* 🪞 the wall mirror (home polish, 8 Dec; owner: "mirror is shitty"): an arched frame with a pale inner rim, a heart on top and two pearls, glass painted once
-   (a soft blue fade with two light streaks) and your own shape in it in your sweater and hair colours (mirLook re-colours it when you change your look) */
-let WMIR_GLASS=null;
-function wmirGlass(){if(WMIR_GLASS)return WMIR_GLASS;const cv=document.createElement('canvas');cv.width=64;cv.height=128;const x=cv.getContext('2d'),gr=x.createLinearGradient(0,0,0,128);
-  gr.addColorStop(0,'#f4fbff');gr.addColorStop(.55,'#cfe7f7');gr.addColorStop(1,'#a9cde8');x.fillStyle=gr;x.fillRect(0,0,64,128);
-  x.globalAlpha=.55;x.fillStyle='#ffffff';x.beginPath();x.moveTo(12,40);x.lineTo(26,22);x.lineTo(32,22);x.lineTo(18,40);x.fill();x.globalAlpha=.4;x.beginPath();x.moveTo(20,58);x.lineTo(44,26);x.lineTo(48,26);x.lineTo(24,58);x.fill();
-  x.globalAlpha=1;const t=new THREE.CanvasTexture(cv);WMIR_GLASS=toon({map:t});return WMIR_GLASS;}
+/* 🪞 the wall mirror (home polish, 8 Dec; owner: "mirror is shitty"): an arched frame with a pale inner rim, a round medallion on top and two round knobs,
+   glass painted once (a soft blue fade) with a soft shine band over it, and you in it: your face (eyes and a smile), hair and sweater in your colours
+   (mirLook re-colours it when you change your look). Its ink outline is one flat plate on the wall behind it (see the wall pieces in buildFurn) */
+let WMIR_GLASS=null,WMIR_SHINE=null;
+function wmirTex(f){const cv=document.createElement('canvas');cv.width=64;cv.height=128;f(cv.getContext('2d'));return new THREE.CanvasTexture(cv);}
+function wmirGlass(){if(!WMIR_GLASS){WMIR_GLASS=toon({map:wmirTex(x=>{const gr=x.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#f4fbff');gr.addColorStop(.55,'#d3e9f8');gr.addColorStop(1,'#a9cde8');x.fillStyle=gr;x.fillRect(0,0,64,128);})});
+    WMIR_SHINE=new THREE.MeshBasicMaterial({map:wmirTex(x=>{x.clearRect(0,0,64,128);x.translate(32,64);x.rotate(-.62);const g=x.createLinearGradient(-30,0,30,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.3,'rgba(255,255,255,.75)');g.addColorStop(.42,'rgba(255,255,255,.2)');g.addColorStop(.55,'rgba(255,255,255,.6)');g.addColorStop(.7,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-30,-200,60,400);}),transparent:true,depthWrite:false});}
+  return WMIR_GLASS;}
 const wmirArch=(a,y0,yc,o)=>{const s=new THREE.Shape();s.moveTo(-a,y0);s.lineTo(a,y0);s.lineTo(a,yc);s.absarc(0,yc,a,0,Math.PI,false);s.lineTo(-a,y0);if(o)s.holes.push(o);return s;};
 const wmirPath=(a,y0,yc)=>{const h=new THREE.Path();h.moveTo(-a,y0);h.lineTo(a,y0);h.lineTo(a,yc);h.absarc(0,yc,a,0,Math.PI,false);h.lineTo(-a,y0);return h;};
-function mirLookCols(){const L=(typeof S!=='undefined'&&S&&S.look)||{},ok=v=>/^#[0-9a-f]{6}$/i.test(v||''),gl=new THREE.Color('#bcd6ea');
-  return{top:'#'+gl.clone().lerp(new THREE.Color(ok(L.top)?L.top:'#fdc1fa'),.6).getHexString(),hair:'#'+gl.clone().lerp(new THREE.Color(ok(L.hair)?L.hair:'#8d6238'),.7).getHexString()};}
-function wallMirror(g,c){const Y=.8,yc=.83,ex=(sh,d,n)=>new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:n||6}),hi=shade(c,c==='#ffffff'?-.06:.14),dk=shade(c,-.16);
-  const fr=new THREE.Mesh(ex(wmirArch(.33,0,yc,wmirPath(.25,.08,yc)),.045),mat(c));fr.position.y=Y;g.add(fr);   /* the frame: an arch with an arched hole */
-  const ol=new THREE.Mesh(ex(wmirArch(.345,-.015,yc),.075),OL);ol.position.set(0,Y,-.015);g.add(ol);   /* its ink outline (one solid arch behind, no hole: only the outside edge shows) */
-  const rim=new THREE.Mesh(new THREE.ShapeGeometry(wmirArch(.285,.045,yc,wmirPath(.25,.08,yc)),6),mat(hi));rim.position.set(0,Y,.0465);g.add(rim);   /* a pale inner rim on the frame's face */
-  const G=new THREE.ShapeGeometry(wmirArch(.25,.08,yc),6),p=G.attributes.position,uv=G.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+.25)/.5,(p.getY(i)-.08)/1.0);
-  const gl=new THREE.Mesh(G,wmirGlass());gl.position.set(0,Y,.02);g.add(gl);   /* the glass, set back in the frame */
-  const k=mirLookCols(),hd=new THREE.Mesh(new THREE.CircleGeometry(.075,12),mat(k.hair)),bd=new THREE.Shape();bd.moveTo(-.16,.1);bd.lineTo(.16,.1);bd.quadraticCurveTo(.16,.5,0,.52);bd.quadraticCurveTo(-.16,.5,-.16,.1);
-  hd.position.set(0,Y+.67,.022);hd.userData.mlook='hair';g.add(hd);const by=new THREE.Mesh(new THREE.ShapeGeometry(bd,5),mat(k.top));by.position.set(0,Y,.0215);by.userData.mlook='top';g.add(by);   /* you, softly, in the glass */
-  const ht=new THREE.Shape();ht.moveTo(0,-.07);ht.bezierCurveTo(-.1,0,-.09,.08,-.035,.075);ht.bezierCurveTo(-.012,.072,0,.05,0,.04);ht.bezierCurveTo(0,.05,.012,.072,.035,.075);ht.bezierCurveTo(.09,.08,.1,0,0,-.07);
-  const hm=new THREE.Mesh(ex(ht,.03,3),mat(dk));hm.position.set(0,Y+1.17,.012);g.add(hm);const hh=new THREE.Mesh(ex(ht,.03,3),OL);hh.scale.set(1.22,1.22,1.6);hh.position.set(0,Y+1.168,.003);g.add(hh);   /* a heart on top */
-  for(const x of[-.33,.33])sph(g,.032,dk,x,Y+yc,.03,{ws:6,hs:4,ol:.01});}   /* two pearls where the arch starts */
+const wmirDisc=r=>{const s=new THREE.Shape();s.absarc(0,0,r,0,Math.PI*2,false);return s;};
+function mirLookCols(){const L=(typeof S!=='undefined'&&S&&S.look)||{},ok=v=>/^#[0-9a-f]{6}$/i.test(v||''),gl=new THREE.Color('#cfe4f3'),m=(v,d,k)=>'#'+gl.clone().lerp(new THREE.Color(ok(v)?v:d),k).getHexString();
+  return{top:m(L.top,'#fdc1fa',.75),hair:m(L.hair,'#8d6238',.8),skin:m(L.skin,'#fdc991',.8),eye:m('#3d2c5e','',.8)};}
+function wallMirror(g,c){const Y=.8,yc=.83,ex=(sh,d,n)=>new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:n||8}),hi=shade(c,c==='#ffffff'?-.06:.14),dk=shade(c,-.14),add=(G,m,x,y,z,k)=>{const o=new THREE.Mesh(G,m);o.position.set(x,y,z);if(k)o.userData.mlook=k;g.add(o);return o;};
+  add(ex(wmirArch(.33,0,yc,wmirPath(.25,.08,yc)),.04),mat(c),0,Y,0);add(new THREE.ShapeGeometry(wmirArch(.346,-.016,yc),8),OL,0,Y,0);   /* the frame and its outline (made flat on the wall) */
+  add(new THREE.ShapeGeometry(wmirArch(.29,.045,yc,wmirPath(.25,.08,yc)),8),mat(hi),0,Y,.0405);   /* a pale inner rim */
+  const G=new THREE.ShapeGeometry(wmirArch(.25,.08,yc),8),p=G.attributes.position,uv=G.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+.25)/.5,(p.getY(i)-.08)/1.0);
+  add(G,wmirGlass(),0,Y,.015);   /* the glass, set back in the frame */
+  const k=mirLookCols(),bd=new THREE.Shape();bd.moveTo(-.17,.08);bd.lineTo(.17,.08);bd.quadraticCurveTo(.17,.44,0,.46);bd.quadraticCurveTo(-.17,.44,-.17,.08);
+  add(new THREE.ShapeGeometry(bd,6),mat(k.top),0,Y,.016,'top');   /* your sweater */
+  const hr=new THREE.Shape();hr.absarc(0,0,.098,-.25,Math.PI+.25,false);hr.lineTo(-.098,-.06);hr.lineTo(-.07,-.03);hr.lineTo(.07,-.03);hr.lineTo(.098,-.06);hr.closePath();
+  add(new THREE.ShapeGeometry(hr,8),mat(k.hair),0,Y+.6,.0165,'hair');add(new THREE.CircleGeometry(.08,16),mat(k.skin),0,Y+.58,.017,'skin');   /* hair behind, then your face */
+  add(new THREE.ShapeGeometry(wmirDisc(.1),8).scale(1,.32,1),mat(k.hair),0,Y+.66,.0175,'hair');   /* a fringe */
+  for(const x of[-.03,.03])add(new THREE.CircleGeometry(.012,8),mat(k.eye),x,Y+.585,.018);add(new THREE.RingGeometry(.026,.036,8,1,Math.PI*1.15,Math.PI*.7),mat(k.eye),0,Y+.565,.018);   /* eyes and a smile */
+  const sh=new THREE.ShapeGeometry(wmirArch(.25,.08,yc),8),q=sh.attributes.position,su=sh.attributes.uv;for(let i=0;i<q.count;i++)su.setXY(i,(q.getX(i)+.25)/.5,(q.getY(i)-.08)/1.0);
+  add(sh,WMIR_SHINE,0,Y,.019);   /* a soft shine band over the glass */
+  add(ex(wmirDisc(.075),.034,5),mat(dk),0,Y+yc+.35,.004);add(new THREE.CircleGeometry(.045,12),mat(hi),0,Y+yc+.35,.0385);add(new THREE.CircleGeometry(.091,12),OL,0,Y+yc+.35,0);   /* the medallion on top */
+  for(const x of[-.335,.335]){add(ex(wmirDisc(.034),.03,4),mat(dk),x,Y+yc,.004);add(new THREE.CircleGeometry(.05,10),OL,x,Y+yc,0);}}   /* two round knobs where the arch starts */
 function mirLook(){const k=mirLookCols();for(const L of[LOC.home,CUR])if(L&&L.items)L.items.traverse(o=>{if(o.isMesh&&o.userData.mlook){const m=mat(k[o.userData.mlook]);if(o.material!==m)o.material=m;}});}   /* your look changed: every mirror shows the new colours */
 /* 🟣 floor coverings (home polish, 8 Dec; owner: things "phasing into one another"): all 25 mm thick, their patterns rise 1 mm above the base and their ink edge 4 mm;
    overlapping ones are stacked 6 mm apart in the order they were laid (coverY), so a later rug always covers an earlier one, pattern and edge included */
 const FLOORCOV=new Set(['rug','rugsq','rughearts','rugstripe','rugstar','doormat','bathmat']);
 function coverY(ts,i){if(!FLOORCOV.has(ts[i]))return 0;let n=0;for(let k=0;k<i;k++)if(FLOORCOV.has(ts[k]))n++;return .0004+n*.006;}
+function posterArt(g){const z=.0105,P=(G,c,x,y,dz)=>{const m=new THREE.Mesh(G,mat(c));m.position.set(x,y,z+dz);g.add(m);},sh=f=>{const s=new THREE.Shape();f(s);return new THREE.ShapeGeometry(s,6);};
+  P(new THREE.PlaneGeometry(.58,.78),'#bfe6ff',0,1.45,0);
+  P(sh(s=>{s.moveTo(-.29,0);s.lineTo(-.29,.2);s.quadraticCurveTo(-.1,.42,.08,.24);s.quadraticCurveTo(.2,.12,.29,.26);s.lineTo(.29,0);}),'#94dfb0',0,1.06,.0005);
+  P(sh(s=>{s.moveTo(-.29,0);s.lineTo(-.29,.08);s.quadraticCurveTo(.02,.26,.29,.1);s.lineTo(.29,0);}),'#5fbf74',0,1.06,.001);
+  P(new THREE.PlaneGeometry(.025,.09),'#a86b3c',.13,1.25,.0012);P(new THREE.CircleGeometry(.065,10),'#4fae64',.13,1.33,.0014);
+  P(new THREE.CircleGeometry(.07,14),'#ffd45c',.15,1.66,.0005);
+  for(const [x,y,r] of[[-.15,1.6,.045],[-.09,1.62,.055],[-.03,1.6,.04]])P(new THREE.CircleGeometry(r,10),'#ffffff',x,y,.0008);}
+/* 🖼️ (home polish, round 2) a wall piece's ink outline is a flat plate on the wall behind it, the shape of all its parts together: one clean closed line
+   (the hulls stood out of the wall and showed stray arcs, gaps and dotted edges). INKP: the plate's ink, seen from both sides */
+/* 🛋️ (home polish, round 2) a soft contact shade on the wall behind a piece that stands against it (2 triangles): the piece sits on the wall instead of floating in front */
+let WSHADE=null;
+function wallShade(g,t,x,z,r,W,D){const F=FURN[t];if(!F||F.flat||F.hang||F.ceil)return;const R=kitRect(t,x,z,r),gap=R.r===0?R.z1+D:R.r===2?D-R.z2:R.r===1?R.x1+W:W-R.x2;if(gap>.12)return;
+  if(!WSHADE){const cv=document.createElement('canvas');cv.width=64;cv.height=64;const c=cv.getContext('2d'),v=c.createLinearGradient(0,64,0,0);v.addColorStop(0,'rgba(61,44,94,.55)');v.addColorStop(.35,'rgba(61,44,94,.28)');v.addColorStop(1,'rgba(61,44,94,0)');
+    c.fillStyle=v;c.fillRect(0,0,64,64);c.globalCompositeOperation='destination-out';for(const [a,b] of[[0,5],[64,59]]){const h=c.createLinearGradient(a,0,b,0);h.addColorStop(0,'rgba(0,0,0,1)');h.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=h;c.fillRect(Math.min(a,b),0,5,64);}
+    WSHADE=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false});}
+  const h=Math.min(furnH(t),1.6)+.12,m=new THREE.Mesh(new THREE.PlaneGeometry(F.w,h),WSHADE);m.position.set(0,h/2,-F.d/2-gap+.003);m.renderOrder=-1;m.raycast=()=>{};g.add(m);}
+let INKP=null;const inkP=()=>INKP||(INKP=new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide}));
 function buildFurn(t,c,ceiling){const g=new THREE.Group();const F=FURN[t];F.b(g,c||(F.cols?F.cols[0]:null),ceiling);
   if(F.hang&&!F.kit){let z0=Infinity;g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh||o.material===OL||o.material.side===THREE.BackSide)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);z0=Math.min(z0,b.min.z);});
     if(isFinite(z0)){const dz=-F.d/2+.004-z0;for(const o of g.children)o.position.z+=dz;}}   /* 🖼️ (home polish, 8 Dec) a wall piece's back sits 4 mm from its wall, not floating a few cm in front of it */
-  if(FLOORCOV.has(t)){const b0=g.children.find(o=>o.isMesh&&o.material!==OL);b0.geometry.computeBoundingBox();const top=b0.position.y+b0.geometry.boundingBox.max.y+.004;   /* the base is the first part */
-    for(const o of g.children)if(o.isMesh&&o.material===OL){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,y0=o.position.y+b.min.y,y1=o.position.y+b.max.y;if(y1>top){o.scale.y*=(top-y0)/(y1-y0);o.position.y=(y0+top)/2;}}}   /* 🟣 (home polish) a rug's ink edge stops 4 mm over its top: it poked up through a rug laid over it */
+  if(F.kit)g.scale.x=.998;   /* 🍳 (home polish, round 2) kitchen pieces snapped side by side keep a hair's gap: their touching sides flickered as a dotted seam */
+  if(F.hang&&!F.kit){g.updateMatrixWorld(true);for(const o of[...g.children])if(o.isMesh&&o.material===OL){const G=o.geometry.clone().applyMatrix4(o.matrixWorld),q=G.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,-F.d/2+.002);
+    G.computeVertexNormals();o.geometry.dispose();o.geometry=G;o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.material=inkP();}}   /* 🖼️ the outline as a flat plate on the wall */
+  if(FLOORCOV.has(t)){const b0=g.children.find(o=>o.isMesh&&o.material!==OL),P=b0.geometry.parameters,top=b0.position.y+P.height/2+.001,e=.004,w=F.ol||.02;
+    for(const o of[...g.children])if(o.isMesh&&o.material===OL){g.remove(o);o.geometry.dispose();}
+    let G;if(P.radiusTop){G=new THREE.CylinderGeometry(P.radiusTop+e,P.radiusTop+w,top,P.radialSegments,1,true);G.translate(0,top/2,0);}
+    else{const a=P.width/2,b=P.depth/2,T=[[a+e,b+e],[-a-e,b+e],[-a-e,-b-e],[a+e,-b-e]],B=[[a+w,b+w],[-a-w,b+w],[-a-w,-b-w],[a+w,-b-w]],v=[];
+      for(let i=0;i<4;i++){const j=(i+1)%4;v.push(...T[i],top,...B[i],0,...B[j],0,...T[i],top,...B[j],0,...T[j],top);}
+      G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(v.map((n,k)=>k%3===1?n:n),3));const q=G.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i);q.setXYZ(i,x,z,y);}G.computeVertexNormals();}
+    const k=new THREE.Mesh(G,inkP());k.position.set(b0.position.x,0,b0.position.z);g.add(k);}   /* 🟣 (home polish, round 2) a rug's ink edge is a low sloped band all round it: no corner stubs, nothing poking up through a rug laid over it */
   if(F.ceil&&ceiling){const b=new THREE.Box3().setFromObject(g),dy=ceiling-b.max.y;if(Math.abs(dy)>.001)for(const o of g.children)o.position.y+=dy;}   /* (27 Nov: a ceiling lamp hangs from the room's real ceiling: 3.2 m rooms and 3.6 m wide rooms alike, never through it or floating under it) */
   return g;}
 

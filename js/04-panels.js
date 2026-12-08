@@ -544,18 +544,19 @@ function magPinned(hd){const m=magPages(),L=magPins();   /* the pins as a list, 
 /* 🎲 (home polish, 8 Dec; owner: "more of a character personality test") six questions about you; each answer is a trait, each piece has a main trait and a second one,
    and the pieces whose traits you picked most are yours (no luck: the same answers always give the same pieces) */
 const MAG_QZ=[
-  ['Free day','Build','Read','Dance','Nap'],['Friends say','Funny','Kind','Brave','Calm'],
-  ['Dream pet','Dragon','Kitten','Parrot','Owl'],['Snack','Cookies','Candy','Apple','Cake'],
-  ['Rainy day','Puddles','Draw','Cuddle','Dream'],['Super power','Fly','Magic','Animals','Strong']
+  ['On a free day you…','Build','Read','Dance','Nap'],['Your friends say you are…','Funny','Kind','Brave','Calm'],
+  ['Your dream pet is a…','Dragon','Kitten','Parrot','Owl'],['Your best snack is…','Cookie','Candy','Apple','Cake'],
+  ['When it rains you…','Splash','Draw','Cuddle','Dream'],['Your superpower is…','Fly','Magic','Pet talk','Strong']
 ];
 const MAG_QT=[['creative','dreamy','funny','calm'],['funny','kind','brave','calm'],['brave','kind','funny','dreamy'],['kind','funny','calm','creative'],['brave','creative','calm','dreamy'],['dreamy','creative','kind','brave']];
 const MAG_QUIZ_PIECES={sofa:['kind','funny'],beanbag:['calm','funny'],armchair:['calm','kind'],teddy:['kind','dreamy'],floorlamp:['dreamy','kind'],discofloor:['funny','brave'],tablelamp:['dreamy','calm'],toytrain:['brave','funny'],
   monstera:['brave','calm'],easel:['creative','dreamy'],picnictable:['funny','kind'],bed:['calm','dreamy'],rug:['creative','calm'],shelf:['kind','creative'],piano:['creative','brave'],coffeetable:['funny','calm']};
 function magQuizPicks(A){const n={};A.forEach((j,i)=>{const t=MAG_QT[i]&&MAG_QT[i][j];if(t)n[t]=(n[t]||0)+1;});
   return Object.entries(MAG_QUIZ_PIECES).filter(([t])=>FURN[t]&&BUY_FURN.includes(t)).map(([t,[a,b]])=>[t,2*(n[a]||0)+(n[b]||0),hashStr(A.join('')+t)]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,3).map(x=>x[0]);}
-const magQuizLine=t=>{const q=MAG_QUIZ_PIECES[t];return q?`You are the ${magNm(t)}: ${q[0]} and ${q[1]}.`:'';};
+const MAG_QWHO={calm:'You stay cosy when the day gets busy.',kind:'You make everyone feel at home.',funny:'You fill the room with giggles.',brave:'You try new things first.',creative:'You turn plain things into something special.',dreamy:'Your head is full of stories and stars.'};
+const magQuizLine=t=>{const q=MAG_QUIZ_PIECES[t];return q?`<b>You are the ${magNm(t)}: ${q[0]} and ${q[1]}.</b><span>${MAG_QWHO[q[0]]}</span>`:'';};
 function magQuiz(res,n,hd){const A=CAT.qz||(CAT.qz=[]),done=A.length===MAG_QZ.length;
-  if(!res)return hd('Which piece are you?')+`<div class="mgQz">${MAG_QZ.map(([label,...q],i)=>`<div class="mgQr" role="group" aria-label="${label}"><b class="mgQlabel" aria-hidden="true">${i<=A.length?label:''}</b>${q.map((w,j)=>`<button class="mgQb${A[i]===j?' on':''}" data-a="mqz:${i}:${j}" aria-pressed="${A[i]===j}" ${i>A.length?'disabled':''}>${i>A.length?'':w}</button>`).join('')}</div>`).join('')}</div>`;
+  if(!res)return hd('Which piece are you?')+`<div class="mgQz">${MAG_QZ.map(([label,...q],i)=>i>A.length?`<div class="mgQr mgQshut" aria-hidden="true"><span class="mgQcard"><b>${i+1}</b></span></div>`:`<div class="mgQr" role="group" aria-label="${label}"><b class="mgQlabel" aria-hidden="true">${label}</b>${q.map((w,j)=>`<button class="mgQb${A[i]===j?' on':''}" data-a="mqz:${i}:${j}" aria-pressed="${A[i]===j}">${w}</button>`).join('')}</div>`).join('')}</div>`;   /* (home polish, round 2) a question still to come is a closed card with its number */
   if(!done||!CAT.qgo)return `<div class="mgQwait"><div class="mgQq">${magMark('quiz')}</div><button class="btn mint mgFind" data-a="mqgo" ${done?'':'disabled'}>Find out!</button></div>`;
   const Q=magQuizPicks(A);return `<div class="mgQres"><p class="mgQline">${magQuizLine(Q[0])}</p>${Q.map(t=>`<div class="mgCard mgQc"><button class="mgPic" data-a="csel:${t}" aria-label="${esc(magNm(t))}">${magImg(t,shopCol(t))}</button>${magHeart(t,false)}<span class="mgCap"><b class="mgNm">${magNm(t)}</b></span></div>`).join('')}</div>`;}
 ACT.mqgo=()=>{if(CAT.qz?.length!==MAG_QZ.length)return;CAT.qgo=1;SFX.yay();renderCatalog();};
