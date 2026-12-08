@@ -1520,16 +1520,11 @@ function tfFrame(dt){
 }
 
 function tnBuildFx(L){
-  const trail=Array.from({length:5},(_,i)=>{
-    const g=new THREE.Group();
-    sph(g,.068-i*.009,i<2?'#d8f03c':'#fff2dc',0,0,0,{ws:5,hs:3,ol:false});
-    g.visible=false;g.userData.keep=1;L.g.add(g);return g;
-  });
   const aim=new THREE.Group();
   for(const z of [-.25,.25])box(aim,.76,.045,.095,'#ffffff',0,0,z,{ol:.012});
   for(const x of [-.33,.33])box(aim,.095,.045,.41,'#ffffff',x,0,0,{ol:.012});
   bake(aim,false);aim.visible=false;aim.userData.keep=1;L.g.add(aim);
-  TN.fx={trail,aim,len:0,t:0,puff:0};
+  TN.fx={aim,puff:0};
 }
 function tnFx(dt){
   const fx=TN.fx,B=TN.ball;
@@ -1538,18 +1533,6 @@ function tnFx(dt){
   if(fx.aim.visible){
     const dir=TN.friend&&TF.side===1?-1:1;
     fx.aim.position.set(TCX+dir*6.2,.055,TCZ+tnAimZ());
-  }
-  if(!B.visible){
-    for(const g of fx.trail)g.visible=false;
-    fx.len=0;fx.t=0;
-  }else if((fx.t+=dt)>=.045){
-    fx.t=0;
-    const dots=fx.trail;
-    if(fx.len&&dots[0].position.distanceToSquared(B.position)>7)fx.len=0;
-    for(let i=dots.length-1;i>0;i--)dots[i].position.copy(dots[i-1].position);
-    dots[0].position.copy(B.position);
-    fx.len=Math.min(dots.length,fx.len+1);
-    for(let i=1;i<dots.length;i++)dots[i].visible=i<fx.len;
   }
   if(B.visible&&TN.sq>0&&B.position.y<.35&&fx.puff<=0){
     floatText('· ·',B.position.x+LOC.beach.ox,.16,B.position.z+LOC.beach.oz,{h:.2,life:.24});
