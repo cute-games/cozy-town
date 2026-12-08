@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 15:5x Vilnius
+- Codex: round 71 done (1 find, Mafia fine); round 72 sent (Vet and pet yard, Library and café row, Clothes Shop and Salon, Tree Park zip-lines and Duck Dock).
+- Fixed (stamp 2026120803): in a Pet Show with friends, a player who entered can now leave during the countdown.
+- Triangles saved: none (kit running). Quick kit: same 9 fails as main; split check PASS.
+- Open: leaving a Pet Show mid-stage (your call); room plan list cuts off (magazine, main chat); two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
 ## Tue 8 Dec, 14:5x Vilnius
 - Codex: round 70 done (1 small find, Mafia fine); round 71 sent (Pet Shop and Pet Show, Apartment homes and stairs, Christmas square at night, Toy Store claw with two players).
 - Fixed (stamp 2026120802): School homework Answer key text is darker and easier to read.
