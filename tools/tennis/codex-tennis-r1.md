@@ -13,3 +13,11 @@ Owner's ask: make tennis something you can really PLAY - with a friend or with N
 5. Speed: no new lag (the beach's triangle count at most +10%); keep it cheap on iPad.
 
 Deliver: commits on this branch, pushed; a short tools/tennis/codex-result-r1.md (what changed old -> new, how to start a friend match, what you could not test).
+
+## STYLE RULES (must follow; Claude rejects anything that drifts)
+Match the game, do not invent a new style. Before writing code, read the existing tennis code AND the football duel mode in js/03-game.js (fbFree, fbEnd, fbHudOff, FB.mode 'duel'/'team', the #fbHud) - the friend match must copy football's duel flow: how players join, how the HUD shows, how it ends, how online data is sent.
+- 3D: only the game's helpers from js/00-core.js (box, cyl, sph, cone, rbox, toon, mat, the OL ink outline, bake). Toon colours from the existing beach/tennis palette. No new materials systems, no textures, no shaders, no post effects.
+- UI: the existing panel and HUD classes (openPanel with class="who"/"line"/"row"/"note", buttons "btn mint"/"btn white", the #tnHud and #fbHud pattern). No new CSS look: new rules must reuse the existing variables, fonts, radii and shadows. Short kid-friendly text with an emoji, like Coach Sunny's lines.
+- Feedback: existing SFX.* sounds, toast(), floatText(); coins like the tennis code does now (S.coins += , SFX.coin(), change()).
+- Saves: new data only under S.tennis; old saves without it must load.
+- Nothing extra nobody asked for (no new menus, shops, settings screens).
