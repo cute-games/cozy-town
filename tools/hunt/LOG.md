@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 03:5x Vilnius
+- Codex: round 64 done (2 small finds, both re-checks pass); round 65 sent (School and playground, Pet Shop and dog course, Apartments, Market Street winter night).
+- Fixed (stamp 2026120712): reloading while seated on the bus now shows the fare back in the Bank too; Bank amounts easier to read in dark mode.
+- Triangles saved: none this pass (kit running).
+- Open: room plan shows ground floor only; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
 ## Tue 8 Dec, 02:4x Vilnius
 - Codex: round 63 done (2 small finds, both re-checks pass); round 64 sent (beach and bus, Toy Store and Salon, Fire Station and Pizzeria, Christmas square).
 - Fixed (stamp 2026120711): selling the last thing in My stuff no longer jumps to the empty back cover. Main's magazine round 7 merged in (it also fixes the quiz label on phone).

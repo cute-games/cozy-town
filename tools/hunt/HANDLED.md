@@ -724,3 +724,12 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r63 VERIFY (r62 C01 bar buttons, C02 Bank "New colour") | all pass, both floors, 3 screens | - | closed |
 | Mafia (2 games, 18/18 body taps) | no new finds | - | main chat |
 | Lag | no new top cost | - | no cut this pass (kit running) |
+
+## Round 64 (handled 8 Dec ~03:5x Vilnius, stamp 2026120712)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r64 C01 reload while seated on the bus: wallet gets the fare back, the Bank list keeps only the debit | yes: `saveJSON` lends the fare back to `S.coins` but not to `S.bank` | 1 | FIXED (`saveJSON` adds the +fare row to the saved Bank list, same label as the debit) |
+| r64 B01 dark-mode Bank debit hard to read (2.2:1) | yes: `.uibk .out` (and `.in`) one colour for both themes | 1 | FIXED (dark: in #5fe39a, out #ff8aa0, like `.uistw`) |
+| r64 VERIFY (r63 C01 last My stuff sale, r63 B01 quiz label) | all pass | - | closed |
+| Mafia (2 games, 20/20 body taps) | no new finds | - | main chat |
+| Lag | top: Christmas square views 300-414k (city batches) | - | no cut this pass (kit running) |

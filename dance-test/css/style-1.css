@@ -3223,6 +3223,7 @@ body:has(#card .uiph.uimap) #left{visibility:visible}
 
 #card .uiph .uist{background:#1f9d55!important}#card .uiph .uist.sick{background:#d93654!important}#card .uiph .uistw{color:#178048}#card .uiph .uistw.sick{color:#c22a48}
 :root[data-theme="dark"] #card .uiph .uistw{color:#5fe39a}:root[data-theme="dark"] #card .uiph .uistw.sick{color:#ff8aa0}
+:root[data-theme="dark"] #card .uiph .uibk .in{color:#5fe39a}:root[data-theme="dark"] #card .uiph .uibk .out{color:#ff8aa0}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #card .uiph .uibk .in{color:#5fe39a}:root:not([data-theme="light"]) #card .uiph .uibk .out{color:#ff8aa0}}   /* (hunt 64, B01) Bank in and out readable in dark mode */
 #card .uiph .uipetr .uichip:not(.on){background:#f6c3cf;color:#8f1630}#card .uiph .uipetr .uichip.on{background:#b6ebd0;color:#145c3a}
 #card .uiph.uimap .place[aria-pressed="true"],#card .uiph.uimap .place.on{box-shadow:inset 0 0 0 2px #7a4fd6!important;background:rgba(122,79,214,.18)!important;color:var(--uiT)!important}
 /* a real object (round 18): a soft shadow under the phone and a short rise when it opens */
