@@ -1308,12 +1308,26 @@ function stairEnd(G,xe,s,y,yt,zc,zd,wm,own,door){const Dp=1.6,Wl=zd+1.0,Hl=2.6,x
   box(g,.1,Hl,Wl+.2,null,xe+s*(Dp+.05),y,zc,{mat:wm,ol:false});
   const ww=Math.min(1.0,Wl-.7);box(g,.04,1.06,ww+.16,'#ffffff',xe+s*(Dp-.02),y+1.07,zc,{ol:false});box(g,.04,.9,ww,'#bde9ff',xe+s*(Dp-.05),y+1.15,zc,{ol:false});if(own){bake(g,false);g.userData.keep=1;}}
 const CEILS=[],HOMEISH=id=>/^(home|apt\d|client|visit)$/.test(id);
+/* 🪟 the windows of a room by wall, in each wall's own across-coordinate u (its inner face seen from the room, left to right): b back (-z), f front (+z), l west (-x), r east (+x) */
+function winHoles(wins,W,D){const o={b:[],f:[],l:[],r:[]};for(const w of wins){const k=((Math.round(w.ry/(Math.PI/2))%4)+4)%4;if(k===0)o.b.push(w.x);else if(k===2)o.f.push(-w.x);else if(k===1)o.l.push(-w.z);else o.r.push(w.z);}return o;}
+/* a wall's inner face (len wide, H high) with a window hole at each u (WIN_HOLE, the window's y 1.0), the holes' four sides t deep, and gap: a doorway notch (half width) in its middle up to 2.6 m.
+   Placed at (x, z) turned ry so its face looks into the room. The same wall material, so the room still bakes to the same pieces */
+function wallHoled(g,m,len,H,t,us,gap,x,z,ry){const G=new THREE.Group();G.position.set(x,0,z);G.rotation.y=ry;g.add(G);const a=len/2,sh=new THREE.Shape();
+  sh.moveTo(-a,0);if(gap){sh.lineTo(-gap,0);sh.lineTo(-gap,2.6);sh.lineTo(gap,2.6);sh.lineTo(gap,0);}sh.lineTo(a,0);sh.lineTo(a,H);sh.lineTo(-a,H);sh.lineTo(-a,0);
+  const y0=1+WIN_HOLE.y0,y1=1+WIN_HOLE.y1,hw=WIN_HOLE.x,side=(w,h,px,py,rx,rY)=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);q.position.set(px,py,-t/2);q.rotation.set(rx,rY,0);G.add(q);};
+  for(const u of us){const h=new THREE.Path();h.moveTo(u-hw,y0);h.lineTo(u-hw,y1);h.lineTo(u+hw,y1);h.lineTo(u+hw,y0);h.lineTo(u-hw,y0);sh.holes.push(h);
+    side(2*hw,t,u,y0,-Math.PI/2,0);side(2*hw,t,u,y1,Math.PI/2,0);side(t,y1-y0,u-hw,(y0+y1)/2,0,Math.PI/2);side(t,y1-y0,u+hw,(y0+y1)/2,0,-Math.PI/2);}
+  if(gap){side(2*gap,t,0,2.6,Math.PI/2,0);side(t,2.6,-gap,1.3,0,Math.PI/2);side(t,2.6,gap,1.3,0,-Math.PI/2);}
+  G.add(new THREE.Mesh(new THREE.ShapeGeometry(sh),m));}
 function shell(L,g,W,D,H,wallMat,floorMat,ceil,into,gap){const T=into||L.g;
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),floorMat);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;fl.userData.keep=1;T.add(fl);
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(W+.4,D+.4),new THREE.MeshBasicMaterial({color:ceil}));ce.rotation.x=Math.PI/2;ce.position.y=H;ce.userData.keep=1;T.add(ce);ce.userData.c0=ce.material.color.clone();CEILS.push(ce);   /* 💡 (26 Nov) CEILS: lampTick darkens ceilings at night in homes */   /* (20 cm into the walls all round: edge to edge with the walls' faces, the seam showed a dotted line of gaps; run 4, stage 3) */
   /* gap: a doorway (half its width) in the middle of the west wall, to the big house's stairs */
-  const t=.3,ws=gap?D/2-gap:D,wz=gap?[-(gap+ws/2),gap+ws/2]:[0];box(g,W+2*t,H,t,null,0,0,-D/2-t/2,{mat:wallMat,ol:false});box(g,W+2*t,H,t,null,0,0,D/2+t/2,{mat:wallMat,ol:false});
-  for(const z of wz)box(g,t,H,ws,null,-W/2-t/2,0,z,{mat:wallMat,ol:false});if(gap)box(g,t,H-2.6,2*gap,null,-W/2-t/2,2.6,0,{mat:wallMat,ol:false});box(g,t,H,D,null,W/2+t/2,0,0,{mat:wallMat,ol:false});
+  const t=.3,ws=gap?D/2-gap:D,wz=gap?[-(gap+ws/2),gap+ws/2]:[0],WH=L.wins?winHoles(L.wins,W,D):null;   /* 🪟 (home polish, sills) a wall with windows is its inner face with holes and the holes' sides (wallHoled) */
+  if(WH&&WH.b.length)wallHoled(g,wallMat,W,H,t,WH.b,0,0,-D/2,0);else box(g,W+2*t,H,t,null,0,0,-D/2-t/2,{mat:wallMat,ol:false});
+  if(WH&&WH.f.length)wallHoled(g,wallMat,W,H,t,WH.f,0,0,D/2,Math.PI);else box(g,W+2*t,H,t,null,0,0,D/2+t/2,{mat:wallMat,ol:false});
+  if(WH&&WH.l.length)wallHoled(g,wallMat,D,H,t,WH.l,gap,-W/2,0,Math.PI/2);else{for(const z of wz)box(g,t,H,ws,null,-W/2-t/2,0,z,{mat:wallMat,ol:false});if(gap)box(g,t,H-2.6,2*gap,null,-W/2-t/2,2.6,0,{mat:wallMat,ol:false});}
+  if(WH&&WH.r.length)wallHoled(g,wallMat,D,H,t,WH.r,0,W/2,0,-Math.PI/2);else box(g,t,H,D,null,W/2+t/2,0,0,{mat:wallMat,ol:false});
   const bb='#ffffff',sk=(z,gx)=>{let x0=-W/2;for(const x of [...(gx||[]),W/2+.75].sort((a,b)=>a-b)){const x1=Math.min(x-.75,W/2);if(x1-x0>.01)box(g,x1-x0,.14,.06,bb,(x0+x1)/2,0,z,{ol:.02});x0=x+.75;}};
   sk(-D/2+.03,L.doors&&L.doors.back);sk(D/2-.03,L.doors&&L.doors.front);   /* 🚪 (home polish, round 2) the skirting stops at a door frame (L.doors: the doors' x on each wall), so the frame's ink edge runs clean to the floor */for(const z of wz)box(g,.06,.14,ws,bb,-W/2+.03,0,z,{ol:.02});box(g,.06,.14,D,bb,W/2-.03,0,0,{ol:.02});
   if(!HOMEISH(L.id)){cyl(g,.035,.035,.2,'#b9a6cf',0,H-.2,0,{seg:6,ol:false});cyl(g,.2,.42,.2,'#ffc6d9',0,H-.4,0,{seg:16,ol:false});cyl(g,.44,.44,.04,'#e48aab',0,H-.42,0,{seg:16,ol:false});sph(g,.16,null,0,H-.42,0,{mat:GLOW,ol:false,ws:12,hs:8});}   /* 💡 (26 Nov, owner: "delete the default ceiling lamp, it should be an option to buy") homes get none: the Ceiling lamp is in the furniture shop */   /* a pink lamp shade with a darker rim on a short stem (no dark outline: from below, near the door, it showed as black wedges; run 4, stage 3: white on the cream ceiling it read as a faint smudge) */
@@ -1356,14 +1370,15 @@ function stairsIn(g,up,W,H,wm,both){const n=12,sd=4.2/n,sr=H/n,x0=-W/2,t=.3,a=Ma
 /* every floor of a house (yours or a friend's): its own group, baked on its own, with its doors (floor 0), windows and stairs; flag = the inter tag ('hdoor' / 'vdoor') */
 function houseFloors(L,n,W,D,H,wm,fm,wide,flag){const hw=W/2,hd=D/2,gx=wide?6.6:4.4,fls=[];L.ceiling=H;
   for(let k=0;k<n;k++){const g=new THREE.Group(),sh=new THREE.Group();g.add(sh);g.position.set(0,0,UPZ*k);const F={k,g,sh,grid:null};fls.push(F);PANE_LV=k;
-    F.ceiling=shell({ox:L.ox,oz:L.oz+UPZ*k,cols:L.cols,id:L.id,doors:k===0?{front:[0],back:[gx]}:null},sh,W,D,H,wm,fm,'#f7eef2',g,n>1?UPG:0);
-    if(k===0){doorAt(sh,0,hd-.02,Math.PI,'#5fd4b0',false,true);doorAt(sh,gx,-hd+.02,0,'#5fd4b0',false,true);
-      for(const x of wide?[-6.5,-3,1.5]:[-3,1.5])windowIn(sh,x,1.0,-hd+.02,0);
-      for(const z of wide?[-3.2,2.6]:[0])windowIn(sh,hw-.02,1.0,z,-Math.PI/2,'#7fdcb5');for(const z of wide?[-3.2,2.6]:(n>1?[-3,3]:[0]))windowIn(sh,-hw+.02,1.0,z,Math.PI/2,'#7fdcb5');   /* 🪟 with stairs no west window at z 0 (run 4, item 25) */
-      if(n>1)for(const x of(wide?[-5,5]:[-2.7,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);}
+    const wl=[],wb=(xs,z,ry,c)=>{for(const x of xs)wl.push([x,1.0,z,ry,c]);},ws=(x,zs,ry,c)=>{for(const z of zs)wl.push([x,1.0,z,ry,c]);};   /* 🪟 this floor's windows, known before the walls are cut for them */
+    if(k===0){wb(wide?[-6.5,-3,1.5]:[-3,1.5],-hd+.02,0);ws(hw-.02,wide?[-3.2,2.6]:[0],-Math.PI/2,'#7fdcb5');ws(-hw+.02,wide?[-3.2,2.6]:(n>1?[-3,3]:[0]),Math.PI/2,'#7fdcb5');   /* 🪟 with stairs no west window at z 0 (run 4, item 25) */
+      if(n>1)wb(wide?[-5,5]:[-2.7,2.7],hd-.02,Math.PI);}
+    else{wb(W>13?[-6,-2,2,6]:[-4.5,-1.5,1.5,4.5],-hd+.02,0);wb(W>13?[-5,0,5]:[-2.7,0,2.7],hd-.02,Math.PI);ws(hw-.02,D>11?[-3.2,2.6]:[0],-Math.PI/2,'#7fdcb5');ws(-hw+.02,D>11?[-3.2,2.6]:[-3,3],Math.PI/2,'#7fdcb5');}   /* (run 4, stage 3: evenly spaced) */
+    F.ceiling=shell({ox:L.ox,oz:L.oz+UPZ*k,cols:L.cols,id:L.id,doors:k===0?{front:[0],back:[gx]}:null,wins:wl.map(([x,,z,ry])=>({x,z,ry}))},sh,W,D,H,wm,fm,'#f7eef2',g,n>1?UPG:0);
+    WREC={rd:SILL_RD,list:[]};for(const w of wl)windowIn(sh,...w);F.sills=WREC.list;WREC=null;
+    if(k===0){doorAt(sh,0,hd-.02,Math.PI,'#5fd4b0',false,true);doorAt(sh,gx,-hd+.02,0,'#5fd4b0',false,true);}
     else{{const RC=[['#ff9ec4','#ffd6e0'],['#7cc8ff','#dff3ff'],['#ffc95c','#fff2c4'],['#7fdcb5','#e2f7e6'],['#b79cff','#ead9ff']][k%5];box(sh,3.6,.008,2.5,RC[0],0,.002,0,{ol:.012});box(sh,3.0,.01,1.9,RC[1],0,.003,0,{ol:false});for(const zz of[-.55,0,.55])box(sh,2.4,.012,.12,RC[0],0,.004,zz,{ol:false});}   /* a striped rug with a border (it read as a big plate); flat under any rug you place (run 4 finish: a placed rug lay half under it) */for(const [bx,bz,bw,bd] of[[0,-hd+.04,W-.1,.07],[0,hd-.04,W-.1,.07],[hw-.04,0,.07,D-.1],[-hw+.04,-(hd+UPG)/2-.05,.07,hd-UPG-.1],[-hw+.04,(hd+UPG)/2+.05,.07,hd-UPG-.1]])box(sh,bw,.14,bd,'#ffffff',bx,0,bz,{ol:false});   /* a starter rug and white skirting on a new floor (run 4, stage 3: it looked bare) */
-      for(const x of(W>13?[-6,-2,2,6]:[-4.5,-1.5,1.5,4.5]))windowIn(sh,x,1.0,-hd+.02,0);   /* (run 4, stage 3: evenly spaced) */for(const x of(W>13?[-5,0,5]:[-2.7,0,2.7]))windowIn(sh,x,1.0,hd-.02,Math.PI);
-      for(const z of(D>11?[-3.2,2.6]:[0]))windowIn(sh,hw-.02,1.0,z,-Math.PI/2,'#7fdcb5');for(const z of(D>11?[-3.2,2.6]:[-3,3]))windowIn(sh,-hw+.02,1.0,z,Math.PI/2,'#7fdcb5');}
+      }
     const both=k<n-1&&k>0;if(k<n-1)stairsIn(sh,1,W,H,wm,both);if(k>0)stairsIn(sh,0,W,H,wm,both);
     if(k===0&&flag==='hdoor')magRack(sh);   /* 📖 UI magazine */
     bake(sh,false);
@@ -1662,8 +1677,8 @@ const visFloors=hm=>clamp(+hm.n||(hm.b&&typeof hm.u==='string'?2:1),1,6);   /* h
 const CLW=3.6,CLD=3.0;let CL_WALL=null,CL_FLOOR=null;
 function buildClientRoom(){const L=makeLoc('client','in',2100,0,[-CLW,-CLD,CLW,CLD]);
   CL_WALL=toon({color:'#fff3ea'});CL_FLOOR=toon({map:floorTex('wood')});CL_FLOOR.map.repeat.set(CLW/2,CLD/2);
-  const sh=new THREE.Group();L.g.add(sh);shell(L,sh,CLW*2,CLD*2,2.9,CL_WALL,CL_FLOOR,'#fffaf3');
-  windowIn(sh,-1.75,1.0,-CLD+.02,0,'#ffc9dc');windowIn(sh,1.75,1.0,-CLD+.02,0,'#ffc9dc');windowIn(sh,CLW-.02,1.0,0,-Math.PI/2,'#ffc9dc');windowIn(sh,-CLW+.02,1.0,0,Math.PI/2,'#ffc9dc');
+  const sh=new THREE.Group();L.g.add(sh);const wl=[[-1.75,1.0,-CLD+.02,0,'#ffc9dc'],[1.75,1.0,-CLD+.02,0,'#ffc9dc'],[CLW-.02,1.0,0,-Math.PI/2,'#ffc9dc'],[-CLW+.02,1.0,0,Math.PI/2,'#ffc9dc']];L.wins=wl.map(([x,,z,ry])=>({x,z,ry}));shell(L,sh,CLW*2,CLD*2,2.9,CL_WALL,CL_FLOOR,'#fffaf3');
+  WREC={rd:SILL_RD,list:[]};for(const w of wl)windowIn(sh,...w);L.sills=WREC.list;WREC=null;   /* 🪟 (home polish, sills) windows set into the walls here too */
   box(sh,1.5,2.5,.12,'#ffffff',0,0,CLD-.02);bake(sh,false);
   /* the doorway is bright (the hall outside), and the door swings open when the client comes in */
   const way=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.24),new THREE.MeshBasicMaterial({color:'#fff3cf'}));way.position.set(0,1.14,CLD-.09);way.rotation.y=Math.PI;L.g.add(way);

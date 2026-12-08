@@ -791,7 +791,7 @@ function posterArt(g){const z=.0105,P=(G,c,x,y,dz)=>{const m=new THREE.Mesh(G,ma
   P(new THREE.CircleGeometry(.07,14),'#ffd45c',.15,1.66,.0005);
   for(const [x,y,r] of[[-.15,1.6,.045],[-.09,1.62,.055],[-.03,1.6,.04]])P(new THREE.CircleGeometry(r,10),'#ffffff',x,y,.0008);}
 /* 🖼️ (home polish, round 2) a wall piece's ink outline is a flat plate on the wall behind it, the shape of all its parts together: one clean closed line
-   (the hulls stood out of the wall and showed stray arcs, gaps and dotted edges). INKP: the plate's ink, seen from both sides */
+   (the hulls stood out of the wall and showed stray arcs, gaps and dotted edges). */
 /* 🛋️ (home polish, round 2) a soft contact shade on the wall behind a piece that stands against it (2 triangles): the piece sits on the wall instead of floating in front */
 let WSHADE=null;
 function wallShade(g,t,x,z,r,W,D){const F=FURN[t];if(!F||F.flat||F.hang||F.ceil)return;const R=kitRect(t,x,z,r),gap=R.r===0?R.z1+D:R.r===2?D-R.z2:R.r===1?R.x1+W:W-R.x2;if(gap>.12)return;
@@ -799,20 +799,23 @@ function wallShade(g,t,x,z,r,W,D){const F=FURN[t];if(!F||F.flat||F.hang||F.ceil)
     c.fillStyle=v;c.fillRect(0,0,64,64);c.globalCompositeOperation='destination-out';for(const [a,b] of[[0,5],[64,59]]){const h=c.createLinearGradient(a,0,b,0);h.addColorStop(0,'rgba(0,0,0,1)');h.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=h;c.fillRect(Math.min(a,b),0,5,64);}
     WSHADE=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false});}
   const h=Math.min(furnH(t),1.6)+.12,m=new THREE.Mesh(new THREE.PlaneGeometry(F.w,h),WSHADE);m.position.set(0,h/2,-F.d/2-gap+.003);m.renderOrder=-1;m.raycast=()=>{};g.add(m);}
-let INKP=null;const inkP=()=>INKP||(INKP=new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide}));
+
 function buildFurn(t,c,ceiling){const g=new THREE.Group();const F=FURN[t];F.b(g,c||(F.cols?F.cols[0]:null),ceiling);
   if(F.hang&&!F.kit){let z0=Infinity;g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh||o.material===OL||o.material.side===THREE.BackSide)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);z0=Math.min(z0,b.min.z);});
     if(isFinite(z0)){const dz=-F.d/2+.004-z0;for(const o of g.children)o.position.z+=dz;}}   /* 🖼️ (home polish, 8 Dec) a wall piece's back sits 4 mm from its wall, not floating a few cm in front of it */
   if(F.kit)g.scale.x=.998;   /* 🍳 (home polish, round 2) kitchen pieces snapped side by side keep a hair's gap: their touching sides flickered as a dotted seam */
-  if(F.hang&&!F.kit){g.updateMatrixWorld(true);for(const o of[...g.children])if(o.isMesh&&o.material===OL){const G=o.geometry.clone().applyMatrix4(o.matrixWorld),q=G.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,-F.d/2+.002);
-    G.computeVertexNormals();o.geometry.dispose();o.geometry=G;o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.material=inkP();}}   /* 🖼️ the outline as a flat plate on the wall */
+  if(F.hang&&!F.kit){g.updateMatrixWorld(true);for(const o of[...g.children])if(o.isMesh&&o.material===OL){const flatG=/Shape|Circle/.test(o.geometry.type),G=o.geometry.clone().applyMatrix4(o.matrixWorld),q=G.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,-F.d/2+.002);
+    if(flatG&&G.index){const ix=G.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t;}}   /* (a flat shape faces the room: turned round so the ink's back side shows it, like a hull's back) */
+    G.computeVertexNormals();o.geometry.dispose();o.geometry=G;o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);}}   /* 🖼️ the outline as a flat plate on the wall (still the ink material, so baked rooms keep their piece count) */
   if(FLOORCOV.has(t)){const b0=g.children.find(o=>o.isMesh&&o.material!==OL),P=b0.geometry.parameters,top=b0.position.y+P.height/2+.001,e=.004,w=F.ol||.02;
     for(const o of[...g.children])if(o.isMesh&&o.material===OL){g.remove(o);o.geometry.dispose();}
     let G;if(P.radiusTop){G=new THREE.CylinderGeometry(P.radiusTop+e,P.radiusTop+w,top,P.radialSegments,1,true);G.translate(0,top/2,0);}
     else{const a=P.width/2,b=P.depth/2,T=[[a+e,b+e],[-a-e,b+e],[-a-e,-b-e],[a+e,-b-e]],B=[[a+w,b+w],[-a-w,b+w],[-a-w,-b-w],[a+w,-b-w]],v=[];
       for(let i=0;i<4;i++){const j=(i+1)%4;v.push(...T[i],top,...B[i],0,...B[j],0,...T[i],top,...B[j],0,...T[j],top);}
       G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(v.map((n,k)=>k%3===1?n:n),3));const q=G.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i);q.setXYZ(i,x,z,y);}G.computeVertexNormals();}
-    const k=new THREE.Mesh(G,inkP());k.position.set(b0.position.x,0,b0.position.z);g.add(k);}   /* 🟣 (home polish, round 2) a rug's ink edge is a low sloped band all round it: no corner stubs, nothing poking up through a rug laid over it */
+    if(G.index)G=G.toNonIndexed();{const q=G.attributes.position,a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();for(let i=0;i<q.count;i+=3){a.fromBufferAttribute(q,i);b.fromBufferAttribute(q,i+1);c.fromBufferAttribute(q,i+2);
+      const n=b.clone().sub(a).cross(c.clone().sub(a)),m=a.clone().add(b).add(c);if(n.x*m.x+n.z*m.z>0){q.setXYZ(i+1,c.x,c.y,c.z);q.setXYZ(i+2,b.x,b.y,b.z);}}G.computeVertexNormals();}   /* each face turned inwards: the ink's back side shows it from outside, like a hull */
+    const k=new THREE.Mesh(G,OL);k.position.set(b0.position.x,0,b0.position.z);g.add(k);}   /* 🟣 (home polish, round 2) a rug's ink edge is a low sloped band all round it: no corner stubs, nothing poking up through a rug laid over it */
   if(F.ceil&&ceiling){const b=new THREE.Box3().setFromObject(g),dy=ceiling-b.max.y;if(Math.abs(dy)>.001)for(const o of g.children)o.position.y+=dy;}   /* (27 Nov: a ceiling lamp hangs from the room's real ceiling: 3.2 m rooms and 3.6 m wide rooms alike, never through it or floating under it) */
   return g;}
 
@@ -1029,7 +1032,19 @@ function buildingIn(g,o){
     const bw=Math.min(w-1,7);box(p,bw,1.0,.16,o.signBg||'#ffffff',0,3.25,.1);
     const sm=signPlane(o.sign,bw-.3,.8,o.signBg||'#ffffff',o.signFg||'#3d2c5e');sm.position.set(0,3.75,.2);p.add(sm);}   /* 2 cm in front of its board (run 4, job 5) */
 }
+/* 🪟 (home polish, sills; owner 8 Dec: "make window sill not extrude away from wall, rather intrude windows itself a bit, so you can place small items on sills")
+   WREC set (homes, friends' homes, the client's room): the window sits WREC.rd deep in a hole in the wall (shell cuts it: WIN_HOLE), the sill is a flat ledge in
+   the recess that does not reach into the room, the curtains hang close to the wall, an ink line runs round the opening; WREC.list gets each window */
+let WREC=null;const WIN_HOLE={x:.76,y0:-.1,y1:1.42},SILL_TOP=-.06,SILL_RD=.26;
 function windowIn(g,x,y,z,ry,cur='#ff9ec4'){const p=new THREE.Group();p.position.set(x,y,z);p.rotation.y=ry;g.add(p);
+  if(WREC){const rd=WREC.rd,zf=-.02,H=WIN_HOLE,hw=H.x,h=H.y1-H.y0,yc=(H.y0+H.y1)/2;WREC.list.push({x,y,z,ry});
+    box(p,2*hw,h,.04,'#ffffff',0,H.y0,zf-rd-.03,{ol:false});paneFor(box(p,1.4,1.3,.03,null,0,0,zf-rd,{mat:PANE,ol:false}),x,y,z,ry);   /* the frame at the back of the recess, the glass */
+    box(p,.06,1.3,.05,'#ffffff',0,0,zf-rd+.02,{ol:false});box(p,1.4,.06,.05,'#ffffff',0,.62,zf-rd+.02,{ol:false});   /* the cross bars */
+    box(p,2*hw,.04,rd,'#ffffff',0,H.y0,zf-rd/2,{ol:false});   /* the sill: a ledge in the recess, its front flush with the wall */
+    {const v=[],q=(x0,y0,x1,y1)=>v.push(x0,y0,0,x1,y1,0,x1,y0,0,x0,y0,0,x0,y1,0,x1,y1,0),t=.025;q(-hw-t,H.y1,hw+t,H.y1+t);q(-hw-t,H.y0-t,hw+t,H.y0);q(-hw-t,H.y0,-hw,H.y1);q(hw,H.y0,hw+t,H.y1);
+      const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(v,3));G.computeVertexNormals();const m=new THREE.Mesh(G,OL);m.position.z=zf+.001;p.add(m);}   /* an ink line round the opening (the ink material, its back towards the room) */
+    for(const s of[-1,1])box(p,.34,1.75,.05,cur,s*.98,-.2,zf+.035,{ol:.015});
+    cyl(p,.025,.025,2.3,'#c98f5e',0,1.5,zf+.06,{rz:Math.PI/2,center:true,seg:6,ol:.012});return p;}
   box(p,1.6,1.5,.08,'#ffffff',0,-.09,0);paneFor(box(p,1.4,1.3,.1,null,0,0,0,{mat:PANE,ol:false}),x,y,z,ry);
   box(p,.06,1.3,.12,'#ffffff',0,0,0,{ol:false});box(p,1.4,.06,.12,'#ffffff',0,.62,0,{ol:false});
   box(p,1.8,.1,.24,'#ffffff',0,-.16,.1,{ol:.02});

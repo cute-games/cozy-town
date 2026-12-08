@@ -1894,7 +1894,7 @@ const TENC=new TextEncoder();function jsonBytes(o){return TENC.encode(JSON.strin
    back wall, |z| > 4.3) looked like an old 18x14 layout, so the visitor drew the old big room around a 12x10 layout and the kitchen stood 2 m from the wall. Now the layout
    says its room size (W, D: half the width and depth); old versions ignore it. Spots are sent to the centimetre (they were rounded to 10 cm) */
 function homeSnap(budget){const h=S.home,r=v=>Math.round(v*100)/100;let used=0;
-  const rows=fl=>{const out=[];for(const it of h.items.filter(it=>(S.bighouse?it.f|0:0)===fl).slice(0,160)){const s=[it.t,it.c||'',r(it.x),r(it.z),it.r|0,it.on?1:0].concat(it.sh?['s'+((S.beach&&S.beach.n)|0)]:[]).join(',');if(budget!=null&&used+s.length+1>budget)break;out.push(s);used+=s.length+1;}return out.join(';');};
+  const rows=fl=>{const out=[];for(const it of h.items.filter(it=>(S.bighouse?it.f|0:0)===fl).slice(0,160)){const s=[it.t,it.c||'',r(it.x),r(it.z),it.r|0,it.on?1:0].concat(it.sh?['s'+((S.beach&&S.beach.n)|0)]:it.s?['']:[]).concat(it.s?['w']:[]).join(',');   /* 🪟 8th field 'w': on the window sill (old versions read 7 and stand it on the floor spot) */if(budget!=null&&used+s.length+1>budget)break;out.push(s);used+=s.length+1;}return out.join(';');};
   const n=homeFloors(),o={b:S.bighouse?1:0,w:h.wall,f:h.floor,W:HOMEW,D:HOMED,n,i:rows(0)};if(S.bighouse)o.u=rows(1);for(let k=2;k<n;k++)o['u'+k]=rows(k);return o;}   /* n, u2…u5: the floors above the second (run 4, item 22; old versions ignore them) */
 function goKnock(peer){if(busWarp('city'))return;const a=MP.peers.get(peer),j=LANE.slotOf.get(peer);if(!a||j==null||!LOC.city.lane){toast('🏠 Their house is not on Friends Lane right now.',2.8);return;}
   const d=LOC.city.lane[j].door;if(DECO.on)decoEnd();if(P.ride)stopRide();if(P.sit)standUp();closePanel();SFX.door();
@@ -1939,12 +1939,12 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
   if(key===L.visItems){for(const [i,g] of L.visLamps)setLamp({g,it:{on:rows[i][0][5]==='1'}});return;}
   L.visItems=key;L.visLamps=[];for(const c of [...L.items.children]){L.items.remove(c);const h=c.userData.halo;if(h){c.remove(h);h.material.dispose();c.userData.pool.material.dispose();}mpFreeAv(c);}
   L.dcols.length=0;L.inter=L.inter.filter(i=>i.vdoor);L.vf=-1;L.danceFurniture=(L.danceFurniture||0)+1;
-  for(const [i,[row,fl]] of rows.entries()){const [t,c,xs,zs,rs,on,sn]=row,shl=t==='shelf'&&/^s\d+$/.test(sn||''),F=FURN[t];if(!F)continue;const x=+xs,z=+zs,r=(+rs||0)&3,ox=L.ox,oz=L.oz+UPZ*fl;
+  for(const [i,[row,fl]] of rows.entries()){const [t,c,xs,zs,rs,on,sn,sw]=row,shl=t==='shelf'&&/^s\d+$/.test(sn||''),F=FURN[t];if(!F)continue;const x=+xs,z=+zs,r=(+rs||0)&3,ox=L.ox,oz=L.oz+UPZ*fl;
     if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>L.W||Math.abs(z)>L.D)continue;
-    const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling),[hx,hz]=hangFlush(t,x,z,r,L.W,L.D,.05);g.position.set(ox+hx,coverY(rows.map(q=>q[0][0]),i),oz+hz);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}});wallShade(g,t,x,z,r,L.W,L.D);g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
+    const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling),sp=sw==='w'&&sillFit(t)?sillSpot(L,fl,t,x,z):null,[hx,hz]=sp?[sp.x,sp.z]:hangFlush(t,x,z,r,L.W,L.D,.05);g.position.set(ox+hx,sp?sp.y:coverY(rows.map(q=>q[0][0]),i),oz+hz);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}});if(!sp)wallShade(g,t,x,z,r,L.W,L.D);g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
     if(shl)shelfShow(g,+sn.slice(1));   /* 🐚 their shells, not yours */
     if(F.use==='lamp'){L.visLamps.push([i,g]);setLamp({g,it:{on:on==='1'}});}
-    const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat)L.dcols.push(rect);
+    const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat&&!sp)L.dcols.push(rect);
     if(F.use==='sit'){const yaw=r*Math.PI/2+Math.PI,seat=[t,fl,x,z,r];L.inter.push({x:ox+x,z:oz+z,r:1.7,rect,icon:'🪑',label:'Sit down',
       act:()=>{const tk=homeSeatBy(ox+x-VOX+LOC.home.ox,oz+z,false);if(tk){SFX.no();toast('🪑 Taken by '+dnNm(tk)+'!',2.4);return;}P.sit={x:ox+x,z:oz+z,yaw,visitSeat:seat};P.x=P.sit.x;P.z=P.sit.z;P.yaw=yaw;P.pitch=-.12;SFX.pop();toast('Comfy! Move to stand up.');}});}}
   const seat=CUR===L&&P.sit?.visitSeat;if(seat&&!L.items.children.some(g=>{const r=g.userData.row;return r&&r.t===seat[0]&&r.fl===seat[1]&&r.x===seat[2]&&r.z===seat[3]&&r.r===seat[4];}))standUp();}
@@ -2192,10 +2192,10 @@ function wish(){if(S.coins<1){SFX.no();toast('You need 1 🪙 to make a wish.');
 /* ---- home furniture ---- */
 function fpRect(t,x,z,r){const F=FURN[t],sw=(r%2)?F.d:F.w,sd=(r%2)?F.w:F.d;return{x1:x-sw/2,x2:x+sw/2,z1:z-sd/2,z2:z+sd/2};}
 function addHomeItem(it){
-  const L=LOC.home,F=FURN[furnOf(it)],up=clamp(it.f|0,0,(L.fls?L.fls.length:1)-1),ox=L.ox,oz=L.oz+UPZ*up;const g=buildFurn(furnOf(it),it.c,L.ceiling),[hx,hz]=hangFlush(furnOf(it),it.x,it.z,it.r,HOMEW,HOMED,.05);g.position.set(ox+hx,coverY(S.home.items.map(furnOf),S.home.items.indexOf(it)),oz+hz);g.rotation.y=it.r*Math.PI/2;
-  g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}});wallShade(g,furnOf(it),it.x,it.z,it.r,HOMEW,HOMED);g.userData.u=it.u;g.userData.fl=up;   /* 🖼️ (home polish) a piece flat on a wall casts no shadow: the room's light grazes the wall and stretched it into a long smear */L.items.add(g);L.vf=-1;
+  const L=LOC.home,F=FURN[furnOf(it)],up=clamp(it.f|0,0,(L.fls?L.fls.length:1)-1),ox=L.ox,oz=L.oz+UPZ*up;const g=buildFurn(furnOf(it),it.c,L.ceiling),sp=it.s?sillSpot(L,up,furnOf(it),it.x,it.z):null,[hx,hz]=sp?[sp.x,sp.z]:hangFlush(furnOf(it),it.x,it.z,it.r,HOMEW,HOMED,.05);g.position.set(ox+hx,sp?sp.y:coverY(S.home.items.map(furnOf),S.home.items.indexOf(it)),oz+hz);g.rotation.y=it.r*Math.PI/2;
+  g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}});if(!sp)wallShade(g,furnOf(it),it.x,it.z,it.r,HOMEW,HOMED);g.userData.u=it.u;g.userData.fl=up;   /* 🖼️ (home polish) a piece flat on a wall casts no shadow: the room's light grazes the wall and stretched it into a long smear */L.items.add(g);L.vf=-1;
   const rec={it,g,col:null,inter:null};
-  if(!F.flat&&!F.hang){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};L.dcols.push(rec.col);}
+  if(!F.flat&&!F.hang&&!sp){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};L.dcols.push(rec.col);}
   if(F.use){const fx=Math.sin(it.r*Math.PI/2),fz=Math.cos(it.r*Math.PI/2),reach=Math.max(F.w,F.d)/2+1.1;
     const R2=fpRect(it.t,it.x,it.z,it.r);rec.inter={x:ox+it.x,z:oz+it.z,r:1.7,rect:{x1:ox+R2.x1,z1:oz+R2.z1,x2:ox+R2.x2,z2:oz+R2.z2},obj:g,icon:{sleep:'😴',sit:'🪑',tv:'📺',lamp:'💡',piano:'🎹',fridge:'🧊',bath:'🛁',cook:'🍳',dress:'👗',shells:'🐚',bowl:'🥣',tank:'🐍'}[F.use],
       label:()=>({tank:'Glass tank',sleep:'Sleep',sit:'Sit down',tv:rec.on?'Turn off the TV':'Watch TV',lamp:it.on?'Turn off the lamp':'Turn on the lamp',piano:'Play the piano',fridge:'Grab a snack',bath:'Take a bubble bath',cook:'Cook something',dress:'Change your look',shells:'Look at your shells',bowl:S.yard&&S.yard.bw>0?'The bowl is full':'Fill the bowl'}[F.use]),
@@ -2788,6 +2788,20 @@ function kitSnap(it,x,z,r,X){const t=furnOf(it),F=FURN[t];if(!F||!F.kit)return{x
   nx=clamp(nx,-W+me.sw+.001,W-me.sw-.001);nz=clamp(nz,-D+me.sd+.001,D-me.sd-.001);
   return{x:Math.round(nx*1000)/1000,z:Math.round(nz*1000)/1000,snap};}
 /* a hanging piece must have a wall at its back */
+/* 🪟 (home polish, sills; owner 8 Dec: "so maybe it would be nice you can place small items on sills") a small piece (footprint 0.4 x 0.4 m or less, or a 0.6 x 0.3 m window box,
+   at most 1 m tall, not a floor, wall, ceiling or kitchen piece, nothing you sit or sleep on) can stand on a window sill at home. Saved as it.s:1 with x, z = the floor spot just in front of that
+   sill and r facing the room, so an older version (which does not know s) simply stands it on the floor there: nothing lost, nothing breaks. Friends get it as
+   the 8th field 'w' of the house row (old versions read 7). sillSpot finds the sill again from that floor spot; no sill there (it moved): the floor spot */
+const sillFit=t=>{const F=FURN[t];return !!F&&!F.flat&&!F.hang&&!F.ceil&&!F.kit&&(Math.max(F.w,F.d)<=.4||F.w<=.6&&F.d<=.3)&&furnH(t)<=1&&!['sit','sleep','bath','tv','piano','cook'].includes(F.use);};
+function sillGeo(w){const n=[Math.sin(w.ry),Math.cos(w.ry)],u=[Math.cos(w.ry),-Math.sin(w.ry)],f=[w.x-.02*n[0],w.z-.02*n[1]];return{n,u,f,r:((Math.round(w.ry/(Math.PI/2))%4)+4)%4};}
+const sillsAt=(L,fl)=>(L&&(L.fls&&L.fls.length?(L.fls[fl|0]||{}).sills:L.sills))||[];
+function sillSpot(L,fl,t,x,z){const F=FURN[t];if(!F)return null;for(const w of sillsAt(L,fl)){const G=sillGeo(w),dx=x-G.f[0],dz=z-G.f[1],a=dx*G.u[0]+dz*G.u[1],b=dx*G.n[0]+dz*G.n[1];
+    if(Math.abs(a)<=.8&&b>=0&&b<=.6){const A=clamp(a,-(WIN_HOLE.x-F.w/2-.01),WIN_HOLE.x-F.w/2-.01),c=F.d<=SILL_RD-.02?-SILL_RD/2:-SILL_RD+.01+F.d/2;   /* in the middle of the ledge, or as far back as the glass lets it */return{x:G.f[0]+G.u[0]*A+G.n[0]*c,z:G.f[1]+G.u[1]*A+G.n[1]*c,y:1+SILL_TOP+.02,r:G.r};}}return null;}
+function sillAim(L,fl,t){const F=FURN[t],y=1+SILL_TOP+.02,dy=RAY.ray.direction.y;if(!F||Math.abs(dy)<1e-4)return null;const k=(y-RAY.ray.origin.y)/dy;if(k<=0||k>5)return null;
+  const qx=RAY.ray.origin.x+RAY.ray.direction.x*k-L.ox,qz=RAY.ray.origin.z+RAY.ray.direction.z*k-L.oz;
+  for(const w of sillsAt(L,fl)){const G=sillGeo(w),dx=qx-G.f[0],dz=qz-G.f[1],a=dx*G.u[0]+dz*G.u[1],b=dx*G.n[0]+dz*G.n[1];
+    if(Math.abs(a)<=WIN_HOLE.x+.05&&b>=-SILL_RD-.05&&b<=.3){const A=clamp(a,-(WIN_HOLE.x-F.w/2-.01),WIN_HOLE.x-F.w/2-.01),o=F.d/2+.06;
+      return{fx:Math.round((G.f[0]+G.u[0]*A+G.n[0]*o)*1000)/1000,fz:Math.round((G.f[1]+G.u[1]*A+G.n[1]*o)*1000)/1000,r:G.r};}}return null;}
 /* 🖼️ (home polish, 8 Dec) a wall piece (poster, frame, clock, mirror…) near its wall goes flat against it: placing puts it there, and pieces saved 2 cm off the wall are drawn there */
 function hangFlush(t,x,z,r,W,D,near){const F=FURN[t];if(!F||!F.hang||F.kit)return[x,z];const R=kitRect(t,x,z,r);
   if(R.r===0&&R.z1-(-D)<near)z=-D+R.sd+.001;else if(R.r===2&&D-R.z2<near)z=D-R.sd-.001;else if(R.r===1&&R.x1-(-W)<near)x=-W+R.sw+.001;else if(R.r===3&&W-R.x2<near)x=W-R.sw-.001;return[x,z];}
@@ -2831,12 +2845,16 @@ function decoUpdate(){
     if(hx===undefined){hx=P.x-Math.sin(P.yaw)*2.4;hz=P.z-Math.cos(P.yaw)*2.4;}
     let x=Math.round((hx-L.ox)*4)/4,z=Math.round((hz-L.oz)*4)/4;const sw=(DECO.r%2?F.d:F.w)/2,sd=(DECO.r%2?F.w:F.d)/2;
     x=clamp(x,-W+sw+.02,W-sw-.02);z=clamp(z,-D+sd+.02,D-sd-.02);let snap=false;if(F.kit){const q=kitSnap(it,x,z,DECO.r,X);x=q.x;z=q.z;snap=q.snap;}else if(F.hang)[x,z]=hangFlush(it.t,x,z,DECO.r,W,D,KIT_SNAP);DECO.x=x;DECO.z=z;   /* 🍳 kitchen pieces snap edge to edge and flush to the wall */
+    {const sl=X===HOMEX&&sillFit(it.t)?sillAim(L,homeFl(),it.t):null;DECO.s=sl?1:0;   /* 🪟 aimed at a window sill with a small piece: it stands on the sill */
+      if(sl){const sp=sillSpot(L,homeFl(),it.t,sl.fx,sl.fz);DECO.x=sl.fx;DECO.z=sl.fz;DECO.sr=sl.r;DECO.ghost.position.set(L.ox+sp.x,sp.y,L.oz+sp.z);DECO.ghost.rotation.y=sl.r*Math.PI/2;
+        const R=fpRect(it.t,sl.fx,sl.fz,sl.r);let ok=true;for(const o of X.list()){if(!o.s||(X.on&&!X.on(o)))continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}
+        if(ok!==DECO.valid||DECO.snap!==true){DECO.valid=ok;DECO.snap=true;DECO.ghost.userData.fp.material.color.set(ok?'#22e07c':'#ff5d6c');renderBar();}return;}}
     DECO.ghost.position.set(L.ox+x,0,L.oz+z);DECO.ghost.rotation.y=DECO.r*Math.PI/2;
     const R=fpRect(it.t,x,z,DECO.r);let ok=true;
     if(F.hang&&!kitOnWall(it.t,x,z,DECO.r,W,D))ok=false;   /* a wall cupboard hangs on a wall */
     if(F.hang&&ok)for(const o of X.list()){if(!FURN[o.t].hang||(X.on&&!X.on(o))||furnH(o.t)<furnLo(it.t)+.02||furnLo(o.t)>furnH(it.t)-.02)continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}   /* two wall things can't hang inside each other (one above the other is fine) */
     for(const o of X.list()){const G=FURN[o.t],c=F.ceil?it.t:o.t;if(!(F.ceil&&(!G.flat||G.ceil)||G.ceil&&!F.flat)||(X.on&&!X.on(o))||!(F.ceil&&G.ceil)&&furnH(F.ceil?furnOf(o):it.t)<furnLo(c)+(L.ceiling?L.ceiling-furnH(c):0)-.05)continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}   /* 💡 a ceiling lamp hangs over beds, sofas and tables, not into anything that reaches up to it */
-    if(!F.flat&&!F.hang){for(const o of X.list()){if(FURN[o.t].flat||FURN[o.t].hang||(X.on&&!X.on(o)))continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}
+    if(!F.flat&&!F.hang){for(const o of X.list()){if(FURN[o.t].flat||FURN[o.t].hang||o.s||(X.on&&!X.on(o)))continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}
       const px=P.x-L.ox,pz=P.z-L.oz;if(px>R.x1-.32&&px<R.x2+.32&&pz>R.z1-.32&&pz<R.z2+.32)ok=false;
       if(X.blocked(R))ok=false;}
     if(ok!==DECO.valid||snap!==DECO.snap){DECO.valid=ok;DECO.snap=snap;DECO.ghost.userData.fp.material.color.set(ok?(snap?'#22e07c':'#5fd4b0'):'#ff5d6c');renderBar();}   /* bright green = snapped */
@@ -2875,7 +2893,7 @@ function selMark(it){DECO.sel=it;if(DECO.mark){scene.remove(DECO.mark);DECO.mark
   if(it){const L=DX().L(),R=fpRect(it.t,it.x,it.z,it.r);const m=new THREE.Mesh(new THREE.PlaneGeometry(R.x2-R.x1+.3,R.z2-R.z1+.3),new THREE.MeshBasicMaterial({color:'#ffd45c',transparent:true,opacity:.55,depthWrite:false}));
     m.rotation.x=-Math.PI/2;m.position.set(L.ox+it.x,.035,L.oz+it.z);scene.add(m);DECO.mark=m;}}
 function decoTurn(){if(!DECO.placing)return;DECO.r=(DECO.r+1)%4;SFX.tap();}
-function decoPlace(){if(!DECO.placing||!DECO.valid)return;const X=DX(),it=DECO.placing;it.x=DECO.x;it.z=DECO.z;it.r=DECO.r;delete it._from;delete it.mv;if(X.put)X.put(it);X.list().push(it);X.add(it);
+function decoPlace(){if(!DECO.placing||!DECO.valid)return;const X=DX(),it=DECO.placing;it.x=DECO.x;it.z=DECO.z;it.r=DECO.s?DECO.sr:DECO.r;if(DECO.s&&X===HOMEX)it.s=1;else delete it.s;delete it._from;delete it.mv;if(X.put)X.put(it);X.list().push(it);X.add(it);
   decoGhostOff();DECO.placing=null;DECO.valid=false;SFX.pop();
   if(X===HOMEX){doneTask('decor');qEvent('decor');qEvent('place:'+furnOf(it));if(FLOWER_TYPES.includes(it.t)){if(!it.pq){it.pq=1;qEvent('placeflower');addXP('garden',4);}}else addXP('decor',3);}   /* hunt r37 C02: a plant counts (and gives garden XP) the first time it is put in the house, not again on a move */
   else{addXP('decor',2);dcardUpd();jobHud(true);}change();renderBar();}
