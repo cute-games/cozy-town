@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 12:2x Vilnius
+- Skipped the fixing: the main chat still holds the lock (putting the hunt fixes live).
+- Codex: round 68 done (1 small find: the room plan's furniture list cuts off after 10 types; claw "Play again" note still open); round 69 sent (Flower Shop and Corner, Cozy Park and Duck Pond, the club, Market Street by day).
+- Fixed: nothing this pass. Triangles saved: none.
+- Open: room plan list; claw last-coin note; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
 ## Tue 8 Dec, 11:2x Vilnius
 - Skipped the fixing: the main chat holds the lock (putting the hunt fixes live).
 - Codex: round 67 done (1 small find: claw "Play again" greys out with no reason after a win on your last coins; all re-checks pass, no new lag); round 68 sent (farm and stables, Vet, Salon and dance floor, own house).
