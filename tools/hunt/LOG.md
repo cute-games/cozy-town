@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 18:5x Vilnius
+- Codex: round 74 done (2 real problems, Mafia fine); round 75 sent (Zoo, toy train and Castle hill, Mall arcade and Toy Store, club dance floor).
+- Fixed (stamp 2026120806): Escape on a paid photo no longer lets the same photo pay twice; on a sideways iPhone, tapping Photos or Rosie in Messages opens that chat.
+- Triangles saved: none (kit running). Quick kit: same fails as main (weather line N10 fails on main too today); split check PASS.
+- Open: shop button colours (your call); leaving a Pet Show on stage (your call); camp tent name badges overlap; room plan list (main chat). Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
 ## Tue 8 Dec, 17:4x Vilnius
 - Codex: round 73 done (2 finds, Mafia fine); round 74 sent (Market Street and Bank, Cozy Park and Duck Pond at dusk, camp at night, photographer job).
 - Fixed (stamp 2026120805): a friend no longer gets stuck inside a wardrobe the host puts where they stand; moving a lamp and cancelling no longer leaks memory.
