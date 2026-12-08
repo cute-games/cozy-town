@@ -1501,7 +1501,10 @@ function tfFrame(dt){
     const side=TF.side?1:-1;
     const u=tnU(P.x);
     if(!end&&(u*side<0||u*side>12.5||Math.abs(tnV(P.z))>5.4)){tfLeave();return false;}
-    const hot=tnReach(),incoming=!end&&m.to===TF.side;
+    const incoming=!end&&m.to===TF.side;
+    if(incoming&&age>=0&&age<TF_CONTACT&&!UI.open&&!fading&&!CUT&&!AW.on&&!NET.lost&&!tnMoveInput())
+      tnSlide(m.z,dt);
+    const hot=tnReach();
     tnCue(hot?(TOUCHY?'🎾 Tap now!':'🎾 Hit now! (E)'):
       incoming?(age<TF_CONTACT+TF_WINDOW?'🎾 Get ready':'🎾 Next point'):'🎾 Watch the return');
     if(hot!==TN.hot){TN.hot=hot;$('act').classList.toggle('hot',hot);}
@@ -1558,6 +1561,14 @@ function tnSwingPose(dt){
   if(TN.sw>0){TN.sw-=dt;if(TN.sw<=0)TN.fs=.36;TN.s+=(.45-TN.s)*Math.min(1,dt*25);}
   else if(TN.fs>0){TN.fs-=dt;TN.s+=((TN.fs>.22?1:0)-TN.s)*Math.min(1,dt*(TN.fs>.22?30:9));}else TN.s+=(0-TN.s)*Math.min(1,dt*9);
   if(TN.rk){const g=TN.rk,s=TN.s,k=clamp(camera.aspect/1.25,.5,1);g.scale.setScalar(.7+.2*k);g.position.set((.6-.7*s)*k+(1-k)*.3*(1-s),-.66+.12*Math.sin(s*Math.PI)-(1-k)*.24*(1-s),-.9-.1*s);g.rotation.set(-.45*s,.5*s,.1+s);}}
+function tnMoveInput(){
+  const K=IN.keys,J=IN.joy;
+  return (J.id!==null&&Math.hypot(J.x,J.y)>.15)||K.KeyW||K.KeyA||K.KeyS||K.KeyD||K.ArrowUp||K.ArrowDown;
+}
+function tnSlide(lane,dt){
+  const z=tnW(0,lane)[1],e=z-P.z;
+  if(Math.abs(e)>.15)[P.x,P.z]=collideXZ(P.x,P.z+Math.sign(e)*Math.min(Math.abs(e),1.9*dt),.3,CUR,solids());
+}
 function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   const wasWatching=!!TF.display;
   if(tfFrame(dt)){
@@ -1600,8 +1611,9 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   if(UI.open||fading||CUT||TUT||DTUT||AW.on||NET.lost)return;
   const pu=tnU(P.x),pv=tnV(P.z);if(pu<-12.5||pu>.3||Math.abs(pv)>THW+1.3){tnStop('off');return;}
   /* a gentle helper: if you stand still, you slide over to the ball and look at it */
-  const K=IN.keys,inp=(IN.joy.id!==null&&Math.hypot(IN.joy.x,IN.joy.y)>.15)||K.KeyW||K.KeyA||K.KeyS||K.KeyD||K.ArrowUp||K.ArrowDown;
-  if(TN.levelId==='easy'&&TN.st==='toP'&&b&&b.vx<-.5&&!inp){const zp=b.z+b.vz*(P.x-b.x)/b.vx,e=zp-P.z;if(Math.abs(e)>.15)[P.x,P.z]=collideXZ(P.x,P.z+Math.sign(e)*Math.min(Math.abs(e),1.9*dt),.3,CUR,solids());}
+  const K=IN.keys;
+  if(TN.levelId==='easy'&&TN.st==='toP'&&b&&b.vx<-.5&&!tnMoveInput())
+    tnSlide(tnV(b.z+b.vz*(P.x-b.x)/b.vx),dt);
   if((TN.st==='toP'||TN.st==='wait')&&IN.look.id===null&&!K.ArrowLeft&&!K.ArrowRight){const fx=b?b.x:C.x,fz=b?b.z:C.z;if(fx-P.x>3)P.yaw=angLerp(P.yaw,Math.atan2(-(fx-P.x),-(fz-P.z)),Math.min(1,dt*1.6));if(Math.abs(P.pitch+.06)>.35)P.pitch=lerp(P.pitch,-.06,Math.min(1,dt*2));}
   tnBall(dt);
   if(TN.st==='wait'){TN.cx=L.ox+TCX+THL+.7;TN.cz=L.oz+TCZ+clamp(pv*.4,-2,2);TN.t-=dt;if(TN.t<=0){TN.fb=0;tnToYou(C.x-.3,1.0,C.z+.35);}}
