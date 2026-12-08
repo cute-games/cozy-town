@@ -3641,3 +3641,5 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
  .mag .mgQres{grid-template-rows:minmax(0,1.65fr) minmax(0,1fr)}
  .mag .mgQres .mgQc:not(:first-child) .mgPic img{width:60%;height:85%}
 }
+.mag .mgGrid.mgLampFull{grid-template-rows:minmax(0,1fr)}
+.mag .mgGrid.mgLampFull.solo{grid-template-columns:minmax(0,1fr)}
