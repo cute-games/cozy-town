@@ -582,10 +582,10 @@ function magDetail(){
 function openCatalog(tab){if(tab==='mine'||tab==='room'){const m=magPages();const c=m.sec.find(x=>x.id===tab);if(c)CAT.pg=c.p>>1;}else if(CAT.pg==null)CAT.pg=0;
   CAT.tab='buy';CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.qz=[];CAT.qgo=0;HP.pick=houseCol();renderCatalog();}
 const MAG_ART={
-  toc:'<path fill="#c49bf5" d="M2 5q6-2 10 1 4-3 10-1v15q-6-2-10 1-4-3-10-1z"/><path fill="#fff3c9" stroke="none" d="M4 6q4-1 7 1v11q-3-2-7-1zm9 1q3-2 7-1v11q-4-1-7 1z"/><rect x="5.5" y="9" width="4" height="4" rx="1" fill="#ff91b5" stroke="none"/><rect x="14.5" y="10" width="4" height="4" rx="1" fill="#83d8ad" stroke="none"/>',
-  close:'<circle cx="12" cy="12" r="10" fill="#f589aa"/><path fill="#fff5e3" stroke="none" d="M8.2 6.5 12 10.3l3.8-3.8 1.7 1.7-3.8 3.8 3.8 3.8-1.7 1.7-3.8-3.8-3.8 3.8-1.7-1.7 3.8-3.8-3.8-3.8z"/>',
-  prev:'<path fill="#a88ad6" d="m14 4 4 4-5 4 5 4-4 4-9-8z"/>',
-  next:'<path fill="#a88ad6" d="m10 4-4 4 5 4-5 4 4 4 9-8z"/>',
+  toc:'<path fill="#fff1b1" stroke="#674284" stroke-width="2.4" d="M2 5Q7 3 12 6q5-3 10-1v14q-5-1-10 2-5-3-10-2z"/><path fill="#f3a5bb" stroke="none" d="M4 7q3-1 7 1v10q-4-2-7-1z"/><path fill="#91d9bc" stroke="none" d="M13 8q4-2 7-1v10q-3-1-7 1z"/><path fill="#fff3cd" stroke="none" d="M6 9h3v3H6zm9 1h3v3h-3z"/>',
+  close:'<path fill="#c73d71" stroke="none" d="M5 5a2.7 2.7 0 0 1 4 0l3 3 3-3a2.8 2.8 0 0 1 4 4l-3 3 3 3a2.8 2.8 0 0 1-4 4l-3-3-3 3a2.8 2.8 0 0 1-4-4l3-3-3-3a2.7 2.7 0 0 1 0-4z"/>',
+  prev:'<path fill="#8051b5" stroke="none" d="M4 10 11 3a2.7 2.7 0 0 1 4 4l-2 2h7a3 3 0 0 1 0 6h-7l2 2a2.7 2.7 0 0 1-4 4l-7-7a2.8 2.8 0 0 1 0-4z"/>',
+  next:'<path fill="#8051b5" stroke="none" transform="translate(24) scale(-1 1)" d="M4 10 11 3a2.7 2.7 0 0 1 4 4l-2 2h7a3 3 0 0 1 0 6h-7l2 2a2.7 2.7 0 0 1-4 4l-7-7a2.8 2.8 0 0 1 0-4z"/>',
   new:'<path fill="#ffca55" d="m10 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-4-5 6-1z"/><path fill="#fff6cd" stroke="none" d="m9 6 1 4-4 1z"/><circle cx="20" cy="4" r="2" fill="#f697bb"/><circle cx="21" cy="18" r="1.5" fill="#a9dab9"/>',
   quiz:'<path fill="#ff83ab" d="M12 21 4 14C-2 9 4 1 10 5l2 2 2-2c6-4 12 4 6 9z"/><path fill="none" stroke="#fff4e8" d="M5 10q0-3 3-3"/>',
   letters:'<path fill="#ed967a" d="M2 9a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v10H2z"/><path fill="#fff1c1" d="M5 8V3h14v5l-7 6z"/><path fill="#ffb6a3" d="m2 19 8-7 2 2 2-2 8 7z"/><path fill="#eb6d9c" d="m12 13-2-2a1.2 1.2 0 0 1 2-1 1.2 1.2 0 0 1 2 1z"/>',
@@ -595,10 +595,10 @@ const MAG_ART={
   board:'<rect x="2" y="2" width="20" height="20" rx="3" fill="#dcaa79"/><rect x="5" y="5" width="14" height="14" rx="2" fill="#fff4cc"/><path fill="#f3a5bb" d="m5 17 4-6 4 5 3-3 3 4v2H5z"/><circle cx="15" cy="8" r="1.5" fill="#ffc756"/>',
   spot:'<path fill="#ef9b76" d="m13 14 2-2 8 7-3 3z"/><circle cx="9.5" cy="9.5" r="7" fill="#9adcf5"/><path fill="#e7faff" d="M5 9q0-4 5-4v2Q7 7 7 10z"/>',
   mine:'<path fill="#ffb065" d="M2 11h20l-3 10H5z"/><path fill="#ffd48d" d="m2 11 3-3h14l3 3z"/><path fill="#b398eb" d="M5 11V5h6v6z"/><path fill="#90dbb0" d="M12 11V3l3 2 2-2v8z"/><path fill="#ff9ebc" d="M16 11V7h5v4z"/><path fill="#fff0b0" d="M8 15h8v3H8z"/>',
-  buy:'<path fill="#82d8b8" d="M4 7h16l2 14H2z"/><path fill="none" d="M8 9V6a4 4 0 0 1 8 0v3"/><circle cx="13" cy="15" r="3" fill="#ffd46a"/>',
+  buy:'<rect x="7" y="2" width="10" height="10" rx="4" fill="#6c45a0" stroke="none"/><rect x="10" y="4.5" width="4" height="5" rx="2" fill="#fff1c7" stroke="none"/><path fill="#62c9a1" d="M4 8h16l2 13H2z"/><circle cx="13" cy="15" r="3.5" fill="#ffd46a" stroke="none"/>',
   paint:'<path fill="#ffa0bc" d="M4 9h16l-2 12H6z"/><path fill="none" d="M7 9V7a5 5 0 0 1 10 0v2"/><ellipse cx="12" cy="9" rx="8" ry="3" fill="#fff0bd"/><path fill="#ffa0bc" d="M12 10v4q2 2 3-1v-3"/>',
-  match:'<path fill="#ffd674" d="m9 2 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path fill="#c8a9fa" d="m18 11 1 4 4 1-4 1-1 5-2-5-4-1 4-1z"/>',
-  tick:'<circle cx="12" cy="12" r="9" fill="#94dfb0"/><path fill="none" d="m7 12 3 3 6-7"/>'
+  match:'<path fill="#ffbf52" stroke="none" d="M9 0q1 0 2 5 1 2 6 3 2 1 0 2-5 1-6 3-1 5-2 5t-2-5q-1-2-6-3-2-1 0-2 5-1 6-3 1-5 2-5z"/><path fill="#a884df" stroke="none" d="M18 11q1 0 2 4l3 2q2 1-1 2l-2 1q-2 7-4 0l-3-1q-3-1 0-2l3-2q1-4 2-4z"/>',
+  tick:'<circle cx="12" cy="12" r="10" fill="#88d8a8"/><path fill="#285946" stroke="none" d="M5 12q-1-2 1-3 1-1 3 1l2 2 4-5q2-2 4 0 1 1-1 3l-6 7q-1 1-3 0z"/>'
 };
 const magIcon=id=>`<svg class="mgMark mgArt" viewBox="0 0 24 24" aria-hidden="true">${MAG_ART[id]}</svg>`;
 const MAG_PICS={seat:'sofa',table:'table',bed:'bed',store:'shelf',kitchen:'fridge',bath:'bath',lamp:'floorlamp',rug:'rug',plant:'monstera',play:'teddy',decor:'bigvase',pet:'petbed',garden:'parasol',poster:'poster'};

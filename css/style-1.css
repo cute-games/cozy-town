@@ -3628,3 +3628,4 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 }
 .mag{--mg-head:clamp(15px,calc(var(--mh)*.028),18px)}
 .mag .mgPg .mgHd,.mag .mgEndTitle{font-size:var(--mg-head);font-weight:900}
+.mag .mgArr .mgArt{width:26px;height:26px}
