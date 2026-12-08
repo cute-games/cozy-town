@@ -780,7 +780,7 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | Mafia r71 (2 games, 16/16 body taps) | no new finds | - | main chat |
 | Lag r71 | top: Pet Show stage reverse 565k (city batches), Christmas square 367k-423k | - | no cut this pass (kit running) |
 
-## Round 72 (handled 8 Dec ~16:2x Vilnius, stamp 2026120804)
+## Round 72 (handled 8 Dec ~16:4x Vilnius, stamp 2026120804)
 | Find | Real? | Grade | Done |
 |---|---|---|---|
 | r72 B01 Clothes Shop selected tab and Buy: white on #c0509f 4.30:1 | yes, and 9 more shops are lower (`SHOPUI_LOOK`, `.shTb.on`, `.shAct`) | 1 | OPEN -> FIXLIST (owner: all 12 shop colours) |

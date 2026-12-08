@@ -1,6 +1,6 @@
 # Hunt loop log (newest first)
 
-## Tue 8 Dec, 17:0x Vilnius
+## Tue 8 Dec, 16:4x Vilnius
 - Codex: round 72 done (1 small find, Mafia fine, Pet Show fix checked OK); round 73 sent (farm and stables, home garden and magazine, beach and bus, Friends Lane).
 - Fixed (stamp 2026120804): adopting a pet keeps the first name idea after a colour change; Clothes Shop hat pictures free their memory.
 - Triangles saved: none (memory leak freed instead). Quick kit: same 9 fails as main; split check PASS.
