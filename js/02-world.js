@@ -1130,7 +1130,7 @@ function buildCourt(L,st){const X=TCX,Z=TCZ,FX=12.5,FZ=6.5,GX1=X-11.3,GX2=X-8.7;
    const [ix,iz]=tnW(TN_IDLE[0],TN_IDLE[1]);TN.C={p,x:ix,z:iz,path:[],face:0,sw:0};TN.cc={cx:ix,cz:iz,cr:.34};L.dcols.push(TN.cc);
    TN.tk=inter(L,{x:TCX+TN_IDLE[0],z:TCZ+TN_IDLE[1],r:2.6,icon:'🎾',label:'Talk to Coach Sunny',act:coachTalk,obj:p.root,when:()=>!TN.on});}
   /* the ball (with a white seam) and its soft shadow */
-  {const g=new THREE.Group();sph(g,TBR,'#d8f03c',0,0,0,{ws:12,hs:8,ol:.012});const s=new THREE.Mesh(new THREE.TorusGeometry(TBR+.003,.009,4,18),mat('#ffffff'));s.rotation.x=.6;g.add(s);bake(g,false);g.visible=false;L.g.add(g);TN.ball=g;
+  {const g=new THREE.Group();sph(g,TBR,'#d8f03c',0,0,0,{ws:9,hs:6,ol:.012});const s=new THREE.Mesh(new THREE.TorusGeometry(TBR+.003,.009,4,18),mat('#ffffff'));s.rotation.x=.6;g.add(s);bake(g,false);g.visible=false;L.g.add(g);TN.ball=g;
    const sh=new THREE.Mesh(new THREE.CircleGeometry(.13,14),new THREE.MeshBasicMaterial({color:'#2e2347',transparent:true,opacity:.28,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.visible=false;sh.userData.keep=1;L.g.add(sh);TN.sh=sh;}
   tnBuildFx(L);
   TN.tg={icon:'🎾',label:()=>tnReach()?'Hit it now!':'Swing the racket',act:tnSwing};}
@@ -1183,8 +1183,12 @@ function tnHudUpd(){
   if(t&&TN.score&&!TN.friend)t.textContent='You '+TN.score[0]+' – '+TN.score[1]+' Sunny'+(TN.result?' · '+TN.result:'');
 }
 /* your racket and arm in front of you (first person), only while you play */
-function tnRacket(){if(TN.rk){camera.remove(TN.rk);TN.rk.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
-  const g=new THREE.Group(),r=new THREE.Group(),lk=lookToPerson(S.look);g.add(r);racket(r,'#ff7aa8');r.rotation.set(-.35,0,.35);
+function tnRacket(){
+  const lk=lookToPerson(S.look),look=lk.sleeve+'|'+lk.skin;
+  if(TN.rk&&TN.rk.userData.look===look)return TN.rk;
+  if(TN.rk){camera.remove(TN.rk);TN.rk.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+  const g=new THREE.Group(),r=new THREE.Group();
+  g.userData.look=look;g.add(r);racket(r,'#ff7aa8');r.rotation.set(-.35,0,.35);
   box(g,.11,.56,.11,lk.sleeve,.15,-.3,.075,{rz:.59,center:true,ol:.008});box(g,.1,.11,.1,lk.skin,0,-.03,0,{center:true,ol:.008});
   g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});if(camera.parent!==scene)scene.add(camera);camera.add(g);g.visible=false;TN.rk=g;return g;}
 function tnShow(on){tnHud().hidden=!on;$('tnStop').hidden=false;
