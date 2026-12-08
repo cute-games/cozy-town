@@ -1,4 +1,14 @@
-# HANDOFF — read this first (one page; updated 7 Dec 2026)
+# HANDOFF — read this first (one page; updated 8 Dec 2026)
+
+
+## 8 Dec 2026: home polish (branch `claude/home-polish` from main f2fb157, stamp NOT bumped: the merge stage does it; no PR yet, critics first)
+- HUD: `HUD_ART` + `hudSvg` (08-hud): top round buttons, run, jump and the pet action (`svg:'paw'` on pet targets) in the magazine's toon style (`svg.hudArt` = `.mgArt` stroke).
+- Magazine rack `magRack` (02-world, `MAGRACK`): 0.68 x 0.76 m wooden rack, two pockets, COZY cover; the Magazine tap box follows `MAGRACK`.
+- Wall mirror: `FURN.wallmirror` (01-models, 90 coins, Decor, `use:'dress'`), `wallMirror`/`mirLook` (your colours; `buildPlayerBody` calls `mirLook`). Built-in `homeMirror`/`homeMirrorIn` removed.
+  Old saves: `startGame` sets `S.wmir=2` when the save had no `wmir`; `wmirOwed` (03-game) puts one in My stuff at the first `openCatalog`/`decoStart` and sets 1 (lazy on purpose: kit B1 compares the store list length on load). `freshState` has `wmir:1`.
+- Quiz (04-panels): `MAG_QZ` six personality questions, `MAG_QT` answer traits, `MAG_QUIZ_PIECES` piece -> [main, second] trait, `magQuizLine` result line (css `.mgQline`).
+- Phasing: wall pieces sit 4 mm off their wall (`buildFurn` shift, `hangFlush` when placing and drawing, home/visit/client) and cast no shadow; floor coverings `FLOORCOV`: 25 mm thick, pattern +1 mm, ink edge +4 mm, stacked 6 mm apart in laid order (`coverY`).
+- Not done: tall pieces against a window wall still pass through the sill/curtains (needs an owner decision: block those spots or push pieces off the wall). index.html ?v= hashes not re-split.
 
 ## 7 Dec 2026 evening: the glitch hunt goes live (branch `claude/hunt-live-1`, stamp 2026120704, backup `backup-2026-12-07b` = main b086c1f)
 - Merged: `claude/hunt-fixes` 859a613 (PR #97, closed as superseded) into main 56f1302 (#101 UI + #102 no-rename). Conflicts and ports: PR body and `tools/checks/final-check-2026-12-07-hunt-live-1.txt`.
