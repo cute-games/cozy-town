@@ -1,5 +1,10 @@
 # HANDOFF — read this first (one page; updated 9 Dec 2026)
 
+## 9 Dec 2026: hunt fixes go live (PR #110 from `claude/hunt-fixes`, stamp 2026120809, backup `backup-2026-12-09` = main 4194992)
+- Live log: main 4194992 (release 8 Dec, #111) merged into `claude/hunt-fixes` (clashes: `removeHomeItem` in 03-game: main's floor-cover heights + hunt `lampFree`; index stamp/hashes). Hunt rounds 67-77: claw win coins note, claw card overnight, homework key green, Pet Show countdown Leave, shop cards follow the hours, salon friends hidden while styling, guest stepped out of new furniture, lamp Move+Cancel leak, paid photo not paid twice, sideways-iPhone Messages rows, dance practice Escape and Map arrows, photo auto-framing rays only near the shoot (`ptOcc`, r74 A01).
+- Hunt loop paused 8 Dec by the owner; rounds up to 77 handled. Open on `tools/hunt/FIXLIST.md`: owner's calls (Leave on the Pet Show stage, touch Leave in dance practice, 12 shop colours, P17 holiday colliders), r77 B01 friend's pet yard play, r77 A01 School hall lag, tent badges.
+- Checks (`tools/checks/final-check-2026-12-09-hunt-live-3.txt`): quick kit no new fails vs main (main 10: N10 N16 N26 N32 N33 N35 N36 N37 N39 N41; ours the same less N10); P25 PASS x3 (103%, 103%, 97%); babysitter 32/32; home shop 12/12; check_split PASS; deleted vs main: only tools/hunt/LOCK.
+
 ## Status 9 Dec 2026: LIVE = release 8 Dec (stamp 2026120802): home polish + the babysitter job together (branch `claude/release-1208`, backup `backup-2026-12-08e` = main f2fb157)
 - Live log: merged `claude/home-polish` ecb01d3 then `claude/babysitter` 18c04b0 into main f2fb157. Only clash: css/style-1.css (both appended blocks; kept home polish, then BABYSITTER). 07-designer, HUD, 00-core merged by themselves.
 - Port: the babysitter's action icons get the home-polish HUD art (`ACT_ART`: 👶 -> door, 🪩 -> music; were the star fallback). The Bloom room gets the outline fix by itself: it is indoors, `OLK`=1 and `OLR` = its walls (`makeLoc` bounds 5794..5806 x -4.5..4.5, read in the game). Its windows stay flat (`WREC` only for homes).
@@ -265,6 +270,7 @@ pet brain, yard/gear, vet, big pets/`PACKM`/`packBuild`, Pet Show, farm). 3. The
 - Run nothing heavy next to a check (N13/N15/P25 fail on timing alone).
 
 ## Open / not verified (all in `tools/PFU-REPORT.md` 6, 11, 12)
+- Tennis (ChatGPT/Codex) round 2 pushed on claude/tennis-codex (7f08a6e), not reviewed. The owner says review it next week, using tools/tennis/codex-tennis-r2.md and the round-1 review style.
 - Real iPad: P19 (30+ fps, 2 players) and P25 (first load); C1-WK, F3 (after upload), G (real devices, sounds, friends together).
 - Older items stay open: G4-205/222, G4-279, G4-285, run 4's 15 grade-1 marks (`tools/RUN-4-REPORT.md`).
 - Kit v7 changes 27 Nov (in `cozy-check-v7.zip`, old → new): N35 "Notepad switch: off hides it, on brings it back" → "Notepad gone (owner 27 Nov): never shown, no Settings switch, pages kept";
