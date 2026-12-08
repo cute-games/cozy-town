@@ -1324,7 +1324,8 @@ function tfRequest(host){
   closePanel();
   toast(host?'🎾 Joining the match…':'🎾 Waiting for a friend. Ask them to talk to Sunny.',4);
 }
-function tfLeave(){
+function tfLeave(friendLeft=false){
+  if(friendLeft&&TN.friend&&!TF.finish)toast('🎾 Your friend left the match. 👋',3);
   Object.assign(TF,{offer:0,join:'',match:null,hit:null,side:-1,seen:0,ended:0,finish:null,replay:null,bounce:0,display:null});
   if(TN.friend){TN.friend=false;tnStop('gone');}
 }
@@ -1407,8 +1408,9 @@ function tfAdvance(m,now){
   }
 }
 function tfFrame(dt){
-  if(!MP.grp||!MP.me||!tfNear()){
-    if(TF.offer||TF.join||TF.match||TF.replay)tfLeave();
+  if(!TF.finish&&(!MP.grp||!MP.me||!tfNear())){
+    if(TF.offer||TF.join||TF.match||TF.replay)tfLeave(!MP.grp||!MP.me);
+    return false;
   }
   const now=realMs(),watching=tfWatch();
   const replay=TF.replay;
@@ -1435,16 +1437,15 @@ function tfFrame(dt){
     if(m.g===MP.me)tfEnter(1);
     else{tfLeave();toast('🎾 The court is full. You can watch from the sideline.',3);}
   }
-  if(TF.join&&!TF.finish&&!MP.peers.get(TF.join)?.tf?.o)tfLeave();
+  if(TF.join&&!TN.friend&&!MP.peers.get(TF.join)?.tf?.o)tfLeave();
   if(TF.match){
     const other=watching;
     if(other&&(other.m.id<m.id||(other.m.id===m.id&&other.a.peer<MP.me))){tfLeave();return false;}
-    if(!TF.finish&&MP.peers.get(TF.match.g)?.tf?.j!==MP.me){tfLeave();toast('🎾 Your friend left the match.',3);return false;}
+    if(!TF.finish&&MP.peers.get(TF.match.g)?.tf?.j!==MP.me){tfLeave(true);return false;}
     if(m.w<5&&m.e<5)tfAdvance(m,now);
   }
-  if(TN.friend&&(!m||(TF.side===1&&m.g!==MP.me))){
-    if(!TF.ended)toast('🎾 Your friend left the match.',3);
-    tfLeave();return false;
+  if(TN.friend&&TF.side===1&&!TF.finish&&(watching?.a.peer!==TF.join||m?.g!==MP.me)){
+    tfLeave(true);return false;
   }
   if(!m||(!TN.friend&&(!tfNear()||TN.on))){TF.display=null;return false;}
   TF.display=m;
@@ -1479,7 +1480,7 @@ function tfFrame(dt){
   if(TN.friend){
     const side=TF.side?1:-1;
     const u=tnU(P.x);
-    if(u*side<0||u*side>12.5||Math.abs(tnV(P.z))>5.4){tfLeave();return false;}
+    if(!end&&(u*side<0||u*side>12.5||Math.abs(tnV(P.z))>5.4)){tfLeave();return false;}
     const hot=tnReach(),incoming=!end&&m.to===TF.side;
     tnCue(hot?(TOUCHY?'🎾 Tap now!':'🎾 Hit now! (E)'):
       incoming?(age<TF_CONTACT+TF_WINDOW?'🎾 Get ready':'🎾 Next point'):'🎾 Watch the return');
