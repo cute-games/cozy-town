@@ -1097,8 +1097,7 @@ function buildCourt(L,st){const X=TCX,Z=TCZ,FX=12.5,FZ=6.5,GX1=X-11.3,GX2=X-8.7;
   ln(10,.08,X,Z);
   /* the net between two posts */
   for(const s of[-1,1]){cyl(st,.06,.06,1.02,'#3d4a7a',X,0,Z+s*4.65,{seg:8,ol:.015});sph(st,.075,'#3d4a7a',X,1.04,Z+s*4.65,{ws:8,hs:6,ol:.012});colC(L,X,Z+s*4.65,.14);}
-  box(st,.05,.07,9.3,'#ffffff',X,.86,Z,{ol:.01});box(st,.025,.025,9.3,'#7cc8ff',X,.15,Z,{ol:false});
-  box(st,.05,.86,.075,'#fff2dc',X,0,Z,{ol:false});
+  box(st,.05,.07,9.3,'#ffffff',X,.85,Z,{ol:.01});box(st,.05,.85,.07,'#ffffff',X,0,Z,{ol:false});
   {const t=tnTex(32,x=>{x.lineWidth=3;x.strokeRect(0,0,32,32);});t.repeat.set(78,7);
    const n=new THREE.Mesh(new THREE.PlaneGeometry(9.3,.82),new THREE.MeshBasicMaterial({color:'#2e2347',map:t,transparent:true,side:THREE.DoubleSide,depthWrite:false}));n.rotation.y=Math.PI/2;n.position.set(X,.46,Z);n.userData.keep=1;L.g.add(n);}
   col(L,X-.07,Z-4.7,X+.07,Z+4.7);
