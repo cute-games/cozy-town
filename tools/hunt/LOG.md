@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 18:1x Vilnius
+- Codex: round 73 done (2 finds, Mafia fine); round 74 sent (Market Street and Bank, Cozy Park and Duck Pond at dusk, camp at night, photographer job).
+- Fixed (stamp 2026120805): a friend no longer gets stuck inside a wardrobe the host puts where they stand; moving a lamp and cancelling no longer leaks memory.
+- Triangles saved: none (kit running). Quick kit: same 9 fails as main; split check PASS.
+- Open: shop button colours (your call); leaving a Pet Show on stage (your call); room plan list (main chat); two friends at one claw; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
 ## Tue 8 Dec, 16:4x Vilnius
 - Codex: round 72 done (1 small find, Mafia fine, Pet Show fix checked OK); round 73 sent (farm and stables, home garden and magazine, beach and bus, Friends Lane).
 - Fixed (stamp 2026120804): adopting a pet keeps the first name idea after a colour change; Clothes Shop hat pictures free their memory.
