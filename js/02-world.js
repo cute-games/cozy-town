@@ -90,7 +90,7 @@ function treeLo(g,x,y,z,s,c){cyl(g,.15*s,.2*s,2.3*s,'#9b6b4a',x,y,z,{seg:5,ol:fa
 function pineLo(g,x,y,z,s,c){cyl(g,.14*s,.18*s,.8*s,'#9b6b4a',x,y,z,{seg:5,ol:false});cone(g,1.2*s,1.6*s,c,x,y+.7*s,z,{seg:6,ol:false,snow:SNOW_CROWN});cone(g,.92*s,1.4*s,c,x,y+1.55*s,z,{seg:6,ol:false,snow:SNOW_CROWN});cone(g,.62*s,1.2*s,c,x,y+2.35*s,z,{seg:6,ol:false,snow:SNOW_CROWN});}
 const laneFree=(x,z)=>x<-78&&Math.abs(z)<42,beachFree=(x,z)=>x>78&&Math.abs(z)<11;
 /* 🩺 the vet station's spot (stage 4, Map: x 14.2, z -77.2): the town's own bushes, rocks and tree groups are still made there in the same order (so every other one keeps its place), but drawn into VDUMP (never shown) and their walls taken out afterwards */
-const vetSpot=(x,z,m)=>x>8-m&&x<19.5+m&&z>-84-m&&z<-70.5+m,VDUMP=new THREE.Group();
+const vetSpot=(x,z,m)=>x>8-m&&x<19.5+m&&z>-84-m&&z<-70.5+m||x>59.5-m&&x<68.5+m&&z>-65.5-m&&z<-56-m,VDUMP=new THREE.Group();   /* (8 Dec 2026: the Bloom house's lot, x 60-68 z -65 to -58, the same way: its bushes, rocks and trees go to VDUMP, every other one keeps its place) */
 function freeSpot(L,x,z,r){for(const c of L.cols){if(c.cr!==undefined){if(Math.hypot(x-c.cx,z-c.cz)<c.cr+r)return false;}else if(x>c.x1-r&&x<c.x2+r&&z>c.z1-r&&z<c.z2+r)return false;}
   for(const t of L.inter)if(Math.hypot(x-t.x,z-t.z)<7)return false;return true;}
 function buildForest(L,st){const F=new THREE.Group();L.g.add(F);const r=seeded(68),TC=()=>TREE_COLS[(r()*TREE_COLS.length)|0],PC=()=>PINE_COLS[(r()*PINE_COLS.length)|0];
