@@ -2869,12 +2869,25 @@ const PT_RC=new THREE.Raycaster();
 function ptPts(m,h){const r=m.root,v=new THREE.Vector3(),sx=Math.cos(m.face||0),sz=-Math.sin(m.face||0),w2=m.kind==='pet'?.25:.45;
   const pts=[[0,0],[0,h],[-w2,h*.8],[w2,h*.8]].map(([k,dy])=>v.set(r.position.x+sx*k,r.position.y+dy,r.position.z+sz*k).project(camera).clone()),hat=m.party&&m.p.head.children.find(o=>o.visible&&o.userData.keep);if(hat){hat.updateWorldMatrix(true,false);pts.push(hat.localToWorld(v.set(0,.96,0)).project(camera));}return pts;}
 function ptBgIn(B,F){const at=B&&(B.at||(B.g?[B.g[0]-Math.sin(B.face||0)*2,1,B.g[1]-Math.cos(B.face||0)*2]:null));if(!at)return true;const v=new THREE.Vector3(at[0],at[1],at[2]).project(camera);   /* (run 4 finish: a background with no point of its own: 2 m behind where the group stands, 1 m up; only the school sign had one, so the bench was "in" a photo of a blue wall) */return v.z<1&&v.x>F.x1&&v.x<F.x2&&v.y>F.y1&&v.y<F.y2;}   /* the background's middle is inside the frame */
-function ptSolid(o,own){for(let q=o;q;q=q.parent){if(q===own)return false;if(q.visible===false||q.userData.aside)return false;}   /* (run 4 finish: nor a grandma, who steps out of a shoot) */return !o.isSprite&&!!o.material&&!o.material.transparent&&o.material.side!==THREE.BackSide;}   /* a thing the camera cannot see through (not a name tag, glass or an outline) */
+function ptSolid(o,own){o=o.userData.src||o;for(let q=o;q;q=q.parent){if(q===own)return false;if(q.visible===false||q.userData.aside)return false;}   /* (run 4 finish: nor a grandma, who steps out of a shoot) */return !o.isSprite&&!!o.material&&!o.material.transparent&&o.material.side!==THREE.BackSide;}   /* a thing the camera cannot see through (not a name tag, glass or an outline) */
 /* nothing between the camera and anyone's chest or head */
-function ptView(g){const C=camera.position,objs=[CUR.g,...g.map(k=>k.root)];PT_RC.camera=camera;
+/* 📸 the rays test only the town's triangles near the shoot: a town piece of over 3,000 triangles is cut once per place to the triangles inside the box (r74 A01: every ray went
+   through all the town batches' triangles, 109-273 ms per framing). Kept for the next ray while the batch has not moved and the box holds the new one */
+const PT_OCC=new WeakMap(),PT_IV=new THREE.Matrix4(),PT_LB=new THREE.Box3();
+function ptOcc(b){const out=[];CUR.g.traverse(o=>{if(!(o.isMesh||o.isSprite||o.isLine||o.isPoints))return;const G=o.geometry,A=G&&G.attributes&&G.attributes.position;
+    if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||!A||A.isInterleavedBufferAttribute||G.morphAttributes.position||(G.index?G.index.count:A.count)<9000){out.push(o);return;}
+    let c=PT_OCC.get(o);if(!c||c.v!==A.version+'/'+(G.index?G.index.version:0)||!c.b.containsBox(b)||!c.m.equals(o.matrixWorld)){PT_LB.copy(b).applyMatrix4(PT_IV.copy(o.matrixWorld).invert());const p=A.array,I=G.index&&G.index.array,n=I?I.length:A.count,k=[],
+        lo=PT_LB.min.toArray(),hi=PT_LB.max.toArray(),out3=(a,b2,d,j)=>(p[a+j]<lo[j]&&p[b2+j]<lo[j]&&p[d+j]<lo[j])||(p[a+j]>hi[j]&&p[b2+j]>hi[j]&&p[d+j]>hi[j]);
+      for(let t=0;t+2<n;t+=3){const a=(I?I[t]:t)*3,b2=(I?I[t+1]:t+1)*3,d=(I?I[t+2]:t+2)*3;if(out3(a,b2,d,0)||out3(a,b2,d,1)||out3(a,b2,d,2))continue;k.push(p[a],p[a+1],p[a+2],p[b2],p[b2+1],p[b2+2],p[d],p[d+1],p[d+2]);}
+      let q=null;if(k.length){const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(k,3));q=new THREE.Mesh(g2,o.material);q.layers.mask=o.layers.mask;q.matrixAutoUpdate=false;q.matrix.copy(o.matrixWorld);q.matrixWorld.copy(o.matrixWorld);q.userData.src=o;}
+      if(c&&c.p)c.p.geometry.dispose();c={b:b.clone(),m:o.matrixWorld.clone(),v:A.version+'/'+(G.index?G.index.version:0),p:q};PT_OCC.set(o,c);}
+    if(c.p)out.push(c.p);});
+  return out;}
+function ptRays(occ,roots){return PT_RC.intersectObjects(occ,false).concat(PT_RC.intersectObjects(roots,true));}
+function ptView(g,occ){const C=camera.position,objs=g.map(k=>k.root);PT_RC.camera=camera;
   for(const m of g){const h=m.kind==='pet'?.6:1.75*(m.p.b?m.p.b.scale.x:1),r=m.root;
     for(const y of[h*.55,h*.92]){const T=new THREE.Vector3(r.position.x,r.position.y+y,r.position.z),dir=T.clone().sub(C),len=dir.length();dir.normalize();PT_RC.set(C,dir);PT_RC.near=.3;PT_RC.far=Math.max(.4,len-.35);
-      if(PT_RC.intersectObjects(objs,true).some(x=>ptSolid(x.object,r)))return false;}}
+      if(ptRays(occ,objs).some(x=>ptSolid(x.object,r)))return false;}}
   return true;}
 /* everyone inside the frame (a little in from its edges) and big enough */
 function ptFits(F){let minx=1,maxx=-1,miny=1,maxy=-1;for(const m of PHO.group){const h=m.kind==='pet'?.6:1.75*(m.p.b?m.p.b.scale.x:1);
@@ -2885,15 +2898,15 @@ function ptFits(F){let minx=1,maxx=-1,miny=1,maxy=-1;for(const m of PHO.group){c
    with the row cut off). You can still walk and zoom from there */
 function ptCamGo(B){const g=PHO.group;if(!PHO.on||!g.length||!CUR||CUR.id!=='city')return false;const n=g.length,cx=g.reduce((a,m)=>a+m.x,0)/n,cz=g.reduce((a,m)=>a+m.z,0)/n,F=ptFrame(),
     tv=Math.tan(BASEFOV*PHO.zoom*Math.PI/360),aim=Math.atan(tv*(F.y1+.42*(F.y2-F.y1))),keep=[P.x,P.z,P.yaw,P.pitch];camera.fov=BASEFOV*PHO.zoom;camera.updateProjectionMatrix();
-  let fb=null;for(let d=3.4;d<8.05;d+=.3)for(const da of[0,.2,-.2,.4,-.4]){const a=B.face+da,x=cx+Math.sin(a)*d,z=cz+Math.cos(a)*d,q=collideXZ(x,z,.3,CUR);if(Math.hypot(q[0]-x,q[1]-z)>.05)continue;
+  let fb=null,occ=null;for(let d=3.4;d<8.05;d+=.3)for(const da of[0,.2,-.2,.4,-.4]){const a=B.face+da,x=cx+Math.sin(a)*d,z=cz+Math.cos(a)*d,q=collideXZ(x,z,.3,CUR);if(Math.hypot(q[0]-x,q[1]-z)>.05)continue;
     P.x=x;P.z=z;P.yaw=a;P.pitch=clamp(Math.atan2(.95-1.5,d)-aim,-.3,.05);updateCamera(0);camera.updateMatrixWorld();
-    if(ptFits(F)&&ptBgIn(B,F)){if(ptView(g))return true;if(!fb)fb=[P.x,P.z,P.yaw,P.pitch];}}
+    if(ptFits(F)&&ptBgIn(B,F)){if(!occ)occ=ptOcc(new THREE.Box3(new THREE.Vector3(cx-10.5,-1e4,cz-10.5),new THREE.Vector3(cx+10.5,1e4,cz+10.5)));if(ptView(g,occ))return true;if(!fb)fb=[P.x,P.z,P.yaw,P.pitch];}}
   if(fb){[P.x,P.z,P.yaw,P.pitch]=fb;updateCamera(0);camera.updateMatrixWorld();return true;}   /* (run 4 finish: no spot with a clear view: the nearest where everyone fits; the camera stayed where you stood and the feet were out of the frame) */
   [P.x,P.z,P.yaw,P.pitch]=keep;updateCamera(0);camera.updateMatrixWorld();return false;}
-function ptHid(m,h){const r=m.root,vis=o=>{for(let q=o;q;q=q.parent)if(q.visible===false)return false;return true;},own=o=>{for(let q=o;q;q=q.parent)if(q===r)return true;return false;};   /* 🌳 someone the photo cannot see: a tree, a post or another of them between the camera and both their chest and their head (run 4, stage 3: a trunk hid one of the family and the photo still got five stars) */
-  const objs=[CUR.g,...PHO.group.filter(k=>k!==m).map(k=>k.root),...[...MP.peers.values()].filter(a=>a.av).map(a=>a.av.root)],C=camera.position;let n=0;PT_RC.camera=camera;   /* (hunt r28 C01: a friend walking in front hid a client and it still got five stars) */
+function ptHid(m,h){const r=m.root,vis=o=>{for(let q=o.userData.src||o;q;q=q.parent)if(q.visible===false)return false;return true;},own=o=>{for(let q=o.userData.src||o;q;q=q.parent)if(q===r)return true;return false;};   /* 🌳 someone the photo cannot see: a tree, a post or another of them between the camera and both their chest and their head (run 4, stage 3: a trunk hid one of the family and the photo still got five stars) */
+  const objs=[...PHO.group.filter(k=>k!==m).map(k=>k.root),...[...MP.peers.values()].filter(a=>a.av).map(a=>a.av.root)],C=camera.position,occ=ptOcc(new THREE.Box3(new THREE.Vector3(Math.min(C.x,r.position.x)-1,-1e4,Math.min(C.z,r.position.z)-1),new THREE.Vector3(Math.max(C.x,r.position.x)+1,1e4,Math.max(C.z,r.position.z)+1)));let n=0;PT_RC.camera=camera;   /* (hunt r28 C01: a friend walking in front hid a client and it still got five stars) */
   for(const y of [h*.6,h*.9]){const T=new THREE.Vector3(r.position.x,r.position.y+y,r.position.z),dir=T.clone().sub(C),len=dir.length();dir.normalize();PT_RC.set(C,dir);PT_RC.near=.4;PT_RC.far=Math.max(.5,len-.3);
-    if(PT_RC.intersectObjects(objs,true).some(x=>!x.object.isSprite&&x.object.material&&!x.object.material.transparent&&x.object.material.side!==THREE.BackSide&&vis(x.object)&&!own(x.object)))n++;}
+    if(ptRays(occ,objs).some(x=>!x.object.isSprite&&x.object.material&&!x.object.material.transparent&&x.object.material.side!==THREE.BackSide&&vis(x.object)&&!own(x.object)))n++;}
   return n===2;}
 function ptScore(){const o=pt().o,v=new THREE.Vector3(),F=ptFrame();let cut=0,back=0,unposed=0,hid=0,minx=1,maxx=-1,miny=1,maxy=-1;
   for(const m of PHO.group){const r=m.root,h=m.kind==='pet'?.6:1.75*(m.p.b?m.p.b.scale.x:1);

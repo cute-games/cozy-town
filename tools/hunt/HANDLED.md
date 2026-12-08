@@ -828,3 +828,12 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r76 VERIFY r75 C01/C02 | tested 2026120806 (before the fix) | - | re-check in round 77 |
 | Mafia r76 (2 games, 19/19 body taps) | no new finds | - | main chat |
 | Lag r76 | top: Christmas gift ground from west 479k, Flowers front sign east 422k, Xmas square 313k (town batches) | - | no cut this pass (kit running) |
+
+## Round 77 + final fix pass (8-9 Dec, main chat; hunt loop paused by the owner; stamp unchanged 2026120808, the release sets it)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r74 A01 photographer auto-framing 109-273 ms, 6+ occlusion rays through the whole town | yes: each ray tested every triangle of 93 town pieces over 3k triangles (677k) | 2 | FIXED (`ptOcc`: pieces over 3,000 triangles are cut once per photo place to the triangles inside the rays' box (kept while the piece has not moved or changed); `ptView`/`ptHid` ray the cut copies. Probe on 4 places x 198 camera spots: same answer every time (198/198 views, 594/594 hidden checks), same camera spot picked; ray time 29-39 -> 5-10 ms per view; a framing 28-61 -> 6-39 ms) |
+| r77 B01 friend's pet yard play (agility course, splash tub) not shown to the watcher | yes | 1 | OPEN -> FIXLIST (same as r45 B01: design question, multiplayer send of gear phase) |
+| r77 A01 School entrance hall lockers/trophy cabinet drawn facing the exit (2,184 tris, 2 draws) | yes | 1 | OPEN -> FIXLIST (needs a bounded bake and a pixel proof; not a few lines) |
+| r77 VERIFY r75 C01/C02, r76 C01/B01 | PASS | - | closed |
+| r71 C01 rest (Leave on stage), r75 C01 rest (touch Leave in dance practice), r72 B01 shop colours | owner's call | - | still OPEN on FIXLIST |

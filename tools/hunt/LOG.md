@@ -1,5 +1,11 @@
 # Hunt loop log (newest first)
 
+## Wed 9 Dec, ~00:xx Vilnius (main chat, final fix pass)
+- Hunt loop paused 8 Dec by the owner; rounds up to 77 handled. No new round sent.
+- Fixed: the photographer's auto-framing tests only the town triangles near the shoot (r74 A01): same camera spots and hidden checks, rays 5-6x faster.
+- Left: friend's pet yard play (design), School hall lockers lag (grade 1), your calls: Leave on the Pet Show stage, touch Leave in dance practice, shop colours.
+- Stamp not bumped (the babysitter/home polish release goes first; rebase and stamp after it).
+
 ## Tue 8 Dec, 20:4x Vilnius
 - Codex: round 76 done (2 real problems, Mafia fine); round 77 sent (Vet and pet yard, School and Library, Pet Shop and Pet Show, Tree Park zip-lines and riding trail).
 - Fixed (stamp 2026120808): an open shop card now changes its OPEN/CLOSED sign and shutter at opening and closing time; a friend in the Salon no longer blocks your view of the customer while you style.

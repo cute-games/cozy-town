@@ -345,9 +345,11 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r73 B01 guest inside a wardrobe the host placed, r73 A01 floor lamp Move/Cancel leak | 2 / 1 | bug / lag | hunt loop | DONE 2026120805 (`visFill` pushes a standing guest out; `lampFree`); Codex to verify in round 74 |
 | Lag cut 8 Dec ~17:2x pass: none (the kit was running) | - | lag | hunt loop | OPEN |
 | r74 C01 Escape on the paid photo result card made the booking wait again (paid twice after reload), r74 C02 sideways iPhone Messages row kept Town chat in the right pane | 2 | bug | hunt loop | DONE 2026120806 (`ACT.ptlater` ends a paid shoot as Bye; `ACT.chat` switches to Messages); Codex to verify in round 75 |
-| r74 A01 Photographer auto-framing 109-273 ms per setup/background change (6 occlusion raycasts, SwiftShader host) | 2 | lag | hunt loop | OPEN (measured on the slow test host; not a broken flow; narrow the raycast to nearby occluders later) |
+| r74 A01 Photographer auto-framing 109-273 ms per setup/background change (6 occlusion raycasts, SwiftShader host) | 2 | lag | hunt loop | DONE 9 Dec main chat (`ptOcc` cut copies near the shoot; same answers, rays 5-6x faster) |
 | r74 B01 two sleepers' name badges overlap above the camp tent | 1 | scuff | hunt loop | OPEN |
 | r74 B02 a friend asleep in the camp tent shows open eyes to watchers | 1 | scuff | hunt loop | OPEN |
 | Lag cut 8 Dec ~18:2x pass: none (the kit was running) | - | lag | hunt loop | OPEN |
 | r75 C01 rest: touch (iPad, sideways iPhone) has no Leave button during a dance practice round; Escape now works on PC (2026120807). A new HUD button is the owner's call | 1 | UI | owner | OPEN |
 | Lag cut 8 Dec ~19:2x pass: none (the kit was running) | - | lag | hunt loop | OPEN |
+| r77 B01 friend's pet yard play not shown to the watcher (same as r45 B01) | 1 | scuff (multiplayer) | owner | OPEN (design question) |
+| r77 A01 School entrance hall: lockers and trophy cabinet drawn when facing the exit (2,184 tris, 2 draws) | 1 | lag | hunt loop | OPEN (bounded bake per fixture + pixel proof) |
