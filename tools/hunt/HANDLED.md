@@ -789,7 +789,7 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | Lag r72 | top: Tree Park landing / Duck Dock views 750k-882k (town batches across the lake); interiors under 25k | - | leak cut instead: r56 A01 |
 | FIXLIST r55 C02 adopt name, r56 A01 Clothes Shop thumbnail meshes | yes | 1 | FIXED (2026120804) |
 
-## Round 73 (handled 8 Dec ~17:3x Vilnius, stamp 2026120805)
+## Round 73 (handled 8 Dec ~17:4x Vilnius, stamp 2026120805)
 | Find | Real? | Grade | Done |
 |---|---|---|---|
 | r73 B01 host places a wardrobe over a standing Friends Lane guest: guest stays inside it, view dark until they walk | yes: `visFill` rebuilds `L.dcols` but a standing guest is only pushed out when moving | 2 | FIXED (`visFill` ends with `collideXZ` on the guest when not sitting: they step out of new solid furniture at once) |

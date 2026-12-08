@@ -1,6 +1,6 @@
 # Hunt loop log (newest first)
 
-## Tue 8 Dec, 18:1x Vilnius
+## Tue 8 Dec, 17:4x Vilnius
 - Codex: round 73 done (2 finds, Mafia fine); round 74 sent (Market Street and Bank, Cozy Park and Duck Pond at dusk, camp at night, photographer job).
 - Fixed (stamp 2026120805): a friend no longer gets stuck inside a wardrobe the host puts where they stand; moving a lamp and cancelling no longer leaks memory.
 - Triangles saved: none (kit running). Quick kit: same 9 fails as main; split check PASS.
