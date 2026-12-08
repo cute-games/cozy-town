@@ -591,7 +591,7 @@ const MAG_ART={
   outside:'<path fill="#ffe4a6" d="M4 10h16v12H4z"/><path fill="#f096ad" d="m1 11 11-9 11 9z"/><rect x="10" y="13" width="5" height="9" rx="1" fill="#8bd4aa"/><rect x="5.5" y="13" width="3" height="4" rx=".7" fill="#ace1f9"/><rect x="16" y="13" width="3" height="4" rx=".7" fill="#ace1f9"/>',
   board:'<rect x="2" y="2" width="20" height="20" rx="3" fill="#dcaa79"/><rect x="5" y="5" width="14" height="14" rx="2" fill="#fff4cc"/><path fill="#f3a5bb" d="m5 17 4-6 4 5 3-3 3 4v2H5z"/><circle cx="15" cy="8" r="1.5" fill="#ffc756"/>',
   spot:'<path fill="#ef9b76" d="m13 14 2-2 8 7-3 3z"/><circle cx="9.5" cy="9.5" r="7" fill="#9adcf5"/><path fill="#e7faff" d="M5 9q0-4 5-4v2Q7 7 7 10z"/>',
-  mine:'<path fill="#c69eed" d="M4 13V6h8v7z"/><path fill="#8ae0ae" d="M13 13V3l3 2 3-2v10z"/><path fill="#f3bd76" d="M2 12h20l-3 9H5z"/><path fill="none" d="M9 16h6"/>',
+  mine:'<path fill="#e6a674" d="M2 11h20l-3 10H5z"/><path fill="#f3ba83" d="m2 11 3-3h14l3 3z"/><path fill="#b398eb" d="M5 11V5h6v6z"/><path fill="#90dbb0" d="M12 11V3l3 2 2-2v8z"/><path fill="#ff9ebc" d="M16 11V7h5v4z"/><path fill="#ffdb9d" d="M8 15h8v3H8z"/>',
   buy:'<path fill="#82d8b8" d="M4 7h16l2 14H2z"/><path fill="none" d="M8 9V6a4 4 0 0 1 8 0v3"/><circle cx="13" cy="15" r="3" fill="#ffd46a"/>',
   paint:'<path fill="#ffa0bc" d="M4 9h16l-2 12H6z"/><path fill="none" d="M7 9V7a5 5 0 0 1 10 0v2"/><ellipse cx="12" cy="9" rx="8" ry="3" fill="#fff0bd"/><path fill="#ffa0bc" d="M12 10v4q2 2 3-1v-3"/>',
   match:'<path fill="#ffd674" d="m9 2 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path fill="#c8a9fa" d="m18 11 1 4 4 1-4 1-1 5-2-5-4-1 4-1z"/>',
@@ -607,7 +607,7 @@ const MAG_GROUPS=[
   ['Lamps & rugs','#ffd057',['lamp','rug'],'lamp'],
   ['Plants, toys & decor','#b79aec',['plant','play','decor','pet','garden'],'plant'],
   ['Fun pages','#faa55c',['quiz','letters','plan','room','outside','board','poster','spot'],'quiz'],
-  ['My stuff','#aeb8c9',['mine'],'mine']
+  ['My stuff','#e9ba8e',['mine'],'mine']
 ];
 const magGroup=id=>MAG_GROUPS.find(([, ,ids])=>ids.includes(id));
 function magTabs(mg,n){const p=2*n,all=[...mg.querySelectorAll('.mgEdgeTab')].sort((a,b)=>a.dataset.p-b.dataset.p),cur=all.findLast(b=>+b.dataset.p<=p),l=mg.querySelector('.mgTabs.l'),r=mg.querySelector('.mgTabs.r'),last=mg.querySelectorAll('.mgSp>.mgPg').length-2;
@@ -618,7 +618,7 @@ function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg
   const pages=m.P.map((pg,i)=>{const page=magPage(pg,i,m.sec);return `<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${page}${page.includes('class="mgFoot"')?'':magFooter(null)}</section>`;}).join('');
 
   openPanel(`<div class="mag${CAT.sel||CAT.mu||CAT.ni!=null?' det':''}" id="mag"><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
-    <button class="mgContents" data-a="mgo:1" aria-label="Contents">${magMark('toc')}</button><nav class="mgTabs l" aria-label="Read and current sections"></nav><nav class="mgTabs r" aria-label="Upcoming sections">${MAG_GROUPS.map(([nm,col,ids,id],i)=>{const p=m.sec.find(c=>ids.includes(c.id)).p;return `<button class="mgEdgeTab" style="--mark:${col};--slot:${i+1}" data-p="${p}" data-a="mgo:${p>>1}" aria-label="${nm}">${magMark(id)}</button>`;}).join('')}</nav><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button>
+    <button class="mgContents" data-a="mgo:1" aria-label="Contents">${magMark('toc')}</button><nav class="mgTabs l" aria-label="Read and current sections"></nav><nav class="mgTabs r" aria-label="Upcoming sections">${MAG_GROUPS.map(([nm,col,ids,id],i)=>{const p=m.sec.find(c=>ids.includes(c.id)).p;return `<button class="mgEdgeTab${id==='mine'?' mgMineTab':''}" style="--mark:${col};--slot:${i+1}" data-p="${p}" data-a="mgo:${p>>1}" aria-label="${nm}">${magMark(id)}</button>`;}).join('')}</nav><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button>
     <div class="mgSp">${pages}${magDetail()}</div></div>`,{cls:'magCard'});
   magTabs($('mag'),CAT.pg);magShow();magBind();}
 /* the magazine's own pictures: a 3/4 view, a strong key light from the side and a soft fill, so light pieces show their shape; some pieces get their own camera */

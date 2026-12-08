@@ -3587,3 +3587,4 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgStartOver .mgArt{width:24px;height:24px}
 .mag .mgEndPicks{margin:auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .mag .mgEndPicks img{aspect-ratio:1;border:2px solid #e8c298;border-radius:12px;background:#fff2db}
+.mag .mgMineTab .mgArt{width:37px;height:37px}
