@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 14:5x Vilnius
+- Codex: round 70 done (1 small find, Mafia fine); round 71 sent (Pet Shop and Pet Show, Apartment homes and stairs, Christmas square at night, Toy Store claw with two players).
+- Fixed (stamp 2026120802): School homework Answer key text is darker and easier to read.
+- Triangles saved: none (kit running). Quick kit: same 9 fails as main; split check PASS.
+- Open: room plan list cuts off (magazine, main chat); two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
 ## Tue 8 Dec, 13:4x Vilnius
 - Codex: round 69 done (1 small find, Mafia fine); round 70 sent (Fire Station, Pizzeria and pizza job, School by day, bus to the beach and camp).
 - Fixed (stamp 2026120801): claw win on your last coins now says why Play again is off; claw card left open overnight drops the old "10 prizes" note at 07:00.
