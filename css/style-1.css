@@ -3665,3 +3665,6 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
  .mag .mgQres .mgQc .mgPic img{width:90%;height:100%}
 }
 .mag .mgGrid.mgLampFull>.mgCard{max-height:calc(var(--mh)*.39);align-self:start}
+.mag .btn[data-a^="cplace:"]{background:#65d5b9;color:#3d2c5e;border-color:#3d2c5e}
+.mag .sellb .mgArt{width:19px;height:19px;vertical-align:middle;margin-right:3px}
+.mag .mgArr .mgArt{width:30px;height:30px}

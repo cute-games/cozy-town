@@ -2843,7 +2843,7 @@ const SELL={u:null,t:0};
 const sellLocked=it=>{const F=FURN[furnOf(it)];return!F||!!F.gold||!F.p;};   /* (26 Nov, owner) unique gifts can't be sold: the golden prizes and free one-offs like the teacher's globe; sunflowers, pots and the rest sell */
 const sellPrice=it=>sellLocked(it)?0:Math.floor(FURN[furnOf(it)].p/2);
 function sellBtn(it,act,attr='data-a',arg=''){const n=sellPrice(it);if(!n)return sellLocked(it)?'<span class="sellb lock" aria-label="Can\'t be sold">🔒</span>':'';const on=SELL.u===it.u&&performance.now()-SELL.t<3000;
-  return`<button class="btn ${on?'coral':'white'} sellb" ${attr}="${act}${arg}">${on?'✓ ':'💰 '}${n}<span class="off50">-50%</span></button>`;}
+  return`<button class="btn ${on?'coral':'white'} sellb" ${attr}="${act}${arg}">${on?(act==='csell:'?magIcon('tick'):'✓ '):'💰 '}${n}<span class="off50">-50%</span></button>`;}
 function sellTap(it,from){if(!it)return;const n=sellPrice(it);if(!n)return;
   clearTimeout(SELL.magT);SELL.magT=0;
   if(!(SELL.u===it.u&&performance.now()-SELL.t<3000)){SELL.u=it.u;SELL.t=performance.now();SFX.tap();const t=SELL.t;
