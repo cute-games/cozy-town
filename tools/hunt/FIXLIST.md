@@ -338,3 +338,4 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r67 B01 claw win on your last coins: Play again greyed with no reason | 1 | scuff | hunt loop | DONE 2026120801 (`clawResult` win branch: coins note) |
 | r68 B01 My room plan legend: 12 types clip the last row, 14 types have markers 13-14 with no row | 1 | scuff | main chat (magazine) | OPEN (`magPlan` list `slice(0,12)` + fixed rows; needs a layout choice) |
 | r69 B01 claw first card open overnight keeps the old 10-prizes note at 07:00 | 1 | scuff | hunt loop | DONE 2026120801 (`dayTick` -> `clawOpen(1)` quiet redraw) |
+| r70 B01 School homework Answer key text 3.25:1 on mint | 1 | scuff | hunt loop | DONE 2026120802 (`.tkey` #167a45) |

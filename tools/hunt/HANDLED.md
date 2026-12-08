@@ -763,3 +763,11 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r67/r68/r69 VERIFY (r66 B01/B02) | pass | - | closed |
 | Mafia r67-r69 (6 games, all body taps took) | no new finds | - | main chat |
 | Lag r69 | top: Cozy Park slide side 596k (city batches), Flower Corner batch 1 23.7k + outline 23.6k | - | no cut this pass (kit running) |
+
+## Round 70 (handled 8 Dec ~14:2x Vilnius, stamp 2026120802)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r70 B01 School homework Answer key: green answers on mint chips 3.25:1 | yes: `.tkey` color #1f9a57 on #e3f8ec | 1 | FIXED (`.tkey` color #167a45, the Bank's light-mode green: 4.84:1 on the mint chip) |
+| r70 VERIFY (r67 B01, r69 B01 claw) | pass on PC/iPad/sideways iPhone, light/dark | - | closed |
+| Mafia r70 (2 games, 15/15 body taps) | no new finds | - | main chat |
+| Lag r70 | top: Bus Park Stop road view 335k, School front 255k, Fire Station pavement 206k (city batches) | - | no cut this pass (kit running) |
