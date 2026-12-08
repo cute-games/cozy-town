@@ -1,5 +1,10 @@
-# HANDOFF — read this first (one page; updated 8 Dec 2026)
+# HANDOFF — read this first (one page; updated 9 Dec 2026)
 
+## Status 9 Dec 2026: LIVE = release 8 Dec (stamp 2026120802): home polish + the babysitter job together (branch `claude/release-1208`, backup `backup-2026-12-08e` = main f2fb157)
+- Live log: merged `claude/home-polish` ecb01d3 then `claude/babysitter` 18c04b0 into main f2fb157. Only clash: css/style-1.css (both appended blocks; kept home polish, then BABYSITTER). 07-designer, HUD, 00-core merged by themselves.
+- Port: the babysitter's action icons get the home-polish HUD art (`ACT_ART`: 👶 -> door, 🪩 -> music; were the star fallback). The Bloom room gets the outline fix by itself: it is indoors, `OLK`=1 and `OLR` = its walls (`makeLoc` bounds 5794..5806 x -4.5..4.5, read in the game). Its windows stay flat (`WREC` only for homes).
+- Checks (`tools/checks/final-check-2026-12-08-release-1208.txt`, main and release the same way): kit files,counts,saves,players,night3,run4 + P25: release = main's fails (N10 N16 N26 N32 N33 N35 N36 N37 N39 N41), nothing new. P25 x3: PASS (92% fps, 110% load), FAIL on first load only (live had one 506 ms reading; fps 103%), PASS (100%, 86%). Cold-load test, 8 fresh loads each: median 3471 ms main vs 3490 ms release = 101%; about 1 load in 8 reads 420-500 ms on either build (a harness quirk), so the babysitter's 195% was not real. Babysitter 32/32 (main 2/32: no job there), home shop 12/12 both, magazine probe same except the new quiz (open 4 at a time, other picks: the home-polish design) and the coin chip 5 px wider (HUD art). check_split PASS, no deleted files. 12 pictures (iPad light, sideways iPhone dark): Bloom room even ink lines, home wall/mirror/rack fine.
+- Open: inside the Bloom house your pet still offers "Play with ..." (pets come in with you); not verified on real devices, two real players, sound.
 
 ## 8 Dec 2026: home polish (branch `claude/home-polish` from main f2fb157, stamp NOT bumped: the merge stage does it; no PR yet, critics first)
 - HUD: `HUD_ART` + `hudSvg` (08-hud): top round buttons, run, jump and the pet action (`svg:'paw'` on pet targets) in the magazine's toon style (`svg.hudArt` = `.mgArt` stroke).
