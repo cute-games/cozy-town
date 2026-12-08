@@ -3557,3 +3557,33 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
  .mag .mgPg.mg-quiz:not([hidden]){padding:43px 38px 24px}
  .mag .mg-quiz .mgHd{display:none}
 }
+.mag .mgCoverPicks{margin:auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.mag .mgCoverPicks img{aspect-ratio:1;border:2px solid var(--ln);border-radius:11px;background:var(--pic)}
+.mag svg.mgArt{stroke:#69476d;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.mag .mgHeart:not(.on) .mgArt{opacity:.68}
+.mag .mgHeart.on .mgArt{opacity:1}
+.mag .mgDet .sBtns3 .btn:has(.mgArt){flex-direction:row;gap:4px;padding-inline:4px}
+.mag .mgPaint,.mag .mgGoesHead{display:flex;align-items:center;gap:6px}
+.mag .mgDet .mgPg.R{padding-bottom:26px}
+.mag .mgDet .sGoes{margin-top:5px}
+.mag .mgDet .mgGoesI{min-height:64px}
+@media (max-height:500px){
+ .mag .mgDet .mgPg.R{padding-top:43px;padding-bottom:26px;gap:3px}
+ .mag .mgDet .sGoes{min-height:84px;margin-top:1px}
+ .mag .mgDet .mgGoesI{height:70px}
+ .mag .mgDet .mgGoesPic{height:64px;width:64px}
+ .mag .mgGoesHead .mgArt{width:24px;height:24px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .mag{margin-top:36px}
+ .mag .mg-quiz .mgHd{display:flex;position:absolute;top:11px;left:62px;right:13px;font-size:15px;line-height:1.15;height:24px}
+}
+.mag .mgQr{grid-template-columns:minmax(64px,.85fr) repeat(4,minmax(44px,1fr))}
+@media (max-height:500px){.mag .mgPg.mg-quiz:not([hidden]){padding-right:17px}}
+.mag .mgQlabel{overflow-wrap:anywhere}
+.mag .mgX{top:5px;border-radius:10px 12px 12px 12px}
+.mag .mgBackC2>.mgArt{width:clamp(74px,40%,155px);height:auto;stroke:#69476d}
+.mag .mgStartOver{display:flex;align-items:center;gap:6px}
+.mag .mgStartOver .mgArt{width:24px;height:24px}
+.mag .mgEndPicks{margin:auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mag .mgEndPicks img{aspect-ratio:1;border:2px solid #e8c298;border-radius:12px;background:#fff2db}
