@@ -3628,3 +3628,8 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .bbtasks{gap:12px}.bbtk .uiav{width:56px;height:56px;border-radius:16px}.bbtk b{font-size:16px}
 #jobTxt .bbhh{font-size:15px}#jobTxt .bbhh .off{color:#c7b8e8}
 @media (prefers-color-scheme:dark){#jobTxt .bbhh .off{color:#8f80b8}}
+/* 👶 critic round 2: the next button pulses; big task dots; small meet/pay cards on short screens leave the family in view */
+@keyframes bbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 4px 0 #3d2c5e,0 0 0 5px rgba(255,212,92,.6)}}#bbbar .btn.bbnext{animation:bbPulse 1.1s ease-in-out infinite}
+.bbdot .uiav{width:40px;height:40px;border-radius:12px}.bbdot i{width:22px;height:22px;font:900 15px/22px system-ui;right:-7px;bottom:-7px}.bbdots{justify-content:space-between;flex:1}
+.bbm{height:22px}.bbm em b{font-size:15px}
+@media (max-height:500px){.bbdot .uiav{width:44px;height:44px}#panel.bottom .card.bbcard{width:min(400px,50vw);margin-left:calc(env(safe-area-inset-left,0px) + 10px);margin-right:auto;padding:10px 14px}#panel.bottom .card.bbcard .line{font-size:15px;margin:4px 0}#panel.bottom .card.bbcard .bbtk .uiav{width:44px;height:44px}#panel.bottom .card.bbcard .bbtasks{margin:2px 0 6px}}
