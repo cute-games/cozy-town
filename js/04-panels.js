@@ -594,7 +594,7 @@ const MAG_ART={
   outside:'<path fill="#ffe4a6" d="M4 10h16v12H4z"/><path fill="#f096ad" d="m1 11 11-9 11 9z"/><rect x="10" y="13" width="5" height="9" rx="1" fill="#8bd4aa"/><rect x="5.5" y="13" width="3" height="4" rx=".7" fill="#ace1f9"/><rect x="16" y="13" width="3" height="4" rx=".7" fill="#ace1f9"/>',
   board:'<rect x="2" y="2" width="20" height="20" rx="3" fill="#dcaa79"/><rect x="5" y="5" width="14" height="14" rx="2" fill="#fff4cc"/><path fill="#f3a5bb" d="m5 17 4-6 4 5 3-3 3 4v2H5z"/><circle cx="15" cy="8" r="1.5" fill="#ffc756"/>',
   spot:'<path fill="#ef9b76" d="m13 14 2-2 8 7-3 3z"/><circle cx="9.5" cy="9.5" r="7" fill="#9adcf5"/><path fill="#e7faff" d="M5 9q0-4 5-4v2Q7 7 7 10z"/>',
-  mine:'<path fill="#e6a674" d="M2 11h20l-3 10H5z"/><path fill="#f3ba83" d="m2 11 3-3h14l3 3z"/><path fill="#b398eb" d="M5 11V5h6v6z"/><path fill="#90dbb0" d="M12 11V3l3 2 2-2v8z"/><path fill="#ff9ebc" d="M16 11V7h5v4z"/><path fill="#ffdb9d" d="M8 15h8v3H8z"/>',
+  mine:'<path fill="#ffb065" d="M2 11h20l-3 10H5z"/><path fill="#ffd48d" d="m2 11 3-3h14l3 3z"/><path fill="#b398eb" d="M5 11V5h6v6z"/><path fill="#90dbb0" d="M12 11V3l3 2 2-2v8z"/><path fill="#ff9ebc" d="M16 11V7h5v4z"/><path fill="#fff0b0" d="M8 15h8v3H8z"/>',
   buy:'<path fill="#82d8b8" d="M4 7h16l2 14H2z"/><path fill="none" d="M8 9V6a4 4 0 0 1 8 0v3"/><circle cx="13" cy="15" r="3" fill="#ffd46a"/>',
   paint:'<path fill="#ffa0bc" d="M4 9h16l-2 12H6z"/><path fill="none" d="M7 9V7a5 5 0 0 1 10 0v2"/><ellipse cx="12" cy="9" rx="8" ry="3" fill="#fff0bd"/><path fill="#ffa0bc" d="M12 10v4q2 2 3-1v-3"/>',
   match:'<path fill="#ffd674" d="m9 2 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path fill="#c8a9fa" d="m18 11 1 4 4 1-4 1-1 5-2-5-4-1 4-1z"/>',

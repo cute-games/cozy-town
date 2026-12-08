@@ -3581,14 +3581,14 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgQr{grid-template-columns:minmax(64px,.85fr) repeat(4,minmax(44px,1fr))}
 @media (max-height:500px){.mag .mgPg.mg-quiz:not([hidden]){padding-right:17px}}
 .mag .mgQlabel{overflow-wrap:anywhere}
-.mag .mgX{top:5px;border-radius:10px 12px 12px 12px}
+.mag .mgX{top:5px;border:3px solid #3d2c5e;border-radius:10px 12px 12px 12px}
 .mag .mgBackC2>.mgArt{width:clamp(74px,40%,155px);height:auto;stroke:#69476d}
 .mag .mgStartOver{display:flex;align-items:center;gap:6px}
 .mag .mgStartOver .mgArt{width:24px;height:24px}
 .mag .mgEndPicks{margin:auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .mag .mgEndPicks img{aspect-ratio:1;border:2px solid #e8c298;border-radius:12px;background:#fff2db}
 .mag .mgMineTab .mgArt{width:37px;height:37px}
-.mag .mgStuffActions .sellb{box-sizing:border-box;width:64px;height:44px}
+.mag .mgStuffActions .sellb{box-sizing:border-box;width:70px;height:44px}
 .mag .mgStuffActions .sellb.lock{border:2px solid #878394;border-radius:14px;background:#e6e3e8;opacity:1}
 @media (max-height:500px) and (orientation:landscape){
  .mag .mgTabs{top:7px;bottom:auto;gap:3px}
@@ -3606,7 +3606,6 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgPg.last{background-color:#51376a}
 .mag .mgEndTitle{color:#fff3d4;font-size:clamp(19px,calc(var(--mh)*.05),32px);font-weight:900}
 .mag .mgArr:disabled{opacity:1;background:#e5d8c5;color:#8f8393;border-color:#938698;box-shadow:none}
-.mag .mgArr:disabled::after{content:'';position:absolute;inset:auto 5px 5px auto;width:8px;height:3px;border-radius:2px;background:#a49aa7}
 .mag :is(.mgX,.mgArr,.mgBackC) .mgArt{width:24px;height:24px;vertical-align:middle}
 .mag .mgArr:disabled .mgArt{filter:grayscale(1);opacity:.55}
 @media (max-height:500px) and (orientation:landscape){
