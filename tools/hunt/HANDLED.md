@@ -797,3 +797,14 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r73 shop contrast audit (12 shops) | already r72 B01 on FIXLIST | - | owner's call |
 | Mafia r73 (2 games, 16/16 body taps) | no new finds | - | main chat |
 | Lag r73 | top: stables/farm reverse views 847k-919k, garden reverse 438k, bus interior 436k (town batches seen across) | - | no cut this pass (kit running) |
+
+## Round 74 (handled 8 Dec ~18:2x Vilnius, stamp 2026120806)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r74 C01 photo result card: Escape -> `ACT.ptlater` set the paid booking back to 'go' (the card is `lock`, so Escape skipped closePanel); reload paid it again | yes | 2 | FIXED (`ACT.ptlater` on a paid shoot (`PHO.res` or `o.st==='done'`) runs `ACT.ptbye`) |
+| r74 C02 sideways iPhone: Photos/Rosie row tapped, right pane stays Town chat, row marked read | yes: `uiphPaneFirst` puts the app on `gc`; `ACT.chat` set `PH.chat` only | 2 | FIXED (`ACT.chat` switches `PH.app` to `msg`) |
+| r74 A01 photographer auto-framing 109-273 ms (SwiftShader) | partly: slow host timing | 2 | OPEN -> FIXLIST |
+| r74 B01 tent name badges overlap, B02 sleeping friend open eyes | yes | 1 | OPEN -> FIXLIST |
+| r74 VERIFY r73 B01/A01 | tested build 2026120804 (before the fix) | - | re-check in round 75 |
+| Mafia r74 (2 games, 9/9 body taps) | no new finds | - | main chat |
+| Lag r74 | top: Pond east reeds 614k, Market Street from bakery 567k, playground slide 539k (town batches) | - | no cut this pass (kit running) |
