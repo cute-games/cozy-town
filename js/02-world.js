@@ -1207,7 +1207,7 @@ function tnStart(level){if(TN.on||CUR.id!=='beach'||!TN.C||tfWatch())return;
     TN.on=true;TN.st='wait';TN.t=2.2;TN.n=0;TN.sq=0;TN.score=[0,0];TN.result='';TN.seed=Math.floor(realMs());TN.b=null;TN.sw=TN.fs=TN.s=0;TN.fb=0;TN.best0=tnS().best||0;TN.newB=false;tnRacket();tnShow(true);
     toast(TOUCHY?'🎾 Here comes the ball! Tap 🎾 when it is close to you.':'🎾 Here comes the ball! Press E (or click) when it is close to you.',2.2);});}
 function tnStop(why){if(!TN.on)return;TN.on=false;TN.st='';TN.b=null;tnShow(false);const C=TN.C,[ix,iz]=tnW(TN_IDLE[0],TN_IDLE[1]);
-  if(why==='gone'){C.x=ix;C.z=iz;C.path=[];}else C.path=[tnW(1.4,-5.7),tnW(-1.4,-5.7),[ix,iz]];
+  if(why==='gone'){C.x=ix;C.z=iz;C.path=[];}else if(why!=='friend')C.path=[tnW(1.4,-5.7),tnW(-1.4,-5.7),[ix,iz]];
   const b=tnS().best||0;change();
   if(why==='stop')toast('🎾 Thanks for playing! '+(b?'Your best rally: '+b+' 🏆':'Come back soon! 👋'),3.4);
   else if(why==='off')toast('🎾 You walked off the court. Come back and play again soon! 👋',3.4);
@@ -1335,7 +1335,7 @@ function tfRequest(host){
 function tfLeave(friendLeft=false){
   if(friendLeft&&TN.friend&&!TF.finish)toast('🎾 Your friend left the match. 👋',3);
   Object.assign(TF,{offer:0,join:'',match:null,hit:null,side:-1,seen:0,ended:0,finish:null,replay:null,bounce:0,display:null});
-  if(TN.friend){TN.friend=false;tnStop('gone');}
+  if(TN.friend){TN.friend=false;tnStop(CUR.id==='beach'?'friend':'gone');}
 }
 function tfEnd(){
   const {m,west,host,guest}=TF.finish;
@@ -1558,10 +1558,17 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   const wasWatching=!!TF.display;
   if(tfFrame(dt)){
     if(!wasWatching){
-      [C.x,C.z]=tnW(...TN_IDLE);C.path=[];C.sw=0;
-      C.p.root.position.set(TCX+TN_IDLE[0],0,TCZ+TN_IDLE[1]);
+      [C.x,C.z]=tnW(0,5.55);C.sw=0;
+      C.p.root.position.set(TCX,0,TCZ+5.55);C.p.root.rotation.y=Math.PI;
       TN.cc.cx=TN.tk.x=C.x;TN.cc.cz=TN.tk.z=C.z;
+      C.path=[tnW(-10,5.5),tnW(-10,-5.7),tnW(...TN_IDLE)];
     }
+    const m=TF.display;
+    if(TF.cheerMatch!==m.id||TF.cheerHost!==(TF.side===0?MP.me:TF.join||tfWatch()?.a.peer)){
+      TF.cheerMatch=m.id;TF.cheerHost=TF.side===0?MP.me:TF.join||tfWatch()?.a.peer;TF.cheerScore=0;
+    }
+    if(m.w+m.e>TF.cheerScore){TF.cheerScore=m.w+m.e;C.p.wave=1.2;}
+    animPerson(C.p,dt,false);
     tnFx(dt);return;
   }
   if(!TN.on&&$('tnHud')&&$('tnStop').hidden)tnShow(false);
