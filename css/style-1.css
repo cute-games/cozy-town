@@ -3656,3 +3656,12 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgTabs.l{margin-right:-9px}.mag .mgTabs.r{margin-left:-9px}
 .mag .mgEdgeTab{width:46px;justify-self:start}
 .mag .mgEdgeTab[aria-current]{width:52px}
+.mag .mgQres .mgCap{flex-direction:row;align-items:center;justify-content:space-between;gap:2px;min-height:44px}
+.mag .mgQres .mgQc .mgHeart{position:static;flex:0 0 44px;margin:0;padding:8px;box-shadow:none}
+@media (max-height:500px){
+ .mag .mgQlabel{font-size:14px}
+ .mag .mgQres{grid-template-rows:minmax(0,1.08fr) minmax(0,1fr)}
+ .mag .mgQres .mgQc{padding:3px;gap:0}
+ .mag .mgQres .mgQc:has(.mgHeart) .mgPic{padding:0}
+ .mag .mgQres .mgQc .mgPic img{width:90%;height:100%}
+}
