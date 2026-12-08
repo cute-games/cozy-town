@@ -985,7 +985,7 @@ const FLOWER_COLS=['#ff7aa8','#ffd45c','#ffffff','#b79cff','#ff8a6b'],SHOP_FLOWE
 function doorAt(g,x,z,ry,c,glass,noStep){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);
   box(p,1.5,2.5,.12,'#ffffff',0,0,0);
   if(glass){box(p,1.24,2.26,.16,null,0,.02,0,{mat:WINM,ol:false});box(p,.06,2.26,.18,'#ffffff',0,.02,0,{ol:false});box(p,.05,.4,.05,'#c8c8d8',-.15,1.0,.12,{ol:.012});box(p,.05,.4,.05,'#c8c8d8',.15,1.0,.12,{ol:.012});}
-  else{box(p,1.2,2.24,.16,c,0,.02,0);cyl(p,.025,.025,.05,'#e6b93e',.42,1.1,.105,{rx:Math.PI/2,center:true,seg:8,ol:false});sph(p,.07,'#ffd45c',.42,1.1,.16,{ol:.015});   /* (home polish, round 4) the knob on a short stem, clear of the door, so its ink shows evenly all round */box(p,.8,.55,.02,shade(c,.12),0,1.45,.085,{ol:false});box(p,.8,.55,.02,shade(c,.12),0,.45,.085,{ol:false});}
+  else{box(p,1.2,2.24,.16,c,0,.02,0);cyl(p,.025,.025,.05,'#ffd45c',.42,1.1,.105,{rx:Math.PI/2,center:true,seg:6,ol:false});sph(p,.07,'#ffd45c',.42,1.1,.16,{ol:.015});   /* (home polish, round 4) the knob on a short stem, clear of the door, so its ink shows evenly all round */box(p,.8,.55,.02,shade(c,.12),0,1.45,.085,{ol:false});box(p,.8,.55,.02,shade(c,.12),0,.45,.085,{ol:false});}
   if(!noStep)box(p,1.9,.15,.9,'#e9e0f7',0,0,.45,{ol:.02});}
 function building(g,o){WINM=o.win||WIN;try{buildingIn(g,o);}finally{WINM=WIN;}}   /* o.win: the window glass to use (shops: SWIN) */
 function buildingIn(g,o){
@@ -1043,7 +1043,7 @@ function windowIn(g,x,y,z,ry,cur='#ff9ec4'){const p=new THREE.Group();p.position
     {const v=[],q=(x0,y0,x1,y1)=>v.push(x0,y0,0,x1,y1,0,x1,y0,0,x0,y0,0,x0,y1,0,x1,y1,0),t=.025;q(-hw-t,H.y1,hw+t,H.y1+t);q(-hw-t,H.y0-t,hw+t,H.y0);q(-hw-t,H.y0,-hw,H.y1);q(hw,H.y0,hw+t,H.y1);
       const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(v,3));G.computeVertexNormals();const m=new THREE.Mesh(G,OL);m.position.z=zf+.001;p.add(m);}   /* an ink line round the opening (the ink material, its back towards the room) */
     for(const s of[-1,1]){const cx=s*.98;box(p,.34,1.75,.05,cur,cx,-.2,zf+.035,{ol:false});const r=inkRing(p,rectSh(cx-.185,-.215,cx+.185,1.55),rectSh(cx-.17,-.2,cx+.17,1.55,1),zf+.0605);r.userData.ring=1;}   /* (round 4) the curtains: an even ink line round each, drawn on their face (they hang too close to the wall for a hull) */
-    cyl(p,.025,.025,2.44,'#c98f5e',0,1.5,zf+.075,{rz:Math.PI/2,center:true,seg:6,ol:.012});for(const s of[-1,1])sph(p,.04,'#c98f5e',s*1.23,1.5,zf+.075,{ws:8,hs:6,ol:.012});return p;}   /* the rod a little longer than the curtains, with round ends */
+    cyl(p,.025,.025,2.44,'#c98f5e',0,1.5,zf+.075,{rz:Math.PI/2,center:true,seg:6,ol:.012});return p;}   /* the rod a little longer than the curtains, so its ends stand clear */
   box(p,1.6,1.5,.08,'#ffffff',0,-.09,0);paneFor(box(p,1.4,1.3,.1,null,0,0,0,{mat:PANE,ol:false}),x,y,z,ry);
   box(p,.06,1.3,.12,'#ffffff',0,0,0,{ol:false});box(p,1.4,.06,.12,'#ffffff',0,.62,0,{ol:false});
   box(p,1.8,.1,.24,'#ffffff',0,-.16,.1,{ol:.02});
