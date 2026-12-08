@@ -1318,7 +1318,7 @@ function bbFamTick(dt){const C=CUT;if(C.k==='home'){const L=BBX.L,u=clamp(C.t/1.
     if(C.t>1.7&&!C.said){C.said=1;bbPay();}}}
 /* 🏡 Mum and Dad come home: stars and pay */
 function bbHome(){if(BBX.st==='home'||BBX.st==='after')return;BBX.st='home';BBX.bub.visible=false;closePanel();
-  fade(()=>{popDrop();const L=BBX.L;P.x=L.ox;P.z=L.oz-2.7;P.yaw=Math.PI+(innerHeight<500?.25:0);P.pitch=-.14;P.sit=null;BBX.mum.root.visible=BBX.dad.root.visible=true;bbFace(BBX.B,BBX.hap>=50?'happy':'calm');SFX.door();
+  fade(()=>{popDrop();const L=BBX.L;P.x=L.ox;P.z=L.oz-2.7;P.yaw=Math.PI+(innerHeight<500?.55:0);P.pitch=-.14;P.sit=null;BBX.mum.root.visible=BBX.dad.root.visible=true;bbFace(BBX.B,BBX.hap>=50?'happy':'calm');SFX.door();
     CUT={bb:1,k:'home',t:0,shake:0};document.body.classList.add('cut');});}
 function bbPay(){const d=bb(),h=BBX.hap,st=bbStars(h),pay=BB_PAY[st],good=BBX.res.filter(r=>r==='well').length,miss=BBX.res.filter(r=>r==='miss').length;
   uiphWhy('Babysitting');S.coins+=pay;d.done=1;d.o=null;d.n=(d.n|0)+1;d.best=Math.max(d.best|0,st);BBX.stars=st;if(st>=3)addXP('friends',10+st);change();jobHud(true);SFX.coin();popText('+'+pay+' 🪙','coin');
