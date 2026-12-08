@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 11:2x Vilnius
+- Skipped the fixing: the main chat holds the lock (putting the hunt fixes live).
+- Codex: round 67 done (1 small find: claw "Play again" greys out with no reason after a win on your last coins; all re-checks pass, no new lag); round 68 sent (farm and stables, Vet, Salon and dance floor, own house).
+- Fixed: nothing this pass. Triangles saved: none.
+- Open: claw last-coin note (round 67); room plan ground floor only; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
 ## Tue 8 Dec, 10:5x Vilnius
 - Codex: round 66 done (2 small finds, all re-checks pass); round 67 sent (Zoo, toy train and Castle hill, Mall arcade, Duck Dock and lake path at winter night).
 - Fixed (stamp 2026120714): friends now see your pet's party hat and bow in colour (were black); long pet names no longer hide "is playing!" on yard gear.
