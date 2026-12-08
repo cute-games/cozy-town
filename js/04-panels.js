@@ -42,6 +42,9 @@ const quietCard=()=>!!(typeof FR!=='undefined'&&FR&&quietFriend(FR))||!!(typeof 
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const [k,...r]=b.dataset.a.split(':');if(k!=='buy'&&!quietCard())SFX.tap();if(ACT[k]){uiphWhyAct(k);ACT[k](r.join(':'),b);}});
 ACT.close=()=>closePanel();
 ACT.tnGo=()=>{closePanel();tnStart();};
+ACT.tfHost=()=>tfRequest('');
+ACT.tfJoin=()=>{const host=TF.host;if(host)tfRequest(host);};
+ACT.tfLeave=()=>{tfLeave();closePanel();};
 ACT.fbTeam=()=>fbStart('team');ACT.fbDuel=()=>fbStart('duel');ACT.fbJuice=()=>fbJuice();ACT.fbAgain=()=>fbStart(FB.lastM);
 ACT.cloth=k=>{const c=CLOTHES[k];if(!c)return;SFX.tap();
   if(c.hat||c.gl){CLO.sel=k;CLO.col=c.cols.find(x=>!variants(k).some(v=>v.c===x))||c.cols[0];openClothes();return;}

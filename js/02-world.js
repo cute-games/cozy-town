@@ -642,7 +642,7 @@ function pickShell(i){const b=bch(),s=BEACH.shells[i];if(!s||!s.g.visible)return
   toast(left?'🐚 A pretty shell! You have '+b.n+' in your collection. +1 🪙':'🐚 You found all of today\'s shells! You have '+b.n+'. More come tomorrow! +1 🪙',3.6);change();}
 function beachIn(){bch().seen=1;toast('🏖️ Welcome to the beach! 🌊 Tennis 🎾 is past the kiosk!',3,1);}
 function updBeach(dt){updBus(dt);if(!S||!PLAYING||!LOC.beach)return;
-  if(CUR.id!=='beach'){if(TN.on)tnStop('gone');return;}const b=bch();if(BEACH.day!==S.day||b.d!==S.day)shellsRefresh();if(!b.seen)b.seen=1;
+  if(CUR.id!=='beach'){if(TF.offer||TF.join||TF.match)tfLeave();if(TN.on)tnStop('gone');return;}const b=bch();if(BEACH.day!==S.day||b.d!==S.day)shellsRefresh();if(!b.seen)b.seen=1;
   const t=BEACH.u.value+=dt;BEACH.seaM.emissiveIntensity=.28*(1-.8*nightF(S.time));const edge=10.65+Math.sin(t*.7)*.45;BEACH.foam.position.x=(edge+11.75)/2;BEACH.foam.scale.x=(11.75-edge)/1.1;BEACH.foam.material.opacity=.38+Math.sin(t*.7+1)*.14;
   for(let i=0;i<BEACH.shells.length;i++){const k=1+Math.sin(t*3+i*1.3)*.07;BEACH.shells[i].g.scale.set(k,k,k);}
   for(const c of BEACH.crabs){c.ph+=dt;const z=c.z0+Math.sin(c.ph*.35)*6;c.c.position.set(c.x0+Math.sin(c.ph*.9)*.3,Math.abs(Math.sin(c.ph*9))*.03,z);c.c.rotation.y=-Math.PI/2;}
@@ -1135,19 +1135,20 @@ function buildCourt(L,st){const X=TCX,Z=TCZ,FX=12.5,FZ=6.5,GX1=X-11.3,GX2=X-8.7;
 function coachTalk(){if(TN.on)return;const C=TN.C;C.p.wave=1.2;SFX.talk();const b=(S.tennis&&S.tennis.best)||0;
   openPanel(`<div class="who" style="--c:#ffd45c">🎾 Coach Sunny</div><p class="line">${b?(nightF(S.time)>.5?pick(['A night match under the lamps? 🌙 Let\'s rally!','The stars are out! ✨ One more rally before bed?']):pick(['Hello again, champ! ☀️ Ready for another rally?','What a sunny day for tennis! Shall we play? 🎾','Yay, you\'re back! Let\'s hit some balls! 🎾'])):'Hi! I\'m Coach Sunny! ☀️ Do you want to play tennis with me? I hit the ball to you, and you hit it back!'}</p>
     <p class="note" style="text-align:center">${b?'🏆 Your best rally: <b>'+b+'</b>':TOUCHY?'When the ball comes close, tap 🎾!':'When the ball comes close, press E or click!'}</p>
-    <div class="row"><button class="btn mint" data-a="tnGo">🎾 Let's rally!</button><button class="btn white" data-a="close">Maybe later</button></div>`,{bottom:true});}
+    <div class="row"><button class="btn mint" data-a="tnGo">🎾 Let's rally!</button>${tfChoices()}<button class="btn white" data-a="close">Maybe later</button></div>`,{bottom:true});}
 function tnHud(){let h=$('tnHud');if(h)return h;
   const st=document.createElement('style');st.textContent='#tnHud{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:24px;box-shadow:0 4px 0 var(--soft);padding:4px 5px 4px 12px;font-weight:800;font-size:19px;max-width:100%}#tnHud[hidden]{display:none}#tnTxt{white-space:nowrap}#tnStop{min-height:44px;padding:4px 14px;font-size:17px}#act.hot{background:#e9fa7a;box-shadow:0 5px 0 #3d2c5e,0 0 0 7px rgba(216,240,60,.75)}';document.head.appendChild(st);
   h=document.createElement('div');h.id='tnHud';h.hidden=true;h.innerHTML='<b id="tnTxt"></b><button class="btn white" id="tnStop" aria-label="Stop playing tennis">✋ Stop</button>';$('left').insertBefore(h,$('tasks'));
-  $('tnStop').addEventListener('click',()=>{audioInit();SFX.tap();tnStop('stop');});return h;}
+  $('tnStop').addEventListener('click',()=>{audioInit();SFX.tap();if(TN.friend){tfLeave();toast('🎾 Thanks for playing! 👋',3);}else tnStop('stop');});return h;}
 function tnHudUpd(){const t=$('tnTxt');if(t)t.textContent='🎾 '+TN.n+' · 🏆 '+Math.max(tnS().best||0,TN.n);}
 /* your racket and arm in front of you (first person), only while you play */
 function tnRacket(){if(TN.rk){camera.remove(TN.rk);TN.rk.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
   const g=new THREE.Group(),r=new THREE.Group(),lk=lookToPerson(S.look);g.add(r);racket(r,'#ff7aa8');r.rotation.set(-.35,0,.35);
   box(g,.11,.56,.11,lk.sleeve,.15,-.3,.075,{rz:.59,center:true,ol:.008});box(g,.1,.11,.1,lk.skin,0,-.03,0,{center:true,ol:.008});
   g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});if(camera.parent!==scene)scene.add(camera);camera.add(g);g.visible=false;TN.rk=g;return g;}
-function tnShow(on){tnHud().hidden=!on;if(TN.rk)TN.rk.visible=on;TN.hot=false;if(!on){$('act').classList.remove('hot');TN.ball.visible=TN.sh.visible=false;}tnHudUpd();}
-function tnStart(){if(TN.on||CUR.id!=='beach'||!TN.C)return;
+function tnShow(on){tnHud().hidden=!on;$('tnStop').hidden=false;if(TN.rk)TN.rk.visible=on;TN.hot=false;if(!on){$('act').classList.remove('hot');TN.ball.visible=TN.sh.visible=false;}tnHudUpd();}
+function tnStart(){if(TN.on||CUR.id!=='beach'||!TN.C||tfWatch())return;
+  if(TF.offer||TF.join)tfLeave();
   fade(()=>{if(CUR.id!=='beach')return;const [x,z]=tnW(-THL-.9,0);P.x=x;P.z=z;P.yaw=-Math.PI/2;P.pitch=-.06;P.sit=null;
     const C=TN.C;[C.x,C.z]=tnW(THL+.7,0);C.path=[];C.sw=0;TN.cx=C.x;TN.cz=C.z;
     TN.on=true;TN.st='wait';TN.t=2.2;TN.n=0;TN.b=null;TN.sw=TN.fs=TN.s=0;TN.fb=0;TN.best0=tnS().best||0;TN.newB=false;tnRacket();tnShow(true);
@@ -1168,7 +1169,13 @@ function tnBall(dt){const b=TN.b;if(!b)return;b.t+=dt;
 /* the coach hits the ball to you: it bounces a few steps in front of you (gentle, a bit wider and faster as the rally grows) */
 function tnToYou(x0,y0,z0){const r=TN.n,spr=Math.min(.35+r*.07,1.3),lu=clamp(tnU(P.x)+3,-THL+1,-1.3),lv=clamp(tnV(P.z)+rand(-spr,spr),-THW+.5,THW-.5),[x1,z1]=tnW(lu,lv);
   tnLaunch(x0,y0,z0,x1,z1,Math.max(2.3,3.1-r*.05));TN.st='toP';TN.C.sw=.4;SFX.hit();}
-function tnReach(){const b=TN.b;if(!TN.on||!b||TN.st!=='toP')return false;const du=b.x-P.x;return tnU(b.x)<0&&du>-.9&&du<2.3&&Math.abs(b.z-P.z)<1.9&&b.y<2.6;}
+function tnReach(){
+  if(TN.friend){
+    const m=TF.display;
+    return !!m&&m.w<5&&m.e<5&&m.to===TF.side&&TF.hit?.n!==m.n&&
+      Math.abs(realMs()-m.at-TF_CONTACT)<=TF_WINDOW&&Math.abs(tnU(P.x)-tfX(m,(realMs()-m.at)/TF_FLIGHT))<=2.8&&Math.abs(tnV(P.z)-m.z)<=1.65;
+  }
+  const b=TN.b;if(!TN.on||!b||TN.st!=='toP')return false;const du=b.x-P.x;return tnU(b.x)<0&&du>-.9&&du<2.3&&Math.abs(b.z-P.z)<1.9&&b.y<2.6;}
 function tnHit(){const b=TN.b,du=b.x-P.x,q=clamp(1-Math.abs(du-.8)/1.6-Math.abs(b.z-P.z)/2.4,0,1),great=q>.5,x=b.x,y=b.y,z=b.z;
   TN.n++;TN.sw=0;TN.fs=.36;SFX.hit();const [x1,z1]=tnW(rand(4.2,7.2),rand(-2.7,2.7));tnLaunch(x,Math.max(y,.8),z,x1,z1,great?2.5:3);TN.st='toC';
   /* the coach runs to where the ball will be just after its bounce */
@@ -1185,11 +1192,11 @@ function tnMiss(){const n=TN.n;TN.st='miss';TN.t=1.7;TN.n=0;tnHudUpd();SFX.aww()
   toast(n>=3?'🎾 A rally of '+n+'! Great job! Let\'s go again! 💪':pick(['Ooh, so close! 🎾','Almost! You can do it! 💪','Oopsie! The next one is yours! 🎾']),2.2);
   if(TN.C)floatText(pick(['💪','😊','👍']),TN.C.x,2.45,TN.C.z,{h:.45});}
 /* Optional rally visuals. Each player's own rally keeps its own rules and score. */
-function tnStamp(){if(CUR.id!=='beach'||!TN.on)return null;const p=TN.C.p,r=p.root,a=p.arms[0],B=TN.ball;
+function tnStamp(){if(CUR.id!=='beach'||!TN.on||TN.friend)return null;const p=TN.C.p,r=p.root,a=p.arms[0],B=TN.ball;
   return [TN.s,r.position.x,r.position.z,r.rotation.y,a.rotation.x,a.rotation.z,...(B.visible?B.position.toArray():[])].map(v=>Math.round(v*100)/100);}
 function tnRead(a,v){a.tn=a.loc==='beach'&&Array.isArray(v)&&(v.length===6||v.length===9)&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<100)?v:null;}
-function tnPeerRacket(a,p,vis){const on=vis&&CUR.id==='beach'&&a.tn;if(on){if(!p.trk){const g=p.trk=new THREE.Group();racket(g,'#ff7aa8');g.position.set(0,-.56,.03);g.rotation.x=Math.PI-.7;p.arms[0].add(g);}
-    const s=clamp(a.tn[0],0,1);p.arms[0].rotation.set(-.65-s*1.35,0,.4-1.6*s);}
+function tnPeerRacket(a,p,vis){const on=vis&&CUR.id==='beach'&&(a.tn||a.tf?.m||a.tf?.j&&MP.peers.get(a.tf.j)?.tf?.m?.g===a.peer);if(on){if(!p.trk){const g=p.trk=new THREE.Group();racket(g,'#ff7aa8');g.position.set(0,-.56,.03);g.rotation.x=Math.PI-.7;p.arms[0].add(g);}
+    const s=clamp(a.tn?.[0]??a.tf?.s??0,0,1);p.arms[0].rotation.set(-.65-s*1.35,0,.4-1.6*s);}
   if(p.trk)p.trk.visible=!!on;}
 function tnWatch(dt,L,C){let a=null;for(const p of MP.peers.values())if(p.tn&&(!a||p.peer<a.peer))a=p;if(!a)return false;
   const [,x,z,ry,ax,az,bx,by,bz]=a.tn,R=C.p.root,r=R.position,k=TN.watch===a.peer?Math.min(1,dt*18):1,mv=Math.hypot(x-r.x,z-r.z)>.04;
@@ -1198,7 +1205,193 @@ function tnWatch(dt,L,C){let a=null;for(const p of MP.peers.values())if(p.tn&&(!
   const B=TN.ball,show=bx!==undefined;if(show){const f=B.visible?k:1;B.position.set(lerp(B.position.x,bx,f),lerp(B.position.y,by,f),lerp(B.position.z,bz,f));B.scale.setScalar(1);
     TN.sh.position.set(B.position.x,.05,B.position.z);TN.sh.scale.setScalar(1+B.position.y*.18);}
   B.visible=TN.sh.visible=show;return true;}
+/* Tennis uses the same optional room presence as football, dance and darts.
+   The west player owns score and stroke history. An east return is a request
+   for one stroke number, so repeated presence updates cannot score twice. */
+const TF={offer:0,join:'',match:null,hit:null,seen:0,side:-1};
+const TF_FLIGHT=2300,TF_CONTACT=1870,TF_WINDOW=310,TF_GRACE=650,TF_BOUNCE=.71;
+function tfNear(){return Math.abs(tnU(P.x))<15&&Math.abs(tnV(P.z))<9;}
+function tfStamp(){
+  if(CUR.id!=='beach')return null;
+  if(!TF.offer&&!TF.join&&!TF.match)return null;
+  return {o:TF.offer||null,j:TF.join||null,m:TF.match,h:TF.hit,s:Math.round(TN.s*100)/100};
+}
+function tfRead(a,v){
+  a.tf=null;
+  if(a.loc!=='beach'||!v||typeof v!=='object')return;
+  const {o,j,m,h,s}=v;
+  const id=x=>typeof x==='string'&&x.length>0&&x.length<=128;
+  const int=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
+  const now=realMs(),time=x=>int(x,now+6000)&&x>now-86400000;
+  const lane=x=>Number.isFinite(x)&&Math.abs(x)<=3;
+  const match=m&&id(m.g)&&time(m.id)&&time(m.at)&&int(m.n,100000)&&int(m.to,1)&&
+    int(m.w,5)&&int(m.e,5)&&lane(m.from)&&lane(m.z)&&Number.isFinite(m.u)&&Math.abs(m.u)<=12&&Number.isFinite(m.y)&&m.y>=TBR&&m.y<=3;
+  const hit=h&&time(h.id)&&time(h.at)&&int(h.n,100000)&&lane(h.z);
+  a.tf={o:time(o)?o:0,j:id(j)?j:'',m:match?m:null,h:hit?h:null,s:Number.isFinite(s)?clamp(s,0,1):0};
+}
+function tfHosts(){
+  return [...MP.peers.values()].filter(a=>a.tf&&a.tf.o&&!a.tf.m)
+    .sort((a,b)=>a.tf.o-b.tf.o||a.peer.localeCompare(b.peer));
+}
+function tfChoices(){
+  if(!MP.grp)return '';
+  if(tfWatch())return '<p class="note">👀 A match is on! Watch from the sideline.</p>';
+  if(TF.offer||TF.join)return '<button class="btn white" data-a="tfLeave">Cancel match</button>';
+  const hosts=tfHosts();
+  const a=hosts[0];TF.host=a?.peer||'';
+  return a?'<button class="btn mint" data-a="tfJoin">🎾 Join '+esc(a.nm||'friend')+'</button>':
+    '<button class="btn white" data-a="tfHost">🎾 Play a friend</button>';
+}
+function tfRequest(host){
+  if(!MP.grp||!MP.me||TN.on||tfWatch()||!tfNear())return;
+  if(host){if(!MP.peers.get(host)?.tf?.o)return;TF.join=host;}
+  else TF.offer=Math.floor(realMs());
+  closePanel();
+  toast(host?'🎾 Joining the match…':'🎾 Waiting for a friend. Ask them to talk to Sunny.',4);
+}
+function tfLeave(){
+  Object.assign(TF,{offer:0,join:'',match:null,hit:null,side:-1,seen:0,ended:0,bounce:0,display:null});
+  if(TN.friend){TN.friend=false;tnStop('gone');}
+}
+function tfWatch(){
+  let best=null;
+  for(const a of MP.peers.values()){
+    const m=a.tf?.m;
+    if(m&&(m.g===MP.me?TF.join:MP.peers.get(m.g)?.tf?.j)===a.peer&&(!best||m.id<best.m.id))best={a,m};
+  }
+  return best;
+}
+function tfEnter(side){
+  if(CUR.id!=='beach'||TN.on||TF.entering)return;
+  TF.entering=true;closePanel();
+  fade(()=>{
+    TF.entering=false;
+    if(CUR.id!=='beach'||(!TF.match&&!TF.join))return;
+    TF.side=side;
+    const dir=side?1:-1;
+    if(P.ride)stopRide();
+    [P.x,P.z]=tnW(dir*(THL+.9),0);P.yaw=dir*Math.PI/2;P.pitch=-.06;P.sit=null;
+    Object.assign(TN,{friend:true,on:true,st:'',n:0,sw:0,fs:0,s:0,sq:0,b:null});
+    tnRacket();tnShow(true);SFX.whistle();
+    toast('🎾 First to 5! '+(TOUCHY?'Tap 🎾':'Press E')+' as the ball comes close.',3);
+  });
+}
+function tfStroke(m,to,at,z,from=0,u=to?-9.2:9.2,y=1){
+  const jitter=mfRand(m.id,m.n,to)*.36-.18;
+  Object.assign(m,{to,at:Math.floor(at),u,y,from,z:clamp(z+jitter,-3,3),n:m.n+1});
+}
+function tfHeight(m,t){
+  if(t>=TF_BOUNCE)return TBR+.93*Math.sin(Math.PI*(t-TF_BOUNCE)/(1-TF_BOUNCE));
+  const q=t/TF_BOUNCE;
+  return lerp(m.y,TBR,q)+2.25*4*q*(1-q);
+}
+function tfX(m,t){return lerp(m.u,m.to?11.3:-11.3,t);}
+function tfZ(m,t){return lerp(m.from,m.z,clamp(t/TF_BOUNCE,0,1));}
+function tfSwing(m){
+  if(!m||m.w===5||m.e===5||m.to!==TF.side)return;
+  const at=Math.floor(realMs()),age=at-m.at;
+  if(Math.abs(age-TF_CONTACT)>TF_WINDOW||Math.abs(tnV(P.z)-m.z)>1.65)return;
+  TF.hit={id:m.id,n:m.n,at,z:clamp(tnV(P.z)*.65,-2.8,2.8)};
+  TN.sw=0;TN.fs=.36;TN.sq=.12;SFX.hit();
+}
+function tfAdvance(m,now){
+  const h=m.to?MP.peers.get(m.g)?.tf?.h:TF.hit;
+  if(h&&h.id===m.id&&h.n===m.n&&Math.abs(h.at-m.at-TF_CONTACT)<=TF_WINDOW&&h.at<=now+200){
+    const t=(h.at-m.at)/TF_FLIGHT;
+    tfStroke(m,1-m.to,h.at,h.z,tfZ(m,t),tfX(m,t),tfHeight(m,t));
+  }else if(now>=m.at+TF_FLIGHT+TF_GRACE){
+    if(m.to)m.w++;else m.e++;
+    tfStroke(m,1-m.to,now+950,0,0);
+  }
+}
+function tfFrame(dt){
+  if(!MP.grp||!MP.me||!tfNear()){
+    if(TF.offer||TF.join||TF.match)tfLeave();
+  }
+  const now=realMs(),watching=tfWatch();
+  if(TF.offer&&!TF.match&&!TN.on&&!watching){
+    let guest=null;
+    for(const a of MP.peers.values())
+      if(a.tf?.j===MP.me&&(!guest||a.peer<guest.peer))guest=a;
+    if(guest){
+      TF.match={id:TF.offer,g:guest.peer,n:0,w:0,e:0};
+      tfStroke(TF.match,1,now+2300,0,0);tfEnter(0);
+    }
+  }
+  const m=TF.match||watching?.m;
+  if(TF.join&&watching?.a.peer===TF.join&&!TN.on){
+    if(m.g===MP.me)tfEnter(1);
+    else{tfLeave();toast('🎾 The court is full. You can watch from the sideline.',3);}
+  }
+  if(TF.join&&!MP.peers.get(TF.join)?.tf?.o)tfLeave();
+  if(TF.match){
+    const other=watching;
+    if(other&&(other.m.id<m.id||(other.m.id===m.id&&other.a.peer<MP.me))){tfLeave();return false;}
+    if(MP.peers.get(TF.match.g)?.tf?.j!==MP.me){tfLeave();toast('🎾 Your friend left the match.',3);return false;}
+    if(m.w<5&&m.e<5)tfAdvance(m,now);
+  }
+  if(TN.friend&&(!m||(TF.side===1&&m.g!==MP.me))){
+    if(!TF.ended)toast('🎾 Your friend left the match.',3);
+    tfLeave();return false;
+  }
+  if(!m||(!TN.friend&&(!tfNear()||TN.on))){TF.display=null;return false;}
+  TF.display=m;
+  const h=tnHud(),end=m.w===5||m.e===5,age=now-m.at;
+  h.hidden=false;$('tnStop').hidden=!TN.friend;
+  if(TF.seen!==m.id||TF.w!==m.w||TF.e!==m.e||TF.viewSide!==TF.side){
+    TF.seen=m.id;TF.w=m.w;TF.e=m.e;TF.viewSide=TF.side;
+    const west=TF.match?'You':dnNm(watching?.a.nm||'West'),east=m.g===MP.me?'You':dnNm(MP.peers.get(m.g)?.nm||'East');
+    const winner=m.w===5?west:east;
+    $('tnTxt').textContent=west+' '+m.w+' – '+m.e+' '+east+(end?' · 🏆 '+(winner==='You'?'You win!':winner+' wins!'):'');
+  }
+  if(end&&TN.friend){
+    if(!TF.ended){
+      TF.ended=now;
+      const won=TF.side===0?m.w===5:m.e===5;
+      if(won)SFX.yay();else SFX.aww();
+      toast(won?'🏆 You win! Great match!':'🎾 Great match! Play again soon!',4);
+    }
+    if(now-TF.ended>5000){tfLeave();return false;}
+  }
+  const B=TN.ball,show=!end&&age>=0&&age<TF_FLIGHT;
+  B.visible=TN.sh.visible=show;
+  if(show){
+    const t=age/TF_FLIGHT;
+    if((TF.bounce!==m.n||TF.bounceMatch!==m.id)&&t>=TF_BOUNCE){
+      TF.bounce=m.n;TF.bounceMatch=m.id;TN.sq=.12;if(t<TF_BOUNCE+.075)SFX.bounce();
+    }
+    B.position.set(TCX+tfX(m,t),tfHeight(m,t),TCZ+tfZ(m,t));
+    B.scale.setScalar(1);
+    TN.sh.position.set(B.position.x,.05,B.position.z);
+  }
+  if(TN.friend){
+    const side=TF.side?1:-1;
+    const u=tnU(P.x);
+    if(u*side<0||u*side>12.5||Math.abs(tnV(P.z))>5.4){tfLeave();return false;}
+    const hot=tnReach();
+    if(hot!==TN.hot){TN.hot=hot;$('act').classList.toggle('hot',hot);}
+    if(TN.sw>0&&hot&&!UI.open&&!fading&&!CUT&&!AW.on&&!NET.lost)tfSwing(m);
+    tnSwingPose(dt);
+  }
+  return true;
+}
+
+function tnSwingPose(dt){
+  /* your racket: get ready while the swing is on, then follow through */
+  if(TN.sw>0){TN.sw-=dt;if(TN.sw<=0)TN.fs=.36;TN.s+=(.45-TN.s)*Math.min(1,dt*25);}
+  else if(TN.fs>0){TN.fs-=dt;TN.s+=((TN.fs>.22?1:0)-TN.s)*Math.min(1,dt*(TN.fs>.22?30:9));}else TN.s+=(0-TN.s)*Math.min(1,dt*9);
+  if(TN.rk){const g=TN.rk,s=TN.s,k=clamp(camera.aspect/1.25,.5,1);g.scale.setScalar(.7+.2*k);g.position.set((.6-.7*s)*k+(1-k)*.3*(1-s),-.66+.12*Math.sin(s*Math.PI)-(1-k)*.24*(1-s),-.9-.1*s);g.rotation.set(-.45*s,.5*s,.1+s);}}
 function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
+  const wasWatching=!!TF.display;
+  if(tfFrame(dt)){
+    if(!wasWatching){
+      [C.x,C.z]=tnW(...TN_IDLE);C.path=[];C.sw=0;
+      C.p.root.position.set(TCX+TN_IDLE[0],0,TCZ+TN_IDLE[1]);
+      TN.cc.cx=TN.tk.x=C.x;TN.cc.cz=TN.tk.z=C.z;
+    }
+    return;
+  }
+  if(!TN.on&&$('tnHud')&&$('tnStop').hidden)tnShow(false);
   if(!TN.on&&tnWatch(dt,L,C))return;if(TN.watch&&!TN.on)TN.ball.visible=TN.sh.visible=false;TN.watch=null;
   /* Coach Sunny walks about; while you play she runs to the ball */
   let tx=C.x,tz=C.z;if(C.path.length)[tx,tz]=C.path[0];else if(TN.on){tx=TN.cx;tz=TN.cz;}
@@ -1209,11 +1402,9 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   const arm=C.p.arms[0];if(C.sw>0){C.sw-=dt;const s=1-Math.max(0,C.sw)/.4;arm.rotation.x=-.4-Math.sin(s*Math.PI)*1.3;arm.rotation.z=.9-s*1.8;}else{arm.rotation.x=TN.on?-.55:-.25;arm.rotation.z*=.8;}
   TN.cc.cx=C.x;TN.cc.cz=C.z;TN.tk.x=C.x;TN.tk.z=C.z;
   if(!TN.on)return;
-  /* your racket: get ready while the swing is on, then follow through */
-  if(TN.sw>0){TN.sw-=dt;if(TN.sw<=0)TN.fs=.36;TN.s+=(.45-TN.s)*Math.min(1,dt*25);}
-  else if(TN.fs>0){TN.fs-=dt;TN.s+=((TN.fs>.22?1:0)-TN.s)*Math.min(1,dt*(TN.fs>.22?30:9));}else TN.s+=(0-TN.s)*Math.min(1,dt*9);
-  if(TN.rk){const g=TN.rk,s=TN.s,k=clamp(camera.aspect/1.25,.5,1);g.scale.setScalar(.7+.2*k);g.position.set((.6-.7*s)*k+(1-k)*.3*(1-s),-.66+.12*Math.sin(s*Math.PI)-(1-k)*.24*(1-s),-.9-.1*s);g.rotation.set(-.45*s,.5*s,.1+s);}
-  const b=TN.b,hot=tnReach();if(hot!==TN.hot){TN.hot=hot;$('act').classList.toggle('hot',hot);}
+  tnSwingPose(dt);
+  const b=TN.b,hot=tnReach();
+  if(hot!==TN.hot){TN.hot=hot;$('act').classList.toggle('hot',hot);}
   /* the ball (also while the coach bounces it before she hits) */
   let bx=0,by=0,bz=0,show=!!b;if(b){bx=b.x;by=b.y;bz=b.z;}
   else if(TN.st==='wait'&&TN.t<.55){show=true;bx=C.x-.3;bz=C.z+.35;const u=TN.t/.55;by=TBR+.9*Math.abs(Math.cos(u*Math.PI));if(u<.5&&!TN.fb){TN.fb=1;SFX.bounce();}}
