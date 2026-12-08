@@ -1224,7 +1224,7 @@ function tnStop(why){if(!TN.on)return;TN.on=false;TN.st='';TN.b=null;tnShow(fals
       <div class="row"><button class="btn mint" data-a="tnGo:${TN.levelId}">🎾 Play again</button><button class="btn white" data-a="close">Bye bye!</button></div>`,{bottom:true});
   }
 }
-function tnSwing(){if(!TN.on||TN.sw>0)return;TN.sw=TN.friend?.42:TN.level.buffer;TN.fs=0;SFX.swish();}
+function tnSwing(){if(!TN.on||TN.sw>0||TN.st==='result'||TN.friend&&TF.finish)return;TN.sw=TN.friend?.42:TN.level.buffer;TN.fs=0;SFX.swish();}
 /* a ball flight from (x0,y0,z0) that lands at (x1,z1) after flying up to height H */
 function tnLaunch(x0,y0,z0,x1,z1,H){H=Math.max(H,y0+.3);const vy=Math.sqrt(2*TGV*(H-y0)),T=vy/TGV+Math.sqrt(2*(H-TBR)/TGV);
   TN.b={x0,y0,z0,x:x0,y:y0,z:z0,called:false,vx:(x1-x0)/T,vy,vz:(z1-z0)/T,t:0,tl:T,bn:0};}
@@ -1468,7 +1468,7 @@ function tfFrame(dt){
   if(!m||(!TN.friend&&(!tfNear()||TN.on))){TF.display=null;return false;}
   TF.display=m;
   const h=tnHud(),end=m.w===5||m.e===5,age=now-m.at;
-  h.hidden=false;$('tnStop').hidden=!TN.friend;
+  h.hidden=false;$('tnStop').hidden=!TN.friend||end;
   $('tnAim').hidden=$('tnCue').hidden=!TN.friend||end;
   if(TF.seen!==m.id||TF.w!==m.w||TF.e!==m.e||TF.viewSide!==TF.side){
     TF.seen=m.id;TF.w=m.w;TF.e=m.e;TF.viewSide=TF.side;
