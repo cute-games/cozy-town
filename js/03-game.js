@@ -2847,7 +2847,8 @@ function sellBtn(it,act,attr='data-a',arg=''){const n=sellPrice(it);if(!n)return
 function sellTap(it,from){if(!it)return;const n=sellPrice(it);if(!n)return;
   if(!(SELL.u===it.u&&performance.now()-SELL.t<3000)){SELL.u=it.u;SELL.t=performance.now();SFX.tap();setTimeout(()=>{if(SELL.u===it.u&&performance.now()-SELL.t>=3000){SELL.u=null;from==='room'?renderBar():(UI.open&&$('card').classList.contains('magCard')&&renderCatalog());}},3100);   /* hunt r6 C01: the sale timer redraws only the Home shop, never another card */from==='room'?renderBar():renderCatalog();return;}
   SELL.u=null;if(from==='room'){const X=DX();if(X!==HOMEX)return;const L=X.list();const i=L.indexOf(it);if(i<0)return;L.splice(i,1);X.rm(it.u);selMark(null);}
-  else{const i=S.home.store.indexOf(it);if(i<0)return;S.home.store.splice(i,1);}
+  else{const i=S.home.store.indexOf(it);if(i<0)return;const pm=magPages().P,wm=CAT.pg!=null&&[pm[2*CAT.pg],pm[2*CAT.pg+1]].some(q=>q&&q.k==='mine');S.home.store.splice(i,1);
+    if(wm){const P=magPages().P;let l=-1;P.forEach((q,j)=>{if(q.k==='mine')l=j;});if(l>=0&&2*CAT.pg>l)CAT.pg=l>>1;}}   /* hunt r63 C01: selling the last piece on the last My stuff spread stays in My stuff, not the back cover */
   S.coins+=n;SFX.coin();floatText('+'+n+' 🪙',P.x-Math.sin(P.yaw)*1.5,1.6,P.z-Math.cos(P.yaw)*1.5,{h:.6});change();from==='room'?renderBar():renderCatalog();}
 /* 🎨 recolour (26 Nov, owner): you pick a colour when buying; later any thing with colours can get a new one for 10 coins, from 📦 My stuff or straight from the room */
 const RECOL_P=10;const canRecol=it=>{const F=FURN[furnOf(it)];return!!(F&&F.cols&&F.cols.length>1&&!it.sh);};

@@ -333,3 +333,5 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r62 C01 home decorating bar buttons ignore taps (Place/Cancel) | 3 | not working | hunt loop | DONE 2026120710 (`#bar.mgBar{pointer-events:auto}`) |
 | r62 C02 magazine sofa recolour labelled "My House" in the Bank | 1 | scuff | hunt loop | DONE 2026120710 (`UIPH_ACTW` mrecol/mrecolu -> New colour) |
 | r62 B01 My room plan lists only ground-floor furniture when you own a second floor | 1 | scuff | hunt loop / owner | OPEN (`magPlan` shows floor 1 only; showing the floor you stand on or a floor switch is a small design choice) |
+| r63 C01 selling the last My stuff piece jumps to the magazine back cover | 1 | not working | hunt loop | DONE 2026120711 (`sellTap` stays on the last My stuff spread) |
+| r63 B01 sideways iPhone quiz Favourite spot label touches Window | 1 | scuff | hunt loop | OPEN until round 64 re-check (main #108 widened the label column) |

@@ -715,3 +715,12 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r62 VERIFY (r61 B01/B02/B03) | all pass | - | closed |
 | Mafia (2 games, 18/18 body taps) | no new finds | - | main chat |
 | Lag | top: Tree Park zip tower/landing views 839-895k (city batches looking back over town, r13 A02) | - | no cut this pass (kit running) |
+
+## Round 63 (handled 8 Dec ~02:3x Vilnius, stamp 2026120711)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r63 C01 selling the last piece on the last My stuff spread jumps to the back cover | yes: `renderCatalog` clamps `CAT.pg` over the whole book; My stuff is the last section, so the spread past it is the end | 1 | FIXED (`sellTap` keeps you on the last My stuff spread) |
+| r63 B01 sideways iPhone quiz "Favourite spot" label touches the Window choice | yes on 2026120710; main #108 (magazine round 7, e3a4c654) widened the `.mgQr` label column | 1 | main's fix merged in; re-check in round 64 |
+| r63 VERIFY (r62 C01 bar buttons, C02 Bank "New colour") | all pass, both floors, 3 screens | - | closed |
+| Mafia (2 games, 18/18 body taps) | no new finds | - | main chat |
+| Lag | no new top cost | - | no cut this pass (kit running) |
