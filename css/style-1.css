@@ -3609,3 +3609,18 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgArr:disabled::after{content:'';position:absolute;inset:auto 5px 5px auto;width:8px;height:3px;border-radius:2px;background:#a49aa7}
 .mag :is(.mgX,.mgArr,.mgBackC) .mgArt{width:24px;height:24px;vertical-align:middle}
 .mag .mgArr:disabled .mgArt{filter:grayscale(1);opacity:.55}
+@media (max-height:500px) and (orientation:landscape){
+ .mag button{min-width:44px;min-height:44px}
+ .mag .mgTabs{grid-template-rows:repeat(7,44px);gap:1px}
+ .mag .mgEdgeTab{height:44px;min-height:44px}
+ .mag .mgPg.mg-quiz:not([hidden]){padding-top:36px;padding-bottom:30px}
+ .mag .mgQz{gap:0}
+ .mag .mgQr{grid-template-columns:52px repeat(4,minmax(45px,1fr));gap:2px}
+ .mag .mgQb{padding-inline:4px}
+ .mag .mgQres{margin:0 2%;padding:4px;gap:6px}
+ .mag .mgQres .mgQc{padding:5px}
+ .mag .mgQres .mgPic{overflow:hidden;padding:5px;min-height:44px}
+ .mag .mgQres .mgPic img{width:70%;height:90%}
+ .mag .mgQres .mgQc .mgHeart{top:7px;right:7px;width:44px;height:44px;padding:10px}
+ .mag .mgQres .mgQc:has(.mgHeart) .mgPic{padding-right:46px}
+}
