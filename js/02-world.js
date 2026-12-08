@@ -1211,9 +1211,16 @@ function tnStop(why){if(!TN.on)return;TN.on=false;TN.st='';TN.b=null;tnShow(fals
   const b=tnS().best||0;change();
   if(why==='stop')toast('🎾 Thanks for playing! '+(b?'Your best rally: '+b+' 🏆':'Come back soon! 👋'),3.4);
   else if(why==='off')toast('🎾 You walked off the court. Come back and play again soon! 👋',3.4);
-  else if(why==='done'&&!UI.open)openPanel(`<div class="who" style="--c:#ffd45c">🎾 Coach Sunny</div>
-    <p class="line">${TN.result} ${TN.score[0]} – ${TN.score[1]}</p>
-    <div class="row"><button class="btn mint" data-a="tnGo:${TN.levelId}">🎾 Play again</button><button class="btn white" data-a="close">Bye bye!</button></div>`,{bottom:true});
+  else if(why==='done'){
+    const [you,sunny]=TN.score,won=you>sunny,t=tnS(),paid=won&&t.c!==S.day;
+    addXP('sport',6);
+    if(paid){t.c=S.day;S.coins+=5;SFX.coin();}
+    change();
+    const line=won?`You beat me ${you} – ${sunny}! 🏆 What a smash!`:`I won ${sunny} – ${you} this time. You played great! 💪`;
+    openPanel(`<div class="who" style="--c:#ffd45c">🎾 Coach Sunny</div><p class="line">${line}</p>
+      ${paid?'<p class="note" style="text-align:center">+5 🪙 for your first win today!</p>':''}
+      <div class="row"><button class="btn mint" data-a="tnGo:${TN.levelId}">🎾 Play again</button><button class="btn white" data-a="close">Bye bye!</button></div>`,{bottom:true});
+  }
 }
 function tnSwing(){if(!TN.on||TN.sw>0)return;TN.sw=.42;TN.fs=0;SFX.swish();}
 /* a ball flight from (x0,y0,z0) that lands at (x1,z1) after flying up to height H */
@@ -1254,11 +1261,8 @@ function tnPoint(won){
   const score=++TN.score[won?0:1];
   TN.st=score===5?'result':'miss';TN.t=score===5?5:1.45;TN.n=0;
   if(score===5){
-    const t=tnS(),paid=won&&t.c!==S.day;
-    if(paid){t.c=S.day;S.coins+=5;SFX.coin();}
-    TN.result=won?'🏆 You win!'+(paid?' +5 🪙':''):'🏆 Sunny wins!';
+    TN.result=won?'🏆 You win!':'🏆 Sunny wins!';
     if(won)SFX.yay();else SFX.aww();
-    change();
   }else{
     if(won)SFX.yay();else SFX.aww();
     toast(won?'🎾 Your point!':'🎾 Point to Sunny.',1.4);
