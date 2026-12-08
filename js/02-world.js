@@ -1526,8 +1526,8 @@ function tnBuildFx(L){
     g.visible=false;g.userData.keep=1;L.g.add(g);return g;
   });
   const aim=new THREE.Group();
-  for(const z of [-.25,.25])box(aim,.66,.013,.045,'#fff2dc',0,0,z,{ol:false});
-  for(const x of [-.33,.33])box(aim,.045,.013,.5,'#fff2dc',x,0,0,{ol:false});
+  for(const z of [-.25,.25])box(aim,.76,.045,.095,'#ffffff',0,0,z,{ol:.012});
+  for(const x of [-.33,.33])box(aim,.095,.045,.41,'#ffffff',x,0,0,{ol:.012});
   bake(aim,false);aim.visible=false;aim.userData.keep=1;L.g.add(aim);
   TN.fx={trail,aim,len:0,t:0,puff:0};
 }
