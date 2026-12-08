@@ -3676,3 +3676,8 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
  .mag .mgPg.mg-toc:not([hidden]){padding:42px 18px 26px}
  .mag .mg-toc .mgHd{margin-bottom:3px}
 }
+.mag .mgPg.mg-end:not([hidden]){padding-inline:6px}
+.mag .mgEndPicks{gap:4px}
+.mag .mgEndPicks img{width:calc((100% - 8px)/3);max-width:210px}
+.mag .mgArr.r .mgArt:last-child,.mag .mgArr.r:disabled .mgArt:first-child{display:none}
+.mag .mgArr.r:disabled .mgArt:last-child{display:block;opacity:1;width:25px;height:25px}
