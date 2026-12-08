@@ -2833,8 +2833,10 @@ function renderBar(){const b=$('bar');b.hidden=!DECO.on;if(!DECO.on){magToastSyn
   else{const it=DECO.sel,arm=it&&SELL.u===it.u&&performance.now()-SELL.t<3000;
     const off=(d,l,c,ok)=>ok?mgb(d,l,c):mgb(d,l,c,'disabled');   /* one layout: the same slots always, the ones that can't be used greyed */
     b.classList.toggle('sel',!!it);b.innerHTML=`<div class="mgbName">${it?FURN[furnOf(it)].n:''}</div>`+mgb('mag','Magazine','butter')+off('move','Move','sky',!!it)+off('sellsel',arm?'Sure?':'Sell',arm?'coral':'white',!!(it&&sellPrice(it)))+off('away','Store','lilac',!!it)+off('recolsel','Colour','white',!!(it&&canRecol(it)))+mgb('done','Done','mint');}}
+/* (home polish, round 4) the piece in your hands is drawn solid: see-through, its own inside showed as white bands and stray lines */
+function ghostTint(ok){if(DECO.ghost)DECO.ghost.traverse(o=>{const m=o.material;if(!m||!m.userData||!m.userData.ghost||!m.color)return;if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0);if(!ok)m.color.lerp(new THREE.Color('#ff5d6c'),.55);});}   /* a solid piece that can't go there glows red */
 function startPlacing(it){DECO.placing=it;DECO.r=it.r||0;selMark(null);
-  const g=buildFurn(furnOf(it),it.c);g.traverse(o=>{if(!o.isMesh)return;if(o.material===OL||o.material.side===THREE.BackSide){o.visible=false;return;}const m=o.material.clone();m.userData={ghost:1};m.transparent=true;m.opacity=.9;if(m.emissive)m.emissive.set('#262626');o.material=m;});
+  const g=buildFurn(furnOf(it),it.c);g.traverse(o=>{if(!o.isMesh)return;if(o.material===OL||o.material.side===THREE.BackSide){o.visible=false;return;}const m=o.material.clone();m.userData={ghost:1};if(m.emissive)m.emissive.set('#262626');o.material=m;});
   const F=FURN[it.t];const fp=new THREE.Mesh(new THREE.PlaneGeometry(F.w,F.d),new THREE.MeshBasicMaterial({color:'#5fd4b0',transparent:true,opacity:.45,depthWrite:false}));fp.rotation.x=-Math.PI/2;fp.position.y=.03;g.add(fp);g.userData.fp=fp;
   DECO.ghost=g;scene.add(g);renderBar();}
 function decoGhostOff(){const g=DECO.ghost;if(!g)return;scene.remove(g);DECO.ghost=null;   /* the preview's own copies are freed (r18 A01) */
@@ -2850,7 +2852,7 @@ function decoUpdate(){
     {const sl=X===HOMEX&&sillFit(it.t)?sillAim(L,homeFl(),it.t):null;DECO.s=sl?1:0;   /* 🪟 aimed at a window sill with a small piece: it stands on the sill */
       if(sl){const sp=sillSpot(L,homeFl(),it.t,sl.fx,sl.fz);DECO.x=sl.fx;DECO.z=sl.fz;DECO.sr=sl.r;DECO.ghost.position.set(L.ox+sp.x,sp.y,L.oz+sp.z);DECO.ghost.rotation.y=sl.r*Math.PI/2;
         const R=fpRect(it.t,sl.fx,sl.fz,sl.r);let ok=true;for(const o of X.list()){if(!o.s||(X.on&&!X.on(o)))continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}
-        if(ok!==DECO.valid||DECO.snap!==true){DECO.valid=ok;DECO.snap=true;DECO.ghost.userData.fp.material.color.set(ok?'#22e07c':'#ff5d6c');renderBar();}return;}}
+        if(ok!==DECO.valid||DECO.snap!==true){DECO.valid=ok;DECO.snap=true;DECO.ghost.userData.fp.material.color.set(ok?'#22e07c':'#ff5d6c');ghostTint(ok);renderBar();}return;}}
     DECO.ghost.position.set(L.ox+x,0,L.oz+z);DECO.ghost.rotation.y=DECO.r*Math.PI/2;
     const R=fpRect(it.t,x,z,DECO.r);let ok=true;
     if(F.hang&&!kitOnWall(it.t,x,z,DECO.r,W,D))ok=false;   /* a wall cupboard hangs on a wall */
@@ -2859,7 +2861,7 @@ function decoUpdate(){
     if(!F.flat&&!F.hang){for(const o of X.list()){if(FURN[o.t].flat||FURN[o.t].hang||o.s||(X.on&&!X.on(o)))continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}
       const px=P.x-L.ox,pz=P.z-L.oz;if(px>R.x1-.32&&px<R.x2+.32&&pz>R.z1-.32&&pz<R.z2+.32)ok=false;
       if(X.blocked(R))ok=false;if(ok&&X===HOMEX&&furnH(it.t)>1+SILL_TOP+.02&&winFront(L,homeFl(),R))ok=false;}   /* 🪟 (round 3) nothing taller than the sill stands in front of a window (it covered the glass and hit the curtain rod); pieces already there stay */
-    if(ok!==DECO.valid||snap!==DECO.snap){DECO.valid=ok;DECO.snap=snap;DECO.ghost.userData.fp.material.color.set(ok?(snap?'#22e07c':'#5fd4b0'):'#ff5d6c');renderBar();}   /* bright green = snapped */
+    if(ok!==DECO.valid||snap!==DECO.snap){DECO.valid=ok;DECO.snap=snap;DECO.ghost.userData.fp.material.color.set(ok?(snap?'#22e07c':'#5fd4b0'):'#ff5d6c');ghostTint(ok);renderBar();}   /* bright green = snapped */
   }else{const hits=RAY.intersectObjects(L.items.children,true);let u=null;if(hits.length&&hits[0].distance<7){let o=hits[0].object;while(o&&!o.userData.u)o=o.parent;if(o)u=o.userData.u;}
     if(u!==(DECO.sel&&DECO.sel.u)){const rec=u?X.map().get(u):null;selMark(rec?rec.it:null);renderBar();}}
 }

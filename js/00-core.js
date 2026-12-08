@@ -179,6 +179,11 @@ function initMaterials(gl2){
   GRAD=new THREE.DataTexture(data,tones.length,1,THREE.RGBAFormat);
   GRAD.minFilter=THREE.NearestFilter;GRAD.magFilter=THREE.NearestFilter;GRAD.generateMipmaps=false;GRAD.needsUpdate=true;
   OL=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide});
+  /* ✏️ (home polish, round 4; the root of the uneven outlines) the ink hull is drawn 3 cm further away along each eye ray: on screen it stays exactly where it was,
+     but wherever a surface lies within 3 cm behind it (a seat beside an arm, the floor under a sofa, a rug under a rug, a knob on a door) that surface now wins,
+     so only real silhouettes keep their line, the same width on every side. A flat ink line drawn ON a wall (inkRing, the wall pieces' plates) has zero normals
+     and is not pushed, or the wall right behind it would hide it */
+  OL.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  mvPosition.xyz+=normalize(mvPosition.xyz)*0.03*step(.25,dot(normal,normal));gl_Position=projectionMatrix*mvPosition;');};
   /* people's ink shells sit a hair behind the surfaces, so thin slivers can't poke through hair and faces (no shimmer) */
   OLP=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2});TOONVC=new THREE.MeshToonMaterial({color:'#ffffff',vertexColors:true,gradientMap:GRAD});TOONVC.onBeforeCompile=SHADE_FIX;   /* (run 4 finish: the baked pieces, most walls, too: without it their shadow test still drew the noon streaks) */
   OLC=new THREE.MeshBasicMaterial({color:'#6d5fa0',side:THREE.BackSide,fog:false});

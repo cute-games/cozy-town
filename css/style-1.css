@@ -3629,3 +3629,23 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 svg.hudArt{stroke:#69476d;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .chip .e svg.hudArt,#bFold svg.hudArt{width:1.2em;height:1.2em;display:block}#bFold svg.hudArt{width:24px;height:24px}
 #busTip svg.hudArt{width:1.25em;height:1.25em;margin-right:5px;flex:0 0 auto}#busTip .hudE{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#busTip{position:relative}
+/* 🎲 (home polish, round 4) quiz: bigger text on a sideways phone, closed cards for the questions to come, the result's three pieces side by side, each picture whole, the heart in the card's corner by the name */
+.mag .mgQdone{font-size:max(15px,min(17px,calc(var(--mh)*.03)))}
+.mag .mgQshut{min-height:30px}
+.mag .mgQcard{justify-content:flex-start;gap:8px;padding:0 10px;background:linear-gradient(#f2e9ff,#e6d8ff);box-shadow:0 2px 0 #3d2c5e;font:800 15px/1 var(--font);color:#69476d}
+.mag .mgQcard svg.hudArt{width:20px;height:20px;flex:0 0 auto}
+.mag .mgQcard b{width:auto;height:auto;border:0;background:none;border-radius:0;font:900 15px/1 var(--font);color:#69476d}
+.mag .mgQline{font-size:max(15px,min(18px,calc(var(--mh)*.03)))}
+.mag .mgQline b{font-size:1.12em}
+.mag .mgQres:has(>.mgQline){grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr)}
+.mag .mgQres>.mgQline+.mgQc{grid-column:auto}
+.mag .mgQres .mgQc{display:flex;flex-direction:column;min-height:0;position:relative}
+.mag .mgQres .mgQc .mgPic{flex:1;min-height:0;display:block;overflow:hidden}
+.mag .mgQres .mgQc .mgPic img{width:100%;height:100%;object-fit:contain}
+.mag .mgQres .mgQc .mgCap{padding-right:40px;font-size:15px}
+.mag .mgQres .mgQc .mgHeart.pic{top:auto;bottom:-4px;right:-4px;width:44px;height:44px;padding:11px;background:none;box-shadow:none;border:0}
+@media (max-height:500px){.mag .mgQdone{min-height:28px;font-size:15px}.mag .mgQshut{min-height:26px}.mag .mgQact .mgQb{font-size:16px}.mag .mgQq2{font-size:17px}.mag .mgQline{font-size:15px}.mag .mgQres .mgQc .mgCap{font-size:14px}}
+/* (home polish, round 4) the status chips' pictures never smaller than 20 px (on a sideways phone they were 11) */
+.chip .e svg.hudArt{width:max(20px,1.25em);height:max(20px,1.25em)}#stats #bFold svg.hudArt{width:24px;height:24px}
+.mag .mgQres .mgQc .mgCap{padding-right:0;font-size:14px;white-space:normal}.mag .mgQres .mgQc .mgCap .mgNm{white-space:normal;overflow:visible;text-overflow:clip}
+.mag .mgQres .mgQc .mgHeart.pic{top:-8px;right:-8px;bottom:auto}
