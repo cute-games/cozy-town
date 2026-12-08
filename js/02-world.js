@@ -1383,18 +1383,18 @@ function homeShell(L,n){n=clamp(n|0,1,6);if(L.nfl===n&&L.fls)return;L.nfl=n;L.bi
   if(FLOOR_M.map)FLOOR_M.map.repeat.set(HOMEW/2,HOMED/2);}
 /* 📖 UI magazine (6 Dec, owner: "furniture is run from a magazine visible inside your home"): a little wall rack by the front door (floor 0 of your own house)
    with the furniture magazine in it, made of plain shapes baked with the room (no new piece to draw: kit E1). Tap it, or look at it and use the button: openCatalog.
-   (home polish, 8 Dec; owner: "magazine is too big", "make them actually look beautiful") a smaller wooden rack (0.6 x 0.78 m, was 1.1 x 1.22): a back board with a
+   (home polish, 8 Dec; owner: "magazine is too big", "make them actually look beautiful") a smaller wooden rack (0.68 x 0.76 m, was 1.1 x 1.22): a back board with a
    rounded top, two slanted pockets with side cheeks, five magazines peeking out, the COZY HOME one in front in the top pocket; it hangs 2 mm off the wall */
-const MAGRACK={x:-1.17,w:.6,y0:.84,y1:1.62};
+const MAGRACK={x:-1.17,w:.68,y0:.84,y1:1.62};
 function magRack(sh){const R=new THREE.Group();R.position.set(MAGRACK.x,0,HOMED-.002);R.rotation.y=Math.PI;sh.add(R);   /* local +z = into the room */
   const W='#c98f5e',W2='#a86b3c',W3='#e2ad78',w=MAGRACK.w,y0=MAGRACK.y0;
-  {const bs=t=>{const b=new THREE.Shape();b.moveTo(-w/2-t,-t);b.lineTo(w/2+t,-t);b.lineTo(w/2+t,.64);b.quadraticCurveTo(0,.8+t*1.6,-w/2-t,.64);b.lineTo(-w/2-t,-t);return new THREE.ExtrudeGeometry(b,{depth:.024+2*t,bevelEnabled:false,curveSegments:6});};
+  {const bs=t=>{const b=new THREE.Shape();b.moveTo(-w/2-t,-t);b.lineTo(w/2+t,-t);b.lineTo(w/2+t,.64);b.quadraticCurveTo(0,.88+t*1.6,-w/2-t,.64);b.lineTo(-w/2-t,-t);return new THREE.ExtrudeGeometry(b,{depth:.024+2*t,bevelEnabled:false,curveSegments:6});};
     const bd=new THREE.Mesh(bs(0),mat(W));bd.position.y=y0;R.add(bd);const bo=new THREE.Mesh(bs(.012),OL);bo.position.set(0,y0,-.012);R.add(bo);}   /* the back board with a rounded top, and its ink outline */
-  {const d=new THREE.Mesh(new THREE.CircleGeometry(.035,10),mat(W3));d.position.set(0,y0+.7,.025);R.add(d);}   /* a little round knot of light wood */
-  const mags=[[[-.18,'#b79cff',.25],[0,'#ffd45c',.27],[.18,'#7fdcb5',.24]],[[-.17,'#7cc8ff',.27],[.17,'#ff9e7a',.26],[0,'#ff8fb8',.34,1]]];   /* bottom pocket: three peeking; top pocket: the COZY one in front */
+  {const d=new THREE.Mesh(new THREE.CircleGeometry(.035,10),mat(W3));d.position.set(0,y0+.725,.025);R.add(d);}   /* a little round knot of light wood */
+  const mags=[[[-.205,'#b79cff',.25],[0,'#ffd45c',.27],[.205,'#7fdcb5',.24]],[[-.2,'#7cc8ff',.27],[.2,'#ff9e7a',.26],[0,'#ff8fb8',.34,1]]];   /* bottom pocket: three peeking; top pocket: the COZY one in front */
   for(let k=0;k<2;k++){const y=y0+.04+k*.3;
     box(R,w-.04,.02,.12,W2,0,y,.072,{ol:false});   /* the pocket's floor */
-    for(const [mx,c,h,big] of mags[k]){const M=new THREE.Group();M.position.set(mx,y+.02,big?.112:.07);M.rotation.x=-.12;R.add(M);const mw=big?.27:.17;
+    for(const [mx,c,h,big] of mags[k]){const M=new THREE.Group();M.position.set(mx,y+.02,big?.112:.07);M.rotation.x=-.12;R.add(M);const mw=big?.28:.19;
       box(M,mw,h,.012,c,0,0,0,{ol:false});const q=(qw,qh,qc,qx,qy)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(qw,qh),mat(qc));m.position.set(qx,qy,.0075);M.add(m);};
       if(big){const L={C:[[0,0,1,5],[0,0,3,1],[0,4,3,1]],O:[[0,0,1,5],[2,0,1,5],[1,0,1,1],[1,4,1,1]],Z:[[0,4,3,1],[0,0,3,1],[2,3,1,1],[1,2,1,1],[0,1,1,1]],Y:[[0,3,1,2],[2,3,1,2],[1,0,1,3]]},u=.0135;
         let lx=-(15*u)/2;for(const ch of 'COZY'){for(const [a,b2,cw,ch2] of L[ch])q(cw*u,ch2*u,'#ffffff',lx+(a+cw/2)*u,h-.09+(b2+ch2/2)*u);lx+=4*u;}   /* blocky COZY on the cover */
