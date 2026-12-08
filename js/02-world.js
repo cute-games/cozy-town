@@ -1225,7 +1225,7 @@ function tnStop(why){if(!TN.on)return;TN.on=false;TN.st='';TN.b=null;tnShow(fals
 function tnSwing(){if(!TN.on||TN.sw>0)return;TN.sw=TN.friend?.42:TN.level.buffer;TN.fs=0;SFX.swish();}
 /* a ball flight from (x0,y0,z0) that lands at (x1,z1) after flying up to height H */
 function tnLaunch(x0,y0,z0,x1,z1,H){H=Math.max(H,y0+.3);const vy=Math.sqrt(2*TGV*(H-y0)),T=vy/TGV+Math.sqrt(2*(H-TBR)/TGV);
-  TN.b={x0,y0,z0,x:x0,y:y0,z:z0,vx:(x1-x0)/T,vy,vz:(z1-z0)/T,t:0,tl:T,bn:0};}
+  TN.b={x0,y0,z0,x:x0,y:y0,z:z0,called:false,vx:(x1-x0)/T,vy,vz:(z1-z0)/T,t:0,tl:T,bn:0};}
 function tnBall(dt){const b=TN.b;if(!b)return;b.t+=dt;
   while(b.t>=b.tl){const t=b.tl,vy=(TGV*t-b.vy)*.62;b.x0+=b.vx*t;b.z0+=b.vz*t;b.y0=TBR;b.vx*=.8;b.vz*=.8;b.t-=t;b.bn++;
     if(vy<.4){b.vy=0;b.tl=1e9;}else{b.vy=vy;b.tl=2*vy/TGV;TN.sq=.12;if(CUR.id==='beach')SFX.bounce();}}
@@ -1386,7 +1386,7 @@ function tfEnter(side){
     const dir=side?1:-1;
     if(P.ride)stopRide();
     [P.x,P.z]=tnW(dir*(THL+.9),0);P.yaw=dir*Math.PI/2;P.pitch=-.06;P.sit=null;
-    Object.assign(TN,{friend:true,on:true,st:'',n:0,sw:0,fs:0,s:0,sq:0,b:null});
+    Object.assign(TN,{friend:true,on:true,st:'',n:0,sw:0,fs:0,s:0,sq:0,b:null,calledStroke:0});
     tnRacket();tnShow(true);SFX.whistle();
     toast('🎾 First to 5! '+(TOUCHY?'Tap 🎾':'Press E')+' when it says Hit!',3);
   });
@@ -1507,6 +1507,11 @@ function tfFrame(dt){
     const hot=tnReach();
     tnCue(hot?(TOUCHY?'🎾 Tap now!':'🎾 Hit now! (E)'):
       incoming?(age<TF_CONTACT+TF_WINDOW?'🎾 Get ready':'🎾 Next point'):'🎾 Watch the return');
+    if(hot&&TN.calledStroke!==m.n){
+      TN.calledStroke=m.n;
+      const [x,z]=tnW(tfX(m,age/TF_FLIGHT),m.z);
+      floatText('🎾 Hit!',x,B.position.y+.45,z,{h:.32,life:.45});
+    }
     if(hot!==TN.hot){TN.hot=hot;$('act').classList.toggle('hot',hot);}
     if(TN.sw>0&&hot&&!UI.open&&!fading&&!CUT&&!AW.on&&!NET.lost)tfSwing(m);
     tnSwingPose(dt);
@@ -1601,6 +1606,7 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   const b=TN.b,hot=tnReach();
   tnCue(hot?(TOUCHY?'🎾 Tap now!':'🎾 Hit now! (E)'):
     TN.st==='toC'?'🎾 Watch the return':'🎾 Get ready');
+  if(hot&&!b.called){b.called=true;floatText('🎾 Hit!',b.x,b.y+.45,b.z,{h:.32,life:.45});}
   if(hot!==TN.hot){TN.hot=hot;$('act').classList.toggle('hot',hot);}
   /* the ball (also while the coach bounces it before she hits) */
   let bx=0,by=0,bz=0,show=!!b;if(b){bx=b.x;by=b.y;bz=b.z;}
