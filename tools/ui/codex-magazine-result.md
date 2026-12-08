@@ -1,15 +1,15 @@
 # Furniture magazine result
 
-Round 10 from `51aa70ca`, build 2026120709. [Round 9 results](https://github.com/cute-games/cozy-town/blob/2aa01a05a881a733710affbe96f90c643e4ba8a1/tools/ui/codex-magazine-result.md).
+Round 11 from `010143ae`, build 2026120709. [Round 10 results](https://github.com/cute-games/cozy-town/blob/c5ac33105b575dfc46db4a06db86482c07f2a556/tools/ui/codex-magazine-result.md).
 
 | Item | Commit | Change |
 | --- | --- | --- |
-| 1 | `f14231e8` | Draws chunky filled pictures for the arrows, ribbon, Close, Buy, Goes with and owned check. |
-| 2 | `ebea0c1d` | Makes the phone Goes with row shorter and reserves a gap above the footer. |
-| 3 | `575319ba` | Uses 13 px phone quiz labels and makes the first result picture bigger. |
-| 4 | `5f0faae8` | Fits larger cards on short Lamps pages and shows the Neon sign more squarely with less blown-out lighting. |
-| 5 | `9d5066d7` | Renders detail pictures at twice their displayed size or greater, enlarges the discount tag, and gives pale Contents art darker edges. |
-| 6 | `69410b68` | Centers and enlarges the closing pictures, frames the close tab, and carries the folded-paper design into the disabled corner. |
+| 1 | `7de3ed04` | Layers the tabs over both page edges and widens the active one, including on the final spread. |
+| 2 | `70ae0a05` | Restores regular-size cards on short Lamps spreads and renders the Lamps thumbnails at 400 px on a light backing. |
+| 3 | `1532df57` | Enlarges phone quiz labels and the two extra pictures, and moves all three hearts into the label row. |
+| 4 | `02636a64` | Matches teal Place buttons, replaces the armed sale glyph with a filled check, and makes page-turn arrows thicker. |
+| 5 | `32542fce` | Makes Contents tiles at least 56 px and tightens group spacing. Tiles show pictures and page numbers. |
+| 6 | `d9101712` | Enlarges and centres the last spread’s cards and shows a lock in the disabled next corner. |
 
 ## Probe pictures
 
@@ -21,8 +21,10 @@ Round 10 from `51aa70ca`, build 2026120709. [Round 9 results](https://github.com
 
 ## Checks
 
-- Chromium captured all 33 pictures across PC light, iPad light and sideways iPhone dark. All three profiles reported zero page errors.
-- On sideways iPhone, the Goes with cards cleared the footer by 29 px on the sofa detail page. The detail rendered a 500 × 500 px image with a displayed square of 220 CSS px.
-- Phone quiz labels measured 13 px. Answer targets measured at least 44 px, and the final row cleared the footer by 6.8 px. The lead result image was 91 px tall versus 38 px for each of the other two.
-- The A3 lists matched exactly at 58 lists and 916 names. The joined bundle grew by 2,101 bytes.
-- Home Shop passed 12/12 with all 115 buyable pieces.
+- Chromium captured 33 pictures across PC light, iPad light and sideways iPhone dark.
+- The final spread keeps My stuff active. The phone probe hit both edges of all seven tabs, with widths of 46 px and 52 px for the active tab. The tab stack still cleared the screen bottom by 29 px.
+- Phone quiz labels measured 14 px and answer targets measured 44 px. The two smaller result images grew from about 38 px to 48 px tall, with the hearts in the label row below them.
+- The short Lamps spread showed the Neon sign and Paper lantern at 400 × 400 px. The 2× light backing is limited to the Lamps cards so the chapter tab and Contents keep transparent pictures.
+- Joined size grew by 1,990 bytes.
+- Sideways iPhone Contents tiles measured at least 56 × 56 px and cleared the footer.
+- Home Shop passed 12/12 with 115 buyable pieces. The A3 lists matched exactly at 58 lists and 916 names.
