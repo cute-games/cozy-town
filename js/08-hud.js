@@ -835,8 +835,8 @@ const HUD_ART={
   leaf:'<path fill="#94dfb0" d="M4 20C4 10 10 4 20.5 3.5 20 14 14 20 4 20z"/><path fill="none" d="M4 20 14 10"/>'
 };
 /* every icon the action button can show, by its emoji (no emoji is left on the button: an unknown one gets the star) */
-const ACT_ART=(()=>{const M={door:'🚪',chair:'🪑',sleep:'😴',chat:'💬🧍',hello:'👋✋',cart:'🛒',sprout:'🌱🌷🌾🥕🌳',bus:'🚌',firetruck:'🚒',book:'📚📖',up:'⬆',down:'⬇',drop:'🪣💧',egg:'🥚',lock:'🔒',dress:'👗',hat:'👒🎩',look:'👀',
-  paw:'🐾🐶🐴🐰🦆🦭🦫🦊🦉🐻🐹🐱🐬🐕🐒🐍🐈🐇🪨',ball:'🎾⚽',target:'🎯',scissors:'✂',cup:'☕🥛🍹',ladder:'🪜🪢',mirror:'🪞',vet:'🩺',teddy:'🧸',ride:'🤠🎠',slide:'🛝',bin:'🗑',music:'🕺🎶🎹',game:'🕹',bell:'🔔',again:'🔄',camera:'📸',
+const ACT_ART=(()=>{const M={door:'🚪👶',chair:'🪑',sleep:'😴',chat:'💬🧍',hello:'👋✋',cart:'🛒',sprout:'🌱🌷🌾🥕🌳',bus:'🚌',firetruck:'🚒',book:'📚📖',up:'⬆',down:'⬇',drop:'🪣💧',egg:'🥚',lock:'🔒',dress:'👗',hat:'👒🎩',look:'👀',
+  paw:'🐾🐶🐴🐰🦆🦭🦫🦊🦉🐻🐹🐱🐬🐕🐒🐍🐈🐇🪨',ball:'🎾⚽',target:'🎯',scissors:'✂',cup:'☕🥛🍹',ladder:'🪜🪢',mirror:'🪞',vet:'🩺',teddy:'🧸',ride:'🤠🎠',slide:'🛝',bin:'🗑',music:'🕺🎶🎹🪩',game:'🕹',bell:'🔔',again:'🔄',camera:'📸',
   mail:'📬',note:'📋📌✏',heart:'💗',shell:'🐚',house:'🏡🏠',building:'🏢🏫',castle:'🏰',gym:'🏋',trophy:'🏆🥇',paint:'🎨',gift:'🎅',icecream:'🍦🍧',food:'🍔🍕🥐🍡',closed:'🌙',water:'🌊♨',star:'✨',tent:'⛺',tv:'📺',lamp:'💡',fridge:'🧊',bath:'🛁',cook:'🍳',bowl:'🥣',basket:'🧺',leaf:'🌿'};
   const o={};for(const k in M)for(const e of [...M[k].replace(/\uFE0F/g,'')])if(!/[\u200d]/.test(e))o[e]=k;return o;})();
 const actArt=ic=>{if(!ic)return null;const e=String(ic).replace(/\uFE0F/g,'');return ACT_ART[e]||ACT_ART[[...e][0]]||'star';};

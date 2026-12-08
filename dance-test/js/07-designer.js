@@ -62,7 +62,7 @@ function dsNew(){const d=ds(),H=pick(HOUSES.filter(h=>h.id!==d.last)),T=pick(DTH
   showNote('🎨 New client!',x,false,'🎨','cl');change();jobHud(true);dcardUpd(true);}
 function jobTarget(){if(!S)return null;if(S.job==='delivery')return hasDlOrder()?dlTarget():null;
   if(S.job==='designer'){const o=S.ds&&S.ds.o,H=o&&HOUSE(o.h);return H?{x:H.x+Math.sin(H.ry)*.8,z:H.z+Math.cos(H.ry)*.8}:null;}
-  if(S.job==='teacher')return S.tc&&S.tc.o?{x:-25,z:-58.2}:null;if(S.job==='hair')return{x:SALON.door[0],z:SALON.door[1]};if(S.job==='photo')return ptTarget();return null;}
+  if(S.job==='teacher')return S.tc&&S.tc.o?{x:-25,z:-58.2}:null;if(S.job==='hair')return{x:SALON.door[0],z:SALON.door[1]};if(S.job==='photo')return ptTarget();if(S.job==='baby')return S.bb&&S.bb.o?{x:BBH.door[0],z:BBH.door[1]+.8}:null;return null;}
 
 /* scoring: ⭐ vibe (½ if one thing is off) + ⭐ right amount + neat ⭐ (or messy −1) */
 function dsNeat(its){const out=[],tol=.35,W=CLW,D=CLD;
@@ -101,8 +101,8 @@ function dsRoomSetup(){const o=S.ds&&S.ds.o,L=LOC.client;if(!o||!L)return;const 
   CL_WALL.color.set(R.wall);if(!CLFLOORS[R.floor]){CLFLOORS[R.floor]=floorTex(R.floor);CLFLOORS[R.floor].repeat.set(CLW/2,CLD/2);}CL_FLOOR.map=CLFLOORS[R.floor];CL_FLOOR.needsUpdate=true;
   L.leafM.color.set(H.dc);L.panM.color.set(shade(H.dc,.12));L.hinge.rotation.y=0;if(L.rdoor){const ri=o.ri|0;L.rdoor.visible=!!o.r2;L.rdoor.material.map=L.rdoorTex[ri];L.rdoor.material.needsUpdate=true;L.rdoor.position.x=ri?CLW-.03:-CLW+.03;L.rdoor.rotation.y=ri?-Math.PI/2:Math.PI/2;}
   for(const u of[...CL_ITEMS.keys()])removeClItem(u);for(const it of dsItems())addClItem(it);}   /* (run 4 finish: each room its own furniture: room 2 showed room 1's) */
-function addClItem(it){const L=LOC.client,F=FURN[it.t];if(!F)return null;const g=buildFurn(it.t,it.c||undefined);g.position.set(L.ox+it.x,0,L.oz+it.z);g.rotation.y=it.r*Math.PI/2;
-  g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}if(o.userData&&o.userData.shade&&o.material)o.material.emissiveIntensity=.6;});g.userData.u=it.u;L.items.add(g);
+function addClItem(it){const L=LOC.client,F=FURN[it.t];if(!F)return null;const g=buildFurn(it.t,it.c||undefined),[hx,hz]=hangFlush(it.t,it.x,it.z,it.r,CLW,CLD,.05);g.position.set(L.ox+hx,0,L.oz+hz);g.rotation.y=it.r*Math.PI/2;
+  g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}if(o.userData&&o.userData.shade&&o.material)o.material.emissiveIntensity=.6;});wallShade(g,it.t,it.x,it.z,it.r,CLW,CLD);g.userData.u=it.u;L.items.add(g);
   const rec={it,g,col:null};if(!F.flat&&!F.hang){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:L.ox+R.x1,z1:L.oz+R.z1,x2:L.ox+R.x2,z2:L.oz+R.z2};L.dcols.push(rec.col);}
   CL_ITEMS.set(it.u,rec);return rec;}
 function removeClItem(u){const L=LOC.client,rec=CL_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);mpFreeAv(rec.g);if(rec.col){const i=L.dcols.indexOf(rec.col);if(i>=0)L.dcols.splice(i,1);}CL_ITEMS.delete(u);}
@@ -984,6 +984,7 @@ function jobTick(dt){
   if(S.job==='delivery'&&S.dl&&S.dl.o&&!S.dl.o.flat&&isApt(S.dl.o.h)){const o=S.dl.o,W=oWho(o);o.flat=(1+Math.floor(Math.random()*3))*10+1+Math.floor(Math.random()*5);addMsg('pz','pz',`📩 Order update: ${W.nm} lives in flat ${o.flat} at the ${HOUSE(o.h).n}.`);change();}
   if(S.intro&&!S.jobAsk){askT+=dt;if(askT>2.5&&!UI.open&&!CUT&&!fading&&CUR.id==='city')askJob();}
   dcT+=dt;if(dcT>.3){dcT=0;dcardUpd();}
+  bbTick(dt);if(S.job==='baby'){bbJobTick(dt);if(HELD&&!CUT)HELD.visible=false;return;}   /* 👶 the family's house, every frame; the babysitter's morning message */
   if(S.job==='designer'){dsTick(dt);return;}
   if(S.job==='teacher'){tcTick(dt);return;}
   if(S.job==='photo'){ptTick(dt);if(HELD&&!CUT)HELD.visible=false;return;}   /* 📸 run 4, job 15 */
@@ -1009,6 +1010,7 @@ function jobPhone(){   /* 💼 UI PHONE (6 Dec, critic): one job card (today's p
     if(o){const S0=SUBJ[o.subj];line=`${S0.i} ${S0.n} · ${tcDoor(S0)}`;}else if(!day)line=workAt();}
   else if(S.job==='photo'){const d=pt(),o=d.o;done=d.done;max=PT_MAX;x=`${PT_PAY[1]}–${PT_PAY[5]} 🪙`;links=`<button class="uilnk" data-a="pttutgo">Tips</button>`;
     if(o){const K=PT_KINDS[o.kind],Sp=ptSpotOf(o),W=WHO[o.who[0]];line=`${esc(W?W.nm:'')} · ${esc(K.n)} · ${esc(Sp.n)}`;btn=['phapp:map','Map'];}else if(!day)line=workAt();}
+  else if(S.job==='baby')({done,max,x,line,btn,links}=bbPhone());   /* 👶 */
   else if(S.job==='hair'){const d=hs();done=d.done;max=HS_MAX;x=`${HS_PAY[1]}–${HS_PAY[5]} 🪙`;btn=['nav:salon','Hair Salon'];links=`<button class="uilnk" data-a="hstutgo">Tips</button>`;if(!day)line=workAt();}
   if(!btn)btn=S.job==='designer'?['dtutgo','Tips']:['pttutgo','Tips'],links='';
   return`<div class="uijob"><div class="uijob-t">${uiphGlyph((UIPH_JOBG[S.job]||['job'])[0],(UIPH_JOBG[S.job]||[0,'#7a4fd6'])[1])}<b>${J.n}</b></div>
@@ -1028,4 +1030,328 @@ ACT.inext=()=>{INTRO++;if(INTRO>=INTRO_LINES.length){closePanel();document.body.
 ACT.imake=()=>openCreator('intro');
 ACT.iname=()=>{const n=$('nameIn'),v=(n&&n.value||'').trim().slice(0,14);if(!v){n&&n.focus();return;}n.blur();S.name=v;INTRO=2;introStep();};
 function startIntro(){const f=ROSIE();f.mode='talk';f.loc='city';f.x=-16.8;f.z=-6.4;f.face=0;P.x=-14.8;P.z=-4.6;P.yaw=.84;P.pitch=innerHeight<500?-.3:-.05;   /* a phone held sideways: look down a bit, so Rosie stands above her card */INTRO=0;setTimeout(introStep,500);}
-
+/* ================= 👶 the BABYSITTER job (8 Dec 2026: the kids' idea on the ideas board, built to the owner's design) =================
+   The Bloom family (Mum, Dad and baby Pip, about 1 year old) live in the Bloom house, in the north-east corner of town (x 64, z -61.5; its own room 'bloom').
+   A babysitting day: Mum texts in the morning (chat 'bb'). At the house Mum and Dad meet you and show the 4 tasks, then go to work.
+   Pip asks for the tasks one after another (a bubble over the head): play, milk, diaper, nap. Each is done at its spot with tap and hold buttons (#bbbar):
+   the play mat (peekaboo, rattle), the milk warmer (warm the bottle, take it out in the green, hold to feed), the changing table (open, wipe, powder,
+   new diaper), the crib (hold to rock, spin the sleepy-toys mobile). Happiness starts at 30: a task done well +18, a little off +8, missed (no help
+   within BB_WAIT s) -15. Mum and Dad come home after the nap and pay by stars (BB_PAY), with Friendship XP. Very happy (90+): Pip says "Da-da-dance!"
+   and only then the disco floor turns on: the dance-off's practice round with Pip as the partner (dnTestRound, like dancing with a pet).
+   Saved: S.bb {day, done, wait, o:{st:'go'}, n: days babysat, best: best stars}; a shift in progress is not saved (a reload starts it again at the door).
+   An older version keeps S.bb as it is (it saves the whole S) and never reads it. */
+const BBH={x:64,z:-61.5,w:8,d:7,door:[64,-57.98],n:'Bloom house'},BB_OX=5800,BB_KID='Pip',BB_PAY=[0,60,110,170,240,320],BB_WAIT=45,BB_VERY=90;
+const BB_TASKS=[['play','Play','teddy','#ff8a6b'],['milk','Milk','bottle','#4f8cff'],['diaper','Diaper','diaper','#2fb88a'],['sleep','Nap','moon','#9b7cf0']];
+const BB_LOOK={mum:{skin:'#f2d3b3',hair:'#9a6a43',style:'ponytail',top:'#ff9ec4',bottom:'#3f4c86',shoes:'#ffffff',eyes:'sparkle',mouth:'small'},
+  dad:{skin:'#f2d3b3',hair:'#5a3a24',style:'short',top:'#7cc8ff',bottom:'#3d2c5e',shoes:'#2e2347',glasses:'glasses',eyes:'happy',mouth:'grin'}};
+/* the spots in the room (local x, z): where Pip is for each task, where you stand and look */
+const BB_AT={mat:[-.9,-1.9],crib:[-4.3,-3.45],table:[-5.35,.4],chair:[3.95,-1.3],floor:[3.4,2.1]};
+const BB_VIEW={play:[-.9,-.35,0,-.6],sleep:[-3.95,-2.6,-.1,-.62],diaper:[-4.25,.5,Math.PI/2,-.95],milk:[3.0,-.3,-.79,-.32],warm:[4.78,-1.85,-Math.PI/2-.15,-.56]};   /* [x, z, yaw, pitch]; diaper: from Pip's feet, past the side shelf; warm: the milk warmer up close */
+const BBX={st:'',hap:30,need:-1,t:0,gap:0,res:[],hold:false,disco:0,said:0,thx:0,B:null,mum:null,dad:null,L:null};
+function bb(){const d=S.bb||(S.bb={});if(d.day!==S.day){d.day=S.day;d.done=0;d.wait=rand(4,9);}if(!isFinite(d.wait))d.wait=6;return d;}
+const bbOn=()=>!!(S&&S.job==='baby'),bbIn=()=>!!(CUR&&CUR.id==='bloom'),bbShift=()=>BBX.st==='free'||BBX.st==='task';
+const bbStars=h=>h>=BB_VERY?5:h>=70?4:h>=50?3:h>=30?2:1;
+/* 👶 Pip: the game's people's toon look (the same box head, face, outline), a 1-year-old's shape: a big round head, a soft onesie over a round diaper bottom, chubby arms and legs, a hair curl, rosy cheeks */
+function bbMakeBaby(){const root=new THREE.Group(),b=new THREE.Group();root.add(b);const SK='#f6d3bb',ON='#8fe0c7',TR='#ffffff',HR='#c98a52',o={ol:.012};
+  const pelvis=new THREE.Group();pelvis.position.y=.13;b.add(pelvis);
+  sph(pelvis,.122,ON,0,.005,-.005,{s:[1.05,.8,1],ws:10,hs:7,...o});   /* the onesie's round bottom, with the diaper inside */
+  const legs=[],arms=[];
+  for(const sx of[-1,1]){const hip=new THREE.Group();hip.position.set(sx*.06,0,.0);pelvis.add(hip);
+    sph(hip,.05,SK,0,-.11,.004,{s:[1,1.5,1],ws:8,hs:6,...o});sph(hip,.05,SK,0,-.2,.03,{s:[.95,.72,1.4],ws:8,hs:6,...o});legs.push(hip);}   /* a chubby little leg out of the onesie, and a round foot */
+  const torso=new THREE.Group();torso.position.y=.13;b.add(torso);
+  sph(torso,.13,ON,0,.095,0,{s:[1.02,1.05,.95],ws:10,hs:7,...o});   /* the onesie's round tummy */
+  sph(torso,.048,TR,0,.1,.105,{s:[1.2,1,.35],ws:8,hs:5,ol:false});   /* the round patch on the tummy, with a pink heart */
+  for(const sx of[-1,1])sph(torso,.016,'#ff7aa8',sx*.013,.11,.122,{s:[1,1,.5],ws:6,hs:5,ol:false});cone(torso,.021,.03,'#ff7aa8',0,.084,.12,{rx:Math.PI,center:true,s:[1,1,.5],seg:6,ol:false});
+  for(const sx of[-1,1]){const sh=new THREE.Group();sh.position.set(sx*.115,.19,0);torso.add(sh);
+    sph(sh,.052,ON,0,-.035,0,{s:[1,1.2,1],ws:8,hs:6,...o});sph(sh,.046,SK,0,-.125,.004,{s:[1,1.4,1],ws:8,hs:6,...o});arms.push(sh);}   /* the puffy short sleeve, and a chubby arm with a round hand */
+  const head=new THREE.Group();head.position.set(0,.255,0);torso.add(head);head.scale.setScalar(.62);
+  {const hm=new THREE.Mesh(bbRoundGeo(.5,.46,.44,.15),mat(SK));hm.position.y=.23;head.add(hm);hull(head,bbRoundGeo(.5+2*OT,.46+2*OT,.44+2*OT,.15+OT),hm,{});}   /* the people's head, with soft round corners */
+  for(const sx of[-1,1])sph(head,.065,SK,sx*.255,.22,0,{s:[.55,1,.8],ws:6,hs:5,ol:.012});   /* ears */
+  sph(head,.07,HR,.01,.462,.05,{s:[1.25,.55,1.15],ws:8,hs:5,ol:.012});   /* the soft tuft of baby hair the curl grows from */
+  {const tg=new THREE.TorusGeometry(.05,.021,5,10,Math.PI*1.6),cu=new THREE.Mesh(tg,mat(HR));cu.position.set(.025,.525,.07);cu.rotation.set(0,.5,.9);head.add(cu);hull(head,new THREE.TorusGeometry(.05,.021+.012,5,10,Math.PI*1.6),cu,{});}   /* the curl on top */
+  for(const sx of[-1,1]){const c=new THREE.Mesh(new THREE.CircleGeometry(.05,14),mat('#ff9ab8'));c.scale.set(1.15,.85,1);c.position.set(sx*.155,.12,.223);head.add(c);}   /* rosy cheeks */
+  const faces={};for(const [k,eyes,mouth] of [['calm','sparkle','small'],['happy','happy','grin'],['sleep','sleepy','small']]){const f=new THREE.Group();head.add(f);faceFor(f,{eyes,mouth});faces[k]=f;}
+  {const f=new THREE.Group(),K='#1d1622';head.add(f);faces.fuss=f;   /* fussy: squeezed eyes, a wide open mouth, two tears */
+    for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.TorusGeometry(.04,.012,6,14,Math.PI),mat(K));m.position.set(s*.11,.25,.226);m.rotation.z=Math.PI+s*.25;f.add(m);}   /* closed, sad eyes (softer than X eyes) */
+    const mo=new THREE.Mesh(new THREE.CircleGeometry(.06,16),mat(K));mo.scale.set(1.15,.85,1);mo.position.set(0,.1,.226);f.add(mo);const tg=new THREE.Mesh(new THREE.CircleGeometry(.03,12),mat('#ff7a9a'));tg.position.set(0,.08,.228);f.add(tg);
+    for(const s of[-1,1])sph(f,.025,'#8fd3ff',s*.15,.15,.23,{s:[.8,1.2,.5],ws:8,hs:6,ol:false});}
+  for(const k in faces)faces[k].visible=k==='calm';
+  root.rotation.order='YXZ';b.scale.setScalar(1.2);const p={root,b,pelvis,torso,head,legs,arms,faces,face:'calm',pose:'sit',ph:0,hop:0};root.traverse(q=>{if(q.isMesh&&q.material===OL)q.material=OLP;});
+  const G=[pelvis,torso,head,...legs,...arms,...Object.values(faces)];for(const q of G)q.userData.keep=1;for(const q of G)bake(q,true);   /* one piece per moving part, like bakePerson */
+  return p;}
+/* a box with round corners and edges (flat in the middle of each side, so the face sits on it like on the people's heads) */
+function bbRoundGeo(w,h,d,r){const g=new THREE.BoxGeometry(w,h,d,4,4,4),p=g.attributes.position,v=new THREE.Vector3(),c=new THREE.Vector3(),H=[w/2-r,h/2-r,d/2-r];
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.set(clamp(v.x,-H[0],H[0]),clamp(v.y,-H[1],H[1]),clamp(v.z,-H[2],H[2]));v.sub(c);if(v.lengthSq()>1e-9)v.setLength(r);v.add(c);p.setXYZ(i,v.x,v.y,v.z);}
+  g.computeVertexNormals();return g;}
+function bbFace(B,k){if(!B||B.face===k)return;B.face=k;for(const f in B.faces)B.faces[f].visible=f===k;}
+/* the poses, every frame: sit, crawl, stand (toddle), lie (on the back), held (in Mum's arms), dance */
+function bbPose(B,dt,moving){B.ph+=dt*(moving?7:2.2);const s=Math.sin(B.ph),hp=BBX.hap,L=B.legs,A=B.arms,k=1-Math.exp(-dt*10),to=(o,x,z)=>{o.rotation.x+=(x-o.rotation.x)*k;if(z!=null)o.rotation.z+=(z-o.rotation.z)*k;};
+  let by=0,bx=0,hx=0,lx=[0,0],ax=[0,0],az=[0,0],py=.13;
+  if(B.pose==='sit'){lx=[-1.45,-1.45];ax=[-.35+s*.15,-.35-s*.15];az=[-.25,.25];hx=Math.sin(B.ph*.7)*.08;if(B.face==='happy'){by=Math.abs(Math.sin(B.ph*2.4))*.03;ax=[-1.9+s*.4,-1.9-s*.4];}if(B.face==='fuss'){ax=[-2.4+s*.5,-2.4-s*.5];az=[-.5,.5];}}
+  else if(B.pose==='crawl'){bx=1.25;hx=-1.0;py=.13;const w=moving?Math.sin(B.ph):0;lx=[-1.5+w*.35,-1.5-w*.35];ax=[-1.3-w*.35,-1.3+w*.35];}
+  else if(B.pose==='stand'||B.pose==='dance'){py=.25;lx=moving?[Math.sin(B.ph)*.45,-Math.sin(B.ph)*.45]:[0,0];ax=moving?[-.4-Math.sin(B.ph)*.3,-.4+Math.sin(B.ph)*.3]:[-.2,-.2];az=[-.35,.35];
+    if(B.pose==='dance'){const q=B.ph*1.6;by=Math.abs(Math.sin(q))*.06;ax=[-2.6+Math.sin(q)*.4,-2.6-Math.sin(q)*.4];az=[-.3,.3];hx=Math.sin(q)*.1;B.b.rotation.z=Math.sin(q*.5)*.12;}else B.b.rotation.z=moving?Math.sin(B.ph)*.08:0;}
+  else if(B.pose==='lie'){lx=[-.55+Math.sin(B.ph*1.3)*.22,-.55-Math.sin(B.ph*1.3)*.22];ax=[-1.6+s*.3,-1.6-s*.3];if(B.face==='sleep'){lx=[-.35,-.35];ax=[-.4,-.4];}}
+  else if(B.pose==='held'){lx=[-1.45,-1.45];ax=[-1.2,-1.2];az=[-.3,.3];hx=Math.sin(B.ph*.7)*.06;}
+  const cr=B.pose==='crawl';B.pelvis.position.y+=(py-B.pelvis.position.y)*k;B.torso.position.y=B.pelvis.position.y;B.b.position.y=by+Math.max(0,B.hop)+(cr?.245:0);B.b.position.z=cr?-.22:0;B.hop=Math.max(0,B.hop-dt*.9);
+  to(B.b,bx);to(B.head,hx);for(let i=0;i<2;i++){to(L[i],lx[i]);to(A[i],ax[i],az[i]);}
+  B.head.rotation.y+=((B.pose==='lie'?B.turn||0:0)-B.head.rotation.y)*k;   /* lying: the face turns to you */
+  B.root.rotation.x=B.pose==='lie'?-Math.PI/2:0;}
+/* the need bubble over Pip's head: a white toon bubble with the task's icon (the phone's icon style) */
+const BB_BUB={},BB_WHITE=new THREE.Color('#ffffff');
+function bbBubbleTex(k){if(BB_BUB[k])return BB_BUB[k];const T=BB_TASKS.find(t=>t[0]===k),c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;
+  x.lineJoin='round';x.beginPath();x.arc(80,72,60,0,TAU);x.moveTo(58,124);x.lineTo(70,154);x.lineTo(92,128);x.fillStyle='#ffffff';x.fill();x.lineWidth=9;x.strokeStyle='#3d2c5e';x.stroke();
+  x.beginPath();x.arc(80,72,60,0,TAU);x.fillStyle='#ffffff';x.fill();x.beginPath();x.arc(80,72,44,0,TAU);x.fillStyle=T[3];x.fill();
+  const im=new Image();im.onload=()=>{x.drawImage(im,48,40,64,64);tex.needsUpdate=true;};im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff">${UIPH_G[T[2]]}</svg>`);
+  return BB_BUB[k]=tex;}
+/* the Bloom house in town (one baked piece, like the other houses) and its room */
+function buildBloom(){const C=LOC.city,st=new THREE.Group();C.g.add(st);const H=BBH;
+  building(st,{x:H.x,z:H.z,w:H.w,d:H.d,h:3.6,wall:'#fff1e0',roof:'#ff9ec4',face:1,gable:true,rh:2.4,door:{x:H.x,c:'#ffb36b'}});col(C,H.x-4.1,H.z-3.6,H.x+4.1,H.z+3.6);
+  flat(st,2.2,1.6,'#f6e9df',H.x,.026,H.z+4.3,{snow:SNOW_GROUND});   /* the little path to the pavement */
+  for(const s of[-1,1]){sph(st,.42,'#5fbf74',H.x+s*2.6,.35,H.z+3.95,{ws:10,hs:8,snow:SNOW_CROWN});for(let k=0;k<3;k++)sph(st,.06,['#ff7aa8','#ffd45c','#ffffff'][k],H.x+s*2.6+(k-1)*.22,.7,H.z+4.12,{ws:6,hs:5,ol:.01});colC(C,H.x+s*2.6,H.z+3.95,.45);}
+  {const s1=signPlane('Bloom house',2.2,.42,'#ffffff','#e0457b');s1.position.set(H.x,3.32,H.z+3.56);C.g.add(s1);}   /* (in the gable, above the door's little roof: kit N23) */
+  bake(st,true);
+  inter(C,{x:H.door[0],z:H.door[1]+.8,r:2,icon:()=>bbOn()&&bb().o?'👶':'🚪',label:()=>bbOn()&&bb().o?'Go in and babysit':'Knock on the door',pri:()=>bbOn()&&!!bb().o,act:bbDoor});
+  DOORS.bloom={city:[H.door[0],H.door[1]+1.3,Math.PI],inside:[0,3.2,0]};INSIDE_AT.bloom='bloom';
+  /* the room: 12 x 9 m, a living room with Pip's corner, the kitchen counter and the disco floor */
+  const {L,sh,pr}=room('bloom',BB_OX,'#fff3e6','wood','#fffaf2');BBX.L=L;L.W=6;L.D=4.5;L.inter[L.inter.length-1].act=bbLeave;
+  windowIn(sh,-2,1.1,-4.48,0,'#ffc9dc');windowIn(sh,2.6,1.1,-4.48,0,'#ffc9dc');windowIn(sh,5.98,1.1,1.6,-Math.PI/2,'#c9f2e3');
+  const F=(t,c,x,z,ry,sc,g)=>{const m=buildFurn(t,c);m.position.set(x,0,z);m.rotation.y=ry||0;if(sc)m.scale.setScalar(sc);(g||pr).add(m);return m;};
+  F('sofa','#7cc8ff',1.3,-3.95,0);col(L,.2,-4.5,2.4,-3.5);F('plant',null,-5.4,-2.05);F('floorlamp',null,3.0,-4.0);F('shelf',null,5.55,-3.6,-Math.PI/2,.9);
+  F('photoframe','#ffd45c',-.3,-4.47,0);F('wallclock','#ffffff',.9,-4.47,0);F('rugstar','#ffd6e0',BB_AT.mat[0],BB_AT.mat[1]+.1);
+  /* 🧸 the play mat's toys */
+  {const TG=(g,x,y,z,rx,ry,rz)=>{const q=new THREE.Group();q.position.set(x,y,z);q.rotation.set(rx,ry,rz);g.add(q);return q;},W='#ffffff',S=.22,M=S/2,Z=S/2+.008,N={ol:false,center:true},R={ol:false,center:true,rx:Math.PI/2,seg:10};
+    /* soft ABC blocks (two stacked, one tumbled out): each letter is raised shapes on the front, no text */
+    const blk=(g,c,x,y,z,ry)=>{const q=TG(g,x,y,z,0,ry,0);rbox(q,S,S,S,c,0,0,0,{r:.05,b:.03,q:1,ol:.01});return q;},bs=TG(pr,-1.75,0,-2.7,0,.3,0);
+    {const q=blk(bs,'#ff7aa8',0,0,0,0);box(q,.034,.15,.016,W,-.03,M,Z,{...N,rz:-.36});box(q,.034,.15,.016,W,.03,M,Z,{...N,rz:.36});box(q,.075,.028,.016,W,0,M-.02,Z,N);}
+    {const q=blk(bs,'#7cc8ff',.01,S,.01,-.22);box(q,.034,.15,.016,W,-.033,M,Z,N);for(const v of[.035,-.035]){cyl(q,.038,.038,.016,W,-.002,M+v,Z,{...R,seg:8});box(q,.018,.024,.01,'#7cc8ff',-.002,M+v,Z+.01,N);}}
+    {const q=blk(bs,'#5fd4b0',-.31,0,.16,.45);cyl(q,.064,.064,.016,W,0,M,Z,R);cyl(q,.033,.033,.016,'#5fd4b0',0,M,Z+.006,R);box(q,.055,.044,.03,'#5fd4b0',.045,M,Z,N);}
+    /* the soft ball: two pink caps and a blue band, rolled a little */
+    {const q=TG(pr,-.05,.15,-2.6,.5,0,.3);sph(q,.15,'#ffd45c',0,0,0,{ws:10,hs:5,ol:.012});for(const rx of[0,Math.PI])sph(q,.153,'#ff7aa8',0,0,0,{ws:10,hs:5,top:1,ol:false,rx});cyl(q,.155,.155,.05,'#7cc8ff',0,0,0,{ol:false,center:true,seg:10});}
+    /* the rattle, lying on the mat: knob, handle, round dotted head */
+    {const q=TG(TG(pr,.05,0,-1.95,0,.9,0),0,.044,0,0,0,-Math.PI/2+.16);q.scale.setScalar(1.25);sph(q,.035,'#ff7aa8',0,0,0,{ws:6,hs:4,ol:false});cyl(q,.018,.018,.15,'#5fd4b0',0,.02,0,{seg:6,ol:.01});sph(q,.07,'#b79cff',0,.22,0,{ws:8,hs:5,ol:.01});cyl(q,.073,.073,.024,'#ffd45c',0,.22,0,{ol:false,center:true,seg:8});}
+    /* a little bunny plush sitting at the mat's edge, looking at Pip */
+    {const q=TG(pr,-1.95,0,-1.75,0,1.0,0),C='#e2d4ff';q.scale.setScalar(1.3);sph(q,.1,C,0,.095,0,{ws:8,hs:5,ol:.01,s:[1,.95,.9]});sph(q,.085,C,0,.25,0,{ws:8,hs:5,ol:.01});
+      for(const x of[-1,1]){sph(q,.032,C,x*.035,.37,-.01,{ws:6,hs:3,ol:.008,s:[1,2.4,.6],rz:-x*.18});box(q,.018,.03,.01,INK,x*.032,.26,.082,N);}
+      box(q,.026,.016,.01,'#ff7aa8',0,.235,.085,N);}}
+  F('toybox','#ffd45c',-2.4,-3.6,0,.8);
+  /* 🛏️ the crib with the sleepy-toys mobile (rocks and spins): soft pastel wood on little rockers, rounded bars, a puffy mattress (top at 0.70, where Pip lies) and a folded blanket */
+  const crib=new THREE.Group();crib.position.set(BB_AT.crib[0],0,BB_AT.crib[1]);L.g.add(crib);const cr=new THREE.Group();crib.add(cr);col(L,BB_AT.crib[0]-.68,BB_AT.crib[1]-.42,BB_AT.crib[0]+.68,BB_AT.crib[1]+.42);
+  {const W='#f9dcc0',W2='#f0c7a0',PK='#ffcfdd',O={ol:.012};
+    for(const z of[-.31,.31]){box(cr,.62,.06,.07,W2,0,.01,z,O);for(const s of[-1,1])box(cr,.36,.06,.07,W2,s*.46,.05,z,{ol:.012,rz:s*.24});}   /* the rockers: the crib rocks on them */
+    for(const x of[-.58,.58])for(const z of[-.31,.31]){cyl(cr,.042,.046,1.08,W,x,.06,z,{seg:5,ol:.012});sph(cr,.062,PK,x,1.18,z,{ws:4,hs:3,ol:.01});}
+    box(cr,1.16,.16,.62,W,0,.44,0,O);rbox(cr,1.1,.13,.58,'#ffffff',0,.57,0,{r:.08,b:.05,q:1,ol:.008});   /* the frame and the mattress */
+    box(cr,.18,.05,.32,'#fff6e8',.36,.69,0,{ol:.008});box(cr,.2,.05,.6,'#bfe6ff',-.42,.69,0,{ol:.008});box(cr,.07,.012,.605,'#ffffff',-.42,.734,0,{ol:false});   /* the pillow, and the folded blanket with its stripe */
+    for(const x of[-.58,.58]){box(cr,.05,.42,.56,PK,x,.6,0,{ol:.01});cyl(cr,.28,.28,.05,PK,x,1.0,0,{seg:6,rz:Math.PI/2,center:true,s:[1,.55,1],ol:.01});}   /* the rounded head and foot boards */
+    for(const z of[-.31,.31]){cyl(cr,.026,.026,1.12,W,0,1.08,z,{seg:5,rz:Math.PI/2,center:true,ol:.01});for(let i=0;i<5;i++)cyl(cr,.017,.017,.5,'#ffffff',-.4+i*.2,.6,z,{seg:4,ol:false});}   /* top rails and the rounded bars */
+    bake(cr,true);}
+  cyl(sh,.028,.032,1.6,'#f9dcc0',BB_AT.crib[0]-.74,0,BB_AT.crib[1]-.1,{seg:5,ol:.01});cyl(sh,.022,.022,.56,'#f9dcc0',BB_AT.crib[0]-.48,1.58,BB_AT.crib[1]-.1,{seg:5,rz:Math.PI/2,center:true,ol:.01});sph(sh,.035,'#ffcfdd',BB_AT.crib[0]-.74,1.62,BB_AT.crib[1]-.1,{ws:5,hs:3,ol:.008});
+  const mob=new THREE.Group();mob.position.set(BB_AT.crib[0]-.2,1.5,BB_AT.crib[1]-.1);L.g.add(mob);box(mob,.008,.06,.008,'#b9a6cf',0,0,0,{ol:false});cone(mob,.1,.06,'#ffcfdd',0,-.06,0,{seg:5,ol:.008});
+  {const T=[['#ffd45c',-.29],['#b79cff',-.24],['#ffffff',-.3],['#ffc2d6',-.25],['#a9d8ff',-.28]],E='#4a3b52',e=(g,x,y,z)=>sph(g,.007,E,x,y,z,{ws:4,hs:3,ol:false});   /* moon, star, cloud, bunny, elephant */
+    for(let i=0;i<5;i++){const a=i/5*TAU,x=Math.cos(a)*.21,z=Math.sin(a)*.21,[c,y]=T[i];box(mob,.006,-y-.09,.006,'#b9a6cf',x,y+.03,z,{ol:false});
+      const s=new THREE.Group();s.position.set(x,y,z);s.rotation.y=Math.PI/2-a;mob.add(s);const q={ws:5,hs:3,ol:.008};
+      if(i===0){for(const[t,r]of[[-.95,.024],[0,.036],[.95,.024]])sph(s,r,c,-Math.cos(t)*.04,Math.sin(t)*.045,0,{...q,s:[1,1,.7]});}
+      else if(i===1){sph(s,.046,c,0,0,0,q);for(let k=0;k<5;k++){const b=k/5*TAU;cone(s,.024,.05,c,Math.sin(b)*.048,Math.cos(b)*.048,0,{rz:-b,center:true,seg:4,ol:.008});}}
+      else if(i===2){for(const[dx,dy,r]of[[-.042,-.008,.03],[0,.008,.042],[.042,-.008,.03]])sph(s,r,c,dx,dy,0,{...q,s:[1,.85,.75]});}
+      else if(i===3){sph(s,.04,c,0,-.03,0,q);sph(s,.032,c,0,.03,0,q);for(const d of[-1,1])sph(s,.012,c,d*.014,.075,0,{ws:4,hs:3,ol:.006,s:[1,2.6,.7],rz:-d*.15});e(s,-.012,.035,.03);e(s,.012,.035,.03);sph(s,.006,'#ff7aa8',0,.025,.032,{ws:4,hs:3,ol:false});}
+      else{sph(s,.042,c,0,-.03,0,{...q,s:[1.1,1,1]});sph(s,.034,c,0,.03,0,q);for(const d of[-1,1])sph(s,.024,c,d*.034,.035,-.005,{ws:4,hs:3,ol:.006,s:[.35,1,.9]});cyl(s,.012,.009,.04,c,0,.012,.04,{seg:4,rx:Math.PI/2+.5,center:true,ol:.006});e(s,-.013,.04,.028);e(s,.013,.04,.028);}}}
+  bake(mob,false);BBX.crib=cr;BBX.mob=mob;
+  /* 🚼 the changing table: a soft pink dresser with butter knobs and a duck sticker, a padded top with puffy sides, and a little side shelf: the diapers, a smiley powder, the wipes, a cream and a bin (a peg on its lid: it holds its nose) */
+  {const [tx,tz]=BB_AT.table,PK='#ffc9dc',WH='#fffaf5',MI='#c9f2e3',BU='#ffd45c',K='#3d2c5e',o={ol:.01},nl={ol:false},s6={ws:6,hs:5,ol:false};
+    box(pr,.46,.06,1.06,WH,tx,0,tz,{ol:.008});box(pr,.5,.79,1.1,PK,tx,.06,tz,o);box(pr,.56,.05,1.46,WH,tx+.01,.85,tz+.115,o);   /* the plinth, the body, and one top board over the dresser and its side shelf */
+    for(let i=0;i<3;i++){const y=.1+i*.25;box(pr,.03,.22,.98,WH,tx+.255,y,tz,{ol:.008});sph(pr,.04,BU,tx+.285,y+.11,tz,{s:[.7,1,1],...s6});}   /* the drawers and their knobs */
+    sph(pr,.045,BU,tx+.272,.71,tz+.4,{s:[.3,.75,1.2],...s6});sph(pr,.035,BU,tx+.272,.76,tz+.33,{s:[.3,1,1],...s6});cone(pr,.018,.03,'#ff9a3c',tx+.272,.755,tz+.295,{rx:-Math.PI/2,center:true,seg:4,ol:false});box(pr,.004,.008,.008,K,tx+.284,.77,tz+.325,nl);   /* a little duck sticker on the top drawer */
+    rbox(pr,.56,.09,1.0,MI,tx+.02,.9,tz,{r:.07,b:.04,q:1,ol:.012});for(const s of[-1,1])cyl(pr,.045,.045,.92,MI,tx+.02+s*.24,1.0,tz,{rx:Math.PI/2,center:true,seg:8,ol:.01});   /* the soft pad (top .99) and its puffy sides */
+    for(const z of[-.3,0,.3])box(pr,.4,.006,.05,'#ffffff',tx+.02,.988,tz+z,nl);   /* the quilt lines */
+    const sz=tz+.7;box(pr,.46,.79,.03,WH,tx-.01,.06,sz+.135,o);box(pr,.03,.79,.27,PK,tx-.225,.06,sz,{ol:.008});box(pr,.44,.03,.27,WH,tx-.01,.06,sz,{ol:.008});box(pr,.44,.03,.27,WH,tx-.01,.42,sz,{ol:.008});   /* the side shelf: its end, back and two boards */
+    for(let k=0;k<3;k++){box(pr,.22,.055,.19,'#ffffff',tx-.07,.9+k*.062,sz,{ol:.008});box(pr,.005,.025,.12,['#7cc8ff','#ff9ec4','#b79cff'][k],tx+.042,.915+k*.062,sz,nl);}   /* the diaper stack, each with its coloured tab */
+    cyl(pr,.045,.05,.15,'#bfe6ff',tx+.14,.9,sz-.02,{seg:8,ol:.008});sph(pr,.045,'#ffffff',tx+.14,1.05,sz-.02,{top:2,ws:8,hs:4,ol:.008});   /* the powder: a blue bottle with a white dome cap… */
+    for(const s of[-1,1])box(pr,.006,.016,.01,K,tx+.187,.995,sz-.02+s*.017,nl);box(pr,.006,.006,.024,K,tx+.19,.97,sz-.02,nl);   /* …and a smiley face */
+    box(pr,.2,.07,.13,MI,tx-.07,.45,sz,{ol:.008});box(pr,.08,.01,.06,'#ffffff',tx-.07,.52,sz,nl);   /* the wipes pack */
+    cyl(pr,.022,.022,.13,'#fff3b0',tx+.12,.475,sz,{rx:Math.PI/2,center:true,seg:6,ol:.006});cyl(pr,.026,.026,.03,'#ff9ec4',tx+.12,.475,sz-.08,{rx:Math.PI/2,center:true,seg:6,ol:false});   /* a cream tube */
+    cyl(pr,.085,.075,.2,'#b79cff',tx-.02,.09,sz,{seg:10,ol:.01});cyl(pr,.092,.092,.035,'#d9ccff',tx-.02,.29,sz,{seg:10,ol:.01});   /* the bin and its lid… */
+    for(const s of[-1,1])box(pr,.018,.045,.01,'#ff9ec4',tx-.02,.325,sz+s*.011,{ol:.004,rx:s*.12});   /* …a clothes peg on the lid, as if it held its nose */
+    for(const s of[-1,1])box(pr,.004,.006,.032,K,tx+.064,.21,sz+s*.03,{ol:false,rx:s*.35});box(pr,.004,.006,.026,K,tx+.064,.16,sz,nl);}   /* …and a squeezed-eyes face */
+  col(L,-6,BB_AT.table[1]-.62,BB_AT.table[0]+.35,BB_AT.table[1]+.85);
+  /* 🍼 the kitchen counter with the milk warmer, and the high chair */
+  box(pr,.7,.9,2.2,'#fffbea',5.55,0,-1.3,{ol:.015});box(pr,.76,.06,2.26,'#ffd45c',5.55,.9,-1.3,{ol:.012});col(L,5.15,-2.45,6,-.15);F('fridge',null,5.5,.35,-Math.PI/2,.95);col(L,5.05,-.1,6,.8);
+  {const x=5.45,z=-2.05;cyl(pr,.15,.16,.06,'#ff9ec4',x,.96,z,{seg:12,ol:.012});cyl(pr,.12,.13,.08,'#ffffff',x,1.02,z,{seg:12,ol:.012});cyl(pr,.132,.132,.025,'#ffd6e0',x,1.095,z,{seg:12,ol:.01});disc(pr,.1,'#bfe6ff',x,1.121,z,{seg:12});   /* the bear warmer: pink feet, a white tub with a soft rim and warm water, round ears and a face */
+    for(const s of[-1,1]){sph(pr,.045,'#ff9ec4',x+.04,1.13,z+s*.1,{ws:6,hs:4,ol:.01});sph(pr,.013,'#2e2347',x-.116,1.075,z+s*.045,{ws:6,hs:4,ol:false});}
+    const lamp=sph(pr,.024,'#ff6b6b',x-.128,1.045,z,{ws:6,hs:4,ol:.006});lamp.userData.keep=1;BBX.wlamp=lamp;}   /* (its nose is the warm light: red, yellow while it warms) */
+  {const x=5.52,z=-2.32;box(pr,.11,.17,.11,'#ffffff',x,.93,z,{ol:.01});box(pr,.112,.05,.112,'#7cc8ff',x,.99,z,{ol:false});cone(pr,.08,.06,'#7cc8ff',x,1.1,z,{seg:4,ry:Math.PI/4,ol:.008});sph(pr,.02,'#ff9ec4',x-.056,1.03,z,{ws:6,hs:5,ol:false});}   /* a little milk carton beside the warmer */
+  const dyn=new THREE.Group();dyn.visible=false;scene.add(dyn);BBX.dyn=dyn;const bottle=new THREE.Group();dyn.add(bottle);cyl(bottle,.037,.037,.13,'#d6f0ff',0,.02,0,{seg:8,ol:.008});cyl(bottle,.048,.05,.03,'#ff9ec4',0,0,0,{seg:8,ol:.008});cyl(bottle,.05,.048,.035,'#ff9ec4',0,.14,0,{seg:8,ol:.008});
+  cyl(bottle,.012,.026,.05,'#ffe2b8',0,.175,0,{seg:8,ol:.006});for(const y of[.06,.09,.12])box(bottle,.004,.004,.022,'#ffffff',-.043,y,0,{ol:false});   /* pale glass, pink rings, the teat, three marks */
+  const milk=cyl(bottle,.041,.041,.13,'#fff1cc',0,.01,0,{seg:8,ol:false});milk.geometry.translate(0,.065,0);milk.position.y=.01;milk.userData.keep=1;BBX.milk=milk;BBX.bottle=bottle;   /* (the milk wraps the glass, so you see it go down; its middle is at its bottom, so it shrinks to the bottom of the bottle) */
+  {const hc=new THREE.Group();hc.position.set(BB_AT.chair[0],0,BB_AT.chair[1]);hc.rotation.y=-Math.PI/2;pr.add(hc);for(const x of[-.2,.2])for(const z of[-.2,.2])cyl(hc,.026,.034,.5,'#ffffff',x,0,z,{seg:6,ol:.01,rx:-z*.25,rz:x*.25});box(hc,.42,.035,.05,'#ffd45c',0,.19,.21,{ol:false});
+    box(hc,.42,.06,.4,'#ffffff',0,.46,0,{ol:.012});box(hc,.36,.04,.34,'#7cc8ff',0,.52,0,{ol:.01});   /* the seat and its soft cushion (top at .56, where Pip sits) */
+    rbox(hc,.4,.05,.44,'#7cc8ff',0,.74,-.17,{r:.15,b:.02,q:1,ol:.012,rx:-Math.PI/2});box(hc,.26,.26,.025,'#ffd6e0',0,.6,-.15,{ol:.008});   /* the round back with a pink pad */
+    for(const s of[-1,1]){box(hc,.035,.14,.035,'#ffffff',s*.19,.54,.12,{ol:.008});box(hc,.04,.035,.3,'#ffffff',s*.19,.68,-.02,{ol:.008});}
+    box(hc,.5,.04,.24,'#ffffff',0,.74,.22,{ol:.012});box(hc,.38,.012,.14,'#ffd45c',0,.775,.22,{ol:false});colC(L,BB_AT.chair[0],BB_AT.chair[1],.32);}   /* the tray, sunny yellow on top */
+  /* 🪩 the disco floor and its ball: dark and not usable until Pip asks to dance */
+  L.items=new THREE.Group();L.g.add(L.items);const fl=buildFurn('discofloor');fl.position.set(BB_AT.floor[0],0,BB_AT.floor[1]);L.items.add(fl);BBX.fl=fl;   /* (L.items: where the dance's lights look for the floor and its ball) */BBX.tiles=[];fl.traverse(q=>{if(q.isMesh&&q.userData.tile!=null){BBX.tiles.push(q);q.userData.c0=q.material.color.clone();}});
+  const ball=buildFurn('discoball');ball.position.set(BB_AT.floor[0],0,BB_AT.floor[1]);L.items.add(ball);BBX.ball=ball;
+  bake(sh,false);bake(pr,true);
+  /* 👨‍👩‍👧 the family */
+  const mum=makePerson(lookToPerson(BB_LOOK.mum)),dad=makePerson(lookToPerson(BB_LOOK.dad));bakePerson(mum);bakePerson(dad);BBX.dyn.add(mum.root,dad.root);BBX.mum=mum;BBX.dad=dad;
+  const B=bbMakeBaby();BBX.dyn.add(B.root);BBX.B=B;const bub=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,fog:false}));bub.scale.set(.42,.42,1);bub.visible=false;bub.renderOrder=8;BBX.dyn.add(bub);BBX.bub=bub;
+  /* the four task spots (they answer only while Pip asks for that one) and the disco floor */
+  const T=(k,x,z,y,icon,label)=>inter(L,{x,z,r:2.1,y,icon,label,pri:()=>true,when:()=>BBX.st==='free'&&BB_TASKS[BBX.need]&&BB_TASKS[BBX.need][0]===k,act:()=>bbTask(k)});
+  T('play',BB_AT.mat[0],BB_AT.mat[1],.4,'🧸','Play with '+BB_KID);T('milk',5.3,-1.7,1.1,'🍼','Warm the milk');T('diaper',BB_AT.table[0],BB_AT.table[1],1.0,'🚼','Change the diaper');T('sleep',BB_AT.crib[0],BB_AT.crib[1],.8,'🛏️','Put '+BB_KID+' to sleep');
+  inter(L,{x:BB_AT.floor[0],z:BB_AT.floor[1],r:2.4,icon:'🪩',label:'Dance with '+BB_KID,pri:()=>true,when:()=>BBX.disco===1&&BBX.st==='after'&&!DANCE.on&&!DANCE.res&&!DANCE.mine,act:bbDance});
+  bbReset();return L;}
+/* everyone back to the start (the family by the door, Pip in Mum's arms, the floor dark) */
+function bbReset(){Object.assign(BBX,{st:'',hap:30,need:-1,t:0,gap:0,res:[],hold:false,disco:0,said:0,walk:null});const L=BBX.L;if(!L)return;
+  bbPlace(BBX.mum,-.7,.5,0);bbPlace(BBX.dad,.7,.5,0);bbHold();bbFace(BBX.B,'calm');BBX.bub.visible=false;bbFloorLit(0);bbBar('');if(BBX.say){BBX.say.parent&&BBX.say.parent.remove(BBX.say);BBX.say=null;}
+  BBX.mum.root.visible=BBX.dad.root.visible=true;BBX.bottle.visible=false;}
+function bbPlace(p,x,z,ry){const L=BBX.L;p.root.position.set(L.ox+x,0,L.oz+z);p.root.rotation.set(0,ry||0,0);}
+function bbHold(){const B=BBX.B,m=BBX.mum.root;B.pose='held';B.root.position.set(m.position.x+Math.sin(m.rotation.y)*.32,.56,m.position.z+Math.cos(m.rotation.y)*.32);B.root.rotation.y=m.rotation.y;BBX.mum.arms[0].rotation.x=BBX.mum.arms[1].rotation.x=-1.1;}
+function bbPut(spot){const L=BBX.L,B=BBX.B,[x,z]=BB_AT[spot];B.spot=spot;BBX.walk=null;
+  if(spot==='mat'){B.pose='sit';B.root.position.set(L.ox+x,0,L.oz+z);B.root.rotation.y=0;}
+  else if(spot==='crib'){B.pose='lie';B.turn=.75;B.root.position.set(L.ox+x-.14,.84,L.oz+z);B.root.rotation.y=-Math.PI/2;}
+  else if(spot==='table'){B.pose='lie';B.turn=-.75;B.root.position.set(L.ox+x+.02,1.13,L.oz+z-.24);B.root.rotation.y=Math.PI;}
+  else if(spot==='chair'){B.pose='sit';B.root.position.set(L.ox+x,.53,L.oz+z);B.root.rotation.y=-Math.PI/2;}
+  else if(spot==='floor'){B.pose='stand';B.root.position.set(L.ox+x,0,L.oz+z-.4);B.root.rotation.y=Math.PI*.15;}}
+function bbFloorLit(on){for(const m of BBX.tiles){m.material.emissiveIntensity=on?.5:0;m.material.color.copy(m.userData.c0);if(!on)m.material.color.lerp(BB_WHITE,.5);}BBX.ball.visible=true;}
+/* 🚪 the door in town */
+function bbDoor(){if(!bbOn()||!bb().o){SFX.knock();toast(pick(["Knock knock… you hear a baby giggle inside!","Knock knock… “Shh, the baby is sleeping!”","Knock knock… someone is singing a lullaby."]),3);return;}
+  if(!isDaytime()){SFX.knock();toast(BB_KID+' is asleep. Come back in the morning!',3);return;}
+  SFX.door();fade(()=>{setLoc('bloom');const d=DOORS.bloom.inside,L=LOC.bloom;P.x=L.ox+d[0];P.z=L.oz+d[1];P.yaw=d[2];P.pitch=0;P.sit=null;bringFollowers();bbMeet();saveLocal();});}
+function bbLeave(){if(bbShift()&&bbOn()){SFX.no();toast("You can't leave "+BB_KID+' alone! Mum and Dad are at work.',3);return;}
+  if(DANCE.on)return;bbBar('');exitTo('bloom');setTimeout(()=>{if(!bbIn()){bbThanks();bbReset();}},500);}
+/* 🎬 Mum and Dad meet you, show the 4 tasks and go to work */
+function bbMeet(){const L=BBX.L;bbReset();BBX.st='meet';P.x=L.ox;P.z=L.oz+3.95;P.yaw=innerHeight<500?.3:0;P.pitch=-.24;P.sit=null;
+  CUT={bb:1,k:'meet',t:0,shake:0};document.body.classList.add('cut');$('note').hidden=true;BBX.mum.wave=1.4;SFX.talk();
+  openPanel(`<div class="who" style="--c:#ff9ec4">Mum</div><p class="line">Hi! You must be our babysitter! This is ${BB_KID}. 👶 ${BB_KID} is one year old.</p><div class="row"><button class="btn mint" data-a="bbmeet:1">Hi, ${BB_KID}!</button></div>`,{bottom:true,lock:true,cls:'bbcard'});}
+ACT.bbmeet=n=>{if(!CUT||!CUT.bb)return;n=+n;SFX.talk();
+  if(n===1){BBX.B.hop=.12;bbFace(BBX.B,'happy');openPanel(`<div class="who" style="--c:#7cc8ff">Dad</div><p class="line">${BB_KID} needs four things today:</p><div class="bbtasks">${BB_TASKS.map(t=>`<span class="bbtk">${uiphGlyph(t[2],t[3])}<b>${t[1]}</b></span>`).join('')}</div><div class="row"><button class="btn mint" data-a="bbmeet:2">OK!</button></div>`,{bottom:true,lock:true,cls:'bbcard'});return;}
+  openPanel(`<div class="who" style="--c:#ff9ec4">Mum</div><p class="line">${BB_KID} will show you what comes next. We'll be back after work. Have fun! 💗</p><div class="row"><button class="btn mint" data-a="bbgo">👋 Bye!</button></div>`,{bottom:true,lock:true,cls:'bbcard'});};
+ACT.bbgo=()=>{if(!CUT||!CUT.bb)return;closePanel();bbFace(BBX.B,'calm');BBX.mum.wave=1.2;
+  fade(()=>{bbPut('mat');BBX.mum.root.visible=BBX.dad.root.visible=false;BBX.mum.arms[0].rotation.x=BBX.mum.arms[1].rotation.x=0;SFX.door();CUT=null;document.body.classList.remove('cut');BBX.st='free';BBX.need=-1;BBX.gap=2.5;P.pitch=-.3;jobHud(true);});};
+/* 🎯 a task: the view goes to the spot, Pip is there, the buttons come */
+function bbTask(k){if(BBX.st!=='free'||CUT||fading)return;const i=BBX.need;if(!BB_TASKS[i]||BB_TASKS[i][0]!==k)return;
+  fade(()=>{popDrop();const L=BBX.L,V=BB_VIEW[k==='milk'?'warm':k];P.cy=k==='diaper'?.45:k==='sleep'?.3:0;bbPut(k==='play'?'mat':k==='sleep'?'crib':k==='diaper'?'table':'chair');P.x=L.ox+V[0];P.z=L.oz+V[1];P.yaw=V[2];P.pitch=V[3];P.sit=null;
+    BBX.st='task';BBX.bub.visible=false;CUT={bb:1,k,t:0,shake:0,m:0,ph:0,n:0,q:'',spin:0,spun:0,peek:0,hold:0,wiped:0,end:0,view:null};document.body.classList.add('cut','bbtask');bbFace(BBX.B,'calm');
+    if(k==='milk'){BBX.bottle.visible=true;bbBottle('warmer');BBX.milk.scale.y=1;}
+    bbBarDraw();});}
+function bbFeedBottle(){const B=BBX.B,b=BBX.bottle,h=B.head.getWorldPosition(new THREE.Vector3()),ry=B.root.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),a=.62,c=Math.cos(a),sn=Math.sin(a);   /* held from the side, tipped up about 35°: the teat at Pip's mouth, the bottle in view */
+  const mx=h.x+fx*.17,my=h.y+.08,mz=h.z+fz*.17,L=.24;b.position.set(mx+fx*c*L,my+sn*L,mz+fz*c*L);b.rotation.set(0,ry+Math.PI/2,0);b.rotateZ(-Math.PI/2-a);}
+function bbBottle(w){const L=BBX.L,b=BBX.bottle;if(w==='warmer'){b.position.set(L.ox+5.45,1.0,L.oz-2.05);b.rotation.set(0,0,0);}else if(w==='counter'){b.position.set(L.ox+5.0,.93,L.oz-.75);b.rotation.set(0,0,0);}
+  else{const B=BBX.B.root.position;b.position.set(B.x-.2,B.y+.47,B.z+.02);b.rotation.set(0,0,Math.PI*.62);}}
+/* the buttons under the view (the photographer's bar style) */
+function bbBar(h){let e=$('bbbar');if(!h){if(e)e.hidden=true;document.body.classList.remove('bbtask');return;}if(!e){e=document.createElement('div');e.id='bbbar';$('hud').appendChild(e);
+    e.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;ev.stopPropagation();const [k,...r]=b.dataset.a.split(':');if(ACT[k])ACT[k](r.join(':'));});
+    e.addEventListener('pointerdown',ev=>{const b=ev.target.closest('[data-h]');if(!b)return;ev.preventDefault();ev.stopPropagation();audioInit();BBX.hold=true;b.classList.add('on');try{b.setPointerCapture(ev.pointerId);}catch(_){}});
+    const up=ev=>{if(!BBX.hold)return;BBX.hold=false;for(const b of e.querySelectorAll('[data-h].on'))b.classList.remove('on');};for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,up);}
+  e.hidden=false;if(e._h!==h){e.innerHTML=h;e._h=h;}}
+function bbMeter(icon,c,v,band,tag){return`<div class="bbmeter">${uiphGlyph(icon,c)}<span class="bbm">${band?`<em style="left:${band[0]*100}%;width:${(band[1]-band[0])*100}%"><b>♥</b></em>`:''}<i style="width:${Math.round(clamp(v,0,1)*100)}%;background:${c}"></i>${tag?`<strong>${tag}</strong>`:''}</span></div>`;}
+/* the four tasks of the day, small, with a tick when done (and a cross when missed) */
+function bbDots(){return`<div class="bbdots">${BB_TASKS.map((t,i)=>{const r=BBX.res[i];return`<span class="bbdot${r?' '+r:''}${i===BBX.need&&!r?' now':''}">${uiphGlyph(t[2],t[3])}${r?`<i>${r==='miss'?'✕':'✓'}</i>`:''}</span>`;}).join('')}</div>`;}
+/* which button to press next (it pulses gently) */
+function bbNextBtn(C){if(C.end)return'';if(C.k==='play')return C.n?'bbrattle':'h';if(C.k==='sleep')return C.spun?'h':'bbspin';if(C.k==='milk')return C.ph===0?(C.n&&C.m<.5?'':'bbwarm'):'h';return['bbopen','bbwipe','bbpowder','bbnew'][C.ph]||'';}
+function bbBarDraw(){const C=CUT;if(!C||!C.bb||C.k==='meet'||C.k==='home'){bbBar('');return;}const T=BB_TASKS.find(t=>t[0]===C.k),nx=bbNextBtn(C),hb=(t,on)=>`<button class="btn butter bbhold${on?' on':''}${nx==='h'&&!on?' bbnext':''}" data-h="1">${t}</button>`,tb=(a,t)=>`<button class="btn butter${nx===a?' bbnext':''}" data-a="${a}">${t}</button>`;let h='';
+  const top=m=>`<div class="prow">${bbDots()}</div><div class="prow">${m}</div>`;
+  if(C.end){bbBar(top(bbMeter(T[2],T[3],1)));return;}
+  if(C.k==='play')h=top(bbMeter(T[2],T[3],C.m))+`<div class="prow">${hb('🙈 Peekaboo',BBX.hold)}${tb('bbrattle','🎵 Rattle')}</div>`;
+  else if(C.k==='sleep')h=top(bbMeter(T[2],T[3],C.m))+`<div class="prow">${hb('💤 Rock',BBX.hold)}${tb('bbspin','⭐ Mobile')}</div>`;
+  else if(C.k==='milk')h=C.ph===0?top(bbMeter('bottle','#ff6b6b',C.m,[.52,.78],C.m>.75?'Too hot!':''))+`<div class="prow">${tb('bbwarm',C.n?'✋ Take it out':'🍼 Warm the bottle')}</div>`:top(bbMeter(T[2],T[3],C.m))+`<div class="prow">${hb('🍼 Feed',BBX.hold)}</div>`;
+  else if(C.k==='diaper'){const S0=[['bbopen','🧷 Open diaper'],['bbwipe','🧻 Wipe'],['bbpowder','✨ Powder'],['bbnew','🚼 New diaper']][C.ph];h=top(bbMeter(T[2],T[3],(C.ph===0?0:C.ph===1?1+C.n:C.ph+2)/6))+`<div class="prow">${tb(S0[0],S0[1]+(C.ph===1?` <small>${C.n}/3</small>`:''))}</div>`;}
+  bbBar(h);}
+ACT.bbrattle=()=>{const C=CUT;if(!C||C.k!=='play'||C.end)return;C.m=Math.min(1,C.m+.2);C.rat=.5;BBX.B.hop=.08;bbFace(BBX.B,'happy');for(let i=0;i<4;i++)tone(1500+i*160,.04,'square',.03,i*.06);bbBarDraw();};
+ACT.bbspin=()=>{const C=CUT;if(!C||C.k!=='sleep'||C.end)return;C.spin=4;C.spun=1;[784,659,587,523,587,659,784].forEach((f,i)=>tone(f,.25,'sine',.06,i*.28));};
+ACT.bbwarm=()=>{const C=CUT;if(!C||C.k!=='milk'||C.ph!==0)return;if(!C.n){C.n=1;SFX.click();BBX.wlamp.material=mat('#ffd45c');bbBarDraw();return;}
+  const ok=C.m>=.52&&C.m<=.78;C.q=ok?'well':'ok';BBX.wlamp.material=mat('#ff6b6b');SFX.pop();C.view=BB_VIEW.milk;C.ph=1;C.m=0;bbFeedBottle();
+  if(!ok){bbSay(C.m0<.52?'Brrr! A bit cold…':'Ooh, a bit warm…');}else bbSay('Just right!');bbBarDraw();};
+ACT.bbopen=()=>{const C=CUT;if(!C||C.k!=='diaper'||C.ph!==0)return;C.ph=1;C.n=0;bbMess(1);bbSay('Ewwww!');bbStink();BBX.B.hop=.1;bbFace(BBX.B,'happy');tone(300,.25,'sawtooth',.04,0,180);bbGiggle(.3);bbBarDraw();};
+ACT.bbwipe=()=>{const C=CUT;if(!C||C.k!=='diaper'||C.ph!==1)return;C.n++;{const q=BBX.B.pelvis.getWorldPosition(new THREE.Vector3());floatText('✨',q.x+rand(-.08,.08),q.y+.12,q.z,{h:.25});}for(let i=0;i<3;i++)tone(2400+Math.random()*600,.05,'triangle',.02,i*.05);if(C.n>=3){C.ph=2;bbStink(true);bbMess(0);popDrop();}bbBarDraw();};
+ACT.bbpowder=()=>{const C=CUT;if(!C||C.k!=='diaper'||C.ph!==2)return;C.ph=3;const p=BBX.B.root.position;for(let i=0;i<6;i++)setTimeout(()=>floatText('•',p.x+rand(-.15,.15),p.y+.25,p.z+rand(-.15,.15),{h:.22,fg:'#ffffff'}),i*60);tone(900,.3,'sine',.03,0,300);bbBarDraw();};
+ACT.bbnew=()=>{const C=CUT;if(!C||C.k!=='diaper'||C.ph!==3)return;C.ph=4;SFX.pop();bbDone('well');};
+function bbStink(off){const B=BBX.B;if(off){if(B.stink){B.stink.parent.remove(B.stink);B.stink.traverse(o=>{if(o.geometry)o.geometry.dispose();});B.stink=null;}return;}if(B.stink)return;const g=new THREE.Group();BBX.dyn.add(g);B.stink=g;   /* three little green puffs float up from the diaper */
+  for(let i=0;i<3;i++){const s=new THREE.Group();s.userData.k=i;g.add(s);sph(s,.045+i*.01,'#b8ec8c',0,0,0,{ws:8,hs:6,ol:.01});sph(s,.03,'#b8ec8c',.04,.02,0,{ws:6,hs:5,ol:.008});}}
+function bbStinkTick(dt){const B=BBX.B,g=B.stink;if(!g)return;const p=B.pelvis.getWorldPosition(new THREE.Vector3()),t=performance.now()/1000;g.position.copy(p);
+  for(const s of g.children){const k=s.userData.k,u=(t*.6+k/3)%1;s.position.set(Math.sin(t*3+k*2)*.07,.06+u*.18,Math.cos(t*2+k)*.05);s.scale.setScalar(.5+u*.35);}}
+function bbSay(t){popDrop();popText(t);}   /* Pip's words: the newest only (an old one never shows in the next scene) */
+/* the mess: a soft caramel splodge on the diaper (cute, not gross) */
+function bbMess(on){const B=BBX.B;if(!on){if(B.mess){B.mess.parent.remove(B.mess);B.mess.traverse(o=>{if(o.geometry)o.geometry.dispose();});B.mess=null;}return;}if(B.mess)return;const g=new THREE.Group();g.position.set(0,-.02,.085);B.pelvis.add(g);B.mess=g;
+  sph(g,.055,'#d9a560',0,0,0,{s:[1.2,.75,.35],ws:10,hs:6,ol:.008});sph(g,.03,'#c48a48',.03,.02,.01,{s:[1,.8,.4],ws:8,hs:5,ol:false});}
+function bbGiggle(d){for(let i=0;i<4;i++)tone(900+i*90+Math.random()*60,.07,'sine',.08,(d||0)+i*.1,1200+i*90);}
+function bbCry(){for(let i=0;i<2;i++)tone(620,.4,'sawtooth',.035,i*.5,480);}
+/* a task is done: hearts or a little frown, the bar goes, Pip moves on */
+function bbDone(q){const C=CUT;if(!C||C.end)return;C.end=1;C.endT=0;C.q=q;const i=BBX.need,B=BBX.B,p=B.root.position;BBX.res[i]=q;BBX.hap=clamp(BBX.hap+(q==='well'?18:8),0,100);
+  if(C.k!=='sleep'){bbFace(B,'happy');bbGiggle();B.hop=.12;}else{bbFace(B,'sleep');}
+  floatText(C.k==='sleep'?'Zzz':'💗',p.x+(C.k==='sleep'?.25:0),p.y+(C.k==='sleep'?.3:.75),p.z,{h:C.k==='sleep'?.16:.4});SFX.yay();bbBarDraw();jobHud(true);}
+/* every frame inside the cut: the task's meters and moves */
+function bbCut(dt){const C=CUT,B=BBX.B;C.t+=dt;if(C.k==='meet'||C.k==='home'){bbFamTick(dt);return;}
+  if(C.end){C.endT+=dt;if(C.endT>1.6){CUT=null;P.cy=0;document.body.classList.remove('cut');bbBar('');bbStink(true);BBX.bottle.visible=false;bbNext();}return;}
+  const h=BBX.hold;let redraw=false;if(C.view){const L=BBX.L,V=C.view,e=Math.min(1,dt*4);P.x+=(L.ox+V[0]-P.x)*e;P.z+=(L.oz+V[1]-P.z)*e;P.yaw=angLerp(P.yaw,V[2],e);P.pitch+=(V[3]-P.pitch)*e;}if(C.k==='milk'&&C.ph===1)bbFeedBottle();
+  if(C.k==='play'){if(h){C.peek+=dt;bbHands(true);}else{if(C.peek>.45){C.m=Math.min(1,C.m+.4);bbSay('Peekaboo!');B.hop=.14;bbFace(B,'happy');bbGiggle();C.n++;redraw=true;}C.peek=0;bbHands(false);}
+    if(C.rat>0)C.rat-=dt;B.arms[1].rotation.z=C.rat>0?Math.sin(C.t*40)*.5:B.arms[1].rotation.z;if(C.m>=1&&!h){bbHands(false);bbDone(C.n?'well':'ok');return;}}
+  else if(C.k==='sleep'){const sw=h?Math.sin(C.t*3.2)*.09:0;BBX.crib.rotation.z+=(sw-BBX.crib.rotation.z)*Math.min(1,dt*6);B.root.position.y=.84+BBX.crib.rotation.z*.2;
+    if(C.spin>0){C.spin-=dt;BBX.mob.rotation.y+=dt*1.6;}const was=C.m;C.m=clamp(C.m+(h?(C.spin>0?.22:.12):-.03)*dt*(C.spin>0&&!h?0:1)+(C.spin>0&&!h?.04*dt:0),0,1);
+    bbFace(B,C.m>.55?'sleep':'calm');if(C.m>=1){BBX.crib.rotation.z=0;bbDone(C.spun?'well':'ok');return;}if(Math.floor(was*20)!==Math.floor(C.m*20))redraw=true;}
+  else if(C.k==='milk'){if(C.ph===0){if(C.n){C.m=Math.min(1,C.m+dt*.16);C.m0=C.m;redraw=true;}}
+    else{if(h){C.m=Math.min(1,C.m+dt*.22);BBX.milk.scale.y=Math.max(.05,1-C.m);BBX.milk.position.y=.01;if(Math.random()<dt*4)tone(380,.05,'sine',.05);redraw=true;}if(C.m>=1){bbSay('Burp!');tone(160,.18,'sawtooth',.05,0,110);bbDone(C.q||'ok');return;}}}
+  if(redraw||C.hd!==h){C.hd=h;bbBarDraw();}}
+function bbHands(on){let e=$('bbhands');if(!on){if(e)e.hidden=true;return;}if(!e){e=document.createElement('div');e.id='bbhands';e.setAttribute('aria-hidden','true');const c=(S&&S.look&&HEX.test(S.look.skin))?S.look.skin:'#f6d3bb';
+    e.innerHTML=[0,1].map(i=>`<svg viewBox="0 0 100 140" class="bbh${i}"><path d="M20 140V60c0-6 4-10 9-10s9 4 9 10V18c0-6 4-10 9-10s9 4 9 10v-6c0-6 4-10 9-10s9 4 9 10v18c0-6 4-10 9-10s8 4 8 10v68c0 26-14 42-38 42z" fill="${c}" stroke="#3d2c5e" stroke-width="5" stroke-linejoin="round"/></svg>`).join('');document.body.appendChild(e);}e.hidden=false;}
+/* the next thing Pip wants, or Mum and Dad come home */
+function bbNext(){BBX.st='free';BBX.gap=rand(3,5);const k=BB_TASKS[BBX.need]&&BB_TASKS[BBX.need][0];bbFace(BBX.B,BBX.res[BBX.need]==='miss'?'fuss':k==='sleep'?'sleep':'calm');if(BBX.need>=BB_TASKS.length-1){BBX.need=BB_TASKS.length;BBX.gap=3;}jobHud(true);}
+/* every frame in the house */
+function bbTick(dt){if(BBX.dyn)BBX.dyn.visible=bbIn();if(!BBX.L||!bbIn())return;const B=BBX.B,L=BBX.L;
+  if(BBX.st==='free'){if(BBX.need<0||BBX.need>=BB_TASKS.length||BBX.res[BBX.need]){BBX.gap-=dt;if(BBX.gap<=0){if(BBX.need>=BB_TASKS.length-1){bbHome();return;}BBX.need++;BBX.t=0;BBX.bub.material.map=bbBubbleTex(BB_TASKS[BBX.need][0]);BBX.bub.material.needsUpdate=true;BBX.bub.visible=true;
+        if(B.spot!=='mat')bbPut('mat');bbFace(B,'calm');SFX.pop();bbSay(['Goo-goo!','Ba-ba!','Uh-oh!','Na-na…'][BBX.need]);jobHud(true);}}
+    else if(!UI.open){BBX.t+=dt;if(BBX.t>BB_WAIT*.66&&B.face!=='fuss'){bbFace(B,'fuss');bbCry();}if(B.face==='fuss'&&!BBX.walk&&B.spot==='mat')B.root.rotation.y=angLerp(B.root.rotation.y,Math.atan2(P.x-B.root.position.x,P.z-B.root.position.z),Math.min(1,dt*3));
+      if(BBX.t>BB_WAIT){BBX.res[BBX.need]='miss';BBX.hap=clamp(BBX.hap-15,0,100);BBX.bub.visible=false;bbSay('Waaah!');bbCry();bbNext();}}
+    /* Pip crawls a little round the play mat between tasks */
+    if(B.spot==='mat'&&B.pose!=='lie'){if(!BBX.walk&&Math.random()<dt*.25&&B.face!=='fuss'){const a=rand(0,TAU);BBX.walk={x:L.ox+BB_AT.mat[0]+Math.cos(a)*.42,z:L.oz+BB_AT.mat[1]+Math.sin(a)*.28};}
+      if(BBX.walk){const w=BBX.walk,dx=w.x-B.root.position.x,dz=w.z-B.root.position.z,d=Math.hypot(dx,dz);B.pose='crawl';if(d<.04){BBX.walk=null;B.pose='sit';B.root.rotation.y=Math.atan2(P.x-B.root.position.x,P.z-B.root.position.z);}else{B.root.position.x+=dx/d*Math.min(d,dt*.28);B.root.position.z+=dz/d*Math.min(d,dt*.28);B.root.rotation.y=Math.atan2(dx,dz);}}}}
+  else if(BBX.st==='free'||BBX.st==='after'){}
+  if(BBX.st==='after'&&BBX.disco){const t=performance.now()/1000;BBX.tiles.forEach(m=>{m.material.emissiveIntensity=.42+.22*Math.sin(t*4+m.userData.tile*1.1);});BBX.ball.rotation.y+=dt*.8;}
+  if(B.face!=='sleep'&&BBX.st!=='task'&&BBX.st!=='meet'&&BBX.st!=='home'&&B.face!=='fuss')bbFace(B,BBX.hap>=60?'happy':'calm');
+  const moving=!!BBX.walk||B.pose==='dance';if(!(DANCE.bot&&DANCE.bot.pet===BBX.pet&&(DANCE.on||DANCE.res)))bbPose(B,dt,moving);else{B.pose='dance';bbPose(B,dt,true);}
+  BBX.bub.position.set(B.root.position.x,B.root.position.y+(B.pose==='lie'?.62:1.14)+Math.sin(performance.now()/300)*.03*(1+(BBX.t>BB_WAIT*.66?3:0)),B.root.position.z);
+  for(const p of[BBX.mum,BBX.dad])if(p.root.visible)animPerson(p,dt,!!p.mv,.8);if(B.pose==='held'){const A=BBX.mum.arms;A[0].rotation.x=A[1].rotation.x=-.95;A[0].rotation.z=.42;A[1].rotation.z=-.42;}
+  bbStinkTick(dt);if(B.face==='sleep'&&B.pose==='lie'){BBX.zz=(BBX.zz||0)+dt;if(BBX.zz>2.2){BBX.zz=0;const q=B.root.position;floatText('z',q.x+.28,q.y+.28,q.z,{h:.12});}}
+  if(BBX.st==='after'&&B.spot==='floor'&&!(DANCE.on||DANCE.res))B.root.rotation.y=angLerp(B.root.rotation.y,Math.atan2(P.x-B.root.position.x,P.z-B.root.position.z),Math.min(1,dt*4));
+  if(BBX.st==='after'&&BBX.say)BBX.say.position.set(B.root.position.x,B.root.position.y+1.12,B.root.position.z);}
+/* the family's walk in and out (meet and home cuts) */
+function bbFamTick(dt){const C=CUT;if(C.k==='home'){const L=BBX.L,u=clamp(C.t/1.6,0,1);for(const [p,x] of [[BBX.mum,-.6],[BBX.dad,.6]]){p.mv=u<1;p.root.position.set(L.ox+x,0,L.oz+lerp(4.2,2.5,u));p.root.rotation.y=Math.PI;}bbHold();
+    if(C.t>1.7&&!C.said){C.said=1;bbPay();}}}
+/* 🏡 Mum and Dad come home: stars and pay */
+function bbHome(){if(BBX.st==='home'||BBX.st==='after')return;BBX.st='home';BBX.bub.visible=false;closePanel();
+  fade(()=>{popDrop();const L=BBX.L;P.x=L.ox;P.z=L.oz-2.7;P.yaw=Math.PI+(innerHeight<500?.55:0);P.pitch=-.14;P.sit=null;BBX.mum.root.visible=BBX.dad.root.visible=true;bbFace(BBX.B,BBX.hap>=50?'happy':'calm');SFX.door();
+    CUT={bb:1,k:'home',t:0,shake:0};document.body.classList.add('cut');});}
+function bbPay(){const d=bb(),h=BBX.hap,st=bbStars(h),pay=BB_PAY[st],good=BBX.res.filter(r=>r==='well').length,miss=BBX.res.filter(r=>r==='miss').length;
+  uiphWhy('Babysitting');S.coins+=pay;d.done=1;d.o=null;d.n=(d.n|0)+1;d.best=Math.max(d.best|0,st);BBX.stars=st;if(st>=3)addXP('friends',10+st);change();jobHud(true);SFX.coin();popText('+'+pay+' 🪙','coin');
+  const missed=BB_TASKS.filter((t,i)=>BBX.res[i]==='miss').map(t=>({play:'playing',milk:'the milk',diaper:'the diaper',sleep:'the nap'})[t[0]]),mtxt=missed.length?' We missed '+(missed.length>1?missed.slice(0,-1).join(', ')+' and '+missed[missed.length-1]:missed[0])+' today.':'';popDrop();
+  const line=st>=5?`We're home! Look at ${BB_KID}… SO happy! You're the best babysitter ever! 💗`:st>=4?`We're home! ${BB_KID} had a lovely day. Thank you so much!`:st>=3?`We're home! Thank you! ${BB_KID} looks OK… a little tired.${mtxt}`:`We're home… oh, ${BB_KID} looks grumpy.${mtxt} Next time will be better!`;
+  BBX.mum.wave=1.2;openPanel(`<div class="who" style="--c:#ff9ec4">Mum</div><p class="line">${esc(line)}</p><p class="earn">${starsH(st)}<br>You got <b>${pay} 🪙</b>!</p><div class="row"><button class="btn mint" data-a="bbpaid">${st>=5?'💗 Bye, '+BB_KID+'!':'👋 Bye!'}</button></div>`,{bottom:true,lock:true,cls:'bbcard'});}
+ACT.bbpaid=()=>{if(!CUT||CUT.k!=='home')return;closePanel();toastOff();CUT=null;document.body.classList.remove('cut');BBX.st='after';BBX.mum.arms[0].rotation.x=BBX.mum.arms[1].rotation.x=0;
+  bbPlace(BBX.mum,-1.6,2.6,Math.PI*.8);bbPlace(BBX.dad,-.6,3.0,Math.PI*.9);
+  if(BBX.hap>=BB_VERY){bbPut('floor');bbFace(BBX.B,'happy');BBX.B.pose='dance';const s=label('Da-da-dance!',.26,{bg:'#ffffff',size:44});s.material.depthTest=false;s.renderOrder=9;BBX.dyn.add(s);BBX.say=s;
+    setTimeout(()=>{popDrop();bbGiggle();BBX.disco=1;bbFloorLit(1);SFX.rare();},400);setTimeout(()=>{if(BBX.say){BBX.say.parent&&BBX.say.parent.remove(BBX.say);BBX.say=null;}},5000);}
+  else bbHoldAfter();
+  setTimeout(()=>{if(!BBX.thx)bbThanks();},6000);};
+function bbHoldAfter(){const B=BBX.B,m=BBX.mum.root;B.pose='held';B.root.position.set(m.position.x+Math.sin(m.rotation.y)*.32,.56,m.position.z+Math.cos(m.rotation.y)*.32);B.root.rotation.y=m.rotation.y;BBX.mum.arms[0].rotation.x=BBX.mum.arms[1].rotation.x=-1.1;}
+/* 📱 the thank-you text */
+function bbThanks(){if(BBX.thx||!BBX.stars)return;BBX.thx=1;const st=BBX.stars;
+  addMsg('bb','bb',st>=5?`Thank you for babysitting ${BB_KID} today! 💗 ${BB_KID} is still giggling and saying “Da-da-dance!” 😄`:st>=3?`Thank you for babysitting ${BB_KID} today! 😊 See you next time!`:`Thank you for helping today. ${BB_KID} was a bit fussy… maybe next time more cuddles? 🙂`,{t2:'💗 Thank you!'});}
+/* 🪩 the dance with Pip: the dance-off's practice round (song screen, then the round), Pip dances beside you */
+function bbDance(){if(BBX.disco!==1||BBX.st!=='after')return;DN_PICK.hard=false;DN_PICK.set=true;   /* Easy is the start for a dance with Pip */if(BBX.say){BBX.say.parent&&BBX.say.parent.remove(BBX.say);BBX.say=null;}dnSongScreen('solo',null);}
+function bbFloor(){if(!BBX.L||BBX.disco!==1)return null;const L=BBX.L;return{x:L.ox+BB_AT.floor[0],z:L.oz+BB_AT.floor[1],fl:0,L,item:BBX.fl};}
+function bbDancePet(){if(!BBX.L||BBX.disco!==1||!bbIn())return null;const B=BBX.B;if(!BBX.pet)BBX.pet={baby:1,g:B.root,d:{name:BB_KID,kind:'baby',type:'baby',id:'bb'},x:0,z:0,tx:0,tz:0,moving:false};B.root.userData.baseY=0;return BBX.pet;}
+/* the job: the morning message, the box in the corner, the phone */
+function bbNew(){const d=bb();d.o={st:'go'};const x=`Hi! It's Mum from the Bloom house 😊 Can you babysit ${BB_KID} today? Come over, we'll show you everything! 👶`;
+  addMsg('bb','bb',x,{t2:'👶 Babysitting today'});SFX.ding();try{if(navigator.vibrate)navigator.vibrate([120,80,120]);}catch(e){}showNote('👶 Babysitting today!',x,false,'👶','bb');change();jobHud(true);}
+function bbJobTick(dt){const d=bb();if(!d.o&&!d.done&&isDaytime()&&!CUT&&!fading&&!bbIn()){d.wait-=dt;if(d.wait<=0)bbNew();}}
+function bbHud(){const d=bb();if(bbIn()&&(BBX.st==='free'||BBX.st==='task')){const T=BB_TASKS[BBX.need];return`👶 <b>${BB_KID}</b> <span class="bbhh">${hearts(clamp(Math.round(BBX.hap/20),0,5))}</span>${T?` <small>${BBX.st==='task'?'':'wants: '}${T[1]}</small>`:''}`;}
+  if(bbIn()&&BBX.st==='after')return`👶 <b>${BB_KID}</b> ${starsH(BBX.stars|0)}`;
+  if(d.o){const m=CUR.id==='city'?' <span class="nw">· '+Math.round(Math.hypot(BBH.door[0]-P.x,BBH.door[1]+.8-P.z))+' m</span>':'';return`👶 → <b>${BBH.n}</b>${m}`;}
+  if(d.done)return`🌟 Babysitting done today!`;if(!isDaytime())return workAt();return`👶 Waiting for a message from the Bloom family…`;}
+function bbPhone(){const d=bb(),day=isDaytime();return{done:d.done|0,max:1,x:`${BB_PAY[1]}–${BB_PAY[5]} 🪙`,line:d.o?`${BB_KID} · ${BBH.n}`:!d.done&&!day?workAt():'',btn:d.done&&!d.o?['phchat:bb','Messages']:['nav:bloom',BBH.n],links:d.done&&!d.o?'':`<button class="uilnk" data-a="phchat:bb">Messages</button>`};}
+/* changing job in the middle of a babysitting day: the day is off, out of the house */
+function bbQuit(){if(S&&S.bb)S.bb.o=null;if(!bbIn())return;P.cy=0;if(CUT&&CUT.bb){CUT=null;document.body.classList.remove('cut');}if(UI.open&&$('card').querySelector('[data-a^="bb"]'))closePanel();bbHands(false);bbBar('');BBX.st='';exitTo('bloom');setTimeout(bbReset,500);}
+/* ⌨️ on a computer: hold Space for the hold button (rock, feed, peekaboo), E or Enter for the other button */
+addEventListener('keydown',e=>{if(!(CUT&&CUT.bb&&BBX.st==='task')||e.repeat)return;const bar=$('bbbar');if(!bar||bar.hidden)return;
+  if(e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();const h=bar.querySelector('[data-h]');if(h){BBX.hold=true;h.classList.add('on');}else{const b=bar.querySelector('[data-a]');if(b)b.click();}}
+  else if(e.code==='KeyE'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();const b=bar.querySelector('[data-a]');if(b)b.click();}},true);
+addEventListener('keyup',e=>{if(e.code==='Space'&&BBX.hold){BBX.hold=false;const bar=$('bbbar');if(bar)for(const b of bar.querySelectorAll('[data-h].on'))b.classList.remove('on');}},true);
