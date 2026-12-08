@@ -3590,3 +3590,6 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgMineTab .mgArt{width:37px;height:37px}
 .mag .mgStuffActions .sellb{box-sizing:border-box;width:64px;height:44px}
 .mag .mgStuffActions .sellb.lock{border:2px solid #878394;border-radius:14px;background:#e6e3e8;opacity:1}
+@media (max-height:500px) and (orientation:landscape){
+ .mag .mgTabs{top:7px;bottom:auto;gap:3px}
+}
