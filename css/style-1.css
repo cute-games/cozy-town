@@ -3612,7 +3612,7 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 /* Beach tennis uses the football HUD frame. */
 #tnHud{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:24px;box-shadow:0 4px 0 var(--soft);padding:4px 5px 4px 12px;font-weight:800;font-size:19px;max-width:100%}
 #tnHud[hidden],#tnHud [hidden]{display:none}
-#tnTxt{flex-basis:100%;overflow-wrap:anywhere}
+#tnTxt{flex-basis:100%;white-space:nowrap}
 #tnAim,#tnStop{min-height:44px;padding:4px 14px;font-size:17px}
 #act.hot{background:#e9fa7a;box-shadow:0 5px 0 #3d2c5e,0 0 0 7px rgba(216,240,60,.75)}
 @media(max-height:500px){#tnHud{font-size:16px;gap:3px 6px}#tnAim,#tnStop{font-size:16px;padding-inline:8px}}
