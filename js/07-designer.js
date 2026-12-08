@@ -1104,7 +1104,7 @@ function buildBloom(){const C=LOC.city,st=new THREE.Group();C.g.add(st);const H=
   building(st,{x:H.x,z:H.z,w:H.w,d:H.d,h:3.6,wall:'#fff1e0',roof:'#ff9ec4',face:1,gable:true,rh:2.4,door:{x:H.x,c:'#ffb36b'}});col(C,H.x-4.1,H.z-3.6,H.x+4.1,H.z+3.6);
   flat(st,2.2,1.6,'#f6e9df',H.x,.026,H.z+4.3,{snow:SNOW_GROUND});   /* the little path to the pavement */
   for(const s of[-1,1]){sph(st,.42,'#5fbf74',H.x+s*2.6,.35,H.z+3.95,{ws:10,hs:8,snow:SNOW_CROWN});for(let k=0;k<3;k++)sph(st,.06,['#ff7aa8','#ffd45c','#ffffff'][k],H.x+s*2.6+(k-1)*.22,.7,H.z+4.12,{ws:6,hs:5,ol:.01});colC(C,H.x+s*2.6,H.z+3.95,.45);}
-  {const s1=signPlane('👶 Bloom house',2.2,.42,'#ff9ec4','#ffffff');s1.position.set(H.x,3.05,H.z+3.56);C.g.add(s1);}
+  {const s1=signPlane('👶 Bloom house',2.2,.42,'#ff9ec4','#ffffff');s1.position.set(H.x,4.15,H.z+3.56);C.g.add(s1);}   /* (in the gable, above the door's little roof: kit N23) */
   bake(st,true);
   inter(C,{x:H.door[0],z:H.door[1]+.8,r:2,icon:()=>bbOn()&&bb().o?'👶':'🚪',label:()=>bbOn()&&bb().o?'Go in and babysit':'Knock on the door',pri:()=>bbOn()&&!!bb().o,act:bbDoor});
   DOORS.bloom={city:[H.door[0],H.door[1]+1.3,Math.PI],inside:[0,3.2,0]};INSIDE_AT.bloom='bloom';

@@ -1,5 +1,12 @@
 # HANDOFF — read this first (one page; updated 7 Dec 2026)
 
+## 8 Dec 2026: the Babysitter job (branch `claude/babysitter` from main f2fb157; COZY_BUILD not bumped; no PR yet: the main session runs critics first)
+- Code: the end of `js/07-designer.js` ("👶 the BABYSITTER job"), hooks in 02 (`vetSpot`: the lot's scatter goes to VDUMP), 03 (`snap`: saved outside the door; `updCalm`), 04 (PLACES `bloom`),
+  06 (JOBS.baby, chat `bb`, job box, `cutUpdate` → `bbCut`), 08 (glyphs baby/bottle/diaper/moon, Job app), 09 (`buildBloom()` in boot, `dnFloor`/`dnTestRound`/song screen: Pip is the partner), CSS block "BABYSITTER".
+- The Bloom house: town x 64 z -61.5 (north-east, beside the north houses), room `bloom` (ox 5800, 12 x 9 m). Mum, Dad, baby Pip; the family, bottle and bubble live in `BBX.dyn` (scene, world coords).
+- Saves: `S.bb {day,done,wait,o:{st:'go'},n,best}`, `S.job='baby'`, `S.msg.bb` + `S.msg.u.bb`. A shift in progress is not saved (starts again at the door).
+- Check: `tools/baby/check-babysitter.py` (iPad touch + PC mouse/keys; every line starts FAIL). Pictures: `/home/claude/w/baby/shots/` (not in repo).
+
 ## 7 Dec 2026 evening: the glitch hunt goes live (branch `claude/hunt-live-1`, stamp 2026120704, backup `backup-2026-12-07b` = main b086c1f)
 - Merged: `claude/hunt-fixes` 859a613 (PR #97, closed as superseded) into main 56f1302 (#101 UI + #102 no-rename). Conflicts and ports: PR body and `tools/checks/final-check-2026-12-07-hunt-live-1.txt`.
 - Hunt fixes ported to the new UI: seed shop follows the season (`seedShopTick`, `SHUI.ssn`), Calendar/home redraw on a new day (`phClock` -> `renderPhone`), no vet booking during a check-up (`vetPhone`/`vetTail` + `VX`), closed Market sells nothing (`ACT.fsell1`), Messages badge count. Dropped: "Buy & place it" label, `.shopClose` sticky header (old UI only).
