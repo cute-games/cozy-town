@@ -626,12 +626,12 @@ function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg
   magTabs($('mag'),CAT.pg);magShow();magBind();}
 /* the magazine's own pictures: a 3/4 view, a strong key light from the side and a soft fill, so light pieces show their shape; some pieces get their own camera */
 const MAG_TH=new Map(),MAG_CAMS={neon:[.08,.04,1],lantern:[.15,.05,1],neonsign:[0,.15,1],poster:[0,.1,1],eggchair:[.7,.25,1],slide:[1,.55,.5],chalkboard:[.2,.15,1],wallclock:[0,.1,1],cuckoo:[.2,.1,1],bunting:[0,.15,1]};
-function magThumb(t,c){const k=t+'|'+(c||'');if(MAG_TH.has(k))return MAG_TH.get(k);let url='';
+function magThumb(t,c,px=200){const k=t+'|'+(c||'')+'|'+px;if(MAG_TH.has(k))return MAG_TH.get(k);let url='';
   try{const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#8f7cae',.5));const d=new THREE.DirectionalLight('#fff3e0',.5);d.position.set(4,5,2.5);sc.add(d);
     const g=buildFurn(t,c||undefined),lit=t==='neon'||t==='lantern';sc.add(g);g.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&m.emissive&&m.emissive.getHex()&&m.emissiveIntensity>.3){if(t==='lantern')return;o.material=m.clone();o.material.emissiveIntensity=m.emissiveIntensity*(t==='neon'?.65:.35);}});const b=new THREE.Box3().setFromObject(g),ct=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2,v=MAG_CAMS[t]||[.85,.5,1];
-    const cam=new THREE.PerspectiveCamera(30,1,.05,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(...v).normalize(),r/Math.sin(15*Math.PI/180)*(lit?.93:1));cam.lookAt(ct);url=offShot(sc,cam,200,200);}catch(e){console.warn(e);url=thumb(t,c);}
+    const cam=new THREE.PerspectiveCamera(30,1,.05,60);cam.position.copy(ct).addScaledVector(new THREE.Vector3(...v).normalize(),r/Math.sin(15*Math.PI/180)*(lit?.93:1));cam.lookAt(ct);url=offShot(sc,cam,px,px);}catch(e){console.warn(e);url=thumb(t,c);}
   MAG_TH.set(k,url);return url;}
-function magShow(){for(const im of document.querySelectorAll('#mag .mgPg:not([hidden]) img[data-t]:not([src]), #mag .mgDet img[data-t]:not([src]), #mag .mgTabs img[data-t]:not([src])')){const u=magThumb(im.dataset.t,im.dataset.c||undefined);
+function magShow(){for(const im of document.querySelectorAll('#mag .mgPg:not([hidden]) img[data-t]:not([src]), #mag .mgDet img[data-t]:not([src]), #mag .mgTabs img[data-t]:not([src])')){const px=im.closest('.mgDetPic')?Math.max(200,100*Math.ceil(Math.min(im.clientWidth,im.clientHeight)*2/100)):200,u=magThumb(im.dataset.t,im.dataset.c||undefined,px);
     if(u)im.src=u;else{const F=FURN[im.dataset.t];im.outerHTML=`<span class="em">${F?F.i:''}</span>`;}}}
 function magGo(n,dir){const mg=$('mag');if(!mg)return;const ps=[...mg.querySelectorAll('.mgSp>.mgPg')],ns=ps.length>>1;n=clamp(n|0,0,ns-1);const det=CAT.sel||CAT.mu||CAT.ni!=null;if(n===CAT.pg&&!det)return;
   if(det){CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.pg=n;renderCatalog();return;}
