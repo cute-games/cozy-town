@@ -3629,3 +3629,10 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag{--mg-head:clamp(15px,calc(var(--mh)*.028),18px)}
 .mag .mgPg .mgHd,.mag .mgEndTitle{font-size:var(--mg-head);font-weight:900}
 .mag .mgArr .mgArt{width:26px;height:26px}
+@media (max-height:500px){
+ .mag .mgDet .mgPg.R{padding-bottom:36px}
+ .mag .mgDet .sGoes{min-height:62px}
+ .mag .mgDet .sGoes .mgGoesI{height:46px;min-height:46px}
+ .mag .mgDet .sGoes .mgGoesPic{width:42px;height:42px}
+ .mag .mgDet .mgGoesHead .mgArt{width:16px;height:16px}
+}
