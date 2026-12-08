@@ -1,8 +1,8 @@
 'use strict';
 /* ================= panels ================= */
 function openPanel(html,o={}){if(PH.shopIn&&!o.bottom&&!o.lock&&!o.side&&html.indexOf('class="phone')<0)[html,o]=uiphWrap(html,o);   /* 📱 a shop opened from the phone's Shop app stays inside the phone (UI PHONE, 6 Dec) */
-  UIPH_HIDE=/class="(phone|uibag)/.test(html);const p=$('panel'),fresh=p.hidden;p.classList.toggle('bottom',!!o.bottom);p.classList.toggle('side',!!o.side);$('card').className='card'+(o.cls?' '+o.cls:'');$('card').innerHTML=html;if(!KB.on){$('card').style.maxHeight='';delete $('card').dataset.mh;}p.hidden=false;if(fresh)$('card').scrollTop=0;   /* a card opened anew starts at its top (it used to keep the last card's scroll) */UI.open=true;UI.onClose=o.onClose||null;UI.lock=!!o.lock;
-  IN.joy.id=null;IN.joy.x=IN.joy.y=0;IN.look.id=null;$('joy').classList.remove('on');$('knob').style.transform='';$('actWrap').hidden=true;TQ.card=performance.now();TQ.cev=toastEv();try{toastFit(1);cardMore();}catch(e){}setTimeout(()=>{try{cardMore();}catch(e){}},350);if(PH.shopIn)uiphFit();uiphHoldSync();}
+  UIPH_HIDE=/class="(phone|uibag)/.test(html);const p=$('panel'),fresh=p.hidden;if(!fresh&&$('card').classList.contains('magCard')&&o.cls!=='magCard')magSleep();p.classList.toggle('bottom',!!o.bottom);p.classList.toggle('side',!!o.side);$('card').className='card'+(o.cls?' '+o.cls:'');$('card').innerHTML=html;if(!KB.on){$('card').style.maxHeight='';delete $('card').dataset.mh;}p.hidden=false;if(fresh)$('card').scrollTop=0;   /* a card opened anew starts at its top (it used to keep the last card's scroll) */UI.open=true;UI.onClose=o.onClose||null;UI.lock=!!o.lock;
+  IN.joy.id=null;IN.joy.x=IN.joy.y=0;IN.look.id=null;$('joy').classList.remove('on');$('knob').style.transform='';$('actWrap').hidden=true;TQ.card=performance.now();TQ.cev=toastEv();try{toastFit(1);cardMore();}catch(e){}if(o.cls!=='magCard')setTimeout(()=>{try{cardMore();}catch(e){}},350);if(PH.shopIn)uiphFit();uiphHoldSync();if(o.cls==='magCard'||TQ.mag)magToastSync();}
 /* ⬇️ a card taller than the screen shows a little bouncing arrow at its bottom until you scroll to the end (the clothes maker: a soft fade over its "That's me!" bar).
    The arrow sits on the card's edge, half outside (the right edge, or the bottom edge on a narrow screen), next to the buttons and words instead
    of on them (it used to cover a button's corner) */
@@ -18,7 +18,7 @@ function cardMore(){try{cardOver();}catch(e){}const c=$('card');if($('panel').hi
   b.style.left=Math.round(r.left+3-p.left)+'px';b.style.width=Math.round(r.width-6)+'px';b.style.top=Math.round(r.bottom-3-b.offsetHeight-p.top)+'px';b.style.borderRadius=`0 0 ${Math.max(0,R-3)}px ${Math.max(0,R-3)}px`;
   a.style.left=Math.round((r.left+r.right)/2-23-p.left)+'px';a.style.top=Math.round(r.bottom-54-p.top)+'px';}   /* run 4, stage 3: the ⬇️ sits inside the card, on a soft fade over its bottom (beside or under the card critics read it as a loose button, and a row cut by the card's edge with no fade as a mistake); it never takes a tap */
 $('card').addEventListener('scroll',cardMore,{passive:true});$('card').addEventListener('scroll',e=>{if(e.target!==$('card'))try{cardMore();}catch(_){}},{passive:true,capture:true});if(window.ResizeObserver)new ResizeObserver(()=>{try{cardMore();}catch(e){}}).observe($('card'));
-function closePanel(){const p=$('panel');UIPH_HIDE=false;if(p.hidden)return;p.hidden=true;uiphHoldSync();try{cardOver();}catch(e){}UI.open=false;UI.lock=false;const f=UI.onClose;UI.onClose=null;if(f)f();try{toastPlace();}catch(e){}}   /* (a message placed round the card moves to its own spot when the card goes: run 4, stage 3) */
+function closePanel(){const p=$('panel');UIPH_HIDE=false;if(p.hidden)return;p.hidden=true;const wasMag=$('card').classList.contains('magCard');if(wasMag){magSleep();$('card').replaceChildren();}uiphHoldSync();try{cardOver();}catch(e){}UI.open=false;UI.lock=false;const f=UI.onClose;UI.onClose=null;if(f)f();if(wasMag)magToastSync();try{toastPlace();}catch(e){}}   /* (a message placed round the card moves to its own spot when the card goes: run 4, stage 3) */
 $('panel').addEventListener('pointerdown',e=>{if(e.target===$('panel')&&!UI.lock)closePanel();});
 /* ⌨️ typing on an iPad or phone: the keyboard covers the bottom of the screen (iOS only shrinks the "visual viewport"). While a text box in a card
    has focus, the card area fits the part of the screen above the keyboard and the text box scrolls into view; done typing = back to normal */
@@ -495,7 +495,7 @@ function magPage(pg,n,sec){const hd=t=>n%2?'':`<div class="mgHd">${t}</div>`,no=
   if(pg.k==='board')return magBoard(hd)+no;
   if(pg.k==='pinned')return magPinned(hd)+no;
   if(pg.k==='spot')return magSpot(pg.h,hd)+no;
-  if(pg.k==='back')return`<div class="mgBackC2">${magIcon('outside')}<button class="btn mint mgStartOver" data-a="mgo:1">${magIcon('toc')}Contents</button></div>`;
+  if(pg.k==='back')return`<div class="mgBackC2">${magIcon('outside')}<b class="mgEndTitle">Cozy Home</b><button class="btn mint mgStartOver" data-a="mgo:1">${magIcon('toc')}Contents</button></div>`;
   if(pg.k==='plan'||pg.k==='planl')return magPlan(pg.k==='planl',hd)+no;
   if(pg.k==='letter')return magLetter(pg.h,n,hd)+no;
   if(pg.k==='quiz'||pg.k==='quizr')return magQuiz(pg.k==='quizr',n,hd)+no;
@@ -544,7 +544,7 @@ function magPinned(hd){const m=magPages(),L=magPins();   /* the pins as a list, 
 const MAG_QZ=[
   ['Mood','Cosy','Bright','Calm','Silly'],['Size','Tiny','Small','Big','Huge'],
   ['Pass the time','Read','Play','Make','Rest'],['Colour','Pink','Blue','Green','Gold'],
-  ['Favourite place','Window','Corner','Garden','Centre'],['With friends','Chat','Share','Show','Nap']
+  ['Spot','Window','Corner','Garden','Centre'],['With friends','Chat','Share','Show','Nap']
 ];
 const MAG_QUIZ_PIECES={sofa:'022303',beanbag:'011013',armchair:'010013',teddy:'303003',floorlamp:'110110',discofloor:'331331',tablelamp:'200310',toytrain:'311132',monstera:'212220',easel:'122012',picnictable:'232221',bed:'233113',rug:'123030',shelf:'220101',piano:'322332',coffeetable:'021301'};
 function magQuizPicks(A){return Object.entries(MAG_QUIZ_PIECES).filter(([t])=>FURN[t]&&BUY_FURN.includes(t)).map(([t,s])=>[t,[...s].reduce((d,v,i)=>d+(+v!==A[i]),0),hashStr(A.join('')+t)]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).slice(0,3).map(x=>x[0]);}
@@ -586,13 +586,13 @@ const MAG_ART={
   toc:'<path fill="#fff3c9" d="M3 5q5-2 9 2 4-4 9-2v14q-5-2-9 2-4-4-9-2z"/><path fill="none" d="M12 7v14M6 9h3m-3 4h3m6-4h3m-3 4h3"/>',
   new:'<path fill="#ffd45c" d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path stroke="#fff9cd" d="m8 10 3-1 1-3"/>',
   quiz:'<path fill="#ff83ab" d="M12 21 4 14C-2 9 4 1 10 5l2 2 2-2c6-4 12 4 6 9z"/><path fill="none" stroke="#fff4e8" d="M5 10q0-3 3-3"/>',
-  letters:'<rect x="2" y="5" width="20" height="14" rx="3" fill="#ffdab1"/><path fill="#ffa8ba" d="m3 7 9 7 9-7"/>',
-  plan:'<rect x="3" y="3" width="18" height="18" rx="3" fill="#aee1fb"/><path fill="#fff4cb" d="M12 3v18M3 12h18"/><path stroke="#eaf9ff" d="m6 11 4-5m4 10 3-3"/>',
-  room:'<rect x="2" y="3" width="15" height="8" rx="3" fill="#d2a4f6"/><path fill="none" d="M17 7h4v8h-9v5"/><path stroke="#f59d76" stroke-width="4" d="M12 17v4"/>',
-  outside:'<path fill="#fed8a9" d="M5 10h14v11H5z"/><path fill="#eb83aa" d="m2 11 10-9 10 9z"/><rect x="10" y="13" width="5" height="8" rx="1" fill="#a5dfb9"/>',
-  board:'<rect x="3" y="3" width="18" height="18" rx="3" fill="#efc693"/><path fill="#ffe391" d="M7 14l2-6h6l2 6z"/><path d="M12 14v4m-3 0h6"/>',
-  spot:'<circle cx="10" cy="10" r="6" fill="#aee1fb"/><path stroke="#ef9b76" stroke-width="4" d="m15 15 6 6"/><path fill="none" stroke="#fff" d="M7 9q0-2 2-2"/>',
-  mine:'<path fill="#c69eed" d="M4 13V6h8v7z"/><path fill="#8ae0ae" d="M13 13V3l3 2 3-2v10z"/><path fill="#f3bd76" d="M2 12h20l-3 9H5z"/><path fill="none" d="M9 16h6"/>',
+  letters:'<path fill="#ed967a" d="M2 9a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v10H2z"/><path fill="#fff1c1" d="M5 8V3h14v5l-7 6z"/><path fill="#ffb6a3" d="m2 19 8-7 2 2 2-2 8 7z"/><path fill="#eb6d9c" d="m12 13-2-2a1.2 1.2 0 0 1 2-1 1.2 1.2 0 0 1 2 1z"/>',
+  plan:'<rect x="3" y="3" width="18" height="18" rx="3" fill="#aee1fb"/><path fill="#b9e8ab" d="M5 5h6v7H5z"/><path fill="#ffb2bd" d="M12 5h7v11h-7z"/><path fill="#ffe59a" d="M5 13h6v6H5z"/><path fill="#e1c0fc" d="M12 17h7v2h-7z"/>',
+  room:'<rect x="2" y="3" width="16" height="8" rx="3" fill="#c296ed"/><path fill="none" stroke-width="2.5" d="M18 7h3v7h-8v4"/><rect x="10" y="15" width="6" height="7" rx="2" fill="#ffad73"/><path fill="none" stroke="#f8dcff" d="M5 6h9"/>',
+  outside:'<path fill="#ffe4a6" d="M4 10h16v12H4z"/><path fill="#f096ad" d="m1 11 11-9 11 9z"/><rect x="10" y="13" width="5" height="9" rx="1" fill="#8bd4aa"/><rect x="5.5" y="13" width="3" height="4" rx=".7" fill="#ace1f9"/><rect x="16" y="13" width="3" height="4" rx=".7" fill="#ace1f9"/>',
+  board:'<rect x="2" y="2" width="20" height="20" rx="3" fill="#dcaa79"/><rect x="5" y="5" width="14" height="14" rx="2" fill="#fff4cc"/><path fill="#f3a5bb" d="m5 17 4-6 4 5 3-3 3 4v2H5z"/><circle cx="15" cy="8" r="1.5" fill="#ffc756"/>',
+  spot:'<path fill="#ef9b76" d="m13 14 2-2 8 7-3 3z"/><circle cx="9.5" cy="9.5" r="7" fill="#9adcf5"/><path fill="#e7faff" d="M5 9q0-4 5-4v2Q7 7 7 10z"/>',
+  mine:'<path fill="#e6a674" d="M2 11h20l-3 10H5z"/><path fill="#f3ba83" d="m2 11 3-3h14l3 3z"/><path fill="#b398eb" d="M5 11V5h6v6z"/><path fill="#90dbb0" d="M12 11V3l3 2 2-2v8z"/><path fill="#ff9ebc" d="M16 11V7h5v4z"/><path fill="#ffdb9d" d="M8 15h8v3H8z"/>',
   buy:'<path fill="#82d8b8" d="M4 7h16l2 14H2z"/><path fill="none" d="M8 9V6a4 4 0 0 1 8 0v3"/><circle cx="13" cy="15" r="3" fill="#ffd46a"/>',
   paint:'<path fill="#ffa0bc" d="M4 9h16l-2 12H6z"/><path fill="none" d="M7 9V7a5 5 0 0 1 10 0v2"/><ellipse cx="12" cy="9" rx="8" ry="3" fill="#fff0bd"/><path fill="#ffa0bc" d="M12 10v4q2 2 3-1v-3"/>',
   match:'<path fill="#ffd674" d="m9 2 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path fill="#c8a9fa" d="m18 11 1 4 4 1-4 1-1 5-2-5-4-1 4-1z"/>',
@@ -608,7 +608,7 @@ const MAG_GROUPS=[
   ['Lamps & rugs','#ffd057',['lamp','rug'],'lamp'],
   ['Plants, toys & decor','#b79aec',['plant','play','decor','pet','garden'],'plant'],
   ['Fun pages','#faa55c',['quiz','letters','plan','room','outside','board','poster','spot'],'quiz'],
-  ['My stuff','#aeb8c9',['mine'],'mine']
+  ['My stuff','#e9ba8e',['mine'],'mine']
 ];
 const magGroup=id=>MAG_GROUPS.find(([, ,ids])=>ids.includes(id));
 function magTabs(mg,n){const p=2*n,all=[...mg.querySelectorAll('.mgEdgeTab')].sort((a,b)=>a.dataset.p-b.dataset.p),cur=all.findLast(b=>+b.dataset.p<=p),l=mg.querySelector('.mgTabs.l'),r=mg.querySelector('.mgTabs.r'),last=mg.querySelectorAll('.mgSp>.mgPg').length-2;
@@ -619,7 +619,7 @@ function renderCatalog(){const m=magPages(),ns=m.P.length>>1;CAT.pg=clamp(CAT.pg
   const pages=m.P.map((pg,i)=>{const page=magPage(pg,i,m.sec);return `<section class="mgPg ${i%2?'R':'L'} mg-${pg.k}${i>=m.P.length-2?' last':''}" data-p="${i}"${i>>1===CAT.pg?'':' hidden'}>${page}${page.includes('class="mgFoot"')?'':magFooter(null)}</section>`;}).join('');
 
   openPanel(`<div class="mag${CAT.sel||CAT.mu||CAT.ni!=null?' det':''}" id="mag"><button class="btn x mgX" data-a="close" aria-label="Close">✕</button>
-    <button class="mgContents" data-a="mgo:1" aria-label="Contents">${magMark('toc')}</button><nav class="mgTabs l" aria-label="Read and current sections"></nav><nav class="mgTabs r" aria-label="Upcoming sections">${MAG_GROUPS.map(([nm,col,ids,id],i)=>{const p=m.sec.find(c=>ids.includes(c.id)).p;return `<button class="mgEdgeTab" style="--mark:${col};--slot:${i+1}" data-p="${p}" data-a="mgo:${p>>1}" aria-label="${nm}">${magMark(id)}</button>`;}).join('')}</nav><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button>
+    <button class="mgContents" data-a="mgo:1" aria-label="Contents">${magMark('toc')}</button><nav class="mgTabs l" aria-label="Read and current sections"></nav><nav class="mgTabs r" aria-label="Upcoming sections">${MAG_GROUPS.map(([nm,col,ids,id],i)=>{const p=m.sec.find(c=>ids.includes(c.id)).p;return `<button class="mgEdgeTab${id==='mine'?' mgMineTab':''}" style="--mark:${col};--slot:${i+1}" data-p="${p}" data-a="mgo:${p>>1}" aria-label="${nm}">${magMark(id)}</button>`;}).join('')}</nav><button class="mgArr l" data-a="mgo:${CAT.pg-1}" aria-label="Page back" ${CAT.pg?'':'disabled'}>‹</button><button class="mgArr r" data-a="mgo:${CAT.pg+1}" aria-label="Next page" ${CAT.pg<ns-1?'':'disabled'}>›</button>
     <div class="mgSp">${pages}${magDetail()}</div></div>`,{cls:'magCard'});
   magTabs($('mag'),CAT.pg);magShow();magBind();}
 /* the magazine's own pictures: a 3/4 view, a strong key light from the side and a soft fill, so light pieces show their shape; some pieces get their own camera */
@@ -634,10 +634,10 @@ function magShow(){for(const im of document.querySelectorAll('#mag .mgPg:not([hi
 function magGo(n,dir){const mg=$('mag');if(!mg)return;const ps=[...mg.querySelectorAll('.mgSp>.mgPg')],ns=ps.length>>1;n=clamp(n|0,0,ns-1);const det=CAT.sel||CAT.mu||CAT.ni!=null;if(n===CAT.pg&&!det)return;
   if(det){CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.pg=n;renderCatalog();return;}
   const fw=dir!=null?dir>0:n>CAT.pg;CAT.pg=n;SFX.swish();ps.forEach((p,i)=>{p.hidden=i>>1!==n;p.classList.remove('turn');});
-  const t=ps[fw?2*n:2*n+1];if(t){void t.offsetWidth;t.classList.add('turn');setTimeout(()=>t.classList.remove('turn'),360);}
+  const t=ps[fw?2*n:2*n+1];if(t){void t.offsetWidth;t.classList.add('turn');t.addEventListener('animationend',()=>t.classList.remove('turn'),{once:true});}
   const a=mg.querySelector('.mgArr.l'),b=mg.querySelector('.mgArr.r');a.dataset.a='mgo:'+(n-1);a.disabled=!n;b.dataset.a='mgo:'+(n+1);b.disabled=n>=ns-1;magTabs(mg,n);magShow();}
 function magBind(){const mg=$('mag');if(!mg)return;
-  mg.addEventListener('click',e=>{if(SELL.u&&!e.target.closest('.sellb')){SELL.u=null;setTimeout(()=>{if(UI.open&&$('mag'))renderCatalog();},0);}});   /* "Sure?" goes back to Sell on a tap anywhere else */
+  mg.addEventListener('click',e=>{if(SELL.u&&!e.target.closest('.sellb')){SELL.u=null;clearTimeout(SELL.magT);clearTimeout(magBind.redraw);magBind.redraw=setTimeout(()=>{magBind.redraw=0;if(UI.open&&$('mag'))renderCatalog();},0);}});   /* "Sure?" goes back to Sell on a tap anywhere else */
   let sx=null,sy=0;mg.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});   /* a swipe turns the page */
   mg.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)magGo(CAT.pg+(dx<0?1:-1));});}
 addEventListener('keydown',e=>{if(!UI.open||!$('mag')||e.target&&e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')magGo(CAT.pg+1);else if(e.key==='ArrowLeft')magGo(CAT.pg-1);else return;e.preventDefault();},true);
@@ -672,7 +672,12 @@ ACT.bighouse=()=>{const n=homeFloors();if(n>=6||sk('decor').lv<10*n||S.coins<BIG
   laneRefresh(true);const [hx,hz]=yardPt(-17,-10.5);for(let i=0;i<8;i++)setTimeout(()=>floatText(pick(['🎉','⭐','✨','🏡']),hx+rand(-3,3),4.5+rand(0,3),hz+rand(-1,1),{h:.8}),i*150);};
 ACT.wall=c=>{S.home.wall=c;WALL_M.color.set(c);SFX.pop();change();renderCatalog();magPeek();};
 ACT.floor=k=>{S.home.floor=k;setFloor(k);SFX.pop();change();renderCatalog();magPeek();};
-function magPeek(){const p=$('panel');if(!$('mgBackBook')){const b=document.createElement('button');b.id='mgBackBook';b.setAttribute('aria-label','Back to the magazine');b.innerHTML=`<svg viewBox="0 0 24 24">${MGB_IC.mag}</svg>`;b.onclick=()=>{clearTimeout(magPeek.t);magPeek.end();};$('mag').appendChild(b);}if(!$('mag')||CUR.id!=='home')return;if(magPeek.pi==null){magPeek.pi=P.pitch;P.pitch=-.22;}p.classList.add('mgPeek');clearTimeout(magPeek.t);magPeek.end=()=>{p.classList.remove('mgPeek');if(magPeek.pi!=null){P.pitch=magPeek.pi;magPeek.pi=null;}};magPeek.t=setTimeout(magPeek.end,1600);}   /* (a small tilt so the wall and the floor both show; put back after) */   /* 📖 the book slides down for a moment so you see the room change */
+function magStopPeek(){clearTimeout(magPeek.t);magPeek.t=0;$('panel').classList.remove('mgPeek');if(magPeek.pi!=null){P.pitch=magPeek.pi;magPeek.pi=null;}}
+function magSleep(){magStopPeek();clearTimeout(magBind.redraw);magBind.redraw=0;if(SELL.magT){clearTimeout(SELL.magT);SELL.magT=0;SELL.u=null;}}
+function magPeek(){const mg=$('mag');if(!mg||!UI.open||CUR.id!=='home')return;
+  if(!$('mgBackBook')){const b=document.createElement('button');b.id='mgBackBook';b.setAttribute('aria-label','Back to the magazine');b.innerHTML=magMark('toc');b.onclick=magStopPeek;mg.appendChild(b);}
+  if(magPeek.pi==null){magPeek.pi=P.pitch;P.pitch=-.22;}$('panel').classList.add('mgPeek');clearTimeout(magPeek.t);magPeek.t=setTimeout(magStopPeek,1600);}
+
 
 /* the phone */
 const PH={app:null,tab:'daily'};

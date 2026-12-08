@@ -3588,3 +3588,23 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgStartOver .mgArt{width:24px;height:24px}
 .mag .mgEndPicks{margin:auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .mag .mgEndPicks img{aspect-ratio:1;border:2px solid #e8c298;border-radius:12px;background:#fff2db}
+.mag .mgMineTab .mgArt{width:37px;height:37px}
+.mag .mgStuffActions .sellb{box-sizing:border-box;width:64px;height:44px}
+.mag .mgStuffActions .sellb.lock{border:2px solid #878394;border-radius:14px;background:#e6e3e8;opacity:1}
+@media (max-height:500px) and (orientation:landscape){
+ .mag .mgTabs{top:7px;bottom:auto;gap:3px}
+}
+.mag .mgQlabel{overflow-wrap:normal}
+.mag .mgQres .mgPic{overflow:visible}
+.mag .mgQres .mgPic img{object-fit:contain}
+.mag .mgQres .mgQc .mgHeart{top:4px;right:4px}
+@media (max-height:500px){
+ .mag .mgQr{grid-template-columns:58px repeat(4,minmax(45px,1fr));gap:3px}
+ .mag .mgQb{padding-inline:3px;letter-spacing:-.15px}
+ .mag .mgQres{grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}
+ .mag .mgQres .mgPic img{width:100%;height:100%;min-height:0}
+}
+.mag .mgPg.last{background-color:#51376a}
+.mag .mgEndTitle{color:#fff3d4;font-size:clamp(19px,calc(var(--mh)*.05),32px);font-weight:900}
+.mag .mgArr:disabled{opacity:1;background:#e5d8c5;color:#8f8393;border-color:#938698;box-shadow:none}
+.mag .mgArr:disabled::after{content:'';position:absolute;inset:auto 5px 5px auto;width:8px;height:3px;border-radius:2px;background:#a49aa7}
