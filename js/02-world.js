@@ -1271,7 +1271,11 @@ function tnPoint(won){
     tnWinner(won?P:TN.C);
   }else{
     if(won)SFX.yay();else SFX.aww();
-    toast(won?'🎾 Your point!':'🎾 Point to Sunny.',1.4);
+    if(won)toast('🎾 Your point!',1.4);
+    else{
+      toast(pick(['Ooh, so close! 🎾','Almost! You can do it! 💪','Oopsie! The next one is yours! 🎾']),2.2);
+      floatText(pick(['💪','😊','👍']),TN.C.x,2.45,TN.C.z,{h:.45});
+    }
   }
   tnHudUpd();
 }
