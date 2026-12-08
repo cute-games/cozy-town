@@ -1,6 +1,6 @@
 # Hunt loop log (newest first)
 
-## Tue 8 Dec, 13:5x Vilnius
+## Tue 8 Dec, 13:4x Vilnius
 - Codex: round 69 done (1 small find, Mafia fine); round 70 sent (Fire Station, Pizzeria and pizza job, School by day, bus to the beach and camp).
 - Fixed (stamp 2026120801): claw win on your last coins now says why Play again is off; claw card left open overnight drops the old "10 prizes" note at 07:00.
 - Triangles saved: none (kit running). Quick kit: same 9 fails as main; split check PASS.
