@@ -25,7 +25,7 @@ addEventListener('resize',()=>setTimeout(leftFit,60));
 function updHud(force){$('coins').textContent=S.coins;const fd=$('food');fd.style.width=Math.round(S.hunger)+'%';fd.classList.toggle('low',S.hunger<25);
   $('clock').textContent=clockStr(S.time);$('dayN').textContent=dayLabel();$('sunIc').textContent=skyIc();phClock();uiphLedger();if(force)renderTasks();leftFit();}
 function showAction(){$('moveBtns').hidden=!PLAYING||DECO.on||!!CUT;const w=$('actWrap');if(!PLAYING||UI.open||DECO.on||!TARGET){w.hidden=true;return;}
-  w.hidden=false;const lb=TARGET.say&&TARGET.say()||(typeof TARGET.label==='function'?TARGET.label():TARGET.label),ic=typeof TARGET.icon==='function'?TARGET.icon():TARGET.icon;if($('actLbl').textContent!==lb)$('actLbl').textContent=lb;if(TARGET.svg){if($('act').dataset.svg!==TARGET.svg){$('act').dataset.svg=TARGET.svg;$('act').innerHTML=uiphSvg(TARGET.svg);}}else if($('act').textContent!==ic||$('act').dataset.svg){delete $('act').dataset.svg;$('act').textContent=ic;}}   /* (round 18: the mirror's button is a drawn icon) */
+  w.hidden=false;const lb=TARGET.say&&TARGET.say()||(typeof TARGET.label==='function'?TARGET.label():TARGET.label),ic=typeof TARGET.icon==='function'?TARGET.icon():TARGET.icon;if($('actLbl').textContent!==lb)$('actLbl').textContent=lb;if(TARGET.svg){if($('act').dataset.svg!==TARGET.svg){$('act').dataset.svg=TARGET.svg;$('act').innerHTML=hudSvg(TARGET.svg);}}else if($('act').textContent!==ic||$('act').dataset.svg){delete $('act').dataset.svg;$('act').textContent=ic;}}   /* (round 18: the mirror's button is a drawn icon; home polish 8 Dec: TARGET.svg names a HUD_ART picture, a pet's is the paw) */
 $('act').addEventListener('click',()=>{audioInit();if(KC.eat){KC.eat=false;return;}useTarget();});
 /* the ⚽ button can be held: press = start the power, let go = kick (only for the ball; everything else still uses a normal tap) */
 $('act').style.touchAction='none';
@@ -81,7 +81,7 @@ $('tPlay').addEventListener('click',async()=>{audioInit();const b=$('tPlay');b.d
 
 function startGame(){if(S){awResume();return;}   /* back from the away title: the game is still here, nothing is built twice */
   const local=readLocal(),remote=CSAVE.remote;let st=local;if(remote&&(!local||(remote.t||0)>(local.t||0)))st=remote;
-  S=Object.assign(freshState(),st||{});S.home=Object.assign(freshState().home,S.home||{});
+  S=Object.assign(freshState(),st||{});S.home=Object.assign(freshState().home,S.home||{});if(st&&!st.wmir)S.wmir=2;   /* 🪞 a game from before the bought mirror: one Wall mirror is owed (wmirOwed) */
   S.look=Object.assign({},DEFAULT_LOOK,S.look||{});saveMigrate();buildPlayerBody();   /* 💾 sv 2: the pets and farm update's new fields (stage 1) */
   freezeGarden(realDate(),S.t);
   clockLoad();castleWire(S.beach?.castle);   /* 🕰️ the one clock: an old save jumps once to the shared day; a new player starts at the real time (run 4, job 1) */
@@ -752,8 +752,20 @@ function uiphMirror(){if(CR)return;PH.mirror=1;PH.me='';PH.app='me';PH.chat=null
 /* 🗺️ the Map in the phone: only the main places as pins while zoomed out (all of them when you zoom in); the full list stays under the map */
 const UIPH_KEYP=new Set(['home','market','pets','park','school','toys','bus','pizza','cafe']);
 const uiphMapKeep=it=>!document.querySelector('#card .uimap')||MAPV.s>=4||UIPH_KEYP.has(it.k)||it.sel;
-/* the round buttons at the top of the screen: the phone's flat icons instead of emojis */
-(()=>{for(const [id,g] of [['bChat','msg'],['bPhone','phone'],['bBag','bag'],['bDeco','sofa'],['bMenu','gear']]){const b=$(id);if(!b)continue;for(const n of [...b.childNodes])if(n.nodeType===3)n.remove();b.insertAdjacentHTML('afterbegin',uiphSvg(UIPH_G[g]));b.classList.add('uihud');}})();
+/* 🎨 (home polish, 8 Dec; owner: one style for the whole game) the HUD buttons drawn like the magazine's pictures: filled, coloured, chunky, the same ink line
+   (.hudArt = the magazine's .mgArt stroke). The round buttons at the top, run and jump, and the action button for a pet */
+const HUD_ART={
+  chat:'<path fill="#9adcf5" d="M12 3C6.6 3 3 6.4 3 10.4c0 2.3 1.2 4.3 3.3 5.6L5.6 20.5l4.4-2.5c.6.1 1.3.2 2 .2 5.4 0 9-3.4 9-7.8S17.4 3 12 3z"/><g fill="#69476d" stroke="none"><circle cx="8.2" cy="10.6" r="1.35"/><circle cx="12" cy="10.6" r="1.35"/><circle cx="15.8" cy="10.6" r="1.35"/></g>',
+  phone:'<rect x="5.5" y="2" width="13" height="20" rx="3.2" fill="#ffa0bc"/><rect x="7.8" y="4.8" width="8.4" height="12.2" rx="1.4" fill="#d6f1ff"/><path fill="#ff6f9c" stroke="none" d="M12 13.6 9.9 11.6c-1.3-1.3.4-3.2 2.1-1.7 1.7-1.5 3.4.4 2.1 1.7z"/><circle cx="12" cy="19.5" r="1" fill="#fff4e8" stroke="none"/>',
+  bag:'<path fill="none" d="M9 6.5V5a3 3 0 0 1 6 0v1.5"/><rect x="4.5" y="6" width="15" height="16" rx="4.6" fill="#ffc96b"/><rect x="8" y="13.6" width="8" height="5.8" rx="2" fill="#ff9e7a"/><path fill="none" d="M7.8 10.4h8.4"/>',
+  sofa:'<path fill="#d3bbfb" d="M5 8.6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3V12H5z"/><path fill="#b48ef0" d="M2.4 11.2a2.1 2.1 0 0 1 4.2 0v2h10.8v-2a2.1 2.1 0 0 1 4.2 0v6.6H2.4z"/><path fill="none" d="M5 18v2.4M19 18v2.4"/>',
+  gear:'<g fill="#94dfb0"><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(0 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(45 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(90 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(135 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(180 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(225 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(270 12 12)"/><rect x="10.1" y="1.6" width="3.8" height="5" rx="1.3" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="7.3"/></g><circle cx="12" cy="12" r="2.8" fill="#fff4e8"/>',
+  run:'<path fill="#7cc8ff" d="M3.2 16.6c0-3.4 1.1-7 2.8-9.1l3.4 1.6c1 .5 1.7 1.4 2 2.5l.3 1.1c.3.9 1.1 1.5 2 1.5h3.6c2.4 0 3.9 1.3 3.9 3.4v.6H3.2z"/><path fill="#fff4e8" d="M3.2 17.7h18v1.3c0 .8-.6 1.4-1.4 1.4H4.6c-.8 0-1.4-.6-1.4-1.4z"/><path fill="none" d="M8.6 12.3l1.9-.9M9.6 14.6l1.9-.9"/>',
+  jump:'<path fill="#ffd45c" d="M12 2.6 20.2 11h-4.6v9.6H8.4V11H3.8z"/><path fill="none" stroke="#fff9cd" d="M10.6 14v4"/>',
+  paw:'<path fill="#ff9ebc" d="M12 11.2c3.4 0 6.4 3.6 6.4 6.6 0 2.4-2 3.4-3.6 3.4-1.2 0-1.8-.7-2.8-.7s-1.6.7-2.8.7c-1.6 0-3.6-1-3.6-3.4 0-3 3-6.6 6.4-6.6z"/><ellipse cx="4.3" cy="10.6" rx="2.5" ry="3" fill="#ff9ebc"/><ellipse cx="8.9" cy="5.6" rx="2.5" ry="3.1" fill="#ff9ebc"/><ellipse cx="15.1" cy="5.6" rx="2.5" ry="3.1" fill="#ff9ebc"/><ellipse cx="19.7" cy="10.6" rx="2.5" ry="3" fill="#ff9ebc"/>'
+};
+const hudSvg=k=>`<svg class="hudArt" viewBox="0 0 24 24" aria-hidden="true">${HUD_ART[k]||k}</svg>`;
+(()=>{for(const [id,g] of [['bChat','chat'],['bPhone','phone'],['bBag','bag'],['bDeco','sofa'],['bMenu','gear'],['bRun','run'],['bJump','jump']]){const b=$(id);if(!b)continue;for(const n of [...b.childNodes])if(n.nodeType===3)n.remove();b.insertAdjacentHTML('afterbegin',hudSvg(g));b.classList.add('uihud');}})();
 
 /* 🧭 the sideways phone: Contacts and Messages show their list on the left and the open person or chat on the right */
 const UIPH_SPLIT={mp:'ct',pp:'ct',fc:'ct',blk:'ct',nb:'ms',msg:'ms',gc:'ms',sms:'ms',vet:'vt',pets:'pt',cal:'cl'};

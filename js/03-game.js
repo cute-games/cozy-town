@@ -76,7 +76,7 @@ const TASKS=[
   {id:'home',t:'Go inside your new house',r:10},{id:'buy',t:'Buy food at the market',r:10},{id:'eat',t:'Eat a snack from your bag',r:5},
   {id:'friend',t:'Make a friend',r:20},{id:'pet',t:'Adopt a pet',r:20},{id:'decor',t:'Decorate your house',r:20},
   {id:'litter',t:'Pick up 5 pieces of litter',r:15},{id:'visit',t:'Invite a friend to your house',r:25},{id:'sleep',t:'Sleep in your bed',r:10}];
-function freshState(){return{v:1,t:0,name:'',day:1,time:8,coins:120,hunger:85,bag:{apple:2,cookie:1},
+function freshState(){return{v:1,t:0,wmir:1,name:'',day:1,time:8,coins:120,hunger:85,bag:{apple:2,cookie:1},
   home:{wall:'#ffd6e0',floor:'wood',items:[{u:'b1',t:'bed',c:'#ff9ec4',x:-4.6,z:-3.85,r:0},{u:'r1',t:'rug',c:'#b79cff',x:0,z:-.5,r:0},{u:'l1',t:'lamp',c:'#ffd45c',x:-2.9,z:-4.5,r:0,on:1}],store:[]},
   pets:[],fr:{},tasks:{},litter:{day:0,got:[]},mail:0,picked:0,intro:false,loc:'city',px:-17,pz:-4.8,yaw:0,look:Object.assign({},DEFAULT_LOOK),q:{day:0,list:[],st:{}},hard:{}};}
 
@@ -719,7 +719,7 @@ class Pet{
   constructor(d){this.d=d;this.m=makePet(petKind(d),d.col);addOutfit(this.m,d);this.g=this.m.root;scene.add(this.g);
     const tg=label(d.name,.24);tg.position.y=petTagY(petKind(d));this.g.add(tg);this.tag=tg;
     [this.x,this.z]=petFrom(d,d.x,d.z);this.loc=d.loc;this.face=0;this.moving=false;this.r=.3;this.wt=0;this.tx=this.x;this.tz=this.z;   /* waiting in your yard: in your yard on Friends Lane */
-    this.target={x:0,z:0,r:2.1,icon:PET_TYPES[petKind(d)].icon,label:()=>'Play with '+d.name,act:()=>openPet(this),obj:this.g};}
+    this.target={x:0,z:0,r:2.1,icon:PET_TYPES[petKind(d)].icon,svg:'paw',label:()=>'Play with '+d.name,act:()=>openPet(this),obj:this.g};}
   update(dt,idx){const d=this.d;if(this.ps)return;const ox=this.x,oz=this.z;if(CUR.psh&&this.loc===CUR.id)CFL=psFl(this.cy||0);
     if(this.wo&&!petWaitOut(this))this.wo=null;
     if(this.fw){this.moving=false;this.face=this.fw.f;}   /* 🐴 waiting at the stable while you ride (stage 6) */
@@ -1941,7 +1941,7 @@ function visFill(hm){const L=LOC.visit;if(!L||!hm||typeof hm!=='object')return;
   L.dcols.length=0;L.inter=L.inter.filter(i=>i.vdoor);L.vf=-1;L.danceFurniture=(L.danceFurniture||0)+1;
   for(const [i,[row,fl]] of rows.entries()){const [t,c,xs,zs,rs,on,sn]=row,shl=t==='shelf'&&/^s\d+$/.test(sn||''),F=FURN[t];if(!F)continue;const x=+xs,z=+zs,r=(+rs||0)&3,ox=L.ox,oz=L.oz+UPZ*fl;
     if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>L.W||Math.abs(z)>L.D)continue;
-    const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling);g.position.set(ox+x,t.startsWith('rug')?(i+1)*.0004:0,oz+z);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}});g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
+    const g=buildFurn(shl?'shellshelf':t,HEX.test(c)?c:null,L.ceiling),[hx,hz]=hangFlush(t,x,z,r,L.W,L.D,.05);g.position.set(ox+hx,coverY(rows.map(q=>q[0][0]),i),oz+hz);g.rotation.y=r*Math.PI/2;g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}});g.userData.fl=fl;g.userData.row={t,x,z,r,fl};L.items.add(g);
     if(shl)shelfShow(g,+sn.slice(1));   /* 🐚 their shells, not yours */
     if(F.use==='lamp'){L.visLamps.push([i,g]);setLamp({g,it:{on:on==='1'}});}
     const R=fpRect(t,x,z,r),rect={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};if(!F.flat)L.dcols.push(rect);
@@ -2043,7 +2043,7 @@ function mpPetsBuild(a,pt){mpPetsDrop(a);if(!Array.isArray(pt))return;const L=[]
     const nm=(typeof x[2]==='string'?x[2]:'').replace(/[^\p{L}\p{N} _.'-]/gu,'').trim().slice(0,14),tg=label(nm&&!bdBad(nm)?nm:T.name,.24);   /* a name that isn't kind shows as just "puppy" */
     tg.position.y=petTagY(kind);m.root.add(tg);m.root.visible=false;scene.add(m.root);
     const q={m,g:m.root,tag:tg,x:a.x,z:a.z,face:0,mv:false,spd:1,i:pt.indexOf(x),wn:String(x[2]||''),kind,col:d.col,of:typeof x[3]==='string'?x[3]:'',nm:nm&&!bdBad(nm)?nm:T.name,wk:0,sm:null,sm0:0,look:'',h:null,cp:1};
-    q.target={x:0,z:0,r:2.1,icon:T.icon,label:()=>'Pet '+q.nm,act:()=>openFPet(a,q),obj:m.root,when:()=>Math.abs((a.cy||0)-(P.cy||0))<1.2};   /* (hunt r22 C02) not through a floor: same storey only */L.push(q);}   /* 💗 friends pet and play with your pets (stage 2) */
+    q.target={x:0,z:0,r:2.1,icon:T.icon,svg:'paw',label:()=>'Pet '+q.nm,act:()=>openFPet(a,q),obj:m.root,when:()=>Math.abs((a.cy||0)-(P.cy||0))<1.2};   /* (hunt r22 C02) not through a floor: same storey only */L.push(q);}   /* 💗 friends pet and play with your pets (stage 2) */
   a.pets=L.length?L:null;a.trl=null;}
 function mpPetsDrop(a){if(a.pets)for(const q of a.pets){scene.remove(q.g);q.g.traverse(o=>{if(o.isMesh)o.geometry.dispose();});q.tag.material.map.dispose();q.tag.material.dispose();}a.pets=null;a.pk='';}
 /* a point s metres back along the way they walked (past its end: straight behind them), then o metres to the side */
@@ -2192,8 +2192,8 @@ function wish(){if(S.coins<1){SFX.no();toast('You need 1 🪙 to make a wish.');
 /* ---- home furniture ---- */
 function fpRect(t,x,z,r){const F=FURN[t],sw=(r%2)?F.d:F.w,sd=(r%2)?F.w:F.d;return{x1:x-sw/2,x2:x+sw/2,z1:z-sd/2,z2:z+sd/2};}
 function addHomeItem(it){
-  const L=LOC.home,F=FURN[furnOf(it)],up=clamp(it.f|0,0,(L.fls?L.fls.length:1)-1),ox=L.ox,oz=L.oz+UPZ*up;const g=buildFurn(furnOf(it),it.c,L.ceiling);g.position.set(ox+it.x,it.t.startsWith('rug')?(S.home.items.indexOf(it)+1)*.0004:0,oz+it.z);g.rotation.y=it.r*Math.PI/2;
-  g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=true;o.receiveShadow=true;}});g.userData.u=it.u;g.userData.fl=up;L.items.add(g);L.vf=-1;
+  const L=LOC.home,F=FURN[furnOf(it)],up=clamp(it.f|0,0,(L.fls?L.fls.length:1)-1),ox=L.ox,oz=L.oz+UPZ*up;const g=buildFurn(furnOf(it),it.c,L.ceiling),[hx,hz]=hangFlush(furnOf(it),it.x,it.z,it.r,HOMEW,HOMED,.05);g.position.set(ox+hx,coverY(S.home.items.map(furnOf),S.home.items.indexOf(it)),oz+hz);g.rotation.y=it.r*Math.PI/2;
+  g.traverse(o=>{if(o.isMesh&&o.material!==OL){o.castShadow=!F.hang;o.receiveShadow=true;}});g.userData.u=it.u;g.userData.fl=up;   /* 🖼️ (home polish) a piece flat on a wall casts no shadow: the room's light grazes the wall and stretched it into a long smear */L.items.add(g);L.vf=-1;
   const rec={it,g,col:null,inter:null};
   if(!F.flat&&!F.hang){const R=fpRect(it.t,it.x,it.z,it.r);rec.col={x1:ox+R.x1,z1:oz+R.z1,x2:ox+R.x2,z2:oz+R.z2};L.dcols.push(rec.col);}
   if(F.use){const fx=Math.sin(it.r*Math.PI/2),fz=Math.cos(it.r*Math.PI/2),reach=Math.max(F.w,F.d)/2+1.1;
@@ -2204,7 +2204,7 @@ function addHomeItem(it){
   if(it.t==='discofloor'||it.t==='discoball')L.danceFurniture=(L.danceFurniture||0)+1;
   HOME_ITEMS.set(it.u,rec);return rec;
 }
-function removeHomeItem(u){const L=LOC.home,rec=HOME_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);mpFreeAv(rec.g);if(rec.it.t==='discofloor'||rec.it.t==='discoball')L.danceFurniture=(L.danceFurniture||0)+1;if(rec.col)L.dcols.splice(L.dcols.indexOf(rec.col),1);if(rec.inter)L.inter.splice(L.inter.indexOf(rec.inter),1);HOME_ITEMS.delete(u);for(const r of HOME_ITEMS.values())if(r.it.t.startsWith('rug'))r.g.position.y=(S.home.items.indexOf(r.it)+1)*.0004;}
+function removeHomeItem(u){const L=LOC.home,rec=HOME_ITEMS.get(u);if(!rec)return;L.items.remove(rec.g);mpFreeAv(rec.g);if(rec.it.t==='discofloor'||rec.it.t==='discoball')L.danceFurniture=(L.danceFurniture||0)+1;if(rec.col)L.dcols.splice(L.dcols.indexOf(rec.col),1);if(rec.inter)L.inter.splice(L.inter.indexOf(rec.inter),1);HOME_ITEMS.delete(u);{const ts=S.home.items.map(furnOf);for(const r of HOME_ITEMS.values())if(FLOORCOV.has(furnOf(r.it)))r.g.position.y=coverY(ts,S.home.items.indexOf(r.it));}}
 /* 🐍 the glass tank (screens-snake-tank): the light on or off and 8 colours, the same round buttons as a pet's colour; saved with your house (the piece's colour),
    so friends see it. it.lc = the last colour while the light is off */
 function openTank(rec){TK=rec;renderTank();}
@@ -2735,7 +2735,7 @@ function updatePlayer(dt){
 }
 let PB=null;
 const SHADOW_ONLY=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
-function buildPlayerBody(){if(PB){scene.remove(PB.root);mpFreeAv(PB.root);}   /* (hunt r51 A01) the old body's shapes are freed */
+function buildPlayerBody(){if(PB){scene.remove(PB.root);mpFreeAv(PB.root);}if(typeof LOC!=='undefined')mirLook();   /* 🪞 the mirrors show your new colours */   /* (hunt r51 A01) the old body's shapes are freed */
   const p=makePerson(lookToPerson(S.look));
   /* you only see your legs and shoes when you look down; the rest of you shows up as your shadow */
   p.b.traverse(o=>{if(!o.isMesh)return;let leg=false;for(let q=o.parent;q;q=q.parent)if(p.legs.includes(q)){leg=true;break;}
@@ -2788,6 +2788,9 @@ function kitSnap(it,x,z,r,X){const t=furnOf(it),F=FURN[t];if(!F||!F.kit)return{x
   nx=clamp(nx,-W+me.sw+.001,W-me.sw-.001);nz=clamp(nz,-D+me.sd+.001,D-me.sd-.001);
   return{x:Math.round(nx*1000)/1000,z:Math.round(nz*1000)/1000,snap};}
 /* a hanging piece must have a wall at its back */
+/* 🖼️ (home polish, 8 Dec) a wall piece (poster, frame, clock, mirror…) near its wall goes flat against it: placing puts it there, and pieces saved 2 cm off the wall are drawn there */
+function hangFlush(t,x,z,r,W,D,near){const F=FURN[t];if(!F||!F.hang||F.kit)return[x,z];const R=kitRect(t,x,z,r);
+  if(R.r===0&&R.z1-(-D)<near)z=-D+R.sd+.001;else if(R.r===2&&D-R.z2<near)z=D-R.sd-.001;else if(R.r===1&&R.x1-(-W)<near)x=-W+R.sw+.001;else if(R.r===3&&W-R.x2<near)x=W-R.sw-.001;return[x,z];}
 function kitOnWall(t,x,z,r,W,D){const R=kitRect(t,x,z,r);return(R.r===0&&R.z1<-D+.05)||(R.r===2&&R.z2>D-.05)||(R.r===1&&R.x1<-W+.05)||(R.r===3&&R.x2>W-.05);}
 /* ---- decorating ---- */
 const DECO={on:false,placing:null,ghost:null,sel:null,mark:null,valid:false,snap:false,x:0,z:0,r:0,X:null};
@@ -2798,7 +2801,10 @@ const HOMEX={id:'home',L:()=>homeFloorL(homeFl()),list:()=>S.home.items,W:()=>HO
   blocked:R=>homeBlocked(R,homeFl())};
 const CLX={id:'client',L:()=>LOC.client,list:()=>dsItems(),W:()=>CLW,D:()=>CLD,map:()=>CL_ITEMS,add:it=>addClItem(it),rm:u=>removeClItem(u),blocked:R=>(R.x1<1.25&&R.x2>-1.25&&R.z2>CLD-1.75)||(dsTwo()&&R.z1<2.3&&R.z2>.9&&((S.ds.o.ri|0)?R.x2>CLW-1.4:R.x1<-CLW+1.4))};   /* the front door, and the side door to the other room, stay free */
 const DX=()=>DECO.X||HOMEX;
-function decoStart(){const X=CUR.id==='home'&&!CLIMB?HOMEX:CUR.id==='client'&&dsHere()?CLX:null;if(!X)return;if(zzIn())standUp();DECO.X=X;DECO.on=true;P.sit=null;X.L().grid.visible=true;$('cross').classList.add('big');$('actWrap').hidden=true;renderBar();}
+/* 🪞 (home polish, 8 Dec) the mirror by the door is now a piece you buy: a game saved before that (S.wmir 2, set at load) finds one Wall mirror
+   in My stuff the first time it opens the magazine or decorates; S.wmir 1 = given (or a new game, which buys its own), so never twice */
+function wmirOwed(){if(!S||S.wmir!==2||!FURN.wallmirror)return;S.home.store=S.home.store||[];S.home.store.push({u:uid(),t:'wallmirror',c:null,x:0,z:0,r:0});S.wmir=1;change();}
+function decoStart(){const X=CUR.id==='home'&&!CLIMB?HOMEX:CUR.id==='client'&&dsHere()?CLX:null;if(!X)return;wmirOwed();if(zzIn())standUp();DECO.X=X;DECO.on=true;P.sit=null;X.L().grid.visible=true;$('cross').classList.add('big');$('actWrap').hidden=true;renderBar();}
 function decoEnd(){if(DECO.placing)decoCancel();DECO.on=false;DX().L().grid.visible=false;if(DX()===HOMEX&&LOC.home.fls)for(const F of LOC.home.fls)F.grid.visible=false;$('cross').classList.remove('big');$('bar').hidden=true;magToastSync();selMark(null);change();}
 const MGB_IC={mag:'<path d="M2 5c3-1.5 6.5-1.5 10 .5 3.5-2 7-2 10-.5v14c-3-1.5-6.5-1.5-10 .5-3.5-2-7-2-10-.5z" fill="#fff"/><path d="M2 5c3-1.5 6.5-1.5 10 .5v4C8.5 7.5 5 7.5 2 9z" fill="#ff8fb8"/><path d="M12 5.5v14M14.5 9h5M14.5 12h5M4.5 13h5M4.5 16h4"/>',move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',away:'<path d="M4 11h16v9H4zM3 8h18v3H3zM12 2v7M9 6l3 3 3-3"/>',
   recolsel:'<path d="M14.5 4.5l5 5M17 2.5l4.5 4.5-3 3-4.5-4.5z" fill="#ff8fb8"/><path d="M14 8l-9 9-1.5 4.5L8 20l9-9"/>',sellsel:'<path d="M3 11.5V4h7.5l10 10-7.5 7.5z" fill="#ffe1ec"/><circle cx="7" cy="8" r="1.4"/><circle cx="13.5" cy="14" r="3.6" fill="#ffd45c"/>',done:'<path d="M4 12l5 5 11-11"/>',
@@ -2824,7 +2830,7 @@ function decoUpdate(){
     if(dy<-.05){const t=-RAY.ray.origin.y/dy;if(t<7){hx=RAY.ray.origin.x+RAY.ray.direction.x*t;hz=RAY.ray.origin.z+RAY.ray.direction.z*t;}}
     if(hx===undefined){hx=P.x-Math.sin(P.yaw)*2.4;hz=P.z-Math.cos(P.yaw)*2.4;}
     let x=Math.round((hx-L.ox)*4)/4,z=Math.round((hz-L.oz)*4)/4;const sw=(DECO.r%2?F.d:F.w)/2,sd=(DECO.r%2?F.w:F.d)/2;
-    x=clamp(x,-W+sw+.02,W-sw-.02);z=clamp(z,-D+sd+.02,D-sd-.02);let snap=false;if(F.kit){const q=kitSnap(it,x,z,DECO.r,X);x=q.x;z=q.z;snap=q.snap;}DECO.x=x;DECO.z=z;   /* 🍳 kitchen pieces snap edge to edge and flush to the wall */
+    x=clamp(x,-W+sw+.02,W-sw-.02);z=clamp(z,-D+sd+.02,D-sd-.02);let snap=false;if(F.kit){const q=kitSnap(it,x,z,DECO.r,X);x=q.x;z=q.z;snap=q.snap;}else if(F.hang)[x,z]=hangFlush(it.t,x,z,DECO.r,W,D,KIT_SNAP);DECO.x=x;DECO.z=z;   /* 🍳 kitchen pieces snap edge to edge and flush to the wall */
     DECO.ghost.position.set(L.ox+x,0,L.oz+z);DECO.ghost.rotation.y=DECO.r*Math.PI/2;
     const R=fpRect(it.t,x,z,DECO.r);let ok=true;
     if(F.hang&&!kitOnWall(it.t,x,z,DECO.r,W,D))ok=false;   /* a wall cupboard hangs on a wall */
