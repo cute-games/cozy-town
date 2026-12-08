@@ -749,6 +749,7 @@ function dnCountSound(){
 function dnHere(){const out=[];if(!MP.grp||!CUR)return out;for(const a of MP.peers.values()){if(!a.av)continue;if(CUR.id==='home'&&a.loc==='visit'&&a.ho===MP.me)out.push(a);else if(CUR.id==='visit'&&VIS.st==='in'&&((a.loc==='home'&&a.peer===VIS.host)||(a.loc==='visit'&&a.ho===VIS.host&&a.peer!==MP.me)))out.push(a);}return out;}
 /* the disco floor of this house (world x,z and its floor), only with a disco ball in the house too */
 function dnFloor(){if(!CUR||!S)return null;
+  if(CUR.id==='bloom')return bbFloor();   /* 👶 the Bloom house's disco floor, only once Pip asked to dance */
   if(CUR.id==='home'){const mf=dnMyFloor(),fs=S.home.items.filter(it=>it.t==='discofloor'),f=fs.find(it=>(it.f|0)===mf)||fs[0];   /* (hunt 8 C05) the disco floor on your storey */if(!f)return null;const L=LOC.home;return{x:L.ox+f.x,z:L.oz+UPZ*(f.f|0)+f.z,fl:f.f|0,L,item:HOME_ITEMS.get(f.u)?.g};}
   if(CUR.id==='visit'&&LOC.visit&&LOC.visit.items){let f=null;for(const g of LOC.visit.items.children){const r=g.userData.row;if(!r)continue;if(r.t==='discofloor'&&(!f||(f.userData.fl|0)!==dnMyFloor()&&(g.userData.fl|0)===dnMyFloor()))f=g;}if(!f)return null;return{x:f.position.x,z:f.position.z,fl:f.userData.fl|0,L:LOC.visit,item:f};}
   return null;}
@@ -769,9 +770,9 @@ function fmtClock(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+String(
 function dnSongScreen(mode,peer){
   DN_PICK.mode=mode;DN_PICK.peer=peer;const pick=dnPickOf(),a=peer?MP.peers.get(peer):null,old=mode==='host'&&a&&!(a.v>=DN_SONG_BUILD);
   if(old)DN_PICK.k='c';
-  const pets=mode==='solo'&&!DN_TEST?dnPets():[];if(DN_PICK.pet&&!pets.some(p=>p.d.id===DN_PICK.pet))DN_PICK.pet=null;
-  const petRow=mode==='solo'&&!DN_TEST?`<div class="row wrap dnPetRow"><span>Practise with</span>${pets.map(p=>`<button class="btn ${DN_PICK.pet===p.d.id?'butter':'white'}" data-a="dnpet:${esc(p.d.id)}" aria-pressed="${DN_PICK.pet===p.d.id}">${PET_TYPES[petKind(p.d)].icon} ${esc(dnNm(p.d.name))}</button>`).join('')}<button class="btn ${!DN_PICK.pet?'butter':'white'}" data-a="dnpet:" aria-pressed="${!DN_PICK.pet}">🙋 Just me</button></div>`:'';
-  const sub=mode==='solo'?(DN_TEST?'Practice with the Dance Buddy. No coins.':pets.length?'Practice round, no coins. Your pet always dances perfectly!':'Practice round, just you. No coins.'):mode==='host'?(old?`${esc(dnNm(a.nm))} has an older game, so you dance to Alley Cat.`:`You and ${esc(dnNm(a?a.nm:'your friend'))} both pick. The spinner decides!`):
+  const bloom=CUR&&CUR.id==='bloom',pets=mode==='solo'&&!DN_TEST&&!bloom?dnPets():[];if(DN_PICK.pet&&!pets.some(p=>p.d.id===DN_PICK.pet))DN_PICK.pet=null;
+  const petRow=mode==='solo'&&!DN_TEST&&!bloom?`<div class="row wrap dnPetRow"><span>Practise with</span>${pets.map(p=>`<button class="btn ${DN_PICK.pet===p.d.id?'butter':'white'}" data-a="dnpet:${esc(p.d.id)}" aria-pressed="${DN_PICK.pet===p.d.id}">${PET_TYPES[petKind(p.d)].icon} ${esc(dnNm(p.d.name))}</button>`).join('')}<button class="btn ${!DN_PICK.pet?'butter':'white'}" data-a="dnpet:" aria-pressed="${!DN_PICK.pet}">🙋 Just me</button></div>`:'';
+  const sub=mode==='solo'&&bloom?`Dance with ${BB_KID}!`:mode==='solo'?(DN_TEST?'Practice with the Dance Buddy. No coins.':pets.length?'Practice round, no coins. Your pet always dances perfectly!':'Practice round, just you. No coins.'):mode==='host'?(old?`${esc(dnNm(a.nm))} has an older game, so you dance to Alley Cat.`:`You and ${esc(dnNm(a?a.nm:'your friend'))} both pick. The spinner decides!`):
     `${esc(dnNm(a?a.nm:'Your friend'))} picked too. The spinner decides!`;
   const rows=DN_SONG_KEYS.map(k=>{const g=DN_SONGS[k],on=DN_PICK.k===k,off=old&&k!=='c';
     return `<div class="dnSong${on?' on':''}${off?' off':''}"><button class="dnHear" data-a="dnhear:${k}" aria-label="Hear a bit of ${esc(g.nm)}"${off?' disabled':''}>${DN_PICK.hear&&DN_PICK.hear.k===k?'■':'▶'}</button>
@@ -1189,7 +1190,7 @@ function dnTick(dt){const D=DANCE;if(!S)return;if(D.spots&&!D.spots.userData.fun
   const target=(D.sc+1)/(D.sc+D.osc+2);D.bar+=clamp((target-D.bar)*Math.min(1,dt*2.5),-.025,.025);   /* the bar slides: never more than 2.5% a frame, even after a hitch */
   if(D.mvT>0)D.mvT-=dt;
   dnHudTick();
-  if(!a||D.gone>6||(CUR.id!=='home'&&CUR.id!=='visit'))dnEnd('gone');
+  if(!a||D.gone>6||(CUR.id!=='home'&&CUR.id!=='visit'&&CUR.id!=='bloom'))dnEnd('gone');   /* (👶 8 Dec: and the Bloom house's floor) */
   else if(shared>=D.length){
     // The round still stops accepting inputs at its original end. Let any
     // final unhit arrows finish leaving the screen before hiding the lane.
@@ -1544,7 +1545,7 @@ function dnEnd(why){
     D.resultAt=performance.now();
     const pr=dnPractice(),pet=pr&&D.bot&&D.bot.pet;if(pr)D.result=0;
     const title=pr?'🪩 Practice done!':D.result>0?'<span class="dnWinCrown" aria-hidden="true">👑</span> You win!':D.result<0?'🏆 '+esc(dnNm(nm))+' wins!':'🤝 A tie!';
-    const note=pet?esc(dnNm(pet.d.name))+' danced along perfectly! 🐾':dnSolo()?'Practice round.':coins?`You got ${coins} 🪙!`:'Great dancing!';
+    const note=pet?esc(dnNm(pet.d.name))+' danced along perfectly! '+(pet.baby?'💗':'🐾'):dnSolo()?'Practice round.':coins?`You got ${coins} 🪙!`:'Great dancing!';
     const details=D.style?dnResultCards(a,why):`<p class="line">You <b>${D.sc}</b> · ${esc(nm)} <b>${D.osc}</b></p>`;
     const limits=!dnSolo()&&D.style?'<p class="dnResultNote">≥ counts the hits your game saw. A dash means the detail wasn’t shared.</p>':'';
     SFX.yay();
@@ -2577,10 +2578,10 @@ function dnTestRound(f,pick){   /* 🎵 3 Dec: also practice in the game (pick =
     dn:{r,st:'go',sc:0,mv:-1,ld:0,k:0}};
   bot.av=makePerson(lookToPerson({hair:'#704d2d',top:'#7fdcb5',style:'short',eyes:'happy',bottom:'#37a4fc'}));
   bakePerson(bot.av);scene.add(bot.av.root);
-  if(!DN_TEST){scene.remove(bot.av.root);const pet=DN_PICK.pet&&dnPets().find(p=>p.d.id===DN_PICK.pet);bot.pet=pet||null;bot.nm=pet?pet.d.name:'';bot.perfect=!!pet;bot.alone=!pet;}   /* 🐾 the partner is your pet (seen) or nobody */
+  if(!DN_TEST){scene.remove(bot.av.root);const pet=CUR.id==='bloom'?bbDancePet():DN_PICK.pet&&dnPets().find(p=>p.d.id===DN_PICK.pet);bot.pet=pet||null;bot.nm=pet?pet.d.name:'';bot.perfect=!!pet;bot.alone=!pet;}   /* 🐾 the partner is your pet (seen) or nobody */
   DANCE.bot=bot;
   const s=realMs()+4000;
-  DANCE.mine={r,w:bot.peer,st:'go',s,sc:0,mv:-1,ld:1,k:0};if(bot.pet)DANCE.mine.pp=[bot.pet.d.kind||bot.pet.d.type,bot.pet.d.col];   /* 🐾 (5 Dec) friends watching see which pet dances with you */
+  DANCE.mine={r,w:bot.peer,st:'go',s,sc:0,mv:-1,ld:1,k:0};if(bot.pet&&!bot.pet.baby)DANCE.mine.pp=[bot.pet.d.kind||bot.pet.d.type,bot.pet.d.col];   /* 🐾 (5 Dec) friends watching see which pet dances with you */
   dnBegin(s,bot,1);
   bot.next=0;bot.dn.s=s;bot.events=bot.alone?[]:bot.perfect?DANCE.pat.map((n,i)=>({i,d:n.d,t:n.t,grade:0})):dnBotPlan(r,DANCE.pat);
   document.body.classList.toggle('dnPractice',dnPractice());
@@ -3139,7 +3140,7 @@ function garland(g,x1,y1,z1,x2,z2,cols){y1=Math.max(y1,2.4);const len=Math.hypot
   for(let i=0;i<=n;i++){const t=i/n,x=x1+(x2-x1)*t,z=z1+(z2-z1)*t,y=y1-Math.sin(t*Math.PI)*.35;if(i<n){const t2=(i+1)/n,X=x1+(x2-x1)*t2,Z=z1+(z2-z1)*t2,Y=y1-Math.sin(t2*Math.PI)*.35,hl=Math.hypot(X-x,Z-z),sg=box(g,.03,.03,Math.hypot(hl,Y-y)+.02,'#f4ecff',(x+X)/2,(y+Y)/2,(z+Z)/2,{ol:false,center:true});sg.rotation.order='YXZ';sg.rotation.set(Math.atan2(y-Y,hl),a,0);}   /* (run 4, stage 3: every piece of string runs from point to point, one sagging line, and the flags hang right from it) */
     if(i>0&&i<n)cone(g,.14,.3,cols[i%cols.length],x,y-.17,z,{rx:Math.PI,ry:a,center:true,seg:3,ol:false,s:[1,1,.55]});}}   /* (run 4, stage 3: a flag thick enough not to vanish edge-on) */
 /* the doors in town: shops (the same list as the Closed signs), the pizzeria, the school, the fire station */
-const HOL_DOORS=[[18,-10.98,0],[32,-10.98,0],[18,10.60,Math.PI],[31.5,10.98,Math.PI],[59.48,-31,-Math.PI/2],[59.48,-14,-Math.PI/2],[59.98,20,-Math.PI/2],[58.98,36,-Math.PI/2],[-59.98,-12.5,Math.PI/2],[59.98,8.6,-Math.PI/2],[-25,-59.0,0],[-59.9,-29.6,Math.PI/2],[-59.98,40.5,Math.PI/2]];   /* (run 4, stage 3: the Hair Salon too) */   /* (the school's door is on its front wall at z -59: its wreath used to hang 1.1 m in front of it: run 4, item 13) */
+const HOL_DOORS=[[18,-10.98,0],[32,-10.98,0],[18,10.60,Math.PI],[31.5,10.98,Math.PI],[59.48,-31,-Math.PI/2],[59.48,-14,-Math.PI/2],[59.98,20,-Math.PI/2],[58.98,36,-Math.PI/2],[-59.98,-12.5,Math.PI/2],[59.98,8.6,-Math.PI/2],[-25,-59.0,0],[-59.9,-29.6,Math.PI/2],[-59.98,40.5,Math.PI/2],[64,-57.86,0]];   /* (8 Dec 2026: the Bloom house) */   /* (run 4, stage 3: the Hair Salon too) */   /* (the school's door is on its front wall at z -59: its wreath used to hang 1.1 m in front of it: run 4, item 13) */
 function pumpkin(g,x,z,ry,s){s=s||1;const p=new THREE.Group();p.position.set(x,supportAt(x,z),z);p.rotation.y=ry;g.add(p);sph(p,.27*s,'#ff8a2b',0,.226*s,0,{s:[1,.84,1],ws:10,hs:7,ol:.02});holPiece('pumpkin',x,z,p.position.y-.0008*s);   /* (it used to hover 2.3 cm: run 4, item 13) */cyl(p,.035*s,.045*s,.1*s,'#5fae64',0,.46*s,0,{seg:6,ol:.01});
   for(const sd of[-1,1])cone(p,.05*s,.07*s,'#2e2347',sd*.09*s,.3*s,.255*s,{rx:Math.PI/2,center:true,seg:3,ol:false});box(p,.16*s,.045*s,.02*s,'#2e2347',0,.18*s,.26*s,{ol:false});for(const sd of[-1,1])box(p,.03*s,.035*s,.02*s,'#2e2347',sd*.055*s,.21*s,.262*s,{ol:false});HOL.n++;}
 function holBuild(h){const L=LOC.city,G=new THREE.Group(),st=new THREE.Group();G.add(st);L.g.add(G);HOL.g=G;const glows=[];
@@ -4796,7 +4797,7 @@ async function boot(){
     sun=new THREE.DirectionalLight('#fff4e0',.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-30;sc.right=30;sc.top=30;sc.bottom=-30;sc.near=1;sc.far=150;sun.shadow.bias=-.0006;sun.shadow.normalBias=.09;scene.add(sun);scene.add(sun.target);
     lamp=new THREE.PointLight('#ffe2b8',0,20,1.4);scene.add(lamp);
     try{await Promise.race([document.fonts.load('800 40px "CozyCoin","Baloo 2"'),new Promise(r=>setTimeout(r,2000))]);}catch(e){}
-    seasonSet();buildSky();buildCity();buildHome();buildMarket();buildPetShop();buildVet();buildFlowerShop();buildCafe();buildSalon();buildClothesShop();buildToyStore();buildBakery();buildIceCream();buildLibrary();buildSchool();buildClassrooms();buildFireStation();buildPizzeria();buildApts();buildMafia();buildClientRoom();buildVisit();buildBeach();buildTreePark();buildStudio();buildActors();buildTownfolk();buildPetShow();buildCars();buildBall();buildShoppers();
+    seasonSet();buildSky();buildCity();buildHome();buildMarket();buildPetShop();buildVet();buildFlowerShop();buildCafe();buildSalon();buildClothesShop();buildToyStore();buildBakery();buildIceCream();buildLibrary();buildSchool();buildClassrooms();buildFireStation();buildPizzeria();buildApts();buildMafia();buildClientRoom();buildBloom();buildVisit();buildBeach();buildTreePark();buildStudio();buildActors();buildTownfolk();buildPetShow();buildCars();buildBall();buildShoppers();
     S=freshState();setLoc('city');S=null;holCheck();   /* 🎃 decorations for today's real date */
     setupInput();applyGfx();addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,350));
     requestAnimationFrame(t=>{last=t;frame(t);});
