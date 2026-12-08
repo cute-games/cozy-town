@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 10:1x Vilnius
+- Codex: round 65 done (4 small finds, all re-checks pass); round 66 sent (Library and café row, Clothes Shop, Tree Park zip-lines and riding, Friends Lane).
+- Fixed (stamp 2026120713): Bank + amounts readable in light mode; bus refund row says "Get off the bus"; pet yard gear label fits on iPad and phone; phone map line stays inside the top pill. Main's magazine round 8 merged in.
+- Triangles saved: none this pass (kit running).
+- Open: room plan shows ground floor only; two friends at one claw; wall mirror sweater; friend inside a car. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/105
+
 ## Tue 8 Dec, 03:5x Vilnius
 - Codex: round 64 done (2 small finds, both re-checks pass); round 65 sent (School and playground, Pet Shop and dog course, Apartments, Market Street winter night).
 - Fixed (stamp 2026120712): reloading while seated on the bus now shows the fare back in the Bank too; Bank amounts easier to read in dark mode.

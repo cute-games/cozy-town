@@ -733,3 +733,14 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r64 VERIFY (r63 C01 last My stuff sale, r63 B01 quiz label) | all pass | - | closed |
 | Mafia (2 games, 20/20 body taps) | no new finds | - | main chat |
 | Lag | top: Christmas square views 300-414k (city batches) | - | no cut this pass (kit running) |
+
+## Round 65 (handled 8 Dec ~09:5x Vilnius, stamp 2026120713)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r65 B01 light-mode Bank +amount green 3.44:1 on the white row | yes: `.uibk .in` #1f9e5a | 1 | FIXED (#167a45) |
+| r65 B02 bus refund row after a reload says "Get on the bus" | yes: `saveJSON` copied the debit's label | 1 | FIXED (`saveJSON` uses `BUS_OFF.label`, like the normal Get off) |
+| r65 B03 yard gear action label cut off on iPad and sideways iPhone | yes: `gearLabel` put the long gear name in `#actLbl` (max 300 px) | 1 | FIXED (`gearLabel`: "🐕 Playtime!" / "<pet> is playing! 🐕"; same for every gear) |
+| r65 B04 sideways iPhone map chip divider sticks out of the HUD pill | yes: `#bFold` 52 px tall with -11 px margins inherits `#stats .chip+.chip` border | 1 | FIXED (`#stats #bFold` draws the divider as a 2 px background inside the pill) |
+| r65 VERIFY (r64 C01 bus refund, B01 dark Bank colours) | all pass | - | closed |
+| Mafia (2 games, 25/25 body taps) | no new finds | - | main chat |
+| Lag | top: playground views 554-579k (city batches) | - | no cut this pass (kit running) |
