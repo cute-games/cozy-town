@@ -3588,3 +3588,5 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgEndPicks{margin:auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .mag .mgEndPicks img{aspect-ratio:1;border:2px solid #e8c298;border-radius:12px;background:#fff2db}
 .mag .mgMineTab .mgArt{width:37px;height:37px}
+.mag .mgStuffActions .sellb{box-sizing:border-box;width:64px;height:44px}
+.mag .mgStuffActions .sellb.lock{border:2px solid #878394;border-radius:14px;background:#e6e3e8;opacity:1}
