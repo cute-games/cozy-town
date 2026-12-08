@@ -2797,6 +2797,8 @@ function sillGeo(w){const n=[Math.sin(w.ry),Math.cos(w.ry)],u=[Math.cos(w.ry),-M
 const sillsAt=(L,fl)=>(L&&(L.fls&&L.fls.length?(L.fls[fl|0]||{}).sills:L.sills))||[];
 function sillSpot(L,fl,t,x,z){const F=FURN[t];if(!F)return null;for(const w of sillsAt(L,fl)){const G=sillGeo(w),dx=x-G.f[0],dz=z-G.f[1],a=dx*G.u[0]+dz*G.u[1],b=dx*G.n[0]+dz*G.n[1];
     if(Math.abs(a)<=.8&&b>=0&&b<=.6){const A=clamp(a,-(WIN_HOLE.x-F.w/2-.01),WIN_HOLE.x-F.w/2-.01),c=F.d<=SILL_RD-.02?-SILL_RD/2:-SILL_RD+.01+F.d/2;   /* in the middle of the ledge, or as far back as the glass lets it */return{x:G.f[0]+G.u[0]*A+G.n[0]*c,z:G.f[1]+G.u[1]*A+G.n[1]*c,y:1+SILL_TOP+.02,r:G.r};}}return null;}
+function winFront(L,fl,R){for(const w of sillsAt(L,fl)){const G=sillGeo(w),xs=[G.f[0]+G.u[0]*1.16,G.f[0]-G.u[0]*1.16,G.f[0]+G.n[0]*.45],zs=[G.f[1]+G.u[1]*1.16,G.f[1]-G.u[1]*1.16,G.f[1]+G.n[1]*.45];xs.push(G.f[0]);zs.push(G.f[1]);
+    if(R.x1<Math.max(...xs)-.01&&R.x2>Math.min(...xs)+.01&&R.z1<Math.max(...zs)-.01&&R.z2>Math.min(...zs)+.01)return true;}return false;}   /* a footprint in front of a window: 1.16 m each side of its middle (the curtains), 0.45 m out from the wall */
 function sillAim(L,fl,t){const F=FURN[t],y=1+SILL_TOP+.02,dy=RAY.ray.direction.y;if(!F||Math.abs(dy)<1e-4)return null;const k=(y-RAY.ray.origin.y)/dy;if(k<=0||k>5)return null;
   const qx=RAY.ray.origin.x+RAY.ray.direction.x*k-L.ox,qz=RAY.ray.origin.z+RAY.ray.direction.z*k-L.oz;
   for(const w of sillsAt(L,fl)){const G=sillGeo(w),dx=qx-G.f[0],dz=qz-G.f[1],a=dx*G.u[0]+dz*G.u[1],b=dx*G.n[0]+dz*G.n[1];
@@ -2856,7 +2858,7 @@ function decoUpdate(){
     for(const o of X.list()){const G=FURN[o.t],c=F.ceil?it.t:o.t;if(!(F.ceil&&(!G.flat||G.ceil)||G.ceil&&!F.flat)||(X.on&&!X.on(o))||!(F.ceil&&G.ceil)&&furnH(F.ceil?furnOf(o):it.t)<furnLo(c)+(L.ceiling?L.ceiling-furnH(c):0)-.05)continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}   /* 💡 a ceiling lamp hangs over beds, sofas and tables, not into anything that reaches up to it */
     if(!F.flat&&!F.hang){for(const o of X.list()){if(FURN[o.t].flat||FURN[o.t].hang||o.s||(X.on&&!X.on(o)))continue;const Q=fpRect(o.t,o.x,o.z,o.r);if(R.x1<Q.x2-.01&&R.x2>Q.x1+.01&&R.z1<Q.z2-.01&&R.z2>Q.z1+.01){ok=false;break;}}
       const px=P.x-L.ox,pz=P.z-L.oz;if(px>R.x1-.32&&px<R.x2+.32&&pz>R.z1-.32&&pz<R.z2+.32)ok=false;
-      if(X.blocked(R))ok=false;}
+      if(X.blocked(R))ok=false;if(ok&&X===HOMEX&&furnH(it.t)>1+SILL_TOP+.02&&winFront(L,homeFl(),R))ok=false;}   /* 🪟 (round 3) nothing taller than the sill stands in front of a window (it covered the glass and hit the curtain rod); pieces already there stay */
     if(ok!==DECO.valid||snap!==DECO.snap){DECO.valid=ok;DECO.snap=snap;DECO.ghost.userData.fp.material.color.set(ok?(snap?'#22e07c':'#5fd4b0'):'#ff5d6c');renderBar();}   /* bright green = snapped */
   }else{const hits=RAY.intersectObjects(L.items.children,true);let u=null;if(hits.length&&hits[0].distance<7){let o=hits[0].object;while(o&&!o.userData.u)o=o.parent;if(o)u=o.userData.u;}
     if(u!==(DECO.sel&&DECO.sel.u)){const rec=u?X.map().get(u):null;selMark(rec?rec.it:null);renderBar();}}

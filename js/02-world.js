@@ -1072,7 +1072,7 @@ function busTipUpd(p){let el=$('busTip'),t='',hot=false;const R=BUS.ride;
     else if(near){if(c&&c.u<0&&c.s.go)t='🚌 The bus is coming!';else if(BUS.far&&!BUS.told[S.day+':nx'+p]){BUS.told[S.day+':nx'+p]=1;const n=p==='park'?busNext('park','beach'):busNext('beach','town');   /* (27 Nov, owner: no "Next bus" text on screen; at the stop Rosie texts it once a day) */
       rosieBus((p==='park'?'🚌 Next bus to the beach: ':'🚌 Next bus home: ')+(n?(n.d===S.day?'today ':WDAYS[wdIdx(n.d)]+' ')+busHM(p==='park'?n.s.a:n.s.l):'soon')+' 💛');}}}
   if(!el){if(!t)return;el=document.createElement('div');el.id='busTip';el.setAttribute('role','status');el.hidden=true;$('stats').after(el);}
-  if(el.textContent!==t)el.textContent=t;el.classList.toggle('hot',hot);if(el.hidden!==!t)el.hidden=!t;}
+  hudPill(el,t);el.classList.toggle('hot',hot);if(el.hidden!==!t)el.hidden=!t;}   /* (round 3) its first sign drawn like the HUD buttons */
 
 /* ===== 🎾 the tennis court at the north end of the beach, with Coach Sunny ===== */
 /* the court runs along x (beach-local centre TCX,TCZ): you play from the west half, the coach from the east half with the sea behind her */
@@ -1405,7 +1405,7 @@ const MAGRACK={x:-1.17,w:.68,y0:.84,y1:1.62};
 function magRack(sh){const R=new THREE.Group();R.position.set(MAGRACK.x,0,HOMED-.002);R.rotation.y=Math.PI;sh.add(R);   /* local +z = into the room */
   const W='#c98f5e',W2='#a86b3c',W3='#e2ad78',w=MAGRACK.w,y0=MAGRACK.y0;
   {const bs=t=>{const b=new THREE.Shape();b.moveTo(-w/2-t,-t);b.lineTo(w/2+t,-t);b.lineTo(w/2+t,.64);b.quadraticCurveTo(0,.88+t*1.6,-w/2-t,.64);b.lineTo(-w/2-t,-t);return new THREE.ExtrudeGeometry(b,{depth:.024+2*t,bevelEnabled:false,curveSegments:6});};
-    const bd=new THREE.Mesh(bs(0),mat(W));bd.position.y=y0;R.add(bd);const bo=new THREE.Mesh(bs(.012),OL);bo.position.set(0,y0,-.012);R.add(bo);}   /* the back board with a rounded top, and its ink outline */
+    const bd=new THREE.Mesh(bs(0),mat(W));bd.position.y=y0;R.add(bd);const sh2=t=>{const b=new THREE.Shape();b.moveTo(-w/2-t,-t);b.lineTo(w/2+t,-t);b.lineTo(w/2+t,.64);b.quadraticCurveTo(0,.88+t*1.6,-w/2-t,.64);b.lineTo(-w/2-t,-t);return b;},hp=sh2(0),h=new THREE.Path(hp.getPoints());inkRing(R,sh2(.013),h,.0245).position.y=y0;}   /* the back board with a rounded top, and an even ink line round its face (round 3) */
   {const d=new THREE.Mesh(new THREE.CircleGeometry(.035,10),mat(W3));d.position.set(0,y0+.725,.025);R.add(d);}   /* a little round knot of light wood */
   const mags=[[[-.205,'#b79cff',.25],[0,'#ffd45c',.27],[.205,'#7fdcb5',.24]],[[-.2,'#7cc8ff',.27],[.2,'#ff9e7a',.26],[0,'#ff8fb8',.34,1]]];   /* bottom pocket: three peeking; top pocket: the COZY one in front */
   for(let k=0;k<2;k++){const y=y0+.04+k*.3;
@@ -1416,7 +1416,7 @@ function magRack(sh){const R=new THREE.Group();R.position.set(MAGRACK.x,0,HOMED-
         let lx=-(15*u)/2;for(const ch of 'COZY'){for(const [a,b2,cw,ch2] of L[ch])q(cw*u,ch2*u,'#ffffff',lx+(a+cw/2)*u,h-.09+(b2+ch2/2)*u);lx+=4*u;}   /* blocky COZY on the cover */
         q(.18,.09,'#fff1f6',0,h-.17);q(.11,.035,'#b79cff',0,h-.185);}   /* a sofa picture */
       else{q(mw*.7,.035,'#ffffff',0,h-.04);q(mw*.42,mw*.42,shade(c,.18),0,h-.13);}}   /* a title strip and a cover picture */
-    box(R,w,.085,.02,W,0,y,.142,{ol:.012});   /* the pocket's low front, so the covers show */
+    box(R,w,.085,.02,W,0,y,.142,{ol:false});rectRing(R,0,y,w,.085,.011,.1525);   /* the pocket's low front, so the covers show, an even ink line round it */
     for(const s of[-1,1])box(R,.022,.13,.12,W2,s*(w/2-.011),y,.084,{ol:false});}}   /* side cheeks */
 /* the floor you stand on in your house: 0 = ground floor */
 const homeFl=()=>CUR===LOC.home?flOf(LOC.home,P.z):0;

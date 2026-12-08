@@ -3613,12 +3613,19 @@ body:has(#panel:not([hidden]) #card.magCard) #stats>.chip:first-child{visibility
 .mag .mgQres>.mgQline+.mgQc{grid-column:1/-1}
 .mag .mgQline{grid-column:1/-1;margin:0;text-align:center;font:900 clamp(13px,calc(var(--mh)*.03),18px)/1.15 var(--font);color:#3d2c5e}
 .mag .mgQline b{display:block}.mag .mgQline span{display:block;font-weight:700;font-size:.88em;color:#69476d}
-/* 🎲 (home polish, round 2) the questions in full; a question still to come is a closed card */
-.mag .mgQz .mgQr{grid-template-columns:minmax(96px,1.45fr) repeat(4,minmax(44px,1fr))}
-.mag .mgQz .mgQlabel{font-size:clamp(11px,calc(var(--mh)*.024),15px);line-height:1.08;overflow-wrap:normal;padding-right:2px}
-.mag .mgQz .mgQr.mgQshut{display:flex;align-items:stretch;padding:3px 0}
+/* 🎲 (home polish, round 3) the quiz: the open question in full with four answers in two rows, answered questions as one line, the ones to come as closed cards */
+.mag .mgQz{display:flex;flex-direction:column;gap:5px;justify-content:flex-start}
+.mag .mgQact{display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.mag .mgQq2{font:900 clamp(15px,calc(var(--mh)*.034),21px)/1.15 var(--font);color:#3d2c5e}
+.mag .mgQgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mag .mgQact .mgQb{min-height:46px;min-width:0;font-size:clamp(15px,calc(var(--mh)*.03),18px);white-space:nowrap;padding:0 6px;border-radius:12px}
+.mag .mgQdone{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;padding:2px 10px;border:2px solid #3d2c5e;border-radius:10px;background:#fff7d6;font:800 clamp(12px,calc(var(--mh)*.024),15px)/1.1 var(--font);color:#69476d;cursor:pointer;touch-action:manipulation}
+.mag .mgQdone b{color:#3d2c5e;font-weight:900}
+.mag .mgQshut{display:flex;min-height:26px}
 .mag .mgQcard{flex:1;display:flex;align-items:center;justify-content:center;border:2px solid #3d2c5e;border-radius:10px;background:repeating-linear-gradient(135deg,#ffd9e8 0 7px,#fff0f6 7px 14px);box-shadow:0 2px 0 #3d2c5e}
-.mag .mgQcard b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #3d2c5e;font:900 14px/1 var(--font);color:#c0396b}
-@media (max-height:500px){.mag .mgQz .mgQr{grid-template-columns:minmax(92px,1.5fr) repeat(4,minmax(44px,1fr));gap:3px}.mag .mgQz .mgQb{font-size:12px;padding-inline:1px;letter-spacing:-.2px}.mag .mgQcard b{width:20px;height:20px;font-size:12px}}
+.mag .mgQcard b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #3d2c5e;font:900 13px/1 var(--font);color:#c0396b}
+@media (max-height:500px){.mag .mgQz{gap:3px}.mag .mgQact{gap:4px;padding:2px 0}.mag .mgQact .mgQb{min-height:44px;font-size:15px}.mag .mgQdone{min-height:24px;font-size:12px}.mag .mgQshut{min-height:20px}.mag .mgQcard b{width:16px;height:16px;font-size:11px}}
 /* 🎨 (home polish, 8 Dec) HUD pictures in the magazine's style: the same ink line as .mgArt */
 svg.hudArt{stroke:#69476d;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.chip .e svg.hudArt,#bFold svg.hudArt{width:1.2em;height:1.2em;display:block}#bFold svg.hudArt{width:24px;height:24px}
+#busTip svg.hudArt{width:1.25em;height:1.25em;margin-right:5px;flex:0 0 auto}#busTip .hudE{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#busTip{position:relative}

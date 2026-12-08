@@ -543,10 +543,10 @@ function magPinned(hd){const m=magPages(),L=magPins();   /* the pins as a list, 
   return hd('Pinned this week')+`<div class="mgPinL">${L.map(([t,l,c])=>{const i=m.P.findIndex(p=>p.k==='buy'&&p.L.includes(t));return`<button class="mgPinI" data-a="csel:${t}"><span class="ph">${magImg(t,c||(FURN[t].cols?FURN[t].cols[0]:''))}</span><span class="tx"><small>${l}</small><b>${magNm(t)}</b>${magCoin(FURN[t].p)}</span><span class="pg">${i>=0?'p. '+i:''}</span></button>`;}).join('')}</div>`;}
 /* 🎲 (home polish, 8 Dec; owner: "more of a character personality test") six questions about you; each answer is a trait, each piece has a main trait and a second one,
    and the pieces whose traits you picked most are yours (no luck: the same answers always give the same pieces) */
-const MAG_QZ=[
-  ['On a free day you…','Build','Read','Dance','Nap'],['Your friends say you are…','Funny','Kind','Brave','Calm'],
-  ['Your dream pet is a…','Dragon','Kitten','Parrot','Owl'],['Your best snack is…','Cookie','Candy','Apple','Cake'],
-  ['When it rains you…','Splash','Draw','Cuddle','Dream'],['Your superpower is…','Fly','Magic','Pet talk','Strong']
+const MAG_QZ=[   /* [short name, the question, four answers] (round 3: full questions, answers of 2-3 words) */
+  ['Free day','What do you do on a free day?','Build a fort','Read a story','Dance around','Take a nap'],['Friends say','What do your friends say you are?','Super funny','Really kind','Very brave','Always calm'],
+  ['Dream pet','Which pet would you love most?','A dragon','A kitten','A parrot','An owl'],['Snack','Which snack do you pick?','Cookies','Candy','An apple','Cake'],
+  ['Rainy day','What do you do when it rains?','Splash in puddles','Draw pictures','Cuddle up','Daydream'],['Superpower','Which superpower do you want?','Flying','Magic','Pet talk','Super strength']
 ];
 const MAG_QT=[['creative','dreamy','funny','calm'],['funny','kind','brave','calm'],['brave','kind','funny','dreamy'],['kind','funny','calm','creative'],['brave','creative','calm','dreamy'],['dreamy','creative','kind','brave']];
 const MAG_QUIZ_PIECES={sofa:['kind','funny'],beanbag:['calm','funny'],armchair:['calm','kind'],teddy:['kind','dreamy'],floorlamp:['dreamy','kind'],discofloor:['funny','brave'],tablelamp:['dreamy','calm'],toytrain:['brave','funny'],
@@ -554,13 +554,16 @@ const MAG_QUIZ_PIECES={sofa:['kind','funny'],beanbag:['calm','funny'],armchair:[
 function magQuizPicks(A){const n={};A.forEach((j,i)=>{const t=MAG_QT[i]&&MAG_QT[i][j];if(t)n[t]=(n[t]||0)+1;});
   return Object.entries(MAG_QUIZ_PIECES).filter(([t])=>FURN[t]&&BUY_FURN.includes(t)).map(([t,[a,b]])=>[t,2*(n[a]||0)+(n[b]||0),hashStr(A.join('')+t)]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,3).map(x=>x[0]);}
 const MAG_QWHO={calm:'You stay cosy when the day gets busy.',kind:'You make everyone feel at home.',funny:'You fill the room with giggles.',brave:'You try new things first.',creative:'You turn plain things into something special.',dreamy:'Your head is full of stories and stars.'};
-const magQuizLine=t=>{const q=MAG_QUIZ_PIECES[t];return q?`<b>You are the ${magNm(t)}: ${q[0]} and ${q[1]}.</b><span>${MAG_QWHO[q[0]]}</span>`:'';};
+const magQuizLine=t=>{const q=MAG_QUIZ_PIECES[t];return q?`<b>You are the ${magNm(t)}!</b><span>${q[0][0].toUpperCase()+q[0].slice(1)} and ${q[1]}.</span><span>${MAG_QWHO[q[0]]}</span>`:'';};
 function magQuiz(res,n,hd){const A=CAT.qz||(CAT.qz=[]),done=A.length===MAG_QZ.length;
-  if(!res)return hd('Which piece are you?')+`<div class="mgQz">${MAG_QZ.map(([label,...q],i)=>i>A.length?`<div class="mgQr mgQshut" aria-hidden="true"><span class="mgQcard"><b>${i+1}</b></span></div>`:`<div class="mgQr" role="group" aria-label="${label}"><b class="mgQlabel" aria-hidden="true">${label}</b>${q.map((w,j)=>`<button class="mgQb${A[i]===j?' on':''}" data-a="mqz:${i}:${j}" aria-pressed="${A[i]===j}">${w}</button>`).join('')}</div>`).join('')}</div>`;   /* (home polish, round 2) a question still to come is a closed card with its number */
+  if(!res){const on=CAT.qe!=null&&CAT.qe<=A.length?CAT.qe:A.length;   /* (round 3) the open question shows in full with its four answers; answered ones are one tappable line, the ones to come closed cards */
+    return hd('Which piece are you?')+`<div class="mgQz">${MAG_QZ.map(([sh,qq,...q],i)=>i===on?`<div class="mgQact" role="group" aria-label="${qq}"><b class="mgQq2">${qq}</b><div class="mgQgrid">${q.map((w,j)=>`<button class="mgQb${A[i]===j?' on':''}" data-a="mqz:${i}:${j}" aria-pressed="${A[i]===j}">${w}</button>`).join('')}</div></div>`
+      :i<A.length?`<button class="mgQdone" data-a="mqe:${i}"><span>${sh}</span><b>${q[A[i]]}</b></button>`:`<div class="mgQshut" aria-hidden="true"><span class="mgQcard"><b>${i+1}</b></span></div>`).join('')}</div>`;}
   if(!done||!CAT.qgo)return `<div class="mgQwait"><div class="mgQq">${magMark('quiz')}</div><button class="btn mint mgFind" data-a="mqgo" ${done?'':'disabled'}>Find out!</button></div>`;
   const Q=magQuizPicks(A);return `<div class="mgQres"><p class="mgQline">${magQuizLine(Q[0])}</p>${Q.map(t=>`<div class="mgCard mgQc"><button class="mgPic" data-a="csel:${t}" aria-label="${esc(magNm(t))}">${magImg(t,shopCol(t))}</button>${magHeart(t,false)}<span class="mgCap"><b class="mgNm">${magNm(t)}</b></span></div>`).join('')}</div>`;}
 ACT.mqgo=()=>{if(CAT.qz?.length!==MAG_QZ.length)return;CAT.qgo=1;SFX.yay();renderCatalog();};
-ACT.mqz=a=>{const [i,j]=a.split(':').map(Number),A=CAT.qz||(CAT.qz=[]);if(!Number.isInteger(i)||i<0||i>A.length||i>=MAG_QZ.length||!Number.isInteger(j)||j<0||j>3)return;A[i]=j;CAT.qgo=0;SFX.pop();renderCatalog();};
+ACT.mqe=a=>{const i=+a,A=CAT.qz||[];if(Number.isInteger(i)&&i>=0&&i<A.length){CAT.qe=i;SFX.pop();renderCatalog();}};   /* (round 3) tap an answered line to change it */
+ACT.mqz=a=>{const [i,j]=a.split(':').map(Number),A=CAT.qz||(CAT.qz=[]);if(!Number.isInteger(i)||i<0||i>A.length||i>=MAG_QZ.length||!Number.isInteger(j)||j<0||j>3)return;A[i]=j;CAT.qe=null;CAT.qgo=0;SFX.pop();renderCatalog();};
 function magFan(cols){const n=cols.length,st=n>1?84/(n-1):0;let g='';for(let i=0;i<n;i++)g+=`<g transform="rotate(${(-42+i*st).toFixed(1)} 60 92)"><rect x="52" y="10" width="16" height="80" rx="3" fill="#fff" stroke="#3d2c5e" stroke-width="1.6"/><rect x="54" y="13" width="12" height="44" rx="2" fill="${cols[i]}"/></g>`;   /* a fan deck of paint chips */
   return`<svg class="mgFan" viewBox="0 0 120 96" aria-hidden="true">${g}<circle cx="60" cy="88" r="3.5" fill="#3d2c5e"/></svg>`;}
 function magGoes(t){const sec=magSecOf(t),L=BUY_FURN.filter(k=>FURN[k]&&magSecOf(k)!==sec),h=hashStr('goes'+t),ks=[0,1,2].map(i=>L[(h+i*37)%L.length]).filter((k,i,a)=>k&&a.indexOf(k)===i);   /* up to three pieces from other sections, the same every time */

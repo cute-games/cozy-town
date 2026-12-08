@@ -373,11 +373,11 @@ const FURN={
     box(g,1.4,.32,2.1,WOOD,0,0,0);box(g,1.3,.2,1.95,WHITE,0,.32,.04);box(g,1.34,.14,1.25,c,0,.46,.42);
     box(g,.85,.14,.42,'#ffffff',0,.52,-.66);box(g,1.44,.95,.14,c,0,0,-1.0);box(g,1.44,.5,.12,c,0,0,1.0);}},
   sofa:{n:'Sofa',i:'🛋️',p:250,w:2,d:.9,cols:SOFT,use:'sit',b(g,c){const L=shade(c,.08);
-    box(g,2,.4,.9,c,0,.06,0);box(g,.9,.14,.6,L,-.46,.46,.1);box(g,.9,.14,.6,L,.46,.46,.1);
+    box(g,2,.4,.9,c,0,.06,0);box(g,.9,.14,.6,L,-.46,.46,.1,{ol:false});box(g,.9,.14,.6,L,.46,.46,.1,{ol:false});   /* (home polish, round 3) cushions without a hull: their ink cut across the seat */
     box(g,2,.55,.24,c,0,.46,-.33);box(g,.22,.34,.9,c,-.89,.46,0);box(g,.22,.34,.9,c,.89,.46,0);
     for(const x of[-.85,.85])for(const z of[-.35,.35])box(g,.08,.06,.08,WOOD2,x,0,z,{ol:false});}},
   armchair:{n:'Armchair',i:'💺',p:150,w:1,d:.9,cols:SOFT,use:'sit',b(g,c){const L=shade(c,.08);
-    box(g,1,.4,.9,c,0,.06,0);box(g,.62,.14,.6,L,0,.46,.1);box(g,1,.55,.24,c,0,.46,-.33);box(g,.2,.34,.9,c,-.4,.46,0);box(g,.2,.34,.9,c,.4,.46,0);}},
+    box(g,1,.4,.9,c,0,.06,0);box(g,.62,.14,.6,L,0,.46,.1,{ol:false});box(g,1,.55,.24,c,0,.46,-.33);box(g,.2,.34,.9,c,-.4,.46,0);box(g,.2,.34,.9,c,.4,.46,0);}},
   chair:{n:'Chair',i:'🪑',p:60,w:.6,d:.6,cols:[WOOD,'#ffffff','#ff9ec4','#7fdcb5'],use:'sit',b(g,c){
     box(g,.52,.07,.52,c,0,.42,0);for(const x of[-.21,.21])for(const z of[-.21,.21])box(g,.06,.42,.06,c,x,0,z,{ol:.02});box(g,.52,.5,.07,c,0,.49,-.225);}},
   table:{n:'Table',i:'🍽️',p:120,w:1.2,d:1.2,cols:[WOOD,'#ffffff','#ff9ec4','#8fd3ff'],b(g,c){
@@ -541,7 +541,7 @@ const FURN={
   chalkboard:{n:'Chalkboard',i:'🖍️',p:80,w:1.0,d:.4,r4:1,b(g){for(const x of[-.4,.4])box(g,.06,1.5,.06,WOOD,x,0,0,{rx:.12,ol:.012});box(g,1.0,.7,.04,'#2f5d4a',0,.6,0,{rx:.12,ol:.012});box(g,1.04,.04,.1,WOOD,0,.52,.06,{rx:.12,ol:false});for(const [x,y,w] of [[-.2,1.0,.3],[.1,.9,.2],[-.1,.75,.5]])box(g,w,.03,.01,'#ffffff',x,y,.03,{rx:.12,ol:false});sph(g,.04,'#ff9ec4',.3,1.05,.03,{ws:6,hs:5,ol:false});}},
   /* decorations */
   bigvase:{n:'Big vase',i:'🏺',p:60,w:.4,d:.4,r4:1,cols:['#7cc8ff','#ff9ec4','#ffffff','#2e2347'],b(g,c){cyl(g,.14,.1,.5,c,0,0,0,{seg:14,ol:.012});cyl(g,.09,.14,.2,c,0,.5,0,{seg:14,ol:.012});for(let i=0;i<3;i++){const a=i/3*TAU;cyl(g,.008,.008,.5,'#4fae5c',Math.cos(a)*.03,.6,Math.sin(a)*.03,{seg:4,ol:false});sph(g,.06,['#ff7aa8','#ffd45c','#b79cff'][i],Math.cos(a)*.06,1.12,Math.sin(a)*.06,{ws:8,hs:6,ol:.008});}}},
-  candles:{n:'Candles',i:'🕯️',p:35,w:.4,d:.3,r4:1,b(g){box(g,.4,.04,.3,'#2e2347',0,0,0,{ol:.01});for(let i=0;i<3;i++){const x=-.12+i*.12,h=.18+(i%2)*.1;cyl(g,.03,.03,h,'#fff1b8',x,.04,0,{seg:8,ol:.008});cyl(g,.006,.006,.03,'#2e2347',x,.04+h,0,{seg:4,ol:false});const f=sph(g,.02,null,x,.08+h,0,{mat:toon({color:'#ffd45c',emissive:new THREE.Color('#ffb84d'),emissiveIntensity:.8}),ws:6,hs:5,ol:false});}}},
+  candles:{n:'Candles',i:'🕯️',p:35,w:.4,d:.3,r4:1,b(g){cyl(g,.19,.2,.04,'#ffd9c2',0,0,0,{seg:18,ol:.01,s:[1,1,.72]});   /* (home polish, round 3) a light round tray */for(let i=0;i<3;i++){const x=-.12+i*.12,h=.18+(i%2)*.1;cyl(g,.03,.03,h,'#fff1b8',x,.04,0,{seg:8,ol:.008});cyl(g,.006,.006,.03,'#2e2347',x,.04+h,0,{seg:4,ol:false});const f=sph(g,.02,null,x,.08+h,0,{mat:toon({color:'#ffd45c',emissive:new THREE.Color('#ffb84d'),emissiveIntensity:.8}),ws:6,hs:5,ol:false});}}},
   photoframe:{n:'Photo frame',i:'🖼️',p:45,w:.5,d:.1,r4:1,hang:1,cols:[WOOD,'#ffffff','#ffd45c'],b(g,c){box(g,.5,.4,.04,c,0,1.3,0,{ol:.012});box(g,.42,.32,.01,'#bfe6ff',0,1.34,.025,{ol:false});sph(g,.06,'#ffd45c',-.1,1.55,.03,{ws:8,hs:6,ol:false});box(g,.3,.1,.01,'#5fbf74',0,1.36,.03,{ol:false});}},
   wallclock:{n:'Wall clock',i:'🕐',p:70,w:.5,d:.1,r4:1,hang:1,cols:['#ffffff','#ffd45c','#2e2347'],b(g,c){cyl(g,.22,.22,.05,c,0,1.6,0,{rx:Math.PI/2,center:true,seg:20,ol:.012});cyl(g,.19,.19,.01,'#ffffff',0,1.6,.03,{rx:Math.PI/2,center:true,seg:20,ol:false});box(g,.02,.13,.01,'#2e2347',0,1.66,.04,{ol:false});box(g,.1,.02,.01,'#2e2347',.05,1.6,.04,{ol:false});for(let i=0;i<12;i++){const a=i/12*TAU;box(g,.015,.03,.01,'#2e2347',Math.sin(a)*.16,1.6+Math.cos(a)*.16,.04,{ol:false});}}},
   bunting:{n:'Bunting',i:'🎉',p:50,w:2.0,d:.1,r4:1,hang:1,cols:['#ff6b6b','#7cc8ff','#ffd45c'],b(g,c){box(g,2.0,.012,.012,'#ffffff',0,2.2,.03,{ol:false});for(let i=0;i<8;i++){const x=-.88+i*.25,y=2.2-Math.sin(i/7*Math.PI)*.1;cone(g,.1,.22,i%2?c:shade(c,.4),x,y-.22,.03,{seg:3,rz:0,ol:.008});}}},
@@ -756,33 +756,39 @@ function drawCatTV(x,t,on){const W=216,H=120,k=x.canvas.width/W;x.setTransform(k
 let WMIR_GLASS=null,WMIR_SHINE=null;
 function wmirTex(f){const cv=document.createElement('canvas');cv.width=64;cv.height=128;f(cv.getContext('2d'));return new THREE.CanvasTexture(cv);}
 function wmirGlass(){if(!WMIR_GLASS){WMIR_GLASS=toon({map:wmirTex(x=>{const gr=x.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#f4fbff');gr.addColorStop(.55,'#d3e9f8');gr.addColorStop(1,'#a9cde8');x.fillStyle=gr;x.fillRect(0,0,64,128);})});
-    WMIR_SHINE=new THREE.MeshBasicMaterial({map:wmirTex(x=>{x.clearRect(0,0,64,128);x.translate(32,64);x.rotate(-.62);const g=x.createLinearGradient(-30,0,30,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.3,'rgba(255,255,255,.75)');g.addColorStop(.42,'rgba(255,255,255,.2)');g.addColorStop(.55,'rgba(255,255,255,.6)');g.addColorStop(.7,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-30,-200,60,400);}),transparent:true,depthWrite:false});}
+    WMIR_SHINE=new THREE.MeshBasicMaterial({map:wmirTex(x=>{x.clearRect(0,0,64,128);x.translate(32,64);x.rotate(-.62);const g=x.createLinearGradient(-30,0,30,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.38,'rgba(255,255,255,0)');g.addColorStop(.45,'rgba(255,255,255,.42)');g.addColorStop(.52,'rgba(255,255,255,0)');g.addColorStop(.58,'rgba(255,255,255,.28)');g.addColorStop(.62,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-30,-200,60,400);}),transparent:true,depthWrite:false});}
   return WMIR_GLASS;}
 const wmirArch=(a,y0,yc,o)=>{const s=new THREE.Shape();s.moveTo(-a,y0);s.lineTo(a,y0);s.lineTo(a,yc);s.absarc(0,yc,a,0,Math.PI,false);s.lineTo(-a,y0);if(o)s.holes.push(o);return s;};
 const wmirPath=(a,y0,yc)=>{const h=new THREE.Path();h.moveTo(-a,y0);h.lineTo(a,y0);h.lineTo(a,yc);h.absarc(0,yc,a,0,Math.PI,false);h.lineTo(-a,y0);return h;};
 const wmirDisc=r=>{const s=new THREE.Shape();s.absarc(0,0,r,0,Math.PI*2,false);return s;};
 function mirLookCols(){const L=(typeof S!=='undefined'&&S&&S.look)||{},ok=v=>/^#[0-9a-f]{6}$/i.test(v||''),gl=new THREE.Color('#cfe4f3'),m=(v,d,k)=>'#'+gl.clone().lerp(new THREE.Color(ok(v)?v:d),k).getHexString();
-  return{top:m(L.top,'#fdc1fa',.75),hair:m(L.hair,'#8d6238',.8),skin:m(L.skin,'#fdc991',.8),eye:m('#3d2c5e','',.8)};}
+  return{top:m(L.top,'#fdc1fa',.92),hair:m(L.hair,'#8d6238',.95),skin:m(L.skin,'#fdc991',.95),eye:'#3d2c5e',cheek:'#ff9eb5'};}
 function wallMirror(g,c){const Y=.8,yc=.83,ex=(sh,d,n)=>new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:n||8}),hi=shade(c,c==='#ffffff'?-.06:.14),dk=shade(c,-.14),add=(G,m,x,y,z,k)=>{const o=new THREE.Mesh(G,m);o.position.set(x,y,z);if(k)o.userData.mlook=k;g.add(o);return o;};
-  add(ex(wmirArch(.33,0,yc,wmirPath(.25,.08,yc)),.04),mat(c),0,Y,0);add(new THREE.ShapeGeometry(wmirArch(.346,-.016,yc),8),OL,0,Y,0);   /* the frame and its outline (made flat on the wall) */
+  add(ex(wmirArch(.33,0,yc,wmirPath(.25,.08,yc)),.04),mat(c),0,Y,0);inkRing(g,wmirArch(.348,-.018,yc),wmirPath(.33,0,yc),.041).position.y=Y;   /* the frame and an even ink line round its face */
   add(new THREE.ShapeGeometry(wmirArch(.29,.045,yc,wmirPath(.25,.08,yc)),8),mat(hi),0,Y,.0405);   /* a pale inner rim */
   const G=new THREE.ShapeGeometry(wmirArch(.25,.08,yc),8),p=G.attributes.position,uv=G.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+.25)/.5,(p.getY(i)-.08)/1.0);
   add(G,wmirGlass(),0,Y,.015);   /* the glass, set back in the frame */
   const k=mirLookCols(),bd=new THREE.Shape();bd.moveTo(-.17,.08);bd.lineTo(.17,.08);bd.quadraticCurveTo(.17,.44,0,.46);bd.quadraticCurveTo(-.17,.44,-.17,.08);
   add(new THREE.ShapeGeometry(bd,6),mat(k.top),0,Y,.016,'top');   /* your sweater */
-  const hr=new THREE.Shape();hr.absarc(0,0,.098,-.25,Math.PI+.25,false);hr.lineTo(-.098,-.06);hr.lineTo(-.07,-.03);hr.lineTo(.07,-.03);hr.lineTo(.098,-.06);hr.closePath();
-  add(new THREE.ShapeGeometry(hr,8),mat(k.hair),0,Y+.6,.0165,'hair');add(new THREE.CircleGeometry(.08,16),mat(k.skin),0,Y+.58,.017,'skin');   /* hair behind, then your face */
-  add(new THREE.ShapeGeometry(wmirDisc(.1),8).scale(1,.32,1),mat(k.hair),0,Y+.66,.0175,'hair');   /* a fringe */
-  for(const x of[-.03,.03])add(new THREE.CircleGeometry(.012,8),mat(k.eye),x,Y+.585,.018);add(new THREE.RingGeometry(.026,.036,8,1,Math.PI*1.15,Math.PI*.7),mat(k.eye),0,Y+.565,.018);   /* eyes and a smile */
+  const hr=new THREE.Shape();hr.absarc(0,0,.122,-.25,Math.PI+.25,false);hr.lineTo(-.122,-.08);hr.lineTo(-.09,-.04);hr.lineTo(.09,-.04);hr.lineTo(.122,-.08);hr.closePath();
+  add(new THREE.ShapeGeometry(hr,8),mat(k.hair),0,Y+.62,.0165,'hair');add(new THREE.CircleGeometry(.1,16),mat(k.skin),0,Y+.595,.017,'skin');   /* hair behind, then your face (round 3: bigger, stronger colours) */
+  add(new THREE.ShapeGeometry(wmirDisc(.125),8).scale(1,.32,1),mat(k.hair),0,Y+.685,.0175,'hair');   /* a fringe */
+  for(const x of[-.038,.038]){add(new THREE.CircleGeometry(.016,8),mat(k.eye),x,Y+.6,.018);add(new THREE.CircleGeometry(.017,8),mat(k.cheek),x*1.55,Y+.565,.0178);}add(new THREE.RingGeometry(.032,.044,8,1,Math.PI*1.15,Math.PI*.7),mat(k.eye),0,Y+.58,.018);   /* eyes, rosy cheeks and a smile */
   const sh=new THREE.ShapeGeometry(wmirArch(.25,.08,yc),8),q=sh.attributes.position,su=sh.attributes.uv;for(let i=0;i<q.count;i++)su.setXY(i,(q.getX(i)+.25)/.5,(q.getY(i)-.08)/1.0);
   add(sh,WMIR_SHINE,0,Y,.019);   /* a soft shine band over the glass */
-  add(ex(wmirDisc(.075),.034,5),mat(dk),0,Y+yc+.35,.004);add(new THREE.CircleGeometry(.045,12),mat(hi),0,Y+yc+.35,.0385);add(new THREE.CircleGeometry(.091,12),OL,0,Y+yc+.35,0);   /* the medallion on top */
-  for(const x of[-.335,.335]){add(ex(wmirDisc(.034),.03,4),mat(dk),x,Y+yc,.004);add(new THREE.CircleGeometry(.05,10),OL,x,Y+yc,0);}}   /* two round knobs where the arch starts */
+  add(ex(wmirDisc(.075),.036,5),mat(dk),0,Y+yc+.35,.012);add(new THREE.CircleGeometry(.045,12),mat(hi),0,Y+yc+.35,.0485);{const r=inkRing(g,wmirDisc(.092),(()=>{const h=new THREE.Path();h.absarc(0,0,.075,0,Math.PI*2,true);return h;})(),.049);r.position.x=0;r.position.y=Y+yc+.35;}   /* the medallion on top */
+  for(const x of[-.335,.335]){add(ex(wmirDisc(.034),.032,4),mat(dk),x,Y+yc,.016);const r=inkRing(g,wmirDisc(.05),(()=>{const h=new THREE.Path();h.absarc(0,0,.034,0,Math.PI*2,true);return h;})(),.049);r.position.x=x;r.position.y=Y+yc;}}   /* two round knobs where the arch starts */
 function mirLook(){const k=mirLookCols();for(const L of[LOC.home,CUR])if(L&&L.items)L.items.traverse(o=>{if(o.isMesh&&o.userData.mlook){const m=mat(k[o.userData.mlook]);if(o.material!==m)o.material=m;}});}   /* your look changed: every mirror shows the new colours */
 /* 🟣 floor coverings (home polish, 8 Dec; owner: things "phasing into one another"): all 25 mm thick, their patterns rise 1 mm above the base and their ink edge 4 mm;
    overlapping ones are stacked 6 mm apart in the order they were laid (coverY), so a later rug always covers an earlier one, pattern and edge included */
 const FLOORCOV=new Set(['rug','rugsq','rughearts','rugstripe','rugstar','doormat','bathmat']);
 function coverY(ts,i){if(!FLOORCOV.has(ts[i]))return 0;let n=0;for(let k=0;k<i;k++)if(FLOORCOV.has(ts[k]))n++;return .0004+n*.006;}
+/* ✏️ (home polish, round 3) an ink ring in one flat plane: the outline of a face that stands against a wall, even on every side from every angle
+   (a hull or a plate on the wall showed the piece's depth as a heavy band on one side). The ink material, its back towards the viewer */
+function inkRing(g,outer,hole,z){const sh=outer;if(hole)sh.holes.push(hole);const G=new THREE.ShapeGeometry(sh,8);if(G.index){const ix=G.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t;}}
+  const m=new THREE.Mesh(G,OL);m.position.z=z;m.userData.ring=1;g.add(m);return m;}
+const rectShape=(x0,y0,x1,y1,P)=>{const s=P?new THREE.Path():new THREE.Shape();s.moveTo(x0,y0);s.lineTo(x1,y0);s.lineTo(x1,y1);s.lineTo(x0,y1);s.lineTo(x0,y0);return s;};
+function rectRing(g,cx,y0,w,h,t,z,floor){const a=w/2;return inkRing(g,rectShape(cx-a-t,floor?y0:y0-t,cx+a+t,y0+h+t),rectShape(cx-a,y0,cx+a,y0+h,1),z);}
 function posterArt(g){const z=.0105,P=(G,c,x,y,dz)=>{const m=new THREE.Mesh(G,mat(c));m.position.set(x,y,z+dz);g.add(m);},sh=f=>{const s=new THREE.Shape();f(s);return new THREE.ShapeGeometry(s,6);};
   P(new THREE.PlaneGeometry(.58,.78),'#bfe6ff',0,1.45,0);
   P(sh(s=>{s.moveTo(-.29,0);s.lineTo(-.29,.2);s.quadraticCurveTo(-.1,.42,.08,.24);s.quadraticCurveTo(.2,.12,.29,.26);s.lineTo(.29,0);}),'#94dfb0',0,1.06,.0005);
@@ -804,7 +810,7 @@ function buildFurn(t,c,ceiling){const g=new THREE.Group();const F=FURN[t];F.b(g,
   if(F.hang&&!F.kit){let z0=Infinity;g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh||o.material===OL||o.material.side===THREE.BackSide)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);z0=Math.min(z0,b.min.z);});
     if(isFinite(z0)){const dz=-F.d/2+.004-z0;for(const o of g.children)o.position.z+=dz;}}   /* 🖼️ (home polish, 8 Dec) a wall piece's back sits 4 mm from its wall, not floating a few cm in front of it */
   if(F.kit)g.scale.x=.998;   /* 🍳 (home polish, round 2) kitchen pieces snapped side by side keep a hair's gap: their touching sides flickered as a dotted seam */
-  if(F.hang&&!F.kit){g.updateMatrixWorld(true);for(const o of[...g.children])if(o.isMesh&&o.material===OL){const flatG=/Shape|Circle/.test(o.geometry.type),G=o.geometry.clone().applyMatrix4(o.matrixWorld),q=G.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,-F.d/2+.002);
+  if(F.hang&&!F.kit){g.updateMatrixWorld(true);for(const o of[...g.children])if(o.isMesh&&o.material===OL&&!o.userData.ring){const flatG=/Shape|Circle/.test(o.geometry.type),G=o.geometry.clone().applyMatrix4(o.matrixWorld),q=G.attributes.position;for(let i=0;i<q.count;i++)q.setZ(i,-F.d/2+.002);
     if(flatG&&G.index){const ix=G.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t;}}   /* (a flat shape faces the room: turned round so the ink's back side shows it, like a hull's back) */
     G.computeVertexNormals();o.geometry.dispose();o.geometry=G;o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);}}   /* 🖼️ the outline as a flat plate on the wall (still the ink material, so baked rooms keep their piece count) */
   if(FLOORCOV.has(t)){const b0=g.children.find(o=>o.isMesh&&o.material!==OL),P=b0.geometry.parameters,top=b0.position.y+P.height/2+.001,e=.004,w=F.ol||.02;
@@ -815,6 +821,7 @@ function buildFurn(t,c,ceiling){const g=new THREE.Group();const F=FURN[t];F.b(g,
       G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(v.map((n,k)=>k%3===1?n:n),3));const q=G.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i);q.setXYZ(i,x,z,y);}G.computeVertexNormals();}
     if(G.index)G=G.toNonIndexed();{const q=G.attributes.position,a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();for(let i=0;i<q.count;i+=3){a.fromBufferAttribute(q,i);b.fromBufferAttribute(q,i+1);c.fromBufferAttribute(q,i+2);
       const n=b.clone().sub(a).cross(c.clone().sub(a)),m=a.clone().add(b).add(c);if(n.x*m.x+n.z*m.z>0){q.setXYZ(i+1,c.x,c.y,c.z);q.setXYZ(i+2,b.x,b.y,b.z);}}G.computeVertexNormals();}   /* each face turned inwards: the ink's back side shows it from outside, like a hull */
+    {const q=G.attributes.position,n=q.count,v=new Float32Array(n*6);v.set(q.array);for(let i=0;i<n;i+=3)for(const [d,s0] of[[0,0],[1,2],[2,1]])for(let c=0;c<3;c++)v[(n+i+d)*3+c]=q.array[(i+s0)*3+c];G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(v,3));G.computeVertexNormals();}   /* (round 3) both ways round, so the band shows on the far side too */
     const k=new THREE.Mesh(G,OL);k.position.set(b0.position.x,0,b0.position.z);g.add(k);}   /* 🟣 (home polish, round 2) a rug's ink edge is a low sloped band all round it: no corner stubs, nothing poking up through a rug laid over it */
   if(F.ceil&&ceiling){const b=new THREE.Box3().setFromObject(g),dy=ceiling-b.max.y;if(Math.abs(dy)>.001)for(const o of g.children)o.position.y+=dy;}   /* (27 Nov: a ceiling lamp hangs from the room's real ceiling: 3.2 m rooms and 3.6 m wide rooms alike, never through it or floating under it) */
   return g;}
@@ -984,9 +991,9 @@ function windowAt(g,x,y,z,ry,fc='#ffffff',w=1,h=1.25,dc){const p=new THREE.Group
       const n=Math.max(2,Math.round(w/.4));for(let i=0;i<n;i++)sph(p,.09,FLOWER_COLS[(dc.fb+i)%5],-w/2+(i+.5)*w/n,-.1,.1,{ws:6,hs:4,ol:.012});}}}
 const FLOWER_COLS=['#ff7aa8','#ffd45c','#ffffff','#b79cff','#ff8a6b'],SHOP_FLOWERS=['#ff9cc4','#ffe680','#ffffff','#d2c0ff','#ffb092'];
 function doorAt(g,x,z,ry,c,glass,noStep){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);
-  box(p,1.5,2.5,.12,'#ffffff',0,0,0);
+  box(p,1.5,2.5,.12,'#ffffff',0,0,0,noStep?{ol:false}:{});if(noStep)rectRing(p,0,0,1.5,2.5,.03,.061,1);   /* (home polish, round 3) an inside door: an even ink line round its frame's face */
   if(glass){box(p,1.24,2.26,.16,null,0,.02,0,{mat:WINM,ol:false});box(p,.06,2.26,.18,'#ffffff',0,.02,0,{ol:false});box(p,.05,.4,.05,'#c8c8d8',-.15,1.0,.12,{ol:.012});box(p,.05,.4,.05,'#c8c8d8',.15,1.0,.12,{ol:.012});}
-  else{box(p,1.2,2.24,.16,c,0,.02,0);sph(p,.07,'#ffd45c',.42,1.1,.1,{ol:.015});box(p,.8,.55,.02,shade(c,.12),0,1.45,.085,{ol:false});box(p,.8,.55,.02,shade(c,.12),0,.45,.085,{ol:false});}
+  else{box(p,1.2,2.24,.16,c,0,.02,0,noStep?{ol:false}:{});if(noStep)rectRing(p,0,.02,1.2,2.24,.025,.081,1);sph(p,.07,'#ffd45c',.42,1.1,.1,{ol:.015});box(p,.8,.55,.02,shade(c,.12),0,1.45,.085,{ol:false});box(p,.8,.55,.02,shade(c,.12),0,.45,.085,{ol:false});}
   if(!noStep)box(p,1.9,.15,.9,'#e9e0f7',0,0,.45,{ol:.02});}
 function building(g,o){WINM=o.win||WIN;try{buildingIn(g,o);}finally{WINM=WIN;}}   /* o.win: the window glass to use (shops: SWIN) */
 function buildingIn(g,o){
