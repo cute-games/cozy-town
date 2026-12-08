@@ -818,3 +818,13 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r75 VERIFY r74 C01/C02 | tested 2026120805 (before the fix) | - | re-check in round 76 |
 | Mafia r75 (2 games, 12/12 body taps) | no new finds | - | main chat |
 | Lag r75 | top: Zoo window from the crossing 297k (city batches), Pet Shop front 189k, arcade window street 166k | - | no cut this pass (kit running) |
+
+## Round 76 (handled 8 Dec ~20:3x Vilnius, stamp 2026120808)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r76 C01 Flower Shop card open across the hours change: sign stays OPEN after closing, the CLOSED shutter stays after opening | yes: `dayTick` only refreshed the Market sell button and the hours note, `shopFrame` draws sign/shutter once | 2 | FIXED (`dayTick`: an open shop card is redrawn with `SHUI.open()` and `SHUI.rs=1`, as the resize redraw does: same page, no talk sound) |
+| r76 B01 a friend in the Salon aisle hides the customer while the styling card is up | yes: nothing hid peers in the styling view | 2 | FIXED (`hsTick`: while the styling card is open, friends in the salon and their pets are not drawn for you, as in the claw view r36 B02; they still see you) |
+| r76 VERIFY r74 C01/C02 | PASS | - | - |
+| r76 VERIFY r75 C01/C02 | tested 2026120806 (before the fix) | - | re-check in round 77 |
+| Mafia r76 (2 games, 19/19 body taps) | no new finds | - | main chat |
+| Lag r76 | top: Christmas gift ground from west 479k, Flowers front sign east 422k, Xmas square 313k (town batches) | - | no cut this pass (kit running) |

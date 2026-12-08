@@ -1,5 +1,12 @@
 # Hunt loop log (newest first)
 
+## Tue 8 Dec, 20:4x Vilnius
+- Codex: round 76 done (2 real problems, Mafia fine); round 77 sent (Vet and pet yard, School and Library, Pet Shop and Pet Show, Tree Park zip-lines and riding trail).
+- Fixed (stamp 2026120808): an open shop card now changes its OPEN/CLOSED sign and shutter at opening and closing time; a friend in the Salon no longer blocks your view of the customer while you style.
+- Triangles saved: none (kit running). Quick kit: same 9 fails as main (+ backup check A2); split check PASS.
+- Open: Leave button for dance practice on iPad/iPhone (your call); shop button colours (your call); leaving a Pet Show on stage (your call); camp tent badges. Mafia and darts: no new finds.
+- PR: https://github.com/cute-games/cozy-town/pull/110
+
 ## Tue 8 Dec, 19:5x Vilnius
 - Codex: round 75 done (2 small dance problems, Mafia fine); round 76 sent (Flower Shop, Fire Station, Salon job, Christmas square at night).
 - Fixed (stamp 2026120807): Escape now ends a dance practice round on PC; with the Map open during a dance, the arrow keys move the Map.
