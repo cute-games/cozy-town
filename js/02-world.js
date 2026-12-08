@@ -1149,9 +1149,33 @@ function coachTalk(){
     <div class="row">${levels}${friend}<button class="btn white" data-a="close">Maybe later</button></div>`,{bottom:true});
 }
 function tnHud(){let h=$('tnHud');if(h)return h;
-  const st=document.createElement('style');st.textContent='#tnHud{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:24px;box-shadow:0 4px 0 var(--soft);padding:4px 5px 4px 12px;font-weight:800;font-size:19px;max-width:100%}#tnHud[hidden]{display:none}#tnTxt{white-space:nowrap}#tnStop{min-height:44px;padding:4px 14px;font-size:17px}#act.hot{background:#e9fa7a;box-shadow:0 5px 0 #3d2c5e,0 0 0 7px rgba(216,240,60,.75)}';document.head.appendChild(st);
-  h=document.createElement('div');h.id='tnHud';h.hidden=true;h.innerHTML='<b id="tnTxt"></b><button class="btn white" id="tnStop" aria-label="Stop playing tennis">✋ Stop</button>';$('left').insertBefore(h,$('tasks'));
-  $('tnStop').addEventListener('click',()=>{audioInit();SFX.tap();if(TN.friend){tfLeave();toast('🎾 Thanks for playing! 👋',3);}else tnStop('stop');});return h;}
+  h=document.createElement('div');h.id='tnHud';h.hidden=true;
+  h.innerHTML='<b id="tnTxt" aria-live="polite"></b><span id="tnCue"></span><button class="btn white" id="tnAim"></button><button class="btn white" id="tnStop" aria-label="Stop playing tennis">✋ Stop</button>';
+  $('left').insertBefore(h,$('tasks'));
+  $('tnAim').onclick=tnAimNext;
+  $('tnStop').onclick=()=>{audioInit();SFX.tap();if(TN.friend){tfLeave();toast('🎾 Thanks for playing! 👋',3);}else tnStop('stop');};
+  return h;
+}
+function tnAimNext(){
+  if(!TN.on)return;
+  audioInit();SFX.tap();TN.aim=(TN.aim+1)%3;tnAimLabel();
+}
+function tnAimLabel(){
+  const direction=['Centre','Left','Right'][TN.aim];
+  $('tnAim').textContent='Aim: '+direction+(TOUCHY?'':' (Q)');
+}
+function tnAimZ(){
+  return [0,-2.5,2.5][TN.aim]*(TN.friend&&TF.side===1?-1:1);
+}
+addEventListener('keydown',e=>{
+  if(e.code==='KeyQ'&&!e.repeat&&TN.on&&!UI.open&&!fading&&!CUT){
+    e.preventDefault();tnAimNext();
+  }
+});
+function tnCue(text){
+  const cue=$('tnCue');
+  if(cue.textContent!==text)cue.textContent=text;
+}
 function tnHudUpd(){
   const t=$('tnTxt');
   if(t&&TN.score&&!TN.friend)t.textContent='You '+TN.score[0]+' – '+TN.score[1]+' Sunny'+(TN.result?' · '+TN.result:'');
@@ -1161,7 +1185,14 @@ function tnRacket(){if(TN.rk){camera.remove(TN.rk);TN.rk.traverse(o=>{if(o.geome
   const g=new THREE.Group(),r=new THREE.Group(),lk=lookToPerson(S.look);g.add(r);racket(r,'#ff7aa8');r.rotation.set(-.35,0,.35);
   box(g,.11,.56,.11,lk.sleeve,.15,-.3,.075,{rz:.59,center:true,ol:.008});box(g,.1,.11,.1,lk.skin,0,-.03,0,{center:true,ol:.008});
   g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});if(camera.parent!==scene)scene.add(camera);camera.add(g);g.visible=false;TN.rk=g;return g;}
-function tnShow(on){tnHud().hidden=!on;$('tnStop').hidden=false;if(TN.rk)TN.rk.visible=on;TN.hot=false;if(!on){$('act').classList.remove('hot');TN.ball.visible=TN.sh.visible=false;}tnHudUpd();}
+function tnShow(on){tnHud().hidden=!on;$('tnStop').hidden=false;
+  $('tnAim').hidden=$('tnCue').hidden=!on;
+  if(on){TN.aim=0;tnAimLabel();tnCue('🎾 Get ready');}
+  if(TN.rk)TN.rk.visible=on;
+  TN.hot=false;
+  if(!on){$('act').classList.remove('hot');TN.ball.visible=TN.sh.visible=false;}
+  tnHudUpd();
+}
 function tnStart(level){if(TN.on||CUR.id!=='beach'||!TN.C||tfWatch())return;
   if(TF.offer||TF.join)tfLeave();
   TN.level=TN_LEVELS[level]||TN_LEVELS.easy;TN.levelId=TN_LEVELS[level]?level:'easy';
@@ -1201,7 +1232,7 @@ function tnReach(){
   }
   const b=TN.b;if(!TN.on||!b||TN.st!=='toP')return false;const du=b.x-P.x;return tnU(b.x)<0&&du>-.9&&du<2.3&&Math.abs(b.z-P.z)<TN.level.reach&&b.y<2.6;}
 function tnHit(){const b=TN.b,du=b.x-P.x,q=clamp(1-Math.abs(du-.8)/1.6-Math.abs(b.z-P.z)/2.4,0,1),great=q>.5,x=b.x,y=b.y,z=b.z;
-  TN.n++;TN.sw=0;TN.fs=.36;TN.sq=.12;SFX.hit();const q2=mfRand(TN.seed,...TN.score,TN.n,'return');const [x1,z1]=tnW(5.8+q2,clamp(tnV(P.z)*.65,-2.8,2.8));tnLaunch(x,Math.max(y,.8),z,x1,z1,great?2.5:3);TN.st='toC';
+  TN.n++;TN.sw=0;TN.fs=.36;TN.sq=.12;SFX.hit();const q2=mfRand(TN.seed,...TN.score,TN.n,'return');const [x1,z1]=tnW(5.8+q2,tnAimZ());tnLaunch(x,Math.max(y,.8),z,x1,z1,great?2.5:3);TN.st='toC';
   /* the coach runs to where the ball will be just after its bounce */
   const B=TN.b;TN.cx=x1+B.vx*.8*.42+.35;TN.cz=z1+B.vz*.8*.42-.45;
   floatText(String(TN.n),x,y+.55,z,{h:great?.62:.5});if(great||TN.n%3===0)setTimeout(()=>{if(TN.on&&TN.C)floatText(pick(['👏 Nice!','⭐ Great shot!','🌟 Super!','💪 Yes!']),TN.C.x,2.45,TN.C.z,{h:.42});},250);
@@ -1310,7 +1341,7 @@ function tfEnter(side){
     [P.x,P.z]=tnW(dir*(THL+.9),0);P.yaw=dir*Math.PI/2;P.pitch=-.06;P.sit=null;
     Object.assign(TN,{friend:true,on:true,st:'',n:0,sw:0,fs:0,s:0,sq:0,b:null});
     tnRacket();tnShow(true);SFX.whistle();
-    toast('🎾 First to 5! '+(TOUCHY?'Tap 🎾':'Press E')+' as the ball comes close.',3);
+    toast('🎾 First to 5! '+(TOUCHY?'Tap 🎾':'Press E')+' when it says Hit!',3);
   });
 }
 function tfStroke(m,to,at,z,from=0,u=to?-9.2:9.2,y=1){
@@ -1328,7 +1359,7 @@ function tfSwing(m){
   if(!m||m.w===5||m.e===5||m.to!==TF.side)return;
   const at=Math.floor(realMs()),age=at-m.at;
   if(Math.abs(age-TF_CONTACT)>TF_WINDOW||Math.abs(tnV(P.z)-m.z)>1.65)return;
-  TF.hit={id:m.id,n:m.n,at,z:clamp(tnV(P.z)*.65,-2.8,2.8)};
+  TF.hit={id:m.id,n:m.n,at,z:tnAimZ()};
   TN.sw=0;TN.fs=.36;TN.sq=.12;SFX.hit();
 }
 function tfAdvance(m,now){
@@ -1375,6 +1406,7 @@ function tfFrame(dt){
   TF.display=m;
   const h=tnHud(),end=m.w===5||m.e===5,age=now-m.at;
   h.hidden=false;$('tnStop').hidden=!TN.friend;
+  $('tnAim').hidden=$('tnCue').hidden=!TN.friend||end;
   if(TF.seen!==m.id||TF.w!==m.w||TF.e!==m.e||TF.viewSide!==TF.side){
     TF.seen=m.id;TF.w=m.w;TF.e=m.e;TF.viewSide=TF.side;
     const west=TF.match?'You':dnNm(watching?.a.nm||'West'),east=m.g===MP.me?'You':dnNm(MP.peers.get(m.g)?.nm||'East');
@@ -1398,14 +1430,16 @@ function tfFrame(dt){
       TF.bounce=m.n;TF.bounceMatch=m.id;TN.sq=.12;if(t<TF_BOUNCE+.075)SFX.bounce();
     }
     B.position.set(TCX+tfX(m,t),tfHeight(m,t),TCZ+tfZ(m,t));
-    B.scale.setScalar(1);
+    tnSquash(dt);
     TN.sh.position.set(B.position.x,.05,B.position.z);
   }
   if(TN.friend){
     const side=TF.side?1:-1;
     const u=tnU(P.x);
     if(u*side<0||u*side>12.5||Math.abs(tnV(P.z))>5.4){tfLeave();return false;}
-    const hot=tnReach();
+    const hot=tnReach(),incoming=!end&&m.to===TF.side;
+    tnCue(hot?(TOUCHY?'🎾 Tap now!':'🎾 Hit now! (E)'):
+      incoming?(age<TF_CONTACT+TF_WINDOW?'🎾 Get ready':'🎾 Next point'):'🎾 Watch the return');
     if(hot!==TN.hot){TN.hot=hot;$('act').classList.toggle('hot',hot);}
     if(TN.sw>0&&hot&&!UI.open&&!fading&&!CUT&&!AW.on&&!NET.lost)tfSwing(m);
     tnSwingPose(dt);
@@ -1413,6 +1447,10 @@ function tfFrame(dt){
   return true;
 }
 
+function tnSquash(dt){
+  TN.sq=Math.max(0,TN.sq-dt);
+  const q=TN.sq/.12;TN.ball.scale.set(1+.3*q,1-.35*q,1+.3*q);
+}
 function tnSwingPose(dt){
   /* your racket: get ready while the swing is on, then follow through */
   if(TN.sw>0){TN.sw-=dt;if(TN.sw<=0)TN.fs=.36;TN.s+=(.45-TN.s)*Math.min(1,dt*25);}
@@ -1441,11 +1479,13 @@ function updTennis(dt){const C=TN.C;if(!C)return;const L=LOC.beach;
   if(!TN.on)return;
   tnSwingPose(dt);
   const b=TN.b,hot=tnReach();
+  tnCue(hot?(TOUCHY?'🎾 Tap now!':'🎾 Hit now! (E)'):
+    TN.st==='toC'?'🎾 Watch the return':'🎾 Get ready');
   if(hot!==TN.hot){TN.hot=hot;$('act').classList.toggle('hot',hot);}
   /* the ball (also while the coach bounces it before she hits) */
   let bx=0,by=0,bz=0,show=!!b;if(b){bx=b.x;by=b.y;bz=b.z;}
   else if(TN.st==='wait'&&TN.t<.55){show=true;bx=C.x-.3;bz=C.z+.35;const u=TN.t/.55;by=TBR+.9*Math.abs(Math.cos(u*Math.PI));if(u<.5&&!TN.fb){TN.fb=1;SFX.bounce();}}
-  TN.ball.visible=TN.sh.visible=show;if(show){TN.ball.position.set(bx-L.ox,by,bz-L.oz);for(const m of TN.ball.children)m.rotation.x+=dt*9;if(TN.sq>0)TN.sq-=dt;const q=Math.max(0,TN.sq)/.12;TN.ball.scale.set(1+.3*q,1-.35*q,1+.3*q);
+  TN.ball.visible=TN.sh.visible=show;if(show){TN.ball.position.set(bx-L.ox,by,bz-L.oz);for(const m of TN.ball.children)m.rotation.x+=dt*9;tnSquash(dt);
     TN.sh.position.set(bx-L.ox,.05,bz-L.oz);const hs=1+by*.18;TN.sh.scale.set(hs,hs,hs);TN.sh.material.opacity=Math.max(.1,.3-by*.06);}
   if(UI.open||fading||CUT||TUT||DTUT||AW.on||NET.lost)return;
   const pu=tnU(P.x),pv=tnV(P.z);if(pu<-12.5||pu>.3||Math.abs(pv)>THW+1.3){tnStop('off');return;}
