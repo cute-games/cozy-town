@@ -1,16 +1,15 @@
 # Furniture magazine result
 
-Round 8 from `5c75f702`, build 2026120708. [Round 7 results](https://github.com/cute-games/cozy-town/blob/93be0d16a5dc3656824c9711305777a588695fc6/tools/ui/codex-magazine-result.md).
+Round 9 from `d9347752`, build 2026120709. [Round 8 results](https://github.com/cute-games/cozy-town/blob/fb0caabb22ce102fc20c5789aef2b76dbe83b188/tools/ui/codex-magazine-result.md).
 
 | Item | Commit | Change |
 | --- | --- | --- |
-| 1 | `8d15b8f6` | Gives the six orange Contents tiles filled pictures. |
-| 2 | `f3cb3024` | Makes the My stuff box picture bigger and uses a warmer tab colour. |
-| 3 | `8eaa3bac` | Puts the gift lock in a grey 64 × 44 px pill, the same size as Sell. Place stays active. |
-| 4 | `f9598e23` | Clears the coin chip by 9 px on sideways iPhone and keeps all tabs in view. |
-| 5 | `768fd368` | Keeps quiz words together and fits all three result cards and their hearts above the footer. |
-| 6 | `0b2a284a` | Finishes the Cozy Home closing spread with its pink close tab, a disabled next corner and a way back to Contents. |
-| 7 | `46ce53d1` | Updates toast placement on state changes and cancels pending magazine work when the book closes. |
+| 1 | `66d80e4f` | Gives Contents a colourful open book, Close a pink button picture, page turns filled arrows and New in a cluster of coloured stars. Contents tiles show pictures and page numbers. |
+| 2 | `b77e7977` | Fits 44 px controls, seven tabs and all six quiz rows on sideways iPhone. Adds padding to the quiz results and gives hearts their own space. |
+| 3 | `89ba07bf` | Widens the spread on desktop. |
+| 4 | `a972d408` | Uses one heading size per screen across Contents, the quiz, sections, details and the closing spread. |
+| 5 | `2710627e` | Brings the Neon sign and Paper lantern closer with a clearer angle and keeps them lit in the photographs. |
+| 6 | `7d534b14` | Removes the mark under the disabled arrow, outlines the end-page close tab, widens the sell and lock pills by 6 px and brightens the My stuff basket. |
 
 ## Probe pictures
 
@@ -22,9 +21,10 @@ Round 8 from `5c75f702`, build 2026120708. [Round 7 results](https://github.com/
 
 ## Checks
 
-- Chromium captured 33 pictures across PC light, iPad light and sideways iPhone dark. All profiles revealed the quiz four choices at a time, showed three results with hearts, and returned from the closing spread to Contents.
-- The sideways iPhone probe measured a 9 px coin-to-tab gap. The next corner reported disabled on the last spread. All tabs were fully in view.
-- Closing the book during a pending sale confirmation and paint preview cleared both timers and the book DOM. The next 60 frames made zero calls to magazine toast sync, thumbnail generation or catalog rendering. Overall CPU and frame time were not benchmarked.
-- Home Shop passed **12/12**, with 115 buyable pieces. The A3 lists matched exactly at 58 lists and 916 names.
-- The sofa sale armed, expired without selling and paid 125 coins on confirmation. The locked gift stayed locked.
-- Joined size grew by 2,202 bytes. The build stamp, asset hashes and dance-test stayed unchanged.
+- Chromium captured all 33 pictures on PC light, iPad light and sideways iPhone dark. All three profiles reported zero page errors.
+- On sideways iPhone, the chapter tabs and quiz answer targets measured at least 44 px. The tabs cleared the coin chip by 9 px and the screen bottom by 29 px. The last quiz row cleared the footer by 6.8 px, and the result pictures cleared the hearts by at least 11.2 px.
+- The PC book grew from 960 × 640 to 1,120 × 640 px. The iPad and iPhone book dimensions matched round 8.
+- The quiz revealed one row at a time. The locked gift kept its Place button, and the sofa sale expired without selling before paying 125 coins on confirmation.
+- The A3 lists matched exactly at 58 lists and 916 names.
+- Joined size grew by 1,741 bytes.
+- Home Shop passed 12/12 with all 115 buyable pieces.
