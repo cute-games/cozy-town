@@ -304,11 +304,11 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r54 A01 pizza doorstep lamp shade material never freed | 1 | lag | hunt loop | DONE 2026120641 (`peekRoom` puts `userData.shade` materials in `tex`) |
 | r54 lag: Market Street walk 452k tris (city batch ~453k); bus cabin from the park 444k | 1 | lag | hunt loop | OPEN (town batch cut needs a picture pass) |
 | r55 C01 Pet Show: after your own show today, a friend's later show offers no Just watch (stage says See you next Saturday) | 2 | not working | hunt loop | DONE 2026120705 (`openShow` checks a friend's open show before `showDone`; `psJoinCard` lists no pets once your show is done) |
-| r55 C02 Adopt: a cleared name after a coat change submits the old typed name | 1 | not working | hunt loop | OPEN |
+| r55 C02 Adopt: a cleared name after a coat change submits the old typed name | 1 | not working | hunt loop | DONE 2026120804 (`ACT.acol` keeps the first suggestion) |
 | r55 B01 farm combine exhaust floats 0.63 m over the body from side/rear | 1 | scuff | hunt loop | OPEN |
 | r55 A01 Designer job: floor lamp shade material not freed on room switch | 1 | lag | hunt loop | OPEN |
 | r56 C01 darts board best score resets after reload | 1 | not working | main chat (darts) | OPEN |
-| r56 A01 Clothes Shop: 293 thumbnail geometries left after first open | 1 | lag | hunt loop | OPEN |
+| r56 A01 Clothes Shop: 293 thumbnail geometries left after first open | 1 | lag | hunt loop | DONE 2026120804 (`shopModelThumb` frees its meshes after the picture, like the furniture thumb; Codex to measure in round 73/74) |
 | r56 B01 Clothes Shop glasses thumbnails cut at the edge | 1 | scuff | hunt loop | OPEN |
 | r57 C01 Bank calls a Market Sell-tab sale "My House" | 1 | not working | hunt loop | DONE 2026120705 (`ACT.fsell1` names it "Sold eggs" / "Sold milk"); claw win shown as "Toy Store" left as is |
 | r57 B01 claw: a slipped capsule stays inside its neighbour | 1 | scuff | hunt loop | OPEN |
@@ -341,3 +341,4 @@ ChatGPT credits: Codex fix worker (tools/hunt/CODEX.md) fixes batches from this 
 | r70 B01 School homework Answer key text 3.25:1 on mint | 1 | scuff | hunt loop | DONE 2026120802 (`.tkey` #167a45) |
 | r71 C01 shared Pet Show contestant has no Leave on the countdown | 2 | not working | hunt loop | DONE 2026120803 (`psLv(1)` on `psWaitCard`, `ACT.psleave` sets `PSM.no`) |
 | r71 C01 rest: Leave for a contestant once the show is on stage | 2 | design | owner | OPEN (friends would see your pet's turn end in oopsies; owner to say if a contestant may leave mid-show) |
+| r72 B01 shop accent colours: white text on the selected tab / Buy button is under 4.5:1 in 10 of 12 shops (truck 3.1, pets 3.24, seeds 3.31, icecream 3.33, beach 3.35, market 3.52, bakery 3.77, flowers 3.88, pizza 4.25, clothes 4.30; only toys and cafe pass) | 1 | scuff | owner | OPEN (shop colours are the 6 Dec shop design; fixing one shop would break 'same part, same rules'. Choice: darker shade only behind white text in every shop, or keep) |

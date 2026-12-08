@@ -779,3 +779,12 @@ Round 53 rechecks by Codex: C01, C02 fixed; A01 partly (lamp shade left: r54 A01
 | r71 VERIFY r70 B01 | tested build 2026120801 (before the fix) | - | re-check in round 72 |
 | Mafia r71 (2 games, 16/16 body taps) | no new finds | - | main chat |
 | Lag r71 | top: Pet Show stage reverse 565k (city batches), Christmas square 367k-423k | - | no cut this pass (kit running) |
+
+## Round 72 (handled 8 Dec ~16:2x Vilnius, stamp 2026120804)
+| Find | Real? | Grade | Done |
+|---|---|---|---|
+| r72 B01 Clothes Shop selected tab and Buy: white on #c0509f 4.30:1 | yes, and 9 more shops are lower (`SHOPUI_LOOK`, `.shTb.on`, `.shAct`) | 1 | OPEN -> FIXLIST (owner: all 12 shop colours) |
+| r72 VERIFY r70 B01, r71 C01 | pass | - | closed |
+| Mafia r72 (2 games, 14/14 body taps) | no new finds | - | main chat |
+| Lag r72 | top: Tree Park landing / Duck Dock views 750k-882k (town batches across the lake); interiors under 25k | - | leak cut instead: r56 A01 |
+| FIXLIST r55 C02 adopt name, r56 A01 Clothes Shop thumbnail meshes | yes | 1 | FIXED (2026120804) |
