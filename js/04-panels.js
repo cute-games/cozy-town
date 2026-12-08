@@ -1,8 +1,8 @@
 'use strict';
 /* ================= panels ================= */
 function openPanel(html,o={}){if(PH.shopIn&&!o.bottom&&!o.lock&&!o.side&&html.indexOf('class="phone')<0)[html,o]=uiphWrap(html,o);   /* 📱 a shop opened from the phone's Shop app stays inside the phone (UI PHONE, 6 Dec) */
-  UIPH_HIDE=/class="(phone|uibag)/.test(html);const p=$('panel'),fresh=p.hidden;p.classList.toggle('bottom',!!o.bottom);p.classList.toggle('side',!!o.side);$('card').className='card'+(o.cls?' '+o.cls:'');$('card').innerHTML=html;if(!KB.on){$('card').style.maxHeight='';delete $('card').dataset.mh;}p.hidden=false;if(fresh)$('card').scrollTop=0;   /* a card opened anew starts at its top (it used to keep the last card's scroll) */UI.open=true;UI.onClose=o.onClose||null;UI.lock=!!o.lock;
-  IN.joy.id=null;IN.joy.x=IN.joy.y=0;IN.look.id=null;$('joy').classList.remove('on');$('knob').style.transform='';$('actWrap').hidden=true;TQ.card=performance.now();TQ.cev=toastEv();try{toastFit(1);cardMore();}catch(e){}setTimeout(()=>{try{cardMore();}catch(e){}},350);if(PH.shopIn)uiphFit();uiphHoldSync();}
+  UIPH_HIDE=/class="(phone|uibag)/.test(html);const p=$('panel'),fresh=p.hidden;if(!fresh&&$('card').classList.contains('magCard')&&o.cls!=='magCard')magSleep();p.classList.toggle('bottom',!!o.bottom);p.classList.toggle('side',!!o.side);$('card').className='card'+(o.cls?' '+o.cls:'');$('card').innerHTML=html;if(!KB.on){$('card').style.maxHeight='';delete $('card').dataset.mh;}p.hidden=false;if(fresh)$('card').scrollTop=0;   /* a card opened anew starts at its top (it used to keep the last card's scroll) */UI.open=true;UI.onClose=o.onClose||null;UI.lock=!!o.lock;
+  IN.joy.id=null;IN.joy.x=IN.joy.y=0;IN.look.id=null;$('joy').classList.remove('on');$('knob').style.transform='';$('actWrap').hidden=true;TQ.card=performance.now();TQ.cev=toastEv();try{toastFit(1);cardMore();}catch(e){}if(o.cls!=='magCard')setTimeout(()=>{try{cardMore();}catch(e){}},350);if(PH.shopIn)uiphFit();uiphHoldSync();if(o.cls==='magCard'||TQ.mag)magToastSync();}
 /* ⬇️ a card taller than the screen shows a little bouncing arrow at its bottom until you scroll to the end (the clothes maker: a soft fade over its "That's me!" bar).
    The arrow sits on the card's edge, half outside (the right edge, or the bottom edge on a narrow screen), next to the buttons and words instead
    of on them (it used to cover a button's corner) */
@@ -18,7 +18,7 @@ function cardMore(){try{cardOver();}catch(e){}const c=$('card');if($('panel').hi
   b.style.left=Math.round(r.left+3-p.left)+'px';b.style.width=Math.round(r.width-6)+'px';b.style.top=Math.round(r.bottom-3-b.offsetHeight-p.top)+'px';b.style.borderRadius=`0 0 ${Math.max(0,R-3)}px ${Math.max(0,R-3)}px`;
   a.style.left=Math.round((r.left+r.right)/2-23-p.left)+'px';a.style.top=Math.round(r.bottom-54-p.top)+'px';}   /* run 4, stage 3: the ⬇️ sits inside the card, on a soft fade over its bottom (beside or under the card critics read it as a loose button, and a row cut by the card's edge with no fade as a mistake); it never takes a tap */
 $('card').addEventListener('scroll',cardMore,{passive:true});$('card').addEventListener('scroll',e=>{if(e.target!==$('card'))try{cardMore();}catch(_){}},{passive:true,capture:true});if(window.ResizeObserver)new ResizeObserver(()=>{try{cardMore();}catch(e){}}).observe($('card'));
-function closePanel(){const p=$('panel');UIPH_HIDE=false;if(p.hidden)return;p.hidden=true;uiphHoldSync();try{cardOver();}catch(e){}UI.open=false;UI.lock=false;const f=UI.onClose;UI.onClose=null;if(f)f();try{toastPlace();}catch(e){}}   /* (a message placed round the card moves to its own spot when the card goes: run 4, stage 3) */
+function closePanel(){const p=$('panel');UIPH_HIDE=false;if(p.hidden)return;p.hidden=true;const wasMag=$('card').classList.contains('magCard');if(wasMag){magSleep();$('card').replaceChildren();}uiphHoldSync();try{cardOver();}catch(e){}UI.open=false;UI.lock=false;const f=UI.onClose;UI.onClose=null;if(f)f();if(wasMag)magToastSync();try{toastPlace();}catch(e){}}   /* (a message placed round the card moves to its own spot when the card goes: run 4, stage 3) */
 $('panel').addEventListener('pointerdown',e=>{if(e.target===$('panel')&&!UI.lock)closePanel();});
 /* ⌨️ typing on an iPad or phone: the keyboard covers the bottom of the screen (iOS only shrinks the "visual viewport"). While a text box in a card
    has focus, the card area fits the part of the screen above the keyboard and the text box scrolls into view; done typing = back to normal */
@@ -633,10 +633,10 @@ function magShow(){for(const im of document.querySelectorAll('#mag .mgPg:not([hi
 function magGo(n,dir){const mg=$('mag');if(!mg)return;const ps=[...mg.querySelectorAll('.mgSp>.mgPg')],ns=ps.length>>1;n=clamp(n|0,0,ns-1);const det=CAT.sel||CAT.mu||CAT.ni!=null;if(n===CAT.pg&&!det)return;
   if(det){CAT.sel=null;CAT.mu=null;CAT.ni=null;CAT.pg=n;renderCatalog();return;}
   const fw=dir!=null?dir>0:n>CAT.pg;CAT.pg=n;SFX.swish();ps.forEach((p,i)=>{p.hidden=i>>1!==n;p.classList.remove('turn');});
-  const t=ps[fw?2*n:2*n+1];if(t){void t.offsetWidth;t.classList.add('turn');setTimeout(()=>t.classList.remove('turn'),360);}
+  const t=ps[fw?2*n:2*n+1];if(t){void t.offsetWidth;t.classList.add('turn');t.addEventListener('animationend',()=>t.classList.remove('turn'),{once:true});}
   const a=mg.querySelector('.mgArr.l'),b=mg.querySelector('.mgArr.r');a.dataset.a='mgo:'+(n-1);a.disabled=!n;b.dataset.a='mgo:'+(n+1);b.disabled=n>=ns-1;magTabs(mg,n);magShow();}
 function magBind(){const mg=$('mag');if(!mg)return;
-  mg.addEventListener('click',e=>{if(SELL.u&&!e.target.closest('.sellb')){SELL.u=null;setTimeout(()=>{if(UI.open&&$('mag'))renderCatalog();},0);}});   /* "Sure?" goes back to Sell on a tap anywhere else */
+  mg.addEventListener('click',e=>{if(SELL.u&&!e.target.closest('.sellb')){SELL.u=null;clearTimeout(SELL.magT);clearTimeout(magBind.redraw);magBind.redraw=setTimeout(()=>{magBind.redraw=0;if(UI.open&&$('mag'))renderCatalog();},0);}});   /* "Sure?" goes back to Sell on a tap anywhere else */
   let sx=null,sy=0;mg.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;});   /* a swipe turns the page */
   mg.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)magGo(CAT.pg+(dx<0?1:-1));});}
 addEventListener('keydown',e=>{if(!UI.open||!$('mag')||e.target&&e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')magGo(CAT.pg+1);else if(e.key==='ArrowLeft')magGo(CAT.pg-1);else return;e.preventDefault();},true);
@@ -671,7 +671,12 @@ ACT.bighouse=()=>{const n=homeFloors();if(n>=6||sk('decor').lv<10*n||S.coins<BIG
   laneRefresh(true);const [hx,hz]=yardPt(-17,-10.5);for(let i=0;i<8;i++)setTimeout(()=>floatText(pick(['🎉','⭐','✨','🏡']),hx+rand(-3,3),4.5+rand(0,3),hz+rand(-1,1),{h:.8}),i*150);};
 ACT.wall=c=>{S.home.wall=c;WALL_M.color.set(c);SFX.pop();change();renderCatalog();magPeek();};
 ACT.floor=k=>{S.home.floor=k;setFloor(k);SFX.pop();change();renderCatalog();magPeek();};
-function magPeek(){const p=$('panel');if(!$('mgBackBook')){const b=document.createElement('button');b.id='mgBackBook';b.setAttribute('aria-label','Back to the magazine');b.innerHTML=`<svg viewBox="0 0 24 24">${MGB_IC.mag}</svg>`;b.onclick=()=>{clearTimeout(magPeek.t);magPeek.end();};$('mag').appendChild(b);}if(!$('mag')||CUR.id!=='home')return;if(magPeek.pi==null){magPeek.pi=P.pitch;P.pitch=-.22;}p.classList.add('mgPeek');clearTimeout(magPeek.t);magPeek.end=()=>{p.classList.remove('mgPeek');if(magPeek.pi!=null){P.pitch=magPeek.pi;magPeek.pi=null;}};magPeek.t=setTimeout(magPeek.end,1600);}   /* (a small tilt so the wall and the floor both show; put back after) */   /* 📖 the book slides down for a moment so you see the room change */
+function magStopPeek(){clearTimeout(magPeek.t);magPeek.t=0;$('panel').classList.remove('mgPeek');if(magPeek.pi!=null){P.pitch=magPeek.pi;magPeek.pi=null;}}
+function magSleep(){magStopPeek();clearTimeout(magBind.redraw);magBind.redraw=0;if(SELL.magT){clearTimeout(SELL.magT);SELL.magT=0;SELL.u=null;}}
+function magPeek(){const mg=$('mag');if(!mg||!UI.open||CUR.id!=='home')return;
+  if(!$('mgBackBook')){const b=document.createElement('button');b.id='mgBackBook';b.setAttribute('aria-label','Back to the magazine');b.innerHTML=magMark('toc');b.onclick=magStopPeek;mg.appendChild(b);}
+  if(magPeek.pi==null){magPeek.pi=P.pitch;P.pitch=-.22;}$('panel').classList.add('mgPeek');clearTimeout(magPeek.t);magPeek.t=setTimeout(magStopPeek,1600);}
+
 
 /* the phone */
 const PH={app:null,tab:'daily'};
