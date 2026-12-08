@@ -111,7 +111,7 @@ function safeSpot(loc){const L=LOC[loc];if(!L||loc==='studio')return null;const 
 function saveJSON(){snap();const R=BUS.ride,f=R&&R.fare&&P.sit&&P.sit.bus?R.fare:0;
   const hp=DECO.placing&&DX()===HOMEX?Object.assign({},DECO.placing):null;if(hp){delete hp.f;delete hp._from;}   /* (hunt 2, C01) a thing held in the placing preview at home is saved in 📦 My stuff, so a reload never loses it */
   const cp=DECO.placing&&DECO.placing._from&&DX()===CLX?Object.assign({},DECO.placing,DECO.placing._from):null,cL=cp?dsItems():null;if(cp){delete cp._from;delete cp.mv;}   /* (hunt 9, C01) a client piece held during Move is saved where it stood */
-  if(!f&&!hp&&!cp)return JSON.stringify(S);S.coins+=f;const bL=f&&Array.isArray(S.bank)?S.bank:null,be=bL&&bL[bL.length-1];if(bL)bL.push({v:f,d:S.day,h:+S.time.toFixed(2),w:(be&&be.v<0&&be.w)||'Town'});   /* (hunt 64, C01) the Bank's list gets the fare back too, like Get off */
+  if(!f&&!hp&&!cp)return JSON.stringify(S);S.coins+=f;const bL=f&&Array.isArray(S.bank)?S.bank:null;if(bL)bL.push({v:f,d:S.day,h:+S.time.toFixed(2),w:BUS_OFF.label});   /* (hunt 64, C01) the Bank's list gets the fare back too, like Get off (hunt 65, B02: with Get off's label) */
   if(hp)S.home.store.push(hp);if(cp)cL.push(cp);try{return JSON.stringify(S);}finally{S.coins-=f;if(bL)bL.pop();if(hp)S.home.store.pop();if(cp)cL.pop();}}
 function saveLocal(){if(!S||!PLAYING||SAVEOFF)return;try{localStorage.setItem(LS,saveJSON());}catch(e){}}
 const CSAVE={ref:null,pending:true,remote:null,dirty:false,writing:false,tm:0};
@@ -872,7 +872,7 @@ Object.assign(GEAR_PLAY,{monkey:[{m:'monkey.climb',a:[-1.05,0,0],b:[-.9,1.6,0],t
   snake:[{m:'pet.walk',a:[0,0,.75],b:[0,.42,0],t:.8},{m:'snake.basket',a:[0,.42,0],t:8,f:[0,1],ng:1},{m:'pet.walk',a:[0,.42,0],b:[0,0,.75],t:.8}]});
 const GPV=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
 const gearPet=q=>PET_ACTORS.find(p=>p.gp&&p.gp.q===q),gearNm=id=>GEAR[id].n.replace(/ \(style 2\)/,'').toLowerCase();
-function gearLabel(k){const q=YARD.gear[k];if(!q)return'';const p=gearPet(q);return p?`${p.d.name} is playing on the ${gearNm(q.id)}!`:`${GEAR[q.id].i} Playtime on the ${gearNm(q.id)}!`;}
+function gearLabel(k){const q=YARD.gear[k];if(!q)return'';const p=gearPet(q);return p?`${p.d.name} is playing! ${GEAR[q.id].i}`:`${GEAR[q.id].i} Playtime!`;}   /* (hunt 65, B03) short, so it fits the action pill on iPad and phone (the long gear names were cut off) */
 function gearUse(k){const q=YARD.gear[k];if(!q||!q.o)return;const G=GEAR[q.id];if(gearPet(q)){SFX.pop();return;}
   const w=q.o.getWorldPosition(GPV[0]),all=PET_ACTORS.filter(p=>p.loc==='city'&&p.g.visible&&!p.gp&&G.k.includes(petKind(p.d))&&(!p.d.stay||petAtHome(p.d)));
   all.sort((a,b)=>Math.hypot(a.x-w.x,a.z-w.z)-Math.hypot(b.x-w.x,b.z-w.z));const e=all.find(p=>!p.d.sick);
